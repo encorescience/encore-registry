@@ -24,8 +24,9 @@ zapline with 150-s chunks for zapline plus, and a spherical head for the dipole 
 and D.
 
 Rounding. ASR thresholds, the ICA and k-means amplify differences in the last digits, which depend on the
-routines that OpenBLAS and numpy pick for the processor. Set OPENBLAS_CORETYPE=Haswell before numpy
-loads, as the notebook does, to get its numbers on another x86 processor.
+routines that OpenBLAS and numpy pick for the processor. Set OPENBLAS_CORETYPE=Haswell and turn
+off numpy's AVX512 code (NPY_DISABLE_CPU_FEATURES, as in the notebook's first cell) before numpy loads,
+to get its numbers on another x86 processor.
 """
 import io
 import json

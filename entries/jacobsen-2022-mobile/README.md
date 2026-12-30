@@ -36,7 +36,7 @@ task (pressing a button).
 | Neck beta modulation is reduced, and a frontocentral one emerges | Partially reproduced |
 | Occipital beta modulation is reduced | Reproduced |
 | Of five pipelines, spectral PCA reduces the artifact most | Not reproduced (differs between seeds) |
-| Clustering dipolar components gives a similar beta increase | Partially reproduced (differs between seeds; a change to reproduced is proposed) |
+| Clustering dipolar components gives a similar beta increase | Reproduced (narrowly, +0.009 dB in one window; under one of five seeds only, and none of five more) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
@@ -61,9 +61,11 @@ is the same in all recordings and in the authors' source model.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/jacobsen-2022-mobile-01.yaml`](../../attempts/jacobsen-2022-mobile-01.yaml).
 
-- `reproduce_jacobsen_2022_mobile.ipynb`: the analysis. It takes 35 to 50 minutes, depending on the
+- `reproduce_jacobsen_2022_mobile.ipynb`: the analysis. It takes 30 to 55 minutes, depending on the
   processor, most of it the EEG processing of 19 recordings. It fixes the linear-algebra routines, as
-  the EEG results otherwise differ slightly between processors.
+  the EEG results otherwise differ slightly between processors. Two settings do this; set both to
+  repeat the numbers: `OPENBLAS_CORETYPE=Haswell`, and `NPY_DISABLE_CPU_FEATURES` to turn off numpy's
+  AVX512 code.
 - `gaiteeg.py`: reading the recordings and gait events, the check of the gait clock against the
   head's accelerometer, the EEG processing, and the measures. Other notebooks on this dataset can
   import it.

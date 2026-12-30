@@ -782,18 +782,24 @@ outcomes:
         components and keeps the rest, which is run as a variant.
     seed_sensitive: true
   - claim: supp-dipolar-clustering-similar
-    outcome: partially_reproduced
+    outcome: reproduced
     notebook: reproduce_jacobsen_2022_mobile.ipynb
     output: claim:supp-dipolar-clustering-similar
-    notes: This is the outcome that the second verification round agreed with, and a change to reproduced is
-      proposed. The criterion asks for a mean above 0 at 24 to 32 Hz in both windows. In this run, under the
-      claim's own seed, the best cluster meets it, but barely; +0.009 dB in the first window (3 of 7 components
-      above 0) and +0.030 dB in the second (4 of 7). Under the other four seeds the first window is below 0
-      (-0.031 to -0.077 dB) and the second above it (+0.061 to +0.076 dB), which is partially reproduced. The
-      run that was verified, made without fixed linear-algebra routines and not run here, had only the second
-      window above 0 under the claim's seed. So by the protocol's rule for seeds the outcome would now be reproduced,
-      while most draws support partially reproduced. The cluster has 7 components from 7 participants, a mean
-      residual variance of 4% and lies 15.5 mm from the region of interest (paper; 14 from 12, 7.1%, 19.4 mm).
+    notes: Reproduced narrowly, and under one of five seeds only. The criterion asks for a mean above 0 at 24
+      to 32 Hz in both windows and sets no minimum size. Under the claim's own seed, which decides the outcome,
+      the best cluster meets it, but barely; +0.009 dB in the first window (3 of 7 components above 0) and
+      +0.030 dB in the second (4 of 7). Under the other four seeds the first window is below 0 (-0.031 to
+      -0.077 dB) and the second above it (+0.061 to +0.076 dB), which is partially reproduced. The increase
+      in the second window is the stable part, and the result is not firm evidence for the paper's very similar
+      results. The deciding cluster is the least typical of the five. It is the smallest (7 components from
+      7 participants, against 9 to 12 components), has the largest spread (413 against 260 to 285) and lies
+      closest to the region of interest (15.5 against 22.7 to 24.6 mm). Its mean residual variance is 4% (paper;
+      14 components from 12 participants, 7.1%, 19.4 mm). The two windows under the five seeds of supp-pipeline-comparison,
+      which do not decide the outcome, are -0.027 and 0.087, -0.069 and 0.140, -0.066 and 0.048, -0.067 and
+      0.071, -0.065 and 0.084 dB, so none of these meets the criterion and one of ten seeds in all does. The outcome under the claim's own seed
+      changed with the version of the processing, in runs not repeated here; +0.071 and +0.006 dB in the first
+      (reproduced), -0.035 and +0.111 dB in the second (partially reproduced), and the present values since
+      the linear-algebra routines were fixed.
       Projected back to Cz, pipeline D gives the same small values (+0.009 and +0.030 dB), as each participant
       has one component in this cluster; the supplement (section 3) says that the pattern of pipeline D is
       not visible at Cz. The main analysis (pipeline E) has both windows above 0 at Cz (+0.179 and +0.152 dB),
@@ -808,22 +814,15 @@ outcomes:
       - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
         network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps (chunks
         of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes. The linear-algebra routines
-        are fixed (OPENBLAS_CORETYPE=Haswell), as the results otherwise differ slightly between processors.
+        are fixed for the whole notebook, as the results otherwise differ slightly between processors. This
+        takes two settings, OPENBLAS_CORETYPE=Haswell and NPY_DISABLE_CPU_FEATURES (numpy's AVX512 code turned
+        off).
       - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and the
         wavelets run on the continuous data of each condition.
       - The clustering of pipelines C and D reduces each measure to at most 10 principal components, a choice
         the supplement does not state, and fits dipoles in a spherical head on a 6 mm grid. Only the clustering
         is repeated under five seeds here. It uses this claim's own seed.
     seed_sensitive: true
-    proposed:
-      outcome: reproduced
-      reason: The protocol makes the outcome the one under the claim's own seed. With the linear-algebra routines
-        fixed, which makes runs repeat exactly, the best cluster under that seed has a mean above 0 at 24 to
-        32 Hz in both windows (+0.009 and +0.030 dB), which the criterion calls reproduced. It is a narrow
-        result. Only 3 and 4 of the 7 components are above 0, and the other four seeds give an increase in
-        the second window only, which is partially reproduced, as did the verified run under the claim's own
-        seed (-0.035 and +0.111 dB), made before the routines were fixed. The outcome would stay seed_sensitive.
-        The analysis is in the cell claim:supp-dipolar-clustering-similar.
 findings:
   - kind: metadata_error
     severity: critical
@@ -1449,3 +1448,34 @@ verifications:
           that the events file of sub-17 is the same in both. The finding says that those snapshots have one
           affected recording, names the test for the terrain effect with the 38-pair result, and points at
           the cell that shows it.
+  - date: '2026-12-30'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: Round 3. The one change of outcome proposed after round 2 (supp-dipolar-clustering-similar, from
+      partially_reproduced to reproduced) and the analysis behind it, in the code and stored outputs of the
+      full executed notebook, with the helper module and the claims file. It re-ran nothing, and no other claim
+      was reviewed. Report in transcripts/jacobsen-2022-mobile/verifier-3-report.md. Cell numbers in the reason
+      are those of that copy.
+    results:
+      - claim: supp-dipolar-clustering-similar
+        agrees: true
+        outcome: reproduced
+        reason: Yes, narrowly. Under the claim's own seed, both windows are above 0, +0.009 and +0.030 dB (cell
+          107). The criterion calls that reproduced and sets no minimum size. Four of five seeds give partially
+          reproduced, so the flag and the caveats must stay. The deciding cluster is the least typical of the
+          five. "Reproduced" here means that the sign criterion is met under the designated seed. It is not
+          firm evidence for the paper's "very similar results". If the protocol instead goes by the majority
+          of seeds, the outcome is partially_reproduced. I cannot confirm from my files that no other routine
+          set was tried. The notebook also does not show the statement that two runs gave the same numbers.
+        response: Outcome changed to reproduced and the proposal removed; seed_sensitive stays. The protocol
+          makes the outcome the one under the claim's own seed, not the majority's. The notebook's conclusion and
+          summary, the README and the notes give the narrow margin and the one seed of five, and the conclusion
+          and notes say that the deciding cluster is the smallest and most spread, though also the closest
+          to the region of interest. The windows of pipeline D under five more seeds are now printed, and
+          none of them has both above 0. They do not decide the outcome. Both settings that fix the linear-algebra
+          routines are now named in the notebook, the README, the helper module and this claim's deviations;
+          the deviations of the other EEG claims name only the first, and the second applies to them too.
+          On other routine sets, the transcript of the second revision (transcripts/jacobsen-2022-mobile/author-revise-2.md)
+          shows Sandybridge and Nehalem run on one recording, up to the ASR step only, to find why runs differed.
+          On repeats, the run after this round gave the same outputs as the run reviewed in every cell, apart
+          from times, log messages and the added table.
