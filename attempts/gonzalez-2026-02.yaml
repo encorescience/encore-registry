@@ -1,0 +1,1522 @@
+schema_version: 3
+id: gonzalez-2026-02
+datasets:
+  - archive: dandi
+    id: "001695"
+    version: 0.260319.2023
+    doi: 10.48324/dandi.001695/0.260319.2023
+    relation: primary
+paper: doi:10.1038/s41586-026-10481-z
+date: 2026-12-28
+entry: gonzalez-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52366912999
+inputs:
+  - what: The published pCCA code, read for the kernel, the bin width, the ridge, the surrogates and the cell
+      selection. The entry's own pCCA was compared with partial_CCA 0.1.0 while it was written.
+    source: https://github.com/joaqgonzar/pCCA-Hippocampus at commit ff57929
+outcomes:
+  - claim: methods-cell-counts
+    outcome: reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:methods-cell-counts
+    measured:
+      - 1171
+      - 676
+      - 708
+      - 275
+      - 74
+      - 119
+      - 191
+      - 42
+      - 41
+      - 56
+    notes: Counting RSC units that are not narrow interneurons (reading b, the code's rule), every count is
+      within tolerance. Novel maze 1171 CA1, 676 CA3, 708 RSC; two mazes 275, 74, 119; SiNAPS 191 CA1, 42 CA2,
+      41 CA3, 56 DG. The only difference from the paper is 275 against 272 two-maze CA1 cells. Under reading
+      (a), units labelled pyramidal, RSC has 207 novel-maze and 24 two-maze cells, far from 708 and 119.
+  - claim: fig1e-weight-overlap
+    outcome: reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:fig1e-weight-overlap
+    notes: Pooled over cells (reading a) every pair is positive. Neuropixels CA1 r = 0.53 (n = 952), CA3 0.54
+      (633), RSC 0.52 (585), each p < 1e-40; SiNAPS CA1 r = 0.74, 0.61 and 0.56 (p < 2e-5). The two SiNAPS
+      pairs with DG rest on one session, the only one with a significant CA1-DG dimension, and do not reach
+      the paper's bound of P < 1e-20. All five seeds agree (lowest pooled r 0.45). With the published code's
+      magnitude, max(w) without the absolute value first, one of the six pairs fails.
+    deviations:
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: fig1f-gini-decrease
+    outcome: reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:fig1f-gini-decrease
+    notes: Session medians are CA3 0.490, CA1 0.412, RSC 0.351, Page's L p = 0.004 (reading a, all significant
+      dimensions, 10 sessions). All six readings meet the criterion (p 0.002 to 0.008), as do the variants
+      with the two-maze sessions and all five seeds.
+    deviations:
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: fig1g-rotation-within-vs-across
+    outcome: partially_reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:fig1g-rotation-within-vs-across
+    seed_sensitive: true
+    notes: Only reading (b), half-window against the whole session, meets the criterion. Its median within
+      angle is 42.9 deg against 73.0 deg across, smaller in 10 of 13 sessions, p = 0.021. Under (a), complementary
+      halves, the within angle is 76.0 deg (p = 0.15), and under (c), first against second half, 78.3 deg (p
+      = 0.057, in the opposite direction). These fits keep the whole session's number of dimensions. Reading
+      (b) compares a subspace with one fitted partly on the same data, so its within angle is small by construction.
+      Seeds plus 1000, 2000 and 3000 meet no reading, plus 4000 meets (b). The rule of a significant dimension
+      in two CA1 subspaces gives 13 sessions, the legend's number. The Results name separate parts of the recording
+      as the control, which readings (a) and (c) follow and which fail, so the claim is partially reproduced.
+      A comparison added in the second round, for the claim's seed, tests separate halves whose filtered activity
+      does not overlap, each with its own number of dimensions. The within angle is then 56.1 deg, against
+      72.8 deg between the two subspaces across the same halves (smaller in 12 of 12 sessions, p = 0.0005),
+      which supports the paper. Against the whole-session angle it is not significant (56.5 against 73.0 deg,
+      9 of 13, p = 0.22). It is not one of the claims file's readings and was chosen after they were seen,
+      so the outcome stays. With M05_ses-20240731 as deposited, reading (b) still passes (p = 0.027) and (a)
+      and (c) fail.
+    deviations:
+      - The within-subspace comparison is not fully described in the Methods. The three readings of the claims
+        file are run and only (b), whose two fits share data, passes. The half-window fits keep the number
+        of dimensions of the whole session, an assumption.
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+    assumed: true
+  - claim: ed5a-min-angle
+    outcome: reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:ed5a-min-angle
+    notes: Within against across is 12.5 against 35.4 deg under reading (b), smaller in 10 of 10 sessions,
+      p = 0.002, and 28.6 against 35.4 deg under (a), p = 0.004. Reading (c) shows no difference (31.7 deg,
+      p = 0.70). All five seeds agree. The fits on part of a session keep the number of dimensions of the whole
+      session, an assumption. With halves that do not overlap and have their own dimensions (claim's seed),
+      within is 31.0 against 45.9 deg across the same halves (9 of 9 sessions, p = 0.004), and 33.3 against
+      35.4 deg for the whole session (p = 0.49). With M05_ses-20240731 as deposited, (a) and (b) pass with
+      the same p-values and (c) fails.
+    deviations:
+      - The fits on part of a session, used for the within angle, keep the number of dimensions of the whole
+        session, an assumption.
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+    assumed: true
+  - claim: ed5b-ca3-rsc-rotation
+    outcome: not_reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:ed5b-ca3-rsc-rotation
+    notes: No reading meets the criterion in either region. CA3 across is 45.3 deg, against within angles of
+      73.1 (a), 51.8 (b) and 77.1 deg (c); under (a) and (c) the difference is significant in the opposite
+      direction (p = 0.010). RSC across is 58.8 deg against 67.9, 41.2 and 69.7 deg (p 0.19 to 0.23). All five
+      seeds agree. The fits on part of a session keep the number of dimensions of the whole session, an assumption.
+      With halves that do not overlap and have their own dimensions (claim's seed), RSC is 50.3 deg within
+      against 74.4 deg across the same halves (8 of 8 sessions, p = 0.008), and CA3 shows no difference (60.0
+      against 74.2 deg, 4 of 7, p = 0.47). Against the whole-session angle neither region passes (p = 0.43
+      and 0.49). The claim names both regions, and this comparison is not one of the claims file's readings,
+      so the outcome stays. With M05_ses-20240731 as deposited no reading passes either.
+    deviations:
+      - The fits on part of a session, used for the within angle, keep the number of dimensions of the whole
+        session, an assumption.
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+    assumed: true
+  - claim: ed5c-hippocampus-rotates-more
+    outcome: partially_reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:ed5c-hippocampus-rotates-more
+    seed_sensitive: true
+    notes: The CA1 angle exceeds the RSC angle by a median of 7.9 deg, p = 0.10 (n = 11); with the Methods'
+      median of sines 8.9 deg, p = 0.10. CA3 against RSC p = 0.97, CA3 against CA1 p = 0.18. The seeds plus
+      1000, 2000 and 4000 give p = 0.019, 0.010 and 0.032, and plus 3000 gives 0.054, always with CA1 larger,
+      so the test sits at the threshold. Ten sessions have significant dimensions in both CA3 subspaces, as
+      in the legend. One session has no estimate, because its RSC has seven cells. CA1 is larger under every
+      seed and passes under three of five, so the claim is partially reproduced.
+    deviations:
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: ed6-cca-same-rotation
+    outcome: partially_reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:ed6-cca-same-rotation
+    seed_sensitive: true
+    notes: (1) The CCA across angle, 70.3 deg, exceeds the pCCA within angle under reading (b) of the within
+      angle (51.9 deg, p = 0.014) and not under (a) (80.2 deg). The CCA and pCCA across angles differ by a
+      median of 3.0 deg (p = 0.037). (2) Weight magnitudes correlate at r = 0.89 to 0.99. (3) The first correlation
+      is smaller for pCCA in 35 of 36 session pairs (p < 0.001 for each pair). With the four other seeds part
+      (1) fails under every reading; parts (2) and (3) hold under all. Part (1) rests on a within angle whose
+      two fits share data, so the claim is partially reproduced. The fits on part of a session keep the number
+      of dimensions of the whole session, an assumption. With halves that do not overlap and have their own
+      dimensions, the within angle is 58.3 deg and part (1) passes for the claim's seed (p = 0.027).
+    deviations:
+      - The fits on part of a session, used for the within angle, keep the number of dimensions of the whole
+        session, an assumption.
+      - Part (1) rests on the same choice of within angle as fig1g-rotation-within-vs-across.
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+    assumed: true
+  - claim: ed7-feedforward-lags
+    outcome: partially_reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:ed7-feedforward-lags
+    notes: CA1 leads RSC (0.98 of 50 dimensions, p = 9e-15) and CA3 leads RSC (0.96 of 28, p = 5e-8). CA3 does
+      not lead CA1. Its asymmetry has the opposite sign under reading (a), with only 0.31 of 64 dimensions
+      in the stated direction (p = 0.071; p = 0.026 with 8 ms steps), and the peak lag of reading (b) gives
+      p = 0.079. All five seeds agree.
+    deviations:
+      - The asymmetry measure is not defined in the paper; both readings of the claims file are run and agree.
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: fig1i-rnn-rotation
+    outcome: partially_reproduced
+    notebook: 4_rnn.ipynb
+    output: claim:fig1i-rnn-rotation
+    assumed: true
+    notes: Networks with fixed input and output weights learn worse in 10 of 10 sessions (test loss 8.98 against
+      0.96 under reading (a) and 8.61 against 0.95 under (b), p = 0.002), at both training lengths and under
+      all seeds. Loss and rotation are not negatively correlated in most sessions. At 500 epochs r < 0 with
+      p < 0.05 in 0 of 10 sessions under (a) and 3 of 10 under (b), and the median r is 0.37 and 0.25; at 200
+      epochs it is 0 and 2 of 10, with 0.31 and 0.14. The angle falls during training, from 85 to 68 deg under
+      (a) and from 83 to 81 deg under (b). All five seeds agree. The networks learn very little. Their test
+      R2 has a median of 0.014 under (a) and 0.001 under (b), and a least-squares map does about as well. The
+      fixed networks' loss mostly reflects an untrained readout that cannot shrink, so their deficit says little
+      about rotation. The rotation starts near 85 deg, which leaves it little room to grow. Training on all
+      windows for 20 epochs gives a test R2 of 0.016 and an angle that falls to 49 deg. When the output kernel
+      starts at 45 deg to the input kernel, the angle grows to 76 deg and falls in loss go with it in 8 of
+      10 sessions (median r = -0.58), which is the paper's pattern. The paper gives no starting angle, 45 deg
+      is this attempt's choice, and those networks also explain about 1% of the variance, so the outcome stays.
+    deviations:
+      - The network is written in JAX, from the Methods' Keras description.
+      - Training uses 400 windows of 100 bins and tests on 134, spread over the first 75% and the last 25%
+        of running; the paper does not give the amount of data, the batch size or the plateau rule. The learning
+        rate follows the test loss. The 200 steps of the legend are run as 200 epochs.
+      - Rotation is the largest principal angle between the input and output kernels in the hidden space, the
+        claims file's assumption.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+  - claim: fig2c-weights-across-mazes
+    outcome: reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:fig2c-weights-across-mazes
+    measured: 0.419
+    seed_sensitive: true
+    notes: R = 0.419 (n = 447 cells, p = 2e-20) with one value per cell (reading b), inside the tolerance of
+      0.414 to 0.506, near its edge. With one value per cell and subspace (a) R = 0.372. Reading (b) gives
+      0.473, 0.469, 0.348 and 0.359 under the seeds plus 1000 to 4000, so the last two are outside the tolerance
+      and the claim would be partially reproduced. The correlation is positive and significant under all.
+    deviations:
+      - The three two-maze sessions were found from the gap in their position timestamps, as their description
+        does not name them.
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+  - claim: fig2d-cross-maze-generalization
+    outcome: reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:fig2d-cross-maze-generalization
+    notes: With halves of the trials (reading a, the legend's), the correlation above multiunit activity is
+      lower across mazes than within for CA1-CA3 (-0.025 against 0.128, p = 0.0007), CA1-RSC (-0.011 against
+      0.123, p = 0.004) and CA3-RSC (-0.005 against 0.035, p = 0.011), and the six cross-maze differences are
+      not distinguishable from zero (p = 0.16, 1, 0.44). With alternate trials (b) the drop holds for CA1-CA3
+      only (p = 0.025; CA1-RSC 0.22, CA3-RSC 0.061). Alternate trials are runs in opposite directions, so (b)
+      fits on one direction and tests on the other, and its failure is not evidence against the claim. When
+      pairs of runs alternate, so that both sides hold both directions, the drop holds for all three (p = 0.0007,
+      0.004 and 0.0007). With M05_ses-20240731 as deposited the p-values of the halves and of the pairs are
+      the same. A signed-rank test of six values cannot give p below 0.03, so the second part is weak evidence.
+    deviations:
+      - Trials are split at the turning points of the median-filtered position, as the files do not hold trials.
+        Each trial is one run in one direction.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: ed8de-rates-and-information-stable
+    outcome: partially_reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:ed8de-rates-and-information-stable
+    assumed: true
+    notes: Firing rates are stable. Log rates correlate at r = 0.81 (n = 463) and do not differ (p = 0.65),
+      although one session alone does (p = 0.0005). Mutual information changes by a median of 40% over significant
+      dimensions (a) and 20% over all dimensions (b), above the 10% taken as small. All five seeds agree. The
+      10% limit decides this part, and the paper gives no such limit.
+    deviations:
+      - The 10% threshold for a small change is the claims file's assumption.
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+  - claim: ed9-weights-not-spatial
+    outcome: reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:ed9-weights-not-spatial
+    notes: In novel-maze sessions 46 of 142 dimensions (0.32) have spatial projections and 52 of 142 (0.37)
+      spatial weights, against 0.05 by chance. In two-maze sessions the shares are 0.34 and 0.22. All are below
+      half under all five seeds (0.16 to 0.37), and well above chance.
+    deviations:
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: ed10-odor-vs-maze
+    outcome: reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:ed10-odor-vs-maze
+    notes: No rank-sum test of the four odor sessions against the 12 maze sessions is significant. For dimensions
+      and first correlation, CA1-CA3 gives p = 0.43 and 0.81, CA1-RSC 0.30 and 0.40, CA3-RSC 0.54 and 0.54.
+      All five seeds agree. With four sessions the test has little power; the median CA1-RSC dimensionality
+      is 2 against 3.5.
+    deviations:
+      - The odor blocks are over an hour long, so their covariances use every fourth bin and their surrogates
+        every eighth.
+      - The paired reading (b) has three animals and cannot reach 0.05; its animal means are printed.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: ed10d-odor-specificity
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notes: The odor table of all four odor sessions names every odor "Odor 1" and repeats each onset in three
+      identical rows, so the odors cannot be told apart. The index and its window are also not defined in the
+      paper.
+  - claim: fig3b-members-fire-more
+    outcome: reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:fig3b-members-fire-more
+    notes: "Members against non-members, median rates in Hz: CA1 0.72 against 0.36 (from CA1-CA3, p = 6e-10)\
+      \ and 0.70 against 0.35 (from CA1-RSC, p = 6e-12), CA3 0.87 against 0.33 (p = 1e-11), RSC 5.9 against\
+      \ 1.2 (p = 2e-9). CA1-CA3 over the supplement's 10 sessions and percentiles over the pooled cells give\
+      \ the same."
+    deviations:
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: fig3b-members-burst-more
+    outcome: partially_reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:fig3b-members-burst-more
+    notes: The hippocampal part holds under every reading. With a 6 ms interval the fraction of spikes in bursts
+      is 0.124 against 0.099 in CA1 (p = 0.0002) and 0.251 against 0.192 in CA3 (p = 2e-5). The absence in
+      RSC does not hold. RSC members also burst more, 0.053 against 0.032 (p = 0.013), and more strongly in
+      bursts per second (p = 2e-6). A 9 ms interval gives the same. So do the files' own burst index (Mizuseki
+      et al. 2012; RSC p = 4e-5), the supplement's 10 sessions and percentiles over the pooled cells.
+    deviations:
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: fig3c-members-deep
+    outcome: partially_reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:fig3c-members-deep
+    assumed: true
+    notes: Under the anatomical reading (a), CA1 members of CA1-CA3 lie 23 um deeper by the medians (p = 0.001).
+      CA1 members of CA1-RSC (p = 0.28), CA3 (p = 0.41) and RSC (p = 0.092) show no significant difference.
+      Reading (b) fails everywhere. Over the supplement's 10 sessions CA1 gives p = 0.0003 and CA3 p = 0.33.
+      With percentiles over the pooled cells RSC also passes (p = 0.016) and CA3 does not (p = 0.46).
+    deviations:
+      - The deep direction is not stated in the paper. Deep is taken as dorsal in CA1 and as ventral in CA3
+        and RSC, the signs Supplementary Fig. 9b shows for members.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: fig3d-deep-spatial-superficial-odor
+    outcome: partially_reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:fig3d-deep-spatial-superficial-odor
+    assumed: true
+    notes: For navigation, weights of deep (dorsal) cells are larger, 0.110 against 0.088 (p = 0.0005, n =
+      1011 cells). For odor there is no difference, 0.095 against 0.102 (p = 0.55, n = 484, four sessions).
+      All five seeds agree.
+    deviations:
+      - Deep CA1 is taken as dorsal of the midplane, as in fig3c-members-deep.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: fig3d-visual-deep
+    outcome: blocked
+    blocked_by: too_large
+    notes: The claim needs the Allen Visual Coding Neuropixels sessions. The 26 functional connectivity sessions
+      are public as DANDI:000022 (version 0.251116.2247, 375 GB with the LFP). The supplement reports 44 sessions
+      for its Allen analysis, so the brain observatory sessions of DANDI:000021 are probably needed as well.
+      The run did not fit the time of this attempt. The block is one of computing time and not of access, since
+      the files can be streamed, and the test waits for a new attempt.
+  - claim: ed13-allen-ca1-v1
+    outcome: blocked
+    blocked_by: too_large
+    notes: The claim needs the Allen Visual Coding Neuropixels sessions. The 26 functional connectivity sessions
+      are public as DANDI:000022 (version 0.251116.2247, 375 GB with the LFP). The supplement's 44 sessions
+      exceed them, so the brain observatory sessions of DANDI:000021 are probably needed as well. The run did
+      not fit the time of this attempt. The block is one of computing time and not of access, since the files
+      can be streamed, and the test waits for a new attempt.
+  - claim: ed11a-first-dimension-variance
+    outcome: reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:ed11a-first-dimension-variance
+    seed_sensitive: true
+    notes: The first dimension's CA1 variance exceeds the mean of the other significant dimensions (a) by 0.16
+      in CA1-CA3 and 0.17 in CA1-RSC (9 of 9 sessions each, p = 0.004), and that of all other dimensions (b)
+      by 0.32 (p = 0.024) and 0.30 (p = 0.001). Reading (b) holds under all five seeds, so only reading (a)
+      depends on the seed. Under the four other seeds, (a) misses 0.05 for at least one pair (p up to 0.13),
+      always with a positive median.
+    deviations:
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: fig4c-members-preserve-manifold
+    outcome: reproduced
+    notebook: 3_manifolds.ipynb
+    output: claim:fig4c-members-preserve-manifold
+    assumed: true
+    notes: Members are higher on all three measures for both subspaces. For CA1-CA3, members against non-members,
+      alignment is 0.44 against 0.07 (p = 0.0005), spatial index 0.34 against 0.14 (p = 0.0005) and temporal
+      index 0.19 against 0.11 (p = 0.034). For CA1-RSC they are 0.43 against 0.05, 0.35 against 0.12 and 0.20
+      against 0.09 (each p = 0.0005). All five seeds agree, and so does the variant with a 500 ms standard
+      deviation. Alignment stays well below 1, so members keep the manifold in part. UMAP got the rows in time
+      order, which raises the temporal index of quiet cells (see ed14c-subsampled-members). With the rows in
+      random order all six tests hold (temporal index 0.19 against 0.08 and 0.20 against 0.07, each p = 0.0005).
+      In time order they also hold over the supplement's 10 sessions for CA1-CA3 (each p = 0.002).
+    deviations:
+      - Every fifth 40 ms bin is embedded, for time. A check on all bins in two sessions gave the same order.
+      - UMAP settings are the package defaults (15 neighbours, min_dist 0.1), an assumption, with 200 epochs.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: ed14c-subsampled-members
+    outcome: partially_reproduced
+    notebook: 3_manifolds.ipynb
+    output: claim:ed14c-subsampled-members
+    assumed: true
+    notes: Members exceed non-members in alignment and in the spatial index at every quantile, for both subspaces
+      (p < 0.02). The temporal index mostly fails. At the 25th percentile CA1-CA3 members are lower than non-members
+      (0.087 against 0.132, p = 0.043), and CA1-RSC does not differ (0.085 against 0.122, p = 0.11). It holds
+      only for CA1-RSC at the 75th. All five seeds agree. The temporal index is unsafe in this test. UMAP gets
+      the bins in time order, and bins in which every cell is silent are identical, so it links them to their
+      neighbours in time. At the 25th percentile the index rises with the share of silent bins (rank correlation
+      0.76). With the rows in random order that correlation is -0.48, members are no longer lower, and the
+      temporal index holds for both subspaces at the 50th and 75th percentiles. At the 25th it still shows
+      no difference (0.052 against 0.028, p = 0.85, and 0.038 against 0.034, p = 0.092). In random order the
+      claim's seed and three others give the same outcome, and the seed plus 1000 meets every test for CA1-RSC
+      only, as does random order on every fifth bin. The supplement's 10 sessions for CA1-CA3 change nothing.
+      The part that fails is the temporal index at the 25th percentile, for which the paper's own figure marks
+      no significance (Supplementary Fig. 5c), so this is weak evidence against the paper.
+    deviations:
+      - Every tenth 40 ms bin is embedded, for time.
+      - UMAP settings are the package defaults (15 neighbours, min_dist 0.1), an assumption, with 200 epochs.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+      - The rows were in time order when embedded, which raises the temporal index of quiet cells. The run
+        with random row order is shown beside it.
+  - claim: ed16-place-field-stability
+    outcome: reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:ed16-place-field-stability
+    notes: In CA1 the entropy of the normalised fields does not differ (p = 0.64 and 0.68), and members' fields
+      are more stable over trials, R = 0.35 against 0.19 (CA1-CA3) and 0.34 against 0.17 (CA1-RSC), in 11 of
+      11 sessions (p = 0.001). Stability is also higher in CA3 and RSC. The CA3 entropy differs slightly (p
+      = 0.020). All five seeds agree.
+    deviations:
+      - The correlation of raw trial rates favours cells with more spikes, and members fire more; the paper's
+        measure has the same property.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: fig4e-peer-prediction
+    outcome: reproduced
+    notebook: 3_manifolds.ipynb
+    output: claim:fig4e-peer-prediction
+    notes: Members beat non-members in every comparison. Median R2 is 0.117 against 0.010 from CA3 to CA1,
+      0.138 against 0.039 from CA1 to RSC, and 0.21 against 0.09 and 0.22 against 0.10 within CA1 (each p =
+      0.0005). Members beat position as one linear regressor in both directions (p = 0.003 and 0.0005). Against
+      position in 2.5 cm bins they win from CA1 to RSC (0.138 against 0.065, p = 0.0005) and not from CA3 to
+      CA1 (0.117 against 0.077, p = 0.30). All five seeds agree. With a 500 ms standard deviation all comparisons
+      hold; with contiguous test blocks the CA3 to CA1 comparison with position fails in both forms. The outcome
+      takes position as one regressor, the plain reading of the Methods.
+    deviations:
+      - The paper does not say how position enters the regression. The outcome rests on position as one linear
+        regressor; in 2.5 cm bins the CA3 to CA1 comparison would fail.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+    assumed: true
+  - claim: fig5b-post-sleep-reactivation
+    outcome: partially_reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:fig5b-post-sleep-reactivation
+    notes: In NREM the correlation rises after the maze for CA1-CA3 (0.002 to 0.033, 11 of 12 sessions, p =
+      0.002) and for CA1-RSC (0.0047 to 0.0057, 11 of 12, p = 0.001). In ripples CA1-CA3 rises (-0.015 to 0.075,
+      p = 0.001). CA1-RSC also rises in ripples over all 12 sessions (0.019 to 0.026, p = 0.043), where the
+      paper has no significant change. In the 11 sessions with a significant dimension that test gives p =
+      0.067, the paper's pattern. Over the supplement's 10 sessions CA1-CA3 rises in 10 of 10 (p = 0.002) in
+      NREM and in ripples. With M05_ses-20240731 as deposited every p-value is the same.
+    deviations:
+      - Ripples are those of the files' table, which holds few for M01_ses-20240312 and M01_ses-20240313.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: fig5b-pre-sleep-near-zero
+    outcome: partially_reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:fig5b-pre-sleep-near-zero
+    measured:
+      - 1.25
+      - 2.09
+      - -3.08
+      - 2.55
+    notes: For sessions with a significant dimension (a) the t values are 1.25 (CA1-CA3 NREM), 2.09 (CA1-RSC
+      NREM), -3.08 (CA1-CA3 ripples) and 2.55 (CA1-RSC ripples), with p = 0.24, 0.063, 0.012 and 0.029. The
+      two CA1-RSC values are within tolerance and the two CA1-CA3 values are not. The signs and the significance
+      pattern match the paper's printed statistics. The rule gives 11 sessions for CA1-CA3, against 10 in the
+      paper. Over the supplement's sessions (10 for CA1-CA3, 12 for CA1-RSC) the t values are 0.70, 1.88, -3.24
+      and 2.20, of which only CA1-RSC NREM is within tolerance. With M05_ses-20240731 as deposited, CA1-RSC
+      ripples give t = 2.07 and p = 0.063 over the supplement's sessions, so the paper's significance pattern
+      no longer holds there. Reading (a) was not run as deposited.
+    deviations:
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+  - claim: ed17c-weights-stable-ca1-rsc
+    outcome: reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:ed17c-weights-stable-ca1-rsc
+    notes: CA1 weights correlate between pre- and post-maze NREM at a median r of 0.70 for CA1-RSC and 0.38
+      for CA1-CA3, higher for CA1-RSC in 10 of 12 sessions, p = 0.005. For the partner region's weights the
+      difference is not significant (0.79 against 0.54, p = 0.064).
+    deviations:
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: ed17d-ca1-ca3-aligns-after-maze
+    outcome: partially_reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:ed17d-ca1-ca3-aligns-after-maze
+    seed_sensitive: true
+    notes: The CA1-CA3 angle falls by a median of 3.4 deg from pre- to post-maze sleep, in 6 of 10 sessions,
+      p = 0.28. CA1-RSC does not change (p = 0.52). The seeds plus 1000 to 4000 give p = 0.084, 0.083, 0.19
+      and 0.027, so the last meets the criterion. With the partner region's weights (a variant) the stated
+      pattern holds under all five seeds. CA1-CA3 falls by 4.3 to 10.4 deg (p = 0.006 to 0.027) and CA1-RSC
+      does not (p = 0.10 to 0.37). The claim is partially reproduced, as it holds for the partner weights and
+      not for the CA1 weights.
+    deviations:
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+  - claim: fig5d-replay-and-subspace-correlation
+    outcome: not_reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:fig5d-replay-and-subspace-correlation
+    seed_sensitive: true
+    notes: No reading shows a relation between an event's replay score and its subspace correlation. For all
+      events and a median split, CA1-CA3 high against low gives KS p = 0.94 and session p = 0.52, CA1-RSC 0.97
+      and 0.47. CA1-CA3 has 1,777 events in 11 sessions, with a mean absolute score of about 1.24 in both halves,
+      and CA1-RSC has 1,889. The seeds plus 3000 and 4000 each have one of eight readings in which a test holds,
+      which would be partially reproduced. With the smoothed population rate events are about 3 times as many,
+      and one of eight readings has a test that holds, in the paper's direction for CA1-RSC (signed score,
+      ripple events, median split, p = 0.027).
+    deviations:
+      - The score's sign is not described, so the absolute and the signed score are both tested.
+      - The population rate for candidate events uses 10 ms bins without smoothing; a variant smooths it with
+        a 15 ms Gaussian.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: fig5e-population-ccg
+    outcome: reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:fig5e-population-ccg
+    notes: Over the entire sleep epochs (reading a) CA3 to CA1 rises (session mean change +0.00036, 11 of 12
+      sessions, p = 0.001) and CA1 to RSC falls (-0.00022, 11 of 12, p = 0.009). Pairs pooled give the same
+      directions (p = 7e-119 and 2e-9), with small shifts, as 54% of 55,622 CA3-CA1 pairs rise and 49% of 73,263
+      CA1-RSC pairs rise. In NREM only (b), pairs pooled agree and the session tests do not reach 0.05 (p =
+      0.064 and 0.13). With M05_ses-20240731 as deposited the session tests give the same p-values.
+    deviations:
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: fig5f-member-ccg
+    outcome: partially_reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:fig5f-member-ccg
+    notes: Part (1) holds. Over the entire sleep epochs CA3 member to CA1 member correlations rise (0.0003
+      to 0.0011, 10 of 12 sessions, p = 0.009), and those from CA3 non-members do not (p = 0.15). In part (2)
+      CA1 member to RSC member pairs do not change (p = 0.68), and the fall for CA1 non-members (0.0007 to
+      0.0002, 10 of 12 sessions) misses the threshold at p = 0.052. In NREM part (1) holds as well (p = 0.009
+      and 0.97) and the fall does not (p = 0.15). Over the supplement's 10 sessions CA3 members rise in 10
+      of 10 (p = 0.002) and CA3 non-members rise too (p = 0.049), so part (1) sits at the threshold. With M05_ses-20240731
+      as deposited the p-values are 0.007, 0.27, 0.85 and 0.052.
+    deviations:
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: ed17g-rsc-rates-stable
+    outcome: reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:ed17g-rsc-rates-stable
+    notes: RSC rates do not differ between pre- and post-maze sleep. The medians are 6.4 and 6.6 Hz over entire
+      epochs, median change -0.5%, p = 0.73, and p = 0.23 in NREM. Single sessions change by -40% to +17%,
+      so the result is an absence of a common direction.
+    deviations:
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: ed15-sorting-quality
+    outcome: not_reproduced
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:ed15-sorting-quality
+    notes: Members have higher refractory violation estimates in CA1 (medians 0.25 against 0.15, p = 0.041,
+      and 0.31 against 0.16, p = 0.005) and in CA3 (0.16 against 0, p = 0.0005), and not in RSC (p = 0.37).
+      Presence ratios do not differ. Members also fire more, and the estimate has more power to be above zero
+      in cells with more spikes, which this test does not separate. Without the estimate's ceiling of 0.5,
+      CA1 from CA1-CA3 no longer differs (p = 0.31), CA1 from CA1-RSC (p = 0.020) and CA3 (p = 0.002) do. Members
+      pass a violation limit of 0.5 at least as often as non-members (0.79 to 0.99 against 0.75 to 0.98). The
+      paper's own test gives p = 0.005 in CA3 (Supplementary Fig. 6), which fails the criterion as well. The
+      outcome is therefore weak evidence against the paper.
+    deviations:
+      - The noise measure is not tested, as the files hold no single waveforms.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: ed3b-weights-across-bins
+    outcome: reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:ed3b-weights-across-bins
+    notes: Every comparison is positive with p < 0.05 in at least 10 of 12 sessions, with median r between
+      0.88 and 1.00, for both smoothing readings.
+    deviations:
+      - No surrogates are used, as only the first dimension is compared.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: ed12-subsampled-weights
+    outcome: reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:ed12-subsampled-weights
+    seed_sensitive: true
+    notes: Pooled correlations are positive with p < 0.05 at every quantile (reading a). At the 25th percentile
+      they are 0.13 to 0.54, at the 50th 0.54 to 0.85, at the 75th 0.71 to 0.87. The weakest is CA3 in CA3-RSC
+      at the 25th percentile (r = 0.13, p = 0.039, two sessions left with significant dimensions). Under the
+      seed plus 1000 that value is 0.07 and not significant, so the claim would be partially reproduced; the
+      other seeds agree with the first. Seeds plus 1000 to 4000 redraw the subsampling only.
+    deviations:
+      - The subsampling quantiles are the quartiles, a standard choice named by the criterion.
+      - The four other seeds redraw the subsampling and reuse the surrogate thresholds of the first seed, for
+        time.
+      - Surrogate covariances use every fourth 0.8 ms bin, for time. On one session every bin, every second
+        and every fourth bin gave the same dimensions.
+      - The behaviour clock of M05_ses-20240731 is moved by 5.75 s against the spikes, because the deposited
+        position runs late in that session (notebook 1, finding on the clock). The other sessions are used
+        as deposited.
+  - claim: ed8c-two-maze-remapping
+    outcome: reproduced
+    notebook: 1_subspaces.ipynb
+    output: claim:ed8c-two-maze-remapping
+    assumed: true
+    notes: With rate maps normalised to each cell's peak, the median population vector correlation between
+      mazes is 0.42 (reading a) and 0.41 (b), under the 0.5 taken as remapping, while two halves of maze 1
+      give 0.81. The real correlations are above the shifted surrogates (0.37 and 0.38, p < 1e-10), so some
+      of the map is kept. With raw rates the median is 0.93 and 0.88, because the cells' mean rates dominate,
+      and the claim would fail. All five seeds agree. The outcome depends on the limit of 0.5 and on the peak
+      normalisation, and the paper names neither.
+    deviations:
+      - The threshold of 0.5 is the claims file's assumption, and peak normalisation is this attempt's; the
+        paper names neither.
+findings:
+  - kind: metadata_error
+    about: data
+    severity: critical
+    statement: In M05_ses-20240731 the position and speed run about 6 s behind the spikes and the LFP. Decoding
+      position from spikes gives a median error of 24.4 cm as deposited and 9.9 cm with the behaviour moved
+      by 6 s. The best shift is 6.0, 6.0 and 6.5 s in the three thirds of the maze, and between 5.75 and 6.25
+      s in steps of 0.25 s; the analysis uses 5.75 s. The theta ratio follows speed only after that shift (r
+      = 0.20 against -0.04). The data check of the notebook shows the other 14 maze sessions aligned. The file
+      has no note of it. Its position timestamps are irregular (235 of 65,114 intervals differ from 40 ms by
+      more than 5 ms, and the last 150 frames are less than 1 ms apart), which does not show that there is
+      a shift or how large it is.
+    notebook: 1_subspaces.ipynb
+    output: finding-position-clock
+  - kind: metadata_insufficient
+    about: data
+    severity: major
+    statement: In the four odor sessions the stimulus table names every odor "Odor 1" and holds three identical
+      rows for each odor onset. The identity of the odors is lost, so no analysis by odor is possible.
+    notebook: 2_cells_and_sleep.ipynb
+    output: finding-odor-identity
+  - kind: metadata_error
+    about: data
+    severity: major
+    statement: The three two-maze sessions (M01_ses-20240318, M02_ses-20240318, M03_ses-20240624) have the
+      description of the novel-maze sessions, "Novel Maze Session with Pre and Post sleep", and no epoch marks
+      the change of maze. They can be found only from a gap of 128, 119 and 22 s in the position timestamps.
+    notebook: 1_subspaces.ipynb
+    output: finding-two-maze-unlabelled
+  - kind: metadata_error
+    about: data
+    severity: major
+    statement: In the three SiNAPS sessions x_position_probe equals y_position_probe for every unit, so one
+      of the two coordinates is missing. The recordings last 0.6, 0.9 and 1.0 h.
+    notebook: 1_subspaces.ipynb
+    output: finding-sinaps-depth
+  - kind: data_missing
+    about: data
+    severity: major
+    statement: The ripple table of M01_ses-20240312 holds 97 ripples, while a detection in the session's LFP
+      finds 713. For M01_ses-20240313 it is 1804 against 3365, and for M02_ses-20240313 3421 against 3842.
+      Ripples in the first two sessions seem incomplete.
+    notebook: 2_cells_and_sleep.ipynb
+    output: finding-few-ripples
+  - kind: metadata_error
+    about: data
+    severity: minor
+    statement: The position of M05_ses-20240729 is in metres (-0.5 to 0.6), and in centimetres in the other
+      sessions.
+    notebook: 1_subspaces.ipynb
+    output: finding-position-units
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    statement: The label "Pyramidal Cell" gives 207 RSC cells in the novel-maze sessions. The paper's 708 are
+      the RSC units not labelled as narrow interneurons, wide interneurons included. The files do not say so.
+    notebook: 1_subspaces.ipynb
+    output: claim:methods-cell-counts
+  - kind: paper_inconsistency
+    about: paper
+    statement: The Results call the pre-maze correlations not different from zero except CA1-RSC in ripples,
+      while the statistics printed for CA1-CA3 in ripples are S(9) = -4.56, P = 0.001.
+    notebook: 2_cells_and_sleep.ipynb
+    output: claim:fig5b-pre-sleep-near-zero
+  - kind: paper_inconsistency
+    about: paper
+    statement: The burst interval is 6 ms in the Results and 9 ms in the Methods, and the RNN is trained for
+      500 epochs in the Methods and 200 steps in the legend of Figure 1i.
+  - kind: code_mismatch
+    about: paper
+    statement: The paper's code smooths spikes with a Gaussian of 2.5 ms standard deviation where the Methods
+      give 10 ms, and takes a cell's magnitude as max(w) without the absolute value first.
+    notebook: 1_subspaces.ipynb
+    output: claim:fig1e-weight-overlap
+  - kind: methods_unavailable
+    about: paper
+    statement: The comparison behind the within-subspace angle is not fully described. Figure 1g depends on
+      it, as only a half-window compared with the whole session gives the paper's direction. Question for the
+      authors, what was each half-window subspace compared with?
+    notebook: 1_subspaces.ipynb
+    output: claim:fig1g-rotation-within-vs-across
+  - kind: methods_unavailable
+    about: paper
+    statement: The published code (joaqgonzar/pCCA-Hippocampus at ff57929) covers the pCCA and not most analyses.
+      Not defined in the paper or the code are the RNN's rotation measure, sequence length and plateau rule,
+      the lag asymmetry, the UMAP settings, the alignment score, the sign of the replay score, the odor specificity
+      index, how position enters peer prediction, and which direction along the shank is deep. Question for
+      the authors, can the analysis code for these be shared?
+  - kind: metadata_error
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: In all 15 maze files position has unit 'centimeters' and conversion 0.01, while the stored values are
+      already centimetres in 14 of them (a track of 94 to 111 units). Applying the conversion gives a track about
+      1 cm long.
+    notebook: earlier_findings.ipynb
+    output: earlier-finding-4
+  - kind: other
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: In the two-maze sessions each maze holds 14.1 to 29.0 minutes of position, where the legend of the
+      two-maze protocol gives 30 minutes per maze. The Methods say the first maze ended after 30 trials, and the files
+      hold 44 to 59 runs in it.
+    notebook: earlier_findings.ipynb
+    output: earlier-finding-5
+  - kind: data_missing
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: The four odor files hold the times of the odors and no respiration, inhalation or valve times. The
+      paper aligns its odor responses to the first inhalation after the valve opens, which cannot be done from the
+      files.
+    notebook: earlier_findings.ipynb
+    output: earlier-finding-6
+  - kind: methods_unavailable
+    about: paper
+    found: on_prompt
+    statement: The paper does not say how the number of dimensions of the pre- and post-maze sleep subspaces was chosen
+      for Extended Data Fig. 17d. Its legend says only that all significant subspaces were used. Question for the
+      authors, did the sleep subspaces have a surrogate test of their own?
+  - kind: paper_inconsistency
+    about: paper
+    found: on_prompt
+    statement: The Methods give cell counts per session as a mean and a spread without naming the spread. All ten
+      spreads equal the standard error over sessions (CA1 in the novel maze 97.6 ± 12.3, where the standard deviation
+      is 42.6).
+    notebook: earlier_findings.ipynb
+    output: earlier-finding-9
+  - kind: data_missing
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: No file holds a trials table, though the paper splits the maze data by trials for Figure 2d. Runs from
+      one end of the track to the other can be taken from position.
+    notebook: earlier_findings.ipynb
+    output: earlier-finding-11
+  - kind: methods_unavailable
+    about: paper
+    found: on_prompt
+    statement: The paper names Hill's method with a 1.5 ms threshold for the refractory violation rate (Methods, Sorting
+      quality metrics; Extended Data Fig. 15) and gives neither the form of the measure nor a censored period. Question
+      for the authors, which form was used?
+verifications:
+  - date: '2026-12-29'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (separate context, did not write the notebooks)
+    reviewed: Round 1. The executed notebooks without their conclusions, the helper module, the claims file
+      and the paper with its supplement; no attempt record. Report in transcripts/gonzalez-2026/verifier-1-report.md.
+    results:
+      - claim: methods-cell-counts
+        agrees: true
+        outcome: reproduced
+        reason: All ten counts are within tolerance under RSC reading (b). Two-maze CA1 is 275 against 272,
+          and the paper's own 91.7 per session × 3 gives 275.
+        response: Outcome unchanged.
+      - claim: fig1e-weight-overlap
+        agrees: true
+        outcome: reproduced
+        reason: All six pairs have pooled r of 0.53 to 0.74 with p < 0.05, in all seeds. The two DG pairs rest
+          on one SiNAPS session.
+        response: The SiNAPS fits conditioned on one region (B10) were not run for lack of time. Outcome unchanged.
+      - claim: fig1f-gini-decrease
+        agrees: true
+        outcome: reproduced
+        reason: Page p is 0.002 to 0.008 and medians are in order under every reading and seed. The CA1 > RSC
+          step is weak (4 to 7 of 10 sessions).
+        response: Outcome unchanged.
+      - claim: fig1g-rotation-within-vs-across
+        agrees: false
+        outcome: partially_reproduced
+        reason: Only reading (b) passes (p = 0.022), and in 2 of 5 seeds. Under (a) and (c) the within angle
+          is the larger one (76 and 78 against 73 deg).
+        response: Outcome changed from reproduced to partially_reproduced, for the reason given. The use of
+          the whole session's dimensions is now stated. Angles between halves without overlap and the session
+          as deposited were tried on three sessions, and the full run and the SiNAPS fits on one region were
+          not done for lack of time.
+      - claim: ed5a-min-angle
+        agrees: true
+        outcome: reproduced
+        reason: Passes under (b), the reading used in fig1g (p = 0.002), and (a), in all seeds. It fails under
+          (c), p = 0.70.
+        response: Outcome unchanged.
+      - claim: ed5b-ca3-rsc-rotation
+        agrees: true
+        outcome: not_reproduced
+        reason: No reading passes in either region or any seed. CA3 is significantly reversed under (a) and
+          (c), p = 0.0098.
+        response: Outcome unchanged.
+      - claim: ed5c-hippocampus-rotates-more
+        agrees: false
+        outcome: partially_reproduced
+        reason: CA1 − RSC is positive in all seeds (5.3 to 8.5 deg). It gives p = 0.10 at the claim's seed
+          and p < 0.05 in 3 of 5 seeds.
+        response: Outcome changed from not_reproduced to partially_reproduced, as CA1 is larger under every
+          seed.
+      - claim: ed6-cca-same-rotation
+        agrees: false
+        outcome: partially_reproduced
+        reason: Parts (2) and (3) hold in all seeds. Part (1) holds only under within reading (b), in 1 of
+          5 seeds.
+        response: Outcome changed from reproduced to partially_reproduced, for the reason given.
+      - claim: ed7-feedforward-lags
+        agrees: true
+        outcome: partially_reproduced
+        reason: CA1→RSC and CA3→RSC lead as stated (p < 1e-5). CA3→CA1 does not, and its asymmetry leans the
+          other way (8 ms steps, p = 0.026).
+        response: Outcome unchanged.
+      - claim: fig1i-rnn-rotation
+        agrees: true
+        outcome: partially_reproduced
+        reason: Learnable beats fixed in 10/10 sessions. Loss and rotation are not negatively correlated in
+          most sessions (2/10 and 3/10 at 500 epochs; median r +0.45 and +0.08).
+        response: The notes now state the limits of the test (B4). Test R2, an aligned start and a run on all
+          windows were tried on two sessions and not run on all for lack of time.
+      - claim: fig2c-weights-across-mazes
+        agrees: true
+        outcome: reproduced
+        reason: Reading (b) gives R = 0.419, inside 0.46 ± 0.046, but only 3 of 5 seeds are in tolerance. R
+          is positive and significant at the claim's seed.
+        response: Outcome unchanged.
+      - claim: fig2d-cross-maze-generalization
+        agrees: true
+        outcome: reproduced
+        reason: With the legend's halves, all three pairs drop (p = 0.0007, 0.004, 0.011) and do not differ
+          from MUA (p ≥ 0.16). The absence test has n = 6.
+        response: The verifier's point on trial parity and running direction (B8) stands, and the outcome rests
+          on the legend's halves. Halves of alternate pairs of runs and the session as deposited were not run
+          for lack of time. Outcome unchanged.
+      - claim: ed8de-rates-and-information-stable
+        agrees: true
+        outcome: partially_reproduced
+        reason: Rates are stable (p = 0.65) and correlated (r = 0.81). Median MI change is 40% and 20%, above
+          the assumed 10%.
+        response: Outcome unchanged.
+      - claim: ed9-weights-not-spatial
+        agrees: true
+        outcome: reproduced
+        reason: 0.22 to 0.37 of dimensions are spatial, under half in both session sets and all seeds. This
+          is well above the 0.05 chance level.
+        response: Outcome unchanged.
+      - claim: ed10-odor-vs-maze
+        agrees: true
+        outcome: reproduced
+        reason: All six rank-sum p ≥ 0.30 (≥ 0.10 over seeds). With 4 against 12 sessions the power is low.
+        response: Outcome unchanged.
+      - claim: ed10d-odor-specificity
+        agrees: true
+        outcome: blocked
+        reason: The files carry no odor identity; I confirmed this in the archive (B14).
+        response: Nothing to change.
+      - claim: fig3b-members-fire-more
+        agrees: true
+        outcome: reproduced
+        reason: p < 1e-8 in CA1, CA3 and RSC.
+        response: Added the supplement's 10 sessions and percentiles over pooled cells (B6, B10). Outcome unchanged.
+      - claim: fig3b-members-burst-more
+        agrees: true
+        outcome: partially_reproduced
+        reason: CA1 and CA3 members burst more under all readings. RSC members do too (p = 0.013 or lower),
+          so the absence part fails.
+        response: Added the files' burst index, the supplement's 10 sessions and percentiles over pooled cells.
+          Outcome unchanged.
+      - claim: fig3c-members-deep
+        agrees: true
+        outcome: partially_reproduced
+        reason: Holds for CA1 from CA1-CA3 only (p = 0.001). CA3 (p = 0.41) and RSC (p = 0.09) have the stated
+          sign but are not significant.
+        response: Added the supplement's 10 sessions and percentiles over pooled cells. The deviation gave
+          the wrong direction for CA3 and is corrected. Outcome unchanged.
+      - claim: fig3d-deep-spatial-superficial-odor
+        agrees: true
+        outcome: partially_reproduced
+        reason: Navigation favours deep CA1 cells in all seeds (p = 0.0005). Odor shows no difference (p =
+          0.55).
+        response: Outcome unchanged.
+      - claim: fig3d-visual-deep
+        agrees: true
+        outcome: blocked
+        reason: Not attempted; see B13.
+        response: A test was written and tried on 3 of 26 sessions, and the time limit came before the full
+          run. Still blocked.
+      - claim: ed13-allen-ca1-v1
+        agrees: true
+        outcome: blocked
+        reason: Not attempted, but testable by streaming; see B13.
+        response: Agreed that streaming makes a test possible (B13). One was written and tried on 3 of 26 sessions,
+          and the time limit came before the full run. The notes no longer imply a barrier of access. Still
+          blocked.
+      - claim: ed11a-first-dimension-variance
+        agrees: true
+        outcome: reproduced
+        reason: Reading (b) passes for both CA1 subspaces in all seeds (p ≤ 0.024). Reading (a) passes at the
+          claim's seed only.
+        response: Outcome unchanged.
+      - claim: fig4c-members-preserve-manifold
+        agrees: true
+        outcome: reproduced
+        reason: All six member tests pass in all five seeds, and also with a 500 ms SD.
+        response: The notes now state the effect of the row order. The run with shuffled rows and with the
+          supplement's 10 sessions was stopped by the time limit.
+      - claim: ed14c-subsampled-members
+        agrees: true
+        outcome: partially_reproduced
+        reason: Alignment and spatial index hold at every quantile. The temporal index mostly fails, but that
+          measure is unsound here (B1).
+        response: Agreed that the temporal index is unsound (B1). A trial on two sessions with shuffled rows
+          confirmed it, and the notes say so. The run on all sessions was stopped by the time limit, so the
+          notebook's numbers still use time order and every tenth bin.
+      - claim: ed16-place-field-stability
+        agrees: true
+        outcome: reproduced
+        reason: CA1 entropy does not differ (p = 0.64, 0.68). Members are more stable in 11/11 sessions (p
+          = 0.001), in all seeds.
+        response: Outcome unchanged.
+      - claim: fig4e-peer-prediction
+        agrees: false
+        outcome: reproduced
+        reason: Every comparison holds with position as one regressor (p ≤ 0.0034). CA3→CA1 does not beat binned
+          position (p = 0.30) and fails with contiguous blocks.
+        response: Outcome changed from partially_reproduced to reproduced, as an assumption. One regressor
+          is the plain reading of the Methods.
+      - claim: fig5b-post-sleep-reactivation
+        agrees: true
+        outcome: partially_reproduced
+        reason: The NREM increase holds for both pairs, and CA1-CA3 ripples rise. CA1-RSC ripples also rise
+          with the paper's 12 sessions (p = 0.0425).
+        response: Added the supplement's 10 sessions and the run with M05_ses-20240731 as deposited (B6, B7).
+          Outcome unchanged.
+      - claim: fig5b-pre-sleep-near-zero
+        agrees: true
+        outcome: partially_reproduced
+        reason: Under (a), signs and significance pattern match (t = 1.25, 2.09, −3.08, 2.55). Both CA1-CA3
+          values are out of tolerance.
+        response: Added the test on the supplement's sessions, found from the member counts as the verifier
+          did, and the run as deposited. Outcome unchanged.
+      - claim: ed17c-weights-stable-ca1-rsc
+        agrees: true
+        outcome: reproduced
+        reason: Median r is 0.70 against 0.38, p = 0.005 on CA1 weights. The partner-weight variant gives p
+          = 0.064.
+        response: Outcome unchanged.
+      - claim: ed17d-ca1-ca3-aligns-after-maze
+        agrees: false
+        outcome: partially_reproduced
+        reason: CA1 weights fail (p = 0.275; 1 of 5 seeds passes). The partner-weight variant shows the stated
+          pattern (p = 0.027 and 0.37).
+        response: Outcome changed from not_reproduced to partially_reproduced. The notebook now shows the partner
+          weights over the five seeds; the stated pattern holds under all.
+      - claim: fig5d-replay-and-subspace-correlation
+        agrees: true
+        outcome: not_reproduced
+        reason: No test holds in any of the 8 readings at the claim's seed. The isolated passes in two other
+          seeds and the smoothed variant fit chance across 32 tests.
+        response: Outcome unchanged.
+      - claim: fig5e-population-ccg
+        agrees: true
+        outcome: reproduced
+        reason: "Whole-epoch reading: CA3→CA1 rises (pairs p ~ 1e-118, sessions p = 0.001) and CA1→RSC falls\
+          \ (p ~ 2e-9, p = 0.009)."
+        response: Added the run with M05_ses-20240731 as deposited. Outcome unchanged.
+      - claim: fig5f-member-ccg
+        agrees: true
+        outcome: partially_reproduced
+        reason: Three of four parts hold. The CA1 non-member to RSC member fall gives p = 0.052.
+        response: Added the run as deposited (p = 0.052 again) and the supplement's 10 sessions, where CA3
+          non-members also rise (p = 0.049). Outcome unchanged.
+      - claim: ed17g-rsc-rates-stable
+        agrees: true
+        outcome: reproduced
+        reason: p = 0.73 for entire epochs and 0.23 for NREM.
+        response: Outcome unchanged.
+      - claim: ed15-sorting-quality
+        agrees: true
+        outcome: not_reproduced
+        reason: Members have significantly more refractory violations in CA1 (p = 0.041, 0.005) and CA3 (p
+          = 0.0005). Presence ratio and RSC are fine.
+        response: Added the estimate without its ceiling, the share of units within the thresholds and the
+          supplement's 10 sessions (B11). A question asks whether the criterion fits the paper's own CA3 result.
+          Outcome unchanged.
+      - claim: ed3b-weights-across-bins
+        agrees: true
+        outcome: reproduced
+        reason: Every comparison holds in at least 10 of 12 sessions.
+        response: Outcome unchanged.
+      - claim: ed12-subsampled-weights
+        agrees: true
+        outcome: reproduced
+        reason: All pooled correlations are positive with p < 0.05 at the claim's seed and in 4 of 5 seeds.
+          The lowest is r = 0.13, from two sessions.
+        response: The reuse of the first seed's surrogates (B12) is now in the notes and the notebook. Outcome
+          unchanged.
+      - claim: ed8c-two-maze-remapping
+        agrees: true
+        outcome: reproduced
+        reason: Peak-normalised medians are 0.42 and 0.41, against 0.81 within a maze. With raw rates they
+          are 0.93 and 0.88, which would fail (B9).
+        response: The notes already say that raw rates would fail (B9). Nothing changed.
+  - date: '2026-12-29'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (separate context, did not write the notebooks)
+    reviewed: Round 2. The full executed notebooks, the entry, the claims file, the attempt record and the
+      round-1 report. Report in transcripts/gonzalez-2026/verifier-2-report.md.
+    results:
+      - claim: methods-cell-counts
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: fig1e-weight-overlap
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: fig1f-gini-decrease
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: fig1g-rotation-within-vs-across
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 36 tested outcomes. The five changed since round 1 (fig1g, ed5c, ed6, fig4e,
+          ed17d) now match mine. fig1g calls its half-window dimension count "an assumption" but has no flag.
+          ed5a and ed6 use the same fits and do not state it. fig1g and ed6 part (1) have no full run with
+          non-overlapping halves and dimensions tested per half (B3). fig1g and fig2d were not run with M05_ses-20240731
+          as deposited (B7).
+        response: Flagged as assumed. Both runs were added on all sessions and are in the notes. They were
+          run with the claim's seed. The round-1 response cited a trial on three sessions without its output,
+          and this run replaces it.
+      - claim: ed5a-min-angle
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes. ed5a and ed6 use the same fits [as fig1g] and do not state
+          it [the half-window dimension count].
+        response: The assumption is stated and flagged. The run with halves that do not overlap and the run
+          as deposited were added.
+      - claim: ed5b-ca3-rsc-rotation
+        agrees: true
+        outcome: not_reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: The same fits serve this claim, so the assumption is stated and flagged here too, and the
+          two added runs are in the notes.
+      - claim: ed5c-hippocampus-rotates-more
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 36 tested outcomes. The five changed since round 1 (fig1g, ed5c, ed6, fig4e,
+          ed17d) now match mine.
+        response: Nothing changed.
+      - claim: ed6-cca-same-rotation
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 36 tested outcomes. The five changed since round 1 (fig1g, ed5c, ed6, fig4e,
+          ed17d) now match mine. ed5a and ed6 use the same fits [as fig1g] and do not state it. fig1g and ed6
+          part (1) have no full run with non-overlapping halves and dimensions tested per half (B3).
+        response: The assumption is stated and flagged, and part (1) was run with halves that do not overlap.
+      - claim: ed7-feedforward-lags
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: fig1i-rnn-rotation
+        agrees: true
+        outcome: partially_reproduced
+        reason: "I agree with partially reproduced. `seed_sensitive: true` is wrong, because notebook 4 cell\
+          \ 4 prints \"partial\" for all five seeds. The conclusion quotes numbers from a different run than\
+          \ the outputs beside it. fig1i shows no evidence that the networks learn. Test R², an aligned start\
+          \ and all windows are missing (B4)."
+        response: The seed flag is removed and every number comes from the new run. Its results had drifted
+          with the number of threads, which is now fixed. Test R², a linear reference, an aligned start and
+          a run on all windows were added on all sessions, in place of the round-1 trial without output. The
+          aligned start gives the paper's pattern, and the notes say why the outcome stays.
+      - claim: fig2c-weights-across-mazes
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: fig2d-cross-maze-generalization
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes. The fig2d note does not say that alternate trials split
+          by running direction (B8). A reader could take reading (b)'s failure as evidence against the claim.
+          fig1g and fig2d were not run with M05_ses-20240731 as deposited (B7).
+        response: The note now says so. A split by alternate pairs of runs and the run as deposited were added,
+          and both support the outcome.
+      - claim: ed8de-rates-and-information-stable
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 36 tested outcomes. The 10% limit in ed8de and the 0.5 limit in ed8c decide
+          those outcomes and have no basis in the paper.
+        response: The notes now say so. The limit is the claims file's and was not changed.
+      - claim: ed9-weights-not-spatial
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: ed10-odor-vs-maze
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: ed10d-odor-specificity
+        agrees: true
+        outcome: blocked
+        reason: I agree with blocked.
+        response: Nothing changed.
+      - claim: fig3b-members-fire-more
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: fig3b-members-burst-more
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: fig3c-members-deep
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: fig3d-deep-spatial-superficial-odor
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: fig3d-visual-deep
+        agrees: true
+        outcome: blocked
+        reason: I agree they are untested. `too_large` is the wrong reason, since the notes themselves say
+          the block is "one of time and not of access". The 3-session trial has no output in any notebook.
+          My point that DANDI:000021 is probably also needed was not answered.
+        response: The trial is removed from the notes and DANDI:000021 is named. The reason stays, because
+          the protocol prescribes `too_large` where computing time stopped a test. The test waits for a new
+          attempt.
+      - claim: ed13-allen-ca1-v1
+        agrees: true
+        outcome: blocked
+        reason: I agree they are untested. `too_large` is the wrong reason, since the notes themselves say
+          the block is "one of time and not of access". "R = 0.523 against the expected 0.215, n = 290 cells"
+          has no output in any notebook. My point that DANDI:000021 is probably also needed was not answered.
+        response: The trial's numbers are removed from the notes and DANDI:000021 is named. The reason stays,
+          because the protocol prescribes `too_large` where computing time stopped a test. The test waits for
+          a new attempt.
+      - claim: ed11a-first-dimension-variance
+        agrees: true
+        outcome: reproduced
+        reason: I agree with reproduced. Reading (b) passes in all five seeds, so "depends on the seed" applies
+          to reading (a) only.
+        response: The notes now say so.
+      - claim: fig4c-members-preserve-manifold
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes. The conclusion quotes 0.39 against 0.07 and 0.44 against
+          0.06 where the output prints 0.442 against 0.067 and 0.432 against 0.053. fig4c was not run on the
+          supplement's 10 sessions (B6).
+        response: The numbers come from the new run, with the number of threads fixed. Runs on the supplement's
+          10 sessions and with rows in random order were added. Members taken over all bins in every session
+          were not run.
+      - claim: ed14c-subsampled-members
+        agrees: true
+        outcome: partially_reproduced
+        reason: Partially reproduced follows the criterion. The failing part rests on a temporal index that
+          both the author and I consider unsound. The two sound measures hold at every quantile. "random row
+          order brought the index from about 0.4 to about 0.02" has no output in any notebook. ed14c has no
+          run on all sessions with shuffled rows or on all bins (B1, B2). Its temporal part is undecided.
+        response: The trial without an output is removed. The notebook now runs all sessions with rows in random
+          order under five seeds, and on every fifth bin with the claim's seed. The temporal index then holds
+          at the 50th and 75th percentiles and not at the 25th, so the outcome stays. All bins were not run,
+          for time.
+      - claim: ed16-place-field-stability
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: fig4e-peer-prediction
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes. The five changed since round 1 (fig1g, ed5c, ed6, fig4e,
+          ed17d) now match mine. Position as one regressor (fig4e) is a fair reading of the Methods.
+        response: Nothing changed.
+      - claim: fig5b-post-sleep-reactivation
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: fig5b-pre-sleep-near-zero
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 36 tested outcomes. The note leaves out a relevant result. With M05_ses-20240731
+          as deposited, CA1-RSC ripples give t = 2.07, p = 0.063 (notebook 2 cell 33). On the supplement's
+          sessions the paper's significance pattern then no longer holds. Reading (a) was not run as deposited.
+        response: Added to the notes. Reading (a) was not run as deposited.
+      - claim: ed17c-weights-stable-ca1-rsc
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: ed17d-ca1-ca3-aligns-after-maze
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 36 tested outcomes. The five changed since round 1 (fig1g, ed5c, ed6, fig4e,
+          ed17d) now match mine.
+        response: Nothing changed.
+      - claim: fig5d-replay-and-subspace-correlation
+        agrees: true
+        outcome: not_reproduced
+        reason: I agree with all 36 tested outcomes. Notebook 2 cell 43 says "Of 1,777 events". That is the
+          CA1-CA3 count; CA1-RSC has 1,889.
+        response: Corrected.
+      - claim: fig5e-population-ccg
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: fig5f-member-ccg
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: ed17g-rsc-rates-stable
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: ed15-sorting-quality
+        agrees: true
+        outcome: not_reproduced
+        reason: Not reproduced follows the criterion. The note says the paper's own CA3 test (p = 0.005) also
+          fails it, so this outcome is weak evidence against the paper. The round-1 response names a question
+          about the criterion and the paper's own CA3 result. No such question exists.
+        response: The note now says that the evidence is weak. The question is in questions/gonzalez-2026.yaml,
+          a file apart from the attempt record.
+      - claim: ed3b-weights-across-bins
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes. Several items there [in the summary of notebook 1] do
+          not name their claim, for example "No surrogates are used".
+        response: Each item of the summaries now names its claims.
+      - claim: ed12-subsampled-weights
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes.
+        response: Nothing changed.
+      - claim: ed8c-two-maze-remapping
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 36 tested outcomes. The 10% limit in ed8de and the 0.5 limit in ed8c decide
+          those outcomes and have no basis in the paper. ed8c also depends on peak normalisation.
+        response: The notes now say so. The limit is the claims file's and was not changed.
+    findings:
+      - finding: 1
+        agrees: true
+        reason: "`critical` is right. The signals are on different clocks and only decoding or theta reveals\
+          \ it. It also changes results: cell 18 gives 12 against 8 CA1-CA3 dimensions, and a first-dimension\
+          \ weight correlation of 0.62 between the two versions. \"Nothing in the file shows it\" is not shown\
+          \ by any output, \"the same shift in each third\" is loosely worded, and no output derives 5.75 s."
+        response: The statement now gives the shift of each third and the range found in steps of 0.25 s. The
+          file was checked, and "Nothing in the file shows it" was wrong, because its position timestamps are
+          irregular. They do not show a shift or its size, so the rating stays.
+reconciliation:
+  earlier: gonzalez-2026-01
+  date: '2026-12-29'
+  blind: true
+  findings:
+    - finding: 1
+      status: still_present
+      now: 3
+      note: Finding 3 reports the same three sessions with the novel-maze description and no mark of the change
+        of maze, found from gaps of 128, 119 and 22 s in position (the earlier record gave 22 to 128 s).
+    - finding: 2
+      status: still_present
+      now: 7
+      note: Finding 7 reports the same 207 novel-maze RSC cells labelled pyramidal against the paper's 708, which
+        are the units not labelled narrow interneuron. This attempt rates it minor where the earlier one rated it
+        major.
+    - finding: 3
+      status: still_present
+      now: 6
+      note: Finding 6 reports the same file, M05_ses-20240729, with position from -0.5 to 0.6 where the others hold
+        centimetres. It does not repeat the 4 NaN values along the track, and rates the problem minor where the
+        earlier attempt rated it major.
+    - finding: 4
+      status: still_present
+      now: 13
+      note: Not reported by the blind attempt. All 15 maze files still have unit centimeters and conversion 0.01
+        on values that are centimetres in 14 of them (earlier_findings.ipynb, earlier-finding-4).
+    - finding: 5
+      status: still_present
+      now: 14
+      note: Not reported by the blind attempt. The six mazes hold 14.1 to 29.0 minutes of position against the legend's
+        30 (earlier_findings.ipynb, earlier-finding-5).
+    - finding: 6
+      status: still_present
+      now: 15
+      note: Not reported by the blind attempt, whose finding 2 on the odor table is about the lost odor identity.
+        No object in the four odor files holds respiration, inhalation or valve times (earlier_findings.ipynb, earlier-finding-6).
+    - finding: 7
+      status: still_present
+      now: 11
+      note: Finding 11 asks the same question, what each half-window subspace was compared with, and also finds
+        that only the comparison with the whole session gives the direction of Figure 1g. It does not ask how many
+        dimensions the half-window fits keep, which this attempt records as an assumption in its deviations.
+    - finding: 8
+      status: still_present
+      now: 16
+      note: Not reported by the blind attempt, which ran surrogates on the sleep epochs. The paper's text and the
+        legend of Extended Data Fig. 17d do not say how the dimensions of the sleep subspaces were chosen.
+    - finding: 9
+      status: still_present
+      now: 17
+      note: Not reported by the blind attempt. All ten spreads in the Methods equal the standard error over sessions,
+        for example 12.3 for novel-maze CA1 where the standard deviation is 42.6 (earlier_findings.ipynb, earlier-finding-9).
+    - finding: 10
+      status: still_present
+      now: 1
+      note: Finding 1 reports the same offset in M05_ses-20240731, about 6 s, from position decoding (median error
+        24.4 cm as deposited and 9.9 cm with the behaviour moved by 6 s). The earlier record found it from spatial
+        information, and both rate it critical.
+    - finding: 11
+      status: still_present
+      now: 18
+      note: Not reported by the blind attempt as a finding, though a deviation says that the files hold no trials.
+        The only interval tables are the sleep states and the odors (earlier_findings.ipynb, earlier-finding-11).
+    - finding: 12
+      status: still_present
+      now: 19
+      note: Not reported by the blind attempt, which used Hill's full form without a censored period. The Methods
+        and the legend of Extended Data Fig. 15 give the 1.5 ms threshold or the method's name and no form.
+  outcomes:
+    - claim: fig1g-rotation-within-vs-across
+      earlier: reproduced
+      cause: label
+      note: In both attempts only reading (b) meets the criterion at the claim's seed (61.8 against 74.2 deg, p
+        = 0.040 earlier; 42.9 against 73.0 deg, p = 0.021 here), and the criterion asks for one reading. The earlier
+        attempt recorded that as reproduced. This one lowered it after its verifier noted that (a) and (c) fail,
+        that the two fits of (b) share data, and that seeds plus 1000, 2000 and 3000 meet no reading.
+      confidence: high
+    - claim: ed5c-hippocampus-rotates-more
+      earlier: reproduced
+      cause: reading
+      note: The earlier attempt cut each subsampled fit to the full fit's number of dimensions (p = 0.020 under
+        all five seeds, 10 sessions), and this one ran surrogates on every subsample (p = 0.10 at the claim's seed,
+        0.010 to 0.054 under the others, 11 sessions). In a check outside the entry, this attempt's own fits with
+        the earlier rule give p = 0.049 at the claim's seed and 0.037 to 0.049 under the five, so the choice moves
+        the test across 0.05. CA1 is larger by the median in every run.
+      choice: How many dimensions does each region's subspace keep after the cells are subsampled to matched numbers;
+        the earlier attempt kept the number found with all cells, and this one tested the dimensions again in every
+        subsample.
+      confidence: high
+    - claim: ed7-feedforward-lags
+      earlier: blocked
+      cause: error
+      error_in: earlier
+      note: The earlier attempt ran the lagged fits on all 12 sessions, but its summary cell failed on sessions
+        with fewer than ten dimensions (subspace.lag_profiles leaves the missing dimensions as NaN), and it removed
+        the notebook for lack of time to run it again. This attempt ran the claim and finds CA1 and CA3 leading
+        RSC (p = 9e-15 and 5e-8) and CA3 not leading CA1 (p = 0.071).
+      confidence: high
+    - claim: fig1i-rnn-rotation
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here the fixed networks learn worse in 10 of 10 sessions,
+        and loss and rotation are not negatively correlated in most sessions.
+    - claim: fig2d-cross-maze-generalization
+      earlier: partially_reproduced
+      cause: reading
+      note: The different-maze values agree (medians -0.025, -0.012 and -0.005 earlier, -0.025, -0.011 and -0.005
+        here), and the outcomes part on the same-maze value of CA3-RSC, 0.011 earlier (p = 0.075) and 0.035 here
+        (p = 0.011). The earlier trials leave out the time in the end zones, and in a check outside the entry they
+        hold 37 to 55% of this attempt's running bins and bring its CA3-RSC value down to 0.012. The different-maze
+        values use all running bins in both attempts, so the comparison here is like with like, and the earlier
+        attempt's own halves of running time also hold for all three pairs (p = 0.00075 to 0.015).
+      choice: Does a trial, one run from one water well to the other, include the running near the wells; the earlier
+        attempt took only the stretch between the outer 15% zones of the track, and this one split the whole session
+        at the turning points.
+      supports: reproduced
+      confidence: high
+    - claim: ed9-weights-not-spatial
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here 0.32 of the dimensions have spatial projections
+        and 0.37 spatial weights in the novel maze, below half as the criterion asks.
+    - claim: fig3b-members-burst-more
+      earlier: not_reproduced
+      cause: label
+      note: The numbers agree. Members burst more in CA1 and CA3 under every reading, and so do RSC members (0.0535
+        against 0.0348, p = 0.012 earlier; 0.053 against 0.032, p = 0.013 here), so the absence in RSC fails in
+        both. The criterion has no partial clause; the earlier attempt called that not reproduced, and this one
+        used the protocol's partial outcome for a result that holds only in part, as the earlier attempt itself
+        did for fig3c-members-deep.
+      supports: partially_reproduced
+      confidence: high
+    - claim: fig4c-members-preserve-manifold
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here members are higher on all three measures for both
+        subspaces (p = 0.034 or lower).
+    - claim: ed14c-subsampled-members
+      earlier: blocked
+      note: Not tested earlier, as it depends on fig4c-members-preserve-manifold, which the earlier run did not
+        attempt; no cause in the protocol's list fits, so none is given. Here alignment and the spatial index hold
+        at every quantile and the temporal index mostly does not.
+    - claim: ed16-place-field-stability
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Its note adds that the files have no trial table; this
+        attempt took the trials from position and finds members' fields more stable in 11 of 11 sessions (p = 0.001).
+    - claim: fig4e-peer-prediction
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here members beat non-members in every comparison (each
+        p = 0.0005), and position when it enters as one linear regressor.
+    - claim: fig5b-post-sleep-reactivation
+      earlier: reproduced
+      cause: reading
+      note: The attempts agree on every test but CA1-RSC in ripples, which should show no change, with post above
+        pre in 8 of 12 sessions in both and p = 0.052 earlier against 0.043 here. In a check outside the entry the
+        same projections give p = 0.0425 when the 0.8 ms bins cut by a ripple's edges are counted, as here, and
+        0.0522 when they are not, as earlier; the clock correction and the smoothing change neither value. The test
+        sits at 0.05, so it favours neither outcome.
+      choice: Do the time bins that a ripple covers only in part count as ripple bins; the earlier attempt left
+        them out, and this one counted them.
+      confidence: high
+    - claim: fig5b-pre-sleep-near-zero
+      earlier: not_reproduced
+      cause: data_used
+      note: The outcomes turn on whether the CA1-RSC ripple test is below 0.05. The earlier attempt used all 12
+        sessions (t = 2.09, p = 0.061), as the paper's S(11) implies, and this one left out M02_ses-20240312, which
+        has no significant CA1-RSC dimension (t = 2.55, p = 0.029); with the same 11 sessions the earlier variant
+        (a') gives t = 2.38, p = 0.038. A check outside the entry gives this attempt's t over all 12 sessions as
+        2.20, p = 0.0497, so with 12 sessions the test sits at the threshold.
+      confidence: high
+    - claim: fig5d-replay-and-subspace-correlation
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here no reading relates an event's replay score to
+        its subspace correlation at the claim's seed.
+    - claim: fig5e-population-ccg
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here CA3 to CA1 rises (p = 0.001) and CA1 to RSC falls
+        (p = 0.009) over the entire sleep epochs.
+    - claim: fig5f-member-ccg
+      earlier: blocked
+      note: Not tested earlier, as it depends on fig5e-population-ccg, which the earlier run did not attempt; no
+        cause in the protocol's list fits, so none is given. Here the CA3 to CA1 part holds and the fall for CA1
+        non-members misses the threshold (p = 0.052).
+    - claim: ed3b-weights-across-bins
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here every comparison is positive with p < 0.05 in
+        at least 10 of 12 sessions.
+    - claim: ed12-subsampled-weights
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here every pooled correlation is positive with p <
+        0.05, the weakest r = 0.13 (p = 0.039).
+    - claim: ed8c-two-maze-remapping
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here the median population vector correlation between
+        mazes is 0.42 and 0.41, under the assumed limit of 0.5.

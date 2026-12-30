@@ -1,0 +1,355 @@
+# Claims for Ramirez-Haro et al. (2026), "The neural processes of illusory occlusion in object
+# recognition", Journal of Vision 26(8):4, doi:10.1167/jov.26.8.4, tested on OPENNEURO:ds009134.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-29,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read. The published article as served by PubMed Central (PMC13505799, JATS flattened),
+# paper/10.1167-jov.26.8.4.txt, main text and Methods. It cites no supplement. No PDF was supplied, so the
+# published figures were not seen, only their legends. The authors' notebook (below) holds
+# drafts of Figures 3 and 4, which were looked at.
+#
+# Seen of the dataset: the sentences of its archive description quoted in
+# papers/match/openneuro-ds009134.yaml, and that record's remark that it holds raw EEG (28 subject
+# folders, 27 events files) and not the two online experiments. No data or file was opened.
+#
+# Data the paper used.
+#   EEG experiment. 29 participants analysed (one more excluded for a technical error; the code names it
+#   as subject 22). BioSemi, 64+2 electrodes, 2048 Hz. 360 stimuli, which are 90 grayscale object images
+#   (30 objects, 3 exemplars each, in 10 categories, half biological) by partial or full image by aligned or
+#   misaligned Kanizsa inducers. 200 ms on, 200 ms off, 24 sequences of 180 stimuli, 12 repetitions of each
+#   stimulus. Two to eight targets per sequence (Kanizsa figures without an object) were counted by the
+#   participant and are discarded.
+#   Behavioral Experiment 1 (online). 138 participants, 112 after exclusion, biological or nonbiological,
+#   360 trials. Experiment 2 (online). 61 participants, 55 after exclusion, same as or different from a
+#   preceding word, 360 trials. Measures are accuracy and reaction time.
+#   The article says "Data will be made publicly available upon publication" and names no archive.
+#   The OSF project and its GitHub repository hold no behavioral data.
+#
+# Code read. OSF x6fv9 has no files of its own and links github.com/Almudena607/illusory-occlusion, read at
+# commit 6749109915937bd66b5042d21cb221cf0eed0e22 (May 2025, before publication). It holds the stimuli,
+# the experiment scripts and the analysis. Cited here are eeg/data/functions.py, eeg/data/steps.ipynb
+# ("notebook"), eeg/data/statistics.R, eeg/main_experiment.py, online/experiment1/data
+# (analysis_cat.ipynb, analysis_bf_cat.R) and online/experiment2/data (data_analysis_obj.ipynb,
+# analysis_bf_obj.R). Values printed by the notebook are given as context, not as targets.
+#
+# SHARED METHODS, cited in the criteria by letter. Where Methods and code disagree the Methods are the
+# main result and the code is a variant.
+#
+# (P) Preprocessing. Methods, EEG recording and preprocessing. In MNE, common average reference, 0.1 Hz
+#   high-pass and 100 Hz low-pass, epochs of -100 to 800 ms around stimulus onset, baseline -100 to 0 ms,
+#   down-sampled to 1000 Hz, all channels. functions.py takes these as the 64 scalp channels. No artifact
+#   rejection is described or coded.
+#
+# (L) Labels. The file name in "stimpath" gives them (functions.py). "_behind_" is a partial image and
+#   "_front_" a full one; "_valid_" is aligned and "_invalid_" misaligned. In the seven-digit code the first
+#   digit is biological or not (the paper's "category", called "supraordinate" in the code), and the
+#   first three digits are the object (30 classes). The code's own "category" (10 classes) is not
+#   the paper's category decoding. Targets ("istarget") are left out.
+#
+# (D) Decoding. Methods, EEG decoding analyses. Linear discriminant analysis at each time point, trained on all
+#   sequences but one and tested on the one left out, 24 folds. From functions.py, single trials, equal
+#   class priors, scikit-learn defaults, balanced accuracy, mean over folds. Folds are the 24 values of
+#   "sequencenumber". The code does this for the alignment decoding, but for category and object
+#   decoding it groups by "blocksequencenumber", which gives 12 folds of two sequences
+#   (main_experiment.py). That is the code's variant, to be shown for those claims.
+#
+# (S) Smoothing. The Methods name none. The notebook smooths each participant's accuracy with a centered
+#   rolling mean of 10 samples (10 ms, min_periods 1) before the group mean and the Bayes factors, and that is
+#   followed. For category and object, statistics.R reads the unsmoothed folder while the notebook
+#   says its input is the smoothed one. Bayes factors on unsmoothed accuracies are shown as a variant.
+#   Standard error, in every criterion, is the standard deviation over participants of the smoothed accuracy
+#   divided by the square root of their number (legends of Figures 3 and 4). The notebook's cell for category
+#   and object divides by a count that adds up over its four conditions, so its bands are too narrow, by a
+#   factor of about 1.7 (partial, aligned) and 2 (partial, misaligned). Those bands are a variant.
+#
+# (B) Bayes factors. Methods, Statistical analysis, and statistics.R (BayesFactor, ttestBF, rscale "medium",
+#   r = 0.707). Against chance, one-sample test of accuracy minus chance (0.5 for alignment and category,
+#   1/30 for object), nullInterval from 0.5 to Inf, taking the Bayes factor of that interval against the
+#   point null. Between aligned and misaligned, paired test, nullInterval -0.5 to 0.5, taking the
+#   complement (effects below -0.5 or above 0.5) against the point null.
+#
+# (T) Evidence threshold. OPEN. The paper states no Bayes factor threshold and no minimum duration. The notebook
+#   lists runs of at least 9 consecutive samples (its comment says at least 10) with a Bayes factor
+#   above 2 against chance, under a heading that says "above 6", and of at least 3 for the
+#   difference. The readings are, against chance, (T1) above 2 and (T2) above 6, and for the difference, (T3) at
+#   least 3, each for at least 9 consecutive samples. Runs are searched from 0 to 800 ms. An onset is the
+#   first sample of the first such run after 50 ms; the introduction puts the first feedforward
+#   response in V1 after 40 ms, so an earlier run is not a response to the stimulus. The 50 ms limit is this file's assumption, not the
+#   paper's. Earlier runs are reported.
+schema_version: 2
+paper: doi:10.1167/jov.26.8.4
+claims:
+- id: fig2a-exp1-accuracy
+  statement: In Experiment 1 (is the object biological or not), accuracy for partial object images did
+    not differ between aligned and misaligned inducers; the Bayes factor favored the null
+    (BF10 = 0.39).
+  source: Results, Behavioral experiments, paragraph 2; Figure 2A
+  quote: the Bayes factors suggested evidence for the null hypothesis for accuracy (BF 10 = 0.39
+  expected:
+  - quantity: BF10, accuracy, aligned against misaligned, partial images, 112 participants
+    value: 0.39
+    tolerance: 0.039
+  criterion: &behav >-
+    A claim of absence. Methods, Statistical analysis. Partial images only. Participants with accuracy below
+    60% or mean reaction time over 1 second are excluded. Reaction times are from correct trials. Bayesian
+    paired-sample t test of participants' values, aligned against misaligned, Cauchy width 0.707,
+    prior ranges from -infinity to -0.5 and 0.5 to infinity. Reproduced when that Bayes factor is below
+    1; not reproduced otherwise. No p-value is reported, so the Bayes factor is under expected.
+    Open for the printed value. (a) The test as the Methods state it. (b) The code
+    (analysis_bf_cat.R, analysis_bf_obj.R), which omits paired = TRUE and saves the first row of the
+    result, the Bayes factor for effects inside -0.5 to 0.5; the printed values are what this gives for
+    effects near zero at these sample sizes. The printed value is matched when either reading is
+    within tolerance, and a mismatch in the value alone makes the claim partially reproduced.
+    Open for the exclusion. The code applies the limits to each of the four conditions (partial or full by
+    alignment) in Experiment 1 and uses a fixed list of six participants in Experiment 2; the
+    other reading is each participant's overall mean. In Experiment 1 the notebook's accuracy limit alone
+    removes 26 participants, which gives the paper's 112; its reaction time limit, on condition medians, flags
+    one more (111), so whether that limit was applied is open too, and both sets are run. Open for reaction time. Each participant's
+    value is a mean or, as in the notebooks, a median.
+- id: fig2a-exp1-rt
+  statement: In Experiment 1, reaction times for partial object images did not differ between aligned and
+    misaligned inducers; the Bayes factor favored the null (BF10 = 0.38).
+  source: Results, Behavioral experiments, paragraph 2; Figure 2A
+  quote: the Bayes factors suggested evidence for the null hypothesis for accuracy ... and reaction times (BF
+    10 = 0.38
+  expected:
+  - quantity: BF10, reaction time, aligned against misaligned, partial images, 112 participants
+    value: 0.38
+    tolerance: 0.038
+  criterion: *behav
+- id: fig2b-exp2-accuracy
+  statement: In Experiment 2 (does the object match the preceding word), accuracy for partial object images did
+    not differ between aligned and misaligned inducers; the Bayes factor favored the null (BF10 = 0.53).
+  source: Results, Behavioral experiments, paragraph 3; Figure 2B
+  quote: a paired t test between aligned and misaligned inducers showed evidence in favor of the null hypothesis for
+    accuracy (BF 10 = 0.53
+  expected:
+  - quantity: BF10, accuracy, aligned against misaligned, partial images, 55 participants
+    value: 0.53
+    tolerance: 0.053
+  criterion: >-
+    As for fig2a-exp1-accuracy, with its readings. In addition, the Methods give an overall accuracy of 0.50 for this
+    task, which does not fit an exclusion below 60% that keeps 55 of 61 participants. A correct
+    response is one that says rightly whether the object is the one named (Methods, Online behavioral
+    experiments; data_analysis_obj.ipynb). Part of analysis_bf_obj.R instead scores responses by
+    biological status, which would give about 0.50; it is a variant.
+- id: fig2b-exp2-rt
+  statement: In Experiment 2, reaction times for partial object images did not differ between aligned and
+    misaligned inducers; the Bayes factor favored the null (BF10 = 0.52).
+  source: Results, Behavioral experiments, paragraph 3; Figure 2B
+  quote: a paired t test between aligned and misaligned inducers showed evidence in favor of the null hypothesis for
+    accuracy ... and reaction times (BF 10 = 0.52
+  expected:
+  - quantity: BF10, reaction time, aligned against misaligned, partial images, 55 participants
+    value: 0.52
+    tolerance: 0.052
+  criterion: >-
+    As for fig2a-exp1-accuracy, with its readings, and with correct trials defined as in
+    fig2b-exp2-accuracy.
+- id: fig3-alignment-decodable
+  statement: Whether the inducers were aligned (an illusory shape) or misaligned could be decoded from the EEG,
+    consistently from 150 ms after stimulus onset.
+  source: Results, EEG experiment, paragraph 1; Figure 3A and 3B
+  quote: The presence/absence of illusory shapes was consistently decodable from 150 ms after the stimulus onset.
+  expected:
+  - quantity: onset of above-chance alignment decoding
+    value: 150
+    tolerance: 15
+    unit: ms
+  criterion: >-
+    Methods (P), (L), (D), (S), (B). Aligned against misaligned over all non-target trials, triangles and squares
+    and all rotations together (Methods, EEG decoding analyses, paragraph 1), and partial and full
+    images together, which the paper does not say and the notebook does ("across all other
+    conditions"). Chance 0.5. Reproduced when, under reading T1 or T2 of (T), there is above-chance
+    decoding and its onset is within tolerance; partially reproduced when there is above-chance
+    decoding with another onset; not reproduced when there is none after 50 ms. All runs are
+    listed, since the Discussion places the encoding at approximately 150 to 250 ms. Context, the
+    notebook prints runs of 148 to 191, 199 to 222 and 410 to 421 ms.
+- id: fig4a-category-above-chance
+  statement: For partial images, category (biological or nonbiological) could be decoded above chance from about
+    100 ms after stimulus onset, with aligned and with misaligned inducers.
+  source: Results, EEG experiment, paragraph 2; Figure 4A left and 4B left
+  quote: The decoding accuracy scores for both object and category decoding ... for images presented with aligned
+    and misaligned inducers were above chance from approximately 100 ms after stimulus onset.
+  expected:
+  - quantity: onset of above-chance category decoding, aligned
+    value: 100
+    tolerance: 10
+    unit: ms
+  - quantity: onset of above-chance category decoding, misaligned
+    value: 100
+    tolerance: 10
+    unit: ms
+  criterion: &chance >-
+    Methods (P), (L), (D), (S), (B), partial images only, aligned and misaligned trials decoded separately. What
+    makes accuracy "above chance" from a time is open. The readings are (a) T1 and (b) T2 of (T), on the Bayes
+    factors of Figure 4B, and (c) the curve of Figure 4A, which the sentence cites, where the onset is
+    the first of at least 9 consecutive samples after 50 ms at which the group mean minus its
+    standard error is above chance. Reproduced when, under one reading, both conditions have an onset
+    within tolerance. Partially reproduced when both conditions are above chance under (a) or (b) but
+    the onsets do not match, when only one condition is above chance under (a) or (b), or when only one
+    condition's onset matches under (c). Not reproduced when neither condition has a run under (a) or (b)
+    and no onset matches under (c). The code's 12 folds
+    are shown as a variant. Context, the notebook's first runs above 2 start at 149 ms (aligned) and 219
+    ms (misaligned) for category, and at 83 and 85 ms for object.
+- id: fig4a-object-above-chance
+  statement: For partial images, object identity (one of 30) could be decoded above chance from about 100 ms after
+    stimulus onset, with aligned and with misaligned inducers.
+  source: Results, EEG experiment, paragraph 2; Figure 4A right and 4B right
+  quote: The decoding accuracy scores for both object and category decoding ... for images presented with aligned
+    and misaligned inducers were above chance from approximately 100 ms after stimulus onset.
+  expected:
+  - quantity: onset of above-chance object decoding, aligned
+    value: 100
+    tolerance: 10
+    unit: ms
+  - quantity: onset of above-chance object decoding, misaligned
+    value: 100
+    tolerance: 10
+    unit: ms
+  criterion: *chance
+- id: fig4a-category-time-course
+  statement: Category decoding stayed above chance and roughly constant with aligned inducers, but dropped around
+    350 ms with misaligned inducers.
+  source: Results, EEG experiment, paragraph 2; Figure 4A left
+  quote: Category decoding of stimuli with aligned inducers remained above chance and stayed more or less constant,
+    whereas accuracy dropped around 350 ms when the image had misaligned inducers
+  criterion: >-
+    Data as in fig4a-category-above-chance. The paper describes the curves and gives no measure, so this one is
+    fixed here and is an assumption. "Above chance" at a sample is read as (a) group mean above 0.5, (b) group
+    mean minus standard error above 0.5, or (c) Bayes factor against chance above 1. The share of such
+    samples is taken from 100 to 350 ms and from 350 to 800 ms. Reproduced when, under one reading, the
+    aligned share is over half in both windows and the misaligned share is over half in the first and
+    under half in the second. Partially reproduced when, under one reading, only the aligned or only the
+    misaligned part holds. Not reproduced otherwise.
+  depends_on:
+  - fig4a-category-above-chance
+- id: fig4a-object-time-course
+  statement: Object decoding followed a similar course with aligned and misaligned inducers, above chance and then
+    dropping before 400 ms.
+  source: Results, EEG experiment, paragraph 2; Figure 4A right
+  quote: The object decoding followed a similar pattern of results for stimuli with aligned and misaligned inducers, both
+    remaining above chance and then dropping before 400 ms
+  criterion: >-
+    Data as in fig4a-object-above-chance. The paper gives no measure of the drop, so this one is fixed here and is an
+    assumption. "Dropping before 400 ms" is read as (a) the last run above chance, by T1 or T2 of (T),
+    ends by 440 ms (400 ms widened by 10%), which a condition with no run after 50 ms does not meet, or (b) the group mean minus standard error is above 1/30 at over
+    half the samples from 100 to 400 ms and at under half from 400 to 800 ms. Reproduced when both
+    conditions meet one and the same reading; partially reproduced when only one condition does; not
+    reproduced otherwise. Context, the notebook's last runs above 2 end at 418 ms (aligned) and
+    358 ms (misaligned).
+  depends_on:
+  - fig4a-object-above-chance
+- id: fig4c-category-no-alignment-effect
+  statement: Category decoding of partial images did not differ between aligned and misaligned inducers; the Bayes
+    factors favored the null, with only very small and unsustained effects around 200 and 500 to 600 ms.
+  source: Results, EEG experiment, paragraph 2; Figure 4C left
+  quote: there was only evidence for the null hypothesis (i.e., no difference between the aligned and misaligned inducers),
+    with very small and unsustained effects at around 200 and 500 to 600 ms
+  criterion: &nodiff >-
+    A claim of absence, judged on the paper's test. Methods (P), (L), (D), (S), (B), partial images only, the paired
+    Bayes factor of aligned against misaligned accuracy at each sample. The paper names no threshold, nor how
+    long an effect must last to be "sustained"; the notebook's search for the difference is used (T3 of (T), a Bayes
+    factor of at least 3 for at least 9 consecutive samples, 0 to 800 ms). Reproduced when there is no such
+    run; not reproduced when there is one. Reported either way are the largest Bayes factor and its
+    time, the size of the difference there, the shares of samples with a Bayes factor below 1 and
+    below 1/3, and the times at which it is above 1, to set beside the times the paper names (category, around
+    200 and 500 to 600 ms; object, around 100 to 110 ms and after 200 ms). The code's 12 folds and unsmoothed accuracies are shown as variants. Context, the notebook
+    prints no such run for category or object.
+- id: fig4c-object-no-sustained-effect
+  statement: The effect of inducer alignment on object decoding of partial images was not sustained enough to count as
+    a difference.
+  source: Results, EEG experiment, paragraph 2; Figure 4C right
+  quote: However, this effect was also not sustained enough to make a confident case for a difference.
+  criterion: *nodiff
+- id: fig4c-object-brief-misaligned-advantage
+  statement: There was brief evidence of a difference in object decoding around 100 to 110 ms and after 200 ms, with
+    higher accuracy for misaligned than for aligned inducers.
+  source: Results, EEG experiment, paragraph 2; Figure 4C right
+  quote: there was evidence of a difference in alignment of the inducers around 100 to 110 ms and after 200 ms ... with
+    higher decoding accuracy for misaligned than for aligned
+  criterion: >-
+    The Bayes factors of fig4c-object-no-sustained-effect. The early window is 90 to 121 ms (the reported range widened
+    by 10% of each bound). The end of "after 200 ms" is open, read as (a) 200 to 300 ms, a bound
+    chosen here as an assumption, or (b) 200 to 800
+    ms, the end of the epoch. What counts as evidence is open, read as a Bayes factor (c) above 1, the line drawn in
+    Figure 4C in the notebook, or (d) of at least 3, the notebook's value for the difference. No duration is
+    required, as the paper calls the effect not sustained. A window holds when it has a sample with such
+    evidence and the misaligned mean is higher at the window's largest Bayes factor. Reproduced
+    when both windows hold under one combination of readings; partially reproduced when one does; not
+    reproduced otherwise.
+- id: objects-decoded-before-illusion
+  statement: Information about the partial object arose earlier in the EEG signal than information about the illusory
+    shape, by about 50 ms (about 100 against 150 ms).
+  source: Discussion, paragraph 3; also Discussion, paragraph 1; Figures 3 and 4A
+  quote: the information of the object in the brain had an onset of around 100 ms, approximately 50 ms before the processing
+    of the illusory “occluder.”
+  expected:
+  - quantity: alignment decoding onset minus object decoding onset
+    value: 50
+    tolerance: 25
+    unit: ms
+  criterion: >-
+    The onsets of fig3-alignment-decodable and fig4a-object-above-chance, both under the same reading (T1 or T2 of (T), or
+    the curve reading (c) of the latter applied to both). The paper compares the onsets by eye and tests nothing.
+    The tolerance is the sum of the 10% tolerances of the two approximate onsets (10 and 15 ms), since
+    the 50 ms is their difference. Reproduced when, under one reading, the object onset comes first
+    with aligned and with misaligned inducers and both differences are within tolerance; partially
+    reproduced when the order holds for both but a difference is out of tolerance, or the order holds
+    for one condition; not reproduced otherwise. The category onsets are reported beside them, as
+    Discussion paragraph 1 says category also arose earlier.
+  depends_on:
+  - fig3-alignment-decodable
+  - fig4a-object-above-chance
+  - fig4a-category-above-chance
+- id: object-category-peak-after-illusion
+  statement: Object and category decoding of partial images both peaked later than the recognition of the illusory
+    shape.
+  source: Discussion, paragraph 3; Figures 3A and 4A
+  quote: Although both object recognition and its categorization peaked after the recognition of the “occluder,” we found no
+    evidence of a difference between aligned and misaligned inducers
+  criterion: >-
+    The peak is the time of the highest smoothed group mean accuracy from 0 to 800 ms (S), for object and for category. The
+    paper gives no peak times. Open is the time of "the recognition of the occluder", read as (a) the onset
+    of alignment decoding in fig3-alignment-decodable or (b) the peak of alignment decoding. Open too is the
+    curve that peaks, read as (c) aligned and misaligned each, all four peaks having to be later, or
+    (d) the mean of the two conditions. Reproduced when both object and category peak later under one
+    combination of readings; partially reproduced when only one of them does; not reproduced otherwise.
+  depends_on:
+  - fig3-alignment-decodable
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the authors' repository at the commit cited. Quotes, sources, expected values
+    and tolerances agree with the paper and are unchanged. No statistics field is due, since the paper reports
+    Bayes factors only, with no p-value or interval.
+  - Opening comment (S), the standard error used by several criteria was not defined, and the notebook's cell for
+    category and object divides by a participant count that adds up over four conditions. Defined from the figure
+    legends, with the notebook's narrower bands as a variant.
+  - Opening comment (T), the 50 ms limit before which a run is not an onset is now marked as this file's
+    assumption; the paper gives no such limit.
+  - fig2a-exp1-accuracy and the three claims that use its criterion, added that the notebook's accuracy limit alone
+    gives the paper's 112 participants and that its reaction time limit would leave 111, so the exclusion
+    is open in this respect too.
+  - fig2b-exp2-accuracy and fig2b-exp2-rt, the statements now say partial object images, which is what the Methods
+    (Statistical analysis, paragraph 1) say was tested.
+  - fig4a-category-above-chance and fig4a-object-above-chance, one condition above chance with an onset out of
+    tolerance and the other not above chance had no outcome; now partially reproduced.
+  - fig4a-object-time-course, reading (a) did not say what happens when a condition has no run above chance; it now
+    fails the reading.
+  - fig4c-category-no-alignment-effect and fig4c-object-no-sustained-effect, the times with a Bayes factor above 1
+    are now reported, since the paper names times and the criterion did not look at them.
+  - fig4c-object-brief-misaligned-advantage, the 300 ms bound of reading (a) is now marked as an assumption; it
+    is in neither the paper nor the code.
+  - Checked, not changed. The remark that the printed behavioral Bayes factors are those of an unpaired test for
+    effects inside -0.5 to 0.5 holds. For a zero effect that test gives 0.37 (n = 112) and 0.51 (n = 55), and
+    the test as the Methods state it gives values near 0.
+  - Open. The published figures were not available, only their legends and the notebook's drafts, so whether the
+    published bands and curves match the drafts could not be checked.
+  - Open. The paper gives no Bayes factor threshold, no minimum duration and no measure for the time courses or the
+    peaks; the readings are this file's, and outcomes that turn on them rest on an assumption.
+  - Open. The Methods' overall accuracy of 0.50 for Experiment 2 does not fit the 60% exclusion, and the paper does
+    not explain it.
