@@ -6,10 +6,10 @@ people viewing streams of 256 gratings at 6.67 and 20 Hz. Everything is computed
 
 | Claims | Outcome |
 |---|---|
-| Decoding of orientation, spatial frequency, colour and contrast: onsets, peaks, their order, both rates, sensors, double peak, duration, single participants (12) | Reproduced |
+| Decoding of orientation, spatial frequency, colour and contrast: onsets, peaks, their order, both rates, sensors, double peak, duration, single participants (13) | Reproduced; the duration under one of three readings, whose threshold is the registry's |
 | Two stages in the time generalisation | Reproduced under the more lenient of two readings; weak for orientation |
 | Interactions between features (7) | Reproduced; one of them, no variation with orientation, holds for the data as recorded and not with the average reference of the deposited epochs |
-| Conjunctions of features: which are decoded, onsets, peaks, order, duration (9) | Reproduced |
+| Conjunctions of features: which are decoded, onsets, peaks, order, duration (8) | Reproduced |
 | Feature models are orthogonal | Reproduced |
 | Behaviour against the feature models (data in the paper's repository) | Reproduced |
 | Neural dissimilarity against behaviour: timing and duration (2, with the repository's data) | Reproduced |
