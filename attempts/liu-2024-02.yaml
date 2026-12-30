@@ -638,6 +638,60 @@ findings:
   - 0.260624.0330
   notebook: rslds.ipynb
   output: finding-laser-on-is-male-inhibition
+- kind: data_missing
+  severity: major
+  found: on_prompt
+  statement: The dandiset's description says it contains low-dimensional latent factors from dynamical models, and no file
+    holds any. The only model output is a table of two rSLDS weights per cell in the two per-mouse files (176 and 72 cells).
+    The paper's reporting summary says the rSLDS model weights and parameters are deposited there, but there are no latent
+    time series, states or dynamics matrices, and none of the 105 session files holds an object named after a model or a latent
+    factor. The paper's line-attractor results can only be checked by fitting the models again.
+  versions:
+  - 0.240814.1849
+  - 0.260531.0005
+  - 0.260624.0330
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-1
+- kind: identifier_missing
+  severity: minor
+  found: on_prompt
+  statement: One mouse has two names. Its three natural-cycle files are filed as sub-543 with subject_id 543, and its receptive
+    session as sub-m543 with subject_id m543. Natural-cycle day 1 and the receptive session carry the same 63 male annotations.
+    It is the only subject named without the m.
+  versions: &id001
+  - 0.260531.0005
+  - 0.260624.0330
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-4
+- kind: metadata_error
+  severity: critical
+  found: on_prompt
+  statement: Day 3 of the ovariectomy series and the hormone-primed session hold the same recording in m438 (4216 frames,
+    64 cells), m541 (6287, 184) and m551 (10191, 141), every cell correlated 1.000 with its counterpart after z-scoring, and
+    nothing in the files says so. The annotations differ. Only the primed files have female annotations (86, 73 and 153 intervals),
+    m541 has 44 male sniffs and 9 mounts in one file and 46 and 10 in the other, and the annotated interaction of m438 lasts
+    290.7 s in one and 274.6 s in the other.
+  versions: *id001
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-5
+- kind: metadata_insufficient
+  severity: minor
+  found: on_prompt
+  statement: The traces of the two per-mouse files, which carry the rSLDS weights, were processed differently from the session
+    files of the same recordings, and the files do not say how. Cell i correlates with cell i at a median of 0.862 (m541 day
+    3) and 0.802 (543 day 1), rising to 0.945 and 0.918 when the session traces are averaged over 51 frames. The per-mouse
+    files describe their traces only as DF/F after motion correction and CNMFE. The order of the cells is the same.
+  versions: *id001
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-6
+- kind: methods_unavailable
+  found: on_prompt
+  statement: The code of the paper's figures is not public where the paper or the dandiset points. The paper names only the
+    ssm package, and the repository in the dandiset's description (github.com/neuralcomputation/hypothalamic-dynamics at 28fee70)
+    holds demonstration notebooks for fitting and plotting the rSLDS. No code file in it has a GLM, a choice probability,
+    a decoder or a partial least squares regression, so those procedures cannot be checked against it.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-11
 verifications:
 - date: '2026-12-29'
   kind: agent
@@ -1008,3 +1062,196 @@ verifications:
       as a deviation. The rule in the notebook now asks for at least half of the paper's value for partially and says that
       it was taken up after the result was known. A score pooled over the folds was not run, as this revision adds no analysis.
       The SD or SEM question was already in questions/liu-2024.yaml.
+reconciliation:
+  earlier: liu-2024-01
+  date: '2026-12-30'
+  blind: false
+  blind_note: The author saw no record, entry, notebook, question, transcript or note of liu-2024-01. The lines of tools/blind.sh
+    audit are links to the pilot notes and the site in the protocol and README it was given, one search for the paper's key
+    in author-revise-3 whose kept output lists only this attempt's own files, and its own record. It did read the header of
+    the claims file, which liu-2024-01's author wrote after its data check and which the protocol lets the new attempt keep.
+    That header says that some sessions duplicate others, that the file labelled m542 holds the data of mouse 543 (earlier
+    findings 5 and 3; the ed6e criterion repeats the second), and that the rSLDS claims were blocked. The author's report
+    says it read this and checked its own findings independently. It saw no outcome or measured value of a tested claim.
+  findings:
+  - finding: 1
+    status: still_present
+    now: 16
+    note: Not reported by the blind attempt. Checked in earlier_findings.ipynb, the description still promises latent factors,
+      the per-mouse files hold only two weight columns, and none of the 105 session files holds a model object.
+  - finding: 2
+    status: still_present
+    now: 14
+    note: Finding 14 reports the same gap (Fig. 3h-k), adding that the README of the authors' code names the dandiset as the
+      source of its one example session, M1188.
+  - finding: 3
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same file, 10527 frames and 72 cells matching 543 day 1 at a median correlation of 0.802,
+      and adds that its annotations are those of m542 day 2.
+  - finding: 4
+    status: still_present
+    now: 17
+    note: Not reported by the blind attempt. The three natural-cycle files still give subject_id 543 and the receptive session
+      m543, with the same 63 male annotations on day 1 and in the receptive session.
+  - finding: 5
+    status: still_present
+    now: 1
+    note: Findings 1 and 2 report two of the five pairs, m764 and m776. The other three, day 3 of the ovariectomy series against
+      the primed session in m438, m541 and m551, were not reported; earlier_findings.ipynb finds identical traces and differing
+      annotations in all three, and they are added as finding 18.
+  - finding: 6
+    status: still_present
+    now: 19
+    note: Not reported as a finding by the blind attempt, whose notebooks show the same correlations. The medians are still
+      0.862 and 0.802, rise with smoothing of the session traces, and the files do not describe the difference.
+  - finding: 7
+    status: still_present
+    now: 7
+    note: Finding 7 reports the same gap, with no female annotations in the natural-cycle files of six of seven mice and the
+      receptive day inferred only through the separately deposited receptive session.
+  - finding: 8
+    status: still_present
+    now: 11
+    note: Finding 11 reports the same counts, 69 trials from 23 mice against 74 from 28 and 42 oestrogen-injected trials against
+      50. It does not give the extra natural-cycle (7 against 4) and male-inhibition (8 against 4) mice, which are still in
+      the version.
+  - finding: 9
+    status: still_present
+    now: 6
+    note: Finding 6 reports the unmarked pencil-cup period and finding 15 the two names for the inhibition. The labels other
+      (1,934 intervals in 31 files) and eat (94 in 38 files), which neither names, are still without a description (earlier_findings.ipynb).
+  - finding: 10
+    status: still_present
+    now: 9
+    note: Finding 9 reports the two-photon device, the placeholder start time and the resident-intruder assay, and finding
+      8 the lumens unit and negative values. The rest is also still there in earlier_findings.ipynb, placeholder experimenter,
+      lab and institution, 920 nm and 1 by 1 pixel masks in all 105 session files, ecephys in their names, and per-cell means
+      of -1.56 to 2.32 in files described as z-scored.
+  - finding: 11
+    status: still_present
+    now: 20
+    note: Not reported by the blind attempt. At the same commit, which is still the newest, no code file has a GLM, a choice
+      probability, a decoder or a partial least squares regression. A function that projects activity onto a fitted model
+      is there (project_neural_to_latent_via_emissions in the mating notebook).
+  outcomes:
+  - claim: fig2e-glm-behaviour-explains-little
+    earlier: not_reproduced
+    cause: reading
+    choice: How the ridge penalty of the GLM is chosen, which the paper does not say; the earlier attempt chose it per cell
+      on the last fifth of each training set, this one per cell and fold as the best on the other nine folds.
+    note: The values are all near or below zero in both; what decides is whether both behaviours score at least as high as
+      male alone. The earlier attempt gets -0.077, -0.013 and -0.057 (female, male, both), so the ordering fails, and this
+      one -0.033, -0.001 and 0.004, so it holds. The earlier attempt's own variant with the penalty chosen by fivefold cross-validation
+      gives -0.041, -0.005 and -0.004 and the partial outcome it proposed, by a margin of 0.0003; with one fixed penalty for
+      all cells the ordering fails here at five of eight values.
+    supports: partially_reproduced
+    confidence: high
+  - claim: ed3b-pencil-cup
+    earlier: blocked
+    cause: reading
+    choice: Whether the imaging after the last annotation, which the files do not label, may be taken as the pencil-cup period;
+      the earlier attempt judged that the files do not say and blocked the claim, this one assumed it.
+    note: Both used the same 7 receptive sessions and 544 cells and saw the same pattern. The ACHW is shorter after the last
+      annotation than over the whole interaction (7.38 against 11.37 s here; 4.0 to 11.5 against 7.3 to 17.9 s by mouse in
+      the earlier look), but not against the last stretch of the interaction of equal length, where it is longer in 5 of 7
+      mice in both. The claims file gives no criterion, and this attempt wrote its own.
+    confidence: high
+  - claim: fig3a-rslds-fit
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: The earlier attempt blocked every claim that needs rSLDS fits because ssm does not build in the locked environment,
+      but its own transcript shows ssm installed with --no-build-isolation and fitting (transcripts/liu-2024/attempt-01/author.md).
+      It also put the fits at hours, from about 7.5 minutes a session, against a 30-minute limit. This attempt builds the
+      pinned commit when the notebook starts (liu2024.py, ensure_ssm), fits four at a time, and gets 26.13% at 10 s against
+      64.08%; that outcome rests on the assumed interval, since 5 s gives 46.02% and 2 s 76.16%.
+    confidence: medium
+  - claim: fig3c-integration-dimension
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: Blocked in the earlier attempt with fig3a-rslds-fit, on the same statement that ssm could not be built. This attempt's
+      fits give time constants of 90.2 and 36.0 s against 110.7 and 24.5 s, with K = 3 and the state with the longest time
+      constant assumed; the most occupied state would give not reproduced.
+    confidence: medium
+  - claim: ed3s-integrator-model
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: Blocked in the earlier attempt with fig3a-rslds-fit, on the same statement that ssm could not be built. This attempt's
+      fits give a mean cvR2 of -3.244 (median 0.216) over whole held-out folds against 0.88, and a time constant above 200
+      s in 4 of 15 mice; fixed intervals of 2 or 5 s would give partially.
+    confidence: medium
+  - claim: ed4b-single-cell-ramps
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: Blocked in the earlier attempt with fig3a-rslds-fit, on the same statement that ssm could not be built. This attempt
+      finds r2 above 0.5 with a linear ramp in 20 of 571 contributing cells (0.035) against 0.56, and 0.036 to 0.051 under
+      each seed alone. The earlier attempt's unjudged look with the deposited weights points the same way, 0 of 44 cells in
+      m541 and 1 of 14 in 543.
+    supports: not_reproduced
+    confidence: medium
+  - claim: fig4b-persistence-during-intervals
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: Blocked in the earlier attempt with fig3a-rslds-fit, on the same statement that ssm could not be built. This attempt's
+      decoder does not tell bouts from intervals (F1 0.530 against 0.497, p 0.263), but activity is lower in intervals (0.445
+      against 0.498, p 0.0043), and one of five fit seeds alone gives not reproduced.
+    confidence: medium
+  - claim: fig4d-persistence-male-inhibition
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: Blocked in the earlier attempt with fig3a-rslds-fit, on the same statement that ssm could not be built. This attempt
+      finds activity still elevated in 3 of the 4 mating_inhibition mice and in 3 of all 8, so partially rests on taking those
+      four as the paper's mice; over all eight its rule gives not reproduced.
+    confidence: medium
+  - claim: fig4h-peak-before-ejaculation
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: Blocked in the earlier attempt with fig3a-rslds-fit, on the same statement that ssm could not be built. This attempt
+      finds the peak before the end of ejaculation and a drop after it in 3 of 11 sessions (5 of 11 with the slow mode).
+    confidence: medium
+  - claim: fig5c-attractor-receptive-days
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: Blocked in the earlier attempt with fig3a-rslds-fit, on the same statement that ssm could not be built. The earlier
+      attempt also noted that the receptive day is not recorded and matched it in 4 of 7 mice, while this one adds m438 by
+      frame count and entry time. Its line-attractor scores are 1.30 on receptive and 3.26 on unreceptive days, the opposite
+      of the claim, and no seed alone reproduces it.
+    confidence: medium
+  - claim: ed9j-ovx-hormone-priming
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: Blocked in the earlier attempt with fig3a-rslds-fit, on the same statement that ssm could not be built. This attempt's
+      projection on the primed day's model is highest on that day in 3 of 3 mice, but a model of an unprimed day also favours
+      its own day in 2 of 3, and it recorded partially for that reason.
+    confidence: medium
+  - claim: fig5k-receptivity-correlation
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: Blocked in the earlier attempt with fig3a-rslds-fit, on the same statement that ssm could not be built. This attempt
+      gets r2 0.452 over 42 trials against 0.62 when each mouse's trials are projected on the model of its most receptive
+      day, and no reading that uses each trial's own model passes its bound (r2 at most 0.140).
+    confidence: medium
+  protocol: liu-2024-01 was made under pilot-3 and liu-2024-02 under pilot-20. docs/pilot-notes.md has sections for pilot-4
+    to pilot-10 and pilot-12 to pilot-14, and none for pilot-11 or pilot-15 to pilot-20, so what those changed is taken from
+    docs/protocol.md and tools/entry.py. pilot-4, revised after this paper's first attempt, forbids changing an outcome after
+    the last verification, which set the earlier fig2e back to not_reproduced, and pilot-6 turned the change into a proposal
+    that no third round reviewed. pilot-4 also added the finding kind metadata_insufficient, several values under measured,
+    and the check for duplicate recordings, all used here. pilot-8 added quotes to the claims file and kept its criteria,
+    so the twelve claims the earlier attempt blocked still have none, and this attempt judged the eleven it tested by rules
+    of its own. pilot-9 and pilot-10 take methods from the paper and run every reading. The present protocol also lets an
+    author adopt the best-supported reading as an assumption, which 14 outcomes here do, ed3b among them. pilot-13 raised
+    the notebook limit from 30 to 60 minutes, which the rSLDS notebooks needed on a slow machine (up to 59 minutes in this
+    reconcile run, under 28 in the last run of the third revision). pilot-12 made the attempt blind and added this block.
+    pilot-5, pilot-7 and pilot-14 (outside data, data in other archives, records filed by paper) changed no outcome. The present
+    rules on severity (from pilot-18), on the code behind a finding (from pilot-19) and on seeds changed how findings and
+    random draws are reported.

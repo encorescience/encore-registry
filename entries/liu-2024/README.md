@@ -19,6 +19,7 @@ changed.
 | `rslds_cv.ipynb` | cross-validated rSLDS fits (Fig. 3a) and the number of states |
 | `rslds_cycle.ipynb` | rSLDS fits across the oestrus cycle and after ovariectomy (Fig. 5c, Extended Data Fig. 9j) |
 | `rslds_estrogen.ipynb` | rSLDS fits to the 42 oestrogen-injected trials (Fig. 5k) |
+| `earlier_findings.ipynb` | no claim; the findings of the earlier attempt `liu-2024-01` that this one did not report, checked on the same version |
 
 | Claim | Outcome |
 |---|---|
