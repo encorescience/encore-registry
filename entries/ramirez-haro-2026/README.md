@@ -22,7 +22,9 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 differences from the paper's method.
 
 The one claim not reproduced is a matter of definition. The effect found, from 99 to 111 ms, is the one the paper
-reports around 100 to 110 ms. The paper calls it not sustained without saying how long an effect must last.
+reports around 100 to 110 ms. The paper calls it not sustained without saying how long an effect must last. The effect lasts 13 samples (13 ms), and the
+claims file's limit, from the authors' code, is 9. A reader was asked about this limit and kept it. With a limit of 14 or more
+the claim would be reproduced; the notebook shows this as a variant.
 
 Checks made on the data: every event used falls on a stimulus-onset trigger in the recording; the design has the paper's
 counts of stimuli, repeats, sequences and conditions; no recording or stimulus order occurs twice; partial against full
