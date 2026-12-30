@@ -14,10 +14,14 @@ Where each parameter comes from:
   diffeomorphic normalisation to the ICBM152 2009a template that ships inside nilearn (an affine-only
   normalisation, closer to BrainVoyager's piecewise linear Talairach transform, is a variant), a 128 s cosine
   high-pass filter, the difference of two gamma functions with peaks near 5 and 15 s as canonical response, the
-  Benjamini-Hochberg FDR over the brain mask, and clusters joined by faces.
+  Benjamini-Hochberg FDR over the voxels of the template's brain mask that have signal in every participant
+  (the paper does not name its mask), and clusters joined by faces.
 - Coordinates: the paper's Talairach coordinates are converted to MNI space with the inverse of the pooled
   icbm2tal transform of Lancaster et al. (2007), Hum Brain Mapp 28:1194.
-Every step is deterministic: the registrations use every voxel, not a random sample.
+The processing draws no random numbers: the registrations use every voxel, not a random sample. Two runs of a participant
+on one machine are identical; full runs at different times have differed in the third decimal of the registration
+measures, which moves an F value of the ROI analysis by a few per cent. The one use of
+random numbers is `noise_share`, a reference for how much of pure noise a schedule explains; its generator is given.
 """
 import gzip
 import json
@@ -405,7 +409,7 @@ def fit(Y, onsets, motion=None, highpass=False):
 # --- group level ----------------------------------------------------------------------------------------------
 
 def group_map(contrast, mask, q=0.05, k=10):
-    """One-sample t over subjects; two-sided Benjamini-Hochberg FDR in the mask; clusters of at least k voxels,
+    """One-sample t over subjects; two-sided Benjamini-Hochberg FDR over the voxels of `mask`; clusters of at least k voxels,
     positive and negative apart. `contrast` is subjects x voxels in the mask. Returns t and the surviving mask,
     as volumes, and the threshold."""
     n = len(contrast)
@@ -429,8 +433,14 @@ def group_map(contrast, mask, q=0.05, k=10):
 
 def sphere(centre_mni, radius):
     """Voxels of the 3 mm grid whose centres lie within `radius` mm."""
-    _, m3, A3 = template()[3]
-    return (((grid_mm(m3.shape, A3) - centre_mni) ** 2).sum(1) <= radius ** 2).reshape(m3.shape)
+    key = (*np.round(np.asarray(centre_mni, float), 6), radius)
+    if key not in SPHERES:
+        _, m3, A3 = template()[3]
+        SPHERES[key] = (((grid_mm(m3.shape, A3) - centre_mni) ** 2).sum(1) <= radius ** 2).reshape(m3.shape)
+    return SPHERES[key]
+
+
+SPHERES = {}
 
 
 # --- one participant --------------------------------------------------------------------------------------------
@@ -473,9 +483,10 @@ def reduce(files, participant, schedules):
     """What the notebook keeps of a participant: checks, betas, and the time courses as percent change."""
     r = prepare(files, participant)
     r["betas"], r["scale"] = first_level(r, schedules)
-    Y = r.pop("Y")["nonlinear"]
-    m = Y.mean(0)
-    r["percent"] = np.where(m > 0, 100 * (Y / np.where(m > 0, m, 1) - 1), 0).astype(np.float16)
+    r["percent"] = {}
+    for norm, Y in r.pop("Y").items():
+        m = Y.mean(0)
+        r["percent"][norm] = np.where(m > 0, 100 * (Y / np.where(m > 0, m, 1) - 1), 0).astype(np.float16)
     r.pop("t1")
     return r
 
@@ -494,6 +505,35 @@ def free_blocks(onsets, duration, n):
 
 def explained(X, y):
     return 1 - ((y - X @ (np.linalg.pinv(X) @ y)) ** 2).sum() / (y ** 2).sum()
+
+
+def noise_share(designs, rng, draws=2000):
+    """Share of pure noise that each schedule explains: white noise smoothed by the canonical response, so that it is
+    as slow as a response in the brain, and high-pass filtered like the data. {design: share of each draw}. It gives the
+    value that the number of free amplitudes alone would produce."""
+    n = len(next(iter(designs.values())))
+    h = canonical_response(dt=TR)
+    noise = rng.standard_normal((draws, n + len(h)))
+    y = residual_maker(n) @ np.array([np.convolve(e, h, "valid")[:n] for e in noise]).T
+    return {k: ((X @ (np.linalg.pinv(X) @ y)) ** 2).sum(0) / (y ** 2).sum(0) for k, X in designs.items()}
+
+
+def displaced_registration(files, participant, shift=(6.0, -8.0, 5.0), degrees=(6.0, -4.0, 5.0)):
+    """End-to-end check of `register`: the functional image is registered as it is, and again after its header has been
+    moved by a known rigid displacement. Both must send a template voxel to the same place in the image.
+    {normalisation: distance in mm between the two answers, per voxel of the brain mask}, and the displacement's size."""
+    sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(1)      # threads change the last digits of a fit
+    img, affine = orthogonal(read_image(files, f"{participant}/func/{participant}_{TASK}_bold.nii.gz"))
+    data = np.asarray(img.dataobj[..., :40], np.float32)
+    motion, _ = realign(data, affine)
+    mean = resample_mean(data, affine, motion)
+    t1 = read_image(files, f"{participant}/anat/{participant}_T1w.nii.gz")
+    move = rigid(np.array([*shift, *np.deg2rad(degrees)]))
+    here, there = register(mean, affine, t1)[0], register(mean, move @ affine, t1)[0]
+    brain = template()[3][1].ravel()
+    back = np.linalg.inv(move)
+    size = np.linalg.norm(apply_affine(move, here["affine"][brain]) - here["affine"][brain], axis=1)
+    return {k: np.linalg.norm(apply_affine(back, there[k][brain]) - here[k][brain], axis=1) for k in here}, size
 
 
 # --- ROI statistics ---------------------------------------------------------------------------------------------
