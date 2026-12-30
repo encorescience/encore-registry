@@ -20,6 +20,8 @@ Where the parameters come from
   says the paper best supports: "10-min data intervals" (Results, Reliability of HFO detection,
   paragraph 2) and "event numbers in fix length interval" (comments of getTestReTest.m). An assumption;
   drop_odd=False keeps it.
+* The limit of the reliability for many permutations (settled_reliability) is this attempt's check of how
+  much the 2500 products per pair matter; no outcome is taken from another number of products.
 * Quartiles: MATLAB's prctile (numpy's "hazen"). Rank tests: MATLAB's ranksum and signrank.
 """
 import concurrent.futures as cf
@@ -351,3 +353,81 @@ def reliability_table(accepted, runs_of, montage, minutes, seed, drop_odd=True):
             v = join_intervals(v, drop_odd)
         rows[s] = reliability(v, rng)
     return pd.DataFrame(rows, index=["pooled", "each", "pairs"]).T
+
+
+def tail_exact(x, y):
+    """P(product > actual) over all orders of the channels, for two vectors of counts. No random draws.
+
+    Goes through the channels with events in the sparser vector, keeping the probability of each state (counts
+    of the other vector not yet used, sum so far)."""
+    x, y = np.asarray(x).astype(int), np.asarray(y).astype(int)
+    if (x > 0).sum() > (y > 0).sum():
+        x, y = y, x
+    actual, left = int(x @ y), len(y)
+    values, counts = np.unique(y[y > 0], return_counts=True)
+    states, above = {(tuple(counts.tolist()), 0): 1.0}, 0.0
+    for xi in sorted(x[x > 0].tolist(), reverse=True):
+        new = {}
+        for (c, total), p in states.items():
+            zeros = left - sum(c)
+            if zeros:
+                new[c, total] = new.get((c, total), 0) + p * zeros / left
+            for k, v in enumerate(values.tolist()):
+                if c[k]:
+                    t, q = total + xi * v, p * c[k] / left
+                    if t > actual:
+                        above += q
+                    else:
+                        key = (c[:k] + (c[k] - 1,) + c[k + 1:], t)
+                        new[key] = new.get(key, 0) + q
+        states, left = new, left - 1
+    return above
+
+
+def settled_reliability(v, seed, n=50000, window=0.0025):
+    """Reliability in the limit of many permutations, and the pairs that were close to the limit.
+
+    A pair passes for itself when no more than 2.5% of the random products are above its own. The share is
+    estimated from n products; where it is within `window` of 2.5% (3.6 standard errors) it is computed exactly.
+    With one pair the pooled percentile is that of the pair; with more it is taken over the n products of each."""
+    rng, close, passed, actual, rand = np.random.default_rng(seed), [], [], [], []
+    norm = np.linalg.norm(v, axis=1)
+    for i, j in itertools.combinations(range(len(v)), 2):
+        if norm[i] == 0 or norm[j] == 0:
+            continue
+        r, a = rng.permuted(np.tile(v[j], (n, 1)), axis=1) @ v[i], v[i] @ v[j]
+        above = float((r > a + 1e-9).mean())
+        if abs(above - 0.025) < window:
+            above = tail_exact(v[i], v[j])
+            close.append((i + 1, j + 1, above))
+        passed.append(above <= 0.025)
+        actual.append(a / norm[i] / norm[j])
+        rand.append((r / norm[i] / norm[j]).astype(np.float32))
+    if not passed:
+        return np.nan, np.nan, 0, close
+    each = 100 * float(np.mean(passed))
+    if len(passed) == 1:
+        return each, each, 1, close
+    limit = np.percentile(np.concatenate(rand), 97.5, method="hazen")
+    return 100 * float((np.array(actual) >= limit - 1e-6).mean()), each, len(passed), close
+
+
+def _settled(job):
+    return settled_reliability(*job)
+
+
+def settled_table(vectors, seed, workers=4):
+    """settled_reliability for a dict of patients' vectors, each with the seed given."""
+    with cf.ProcessPoolExecutor(workers) as ex:
+        res = dict(zip(vectors, ex.map(_settled, [(v, seed) for v in vectors.values()])))
+    return pd.DataFrame({s: r[:3] for s, r in res.items()}, index=["pooled", "each", "pairs"]).T, {s: r[3] for s, r in res.items()}
+
+
+def _repeat(job):
+    return reliability_table(*job)
+
+
+def repeat_table(accepted, runs_of, montage, minutes, seeds, workers=4):
+    """reliability_table under many seeds."""
+    with cf.ProcessPoolExecutor(workers) as ex:
+        return list(ex.map(_repeat, [(accepted, runs_of, montage, minutes, k) for k in seeds]))
