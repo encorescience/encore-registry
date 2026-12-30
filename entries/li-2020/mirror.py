@@ -11,9 +11,15 @@ below are ports of these MATLAB functions, read at the commits the claims file n
 - github.com/BUNPC/Homer3 at a2bdfcf65e932478110cd9abdd4f0d1b773c5217: hmrR_MotionCorrectSplineSG,
   hmrR_tInc_baselineshift_Ch_Nirs, hmrR_MotionCorrectSpline.
 
+hmrIntensity2OD, the motion correction and hmrDeconvHRF_DriftSS were also run themselves in GNU Octave 11.3 (signal 1.4.9, csaps of splines
+1.3.5) on sub-6082 run-1, sub-6084 run-3 and sub-6101 run-3. Same samples flagged; signals and HRFs equal to within 1e-11.
+
 Added by this attempt
-- R8, stimulus marks. The SNIRF files store -1 in place of 1 for some trials. hmrDeconvHRF_DriftSS uses only
-  marks equal to 1. (a) all 35 trials of a run, as the paper describes them; (b) only trials marked 1.
+- R8, stimulus marks. The SNIRF files store -1 in place of 1 for some trials. (a) only trials marked 1, the base:
+  the Methods estimate the HRF with hmrDeconvHRF_DriftSS, which uses only marks equal to 1 (`s==1`), and HOMER's
+  enStimRejection writes negative marks for trials it excludes; (b) all 35 trials of a run: the Methods report no
+  trial exclusion. The first version of this attempt had (b) as its base. The base was changed after the first
+  verification round, when the results of both were known.
 - R4(c). "Six-order Butterworth" can also mean six poles in the whole band-pass (three per edge).
 - Pruning and the short channel's choice are made per run, as HOMER2 processes each run by itself.
 - In R6(b), one GLM over the concatenated runs, a channel is out when it fails M1 in any run.
@@ -57,7 +63,11 @@ _ONE_CHANGE = {  # each reading changes one item of the base
     "base": {}, "R4b HOMER2 filter": {"filt": "homer"}, "R4c six poles in all": {"filt": "bp3"},
     "R5b drift order 0": {"drift": 0}, "R6b runs concatenated": {"concat": True},
 }
-PIPELINES = {(marks, k): dict(o, marks=marks == "marked 1") for marks in ("all trials", "marked 1") for k, o in _ONE_CHANGE.items()}
+PIPELINES = {(marks, k): dict(o, marks=marks == "marked 1") for marks in ("marked 1", "all trials") for k, o in _ONE_CHANGE.items()}
+BASE = ("marked 1", "base")
+# A check, not a reading: the base with the trials whose window runs past the end of the run kept, the window cut short.
+TAILS = ("marked 1", "cut-off trials kept")
+PIPELINES[TAILS] = {"marks": True, "tails": True}
 
 
 # --- the archive ---------------------------------------------------------------------------------
@@ -99,7 +109,9 @@ def read_run(info):
         src, det = n["probe/sourcePos2D"][()], n["probe/detectorPos2D"][()]
         stim = {k: n[k + "/data"][()] for k in n if k.startswith("stim")}
         aux1 = n["aux1/dataTimeSeries"][()]
-        date = n["metaDataTags/MeasurementDate"][0].decode()
+        text = lambda v: v.decode() if isinstance(v, bytes) else str(v)
+        tags = {k: text(np.ravel(v[()])[0]) for k, v in n["metaDataTags"].items()}
+        fields = sorted(k for k in n if not k.startswith("stim")) + sorted("probe/" + k for k in n["probe"])
     mark = np.full(len(ev), np.nan)                       # the SNIRF amplitude of each trial of events.tsv
     for i, c in enumerate(CONDITIONS, 1):
         s = stim[f"stim{i}"]
@@ -109,7 +121,7 @@ def read_run(info):
                 mark[k] = s[j, 2]
     ev["mark"] = mark
     return dict(name=name, sub=name[:8], run=name.split("_")[-1], d=d, t=t, ml=ml, src=src, det=det, ev=ev, aux1=aux1,
-                stim=stim, sha_ok=sha_ok, date=date)
+                stim=stim, sha_ok=sha_ok, date=tags["MeasurementDate"], tags=tags, fields=fields)
 
 
 def run_list():
@@ -284,8 +296,8 @@ def basis():
     return np.exp(-(T_HRF[:, None] - (TRANGE[0] + np.arange(1, n_b + 1))) ** 2 / 2)
 
 
-def design(n_t, ev, marks_only):
-    """HRF columns of one run and the trials used per condition."""
+def design(n_t, ev, marks_only, tails=False):
+    """HRF columns of one run and the trials used per condition. tails: keep trials whose window is cut by the end."""
     b, n_b = basis(), basis().shape[1]
     x, used = np.zeros((n_t, 5 * n_b)), np.zeros(5, int)
     for i, c in enumerate(CONDITIONS):
@@ -294,16 +306,19 @@ def design(n_t, ev, marks_only):
             if k + N_PRE >= 0 and k + N_POST < n_t:       # as the function: the whole window must fit in the run
                 x[k + N_PRE:k + N_POST + 1, i * n_b:(i + 1) * n_b] += b
                 used[i] += 1
+            elif tails and 0 <= k + N_PRE < n_t:
+                x[k + N_PRE:, i * n_b:(i + 1) * n_b] += b[:n_t - k - N_PRE]
+                used[i] += 1
     return x, used
 
 
-def glm(ys, evs, act, drift=3, marks_only=False):
+def glm(ys, evs, act, drift=3, marks_only=False, tails=False):
     """hmrDeconvHRF_DriftSS by ordinary least squares, over one run or several with a drift for each.
     Returns HRF (condition x HbO/HbR x channel x time, baseline subtracted), trials used, and whether every
     design had full rank."""
     n_b, xs, dr, used = basis().shape[1], [], [], np.zeros(5, int)
     for y, ev in zip(ys, evs):
-        x, u = design(len(y), ev, marks_only)
+        x, u = design(len(y), ev, marks_only, tails)
         xs.append(x)
         used += u
         dr.append((np.arange(1, len(y) + 1)[:, None] / len(y)) ** np.arange(drift + 1))
@@ -353,7 +368,11 @@ def subject(infos, trigger_times=False):
         r["od"][:, cols] = od
         rho = np.array([np.linalg.norm(r["src"][s - 1] - r["det"][q - 1]) for s, q, w in r["ml"][:N_CH]])
         r["conc"] = {f: concentration(bandpass(r["od"], f), rho) for f in ("bp6", "homer", "bp3")}
-        info.append(dict(name=r["name"], excluded=[c + 1 for c in np.where(~r["act"])[0]],
+        db = level_db(r["d"])
+        flagged = np.full(2 * N_CH, np.nan)
+        flagged[cols] = 1 - keep.mean(0)
+        info.append(dict(name=r["name"], db=np.minimum(db[:N_CH], db[N_CH:]), flagged=np.fmax(flagged[:N_CH], flagged[N_CH:]),
+                         excluded=[c + 1 for c in np.where(~r["act"])[0]],
                          excluded_10log=int((~active(r["d"], 10)).sum()), motion=1 - keep.mean(),
                          marks=r["ev"].mark.values, trial_motion=[
                              1 - keep[max(k + N_PRE, 0):k + N_POST].mean()
@@ -365,13 +384,16 @@ def subject(infos, trigger_times=False):
             act = np.all([r["act"] for r in runs], 0)
             out[name], n, full = glm([r["conc"][f] for r in runs], [r["ev"] for r in runs], act, drift, marks)
         else:
-            h, n, full = zip(*[glm([r["conc"][f]], [r["ev"]], r["act"], drift, marks) for r in runs])
+            h, n, full = zip(*[glm([r["conc"][f]], [r["ev"]], r["act"], drift, marks, o.get("tails", False)) for r in runs])
             h, n = np.array(h), np.array(n)               # R6(a): mean over runs weighted by trials
             w = n[:, :, None, None, None] * ~np.isnan(h)
             with np.errstate(invalid="ignore"):
                 out[name] = np.nansum(np.nan_to_num(h) * w, 0) / w.sum(0)
-            if name[1] == "base":
-                info[0]["trials " + name[0]] = n.sum(0)
+            if name == BASE:
+                for i, x in zip(info, h):
+                    i["hbo"] = x[:, 0].astype("float32")  # each run's own HbO HRF: condition x channel x time
+            if name[1] == "base" or name == TAILS:
+                info[0]["trials " + (name[0] if name[1] == "base" else name[1])] = n.sum(0)
         info[0]["full_rank"] = info[0].get("full_rank", True) and bool(np.all(full))
     return infos[0][0][:8], out, info
 
@@ -425,6 +447,11 @@ def paired(diff):
     m, s = np.nanmean(diff, 0), np.nanstd(diff, 0, ddof=1)
     t = m / (s / np.sqrt(n))
     return m, t, 2 * stats.t.sf(abs(t), n - 1), n
+
+
+def signed_rank(diff):
+    """Two-sided Wilcoxon signed-rank p for each column, ignoring missing (a check where normality fails)."""
+    return np.array([stats.wilcoxon(d[~np.isnan(d)]).pvalue for d in diff.T])
 
 
 def fdr12(p):
