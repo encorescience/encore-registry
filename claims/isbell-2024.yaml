@@ -45,6 +45,15 @@
 # S1 is the paper's sample and is the one adopted when both can be run and they differ. The derived
 # table also holds the paper's amplitudes; those are not to be used in place of the dataset's EEG.
 #
+# The adopted reading. Where a criterion names several readings of a method the paper leaves open,
+# all are run. The outcome is the one they all give. When they differ, the adopted reading decides,
+# as an assumption (docs/protocol.md, Reader, step 3). It is the one the criterion calls better
+# supported, and S1 for the sample.
+#
+# Scalp channels. The paper counts 27 scalp electrodes and an online reference at Cz. The scripts
+# number 31 recorded channels (26 scalp, 2 mastoids, 3 EOG) before the bipolar ones, so Cz may be
+# one of the 27 and absent from the recordings. "All scalp channels" below means all recorded ones.
+#
 # Inconsistencies in the paper, noted while reading:
 #   - Table 3 prints a standardized beta of .87 for parent education in Step 1 of the P3b model.
 #     With one predictor beta equals the correlation, .26 in Table 2, and B x SD / SD gives .27.
@@ -89,7 +98,8 @@ claims:
     reported for comparison.
 - id: one-task-vs-both-tasks
   statement: Participants with usable data from one ERP task (n = 24) did not differ from those with
-    both (n = 62) in age, education, childhood parent education or subjective childhood family SES.
+    both (n = 62) in age, gender, education, childhood parent education or subjective childhood family
+    SES.
   source: Methods, Participants, paragraph 3; Tables A and B in S1 Text
   quote: did not differ from participants who had data from both tasks ( n = 62) in terms of age,
     gender, education level, highest childhood parent educational attainment, and subjective
@@ -140,7 +150,8 @@ claims:
     against both tasks for each of the four variables of Table B, two-sided at p < 0.05, uncorrected.
     The means, SDs and t of Tables A and B for age fit the equal-variance (Student) form with 84
     degrees of freedom, so that form is used. Reproduced when none of the four is significant; not
-    reproduced when any is. The paper gives no test for gender; its proportions are reported. The
+    reproduced when any is. The paper's p > .17 covers gender too, but no test or value for it is
+    given, so gender is not judged and its proportions are reported. The
     groups need the paper's lists of usable MMN and P3b data (sample S1 of the opening comment).
 - id: mmn-amplitude
   statement: The rare minus frequent difference wave in the passive auditory oddball showed an MMN, a
@@ -161,16 +172,25 @@ claims:
     (2) Band-pass 0.1 to 40 Hz with the EEGLAB default FIR filter (pop_eegfiltnew, locutoff 0.1,
     hicutoff 40 in the code). The Methods call these the -6 dB cutoffs, while pop_eegfiltnew takes
     them as passband edges; the Methods' reading is the main one and the function's is a variant.
-    (3) For ICA only, delete stretches with no event for 6000 ms or longer (3000 ms buffers), drop
-    any scalp channel (not FP1, FP2) losing more than 10% of data at z of 3.29 or more, and delete
-    500 ms windows (50 ms steps) exceeding the 300 uV peak-to-peak threshold.
-    (4) Extended infomax ICA (runica, code) on all channels but the mastoids and bipolar channels
-    (code); weights moved to the uncleaned data; remove components ICLabel rates eye at least 80% and
-    brain below 5% (the code also removes any with eye at least 95%, which is nearly the same rule).
+    (3) For ICA only, delete stretches with no event for 6000 ms or longer (3000 ms buffers); find
+    scalp channels (not FP1, FP2) losing more than 10% of data at z of 3.29 or more, and leave them out
+    of the next test; delete data where a 500 ms window (50 ms steps) exceeds the 300 uV peak-to-peak
+    threshold on any remaining scalp channel but FP1 and FP2. The channels left out of this test still
+    enter the ICA.
+    (4) Extended infomax ICA (runica, code). The Methods apply it to all channels except the bipolar
+    eye channels; the code (IDEA_MMN_04, IDEA_P3b_04) also leaves out the two mastoids. The Methods'
+    channels are the main version and the code's a variant. After step 1 the two mastoids are the
+    negative of each other, so the main version needs the ICA rank reduced by one. Weights are moved to
+    the uncleaned data; remove components ICLabel rates eye at least 80% and brain below 5% (variant,
+    the code rounds to whole percents, takes brain at or below 5%, and also removes any with eye at
+    least 95%).
     (5) Shift stimulus codes 20 ms later, epoch -200 to 800 ms, baseline -200 to 0 ms.
-    (6) Exclude a scalp channel losing more than 10% of trials at +/-200 uV with z of 3.29 or more.
-    Four auditory participants had one such channel; the code (IDEA_MMN_08_6) names COCOA_033 C3,
-    COCOA_052 C4, COCOA_076 Fz and COCOA_079 FC1, and averages the other 6 channels of the cluster.
+    (6) Exclude a scalp channel losing more than 10% of trials at +/-200 uV with z of 3.29 or more
+    (counted on frequent trials in IDEA_MMN_08_1). Four auditory participants had one such channel
+    (Methods). The code (IDEA_MMN_08_6) names four, COCOA_033 C3, COCOA_052 C4, COCOA_076 Fz and
+    COCOA_079 FC1, and averages the other 6 channels of the cluster. It calls them SME outliers, so
+    that they are the Methods' four is a reading. When the rule finds other channels, say so and
+    also show the result with the code's four.
     (7) Reject epochs by a +/-200 uV threshold and a 125 uV moving peak-to-peak window (100 ms steps;
     width 1000 ms, the whole epoch, from the code) on scalp channels, a 150 uV peak-to-peak window on
     corrected VEOG (200 ms, 50 ms steps) and a 64 uV step on corrected HEOG (100 ms, 10 ms steps).
@@ -182,11 +202,11 @@ claims:
     tones, and (a2) all frequent tones but the 15 opening ones. Table C reports at most 196 frequent
     trials; 280 less 15 less about 70 is 195, while (a2) would give up to 265, so (a1) is the better
     supported. (b) Which scalp channels steps 6 and 7 test, called "channels of interest". The readings
-    are (b1) all 27 scalp channels and (b2) the cluster only. A z of 3.29 cannot occur among fewer
-    than 13 channels, yet four channels were excluded by it, and a comment in IDEA_P3b_08_2 implies 27
+    are (b1) all scalp channels and (b2) the cluster only. A z of 3.29 cannot occur among fewer
+    than 13 channels, yet the Methods report four channels excluded by it, and a comment in IDEA_P3b_08_2 implies 27
     channels, so (b1) is the better supported. (c) The sample, S1 or S2 of the opening comment.
     Standard choice, the ICA random seed, which the paper does not give.
-    Reproduced when the mean is within tolerance (10%) under one reading; partially reproduced when it
+    Reproduced when the mean is within tolerance (10%) under the adopted reading; partially reproduced when it
     is outside tolerance but negative and below zero by a one-sample t-test at p < 0.05 (this test is
     an addition, the paper reports none).
 - id: mmn-condition-amplitudes
@@ -208,7 +228,7 @@ claims:
   criterion: Amplitudes, sample and readings as in mmn-amplitude, before subtraction. The tolerances
     are the standard errors of the means, from Table C's SDs (1.32, 1.69) and n = 73, because 10% of
     values this near zero is smaller than the paper's own sampling error. Reproduced when both are
-    within tolerance under one reading; partially reproduced when one is, or when neither is but the
+    within tolerance under the adopted reading; partially reproduced when one is, or when neither is but the
     rare mean is negative and the frequent mean positive.
 - id: p3b-amplitude
   statement: The rare minus frequent difference wave in the active visual oddball showed a P3b, a mean
@@ -235,10 +255,10 @@ claims:
     frequent epochs, take rare minus frequent (IDEA_P3b_09, bin 3 minus bin 4), the mean of Pz, P3 and
     P4, and the mean over 300 to 600 ms. Exclude 2 participants for outlying aSME with no visible
     visual evoked potential (Methods).
-    Open, readings to run. (a) The scalp channels tested for artifacts, (a1) all 27 scalp channels,
+    Open, readings to run. (a) The scalp channels tested for artifacts, (a1) all scalp channels,
     better supported as explained in mmn-amplitude, and (a2) Pz, P3 and P4 only. (b) The sample, S1 or
     S2 of the opening comment. Standard choice, the ICA random seed.
-    Reproduced when the mean is within tolerance (10%) under one reading; partially reproduced when it
+    Reproduced when the mean is within tolerance (10%) under the adopted reading; partially reproduced when it
     is outside tolerance but above zero by a one-sample t-test at p < 0.05 (this test is an addition,
     the paper reports none).
 - id: p3b-condition-amplitudes
@@ -258,7 +278,7 @@ claims:
   depends_on:
   - p3b-amplitude
   criterion: Amplitudes, sample and readings as in p3b-amplitude, before subtraction. Reproduced when
-    both are within tolerance (10%) under one reading; partially reproduced when one is, or when
+    both are within tolerance (10%) under the adopted reading; partially reproduced when one is, or when
     neither is but the rare mean exceeds the frequent mean.
 - id: artifact-free-trial-counts
   statement: After artifact rejection the auditory task kept on average 191.14 frequent and 68.56 rare
@@ -287,7 +307,7 @@ claims:
   - p3b-amplitude
   criterion: Trials averaged into the condition waveforms of mmn-amplitude and p3b-amplitude, under the
     same readings (visual trials are the correct ones only). Reproduced when all four means are within
-    tolerance (10%) under one reading; partially reproduced when two or three are.
+    tolerance (10%) under the adopted reading; partially reproduced when two or three are.
 - id: erp-data-quality
   statement: The standardized measurement error of the difference waves averaged 1.16 uV for MMN and
     1.72 uV for P3b (bSME); by condition it was 0.61 and 1.02 uV for auditory frequent and rare, and
@@ -329,13 +349,14 @@ claims:
     value of 10 and a comment naming 10,000, so 10000 is used). Open, how the cluster score is formed.
     The readings are (a) the SME of the averaged cluster channel, as IDEA_MMN_08_5 scores channel 36
     and the data dictionary's "cluster" columns suggest, and (b) the mean of the single-channel SMEs,
-    since IDEA_P3b_8_4 scores only Pz, P3 and P4 separately. Reproduced when all six are within
-    tolerance (10%) under one reading; partially reproduced when three to five are.
+    since IDEA_P3b_8_4 scores only Pz, P3 and P4 separately (a comment there names a cluster channel
+    36). Reading (a) is the better supported. Reproduced when all six are within
+    tolerance (10%) under the adopted reading; partially reproduced when three to five are.
 - id: dprime-performance
-  statement: Behavioral performance in the visual oddball was high, with a mean d' of 3.42 (n = 75).
+  statement: The mean d' in the visual oddball task was 3.42 (n = 75).
   source: Table 1, row d'
-  inferred: The value is only in Table 1 (mean 3.42, SD .70, range 1.89 to 5.15, n = 75). "High" is a
-    reading of it; no sentence describes the level of performance.
+  inferred: The value is only in Table 1 (mean 3.42, SD .70, range 1.89 to 5.15, n = 75). No
+    sentence states it or describes the level of performance.
   expected:
     quantity: mean d'
     value: 3.42
@@ -344,10 +365,11 @@ claims:
     Hits are correct responses to rare stimuli, false alarms incorrect responses to frequent stimuli
     (OSF data dictionary, Rare_pracc and Freq_error), without practice trials. Rates of 1 are replaced
     with 0.995. For rates of 0 the dictionary prints 0.0005, but the maximum d' of Table 1 (5.15) is
-    what 0.995 and 0.005 give, so both 0.005 and 0.0005 are readings. Also open, (b) a trial with no
+    what 0.995 and 0.005 give, so both 0.005 and 0.0005 are readings, 0.005 the better supported. Also open, (b) a trial with no
     response, counted as an error or left out, and (c) responses outside 200 to 1000 ms, counted as
-    given or left out as in the ERP analysis. Reproduced when the mean is within tolerance (10%) under
-    one reading. The sample is the P3b sample of p3b-amplitude.
+    given or left out as in the ERP analysis. The paper favours neither side of (b) or (c). Reproduced
+    when the mean is within tolerance (10%) under the adopted reading; for (b) and (c) the author states
+    the choice as an assumption when the outcomes differ. The sample is the P3b sample of p3b-amplitude.
 - id: ses-measures-correlated
   statement: Highest childhood parent education and subjective childhood family SES were positively
     correlated (r = .41).
@@ -367,8 +389,8 @@ claims:
   - sample-characteristics
   criterion: The paper names a "zero-order correlation" and no coefficient; Pearson's is the standard
     meaning and agrees with Table 3. Two-sided at p < 0.05 (Table 2 note), over the sample of
-    sample-characteristics. Reproduced when r is within tolerance (10%) and significant under one
-    reading of the sample; partially reproduced when it is positive and significant only.
+    sample-characteristics. Reproduced when r is within tolerance (10%) and significant for the
+    adopted sample; partially reproduced when it is positive and significant only.
 - id: p3b-parent-education-correlation
   statement: Higher childhood parent education went with larger (more positive) P3b amplitude in
     adulthood (r = .26).
@@ -389,7 +411,7 @@ claims:
   - p3b-amplitude
   criterion: Pearson correlation (see ses-measures-correlated), two-sided at p < 0.05, of parent
     education in years with the amplitudes of p3b-amplitude, under each of its readings. Reproduced
-    when r is within tolerance (10%) and significant under one reading; partially reproduced when it is
+    when r is within tolerance (10%) and significant under the adopted reading; partially reproduced when it is
     positive and significant only.
 - id: p3b-parent-education-step1
   statement: Childhood parent education was a significant predictor of adult P3b amplitude; each further
@@ -417,7 +439,7 @@ claims:
     years (Data analytic plan, Step 1), two-sided test of the coefficient at p < 0.05, under each
     reading of p3b-amplitude. The tolerance of B is the paper's SE; that of R2 is 10%. The outcome
     rests on the coefficient. Reproduced when B is positive, within tolerance and significant under the
-    readings; partially reproduced when B is positive and only one of these holds, within tolerance or
+    adopted reading; partially reproduced when B is positive and only one of these holds, within tolerance or
     significant; not reproduced otherwise. R2 is compared and reported but does not decide, since it follows from the
     same coefficient. Table 3's beta of .87 cannot be right for one predictor (see the opening
     comment); the beta found is compared with the correlation, .26.
@@ -548,7 +570,7 @@ claims:
   - p3b-amplitude
   criterion: Pearson correlation, two-sided at p < 0.05, over participants with both amplitudes, under
     the readings of mmn-amplitude and p3b-amplitude. Reproduced when r is within tolerance (10%) and
-    significant under one reading; partially reproduced when it is negative and significant only.
+    significant under the adopted reading; partially reproduced when it is negative and significant only.
 - id: mmn-p3b-data-quality-correlation
   statement: Participants with higher data quality in the auditory task also had higher data quality in
     the visual task (bSME, r = .31).
@@ -568,7 +590,7 @@ claims:
   - erp-data-quality
   criterion: Pearson correlation, two-sided at p < 0.05, of the two bSME scores of erp-data-quality over
     participants with both, under its readings. Reproduced when r is within tolerance (10%) and
-    significant under one reading; partially reproduced when it is positive and significant only.
+    significant under the adopted reading; partially reproduced when it is positive and significant only.
 - id: ses-data-quality-null
   statement: Neither childhood parent education nor subjective SES was related to ERP data quality.
   source: Results, paragraph after Table 1; Table 2, rows 7 and 9, columns 4 and 5
@@ -641,6 +663,33 @@ claims:
     is taken as the two dependent variables of the Data analytic plan, MMN and P3b amplitude; d' (paper,
     r = -.03 and -.17) and the bSME scores are shown as variants. Reproduced when none of the four is
     significant, partially reproduced when one is, not reproduced when two or more are.
+- id: participant-education-null
+  statement: Participants' own educational attainment was not linked to MMN or P3b amplitude.
+  source: Discussion, paragraph on indirect paths through concurrent SES (second to last); Table 2,
+    rows 6 and 8, column 3
+  quote: there were no links between participant educational attainment and brain functioning to imply
+    potential indirect effects
+  statistics:
+  - about: participant education and MMN amplitude
+    test: zero-order correlation
+    statistic: r = -.01
+    p: 0.05
+    p_relation: ">"
+    n: 73 participants
+  - about: participant education and P3b amplitude
+    test: zero-order correlation
+    statistic: r = -.15
+    p: 0.05
+    p_relation: ">"
+    n: 75 participants
+  depends_on:
+  - mmn-amplitude
+  - p3b-amplitude
+  criterion: A claim of absence, judged on the paper's test, the Pearson correlation of each amplitude
+    with the participant's own education in years, two-sided at p < 0.05 (Table 2 marks p < .05 with a
+    star; these have none), uncorrected. "Brain functioning" is taken as the two amplitudes. Reproduced
+    when neither is significant, partially reproduced when one is, not reproduced when both are. Both r
+    are reported.
 - id: p3b-dprime-null
   statement: P3b amplitude was not related to behavioral performance (d') in the visual oddball task.
   source: Results, paragraph before Figs 2 and 3 (post-hoc exploratory analysis); Table 2, row 10,
@@ -696,11 +745,42 @@ claims:
   - p3b-parent-education-step1
   - p3b-subjective-ses-null
   - dprime-performance
+  - p3b-dprime-null
+  - ses-dprime-null
+  - p3b-parent-education-correlation
+  - mmn-p3b-correlation
+  - subjective-ses-erp-zero-order-null
   criterion: z-scores of d' over the P3b sample, outliers beyond 3.29 in magnitude (Results, paragraph 1).
-    The P3b regressions of Table 3 (Steps 1 and 2) are run with and without the outlier. Reproduced when
-    exactly one participant has z below -3.29 under one reading of dprime-performance and, without that
+    The paper reran all visual oddball analyses (d' and P3b), so the P3b regressions of Table 3 (Steps 1
+    and 2) and the correlations of Table 2 that the listed claims use (P3b with parent education,
+    subjective SES, MMN and d'; d' with the two SES measures) are run with and without the outlier.
+    The paper gives no measure of "consistent"; the rule here is the reader's. Reproduced when
+    exactly one participant has z below -3.29 under the adopted reading of dprime-performance and, without that
     participant, the coefficients of parent education (Steps 1 and 2) and subjective SES (Step 2) keep
-    their sign and stay on the same side of p = 0.05. Partially reproduced when no participant, or more
-    than one, has z below -3.29 but the coefficients behave so when the participant with the lowest d'
+    their sign and stay on the same side of p = 0.05, and each correlation stays on the same side of
+    p = 0.05, with its sign when significant (the sign of a correlation near zero means nothing).
+    Partially reproduced when no participant, or more
+    than one, has z below -3.29 but the coefficients and correlations behave so when the participant with the lowest d'
     is left out. The minimum d' in Table 1 (1.89) has z = -2.2, which does not fit the text, so the z
     of the lowest d' is reported under every reading.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, S1 Text, and the OSF scripts, READMEs and data dictionary. The derived table and the .erp files were not opened. All recorded statistics and expected values agree with Tables 1 to 3 and Tables A to C.
+  - one-task-vs-both-tasks, the six interval bounds the checker does not find are in Table B of S1 Text (docx), read there and correct.
+  - one-task-vs-both-tasks, the statement left out gender, which the paper's sentence includes. Added, and the criterion says why it is not judged.
+  - mmn-amplitude step 3, the text did not say which channels the 300 uV rejection tests, and could be read as dropping bad channels from the ICA. The Methods and IDEA_MMN_03_2 test the remaining scalp channels without FP1 and FP2, and the code keeps all of them in the ICA.
+  - mmn-amplitude step 4, the file followed the code (mastoids left out of the ICA) where the Methods say all channels except the bipolar ones. By the protocol the Methods are now the main version and the code a variant. The code's rounding and its 5% bound are also named.
+  - mmn-amplitude step 6, the file equated the Methods' four bad channels with the four in IDEA_MMN_08_6, but that script calls them SME outliers. Now marked as a reading. Added that the code counts loss on frequent trials.
+  - mmn-amplitude and p3b-amplitude, "all 27 scalp channels" is now "all scalp channels", because the scripts number only 26 recorded scalp channels and Cz was the online reference (opening comment).
+  - All criteria that said "under one reading", which let any choice of method succeed. The protocol allows that only for a number that can be read in several ways; for an open method the outcome is the one all readings give, or that of the best supported one. Now "the adopted reading", defined in the opening comment.
+  - erp-data-quality and dprime-performance, the better supported reading is now named (the cluster channel, from the dictionary and IDEA_MMN_08_5; 0.005 for a rate of 0, from the maximum d' of Table 1).
+  - dprime-performance, the statement said performance was "high", which the paper does not say. Removed.
+  - robust-to-dprime-outlier, the paper reran all visual oddball analyses (d' and P3b) and the criterion covered only the regressions. The Table 2 correlations with P3b and d' are added, and the rule for "consistent" is named as the reader's.
+  - Added participant-education-null, a finding stated in the Discussion and shown in Table 2 that had no claim.
+  - Not settled, which frequent tones and which channels were used, since the bin files and the channel sheet are not deposited. The readings stand.
+  - Not settled, how trials without a response or outside 200 to 1000 ms count in d'. The paper favours no reading, so the author has to state the choice as an assumption if they give different outcomes.
+  - Not settled, the d' outlier (z below -3.29) against the Table 1 minimum (z = -2.2), and the beta of .87 in Table 3. Both are inconsistencies of the paper and are noted in the opening comment.
