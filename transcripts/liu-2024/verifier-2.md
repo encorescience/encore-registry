@@ -1,272 +1,384 @@
-# 001097 · verifier-2 · run 38499624120
+# liu-2024 · verifier-2 · run 52534629203
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `CronCreate`, `CronDelete`, `CronList`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `RemoteTrigger`, `ReportFindings`, `ScheduleWakeup`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Workflow`, `Write`.
-
-**Agent calls Bash**
-
-```bash
-cd  ls -la; ls paper docs 2>/dev/null; cat round-1-report.md
-```
-
-```
-total 828
-drwxr-xr-x 5 runner runner    4096 Oct 14 02:15 .
-drwxr-xr-x 7 runner runner    4096 Oct 14 02:15 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 14 02:08 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 14 02:08 .bashrc
-drwxr-xr-x 5 runner runner    4096 Oct 14 02:15 .claude
--rw-r--r-- 1 runner runner       0 Oct 14 02:15 .env
--rw-r--r-- 1 runner runner       0 Oct 14 02:15 .env.development
--rw-r--r-- 1 runner runner       0 Oct 14 02:15 .env.development.local
--rw-r--r-- 1 runner runner       0 Oct 14 02:15 .env.local
--rw-r--r-- 1 runner runner       0 Oct 14 02:15 .env.production
--rw-r--r-- 1 runner runner       0 Oct 14 02:15 .env.production.local
--rw-r--r-- 1 runner runner       0 Oct 14 02:15 .env.test
--rw-r--r-- 1 runner runner       0 Oct 14 02:15 .env.test.local
-drwx------ 2 runner runner    4096 Oct 14 02:15 .git
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 14 02:08 .gitconfig
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 14 02:08 .github
--rw-r--r-- 1 runner runner       0 Oct 14 02:15 .gitmodules
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 14 02:08 .idea
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 14 02:08 .mcp.json
-[... 86 more lines not kept]
-```
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  cat README.md; cat 001097-liu-2024-01.yaml
+cd  find . -type f -not -path './.claude/*' | xargs ls -la; cat round-1-report.md; cat README.md
+```
+
+```
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 13:52 ./.bash_profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 13:52 ./.bashrc
+-rw-r--r-- 1 runner runner       0 Dec 29 16:09 ./.env
+-rw-r--r-- 1 runner runner       0 Dec 29 16:09 ./.env.development
+-rw-r--r-- 1 runner runner       0 Dec 29 16:09 ./.env.development.local
+-rw-r--r-- 1 runner runner       0 Dec 29 16:09 ./.env.local
+-rw-r--r-- 1 runner runner       0 Dec 29 16:09 ./.env.production
+-rw-r--r-- 1 runner runner       0 Dec 29 16:09 ./.env.production.local
+-rw-r--r-- 1 runner runner       0 Dec 29 16:09 ./.env.test
+-rw-r--r-- 1 runner runner       0 Dec 29 16:09 ./.env.test.local
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 13:52 ./.gitconfig
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 13:52 ./.github
+-rw-r--r-- 1 runner runner       0 Dec 29 16:09 ./.gitmodules
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 13:52 ./.idea
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 13:52 ./.mcp.json
+-rw-r--r-- 1 runner runner       0 Dec 29 16:09 ./.npmrc
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 13:52 ./.profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 13:52 ./.ripgreprc
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 13:52 ./.vscode
+-rw-r--r-- 1 runner runner       0 Dec 29 16:09 ./.yarnrc
+[... 185 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat liu-2024-02.yaml
 ```
 
 ```
 <persisted-output>
-Output too large (35.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/52a0fe44-acc1-4958-9434-6bdeefe62ca8/tool-results/b4skeoo30.txt
+Output too large (48.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/63be94fd-8936-4698-b75f-af39fca87c2a/tool-results/bm5sc8hqd.txt
 
 Preview (first 2KB):
-# Liu, Nair et al. (2024) from dandiset 001097
-
-Tests the findings of [Liu, Nair et al. (2024)](https://doi.org/10.1038/s41586-024-07916-w) that
-can be tested on [DANDI:001097](https://dandiarchive.org/dandiset/001097/0.260624.0330), which holds
-miniscope imaging of VMHvl alpha-cells and annotations of male and female behaviour during mating.
-
-| Claim | Outcome |
-|---|---|
-| Accepting behaviour escalates over mating; resistance rises then falls (Figure 1b) | Reproduced |
-| 83.9% of female mating time is male-responsive (Figure 1c) | Reproduced |
-| Males spend 11.3 times more time in self-initiated mating behaviour (Figure 1d) | Reproduced |
-| Mean interbout interval 13.7 s (Figure 1e) | Reproduced |
-| Social behaviour for 62% of bouts and 23% of intervals (Figure 1g) | Reproduced |
-| About 2 to 13% of cells tuned to a behaviour (Figure 2c) | Not reproduced |
-| Behaviour GLMs explain 8 to 15% of variance (Figure 2e) | Not reproduced |
-| Adding the other cells raises it to 46% (Figure 2f) | Reproduced |
-[... 15 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/52a0fe44-acc1-4958-9434-6bdeefe62ca8/tool-results/b4skeoo30.txt"
-}
-```
-
-```
-1	# Liu, Nair et al. (2024) from dandiset 001097
-2	
-3	Tests the findings of [Liu, Nair et al. (2024)](https://doi.org/10.1038/s41586-024-07916-w) that
-4	can be tested on [DANDI:001097](https://dandiarchive.org/dandiset/001097/0.260624.0330), which holds
-5	miniscope imaging of VMHvl alpha-cells and annotations of male and female behaviour during mating.
-6	
-7	| Claim | Outcome |
-8	|---|---|
-9	| Accepting behaviour escalates over mating; resistance rises then falls (Figure 1b) | Reproduced |
-10	| 83.9% of female mating time is male-responsive (Figure 1c) | Reproduced |
-11	| Males spend 11.3 times more time in self-initiated mating behaviour (Figure 1d) | Reproduced |
-12	| Mean interbout interval 13.7 s (Figure 1e) | Reproduced |
-13	| Social behaviour for 62% of bouts and 23% of intervals (Figure 1g) | Reproduced |
-14	| About 2 to 13% of cells tuned to a behaviour (Figure 2c) | Not reproduced |
-15	| Behaviour GLMs explain 8 to 15% of variance (Figure 2e) | Not reproduced |
-16	| Adding the other cells raises it to 46% (Figure 2f) | Reproduced |
-17	| 30% of cells have ACHW above 25 s (Figure 2i) | Not reproduced |
-18	| The receptive-day dimension stays low on unreceptive days (Extended Data Figure 6e) | Partially reproduced |
-19	| Its cells are less persistent on unreceptive days (Extended Data Figure 7) | Partially reproduced |
-20	| The population mean does not track receptivity (Extended Data Figure 10c) | Reproduced |
-[... 554 more lines not kept]
+schema_version: 3
+id: liu-2024-02
+datasets:
+- archive: dandi
+  id: 001097
+  version: 0.260624.0330
+  doi: 10.48324/dandi.001097/0.260624.0330
+  relation: primary
+paper: doi:10.1038/s41586-024-07916-w
+date: '2026-12-11'
+entry: liu-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+[... 26 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 - <<'E'
-import json
-nb=json.load(open('reproduce_liu_2024.ipynb'))
-out=[]
-for i,c in enumerate(nb['cells']):
-    out.append(f"\n=== CELL {i} [{c['cell_type']}] ===\n"+''.join(c['source']))
-    for o in c.get('outputs',[]):
-        if 'text' in o: out.append("--- out ---\n"+''.join(o['text']))
-        elif 'data' in o and 'text/plain' in o['data'] and 'image/png' not in o['data']: out.append("--- out ---\n"+''.join(o['data']['text/plain']))
-        elif o.get('output_type')=='error': out.append("--- ERR ---\n"+o['ename']+o['evalue'])
-open('/tmp/claude/nb.txt','w').write('\n'.join(out)) if False else None
-import os
-p=os.environ.get('TMPDIR','/tmp/claude')+'/nb.txt'
-open(p,'w').write('\n'.join(out)); print(p, len(nb['cells']))
-E
-wc -l $TMPDIR/nb.txt
+cd  cat liu-2024.yaml
 ```
 
 ```
-/tmp/claude-1001/nb.txt 79
-1952 /tmp/claude-1001/nb.txt
+# Claims for Liu, Nair et al. (2024) on dandiset 001097.
+# Source: the paper's Results, figure legends, Extended Data legends and Methods (open access,
+# CC BY, PMC11499253). Code read: github.com/neuralcomputation/hypothalamic-dynamics at commit
+# 28fee70fce99949ff34f6ae43937d5e99606dd81, and github.com/lindermanlab/ssm at commit
+# eb6c8aa33e5311d3564075807dec340759dd8081.
+#
+# Written before the analysis of each tested claim was run. What had been seen when the criteria
+# were written: the file list of every published version; the contents of every file (shapes,
+# rates, behaviour labels and counts per session); that some sessions duplicate others; that the
+# per-mouse file labelled m542 holds the neural data of mouse 543; the distributions of the
+# deposited rSLDS weights; and, while deciding how to treat the rSLDS claims, the time constants
+# of a two-dimensional linear dynamical system and of one 10-iteration rSLDS fit on the 15
+# receptive sessions (see the blocked claims). No result of a tested claim had been computed.
+# Quotes and statistics added 2026-10-19 from the full text (Europe PMC PMC11499253).
+schema_version: 2
+dataset:
+  archive: dandi
+  id: "001097"
+paper: doi:10.1038/s41586-024-07916-w
+claims:
+[... 337 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  mkdir -p $TMPDIR; cat > $TMPDIR/d.py <<'E'
+import json,sys
+for f in sys.argv[1:]:
+    nb=json.load(open(f))
+    out=open(f+'.txt.dump','w')
+    for i,c in enumerate(nb['cells']):
+        out.write(f"\n=== [{i}] {c['cell_type']} {c.get('id','')}\n"+''.join(c['source'])+'\n')
+        for o in c.get('outputs',[]):
+            t=''.join(o.get('text',[])) or ''.join(o.get('data',{}).get('text/plain',[])) or str(o.get('evalue',''))
+            out.write('--- OUT\n'+t+'\n')
+E
+python3 -I $TMPDIR/d.py *.ipynb; wc *.dump; head -c 60000 liu2024_behaviour_cells.ipynb.txt.dump
+```
+
+```
+<persisted-output>
+Output too large (58.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/63be94fd-8936-4698-b75f-af39fca87c2a/tool-results/bn424ay14.txt
+
+Preview (first 2KB):
+  1503  13885 102429 liu2024_behaviour_cells.ipynb.txt.dump
+   986  11049  82323 rslds.ipynb.txt.dump
+   220   2301  15634 rslds_cv.ipynb.txt.dump
+   398   3977  31717 rslds_cycle.ipynb.txt.dump
+   330   3189  23338 rslds_estrogen.ipynb.txt.dump
+  3437  34401 255441 total
+
+=== [0] markdown 280bfcaf
+# Liu, Nair et al. (2024): behaviour, single cells and the deposited rSLDS weights, on DANDI:001097
+
+**Paper.** Liu M., Nair A., Coria N., Linderman S. W., Anderson D. J. (2024). Encoding of female mating
+dynamics by a hypothalamic line attractor. *Nature* 634, 901-909. doi:10.1038/s41586-024-07916-w.
+The claims file (`claims/liu-2024.yaml`) was written from the version of record (Europe PMC, PMC11499253),
+its Methods, figure and Extended Data legends and its reporting summary.
+
+**Dataset.** DANDI:001097, version **0.260624.0330** (doi:10.48324/dandi.001097/0.260624.0330). This version
+[... 19 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/nb.txt",
- "limit": 700
+ "file_path": "liu-2024-02.yaml",
+ "allow_large": true
+}
+```
+
+```
+1	schema_version: 3
+2	id: liu-2024-02
+3	datasets:
+4	- archive: dandi
+5	  id: 001097
+6	  version: 0.260624.0330
+7	  doi: 10.48324/dandi.001097/0.260624.0330
+8	  relation: primary
+9	paper: doi:10.1038/s41586-024-07916-w
+10	date: '2026-12-11'
+11	entry: liu-2024
+12	provenance:
+13	  kind: agent
+14	  accountable:
+15	    name: CatalystNeuro
+16	  agent:
+17	    harness: Claude Code
+18	    model: claude-opus-5-5
+19	    protocol: pilot-20
+20	  runner:
+[... 725 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "liu2024_behaviour_cells.ipynb.txt.dump",
+ "allow_large": true
 }
 ```
 
 ```
 1	
-2	=== CELL 0 [markdown] ===
-3	# Reproducing Liu, Nair et al. (2024) from dandiset 001097
+2	=== [0] markdown 280bfcaf
+3	# Liu, Nair et al. (2024): behaviour, single cells and the deposited rSLDS weights, on DANDI:001097
 4	
-5	Paper: Liu M, Nair A, Coria N, Linderman SW, Anderson DJ (2024). Encoding of female mating
-6	dynamics by a hypothalamic line attractor. *Nature* 634, 901-909.
-7	[doi:10.1038/s41586-024-07916-w](https://doi.org/10.1038/s41586-024-07916-w). Open access (CC BY,
-8	PMC11499253); the full text, Methods and Extended Data legends were used.
+5	**Paper.** Liu M., Nair A., Coria N., Linderman S. W., Anderson D. J. (2024). Encoding of female mating
+6	dynamics by a hypothalamic line attractor. *Nature* 634, 901-909. doi:10.1038/s41586-024-07916-w.
+7	The claims file (`claims/liu-2024.yaml`) was written from the version of record (Europe PMC, PMC11499253),
+8	its Methods, figure and Extended Data legends and its reporting summary.
 9	
-10	Data: [DANDI:001097](https://dandiarchive.org/dandiset/001097/0.260624.0330), version
-11	0.260624.0330, streamed from the archive.
+10	**Dataset.** DANDI:001097, version **0.260624.0330** (doi:10.48324/dandi.001097/0.260624.0330). This version
+11	was asked for by the run that made this attempt. The paper cites version 0.240814.1849, which holds only the
+12	two per-mouse files with the rSLDS weights (`sub-m541_behavior.nwb`, `sub-m542_behavior.nwb`); the 105
+13	session files were added later (0.260531.0005), and 0.260624.0330 has the same 107 files (checked below).
+14	0.260624.0330 is the newest published version.
+15	
+16	This notebook tests the claims that need no rSLDS fit of its own. The rSLDS fits are in `rslds.ipynb` (receptive
+17	sessions, male inhibition, ejaculation), `rslds_cv.ipynb` (cross-validation), `rslds_cycle.ipynb` (oestrus cycle and
+18	ovariectomy) and `rslds_estrogen.ipynb` (oestrogen-injected females).
+19	
+20	| Claim | Here | Outcome decided in |
+[... 1484 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "rslds.ipynb.txt.dump",
+ "allow_large": true
+}
+```
+
+```
+1	
+2	=== [0] markdown 79112682
+3	# Liu, Nair et al. (2024): rSLDS fits to the receptive mating sessions, on DANDI:001097
+4	
+5	**Paper.** Liu, Nair et al. (2024), *Nature* 634, 901-909, doi:10.1038/s41586-024-07916-w (claims file written from
+6	the version of record, PMC11499253).
+7	**Dataset.** DANDI:001097 version **0.260624.0330**, the version this attempt was asked to read (the paper cites
+8	0.240814.1849, which holds only the two weight files; see `liu2024_behaviour_cells.ipynb`).
+9	
+10	This notebook fits recurrent switching linear dynamical systems (rSLDS) with the package the paper names (ssm,
+11	github.com/lindermanlab/ssm at commit eb6c8aa) and tests the claims that rest on them. It was revised after the first
+12	verification round; what changed is said in each section.
+13	
+14	| Claim | Here |
+15	|---|---|
+16	| fig3a-rslds-fit | in `rslds_cv.ipynb` (cross-validation, and the number of states) |
+17	| fig3c-integration-dimension | tested |
+18	| ed3s-integrator-model | tested (on assumptions about the fit and its cross-validation) |
+19	| ed4b-single-cell-ramps | tested (on an assumption about the ideal ramp) |
+20	| fig3k-perturbation-relaxation | tested on the one perturbation session in the authors' sample code; the dandiset has none |
+[... 967 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "rslds_cv.ipynb.txt.dump",
+ "allow_large": true
+}
+```
+
+```
+1	
+2	=== [0] markdown ae6794f4
+3	# Liu, Nair et al. (2024): cross-validated rSLDS fits and the number of states, on DANDI:001097
+4	
+5	**Paper.** Liu, Nair et al. (2024), *Nature* 634, 901-909, doi:10.1038/s41586-024-07916-w (claims file written from
+6	the version of record, PMC11499253).
+7	**Dataset.** DANDI:001097 version **0.260624.0330**, the version this attempt was asked to read (see
+8	`liu2024_behaviour_cells.ipynb` for the versions).
+9	
+10	| Claim | Here |
+11	|---|---|
+12	| fig3a-rslds-fit | tested, with fivefold cross-validation |
+13	
+14	This notebook was added after the first verification round. The first version scored in-sample fits and called the claim
+15	blocked because no source gave the interval of the forward simulation. The sample code does give one: its
+16	forward-simulation error (`plotting/rslds_plots_redux.py`, `plot_fse`) simulates 100 frames (`tpost=100`), 10 s at the
+17	10 Hz of these recordings. Its cross-validation notebook gives the held-out procedure and the score, a squared
+18	correlation. The settings of the fits are those of `rslds.ipynb`: K = 3 (assumed), D = 2, sessions cut at the end of the
+19	annotation. The second part shows how the fits depend on K.
+20	
+[... 201 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "rslds_cycle.ipynb.txt.dump",
+ "allow_large": true
+}
+```
+
+```
+1	
+2	=== [0] markdown c6a89cd8
+3	# Liu, Nair et al. (2024): rSLDS across the oestrus cycle and after ovariectomy, on DANDI:001097
+4	
+5	**Paper.** Liu, Nair et al. (2024), *Nature* 634, 901-909, doi:10.1038/s41586-024-07916-w (claims file written from
+6	the version of record, PMC11499253).
+7	**Dataset.** DANDI:001097 version **0.260624.0330**, the version this attempt was asked to read (see
+8	`liu2024_behaviour_cells.ipynb` for the versions).
+9	
+10	| Claim | Here |
+11	|---|---|
+12	| fig5c-attractor-receptive-days | tested, on the 5 natural-cycle mice whose receptive day can be identified |
+13	| ed9j-ovx-hormone-priming | tested, on the 3 ovariectomised mice |
+14	
+15	The models are fit as in `rslds.ipynb` (the sample code's settings: K = 3 states, an assumption, and D = 2, 150
+16	iterations of Laplace-EM), each day on its own, on that day's cells as deposited (the `WT_3d` and `OVX_3d` traces,
+17	z-scored over the concatenated days by the authors; smoothed and z-scored again as the sample code does). Since the first
+18	verification round each day is cut at the end of its annotation and fit under three seeds, and the fit with the highest
+19	forward-simulation R2 is used, as the sample code advises; the result under each seed alone is given too.
+20	
+[... 379 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "rslds_estrogen.ipynb.txt.dump",
+ "allow_large": true
+}
+```
+
+```
+1	
+2	=== [0] markdown 7b5b2e7a
+3	# Liu, Nair et al. (2024): rSLDS fits to the oestrogen-injected trials, on DANDI:001097
+4	
+5	**Paper.** Liu, Nair et al. (2024), *Nature* 634, 901-909, doi:10.1038/s41586-024-07916-w (claims file written from
+6	the version of record, PMC11499253).
+7	**Dataset.** DANDI:001097 version **0.260624.0330**, the version this attempt was asked to read (see
+8	`liu2024_behaviour_cells.ipynb` for the versions).
+9	
+10	| Claim | Here |
+11	|---|---|
+12	| fig5k-receptivity-correlation | tested, on the 42 oestrogen-injected trials (`WT_7d`, 6 mice) |
+13	
+14	The paper: "We fit rSLDS models to imaging data from each animal and mating trial and plotted the average activity
+15	of the integration dimension over time (refer to Fig. 5h). The area under the curve was strongly and positively
+16	correlated with the percentage of time that females performed acceptance behaviours" (r2 = 0.62, P < 0.0001,
+17	n = 50 trials), and Extended Data Fig. 10b: resistance (R2 = 0.008) and appetitive behaviours (R2 = 0.01) were not.
+18	Each trial is fit on its own, as in `rslds.ipynb` (the sample code's settings; K = 3 is an assumption), up to the end of
+19	its annotation, under two seeds (the claim's, and plus 1000), of which the fit with the higher forward-simulation R2 is used. The dandiset holds 42 such trials, not 50.
+20	
+[... 311 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "liu2024.py"
+}
+```
+
+```
+1	"""Loading and measures for Liu, Nair et al. (2024), Nature 634:901, on DANDI:001097.
+2	
+3	Where each parameter comes from is said beside it: the claims file (claims/liu-2024.yaml), a
+4	passage of the paper (Methods, legends), the authors' sample code named in the dandiset's
+5	description (github.com/neuralcomputation/hypothalamic-dynamics at commit 28fee70, "the
+6	sample code"), the rSLDS package the paper names (github.com/lindermanlab/ssm at commit
+7	eb6c8aa), an assumption (said so), or a standard choice for a detail that cannot change a result.
+8	
+9	The data are streamed from the archive (remfile and h5py); nothing is written to disk.
+10	"""
+11	from __future__ import annotations
 12	
-13	Why this version. The paper cites the dandiset by accession number only. Of the three published
-14	versions, 0.240814.1849 holds only the two per-mouse files; 0.260531.0005 and 0.260624.0330 hold the
-15	same 107 files with the same asset identifiers (shown below). The most recent, 0.260624.0330, is
-16	pinned. The two per-mouse files are byte-identical across all three versions.
-17	
-18	Code read: [neuralcomputation/hypothalamic-dynamics](https://github.com/neuralcomputation/hypothalamic-dynamics)
-19	at commit 28fee70, which the dandiset links. It holds demonstration notebooks that fit rSLDS models
-20	with the `ssm` package ([lindermanlab/ssm](https://github.com/lindermanlab/ssm) at commit eb6c8aa)
-[... 680 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 700,
- "limit": 650
-}
-```
-
-```
-700	
-701	
-702	def group_curves(paths, labels):
-703	    out = np.full((len(paths), n_bins), np.nan)
-704	    for i, p in enumerate(paths):
-705	        s = annotations[p]
-706	        t0, t1 = s.interaction()
-707	        frames = int(np.ceil(t1 * vmhvl.RATE)) + 1
-708	        r = vmhvl.raster(s.behaviour, labels, frames, "Ch2")
-709	        for k in range(n_bins):
-710	            a, b = t0 + k * BIN, t0 + (k + 1) * BIN
-711	            if b <= t1:
-712	                out[i, k] = r[int(round(a * vmhvl.RATE)):int(round(b * vmhvl.RATE))].mean()
-713	    return out
-714	
-715	
-716	def judge_escalation(acc, res):
-717	    counts = np.sum(~np.isnan(acc), 0)
-718	    keep = counts >= 5
-719	    ma, mr = np.nanmean(acc, 0)[keep], np.nanmean(res, 0)[keep]
-[... 630 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 1349,
- "limit": 620
-}
-```
-
-```
-1349	
-1350	
-1351	=== CELL 52 [markdown] ===
-1352	**Result: not reproduced.** With contiguous folds, the mean cross-validated R2 is -0.077 from female
-1353	behaviours, -0.013 from male behaviours and -0.057 from both, against 0.08, 0.14 and 0.15; means of
-1354	mouse means are -0.050, 0.008 and -0.017. Most cells (829 to 1,027 of 1,335) score below zero. A
-1355	model with only an intercept scores -0.086 under the same folds, because the mean of a held-out
-1356	block of time differs from the mean of the rest, so the negative values say little about
-1357	behaviour. Measured as the gain over that baseline, behaviour adds 0.009, 0.073 and 0.029 (mouse
-1358	means 0.031, 0.089 and 0.064), still below the paper's values, and both together add less than
-1359	male behaviours alone. Within single folds, R2 is dominated by the same offsets (median -0.61 to
-1360	-0.71 against -0.70 for the intercept). With frames assigned to folds at random, a variant the
-1361	criterion did not name, the means are 0.229, 0.207 and 0.322, above the paper's values, but
-1362	neighbouring frames then fall in both training and test sets. This test is weak: no design run
-1363	here separates what behaviour explains from the slow drift of the traces.
-1364	
-1365	=== CELL 53 [markdown] ===
-1366	**Result: reproduced.** Adding the instantaneous activity of the other cells raises the mean
-1367	cross-validated R2 to 0.450 over cells (0.434 over mouse means), against 0.46 in the paper; 73 of
-1368	1,335 cells remain below zero. Its gain over the intercept-only baseline is 0.536, and 1,284 cells
-[... 585 more lines not kept]
+13	import re
+14	import zlib
+15	from concurrent.futures import ThreadPoolExecutor
+16	
+17	import h5py
+18	import numpy as np
+19	import pandas as pd
+20	import remfile
+[... 642 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n -A25 "id: fig2e\|id: fig2i\|id: ed6e\|id: fig1g" 10.1038-s41586-024-07916-w.yaml | head -150
-```
-
-```
-72:- id: fig1g-social-in-bouts-and-intervals
-73-  statement: Females show social behaviours (accepting, resistance and appetitive) for 62% of the
-74-    duration of each male copulation bout and continue them for 23% of each interbout interval.
-75-  source: Figure 1g, Results
-76-  expected:
-77-  - quantity: fraction of copulation bout time with female social behaviour
-78-    value: 0.62
-79-    tolerance: 0.062
-80-  - quantity: fraction of interbout interval time with female social behaviour
-81-    value: 0.23
-82-    tolerance: 0.023
-83-  criterion: Social behaviours are lordose, wiggle, dart, top up, kick, turn, approach and sniff
-84-    (the Methods' grouping, which leaves out stay). Bouts merge annotations with gaps of at most
-85-    0.1 s. Readings are the mean over bouts (or intervals) of the per-bout fraction and the pooled
-86-    time fraction, on all annotated trials and on receptive trials. Reproduced if both numbers are
-87-    within tolerance under one reading; partially if one is.
-88-- id: fig2c-few-tuned-cells
-89-  statement: Only a small percentage of VMHvl alpha-cells (approximately 2 to 13%) are tuned to
-90-    any one mating behaviour by choice probability; most show mixed selectivity.
-91-  source: Figure 2c, Extended Data Figure 2a,b, Methods "Choice probability"
-[... 87 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  mkdir -p paper; curl -s -o paper/PMC11499253.xml "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11499253/fullTextXML"; ls -la paper; python3 -c "
-import re,html
-t=open('paper/PMC11499253.xml').read()
-t=re.sub(r'<[^>]+>',' ',t); t=html.unescape(re.sub(r'\s+',' ',t))
-open('paper/paper.txt','w').write(t); print(len(t))"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd  for p in "forward simulat" "variance explained" "half-width\|half width\|ACHW was" "pencil" "behaviour pair\|behavior pair" "n = 4 mice" "ideal ramp\|ramp"; do echo "## $p"; grep -o -i ".\{200\}\($p\).\{250\}" paper/paper.txt | head -4; done
+cd  python3 -I - <<'E'
+import json,glob
+for f in sorted(glob.glob('*.ipynb')):
+    nb=json.load(open(f))
+    print(f,[(i,c.get('id'),c['metadata']) for i,c in enumerate(nb['cells']) if c['cell_type']=='code'])
+    for i,c in enumerate(nb['cells']):
+        if c['cell_type']=='code':
+            src=''.join(c['source'])
+            for o in c['outputs']:
+                if o['output_type'] in('error',) or o.get('name')=='stderr': print('ERR',i,str(o)[:300])
+E
+grep -n "43 male\|35 against 43\|'male_sniff': 43\|'male_sniff': 35" *.dump
+ls -d *; grep -n -i "choice probab\|pencil\|wireless\|laser\|cvR2\|Pearson\|small time interval\|fivefold\|5-fold\|seed" paper/*.txt | cut -c1-900
 ```
 
 Result: not kept, because it reads the paper's text.
@@ -274,94 +386,216 @@ Result: not kept, because it reads the paper's text.
 **Agent calls Bash**
 
 ```bash
-cd  grep -n "def \|return" vmhvl.py | head -80; sed -n "$(grep -n 'def raster' vmhvl.py | cut -d: -f1),+14p" vmhvl.py; sed -n "$(grep -n 'def cv_ridge' vmhvl.py | cut -d: -f1),+75p" vmhvl.py
+cd  grep -n -i "area under\|AUC\|union of\|ovariect\|OVX\|ejaculat\|n = 4 mice\|5h\|integration dimension" paper/*.txt | cut -c1-700 | head -80
+python3 -I - <<'E'
+import re
+r=open('round-1-report.md').read()
+rep={}
+for l in r.splitlines():
+    m=re.match(r'\| (\S+) \| (\w+)[^|]*\| (.*) \|$',l)
+    if m: rep[m[1]]=(m[2],' '.join(m[3].split()))
+y=open('liu-2024-02.yaml').read().split('verifications:')[1]
+for b in y.split('- claim: ')[1:]:
+    c=b.split()[0]; reason=re.search(r'reason: (.*?)\n    response:',b,re.S)[1]
+    reason=' '.join(reason.split()).strip("'").replace("''","'"); out=re.search(r'outcome: (\w+)',b)[1]
+    print(c,rep.get(c,('?',))[0]==out, reason==rep.get(c,(0,''))[1])
+E
 ```
 
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  python3 -I - <<'E'
+import re
+t=open('paper/10.1038-s41586-024-07916-w.txt').read()
+def s(p,b=250,a=500,n=6):
+    for m in list(re.finditer(p,t))[:n]: print('##',p,'>>',t[max(0,m.start()-b):m.end()+a].replace('\n',' '),'\n')
+s('hoice probability',200,700,4)
+s('This error metric',50,1500,1)
+s('1–5 min',500,500,3)
+s('laser',200,300,6)
+s('nVoke',200,500,4)
+s('refer to Fig',300,700,2)
+s('Dynamics of integration dimension',200,900,2)
+s('S2',200,200,5)
+s('ideal ramp',200,300,3)
+s('ACHW',100,250,2)
+s('0\.09 ±',300,400,2)
+s('area under',200,400,5)
+E
 ```
-8:experiment from the name; `load_session` streams one file and returns its traces and
-65:def experiment_of(session: str) -> tuple[str, int | None]:
-70:        return "natural cycle (3 days)", int(day.group(1))
-72:        return "ovariectomy (3 days)", int(day.group(1))
-74:        return "oestrogen-injected (7 days)", int(day.group(1))
-76:        return "receptive", None
-78:        return "ovariectomised, primed", None
-80:        return "male inhibition", None
-84:def session_table(version: str = VERSION) -> pd.DataFrame:
-100:    return pd.DataFrame(rows).sort_values("path").reset_index(drop=True)
-103:def digest(path: str, version: str) -> str:
-109:    return meta["digest"].get("dandi:sha2-256", "not recorded")
-112:def _url(path: str, version: str) -> str:
-117:        return asset.get_content_url(follow_redirects=1, strip_query=True)
-120:def _open(path: str, version: str):
-127:    return io, io.read()
-146:    def interaction(self) -> tuple[float, float]:
-149:        return float(b.loc[b.behavior == "into_male_cage", "start"].min()), float(b.stop.max())
-151:    def receptive(self) -> bool:
-153:        return bool(self.behaviour.behavior.isin(ACCEPT).any())
-[... 146 more lines not kept]
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  python3 -I - <<'E'
+import re
+t=open('paper/10.1038-s41586-024-07916-w.txt').read()
+def s(p,b=250,a=500,n=6):
+    for m in list(re.finditer(p,t))[:n]: print('##',p,'>>',t[max(0,m.start()-b):m.end()+a].replace('\n',' '),'\n')
+s('remained elevated',300,500,2)
+s('Fig\. 4 ?.{0,200}',0,2500,1)
+s('just before ejaculation',200,400,3)
+s('Following OVX|following OVX|ovariectomy',300,500,4)
+s('receptive day',200,300,4)
+s('smoothed|smoothing',200,300,5)
+s('Data availability',0,800,1)
+E
+rm -f *.txt.dump; ls
 ```
+
+Result: not kept, because it reads the paper's text.
 
 **Agent**
 
-# Verification report, round 2: Liu, Nair et al. 2024 (doi:10.1038/s41586-024-07916-w), dandiset 001097 v0.260624.0330
+Checking two last points against the paper and the printed outputs before I write the report.
 
-**Bottom line:** I agree with all 25 outcomes. Every round-1 point bearing on a conclusion has been worked on. Cell order is settled. What remains is mostly about the Figure 2e GLM: one sentence in the fig2e notes is contradicted by the notebook's own numbers. Two numbers in the text are stale or wrong.
+**Agent calls Bash**
 
-I re-downloaded the paper from Europe PMC to `paper/PMC11499253.xml` and `paper/paper.txt`. Cell numbers below are those of the re-executed notebook, which has 79 cells.
+```bash
+cd  grep -o -i ".\{120\}240814.\{60\}" paper/*.txt; grep -o -i ".\{100\}48324.\{100\}" paper/*.txt | head; grep -o -i ".\{200\}ExtendedData\|.\{300\}ramping activity upon entry.\{200\}" paper/*.txt | head -3
+grep -o -i "score.\{200\}" paper/*.txt | head -8
+python3 -I - <<'E'
+import math
+t=[(58.47,58.47),(75.09,14.5),(68.06,49.93),(73.11,36.02),(81.39,18.57),(21.57,21.57),(78.86,37.74),(46.22,46.22),(90.37,1.86),(108.7,108.7),(63.06,15.32),(77.62,77.62),(166.95,10.99),(286.76,32.58),(57.37,9.78)]
+print(sum(a>2*b for a,b in t), sum(a>2*b for i,(a,b) in enumerate(t) if i not in (0,6,8)))
+# IBI: remove one >=300 s interval for each of m764,m774,m775
+for n,m,l in[(2074,15.49,'.1'),(1862,17.18,'1'),(2121,15.14,'0')]: print(l,(n*m-(312.8+307+305.4))/(n-3))
+E
+```
 
-## 1. Outcomes
+Result: not kept, because it reads the paper's text.
 
-I agree with all 25 stated outcomes: 7 reproduced, 2 partially reproduced, 3 not reproduced, 13 blocked.
+**Agent**
 
-- **fig2e (not reproduced) and fig2f (reproduced):** I agree, at low confidence for both, for the reason in section 3.
-- **ed6e and ed7 (partially reproduced):** each criterion is met as written (cells 59 and 63).
-- **Blocked claims:** the reasons hold. I checked them against cell 71 and the Methods; the paper's "small time interval Δt" is indeed left open.
+BC = `liu2024_behaviour_cells.ipynb`, RS = `rslds.ipynb`, CV = `rslds_cv.ipynb`, CY = `rslds_cycle.ipynb`, ES = `rslds_estrogen.ipynb`. Numbers are cell indices from 0. I did not open the dataset or re-run the notebooks.
 
-## 2. Text against the printed outputs
+## 1. Outcomes and assumptions
 
-Almost every sentence in the "Result:" cells, the Summary (cell 78), the README and the attempt record matches the outputs. These do not:
+The claims file has 24 claims, and the attempt record has 24 outcomes: 7 reproduced, 10 partially reproduced, 6 not reproduced and 1 blocked. I agree with 23 and disagree with one, fig3a.
 
-- **Cell 61 and the ed6e notes, "0.62 on the receptive day against 0.23 and 0.19":** cell 59 prints 0.614, which is 0.61. The 0.62 is left over from round 1 (0.616, before the raster fix).
-- **Cell 61, "close to the paper's 0.69 against 0.09":** the unreceptive values are 0.231 and 0.191, about twice the paper's 0.09. "Close" fits only the receptive-day value.
-- **fig2e notes, "The paper's point that behaviour explains little of the activity holds under every design":** with random folds, cell 47 gives 0.322 for both behaviours together. The claims file defines "little" as below 0.25, so under this design the point fails by the criterion's own standard. Cell 52 does not make this claim.
-- **fig5c notes, "matching a day ... works for 5 of the 7 mice":** the matching rule in cell 14 finds 4 mice (543, m541, m542, m551). m438 day 1 is added in cell 19 on frame count alone, and its male annotation counts differ (60 against 76).
-- **fig1e response, "No 7-day session matches the receptive session of m928, m930 or m940":** the evidence printed in cell 19 does not settle this for m930.
-  - Day 3 has 4,520 frames against 4,511 and an interaction of 322.7 s against 322.3 s. That is the same kind of near-identity used to mark m438 day 1 (808.4 against 808.5 s) as a duplicate.
-  - Day 4's trace match is 0.73. That is above every non-duplicate day shown (0.33 to 0.50) and close to m438 day 1 (0.78).
-- **fig3a notes:** the per-session fit timing and the linear-dynamical-system stand-in result (rotations in 14 of 15 sessions) are not in any printed output. Cell 0 says they were not run in the notebook. They are unverifiable here, not contradicted.
-- **README, "It takes about seven minutes":** no printed output shows a run time.
+| Claim | Recorded | Agree | Reason |
+|---|---|---|---|
+| fig1b | reproduced | yes | Both parts hold on both trial sets (BC 18). |
+| fig1c | reproduced | yes | All four readings are within tolerance (BC 21). |
+| fig1d | reproduced | yes | One reading of six matches, 11.75 (BC 24). |
+| fig1e | reproduced | yes | 14.00 s; four of nine readings match (BC 27). |
+| fig1g | reproduced | yes | One reading of four matches both numbers (BC 30). |
+| fig2c | not reproduced | yes | 7.4 to 34.2%, median 22.7% (BC 35). |
+| fig2e | partially | yes | Assumption (penalty) stated and reasonable. The ordering fails at five of the eight fixed penalties (BC 39). |
+| fig2f | reproduced | yes | 0.492 and 0.470 (BC 42). Assumption stated and reasonable. |
+| fig2i | not reproduced | yes | At best 0.200 and 15.5 s (BC 45). |
+| ed3b | partially | yes, weakly | Assumption stated and reasonable. The direction reverses against the last equal-length stretch (BC 48). |
+| fig3a | partially | **no: not reproduced** | See below. |
+| fig3c | partially | yes, weakly | See below. The choice of state is stated. |
+| ed3s | not reproduced | yes | The time constant is above 200 s in 4 of 15 mice (RS 13). Assumptions stated and reasonable. |
+| ed4b | not reproduced | yes | 0.035 against 0.56 (RS 16). Assumption stated and reasonable. |
+| fig3k | blocked, data missing | yes | The `laser_on` intervals last 301 to 313 s (RS 2). |
+| fig4b | partially | yes | The decoder part holds and the level part fails, p 0.0043 (RS 22). Assumptions stated and reasonable. |
+| fig4d | partially | yes, on the assumption only | See below. |
+| fig4h | not reproduced | yes | 3 of 11 sessions (RS 28). Assumption stated and reasonable. |
+| fig5c | not reproduced | yes | Receptive above unreceptive in 0 of 5 mice (a) and 3 of 5 (b) (CY 8). Assumption stated and reasonable. |
+| ed6e | partially | yes | `assumed: true` is missing; see below. |
+| ed7 | partially | yes | The partial rule is met with either factor on whole recordings (BC 54). |
+| ed9j | partially | yes, weakly | The reference model does almost as well (CY 11). Assumptions stated and reasonable. |
+| fig5k | partially | yes, weakly | It depends on fitting the most receptive day (ES 5). Assumption stated; its circularity is disclosed. |
+| ed10c | reproduced | yes | p 0.44, 0.73 and 0.30 (BC 57). |
 
-**My round-1 reasons in the attempt record:** they are in my own words and faithful. Some evidence was compressed away:
+- **fig3a.**
+  - The rule is "partially if it is positive but outside". A squared correlation cannot be negative, so the main reading can practically never give "not reproduced".
+  - At the interval fixed beforehand, the result is 26.13% against 64.08%. No interval that was run falls in the range.
+  - The 10-s interval is an assumption and is stated.
+- **fig3c.**
+  - "Most mice" is 9 of 15 under reading (a).
+  - For m551 the chosen state holds 4 of 11,506 frames, and for m857 it holds 161 of 8,362 (RS 6 and 10). Both count towards the 9. Without them it is 7 of 15, and the rule would give "not reproduced".
+  - The notebook does not mention this. The outcome is partial under each seed alone, so I keep my agreement.
+- **fig4d.**
+  - The assumption that the paper's mice are the `mating_inhibition` four was adopted after the result was seen. This is disclosed.
+  - The duration argument for it is weak. Two of those four have intervals of 351 and 346 s, further beyond the paper's 1 to 5 min than any `laser_on` interval.
+  - Over all eight mice the rule gives "not reproduced" (3 of 8).
+- **ed6e.** The m541 tie is broken by assumption, and the other factor passes in both mice (BC 51), which would give "reproduced". The outcome therefore rests on an assumption, and the record should carry `assumed: true`.
 
-- fig1e: the bout and interval counts (1,540 and 1,471 against 1,685 and 1,611) are dropped.
-- fig2c: "18 to 75% of cells pass the shuffle test" is dropped.
-- fig2e loses the most:
-  - the synthetic null with unrelated behaviour regressors (−0.09);
-  - the random-fold null score (+0.04);
-  - the observation behind the penalty-selection point, that "both" scored below "male".
+**Claims file against the paper**
+- fig2c tests one behaviour against all other bins. The Methods define choice probability for a pair of behaviours.
+- fig2i uses 15 mice. The legend gives n = 4.
+- fig3a calls ± 6.8 an SD. The paper does not say what it is.
+- The header still refers to the rSLDS claims as blocked.
 
-None of these changes a reason's meaning.
+## 2. Sentences the outputs do not support
+
+**Bearing on a conclusion**
+- Attempt record, response on fig3a: "so the earlier in-sample match at 10 s is gone". CV 7 prints an in-sample squared correlation at 10 s of 0.64 for K = 3, which equals the paper's 64%. What is gone is a held-out match. No conclusion or note mentions the 0.64.
+- Attempt record, finding 3: "but different cells (176 and 129; median best correlation 0.747)" and "The annotations of one mouse's session are filed under the other". See section 4.
+- BC 28 and the fig1e notes: "all 92 male-annotated sessions (15.14 to 17.18 s) fall outside".
+  - The criterion excludes the male-inhibition experiment. BC 27 drops only the `mating_inhibition` files and keeps the m764, m774 and m775 `laser_on` sessions, which RS 3 now identifies as male inhibition.
+  - By my estimate, removing one interval of about 300 s from each would bring the no-merging reading to about 14.7 s, within tolerance.
+  - The set also counts m541's primed recording and m438's receptive recording twice, because their annotations differ (BC 7).
+  - The outcome does not change.
+
+**Incomplete or overstated**
+- BC 40: "With a fixed penalty of 1000 the ordering fails". It fails at 0.1, 1, 10, 100 and 1000 (BC 39). The fig2e notes have the same omission.
+- RS 14: "so an interval between 2 and 5 s matches 0.88". The 2-s (0.935) and 5-s (0.821) means are both within the 10% rule, so at those intervals the notebook's own rule would give "partially". This is not said.
+- RS 20: "no seed shows the push". RS 19 prints only the verdict "not" for each seed, which combines the push and the return.
+- CY 12 and the ed9j notes omit a printed result. The rise after entry is largest on the primed day in 2 of 3 mice, and on the fitted day in 3 of 3 for both unprimed references (CY 11). The record also gives two reasons for recording partial where CY 12 gives three.
+- CY 14: "The fits share a plane with the authors' own". For m541 the second canonical correlation is 0.53 (CY 6). The last sentence of that paragraph concedes this.
+- fig5k deviations: "models of the days ranked third to seventh by accepting behaviour give no correlation (p at least 0.41)". This is true of reading E only. Reading F goes down to p 0.29 (ES 5).
+- ES 8: "The projection of Fig. 5h ... brings the correlation out". It does so only for the most receptive day's model. The second-ranked day gives p 0.035 and 0.338, which fail the notebook's bound.
+- README: "three sessions' traces do not align with their annotations at zero lag". Most sessions peak at 1 to 3 s. The three peak outside 0 to 3 s (BC 5).
+- README and BC 60 say m764's cycle day 1 "is" the primed session. Finding 1 says the files do not show which label is wrong.
+
+**No printed support**
+- Selection finding: "35 against 43 male sniffs" for m438. No cell prints these counts, and the finding names no cell.
+- Finding on raw traces: the minimum of -5476.8 is in RS 2, not in the BC 15 cell it names.
+- "The paper cites version 0.240814.1849" (README, BC 0, RS 0, finding 5). The paper text I was given has only the accession code 001097.
+
+All other numbers I compared in the conclusions, summaries, README and notes match the outputs.
+
+**My round-1 reasons.** 23 of 24 are copied word for word, and all 24 of my outcomes are recorded correctly. The fig3k reason is condensed from my text and is fair. Its last sentence is the author's, and it leaves out my remark that the archive files would be testable if the intervals were about 10 s.
 
 ## 3. Round-1 points
 
-**Resolved:**
+| Status | Points |
+|---|---|
+| Resolved | 4 (seeds), 5 (automatic test), 6 (metric and held-out scoring), 7 (fit window), 8 (ed9j projection), 9 (fig5k readings), 12 (ed3s intervals), 13 (ejaculation sessions), 14 (decoder splits), 15 (ACHW length), 16 (other factor for ed7) |
+| Resolved as far as the claims file allows | 1 (pairwise choice probability shown as a variant), 17 (wider penalty grid; the penalty choice is still not nested, and this is stated) |
+| Partly resolved | 2 (4-mouse subsets shown; claims-file wording unchanged), 3 (rules are now stated as the author's own), 10 (slow mode added in RS and for fig5k A to D, but not for the projections in ed9j and fig5k E and F), 11 (K = 1 to 4 compared in sample with one seed, not by cross-validation), 18 (m776 removed; see fig1e above) |
+| fig3k | Resolved |
 
-- **1, cell order of the weights:** 171 of 176 and 71 of 72 cells best match the same index; the projections correlate at 0.94 to 0.96 (cell 11).
-- **3, choice-probability comparison set:** the pairwise variant tunes more cells, not fewer (cell 44).
-- **4, fig2i:** the window ending at the last annotation is added, and the four mice of the figure are not identified, so no subset could be chosen.
-- **5:** trial counts per bin and a fixed-trial curve are added.
-- **6, 7, 8, 11:** recorded in the deviations or notes.
-- **9:** resolved except for m930 (see below).
-- **10:** the raster is fixed, with an assert in cell 6.
-- **12:** the exploratory pencil-cup tail and ramp checks are added (cells 73 and 76), and the reason for not using partial least squares is given.
-- **Section C requests:** the per-mouse file contents, trace types, the tail list and duplicate evidence are all now printed.
+**What remains that bears on a conclusion**
+1. The fig3a rule cannot fail, and the in-sample 0.64 is not disclosed.
+2. The fig3c majority depends on two states that are almost never visited. Reading (a) of fig5c selects states the same way, and state occupancy is not printed there.
+3. fig4d depends on a choice of sessions made after the result was seen.
+4. ed6e lacks its assumption flag.
+5. ed9j and fig5k rest on projections that favour the day of the fit. For ed9j, the unprimed reference wins in 2 of 3 mice against 3 of 3. For fig5k, one seed gives p 0.40 once the models' own trials are left out.
+6. K = 3 is still assumed for every rSLDS claim.
+7. The fig2c criterion and the fig2i sample size need a decision on the claims file.
 
-**Still bearing on a conclusion:**
+## 4. Critical findings
 
-1. **fig2e and fig2f, from Problem 2.** The intercept-only baseline is now reported (−0.086), but the penalty is still chosen on the last fifth of each training set. "Both" still gains less than "male" alone (0.029 against 0.073, cell 49). A ridge model with a well-chosen penalty should not get worse when regressors are added, so the ordering failure, which is part of the "partially" rule, may be an artefact of the selection. Random folds still leak through autocorrelation. Neither outcome rests on a sound design, and the "every design" sentence should go.
-2. **ed7: the cells are not specific to the integration factor.** In m541, cells weighted on the other factor (factor 1, above 1 SD) also lengthen on the receptive day: 30.8 against 17.5 s, KS p 7e-6 (cell 64). That is as strong as the integration factor's own cells. In 543, factor 2 on its own would have met the ed6e mounting criterion (0.655 against 0.538 and 0.505, cell 59). So the "integration dimension" label, chosen by ACHW, carries much of both partial outcomes. The text never says this.
-3. **Possible duplicate in the fig1 trial set (m930).** If m930 day 3 or day 4 duplicates the receptive session, the set drops to 68 trials. fig1g is the most sensitive: the interval value of 0.218 is 0.011 inside its tolerance, and its "reproduced" rests on that single reading.
+Findings 1 to 4 are rated `critical`. Each names a cell that exists.
+
+| No. | Shown by the outputs? | Rating |
+|---|---|---|
+| 1, m764 | Yes. BC 11 shows 9077 x 138 in both files and a minimum cell correlation of 1.000000. The shared male annotations are in BC 7, not in the named cell. | Critical is right: one recording is deposited as two experiments. |
+| 2, m776 | Yes. BC 12 shows identical arrays and different annotations. The -5 s shift is in BC 5. The opto file is not among the BC 5 outliers, which suggests the traces belong to the opto session. The finding could say so. | Critical is right. |
+| 3, m541 and m542 | In part. BC 13 shows the same frame count, 17 mounts each and the same first four mounts. BC 7 shows that all male annotations match. The interpretation is not shown. | Critical is right under either reading. |
+| 4, m542 weights file | Yes for the content. BC 14 shows 10527 x 72, median correlation 0.802 with 543 day 1, and the annotation counts of m542 day 2. The weights are 72 x 2, not 72. | Critical is right. |
+
+**Finding 3.** The outputs point to one recording filed under two mice, not to swapped annotations:
+- The median best correlation of 0.747 is close to the 0.781 of m438's day 1 and receptive session, which the record treats as the same recording extracted twice. Unrelated pairs of equal length give 0.558 and 0.539 (BC 7).
+- Neither session is among the BC 5 outliers, so both sets of traces fit the shared annotations.
+
+The statement should allow for both explanations. The two days are used as unreceptive days in fig5c, and m541 day 2 also in ed6e and ed7. The record does not mention this. In ed6e and ed7, m541's result also holds against day 1 alone.
+
+**Versions.** Only finding 4 gives `versions`, and none of the four gives `fixed_in`.
+- The outputs show the problem in 0.260624.0330.
+- For 0.240814.1849, BC 3 prints only that a file with that path exists. It does not compare the file's contents.
+- BC 3 also shows that 0.260531.0005 holds the same files as 0.260624.0330, so that version is affected too and should be listed.
 
 ## End of run
 
-12 turns, 3 minutes, result: success.
+17 turns, 3 minutes, $2.38 at API prices, result: success.
