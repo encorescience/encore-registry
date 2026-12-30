@@ -157,37 +157,40 @@ outcomes:
   - 7 mice and 544 cells in place of 5 mice and 470 cells; the paper's mice are not identified.
   assumed: true
 - claim: fig3a-rslds-fit
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: rslds_cv.ipynb
   output: claim:fig3a-rslds-fit
   notes: 'Fivefold cross-validated forward simulation, squared correlation, mean over 15 mice: 26.13% (SD 12.69) at 10 s,
-    the interval of the sample code, against 64.08 +- 6.8%. At 1, 2 and 5 s it is 90.35, 76.16 and 46.02%, so an interval
-    between 2 and 5 s would match, though none that was run does. The coefficient of determination gives 89.63, 72.72, 23.84
-    and -44.34%. The claims file gives no criterion; the rule is this attempt''s own (positive but outside gives partially),
-    and it cannot fail, as a squared correlation is never negative. No mouse is within the range at 10 s (highest 46.3%),
-    and a prediction of no change gives 21.27% (model higher in 13 of 15 mice). In sample, one fit per session with K =
-    3 gives 0.64 at 10 s, which equals the paper''s value, but no change gives 0.54 there and the paper describes a cross-validated
-    score.'
+    the interval of the sample code, against 64.08 +- 6.8%, which is 0.41 of the paper''s value. A prediction of no change
+    gives 21.27% (model higher in 13 of 15 mice). The outcome depends on the interval. At 1, 2 and 5 s the score is 90.35,
+    76.16 and 46.02%, so none that was run falls in the range, but one between 2 and 5 s would match, and at 5 s (0.72 of
+    the paper''s value) the rule would give partially. Such a match would say little about the model, as no change gives 89.81,
+    74.74 and 42.41% there. The coefficient of determination gives 89.63, 72.72, 23.84 and -44.34%. The claims file gives
+    no criterion; the rule is this attempt''s own (partially needs at least half of the paper''s value, as in ed4b). It replaced,
+    after the result was known, a rule that a squared correlation cannot fail (positive but outside), and verifier round 3
+    agreed with the outcome. No mouse is within the range at 10 s (highest 46.3%), which is weak support, as the paper does
+    not say whether 6.8 is an SD or an SEM. In sample, one fit per session with K = 3 gives 0.64 at 10 s, which equals the
+    paper''s value, but no change gives 0.54 there and the paper describes a cross-validated score.'
   deviations:
-  - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook): K =
-    3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 100 Laplace-EM iterations
+  - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook): K = 3
+    states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 100 Laplace-EM iterations
     (its cross-validation notebook), alpha 0.9, 9-frame smoothing and z-scoring. The paper gives D = 2 (Extended Data Fig.
     5e and the deposited weights) and says K was chosen by fivefold cross-validation without giving it; K = 3 is an assumption.'
   - The Methods call the interval of the forward simulation small and give no number; the sample code's 100 frames (10 s)
-    is used, an assumption.
-  - One seed per fold; for m930 five seeds give 46.2 to 57.0% at 10 s.
+    is used, an assumption. It was fixed before the held-out scores were computed, but the in-sample score at 10 s, which
+    matches the paper, had been seen by then.
+  - The squared correlation is taken within each held-out fold (90 to 230 s) and averaged over the five. The paper does not
+    say whether it scores per fold or over all folds together, and a pooled score was not run. Scoring per fold removes slow
+    variation across the session and probably explains much of the fall from 0.64 in sample to 0.26 held out, as the prediction
+    of no change falls too, from 0.54 to 0.21.
+  - One seed per fold. Only m930 was fit under five seeds, which give 46.2 to 55.0% at 10 s in the last run (mean 50.0%, against
+    46.3% for the seed used) and 46.2 to 57.0% in the run the verifier saw (mean 50.4%); two of the four other seeds do not
+    repeat exactly from run to run, while the scores under the claim's own seed do. A similar rise in every mouse would bring
+    the mean to about 30%, still below half of the paper's value.
   - K = 1 to 4 are compared by one in-sample fit each (best in 3, 3, 6 and 3 sessions); K was not chosen by cross-validation,
-    as the paper says it did.
+    as the paper says it did. The held-out scores were computed for K = 3 only.
   measured: 26.13
   assumed: true
-  proposed:
-    outcome: not_reproduced
-    reason: The round-2 verifier disagreed with partially, because the rule (positive but outside) can practically never
-      give not reproduced for a squared correlation. At 10 s, the interval fixed beforehand, the held-out value is 26.13%
-      against 64.08 +- 6.8%. No mouse of 15 is within the range (highest 46.3%), the mean is 0.41 of the paper's value,
-      below the half that this attempt asks for partially in ed4b, and a prediction of no change already gives 21.27%. The
-      analysis is in rslds_cv.ipynb, cell claim:fig3a-rslds-fit. An in-sample score at the same interval is 0.64 (no change
-      0.54), but the paper describes cross-validation.
 - claim: fig3c-integration-dimension
   outcome: partially_reproduced
   notebook: rslds.ipynb
@@ -372,9 +375,7 @@ outcomes:
     1.02 +- 0.14 (p 0.83), higher in 3 of 5. The paper reports 1.9 against 0.05. No seed alone reproduces it. The states
     of reading (a) hold at least 5% of the frames on 14 of 15 days; with only such states it is 1.30 against 3.21, higher
     in 1 of 5. Without m541 day 2 and m542 day 1, which carry the same annotations, it is 1.30 against 3.86 (a) and 1.04
-    against 1.09 (b), both not reproduced. The full re-run was stopped at the two-hour limit before this notebook finished,
-    so its executed copy is still that of round 1; the new numbers come from running the notebook''s own cells with only
-    the fits they use.'
+    against 1.09 (b), both not reproduced.'
   deviations:
   - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook): K =
     3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 150 Laplace-EM iterations,
@@ -431,9 +432,7 @@ outcomes:
     rise after entry is largest on the primed day in 2 of 3 mice, and on the day of the fit in 3 of 3 for both unprimed
     models. With the slow mode the primed day is highest in 2 of 3 and the references give 3 and 2 of 3. The line-attractor
     scores are above both unprimed days in 1 of 3 mice under either reading. The notebook's rule on the projection alone
-    gives reproduced; partially is recorded for these reasons. The full re-run was stopped at the two-hour limit before
-    this notebook finished, so its executed copy is still that of round 1; the new numbers come from running the notebook's
-    own cells with only the fits they use.
+    gives reproduced; partially is recorded for these reasons.
   deviations:
   - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook): K =
     3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 150 Laplace-EM iterations,
@@ -456,8 +455,7 @@ outcomes:
     without them r2 is 0.308 (p 0.0004), p 0.004 under one seed alone and 0.40 under the other. With each trial's own model
     the correlation does not pass the bound for ten readings (r2 at most 0.140, unnormalised area). With the slow mode in
     place of the factor the projection gives r2 0.461, and 0.301 without the models' own trials; under seed 0 alone it gives
-    none (0.012). The full re-run was stopped at the two-hour limit before this notebook finished, so its executed copy
-    is still that of round 1; the new numbers come from running the notebook's own cells with only the fits they use.
+    none (0.012).
   deviations:
   - 'The rSLDS settings are those of the authors'' sample code (hypothalamic-dynamics at 28fee70, mating notebook): K =
     3 states, D = 2, recurrent-only transitions (l2 penalty 130), Gaussian dynamics (l2 penalty 300), 150 Laplace-EM iterations,
@@ -985,3 +983,28 @@ verifications:
       of m542 day 2. The weights are 72 x 2, not 72. Critical is right.
     response: The size of the weights is corrected. The cell now shows that the file is the same bytes (blob) in 0.240814.1849,
       and 0.260531.0005 is added to versions.
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The one change of outcome proposed after round 2 (fig3a-rslds-fit) and the analysis behind it in rslds_cv.ipynb
+    (CV, cells counted from 0 as they were then). The verifier did not open the dataset or re-run the notebook, and had neither
+    the authors' sample code nor docs/protocol.md. Its report is transcripts/liu-2024/verifier-3-report.md. In this revision
+    all five notebooks were re-run in full. Every number in the outcomes came out as before, except m930's score at 10 s under
+    two of the four other seeds (52.3 and 55.0%, against 52.4 and 57.0% in the run the verifier saw).
+  results:
+  - claim: fig3a-rslds-fit
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Yes, on the assumed 10-s interval. At 10 s the held-out squared correlation is 26.13% against 64.08 ± 6.8%, and
+      predicting no change already gives 21.27% (CV 4). No interval that was run falls in the range. Keep `assumed: true`.
+      My agreement rests on the miss at 10 s and the small gain over no change, not on that cut [at least half of the paper''s
+      value, applied after 26.13% was known]. Limits the record should state: the outcome depends on the interval (at 5 s
+      the half rule would give partially, and an interval between 2 and 5 s would give a match); scoring within folds probably
+      explains much of the fall from 0.64 in sample to 0.26 held out, and should be listed as a deviation; "No mouse of 15
+      is within the range" is weak support; only m930 was refit with other seeds; K = 3 is assumed. None of these gives a
+      match among the analyses that were run, so they do not change my agreement.'
+    response: Outcome changed from partially reproduced to not reproduced, and the proposal removed. assumed stays true. The
+      five limits are now in the notes or deviations and in the notebook's conclusion and summary, with scoring per fold listed
+      as a deviation. The rule in the notebook now asks for at least half of the paper's value for partially and says that
+      it was taken up after the result was known. A score pooled over the folds was not run, as this revision adds no analysis.
+      The SD or SEM question was already in questions/liu-2024.yaml.

@@ -9,7 +9,8 @@ weights. The data are streamed from the archive. The rSLDS models are fit with t
 commit eb6c8aa), using the settings of the authors' sample code (github.com/neuralcomputation/hypothalamic-dynamics,
 commit 28fee70). One perturbation session that is not in the dandiset is read from that repository.
 
-This is the version after the second verification round; each notebook says what changed.
+This is the version after the third verification round, which reviewed one change of outcome (Fig. 3a); each notebook says what
+changed.
 
 | Notebook | Claims |
 |---|---|
@@ -31,7 +32,7 @@ This is the version after the second verification round; each notebook says what
 | Coupling raises cvR2 to 0.46 (Fig. 2f) | Reproduced (assumed penalty) |
 | 30% of cells with ACHW above 25 s, mean 20 s (Fig. 2i) | Not reproduced |
 | Shorter ACHW with the male under a pencil cup (Extended Data Fig. 3b) | Partially reproduced (assumed period) |
-| rSLDS explains 64% of variance (Fig. 3a) | Partially reproduced (assumed interval); not reproduced is proposed, as the rule used could not fail |
+| rSLDS explains 64% of variance (Fig. 3a) | Not reproduced (assumed interval: 26% at 10 s, against 21% for a prediction of no change) |
 | One dimension with a long time constant (Fig. 3c) | Partially reproduced (assumed state) |
 | Integrator model, cvR2 0.88, time constant above 200 s (Extended Data Fig. 3s) | Not reproduced |
 | 56% of contributing cells ramp (Extended Data Fig. 4b) | Not reproduced (assumed ramp) |
@@ -63,7 +64,7 @@ annotations best at a shift outside the 0 to 3 s of the other 102; raw-fluoresce
 start times are the conversion date; the pencil-cup period is not marked; the `laser_on` intervals are male
 inhibition, which the files do not say; the paper's perturbation of the female's VMHvl is not in the dandiset.
 
-In the last revision `liu2024_behaviour_cells.ipynb`, `rslds.ipynb` and `rslds_cv.ipynb` were executed in full; one sentence of
-`rslds_cv.ipynb` (the range over five seeds for m930) was corrected afterwards. The run was stopped at a two-hour limit
-before `rslds_cycle.ipynb` finished and before `rslds_estrogen.ipynb` started. The numbers those two gained in this
-revision come from running their cells with only the fits the numbers use.
+The Fig. 3a outcome depends on the interval of the forward simulation, which the paper does not give. At 5 s the score is 46%, and an
+interval between 2 and 5 s would match the paper's 64%, but a prediction of no change passes through 64% in the same span.
+
+All five notebooks were executed in full with this text in place.
