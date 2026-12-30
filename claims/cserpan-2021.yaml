@@ -73,16 +73,22 @@
 # as 0, pairs with an interval without HFOs are undefined and left out, and the 5000 permutations
 # make 2500 products per pair. Left open: whether the percentile is taken (a) over the products of
 # all pairs of the patient pooled, as in the code's usage example, or (b) for each pair separately,
-# as reference 28 can be read. How 10-min intervals are formed is not written, but Table 1 settles it:
-# consecutive 5-min intervals joined two by two, an odd last one kept as a segment of its own. This
-# gives the numbers of pairs that its percentages need (43% for 13 intervals is 9 of 21 pairs, 17% for
-# 7 intervals is 1 of 6). With the odd last interval dropped, 7 intervals give 3 pairs, which cannot
-# give 17%, 50% or 83% (patients 29, 28 and 26), and 3 intervals give no pair, though patients 14 and
-# 27 have a value; that is a variant only. Left open: which 26 patients have a 10-min value. The text
-# says a recording duration >20 min, but by Table 1 only 19 patients have more than 20 min and 24 have
-# 20 min or more; the 26 with a value are these 24 and patients 14 and 27, with 15 min. Readings: (a)
-# the 26 patients with a value in Table 1; (b) the 24 with 20 min or more; (c) the 19 with more than
-# 20 min, as written. In each, patients for whom the measure is undefined are left out.
+# as reference 28 can be read. Left open: what happens to an odd last 5-min interval when consecutive
+# 5-min intervals are joined two by two into 10-min intervals. Readings: (a) it is dropped, so that
+# every segment is one of the paper's "10-min data intervals" and of one fixed length, as the
+# comments of getTestReTest.m describe its input ("event numbers in fix length interval"); (b) it is
+# kept as a segment of its own. The paper best supports (a). Table 1 does not settle it. Its interval
+# counts give all its percentages under (b), and under (a) not those of patients 24, 26, 28 and 29,
+# nor any value for 14 and 27. But the same counts do not fit the patients the text includes (>20 min,
+# N = 26), and under (b) they do not explain why patients 4, 5 and 15 have no value where 14 and 27,
+# also with three intervals, have one. Left open: which 26 patients have a 10-min value. By Table 1
+# only 19 patients have more than 20 min and 24 have 20 min or more; the 26 with a value are these 24
+# and patients 14 and 27, with 15 min. Readings: (a) the 26 patients with a value in Table 1; (b)
+# those with 20 min or more (24 by Table 1); (c) those with more than 20 min, as written (19 by Table
+# 1). In each, patients for whom the measure is undefined are left out.
+# Amended 2026-12-30 in answer to questions/cserpan-2021.yaml: dropping the odd interval had been a
+# variant that could not decide. The question gave results on the data; the change rests on the paper
+# and its code.
 #
 # Statistics. Two-sided Wilcoxon rank sum and signed rank tests and Spearman correlations in MATLAB
 # 2020a, significance at P < 0.05, medians and interquartile ranges (Methods, Statistics). The paper
@@ -382,11 +388,12 @@ claims:
     normalized scalar product of HFO rates over channels is not below the 97.5th percentile of
     the products after permuting the channels (5000 permutations), from getTestReTest.m and the
     Methods of reference 28, which the Discussion cites for the analysis. The 10-min intervals
-    are consecutive 5-min intervals joined two by two with an odd last one kept, as the
-    percentages of Table 1 need (header); dropping it is shown as a variant and does not
-    decide. Left open, with the readings given in the header, are the pooling of the random
-    products (all pairs of a patient, or each pair) and the patients (the 26 with a value in
-    Table 1, the 24 with 20 min or more, or the 19 with more than 20 min). Reproduced when the three values are within tolerance under one combination of readings.
+    are consecutive 5-min intervals joined two by two. Left open, with the readings given in
+    the header, are an odd last 5-min interval, (a) dropped, which the paper best supports, or
+    (b) kept as a segment of its own; the pooling of the random products (all pairs of a
+    patient, or each pair); and the patients (the 26 with a value in Table 1, those with 20
+    min or more, or those with more than 20 min). Every combination is shown. Reproduced when
+    the three values are within tolerance under one combination of readings.
     Partially reproduced when only the median is. Table 1 itself has 16 of 26 patients at 100%,
     which is also within tolerance.
 - id: fig2b-reliability-10min-age
@@ -406,8 +413,10 @@ claims:
   - fig2a-reliability-10min
   criterion: A claim of absence, judged on the paper's test, a Wilcoxon rank sum test of the
     10-min reliability between the age groups split at 7 years, at P < 0.05 (Methods,
-    Statistics), with the reliability readings adopted in fig2a-reliability-10min. Reproduced
-    when the test is not significant, not reproduced when it is. The group medians and
+    Statistics), with the reliability readings adopted in fig2a-reliability-10min. An odd last
+    5-min interval is dropped, the reading the paper best supports (header); the test with it
+    kept is shown, and if the two differ in outcome the result rests on that assumption.
+    Reproduced when the test is not significant, not reproduced when it is. The group medians and
     interquartile ranges are reported beside the paper's; the values in Table 1 give the older
     children a median of 100%, not 80%.
 - id: fig2c-reliability-rate
