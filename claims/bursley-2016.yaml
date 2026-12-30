@@ -142,15 +142,18 @@ claims:
     tasks (both conditions) > baseline, and a random-effects group analysis at voxelwise
     FWE-corrected P < 0.05 with more than 20 voxels per cluster. A cluster counts as found when a
     suprathreshold cluster of that size has a peak within 15 mm (the paper's ROI radius) of the
-    Table 1 coordinate. Reproduced when all four are found, partially reproduced for two or three,
-    not reproduced for fewer. Further clusters are reported, as Table 1 lists only these four.
+    Table 1 coordinate. The paper gives no rule for matching clusters; this distance and the counts
+    that follow are this file's choice. Reproduced when all four are found, partially reproduced for
+    two or three, not reproduced for fewer. Further clusters are reported, as Table 1
+    lists only these four.
     Open in the paper are (1) the runs modeled, since "across all runs" allows (a) both functional
     runs or (b) the paired-associates run alone, which holds every condition of the contrast; and
     (2) whether instruction, bonus and trivia screens have regressors of their own, (a) yes, as
     "all task conditions" may include them, or (b) no, leaving them in the baseline. Each is run
     where the data allow. The hemodynamic response function, high-pass filter and
     autocorrelation model are not stated; the SPM8 defaults (canonical, 128 s, AR(1)) are used as a
-    standard choice. Voxels are 3 mm after normalization, as "15-mm (5-voxel)" implies.
+    standard choice. The voxel size after normalization is not stated; 3 mm is used, as "15-mm
+    (5-voxel)" implies and as the Table 1 peaks, which all lie on one 3 mm grid, support.
 - id: table1-encoding-peaks
   statement: The four encoding clusters have peak t-values of 7.59 (PrC), 6.98 (left middle frontal
     gyrus), 6.45 (left DLPFC) and 6.43 (right precentral gyrus), and sizes of 116, 118, 37 and 107
@@ -189,9 +192,11 @@ claims:
     tolerance: 10.7
     unit: voxels
   criterion: Peaks and cluster sizes from the group map of fig3-encoding-clusters, with the same
-    readings, each cluster matched to Table 1 by the 15 mm rule given there. Reproduced when, under
-    one reading, all eight values are within tolerance; partially reproduced when the four
-    t-values are but a cluster size is not; not reproduced otherwise.
+    readings, each cluster matched to Table 1 by the 15 mm rule given there. Reproduced when all
+    eight values are within tolerance; partially reproduced when the four t-values are but a
+    cluster size is not; not reproduced otherwise. The readings are choices of method, so the
+    outcome is the one they all give; where they differ, it is that of the reading adopted for
+    fig3-encoding-clusters, marked as an assumption, with every reading shown.
 - id: fig4-dlpfc-discriminates-vocabulary-tasks
   statement: Activity patterns in left DLPFC discriminate the distractor-condition vocabulary task
     from the independent vocabulary task above chance.
@@ -210,8 +215,10 @@ claims:
     around their means within and across voxels; a linear SVM trained on one block of each
     vocabulary task and tested on the remaining two (88 training and 88 testing patterns);
     performance as d'; and a one-tailed Wilcoxon signed-rank test of d' > 0 over subjects.
-    Reproduced when p < 0.05, not reproduced otherwise. Z and the mean d' (about 0.30 as read
-    from Figure 4) are reported beside the paper's. Open details that could change the outcome,
+    Reproduced when p < 0.05, not reproduced otherwise. The paper states no alpha for its pattern
+    analyses; 0.05 is inferred, as it calls P = 0.030 significant and P = 0.063 marginal. Z and the
+    mean d' (about 0.30 as read from Figure 4) are reported beside the paper's. Open
+    details that could change the outcome,
     each reading to be run, are as follows. (1) Centering, the volumes over which a voxel's mean is
     taken, (a) each 44-volume block, (b) all four blocks, or (c) the training set and the testing
     set each on its own; the mean over voxels is removed from each volume in all three. (2) Folds,
@@ -360,3 +367,29 @@ claims:
     subjects, with r tested on 33 degrees of freedom. Reading (a) is what the sentence describes
     and decides; (b) is shown beside it. No text says which 35 volumes a per-volume test with 33
     degrees of freedom would use.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the publisher's images of Figures 2 and 4. Statements, quotes,
+    sources, statistics and expected values agree with the paper, and the values read from the two
+    figures are confirmed. No finding lacks a claim.
+  - fig3-encoding-clusters, the 15 mm matching distance and the number of clusters needed read as if
+    from the paper; now marked as this file's choice, as the paper gives no matching rule.
+  - fig3-encoding-clusters, the voxel size after normalization was given as a fact; the paper does not
+    state it, so it is now named as inferred, with the Table 1 coordinates as further support.
+  - table1-encoding-peaks, a match under any one reading counted as reproduced; the readings are choices
+    of method, for which the protocol takes the outcome they all give, so the rule was changed.
+  - fig4-dlpfc-discriminates-vocabulary-tasks, the 0.05 level was not marked as inferred; the paper
+    states no alpha for the pattern analyses. The other pattern claims share the level.
+  - Not settled, no-temporal-proximity-effect, 33 degrees of freedom fit 35 points (the number of
+    subjects), not the 44 or 48 volumes of an encoding period; the paper does not explain it.
+  - Not settled, the pattern claims, the Methods name a signed-rank test and the Results a rank-sum
+    test; the Methods are followed.
+  - Not settled, the pattern claims, the centering, the folds, the SVM cost and software, and the
+    training set and volumes of the encoding analysis are not given; the readings stand as named.
+  - Not settled, hippocampus-no-discrimination, the source of the anatomical ROIs is not given.
+  - Not checked, the opening comment's account of the archive's readme and of the publisher's JATS XML
+    (no supplement, no code, the data availability statement); neither is in the text supplied.
