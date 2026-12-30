@@ -252,8 +252,9 @@ outcomes:
     claims file says the paper best supports. The paper speaks of "10-min data intervals" (Results, Reliability
     of HFO detection, paragraph 2), and the comments of getTestReTest.m describe its input as "event numbers
     in fix length interval". The paper does not state it, and the claims file took it up after this attempt
-    asked about it with results on the data in hand. With it kept the claim would not be reproduced (P
-    = 0.045).
+    asked about it with results on the data in hand. With it kept, all deposited runs and pooled products
+    the claim would not be reproduced (P = 0.045); with it kept and Table 1's intervals, or the percentile
+    per pair, it would be.
 - claim: fig2c-reliability-rate
   outcome: reproduced
   notebook: reproduce_cserpan_2021.ipynb
@@ -298,17 +299,20 @@ outcomes:
     Under the seeds +1000 to +4000 the reading per pair gives P of 0.0802, 0.0508, 0.0891 and 0.0234,
     with younger medians of 89.9 to 99.7 (iqr 53.8 to 70.1) and older ones of 33.3 (iqr 41.1 to 46.7);
     the pooled reading gives 0.0800 under three of them and 0.0234 under the last. Over 60 more seeds
-    the pooled reading meets the criterion in 30 and the reading per pair in 26, and at least one of them
-    in 39. In the pooled reading patient 13 decides. It has one pair of intervals, and 2.523% of all channel
-    orders give a higher product than the actual one, where 2.5% is the limit (computed exactly). When
-    it passes, the values are the paper's (92.9 (59.1), 33.3 (46.7), P = 0.0234). In the limit of many
-    permutations it fails. The pooled reading then gives P = 0.0800, not reproduced, and the reading per
-    pair 91.3 (63.7), 33.3 (46.7), P = 0.0499, which still meets the criterion. Without patient 13, which
-    has two intervals where the Methods ask for more than two, P is 0.0352 and 0.0199. With Table 1's
-    intervals the older median is 50 to 55% and the claim would not be reproduced under this seed (P 0.0683
-    and 0.0999), nor in the limit. The younger median is higher in every run. The verifier of round 1
-    would give not reproduced (see verifications). Questions for the paper's authors as in fig2a, and
-    whether patient 13 was at 100%.
+    the pooled reading meets the criterion in 30 and is not significant in 30. The reading per pair meets
+    it in 26, is partially reproduced in 23 (P below 0.05 with a value out of tolerance) and is not significant
+    in 11, so P is below 0.05 in 49. At least one of the two meets it in 39. In the pooled reading patient
+    13 decides. It has one pair of intervals, and 2.523% of all channel orders give a higher product than
+    the actual one, where 2.5% is the limit (computed exactly). When it passes, the pooled values are
+    close to the paper's (92.9 (59.1 to 59.8), 33.3 (46.7), P = 0.0221 to 0.0234). In the reading per
+    pair 16 patients move with the seed and patient 13 does not settle the outcome alone. In the limit
+    of many permutations it fails. The pooled reading then gives P = 0.0800, not reproduced, and the reading
+    per pair 91.3 (63.7), 33.3 (46.7), P = 0.0499, which still meets the criterion. Without patient 13,
+    which has two intervals where the Methods ask for more than two, P is 0.0352 and 0.0199. With Table
+    1's intervals the older median is 50 to 55% and the claim would not be reproduced under this seed
+    (P 0.0683 and 0.0999), nor in the limit. The younger median is higher in every run. The verifier gave
+    not reproduced in round 1 and agreed with reproduced, at the threshold, in round 2 (see verifications).
+    Questions for the paper's authors as in fig2a, and whether patient 13 was at 100%.
   deviations:
   - Assumption. The reliability uses all 227 deposited runs, not Table 1's 211 intervals. The paper does
     not say that it used two selections; this is inferred from its counts, after seeing the data. The
@@ -319,20 +323,36 @@ outcomes:
     seed and the pooled one does not. The other reliability claims use the pooled one.
 - claim: reliability-5min-worse-than-10min
   outcome: reproduced
+  proposed:
+    outcome: partially_reproduced
+    reason: The criterion says that the readings adopted in the two claims it depends on are used. For
+      5 min that is the percentile per pair, on which reliability-5min-age rests, and for 10 min the pooled
+      one. Under the claim's seed, which decides the outcome, that combination gives P = 0.0062 and 8
+      patients at 100% where 9 to 11 are within tolerance, so only the test holds, which the criterion
+      calls partially reproduced. reliability-5min-age is decided by its claim's seed, and the same rule
+      should apply here. The result would stay seed sensitive, as the four other seeds and the limit of
+      many permutations give 9 patients. The analysis is in the cells tagged claim:reliability-5min-worse-than-10min.
+      The verifier of round 2 knew of this count and accepted reproduced because of the other seeds and
+      the limit.
   notebook: reproduce_cserpan_2021.ipynb
   output: claim:reliability-5min-worse-than-10min
   measured: 9
   assumed: true
+  seed_sensitive: true
   notes: 'Re-run because it uses the 10-min readings of fig2a-reliability-10min, which a reader''s answer
     changed (questions/cserpan-2021.yaml). The odd last interval is now dropped. The outcome is the same;
-    P was 0.0036 and is 0.0039. All runs, pooled, lower with 5 min in 15 of 26 patients, higher in 2,
-    signed rank P = 0.0039, and 9 patients at 100%. Over five seeds P is 0.0039 and the count 9 or 10.
-    With the 5-min percentile per pair, the reading that meets reliability-5min-age, the count is 8 under
-    the claim''s seed, out of tolerance, which would be partially reproduced (P = 0.0038 with 10-min per
-    pair, 0.0062 with 10-min pooled); it is 9 under the four other seeds, and 9 under both poolings in
-    the limit of many permutations. This was so before the answer too and is now marked as an assumption.
-    With Table 1''s intervals P = 0.0061 (pooled) and the count is 10. Question for the paper''s authors:
-    whether the percentile was pooled.'
+    P was 0.0036 and is 0.0039. All runs, pooled for both lengths, lower with 5 min in 15 of 26 patients,
+    higher in 2, signed rank P = 0.0039, and 9 patients at 100%. Over five seeds P is 0.0039 and the count
+    9 or 10. The criterion''s wording (the readings adopted in the two claims this depends on) points
+    to the percentile per pair for 5 min, on which reliability-5min-age rests, and the pooled one for
+    10 min. Under that reading the claim is seed sensitive, and it is marked so. The claim''s seed gives
+    P = 0.0062 and 8 patients at 100%, out of tolerance, which would be partially reproduced; the seeds
+    +1000 to +4000 give 9 patients each, with P of 0.0096, 0.0075, 0.0089 and 0.0056, reproduced; and
+    the limit of many permutations gives 9 patients and P = 0.0056. With 10 min per pair as well the count
+    is 8 and P = 0.0038 under the claim''s seed. The pooled reading for both lengths gives reproduced
+    under all five seeds. A change to partially reproduced is proposed. With Table 1''s intervals P =
+    0.0061 (pooled) and the count is 10. Question for the paper''s authors: whether the percentile was
+    pooled.'
   deviations:
   - The reliability uses all 227 deposited runs, as in fig2a-reliability-10min; Table 1's intervals give
     the same outcome.
@@ -356,12 +376,14 @@ outcomes:
   - 11.34
   assumed: true
   notes: '29 patients. Frequency 112.63 Hz (iqr 22.76), duration 43.45 ms (14.08), amplitude 20.52 uV
-    (11.34). The outcome rests on the channel, not on the runs. With all deposited runs and Table 1''s
-    channel all six are within tolerance too (frequency 114.19, iqr 23.30). With the busiest channel the
-    iqr of the frequency is 16.93 with Table 1''s runs and 17.81 with all runs, out of tolerance, which
-    would be partially reproduced. Crest spacing gives 117.44 (25.08), within tolerance; fmax_FR gives
-    128.62. Question for the paper''s authors: which intervals and which channel were used for patients
-    14 and 25.'
+    (11.34). Crest spacing, reading (a) of the criterion, gives 117.44 (25.08), within tolerance; fmax_FR
+    gives 128.62. The outcome does not rest on the runs or on the channel alone. With all deposited runs
+    and Table 1''s channel all six are within tolerance too (frequency 114.19, iqr 23.30). With Table
+    1''s runs and the busiest channel the iqr of the stored frequency is 16.93, out of tolerance, and
+    crest spacing still gives 117.44 (25.08) with duration and amplitude in tolerance, so the criterion
+    is met. With all runs and the busiest channel no frequency reading meets it (iqr 17.81 stored, 32.69
+    spacing), which would be partially reproduced. Question for the paper''s authors: which intervals
+    and which channel were used for patients 14 and 25.'
   deviations:
   - Assumption. Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper
     211 (Results, Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out.
@@ -499,13 +521,15 @@ outcomes:
   output: claim:fig3f-snr-rba
   measured: -0.442
   assumed: true
-  notes: 'RBA (a), r = -0.442, P = 0.0164, n = 29. With all deposited runs r = -0.334, P = 0.0766, which
-    would be not reproduced; on Table 1''s channel -0.385, P = 0.0393, partially reproduced. With Table
-    1''s runs and the busiest channel for patients 14 and 25 r = -0.364, P = 0.0526, not reproduced, so
-    it rests on the channel too. Of the 29 sets of runs that fit patient 22''s HFO count, 23 meet the
-    criterion; the one used also fits Table 1''s duration, amplitude and SNR. RBA (b) gives r = -0.342
-    (P = 0.069). With all 30 patients r = -0.495. Question for the paper''s authors: which intervals were
-    used.'
+  notes: 'RBA (a), r = -0.442, P = 0.0164, n = 29. With all 30 patients, the criterion''s other reading,
+    r = -0.495, P = 0.0054. The criterion passes with either group. With Table 1''s runs and the busiest
+    channel for patients 14 and 25 r = -0.364, P = 0.0526 (n 29) and -0.425, P = 0.0193 (n 30, within
+    tolerance), so reproduced. With all runs and Table 1''s channel -0.385, P = 0.0393 (out) and -0.434,
+    P = 0.0164 (within), so reproduced. With all runs and the busiest channel -0.334, P = 0.0766 and -0.373,
+    P = 0.0423 (out), which would be partially reproduced. The correlation in the 29 patients alone rests
+    on both the runs and the channel. Of the 29 sets of runs that fit patient 22''s HFO count, all meet
+    the criterion, and 23 meet it with n = 29 alone. RBA (b) gives r = -0.342 (P = 0.069, n 29). Question
+    for the paper''s authors: which intervals were used.'
   deviations:
   - Assumption. Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper
     211 (Results, Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out.
@@ -643,7 +667,7 @@ verifications:
       The reading per pair still meets the criterion in the limit, by the smallest margin (P = 0.0499),
       so the outcome does not rest on the claim's seed alone. The patients whose value flips are listed
       for the pooled reading, and patient 13 decides it, through a single pair at 2.523% against a limit
-      of 2.5%. When it passes, in 30 of 60 more seeds, the pooled reading gives the paper's own values.
+      of 2.5%. When it passes, in 30 of 60 more seeds, the pooled reading gives values close to the paper's.
       The conclusion, the README and the notes say that the result is at the threshold and unstable, and
       a finding asks the paper's authors about it.
   - claim: reliability-5min-worse-than-10min
@@ -661,11 +685,12 @@ verifications:
       busiest, for sub-14 (15 against 16 HFOs) and sub-25 (24 against 25). The criteria say "channel with
       the highest rate", and T1 runs with their own busiest channel were not run. (Problem 5) Events with
       no trough are silently left out of the mean.'
-    response: T1 with the busiest channel is now run. The iqr of the frequency is then 16.9 Hz, out of
-      tolerance, which would be partially reproduced, and with all runs and Table 1's channel all six
-      values hold. The outcome therefore rests on the channel, where the record had said the runs, and
-      this is corrected. Table 1's channel is kept, as an assumption, because the paper gives it as the
-      channel used. The events without a trough are counted per patient (210 of 2367).
+    response: T1 with the busiest channel is now run. The iqr of the stored frequency is then 16.9 Hz,
+      out of tolerance, and with all runs and Table 1's channel all six values hold. This response first
+      concluded that the outcome rests on the channel. Round 2 showed that crest spacing still meets the
+      criterion, so it does not (corrected). Table 1's channel is kept, as an assumption, because the
+      paper gives it as the channel used. The events without a trough are counted per patient (210 of
+      2367).
   - claim: fig3a-frequency-age
     agrees: true
     outcome: reproduced
@@ -716,9 +741,197 @@ verifications:
     reason: 'T1, RBA (a): r = -0.442 (n = 29) and -0.495 (n = 30), both in tolerance with P < 0.05 (cell
       54). With ALL, n = 29, it is not significant (P = 0.077). (Problem 4) It is one of the results near
       a limit that the choice among matching sets could change.'
-    response: The equally good sets change nothing. The channel does. With the busiest channel for patients
-      14 and 25 r = -0.364, P = 0.053 (n = 29), which would be not reproduced. The conclusion, the notes
-      and a new assumption on the channel say so. Of the 29 sets for patient 22, 23 meet the criterion.
+    response: The equally good sets change nothing. With the busiest channel for patients 14 and 25 r
+      = -0.364, P = 0.053 (n = 29). This response first said that this would be not reproduced. Round
+      2 showed that all 30 patients still pass (r = -0.425), so the outcome holds (corrected). The channel
+      is recorded as an assumption. Of the 29 sets for patient 22, 23 meet the criterion with n = 29.
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the first revision with its conclusions and summary,
+    the helper module, the claims file, the paper, the README and the attempt record. The verifier found
+    no place where the claims file misreads the paper. It tested tail_exact against brute force on 60
+    small cases (exact) and settled_reliability against a 100,000-product run on one synthetic patient
+    (agreed). It did not check the SPSS manual quotation, the figures, the protocol or the questions file.
+    No finding is rated critical, and it would not raise any to it; it finds the major and minor ratings
+    reasonable. Cell numbers in the reasons are those of the notebook it read. Its points that belong
+    to no single claim were these. The counts built on the adopted readings are wrong by the full criteria
+    (four outcomes and none in cell 82, and six in the summary and finding 1); a table by the full criterion
+    was added and the counts corrected. The README's event amplitudes and its check against the raw recordings,
+    and the same check in cell 4, claimed more than was shown; both now say what was checked. Finding
+    2 credited 17 Hz to the 300 Hz events alone and left out the 1112 events with a trough at 300; the
+    notebook now splits the gap and the finding is reworded. Finding 7 named no cell; it has one now.
+    The claims file's checks entry still contradicts its header, which is for a reader to fix. Its report
+    is transcripts/cserpan-2021/verifier-2-report.md.
+  results:
+  - claim: table1-patient-link
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 21 outcomes. The eight outcomes not marked as assumed hold in every row of
+      runs and channel under the adopted rate reading.
+    response: No change of outcome.
+  - claim: rate-median-all
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the assumptions are stated and reasonable. Table 1's intervals, reasonable; the equally
+      good sets change nothing (cell 80).
+    response: No change of outcome. By the full criterion it would be partially reproduced with all runs,
+      on either channel, as the notes say.
+  - claim: fig1b-rate-younger-higher
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 21 outcomes. The eight outcomes not marked as assumed hold in every row of
+      runs and channel under the adopted rate reading.
+    response: No change of outcome.
+  - claim: rate-focal-generalized
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 21 outcomes. The eight outcomes not marked as assumed hold in every row of
+      runs and channel under the adopted rate reading.
+    response: No change of outcome.
+  - claim: rate-structural-genetic
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 21 outcomes. The eight outcomes not marked as assumed hold in every row of
+      runs and channel under the adopted rate reading.
+    response: No change of outcome.
+  - claim: rate-csws-highest
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 21 outcomes. The eight outcomes not marked as assumed hold in every row of
+      runs and channel under the adopted rate reading.
+    response: No change of outcome.
+  - claim: rate-seizure-frequency
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 21 outcomes. The eight outcomes not marked as assumed hold in every row of
+      runs and channel under the adopted rate reading.
+    response: No change of outcome.
+  - claim: table2-csws-age
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the assumptions are stated and reasonable. Table 1's intervals, reasonable; the equally
+      good sets change nothing (cell 80).
+    response: No change of outcome. The new table by the full criterion counts the trimmed model too,
+      which holds with all runs and their busiest channel (P = 0.0498) and not on Table 1's channel (P
+      0.0525).
+  - claim: table2-seizure-frequency-rba
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 21 outcomes. The eight outcomes not marked as assumed hold in every row of
+      runs and channel under the adopted rate reading. 'Only the absence of a relation with seizure frequency
+      and RBA (Table 2) holds in every column' (cell 82) is true only for the adopted readings.
+    response: No change of outcome. The table by the full criterion was added. The sentence holds there
+      too, because each of the other eight outcomes changes in at least one column, and cell 82 now says
+      that it holds in both tables.
+  - claim: fig2a-reliability-10min
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the assumptions are stated and reasonable. All deposited runs, reasonable; it is stated
+      as inferred after seeing the data. Odd interval dropped, reasonable; its origin in an amendment
+      is stated. The README's sentence on the kept interval is true only with all runs and pooled products.
+      With the interval kept and Table 1's intervals, Figure 2A meets all three values (cell 41).
+    response: The README, the summary and the conclusion now give this qualifier. The conclusion no longer
+      says that the outcome rests on using all runs.
+  - claim: fig2b-reliability-10min-age
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the assumptions are stated and reasonable. All deposited runs, reasonable; it is stated
+      as inferred after seeing the data. Odd interval dropped, reasonable; its origin in an amendment
+      is stated. With the interval kept and Table 1's intervals, Figure 2B is not significant, P = 0.123
+      and 0.394 (cell 44), so the README's sentence needs the qualifier.
+    response: The README, the summary and the deviation now give it.
+  - claim: fig2c-reliability-rate
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the assumptions are stated and reasonable. All deposited runs, reasonable; it is stated
+      as inferred after seeing the data.
+    response: No change of outcome.
+  - claim: reliability-5min-age
+    agrees: true
+    outcome: reproduced
+    reason: Now agrees with reproduced (at the threshold, seed sensitive), which changes the round-1 outcome.
+      Per pair the settled result is 91.3 (63.7) against 33.3 (46.7), P = 0.0499, with all four values
+      in tolerance (cell 51). The criterion needs only one pooling to pass, so it is met both under the
+      claim's seed and in the limit. The per-pair reading has P < 0.05 in 49 of 60 further seeds (26 reproduced,
+      23 partial); the record gives only the 26 and should give the 23 as well. The margin is minimal,
+      and the pooled reading fails in the limit (P = 0.080). 'Whenever it is 100% the values are the paper's'
+      (cell 52) is not supported, as the pooled P goes down to 0.0221. Finding 15's 'depends on the random
+      permutations of one patient' is shown for the pooled reading only.
+    response: The conclusion and the notes give the 23 partially reproduced and the 11 not significant
+      seeds. The notebook prints the pooled values of the seeds with patient 13 at 100% (iqr 59.1 to 59.8,
+      P 0.0221 to 0.0234) and the patients whose value moves in the reading per pair (16), and the sentence
+      and finding 15 are corrected. The README says that round 2 agrees.
+  - claim: reliability-5min-worse-than-10min
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with reproduced, but the basis is inconsistent. The criterion says that the readings
+      adopted in the two claims this depends on are used, and those are now per pair for 5 min and pooled
+      for 10 min. Under the claim's seed that combination gives 8 patients at 100%, out of tolerance,
+      so partially reproduced (cell 55). The attempt uses the claim's seed to decide reliability-5min-age,
+      but switches to the pooled 5-min reading here. It accepts reproduced because the count is 9 under
+      the other four seeds and in the limit, with P = 0.0056 (cells 55 and 56). The record should say
+      that the criterion's wording points to the per-pair reading, and it should mark the claim seed sensitive
+      under that reading.
+    response: Both are done, and the notebook prints the outcome of that combination under each seed.
+      The verified outcome is kept, and a change to partially reproduced is proposed, since by the criterion's
+      wording and the claim's own seed that is the outcome, and the same rule decides reliability-5min-age.
+  - claim: hfo-characteristics-medians
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the assumptions are stated and reasonable. Table 1's intervals, reasonable; the equally
+      good sets change nothing (cell 80). Table 1's channel for patients 14 and 25, reasonable. Its effect
+      is overstated. Mean of fmax_FR and Ftrough, reasonable; the record says it was chosen after seeing
+      that it matches Table 1. With Table 1's runs and the busiest channel, the criterion's own frequency
+      reading (a), spacing, gives 117.4 (25.1), and duration and amplitude are also in tolerance, so all
+      six values pass (cell 59). The failure holds only for the stored-frequency measure, and 'The outcome
+      rests on the channel, not on the runs' needs that qualification.
+    response: Corrected in the conclusion, the summary, the notes and the round-1 response. The outcome
+      changes only with all runs and their busiest channel.
+  - claim: fig3a-frequency-age
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the assumptions are stated and reasonable. Table 1's intervals, reasonable; the equally
+      good sets change nothing (cell 80). Table 1's channel for patients 14 and 25, reasonable. Mean of
+      fmax_FR and Ftrough, reasonable; the record says it was chosen after seeing that it matches Table
+      1.
+    response: No change of outcome.
+  - claim: fig3bc-duration-amplitude-age
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 21 outcomes. The eight outcomes not marked as assumed hold in every row of
+      runs and channel under the adopted rate reading.
+    response: No change of outcome.
+  - claim: snr-rba-medians
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the assumptions are stated and reasonable. Table 1's intervals, reasonable; the equally
+      good sets change nothing (cell 80). Table 1's channel for patients 14 and 25, reasonable.
+    response: No change of outcome.
+  - claim: fig3d-snr-age
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the assumptions are stated and reasonable. Table 1's intervals, reasonable; the equally
+      good sets change nothing (cell 80). Table 1's channel for patients 14 and 25, reasonable.
+    response: No change of outcome.
+  - claim: fig3e-rba-age
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the assumptions are stated and reasonable. Table 1's intervals, reasonable; the equally
+      good sets change nothing (cell 80). Table 1's channel for patients 14 and 25, reasonable.
+    response: No change of outcome.
+  - claim: fig3f-snr-rba
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the assumptions are stated and reasonable. Table 1's intervals, reasonable; the equally
+      good sets change nothing (cell 80). Table 1's channel for patients 14 and 25, reasonable. Its effect
+      is overstated. The criterion passes if either patient reading passes (more than 3 HFOs, or all 30),
+      and all 30 patients pass in two rows that the record calls failures, Table 1's runs with the busiest
+      channel (r = -0.425, P = 0.0193) and all runs with Table 1's channel (r = -0.434, P = 0.0164). All
+      runs with the busiest channel give partially reproduced (r = -0.373, P = 0.0423). The count of 23
+      of 29 sets covers n = 29 only.
+    response: Corrected in the conclusion, the summary, the notes and the round-1 response. With all 30
+      patients counted, all 29 sets for patient 22 meet the criterion.
 findings:
 - kind: selection_undocumented
   about: data
@@ -729,18 +942,20 @@ findings:
     subjects have more runs than Table 1 has intervals (sub-03, 06, 08, 14, 22, 24, 26, 27, 28, 29, 30),
     and nothing marks the ones the paper left out. The largest difference is sub-22, with 11 runs against
     5; its runs 1 and 2 have a ripple band RMS of 13.73 and 5.31 uV on Fp1-F3 where the others have 1.33
-    to 1.77. Seven of the paper's findings change outcome with the runs used when the channel stays that
-    of Table 1, and three more when the busiest channel of all runs goes with them.
+    to 1.77. Six of the paper's findings change outcome with the runs used when the channel stays that
+    of Table 1, and four more when the busiest channel of all runs goes with them.
 - kind: metadata_insufficient
   about: data
   severity: major
   notebook: reproduce_cserpan_2021.ipynb
   output: finding-event-columns
   statement: In the events files fmax_FR is exactly 300 Hz in all 6719 events (of 89121) where Ftrough
-    is missing, which looks like a code for no value and is not explained in events_description.json.
-    A mean of fmax_FR that includes these is above Table 1's frequency by a median of 17 Hz. Amplpp and
-    EventPeak2Peak have the same description and differ in 31% of accepted events, and no column has a
-    unit. Indices count samples at 2000 Hz from 1, which is not stated.
+    is missing, and in 1112 events that have a trough. It is the largest value in the column, so it may
+    be the top of the search range or a code for no value, and events_description.json does not say. The
+    mean of fmax_FR per patient is above Table 1's frequency by a median of 16.8 Hz over all events, and
+    by 2.5 Hz over the events with a trough. Table 1 averages Ftrough in, which accounts for the rest.
+    Amplpp and EventPeak2Peak have the same description and differ in 31% of accepted events, and no column
+    has a unit. Indices count samples at 2000 Hz from 1, which is not stated.
 - kind: data_missing
   about: data
   severity: major
@@ -775,6 +990,8 @@ findings:
 - kind: identifier_missing
   about: data
   severity: minor
+  notebook: reproduce_cserpan_2021.ipynb
+  output: finding-dataset-description
   statement: dataset_description.json does not name the paper. ReferencesAndLinks is TBD and HowToAcknowledge
     says the citation is to be filled in.
 - kind: methods_unavailable
@@ -813,14 +1030,17 @@ findings:
   about: paper
   statement: Table 1 names as the channel with the highest rate one that has one HFO less than another
     in the deposited events, for patient 14 (F3-Cz with 15, Fp1-F3 with 16) and patient 25 (F3-C3 with
-    24, F7-F3 with 25). With the busier channels the iqr of the frequency is 16.9 Hz against the paper's
-    22.8, and the correlation of SNR and RBA is -0.364 (P = 0.053) against -0.453. Question for the authors,
-    how was the channel chosen?
+    24, F7-F3 with 25). With the busier channels the iqr of the stored frequency is 16.9 Hz against the
+    paper's 22.8, and the correlation of SNR and RBA in the 29 patients with more than 3 HFOs is -0.364
+    (P = 0.053) against -0.453. Question for the authors, how was the channel chosen?
 - kind: other
   about: paper
   statement: The printed difference in 5-min reliability between the age groups (93%, 33%, P = 0.023)
-    depends on the random permutations of one patient. Patient 13 has two 5-min intervals, where the Methods
-    ask for more than two, and so one pair. Exactly 2.523% of channel orders give a higher product than
-    the actual one, against a limit of 2.5%, so with 5000 permutations its reliability comes out as 0%
-    or 100% about equally often. With 100% the pooled reading gives the printed values, and with 0% it
-    gives P = 0.080. Question for the authors, was it at 100%, and does the result hold with more permutations?
+    depends on the random permutations. With the products pooled over a patient's pairs, one patient decides.
+    Patient 13 has two 5-min intervals, where the Methods ask for more than two, and so one pair. Exactly
+    2.523% of channel orders give a higher product than the actual one, against a limit of 2.5%, so with
+    5000 permutations its reliability comes out as 0% or 100% about equally often. With 100% the pooled
+    reading gives values close to the printed ones (P 0.022 to 0.023), and with 0% P = 0.080. With the
+    percentile taken per pair the result also varies, from reproduced (26 of 60 seeds) to partially reproduced
+    (23) and not significant (11), and it moves with the values of 16 patients. Question for the authors,
+    was it at 100%, and does the result hold with more permutations?
