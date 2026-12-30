@@ -21,8 +21,8 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/52658905201
 inputs:
-- what: The paper's analysis code. Durations of the sound files, which the dataset does not hold,
-    and analysis parameters the Methods do not give (named in the docstring of numbers_seeg.py).
+- what: The paper's analysis code. Durations of the sound files, which the dataset does not hold, and
+    analysis parameters the Methods do not give (named in the docstring of numbers_seeg.py).
   source: https://github.com/alexrockhill/numbers at commit ccbf7103c0feff096f03bf6c2566906398e47948,
     with earlier versions of the analysis at 7bc383f and cb58c09
 - what: FreeSurfer's lookup table of label numbers and names, for the wmparc volumes, as shipped with
@@ -34,598 +34,728 @@ outcomes:
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig3-significant-contact-counts
   measured:
-  - 346
-  - 271
+  - 336
+  - 270
   - 792
-  - 214
+  - 213
   - 2403
-  notes: Of 2,403 contacts, 346 (14.4%) are significant for Arabic numerals, 271 (11.3%) for beeps,
-    792 (33.0%) for spoken numbers and 214 (8.9%) for dots. Only Arabic numerals match, and beeps do
-    not exceed Arabic numerals. Over the five seeds Arabic 324 to 350, beeps 271 to 288, spoken 787
-    to 806, dots 208 to 221. With M5 (b) the counts are 489, 399, 919 and 435 and only spoken
-    numbers match. With the sounds taken from their onset, spoken numbers reach 973 (40.5%) and
-    beeps 681 (28.3%), three of four formats match, and the outcome would be partially reproduced.
-    With the event times as filed 1.1% to 4.3% of contacts are significant. With 20 components (the
-    code's final value) 332, 317, 678 and 243. A contact without signal passes the threshold of 27
-    of 40 with probability 0.8%. Open for the paper's authors are how the inter-trial window was
-    built, whether the published counts have time zero at the end of the sound, and which event
-    times were used. The reader's answer (questions/rockhill-2024.yaml) keeps the end of the sound
-    as time zero and the claim as written, so the outcome is unchanged and the onset stays a
-    variant.
+  notes: Of 2,403 contacts, 336 (14.0%) are significant for Arabic numerals, 270 (11.2%) for beeps, 792
+    (33.0%) for spoken numbers and 213 (8.9%) for dots. Only Arabic numerals match, and beeps do not exceed
+    Arabic numerals. Over the five seeds Arabic 320 to 336, beeps 270 to 288, spoken 788 to 806, dots
+    206 to 226. With M5 (b) the counts are 493, 404, 920 and 433 and only spoken numbers match. With the
+    sounds taken from their onset, spoken numbers reach 972 (40.4%) and beeps 681 (28.3%), three of four
+    formats match, and the outcome would be partially reproduced. With the event times as filed 1.2% to
+    4.4% of contacts are significant. With 20 components (the code's final value) 323, 313, 678 and 242.
+    A contact without signal passes the threshold of 27 of 40 with probability 0.8%; the classifier passes
+    it on noise in 1.4% of data sets with 20 trials per class, 0.9% with 30 and 0.1% with 39. Without
+    sub-83 or without the contacts the paper's code lists as epileptogenic the outcome is the same; without
+    sub-72, sub-90 or sub-92 it is partially reproduced. Open for the paper's authors are how the inter-trial
+    window was built, whether the published counts have time zero at the end of the sound, and which event
+    times were used. The reader's answer (questions/rockhill-2024.yaml) keeps the end of the sound as
+    time zero and the claim as written, so the outcome is unchanged and the onset stays a variant.
   deviations:
-  - Event times are corrected before use (three corrections, see the findings). Whether the paper's
-    analysis used the times as deposited is not known.
+  - Event times are corrected before use (three corrections, see the findings). Whether the paper's analysis
+    used the times as deposited is not known.
   - 12 of 13 participants and 2,403 of 2,567 contacts, as the recording of sub-80 is truncated.
-  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4;
-    Results, Classification of auditory representation formats, paragraph 1). A reader confirmed it;
-    the sound's onset is shown as a variant.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
+  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4; Results,
+    Classification of auditory representation formats, paragraph 1). A reader confirmed it; the sound's
+    onset is shown as a variant.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
   - Trials per format are 20 to 39 in every participant, below the 40 the paper states; the threshold
     of 27 of 40 is applied as a fraction, 0.675.
   - Catch trials (code 08) are left out. The classifier holds out whole trials in six shuffled folds.
-  - Spectrograms are kept every 4 ms, not every 1 ms, with events rounded to that grid (at most 2
-    ms). Over 55 contacts and four formats the two agree with r 0.955 and a mean difference of 0.003
-    (shown in the sanity cell).
-  - Principal components come from an exact decomposition, not a randomized one, and are limited to
-    the rank of the training set where it has fewer than 51 trials.
-  - Trials are rejected at a peak-to-peak threshold set by autoreject 0.5.2 on the 4 ms data; it
-    rejects 10 of 2,191. An earlier run rejected 9, one fewer in sub-79, and its counts per format
-    differed by at most 2 contacts, with the same outcomes, so accuracies at the threshold are
-    sensitive to rounding.
+  - Spectrograms are kept every 4 ms, not every 1 ms, with events rounded to that grid (at most 2 ms).
+    Over 55 contacts and four formats the two agree with r 0.955 and a mean difference of 0.003 (shown
+    in the sanity cell).
+  - Principal components come from an exact decomposition, not a randomized one, and are limited to the
+    rank of the training set where it has fewer than 51 trials.
+  - Trials are rejected at a peak-to-peak threshold set by autoreject on the 4 ms data. A trial whose
+    amplitude equals the threshold is kept, as in the code (MNE drops amplitudes above it). In 11 of 12
+    participants the threshold is the largest amplitude of any trial, so 5 of 2,191 trials are left out,
+    four in sub-91 and one in sub-84 that starts before the recording. Before round 1 of the verification,
+    rounding decided whether the trial at the threshold was kept, and runs left out 9 or 10.
+  - Contacts that the paper's code lists as epileptogenic (params.py, EXCLUDE_CH) are kept, 266 of the
+    2,403. The paper reports no exclusion, the step that would remove them is commented out in the code,
+    and the total of 2,567 contacts in the Results includes 286 of them. Every claim is shown without
+    them, and no outcome changes.
 - claim: fig3-accuracy-above-chance
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig3-accuracy-above-chance
-  notes: Mean accuracies are 0.5615 for Arabic numerals, 0.5472 for dots, 0.6429 for spoken numbers
-    and 0.5597 for beeps, with t from 24.2 to 52.8 and p at most 7.7e-116. Over the five seeds the
-    means move by at most 0.003. M5 (b) agrees. The test treats contacts of one participant as
-    independent. By participant, 47 of 48 means are above 0.5.
+  notes: Mean accuracies are 0.5607 for Arabic numerals, 0.5476 for dots, 0.6430 for spoken numbers and
+    0.5591 for beeps, with t from 24.4 to 52.8 and p at most 2.9e-117. Over the five seeds the means move
+    by at most 0.003. M5 (b) agrees. The test treats contacts of one participant as independent. By participant,
+    47 of 48 means are above 0.5.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
 - claim: results-all-four-formats-74
   outcome: not_reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:results-all-four-formats-74
   measured:
-  - 21
+  - 22
   assumed: true
-  notes: 21 contacts (0.9%) against 74 (2.9%); 21 to 28 over the five seeds; 15 of the 21 are in
-    sub-83. M5 (b) gives 68, which matches, so the outcome rests on that choice. Requiring the
-    written format too gives 15, sounds from onset 58, 20 components 32. Open for the paper's
-    authors is how the inter-trial window was built. The reader's answer
-    (questions/rockhill-2024.yaml) keeps the end of the sound as time zero and the claim as written,
-    so the outcome is unchanged.
+  notes: 22 contacts (0.9%) against 74 (2.9%); 22 to 26 over the five seeds; 16 of the 22 are in sub-83.
+    M5 (b) gives 67, which matches, so the outcome rests on that choice. Requiring the written format
+    too gives 15, sounds from onset 58, 20 components 31. Open for the paper's authors is how the inter-trial
+    window was built. The reader's answer (questions/rockhill-2024.yaml) keeps the end of the sound as
+    time zero and the claim as written, so the outcome is unchanged.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4;
-    Results, Classification of auditory representation formats, paragraph 1). A reader confirmed it;
-    the sound's onset is shown as a variant.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4; Results,
+    Classification of auditory representation formats, paragraph 1). A reader confirmed it; the sound's
+    onset is shown as a variant.
 - claim: fig4a-left-parietal-lingual-highest
   outcome: not_reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig4a-left-parietal-lingual-highest
   assumed: true
-  notes: None of 6 left lingual contacts (2 participants) is significant for all four formats, so
-    left lingual cortex has no value, under all five seeds. The best left parietal label is left supramarginal,
-    0.760 (0.760 to 0.767 over the seeds), against 0.780 for the best other label (left superior temporal,
-    one contact) and a median of 0.698. Only M5 (b) with M9 (b) differs, giving partially reproduced.
-    Open for the paper's authors is what the maps of all formats show.
+  notes: None of 6 left lingual contacts (2 participants) is significant for all four formats, so left
+    lingual cortex has no value, under all five seeds. The best left parietal label is left supramarginal,
+    0.759 (0.759 to 0.772 over the seeds), against 0.801 for the best other label (left superior temporal,
+    one contact) and a median of 0.704. Only M5 (b) with M9 (b) differs, giving partially reproduced.
+    With sounds taken from their onset, a variant, the outcome is the same, or partially reproduced with
+    M9 (b). Open for the paper's authors is what the maps of all formats show.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label
-    being the mean over its significant contacts. The other reading, pooling, is shown.
-  - Assumed for M9, all formats together, is the lowest of a contact's four accuracies. The other
-    reading, one classifier on the trials of all formats, is shown under the claim's own seed only.
-  - The parietal lobe is assumed to be the claims file's first, without postcentral cortex. The lobe
-    with it is shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label being
+    the mean over its significant contacts. This favours areas of many labels. The other reading, pooling,
+    is shown.
+  - Assumed for M9, all formats together, is the lowest of a contact's four accuracies. The other reading,
+    one classifier on the trials of all formats, is shown under the claim's own seed only.
+  - The parietal lobe is assumed to be the claims file's first, without postcentral cortex, as in the
+    Results on Arabic numerals ("left parietal lobe posterior to the postcentral gyrus"). The lobe with
+    it is shown.
 - claim: fig4a-parietal-bilateral-left-inferior
   outcome: not_reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig4a-parietal-bilateral-left-inferior
   assumed: true
   seed_sensitive: true
-  notes: 7 of 143 left and none of 75 right parietal contacts are significant for all four formats,
-    and no left inferior parietal contact is. Over the five seeds left has 6 to 7 and right 0 to 2
-    contacts, and seeds 4 and 5 give partially reproduced. M5 (b) gives reproduced and M5 (a) with
-    M9 (b) partially reproduced. The left parietal lobe has the highest mean among the lobes under
-    all four combinations of M5 and M9. Open for the paper's authors are the inter-trial window and
-    what the maps of all formats show.
+  notes: 7 of 143 left and none of 75 right parietal contacts are significant for all four formats, and
+    no left inferior parietal contact is. Over the five seeds left has 6 to 7 and right 0 to 2 contacts,
+    and the fourth and fifth give partially reproduced. All seven left contacts are in sub-83. M5 (b)
+    gives reproduced and M5 (a) with M9 (b) partially reproduced. With sounds taken from their onset,
+    a variant, 8 left and 2 right contacts pass and the outcome would be partially reproduced (reproduced
+    with M9 (b)). The left parietal lobe has the highest mean among the lobes under all four combinations
+    of M5 and M9. Open for the paper's authors are the inter-trial window and what the maps of all formats
+    show.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label
-    being the mean over its significant contacts. The other reading, pooling, is shown.
-  - Assumed for M9, all formats together, is the lowest of a contact's four accuracies. The other
-    reading, one classifier on the trials of all formats, is shown under the claim's own seed only.
-  - The parietal lobe is assumed to be the claims file's first, without postcentral cortex. The lobe
-    with it is shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label being
+    the mean over its significant contacts. This favours areas of many labels. The other reading, pooling,
+    is shown.
+  - Assumed for M9, all formats together, is the lowest of a contact's four accuracies. The other reading,
+    one classifier on the trials of all formats, is shown under the claim's own seed only.
+  - The parietal lobe is assumed to be the claims file's first, without postcentral cortex, as in the
+    Results on Arabic numerals ("left parietal lobe posterior to the postcentral gyrus"). The lobe with
+    it is shown.
 - claim: fig4b-top-three-contacts
   outcome: not_reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig4b-top-three-contacts
-  notes: The three best contacts are sub-83 LTPO2 (0.833) and LTPO5 (0.811) in left supramarginal
-    and LTPO1 (0.780) in left superior temporal cortex. The third is 0.778 to 0.806 over the five
-    seeds, and all five give contacts of sub-83 in these two areas. No reading of M5 or M9 reproduces
-    the claim.
+  notes: The three best contacts are sub-83 LTPO2 (0.833) and LTPO5 (0.811) in left supramarginal and
+    LTPO1 (0.801) in left superior temporal cortex. The third is 0.773 to 0.806 over the five seeds, and
+    all five give contacts of sub-83 in these two areas. No reading of M5 or M9 reproduces the claim,
+    nor do sounds taken from their onset under either reading of M9.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M9, all formats together, is the lowest of a contact's four accuracies. The other
-    reading, one classifier on the trials of all formats, is shown under the claim's own seed only.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M9, all formats together, is the lowest of a contact's four accuracies. The other reading,
+    one classifier on the trials of all formats, is shown under the claim's own seed only.
 - claim: fig4-frontoparietotemporal-network
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig4-frontoparietotemporal-network
-  notes: Of the 21 contacts significant in all four formats 6 are frontal, 7 parietal and 7 temporal
-    (95%, against 70% of all contacts). Over the five seeds the share is 0.808 to 0.952. For
-    contacts significant in any format, 185, 101 and 520 of 1,090 (74%). 15 of the 21 contacts are
-    in sub-83, and the implants are mostly in these lobes.
+  notes: Of the 22 contacts significant in all four formats 7 are frontal, 7 parietal and 7 temporal (95%,
+    against 70% of all contacts). Over the five seeds the share is 0.833 to 0.955. For contacts significant
+    in any format, 182, 101 and 518 of 1,086 (74%). 16 of the 22 contacts are in sub-83, and the implants
+    are mostly in these lobes. Without sub-83 six contacts are left, 3 frontal, none parietal and 3 temporal,
+    and the outcome would be partially reproduced.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
 - claim: fig5a-beeps-temporal-parietal
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig5a-beeps-temporal-parietal
   seed_sensitive: true
-  notes: Left superior temporal 0.787, right superior temporal 0.772, right inferior parietal 0.732,
-    median label 0.727. The parietal value rests on 3 of 23 contacts. Over the five seeds it is
-    0.713 to 0.733 against medians of 0.709 to 0.727, and seeds 4 and 5 put it just below the median
-    (partially reproduced). Every reading of M5 and M8 agrees, as do sounds taken from their onset.
-    The reader's answer (questions/rockhill-2024.yaml) keeps the end of the sound as time zero and
-    the claim as written, so the outcome is unchanged.
+  notes: Left superior temporal 0.789, right superior temporal 0.772, right inferior parietal 0.732, median
+    label 0.725. The parietal value rests on 3 of 23 contacts. Over the five seeds it is 0.713 to 0.733
+    against medians of 0.709 to 0.725, and the fifth puts it just below the median (partially reproduced).
+    Every reading of M5 and M8 agrees, as do sounds taken from their onset. Without sub-91 the outcome
+    would be partially reproduced. The reader's answer (questions/rockhill-2024.yaml) keeps the end of
+    the sound as time zero and the claim as written, so the outcome is unchanged.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label
-    being the mean over its significant contacts. The other reading, pooling, is shown.
-  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4;
-    Results, Classification of auditory representation formats, paragraph 1). A reader confirmed it;
-    the sound's onset is shown as a variant.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label being
+    the mean over its significant contacts. This favours areas of many labels. The other reading, pooling,
+    is shown.
+  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4; Results,
+    Classification of auditory representation formats, paragraph 1). A reader confirmed it; the sound's
+    onset is shown as a variant.
 - claim: fig5a-6a-left-putamen-best-subcortical
   outcome: not_reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig5a-6a-left-putamen-best-subcortical
   assumed: true
-  notes: For beeps none of 13 left putamen contacts is significant. For spoken numbers 5 of 13 are,
-    with a mean of 0.719 (0.686 to 0.728 over the five seeds), third behind left amygdala (0.786,
-    one contact) and left hippocampus (0.729). M5 (b) puts it first for spoken numbers only (0.751),
-    partially reproduced. With sounds from their onset it is first in both (0.808 and 0.763). No
-    participant has a right putamen contact. Open for the paper's authors is how the inter-trial
-    window was built. The reader's answer (questions/rockhill-2024.yaml) keeps the end of the sound
-    as time zero and the claim as written, so the outcome is unchanged.
+  notes: For beeps none of 13 left putamen contacts is significant. For spoken numbers 5 of 13 are, with
+    a mean of 0.719 (0.686 to 0.728 over the five seeds), third behind left amygdala (0.786, one contact)
+    and left hippocampus (0.729). M5 (b) puts it first for spoken numbers only (0.751), partially reproduced.
+    With sounds from their onset it is first in both (0.808 and 0.763). No participant has a right putamen
+    contact. Without sub-79 the outcome would be partially reproduced. Open for the paper's authors is
+    how the inter-trial window was built. The reader's answer (questions/rockhill-2024.yaml) keeps the
+    end of the sound as time zero and the claim as written, so the outcome is unchanged.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4;
-    Results, Classification of auditory representation formats, paragraph 1). A reader confirmed it;
-    the sound's onset is shown as a variant.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4; Results,
+    Classification of auditory representation formats, paragraph 1). A reader confirmed it; the sound's
+    onset is shown as a variant.
 - claim: fig6a-putamen-similar-to-superior-temporal
   outcome: not_reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig6a-putamen-similar-to-superior-temporal
-  notes: Left putamen 0.719 against 0.910 (left) and 0.897 (right) superior temporal cortex, 79% and
-    80%. Over the five seeds 0.686 to 0.728, 0.910 to 0.919 and 0.874 to 0.904. No reading of M5 or
-    M8 and no seed agrees with the claim, nor do sounds taken from their onset (0.763 against 0.922
-    and 0.932). The reader's answer (questions/rockhill-2024.yaml) keeps the end of the sound as
-    time zero and the claim as written, so the outcome is unchanged.
+  notes: Left putamen 0.719 against 0.910 (left) and 0.897 (right) superior temporal cortex, 79% and 80%.
+    Over the five seeds 0.686 to 0.728, 0.910 to 0.919 and 0.874 to 0.904. No reading of M5 or M8 and
+    no seed agrees with the claim, nor do sounds taken from their onset (0.763 against 0.922 and 0.932).
+    The reader's answer (questions/rockhill-2024.yaml) keeps the end of the sound as time zero and the
+    claim as written, so the outcome is unchanged.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label
-    being the mean over its significant contacts. The other reading, pooling, is shown.
-  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4;
-    Results, Classification of auditory representation formats, paragraph 1). A reader confirmed it;
-    the sound's onset is shown as a variant.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label being
+    the mean over its significant contacts. This favours areas of many labels. The other reading, pooling,
+    is shown.
+  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4; Results,
+    Classification of auditory representation formats, paragraph 1). A reader confirmed it; the sound's
+    onset is shown as a variant.
 - claim: fig5b-beeps-top-three-contacts
   outcome: not_reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig5b-beeps-top-three-contacts
-  notes: sub-83 LHESCHL1 (0.958), sub-92 LPH8 (0.953) and sub-83 LHESCHL3 (0.944), all in white
-    matter under left Heschl's gyrus, a label of its own. The third is 0.936 to 0.952 over the five
-    seeds, whose best contacts all lie there. Counting Heschl's gyrus as superior temporal gives
-    partially reproduced. With sounds from their onset many contacts tie and 285 of 7,770 choices of
-    three reproduce the claim. The reader's answer (questions/rockhill-2024.yaml) keeps the end of
-    the sound as time zero and the claim as written, so the outcome is unchanged.
+  notes: sub-83 LHESCHL1 (0.958), sub-92 LPH8 (0.953) and sub-83 LHESCHL3 (0.944), all in white matter
+    under left Heschl's gyrus, a label of its own. The third is 0.936 to 0.952 over the five seeds, whose
+    best contacts all lie there. Counting Heschl's gyrus as superior temporal gives partially reproduced.
+    With sounds from their onset many contacts tie and 285 of 7,770 choices of three reproduce the claim.
+    The reader's answer (questions/rockhill-2024.yaml) keeps the end of the sound as time zero and the
+    claim as written, so the outcome is unchanged.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4;
-    Results, Classification of auditory representation formats, paragraph 1). A reader confirmed it;
-    the sound's onset is shown as a variant.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4; Results,
+    Classification of auditory representation formats, paragraph 1). A reader confirmed it; the sound's
+    onset is shown as a variant.
 - claim: fig5b-beeps-spectral-features
   outcome: partially_reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig5b-beeps-spectral-features
   assumed: true
   seed_sensitive: true
-  notes: Theta to low beta points are all increases in the three contacts, and 77% to 85% of the
-    positive points come before 0 s. Gamma has significant points in LHESCHL1 only (2 points, both
-    positive), so all parts hold in one contact. Of the five seeds four give partially and one not
-    reproduced, as their best contacts differ. The two-sample test and M5 (b) are shown; M11 (c)
-    gives not reproduced, and the final code's alpha of 0.05 reproduced. Open for the paper's
-    authors is which test marks a point as significant. The reader's answer
-    (questions/rockhill-2024.yaml) keeps the end of the sound as time zero and the claim as written,
-    so the outcome is unchanged. The variant with sounds from their onset was not shown before and
-    is now. It is partially reproduced too, with 680 of 7,770 choices among tied contacts, and 92%
-    to 98% of the positive points come after the sound starts.
+  notes: Theta to low beta points are all increases in the three contacts, and 77% to 85% of the positive
+    points come before 0 s. Gamma has significant points in LHESCHL1 only (2 points, both positive), so
+    all parts hold in one contact. Of the five seeds four give partially and one not reproduced, as their
+    best contacts differ. The two-sample test and M5 (b) are shown; M11 (c) gives not reproduced, and
+    the final code's alpha of 0.05 reproduced. Without sub-83 it is not reproduced. Open for the paper's
+    authors is which test marks a point as significant. The reader's answer (questions/rockhill-2024.yaml)
+    keeps the end of the sound as time zero and the claim as written, so the outcome is unchanged. The
+    variant with sounds from their onset was not shown before and is now. It is partially reproduced too,
+    with 680 of 7,770 choices among tied contacts, and 92% to 98% of the positive points come after the
+    sound starts.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials.
-    The two-sample test (with M5 (a) only) and the published code's cut on the image are shown.
-  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4;
-    Results, Classification of auditory representation formats, paragraph 1). A reader confirmed it;
-    the sound's onset is shown as a variant.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials, which
+    the Methods describe (Classification, "validated using a one sample cluster permutation test") and
+    whose only script on these spectrograms is an older one (PCA_SVM_classifier_old.py at cb58c09). The
+    final version of the published code draws the maps of Figure 9 from a cut on the image, |image| >
+    0.025 (M11 c), and marks clusters of a two-sample test (M11 b) on single contacts. Both are shown,
+    the two-sample test with M5 (a) only.
+  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4; Results,
+    Classification of auditory representation formats, paragraph 1). A reader confirmed it; the sound's
+    onset is shown as a variant.
 - claim: fig6a-spoken-superior-temporal-best
   outcome: partially_reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig6a-spoken-superior-temporal-best
-  notes: Left 0.910 (0.910 to 0.919 over the five seeds) and right 0.897 (0.874 to 0.904), median
-    label 0.736. Four labels rank above the right side, among them left Heschl's gyrus (up to 1.000)
-    and the banks of the left superior temporal sulcus (0.948). Pooling, joining Heschl's gyrus and
-    taking sounds from their onset give the same outcome. The reader's answer
-    (questions/rockhill-2024.yaml) keeps the end of the sound as time zero and the claim as written,
-    so the outcome is unchanged.
+  notes: Left 0.910 (0.910 to 0.919 over the five seeds) and right 0.897 (0.874 to 0.904), median label
+    0.736. Four labels rank above the right side, among them left Heschl's gyrus (up to 1.000) and the
+    banks of the left superior temporal sulcus (0.948). Pooling, joining Heschl's gyrus and taking sounds
+    from their onset give the same outcome. The reader's answer (questions/rockhill-2024.yaml) keeps the
+    end of the sound as time zero and the claim as written, so the outcome is unchanged.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label
-    being the mean over its significant contacts. The other reading, pooling, is shown.
-  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4;
-    Results, Classification of auditory representation formats, paragraph 1). A reader confirmed it;
-    the sound's onset is shown as a variant.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label being
+    the mean over its significant contacts. This favours areas of many labels. The other reading, pooling,
+    is shown.
+  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4; Results,
+    Classification of auditory representation formats, paragraph 1). A reader confirmed it; the sound's
+    onset is shown as a variant.
 - claim: fig6b-spoken-top-three-contacts
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig6b-spoken-top-three-contacts
-  notes: 28 contacts are tied at an accuracy of 1.000, 15 of them in left superior temporal cortex.
-    Of the 3,276 possible choices of three, 455 reproduce the claim, 1,365 do so in part and 1,456
-    do not. The claims file counts any choice among ties, so the outcome is reproduced. Over the
-    five seeds 455 to 816 choices reproduce it. The reader's answer (questions/rockhill-2024.yaml)
-    keeps the end of the sound as time zero and the claim as written, so the outcome is unchanged.
-    The variant with sounds from their onset was not shown before and is now. It is reproduced too,
-    by 650 choices among tied contacts.
+  notes: 28 contacts are tied at an accuracy of 1.000, 15 of them in left superior temporal cortex. Of
+    the 3,276 possible choices of three, 455 reproduce the claim, 1,365 do so in part and 1,456 do not.
+    The claims file counts any choice among ties, so the outcome is reproduced. Over the five seeds 455
+    to 816 choices reproduce it. The reader's answer (questions/rockhill-2024.yaml) keeps the end of the
+    sound as time zero and the claim as written, so the outcome is unchanged. The variant with sounds
+    from their onset was not shown before and is now. It is reproduced too, by 1,330 of 26,235 choices
+    among tied contacts (an earlier count of 650 came from an incomplete list of the choices).
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4;
-    Results, Classification of auditory representation formats, paragraph 1). A reader confirmed it;
-    the sound's onset is shown as a variant.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4; Results,
+    Classification of auditory representation formats, paragraph 1). A reader confirmed it; the sound's
+    onset is shown as a variant.
   - Ties are treated as the claims file says; the outcome is that of the choice that agrees best.
 - claim: fig6b-spoken-spectral-features
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig6b-spoken-spectral-features
   assumed: true
-  notes: All 22 superior temporal contacts tied for the best accuracy have significant
-    high-frequency broadband points, all increases, and in 12 of them theta and alpha are both
-    mostly decreases. The three contacts tested are sub-83 LSTG-PHIP6, sub-83 RSTG-PHIP10 and sub-84
-    LHG1; the decreases last 0.93 and 1.06 s in the last two, and the first has increases only. Of
-    1,540 choices of three, 880 reproduce the claim and 660 do so in part. All five seeds agree. M11
-    (c) gives partially reproduced. Open for the paper's authors is which test marks a point as
-    significant. The reader's answer (questions/rockhill-2024.yaml) keeps the end of the sound as
-    time zero and the claim as written, so the outcome is unchanged. The variant with sounds from
-    their onset was not shown before and is now. It is reproduced too, by 855 of 3,710 choices.
+  notes: All 22 superior temporal contacts tied for the best accuracy have significant high-frequency
+    broadband points, all increases, and in 12 of them theta and alpha are both mostly decreases. The
+    three contacts tested are sub-83 LSTG-PHIP6, sub-83 RSTG-PHIP10 and sub-84 LHG1; the decreases last
+    0.93 and 1.06 s in the last two, and the first has increases only. Of 1,540 choices of three, 880
+    reproduce the claim and 660 do so in part. All five seeds agree. M11 (c) gives partially reproduced.
+    Open for the paper's authors is which test marks a point as significant. The reader's answer (questions/rockhill-2024.yaml)
+    keeps the end of the sound as time zero and the claim as written, so the outcome is unchanged. The
+    variant with sounds from their onset was not shown before and is now. It is reproduced too, by 855
+    of 3,710 choices.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials.
-    The two-sample test (with M5 (a) only) and the published code's cut on the image are shown.
-  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4;
-    Results, Classification of auditory representation formats, paragraph 1). A reader confirmed it;
-    the sound's onset is shown as a variant.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials, which
+    the Methods describe (Classification, "validated using a one sample cluster permutation test") and
+    whose only script on these spectrograms is an older one (PCA_SVM_classifier_old.py at cb58c09). The
+    final version of the published code draws the maps of Figure 9 from a cut on the image, |image| >
+    0.025 (M11 c), and marks clusters of a two-sample test (M11 b) on single contacts. Both are shown,
+    the two-sample test with M5 (a) only.
+  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4; Results,
+    Classification of auditory representation formats, paragraph 1). A reader confirmed it; the sound's
+    onset is shown as a variant.
 - claim: fig7a-arabic-regions
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig7a-arabic-regions
   assumed: true
-  notes: Left and right frontal 0.896 and 0.899, left parietal 0.855, left and right inferior temporal
-    0.754 and 0.766, median label 0.732. Over the five seeds 0.882 to 0.934, 0.816 to 0.899, 0.810
-    to 0.855, 0.741 to 0.773 and 0.766 to 0.841. Pooled values also pass (M8 b); with M5 (b) as well
-    right inferior temporal falls below the median (0.739 against 0.747), partially reproduced. Open
-    for the paper's authors is how an area's value was taken from the map.
+  notes: Left and right frontal 0.841 and 0.899, left parietal 0.835, left and right inferior temporal
+    0.753 and 0.766, median label 0.732. Over the five seeds 0.814 to 0.871, 0.816 to 0.899, 0.809 to
+    0.843, 0.737 to 0.773 and 0.766 to 0.841. An area counts by its best label, and as many labels drawn
+    at random would hold one above the median with probability 0.99 or more for the three lobes and 0.75
+    for each inferior temporal gyrus. Pooled values also pass (M8 b); with M5 (b) as well right inferior
+    temporal falls below the median (0.739 against 0.747), partially reproduced. Open for the paper's
+    authors is how an area's value was taken from the map.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label
-    being the mean over its significant contacts. The other reading, pooling, is shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label being
+    the mean over its significant contacts. This favours areas of many labels. The other reading, pooling,
+    is shown.
 - claim: fig7b-arabic-top-three-contacts
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig7b-arabic-top-three-contacts
   seed_sensitive: true
-  notes: sub-92 LOLES2 under left lateral occipital (0.967), sub-83 LTPO5 in left supramarginal (0.957)
-    and sub-91 RITGFUS3 under right fusiform cortex (0.952). The third is 0.950 to 0.967 over the
-    five seeds. Seed 5 brings in sub-72 LPLS1 under left superior parietal cortex and gives partially
-    reproduced. Both readings of the temporal-occipital junction and of M5 give not reproduced.
+  notes: sub-92 LOLES2 under left lateral occipital (0.967), sub-91 RITGFUS3 under right fusiform (0.952)
+    and sub-72 LPLS1 under left superior parietal cortex (0.944), the third tied with one other contact;
+    either choice gives the same outcome. They cover the temporal-occipital junction, under both readings
+    of it, and the superior parietal lobule, not the middle temporal cortex. The third is 0.944 to 0.967
+    over the five seeds, of which three give partially and two (the second and third) not reproduced.
+    M5 (b) gives not reproduced. The outcome was not reproduced before round 1 of the verification. It
+    changed because trials at the rejection threshold are now kept, as in the paper's code, which moved
+    sub-83 LTPO5 out of the first three. Open for the paper's authors is how the inter-trial window was
+    built.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  assumed: true
 - claim: fig7b-arabic-spectral-features
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig7b-arabic-spectral-features
   assumed: true
   seed_sensitive: true
-  notes: Pooled over the three best contacts, 25% of 1,026 significant alpha points and all of 1,102
-    high-frequency broadband points are positive. In seeds 2 and 3 alpha has no significant point,
-    in seed 4 all 1,458 are positive and in seed 5 none of 231 is, each partially reproduced, as the
-    best contacts differ. Open for the paper's authors is which test marks a point as significant.
+  notes: Pooled over the three best contacts, 52% of 485 significant alpha points and all of 1,370 high-frequency
+    broadband points are positive. The fourth seed agrees. In the second and third alpha has no significant
+    point and in the fifth none of 1,007 is positive, each partially reproduced, as the best contacts
+    differ. M5 (b) and M11 (c) give partially reproduced too. The outcome is the one under the claim's
+    own seed. Open for the paper's authors is which test marks a point as significant.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials.
-    The two-sample test (with M5 (a) only) and the published code's cut on the image are shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials, which
+    the Methods describe (Classification, "validated using a one sample cluster permutation test") and
+    whose only script on these spectrograms is an older one (PCA_SVM_classifier_old.py at cb58c09). The
+    final version of the published code draws the maps of Figure 9 from a cut on the image, |image| >
+    0.025 (M11 c), and marks clusters of a two-sample test (M11 b) on single contacts. Both are shown,
+    the two-sample test with M5 (a) only.
 - claim: fig8a-dots-left-parietal-best
   outcome: partially_reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig8a-dots-left-parietal-best
   assumed: true
-  notes: The best left parietal label (superior parietal) has 0.852 (0.803 to 0.852 over the five
-    seeds), against a median of 0.722. Four labels are higher, the best being white matter under
-    left lateral occipital cortex, 0.890; over the seeds 3 to 10 are. Pooled 0.759 with six above.
-    Compared with the other lobes, the second form of M8 (b) in the claims file, it is first (pooled
-    0.759, next left temporal 0.745), which gives reproduced. 21 of 143 left parietal contacts are
-    significant.
+  notes: The best left parietal label (superior parietal) has 0.852 (0.803 to 0.852 over the five seeds),
+    against a median of 0.725. Four labels are higher, the best being white matter under left lateral
+    occipital cortex, 0.890; over the seeds 3 to 11 are. Pooled 0.759 with seven above. Compared with
+    the other lobes, each pooled in the same way (the second form of M8 (b) in the claims file), it is
+    first (0.759, next left temporal 0.743), which gives reproduced in four of five seeds and with M5
+    (b). With postcentral cortex the right parietal lobe is first (0.762) and this form gives partially
+    reproduced, under both windows. An earlier version compared the left lobe's best label with the pooled
+    means of the others, an error found in round 1 of the verification. 21 of 143 left parietal contacts
+    are significant. The lobe has fewer contacts than the temporal (605 left, 395 right) and frontal lobes
+    (262, 194) and more than the right parietal (75).
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label
-    being the mean over its significant contacts. The other reading, pooling, is shown.
-  - The parietal lobe is assumed to be the claims file's first, without postcentral cortex. The lobe
-    with it is shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label being
+    the mean over its significant contacts. This favours areas of many labels. The other reading, pooling,
+    is shown.
+  - The parietal lobe is assumed to be the claims file's first, without postcentral cortex, as in the
+    Results on Arabic numerals ("left parietal lobe posterior to the postcentral gyrus"). The lobe with
+    it is shown.
 - claim: fig8a-dots-frontal-robust
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig8a-dots-frontal-robust
   assumed: true
-  notes: Left frontal 0.798 and right frontal 0.750 against a median label of 0.722. Over the five
-    seeds 0.733 to 0.838, 0.723 to 0.778 and 0.722 to 0.734. Pooled, 0.729 and 0.720 against 0.721,
-    partially reproduced. 16 of 262 left and 12 of 194 right contacts are significant. Open for the
-    paper's authors is how an area's value was taken from the map.
+  notes: Left frontal 0.798 and right frontal 0.750 against a median label of 0.725. Over the five seeds
+    0.733 to 0.838, 0.723 to 0.778 and 0.723 to 0.736, and the third gives partially reproduced. An area
+    counts by its best label, and as many labels drawn at random would hold one above the median with
+    probability 0.99 or more. Pooled, 0.731 and 0.720 against 0.721, partially reproduced; pooled with
+    M5 (b), 0.732 and 0.754 against 0.731, reproduced. 15 of 262 left and 12 of 194 right contacts are
+    significant. Without sub-78 the outcome would be partially reproduced. Open for the paper's authors
+    is how an area's value was taken from the map.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label
-    being the mean over its significant contacts. The other reading, pooling, is shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M8, the value of an area, is the highest value among its atlas labels, each label being
+    the mean over its significant contacts. This favours areas of many labels. The other reading, pooling,
+    is shown.
+  seed_sensitive: true
 - claim: fig8a-dots-right-parietal-lower
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig8a-dots-right-parietal-lower
   assumed: true
-  notes: Significant contacts have a mean of 0.728 on the right (n 11) and 0.759 on the left (n 21),
-    all contacts 0.572 (n 75) and 0.575 (n 143). Over the five seeds 0.717 to 0.743, 0.757 to 0.763,
-    0.550 to 0.572 and 0.575 to 0.582. The difference over all contacts is negligible (Mann-Whitney
-    p 0.99). With postcentral cortex both reverse (0.762 against 0.759, 0.583 against 0.573), not
+  notes: Significant contacts have a mean of 0.728 on the right (n 11) and 0.759 on the left (n 21), all
+    contacts 0.572 (n 75) and 0.575 (n 143). Over the five seeds 0.717 to 0.743, 0.757 to 0.763, 0.551
+    to 0.572 and 0.575 to 0.583. The difference over all contacts is negligible (Mann-Whitney p 0.96),
+    so there the outcome is only the sign of a difference near zero, and without sub-83 it reverses (0.572
+    against 0.561). With postcentral cortex both reverse (0.762 against 0.759, 0.583 against 0.573), not
     reproduced. Open for the paper's authors is which parcels their parietal lobe holds.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - The parietal lobe is assumed to be the claims file's first, without postcentral cortex. The lobe
-    with it is shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed, as the claims file names no better supported lobe for this claim, is a parietal lobe without
+    postcentral cortex. The paper speaks of the lobe's extent once, for Arabic numerals ("left parietal
+    lobe posterior to the postcentral gyrus"), and its Discussion places the number processing of the
+    parietal cortex in the intraparietal sulcus. With postcentral cortex the claim is not reproduced,
+    as shown.
 - claim: fig8b-dots-top-three-contacts
   outcome: partially_reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig8b-dots-top-three-contacts
   assumed: true
   notes: sub-72 LPLS1 under left superior parietal (0.983), sub-92 LOLES2 under left lateral occipital
-    (0.956) and sub-83 LTPO2 in left supramarginal cortex (0.934). All are on the left, where the
-    paper has both sides. The third is 0.934 to 0.957 over the five seeds, which agree. M5 (b) gives
-    not reproduced. Open for the paper's authors is how the inter-trial window was built.
+    (0.956) and sub-83 LTPO2 in left supramarginal cortex (0.934). All are on the left, where the paper
+    has both sides. The third is 0.934 to 0.957 over the five seeds, which agree. M5 (b) gives not reproduced.
+    Open for the paper's authors is how the inter-trial window was built.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
 - claim: fig8b-dots-spectral-features
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig8b-dots-spectral-features
   assumed: true
-  notes: Pooled over the three best contacts, none of 1,056 alpha points, 1% of 928 beta points and
-    all high-frequency broadband points are positive. No single contact shows all three. Over the
-    five seeds alpha has 465 to 1,056 points and stays at 0%, beta at 1%. M11 (c) gives not reproduced.
-    Open for the paper's authors is which test marks a point as significant.
+  notes: Pooled over the three best contacts, none of 1,056 alpha points, 1% of 928 beta points and all
+    high-frequency broadband points are positive. No single contact shows all three. Over the five seeds
+    alpha has 465 to 1,056 points and stays at 0%, beta at 1%. M11 (c) gives not reproduced. Open for
+    the paper's authors is which test marks a point as significant.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials.
-    The two-sample test (with M5 (a) only) and the published code's cut on the image are shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials, which
+    the Methods describe (Classification, "validated using a one sample cluster permutation test") and
+    whose only script on these spectrograms is an older one (PCA_SVM_classifier_old.py at cb58c09). The
+    final version of the published code draws the maps of Figure 9 from a cut on the image, |image| >
+    0.025 (M11 c), and marks clusters of a two-sample test (M11 b) on single contacts. Both are shown,
+    the two-sample test with M5 (a) only.
 - claim: fig9-theta-to-beta-well-represented
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig9-theta-to-beta-well-represented
   assumed: true
-  notes: Mean of the map of significant clusters, as a share of its peak, between 4 and 30 Hz and
-    at other frequencies, is 0.178 and 0.023 for Arabic numerals, 0.170 and 0.022 for dots, 0.255
-    and 0.104 for spoken numbers and 0.203 and 0.048 for beeps. Over the five seeds the first moves
-    by at most 0.02. The two cluster tests and M5 (b) agree. M11 (c) gives not reproduced.
+  notes: Mean of the map of significant clusters, as a share of its peak, between 4 and 30 Hz and at other
+    frequencies, is 0.176 and 0.023 for Arabic numerals, 0.172 and 0.022 for dots, 0.255 and 0.104 for
+    spoken numbers and 0.203 and 0.048 for beeps. Over the five seeds the first moves by at most 0.02.
+    The two cluster tests and M5 (b) agree. M11 (c), from which the final version of the published code
+    draws Figure 9, gives not reproduced (only Arabic numerals pass, 0.028 against 0.027).
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials.
-    The two-sample test (with M5 (a) only) and the published code's cut on the image are shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials, which
+    the Methods describe (Classification, "validated using a one sample cluster permutation test") and
+    whose only script on these spectrograms is an older one (PCA_SVM_classifier_old.py at cb58c09). The
+    final version of the published code draws the maps of Figure 9 from a cut on the image, |image| >
+    0.025 (M11 c), and marks clusters of a two-sample test (M11 b) on single contacts. Both are shown,
+    the two-sample test with M5 (a) only.
 - claim: fig9-auditory-high-frequency-increases
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig9-auditory-high-frequency-increases
   assumed: true
-  notes: All significant 70 to 150 Hz points are increases, and the map is lower there than at 4 to
-    30 Hz, 0.138 against 0.255 for spoken numbers and 0.003 against 0.203 for beeps. Over the five
-    seeds 0.134 to 0.138 and 0.003 to 0.006. At most 178 contacts share such a point for spoken
-    numbers and 2 for beeps, no more than for Arabic numerals (2) or dots (3). M11 (c) gives
-    partially reproduced. The reader's answer (questions/rockhill-2024.yaml) keeps the end of the
-    sound as time zero and the claim as written, so the outcome is unchanged. The variant with
-    sounds from their onset was not shown before and is now. It is reproduced too, with maps of
-    0.164 against 0.254 for spoken numbers and 0.037 against 0.195 for beeps.
+  notes: All significant 70 to 150 Hz points are increases, and the map is lower there than at 4 to 30
+    Hz, 0.138 against 0.255 for spoken numbers and 0.003 against 0.203 for beeps. Over the five seeds
+    0.134 to 0.138 and 0.003 to 0.006. At most 178 contacts share such a point for spoken numbers and
+    2 for beeps, no more than for Arabic numerals (2) or dots (3). M11 (c) gives partially reproduced.
+    The reader's answer (questions/rockhill-2024.yaml) keeps the end of the sound as time zero and the
+    claim as written, so the outcome is unchanged. The variant with sounds from their onset was not shown
+    before and is now. It is reproduced too, with maps of 0.164 against 0.254 for spoken numbers and 0.038
+    against 0.195 for beeps.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials.
-    The two-sample test (with M5 (a) only) and the published code's cut on the image are shown.
-  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4;
-    Results, Classification of auditory representation formats, paragraph 1). A reader confirmed it;
-    the sound's onset is shown as a variant.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials, which
+    the Methods describe (Classification, "validated using a one sample cluster permutation test") and
+    whose only script on these spectrograms is an older one (PCA_SVM_classifier_old.py at cb58c09). The
+    final version of the published code draws the maps of Figure 9 from a cut on the image, |image| >
+    0.025 (M11 c), and marks clusters of a two-sample test (M11 b) on single contacts. Both are shown,
+    the two-sample test with M5 (a) only.
+  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4; Results,
+    Classification of auditory representation formats, paragraph 1). A reader confirmed it; the sound's
+    onset is shown as a variant.
 - claim: fig9-theta-beta-direction
   outcome: not_reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig9-theta-beta-direction
-  notes: Share of significant points that are increases, theta and beta, is 0.86 and 0.42 for Arabic
-    numerals, 0.36 and 0.36 for dots, and 0.67 and 0.49 for beeps. For spoken numbers beta goes from
-    decreases to increases (0.10, 0.28, 0.64 and 0.89 by quarter of the window), the opposite of the
-    paper. Over the five seeds Arabic theta 0.81 to 0.86 and beta 0.40 to 0.43, dots 0.30 to 0.41
-    and 0.26 to 0.36, beeps 0.67 to 0.71 and 0.49 to 0.59. No reading of M5 or M11 agrees with the
-    claim. The reader's answer (questions/rockhill-2024.yaml) keeps the end of the sound as time
-    zero and the claim as written, so the outcome is unchanged. The variant with sounds from their
-    onset was not shown before and is now. It gives partially reproduced, as spoken numbers then
-    have theta 0.69 and a beta share of 0.41, 0.85, 0.43 and 0.11 by quarter of the window, an
-    increase before a decrease as in the paper. Beta stays below 0.5 for the other formats (0.41 for
-    beeps).
+  notes: Share of significant points that are increases, theta and beta, is 0.81 and 0.41 for Arabic numerals,
+    0.35 and 0.36 for dots, and 0.67 and 0.49 for beeps. For spoken numbers beta goes from decreases to
+    increases (0.10, 0.28, 0.64 and 0.89 by quarter of the window), the opposite of the paper. Over the
+    five seeds Arabic theta 0.76 to 0.81 and beta 0.40 to 0.45, dots 0.30 to 0.42 and 0.26 to 0.36, beeps
+    0.67 to 0.71 and 0.49 to 0.59. No reading of M5 or M11 agrees with the claim. The reader's answer
+    (questions/rockhill-2024.yaml) keeps the end of the sound as time zero and the claim as written, so
+    the outcome is unchanged. The variant with sounds from their onset was not shown before and is now.
+    It gives partially reproduced, as spoken numbers then have theta 0.69 and a beta share of 0.41, 0.85,
+    0.43 and 0.11 by quarter of the window, an increase before a decrease as in the paper. Beta stays
+    below 0.5 for the other formats (0.41 for beeps).
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials.
-    The two-sample test (with M5 (a) only) and the published code's cut on the image are shown.
-  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4;
-    Results, Classification of auditory representation formats, paragraph 1). A reader confirmed it;
-    the sound's onset is shown as a variant.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials, which
+    the Methods describe (Classification, "validated using a one sample cluster permutation test") and
+    whose only script on these spectrograms is an older one (PCA_SVM_classifier_old.py at cb58c09). The
+    final version of the published code draws the maps of Figure 9 from a cut on the image, |image| >
+    0.025 (M11 c), and marks clusters of a two-sample test (M11 b) on single contacts. Both are shown,
+    the two-sample test with M5 (a) only.
+  - Time zero of the auditory formats is the end of the sound, as the claims file sets it (M4; Results,
+    Classification of auditory representation formats, paragraph 1). A reader confirmed it; the sound's
+    onset is shown as a variant.
 - claim: fig9-high-frequency-highest-accuracy
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig9-high-frequency-highest-accuracy
   assumed: true
-  notes: Mean accuracy at significant high-frequency broadband increases is 0.920 over formats,
-    against 0.800 for theta, 0.798 for alpha and 0.815 for beta, and it is highest in each format.
-    Over the five seeds 0.920 to 0.930 against at most 0.815. For Arabic numerals, dots and beeps at
-    most three contacts share such a point. M11 (c) gives partially reproduced (0.742 against at
-    most 0.731, not for Arabic numerals).
+  notes: Mean accuracy at significant high-frequency broadband increases is 0.922 over formats, against
+    0.797 for theta, 0.795 for alpha and 0.814 for beta, and it is highest in each format. Over the five
+    seeds 0.922 to 0.928 against at most 0.815. For Arabic numerals, dots and beeps at most three contacts
+    share such a point. M11 (c) gives reproduced too (0.744 against at most 0.728), and partially reproduced
+    with M5 (b).
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials.
-    The two-sample test (with M5 (a) only) and the published code's cut on the image are shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials, which
+    the Methods describe (Classification, "validated using a one sample cluster permutation test") and
+    whose only script on these spectrograms is an older one (PCA_SVM_classifier_old.py at cb58c09). The
+    final version of the published code draws the maps of Figure 9 from a cut on the image, |image| >
+    0.025 (M11 c), and marks clusters of a two-sample test (M11 b) on single contacts. Both are shown,
+    the two-sample test with M5 (a) only.
 - claim: fig9-below-30hz-above-chance
   outcome: reproduced
   notebook: reproduce_rockhill_2024.ipynb
   output: claim:fig9-below-30hz-above-chance
-  notes: Mean accuracies at significant theta, alpha and beta points are 0.771 to 0.898 over the formats
-    (0.762 to 0.898 over the five seeds). The maps hold only contacts above the threshold of 0.675,
-    so the test cannot fail once such contacts have points there; no classifier was run on these bands
-    alone, here or in the paper.
+  notes: Mean accuracies at significant theta, alpha and beta points are 0.768 to 0.898 over the formats
+    (0.765 to 0.898 over the five seeds). The maps hold only contacts above the threshold of 0.675, so
+    the test cannot fail once such contacts have points there; no classifier was run on these bands alone,
+    here or in the paper.
   deviations:
-  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling
-    and components apply.
-  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s,
-    as the claims file calls best supported. The other reading, an unrepeated 2 s window, is shown.
-  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials.
-    The two-sample test (with M5 (a) only) and the published code's cut on the image are shown.
+  - The deviations of fig3-significant-contact-counts on event times, participants, trials, sampling and
+    components apply.
+  - Assumed for M5, the inter-trial window, is 0.5 s of the inter-trial interval mirrored to 2 s, as the
+    claims file calls best supported. The other reading, an unrepeated 2 s window, is shown. It begins
+    inside the previous trial's stimulus window after 602 of 707 sounds, a further reason not to adopt
+    it.
+  - Assumed for M11, a significant time-frequency point, is the one-sample cluster test over trials, which
+    the Methods describe (Classification, "validated using a one sample cluster permutation test") and
+    whose only script on these spectrograms is an older one (PCA_SVM_classifier_old.py at cb58c09). The
+    final version of the published code draws the maps of Figure 9 from a cut on the image, |image| >
+    0.025 (M11 c), and marks clusters of a two-sample test (M11 b) on single contacts. Both are shown,
+    the two-sample test with M5 (a) only.
 findings:
 - kind: metadata_error
   about: data
   severity: critical
-  statement: Event times in events.tsv are not on the clock of the EDF recordings in 11 of the 12
-    participants whose recording can be read (all but sub-84). The first fixation is at about 5.0 s
-    in each of these files, while the photodiode channel in the recording shows it 10.2 to 487.6 s
-    later, depending on the participant. The photodiode samples in the behaviour tables of sub-85,
-    86, 90, 91 and 92, and the response of auditory cortex to the sounds, agree with the photodiode
-    channel. The times appear to come from a cropped copy of each recording, as the paper's
-    preprocessing code writes them. With the times as filed 1.1% to 4.3% of contacts classify a
-    format, against 8.9% to 33.0% with them corrected. Sub-80 could not be checked. The cell shows
-    sub-73 and sub-92; the notebook's sanity cell gives the shift, the photodiode step and the
-    auditory response of every participant.
+  statement: Event times in events.tsv are not on the clock of the EDF recordings in 11 of the 12 participants
+    whose recording can be read (all but sub-84). The first fixation is at about 5.0 s in each of these
+    files, while the photodiode channel in the recording shows it 10.2 to 487.6 s later, depending on
+    the participant. The photodiode samples in the behaviour tables of sub-85, 86, 90, 91 and 92, and
+    the response of auditory cortex to the sounds, agree with the photodiode channel. The times appear
+    to come from a cropped copy of each recording, as the paper's preprocessing code writes them. With
+    the times as filed 1.2% to 4.4% of contacts classify a format, against 8.9% to 33.0% with them corrected.
+    Sub-80 could not be checked. The cell shows sub-73 and sub-92; the notebook's sanity cell gives the
+    shift, the photodiode step and the auditory response of every participant.
   notebook: reproduce_rockhill_2024.ipynb
   output: finding-event-clock
 - kind: metadata_error
   about: data
   severity: critical
-  statement: In sub-82, 83, 84, 85, 86, 90 and 91 the event named as the fixation's onset is at the
-    end of the photodiode's 1.1 s pulse, which is the onset of the stimulus, so every event of these
-    participants is about 1.1 s late, after the clock is corrected. In sub-78, 79 and 92 it is at
-    the start of the pulse, and in sub-72 and 73 the response of auditory cortex shows that it is
-    right. The cell shows one participant of each kind, sub-79 and sub-84; the sanity cell gives all.
+  statement: In sub-82, 83, 84, 85, 86, 90 and 91 the event named as the fixation's onset is at the end
+    of the photodiode's 1.1 s pulse, which is the onset of the stimulus, so every event of these participants
+    is about 1.1 s late, after the clock is corrected. In sub-78, 79 and 92 it is at the start of the
+    pulse, and in sub-72 and 73 the response of auditory cortex shows that it is right. The cell shows
+    one participant of each kind, sub-79 and sub-84; the sanity cell gives all.
   notebook: reproduce_rockhill_2024.ipynb
   output: finding-fixation-mark
 - kind: metadata_error
   about: data
   severity: critical
-  statement: In sub-84 the events are one trial out of step with the behaviour table. None of 175
-    fixation events agrees with the behaviour row of the same rank, and 174 agree with the next row.
-    137 of the 174 rows change format, so sounds, formats and responses are given to the wrong trials.
+  statement: In sub-84 the events are one trial out of step with the behaviour table. None of 175 fixation
+    events agrees with the behaviour row of the same rank, and 174 agree with the next row. 137 of the
+    174 rows change format, so sounds, formats and responses are given to the wrong trials.
   notebook: reproduce_rockhill_2024.ipynb
   output: finding-sub84-trial-order
 - kind: data_missing
   about: data
   severity: major
-  statement: The EDF recording of sub-80 is truncated. Its header gives 9,128 records (1,141 s), and
-    the file holds 791.8 (99 s). The participant's 164 contacts cannot be analysed. 1.0.0 is the only
-    published snapshot, and the archive's draft holds the same file.
+  statement: The EDF recording of sub-80 is truncated. Its header gives 9,128 records (1,141 s), and the
+    file holds 791.8 (99 s). The participant's 164 contacts cannot be analysed. 1.0.0 is the only published
+    snapshot, and the archive's draft holds the same file.
   notebook: reproduce_rockhill_2024.ipynb
   output: finding-truncated-recording
 - kind: metadata_error
   about: data
   severity: minor
-  statement: Smaller errors and gaps in the metadata. The sample column of sub-92's events counts
-    at 1000 Hz while its recording is at 2000 Hz. Units in channels.tsv are n/a or V for sub-72, 73,
-    78, 79, 80, 82 and 83, where the EDF headers say microvolts. EKG and reserve channels are typed
-    as SEEG, and the one that carries the photodiode is not named. There is no participants.tsv with
-    age and sex, and no description of the columns of the events and behaviour tables. A fifth format,
-    written number words, and a letter format in sub-90, 91 and 92 are described neither in the README
-    nor in the paper.
+  statement: Smaller errors and gaps in the metadata. The sample column of sub-92's events counts at 1000
+    Hz while its recording is at 2000 Hz. Units in channels.tsv are n/a or V for sub-72, 73, 78, 79, 80,
+    82 and 83, where the EDF headers say microvolts. EKG and reserve channels are typed as SEEG, and the
+    one that carries the photodiode is not named. There is no participants.tsv with age and sex, and no
+    description of the columns of the events and behaviour tables. A fifth format, written number words,
+    and a letter format in sub-90, 91 and 92 are described neither in the README nor in the paper.
   notebook: reproduce_rockhill_2024.ipynb
   output: finding-metadata-and-timing
 - kind: metadata_error
@@ -633,42 +763,289 @@ findings:
   severity: minor
   statement: The timing of trials differs from the paper's description. The stimulus follows the fixation
     by 1.09 to 1.12 s in every trial, where the paper has a uniform 0.5 to 1.5 s, and the next fixation
-    follows the stimulus's end by a median of 2.43 s with little spread, where the paper has 1.5 to
-    3.5 s. Trials per format are 20 to 39 in every participant (the sanity cell), where the paper
-    has 40.
+    follows the stimulus's end by a median of 2.43 s with little spread, where the paper has 1.5 to 3.5
+    s. Trials per format are 20 to 39 in every participant (the sanity cell), where the paper has 40.
   notebook: reproduce_rockhill_2024.ipynb
   output: finding-metadata-and-timing
 - kind: methods_unavailable
   about: paper
-  statement: How was the inter-trial comparison window made as long as the 2 s stimulus window? The
-    Methods and the published code allow a 0.5 s piece mirrored four times or an unrepeated 2 s
-    window. The choice changes the number of contacts significant in all four formats from 21 to 68
-    (the paper has 74) and several outcomes with it.
+  statement: How was the inter-trial comparison window made as long as the 2 s stimulus window? The Methods
+    and the published code allow a 0.5 s piece mirrored four times or an unrepeated 2 s window. The choice
+    changes the number of contacts significant in all four formats from 22 to 67 (the paper has 74) and
+    several outcomes with it.
 - kind: methods_unavailable
   about: paper
-  statement: Were the published figures for spoken numbers and beeps made with time zero at the end
-    of the sound? The Methods centre the window on stimulus presentation without saying which end of
-    a sound is meant. The Results, for beeps, and the published code, for both, put 0 s at the end,
-    and this attempt follows them. From the end 792 and 271 contacts are significant, and from the
-    onset 973 and 681, nearer the paper's 962 and 781. The onset also gives the paper's order of
-    beta changes for spoken numbers (Figure 9), which the end does not.
+  statement: Were the published figures for spoken numbers and beeps made with time zero at the end of
+    the sound? The Methods centre the window on stimulus presentation without saying which end of a sound
+    is meant. The Results, for beeps, and the published code, for both, put 0 s at the end, and this attempt
+    follows them. From the end 792 and 270 contacts are significant, and from the onset 972 and 681, nearer
+    the paper's 962 and 781. The onset also gives the paper's order of beta changes for spoken numbers
+    (Figure 9), which the end does not.
 - kind: methods_unavailable
   about: paper
-  statement: Were the event times used in the published analysis the ones deposited, or times on the
-    clock of the full recordings? As deposited they do not match the recordings.
+  statement: Were the event times used in the published analysis the ones deposited, or times on the clock
+    of the full recordings? As deposited they do not match the recordings.
 - kind: methods_unavailable
   about: paper
-  statement: Three further choices are open. What do the maps for all formats show, the lowest of
-    a contact's four accuracies or a classifier on all trials? How is the value of a brain area taken
-    from the map? Which test and threshold mark a time-frequency point as significant in Figures 5
-    to 9?
+  statement: Three further choices are open. What do the maps for all formats show, the lowest of a contact's
+    four accuracies or a classifier on all trials? How is the value of a brain area taken from the map?
+    Which test and threshold mark a time-frequency point as significant in Figures 5 to 9? For the last,
+    the Methods name a one-sample cluster test, and the final code draws Figure 9 from a cut on the image,
+    which would change six of the nine outcomes on time-frequency points.
 - kind: code_mismatch
   about: paper
-  statement: The final version of the published code (commit ccbf710) uses 20 principal components,
-    a window of -0.25 to 0.75 s and five formats, where the Methods have 50 components, -1 to 1 s
-    and four formats. With the code's final settings 199 to 284 contacts are significant per format.
-    Its audio timing step also writes events with times counted from the start of a cropped recording.
+  statement: The final version of the published code (commit ccbf710) uses 20 principal components, a
+    window of -0.25 to 0.75 s and five formats, where the Methods have 50 components, -1 to 1 s and four
+    formats. With the code's final settings 201 to 284 contacts are significant per format. Its audio
+    timing step also writes events with times counted from the start of a cropped recording.
 - kind: paper_inconsistency
   about: paper
   statement: The Methods give 2,482 contacts and the Results 2,567. The files hold exactly 2,567 contacts
     with a position that are not marked bad, over all 13 participants.
+- kind: methods_unavailable
+  about: paper
+  statement: Were the contacts listed as epileptogenic in the published code (params.py, EXCLUDE_CH, 298
+    names in seven participants) part of the published analysis? The step that would remove them is commented
+    out and the paper does not mention them. The files hold 2,567 usable contacts with them, the total
+    of the paper's Results, and 2,281 without. No outcome of this attempt changes when they are left out.
+- kind: methods_unavailable
+  about: paper
+  statement: Does the parietal lobe in the results on dots include the postcentral gyrus? The paper says
+    "posterior to the postcentral gyrus" for Arabic numerals only. With it, right parietal contacts are
+    no longer less accurate than left ones, and the right parietal lobe, not the left, has the highest
+    pooled accuracy for dots.
+verifications:
+- date: 2026-12-30
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper modules and the claims file, with the paper. The verifier compared the classifier with scikit-learn,
+    the spectrograms with MNE's Morlet power and both cluster tests with MNE, read the linked code, and
+    queried the archive for the snapshots and the recording of sub-80. It did not have docs/protocol.md,
+    docs/archives/ or the questions file, and so could not check that a reader confirmed time zero; the
+    answer is in questions/rockhill-2024.yaml and is quoted in the notebook. It found no misreading of
+    the paper in the claims file that changes a criterion, so no question was added. Beyond the points
+    under the claims, it noted that the code's list of epileptogenic contacts was not mentioned (now disclosed,
+    with every claim shown without them), and asked for the claims without sub-83, the distribution of
+    amplitudes behind the trial rejection and the spread of the photodiode steps per trial (all added;
+    the steps lie within 20 ms of their median in 87% to 100% of trials). Cell numbers in its reasons
+    are those of the stripped copy it was given and do not match the present notebook. Its report is transcripts/rockhill-2024/verifier-1-report.md.
+  results:
+  - claim: fig3-significant-contact-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 19 gives 345 / 212 / 792 / 272 (Arabic, dots, spoken, beeps). Only Arabic is within 10%,
+      as a count or a fraction. Beeps (272) are below Arabic (345), so the fallback fails too. All seeds
+      and M5 (b) agree. (Problem 9) The 40-observation threshold is slightly lenient. On pure noise with
+      this classifier it found 1.8%, 1.9%, 1.5% and 0.8% of contacts above 0.675 for 20, 25, 30 and 37
+      trials per class, far below the observed rates.
+    response: No change of outcome. The re-run after the correction of the trial rejection gives 336,
+      213, 792 and 270. The verifier's counts and those in the record differed because rounding decided
+      whether trials exactly at the autoreject threshold were kept; they are now always kept, as in the
+      paper's code. The notebook now runs the classifier on noise (1.4%, 1.1%, 0.9%, 0.2% and 0.1% for
+      20, 25, 30, 35 and 39 trials), prints the amplitudes per participant, and gives the counts without
+      sub-83 and without the listed epileptogenic contacts.
+  - claim: fig3-accuracy-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 22: means 0.547 to 0.643, all p < 1e-90.'
+    response: No change of outcome. The re-run after the correction of the trial rejection gives 0.548
+      to 0.643.
+  - claim: results-all-four-formats-74
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 24: 21 contacts (0.9%); 21 to 28 over seeds. M5 (b) gives 69, which matches, but (a)
+      is the adopted reading. (Problem 10) M5 (b) overlaps auditory stimulus windows, a further reason
+      to prefer (a), and the notebook does not say it.'
+    response: No change of outcome. The re-run after the correction of the trial rejection gives 22 contacts
+      and 67 under M5 (b). The notebook now counts the overlap (after 602 of 707 sounds, typically 0.75
+      s) and gives it as a reason for (a).
+  - claim: fig4a-left-parietal-lingual-highest
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 27: left lingual has 0 of 6 significant contacts, so it has no value. No reading gives
+      "reproduced".'
+    response: No change of outcome. The output with sounds from their onset is added, for both readings
+      of M9 (not and partially reproduced).
+  - claim: fig4a-parietal-bilateral-left-inferior
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 28: right parietal 0 of 75, left inferiorparietal has no value. Fragile: two of five
+      seeds give partial, and M5 (b) gives reproduced.'
+    response: No change of outcome. The outcome is marked seed_sensitive and assumed, and the conclusion
+      calls it fragile. The output with sounds from their onset is added (partially reproduced, or reproduced
+      with M9 (b)).
+  - claim: fig4b-top-three-contacts
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 30: all three are sub-83 supramarginal or superior temporal contacts. All readings and
+      seeds agree.'
+    response: No change of outcome. The output with sounds from their onset and without sub-83 is added;
+      neither changes the outcome.
+  - claim: fig4-frontoparietotemporal-network
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 32: 6 frontal, 7 parietal, 7 temporal of 21 (95%). However, 15 of the 21 come from sub-83.'
+    response: No change of outcome. The re-run after the correction of the trial rejection gives 7, 7
+      and 7 of 22, 16 of them from sub-83. The claim is now also run without sub-83. No parietal contact
+      is left, and it would be partially reproduced; the conclusion and the notes say so.
+  - claim: fig5a-beeps-temporal-parietal
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 36: 0.787, 0.772 and 0.732 against a median of 0.726. Right inferior parietal rests
+      on 3 contacts, and two of five seeds give partial.'
+    response: No change of outcome. After the re-run one of five seeds gives partial. Marked seed_sensitive.
+      Results without sub-83 and without the listed contacts are added.
+  - claim: fig5a-6a-left-putamen-best-subcortical
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 38: 0 of 13 left putamen contacts are significant for beeps, and it ranks third for
+      spoken. (Problem 5) The onset variant would change the outcome to reproduced; the conclusions should
+      say so.'
+    response: No change of outcome. The conclusion, the notes and the summary say it.
+  - claim: fig6a-putamen-similar-to-superior-temporal
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 39: 0.719 against 0.910 and 0.897, about 20% lower.'
+    response: No change.
+  - claim: fig5b-beeps-top-three-contacts
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 41: all three are left transversetemporal. Counting Heschl''s gyrus gives partial. (Problem
+      5) The onset variant would give reproduced.'
+    response: No change of outcome. The best contacts without the listed epileptogenic contacts are added;
+      two of the three stay, and the outcome is the same.
+  - claim: fig5b-beeps-spectral-features
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 42: all parts hold in one contact only, and there on 2 gamma points. (Problem 2) Under
+      M11 (c) it is not reproduced.'
+    response: No change of outcome. The deviation on M11 now says that the adopted test comes from an
+      older script and that the final code's Figure 9 uses (c). A table of the outcomes under each definition
+      is added (section 4 of the notebook).
+  - claim: fig6a-spoken-superior-temporal-best
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 44: both are above the median (0.910, 0.897 against 0.736), but Heschl and bankssts
+      labels rank higher.'
+    response: No change.
+  - claim: fig6b-spoken-top-three-contacts
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 46: true only through the tie rule. 28 contacts tie at 1.000, and 455 of 3,276 choices
+      match.'
+    response: No change of outcome. In checking it, the list of tied choices was found to stop early in
+      the variant with sounds from their onset; it is now complete (1,330 of 26,235 choices, where the
+      record said 650).
+  - claim: fig6b-spoken-spectral-features
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 47: high-frequency increases in all tied superior temporal contacts. Theta and alpha
+      are both mostly negative in 12 of 22. (Problem 2) Under M11 (c) it is partial.'
+    response: No change of outcome. The dependence on M11 is stated in the deviation and tabulated.
+  - claim: fig7a-arabic-regions
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 50: all five areas are above 0.732. M5 (b) with M8 (b) gives partial. (Problem 6) An
+      area takes the maximum over its labels and is compared with the median label, so a lobe with many
+      labels passes almost automatically. This comes from the claims file and weakens the claim.'
+    response: No change of outcome. The notebook now gives the probability that as many labels drawn at
+      random would pass (0.99 or more for the three lobes, 0.75 for each inferior temporal gyrus), and
+      the conclusion says that the lobes pass almost by construction. Pooled values pass too.
+  - claim: fig7b-arabic-top-three-contacts
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 52: lateral occipital, supramarginal, fusiform. Only one of the three areas is covered.'
+    response: Outcome changed from not_reproduced to partially_reproduced. The re-run after the correction
+      of the trial rejection puts left superior parietal LPLS1 of sub-72 third, in place of left supramarginal
+      LTPO5 of sub-83, so two of the three areas are covered. Two of the five seeds and M5 (b) give not_reproduced,
+      and the outcome is marked seed_sensitive and assumed.
+  - claim: fig7b-arabic-spectral-features
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 53: seed 0 meets the full criterion. Seeds 1 to 4 and M5 (b) all give partial, because
+      alpha lacks both signs. A strict seed-0 rule would give "reproduced". (Problem 3) Seed 0 is the
+      outlier.'
+    response: Outcome kept as reproduced, and the disagreement is recorded. The protocol sets the outcome
+      as the one under the claim's own seed and marks the others with seed_sensitive, which is set; choosing
+      the most frequent outcome over seeds would be a rule of this attempt's own. After the re-run two
+      of the five seeds, the claim's own and one other, give reproduced. The conclusion says that the
+      result is fragile and that three seeds, M5 (b) and M11 (c) give partial.
+  - claim: fig8a-dots-left-parietal-best
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 56: 0.852, with four labels above it; median 0.725. (Problem 1) In the lobe form the
+      left parietal value is the maximum label (0.852), while the other lobes are pooled means. This is
+      a bug. The correct left value is 0.759, which still beats left temporal (0.745) without postcentral;
+      with postcentral, right parietal is 0.762, so the printed "reproduced" is wrong for that reading.
+      (Problem 11) Left parietal has 143 contacts and right parietal 75, so the remark on fewer contacts
+      holds only against frontal and temporal lobes.'
+    response: No change of outcome. The error is corrected. Every lobe is now pooled in the same way,
+      and the notebook prints the six means with and without postcentral cortex, for both windows and
+      all seeds with M5 (a). The lobe form gives reproduced without postcentral cortex (four of five seeds,
+      and M5 (b)) and partially reproduced with it. The remark on fewer contacts is corrected. M5 (b)
+      was run under one seed only, as in the rest of the analysis, so its other seeds are not given.
+  - claim: fig8a-dots-frontal-robust
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 57: 0.798 and 0.750 against 0.725. M8 (b) gives partial (right 0.720 against 0.721).
+      (Problem 6) M8 (a) favours large areas.'
+    response: No change of outcome. The probability of passing by chance is added (0.99 or more) and stated
+      in the conclusion. After the re-run one of five seeds gives partial, so the outcome is now marked
+      seed_sensitive.
+  - claim: fig8a-dots-right-parietal-lower
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 58: 0.728 < 0.759 and 0.572 < 0.575. Adding postcentral reverses both. (Problem 4) The
+      claims file names no best-supported reading of the parietal lobe for this claim. The all-contact
+      difference is 0.003 (Mann-Whitney p = 0.98). "Reproduced" here means only the sign of a negligible
+      difference.'
+    response: No change of outcome. The deviation now says that the lobe is an assumption the claims file
+      does not settle, with the passages it rests on. The conclusion says that over all contacts the result
+      is only a sign, and the question is put to the paper's authors as a finding.
+  - claim: fig8b-dots-top-three-contacts
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 60: all three are in or near the superior parietal lobule, but all are left. M5 (b)
+      gives not_reproduced.'
+    response: No change.
+  - claim: fig8b-dots-spectral-features
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 61: alpha 0.00 and beta 0.01 positive, high-frequency 1.00 positive. (Problem 2) Under
+      M11 (c) it is not reproduced.'
+    response: No change of outcome. The dependence on M11 is stated in the deviation and tabulated.
+  - claim: fig9-theta-to-beta-well-represented
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 64: 4 to 30 Hz exceeds the rest in all four formats. (Problem 2) The final code''s Figure
+      9 uses M11 (c), under which it is not reproduced. Preferring (a) is defensible from the Methods,
+      but it must be stated as an assumption.'
+    response: No change of outcome. It is stated as an assumption, with where each definition comes from,
+      in the deviation, the conclusion, the summary and a finding for the paper's authors.
+  - claim: fig9-auditory-high-frequency-increases
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 66: the criterion is met, but for beeps no high-frequency point has more than 2 contacts.
+      (Problem 2) Under M11 (c) it is partial.'
+    response: No change of outcome. The conclusion gives the number of contacts, and now the result under
+      M11 (c).
+  - claim: fig9-theta-beta-direction
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 67: beta is below 0.5 for Arabic, dots and beeps. Spoken beta goes from decrease to
+      increase, the reverse of the paper. (Problem 5) The onset variant would give partial.'
+    response: No change of outcome. The conclusion and the summary state the variant.
+  - claim: fig9-high-frequency-highest-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 69: high-frequency is highest in every format (0.854 to 0.951). (Problem 8) In Arabic,
+      dots and beeps the result rests on a handful of contacts, at most 2, 3 and 2 at any 70 to 150 Hz
+      point. (Problem 2) Under M11 (c) it is partial.'
+    response: No change of outcome. The conclusion gives the small numbers of contacts. After the re-run
+      M11 (c) gives reproduced with M5 (a), and partial with M5 (b).
+  - claim: fig9-below-30hz-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 70: all bands are above 0.675, which is guaranteed once any significant points exist.'
+    response: No change of outcome. The conclusion and the notes say this, as the criterion asks.

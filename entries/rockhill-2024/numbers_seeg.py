@@ -14,6 +14,8 @@ Standard choices that do not come from the paper:
 - the spectrograms are read every 4 ms (DECIM), not every 1 ms, for the PCA and the cluster tests, and the median and
   standard deviation every 4 ms too; window edges and event times are rounded to that grid (2 ms at most). The
   notebook compares accuracies at 1 and 4 ms.
+- a trial whose amplitude equals the rejection threshold is kept (the code rejects amplitudes above it). autoreject often
+  returns the amplitude of one trial as the threshold, so the comparison allows a relative rounding error of 1e-6.
 - PCA is computed from the trial by trial Gram matrix, which gives the exact components; the code uses a randomized
   solver. With fewer than 51 training spectrograms the components are limited to the rank (training trials - 1).
 - event times are moved to the recording's clock (clock_offset below), because the events files give times from 5 s
@@ -50,6 +52,18 @@ DECIM = 4
 BEEP_DURATIONS = [0.130612, 0.600816, 1.071020, 1.541224, 2.011429]
 SOUND_DURATIONS = [1.175510, 1.097143, 1.123265, 1.201633, 1.280000, 1.201633, 1.280000, 1.044898, 1.280000]
 THRESH = 27 / 40
+# Contacts the paper's code lists as epileptogenic (params.py, EXCLUDE_CH, at ccbf710), as electrode:numbers. The code has the
+# step that would drop them commented out (09_plot_classifier.py) and the paper reports no exclusion, so they are kept; the
+# notebook shows every claim without them. The list has none for sub-84, 85, 86, 90, 91 and 92.
+LISTED = {
+    "72": "RENT:1-5 RAMY:1-5 RAH:1-5 LPH:1-3 LAH:1-4,10-13 LTP:1-4 LSMA:1-2 LHSESH:6-8",
+    "73": "LAHIPP:1-8 LPLANINS:3-9,12-13 LHG:8-10 LPOSTHP:1-5,7-12 LENT:7-9 LAMY:1-7 RPHIPP:1-5 RAHIPP:1-4 RAMY:1-5",
+    "78": "RAHIPP:1-6 RITG:1-6 RENT:1-8 RSTGPHIP:2-6 RAMY:1-9 RTPOPCING:1-3 LAHIPP:1-5 ROFC:6-13 RMFGACING:7-15",
+    "79": "LITG:9-12 LAMY:1-2 LAH:1-3 LPH:1-3 LTP:1-5 LSMAINS:9-13 LACING:2-8 RAHIPP:1-4 RSTGPH:2-4 RAMY:1-2",
+    "80": "LENC:1-7 LENT:6-8 LAH:1-2 LSTGPH:1-4 LAMY:1-2 LPCIN:1-2",
+    "82": "LAHIP:1-4 LSTGPHIP:1-5 RSTGAHIP:1-4 RSTGPHIP:1-4 LFUSIENT:1-3 LTP:2-3",
+    "83": "LAHIP:1-3 LENT:1-10 LTP:1-7 LPLAN-INS:3-8 LHESCHL:2-8 LSTG-PHIP:1-14 LOFC:1-12 RAMY:1-5,8-12",
+}
 TIMES = np.arange(-1000, 1001, DECIM) / FS
 IGNORE = ("unknown", "unsegmented", "ventricle", "cerebellum", "choroid-plexus", "vessel", "csf", "stem", "vent",
           "wm-hypointensities", "optic-chiasm", "cc_")
@@ -96,6 +110,17 @@ def tsv(name):
 
 def ieeg_name(sub, what):
     return f"sub-{sub}/ieeg/sub-{sub}_{what}"
+
+
+def listed(sub):
+    """Names of the participant's contacts in the code's list of epileptogenic contacts."""
+    out = []
+    for item in LISTED.get(sub, "").split():
+        electrode, spans = item.split(":")
+        for span in spans.split(","):
+            a, b = map(int, span.split("-"))
+            out += [f"{electrode}{k}" for k in range(a, b + 1)]
+    return out
 
 
 def tables(sub):
@@ -234,6 +259,18 @@ def photodiode_scores(aux, fixation):
     return offs / 500, out
 
 
+def step_times(y, marks, reach=500, width=30):
+    """For each marked time (s), the lag (ms, within `reach`) at which channel y has its largest step in the direction of the
+    median step at the marks (mean of the `width` ms after minus the `width` ms before)."""
+    cs = np.concatenate([[0], np.cumsum(y.astype(float) - y.mean())])
+    lags = np.arange(-reach, reach + 1)
+    m = np.round(marks * FS).astype(int)
+    m = m[(m > reach + width) & (m < len(y) - reach - width)]
+    st = np.stack([(cs[k + lags + width] - 2 * cs[k + lags] + cs[k + lags - width]) / width for k in m])
+    near = np.median(st[:, np.abs(lags) < 60], 0)
+    return lags[(np.sign(near[np.abs(near).argmax()]) * st).argmax(1)]
+
+
 EDGE = 0.020
 
 
@@ -275,13 +312,16 @@ def clock_offset(sub, t, aux, fs):
     r["before"], r["after"] = (max(-step(sg * (1.1 + d)) / ref for d in np.arange(-0.04, 0.041, 0.01)) for sg in (-1, 1))
     r["late"] = bool(r["before"] > 0.3 and r["before"] > 3 * r["after"])
     r["score"] = abs(here)
+    lag = step_times(y, fix + r["offset"])          # trial by trial, on the corrected clock
+    r["step_ms"] = np.percentile(lag, [5, 25, 50, 75, 95]).round().astype(int).tolist()
+    r["within_20ms"] = float((np.abs(lag - np.median(lag)) <= 20).mean())
     return r
 
 
 # --- rejection (M2) ------------------------------------------------------------------------------------------------
 def rejection(x, fixation, names):
-    """utils.reject_epochs with autoreject's global threshold. Returns the kept trials, the threshold (uV) and the
-    channels the rule marks bad. The epochs are read every 4 ms (standard choice, to fit in memory)."""
+    """utils.reject_epochs with autoreject's global threshold. Returns the kept trials, the threshold (uV), the
+    channels the rule marks bad and each trial's largest peak-to-peak amplitude over the channels (uV). The epochs are read every 4 ms (standard choice, to fit in memory)."""
     import mne
     from autoreject import get_rejection_threshold
     mne.set_log_level("ERROR")
@@ -300,7 +340,7 @@ def rejection(x, fixation, names):
         info = mne.create_info([str(i) for i in np.flatnonzero(ok)], FS / DECIM, "seeg")
         e = mne.EpochsArray(ep[:, ok].astype("float64") * 1e-6, info, verbose=False)
         thr = get_rejection_threshold(e, random_state=0, verbose=False)["seeg"] * 1e6
-        over = ptp > thr
+        over = ptp > thr * (1 + 1e-6)
         over[:, ~ok] = False
         good = ~over.any(1)
         bad = over.sum(0) > good.sum() / 4
@@ -309,7 +349,7 @@ def rejection(x, fixation, names):
         ok &= ~bad
     keep = np.zeros(len(fixation), bool)
     keep[np.flatnonzero(inside)[good]] = True
-    return keep, thr, [names[i] for i in np.flatnonzero(~ok)]
+    return keep, thr, [names[i] for i in np.flatnonzero(~ok)], ptp.max(1)
 
 
 # --- spectrograms (M3 to M5) ---------------------------------------------------------------------------------------
@@ -606,6 +646,8 @@ def _contact(i):
                     positive=np.packbits(im > 0), a=np.packbits(one[k]),
                     b=np.packbits(two[0]) if two else None, b05=np.packbits(two[1]) if two else None,
                     c=np.packbits(np.abs(im) > 0.025), image=im.astype("float16") if k == 0 and r == 0 and res["acc"][k, r, f] > .8 else None)
+    G, y = gram(sp["iti_a"][masks[4]], sp["stim_onset"][masks[4]])     # M9 (b) with the sounds taken from their onset
+    res["variants"]["sound onset as time zero", "all formats"] = classify(G, y, 50, _rng(SEEDS[0], sub, i, 4))
     m = ok & (fmt == "written")
     G, y = gram(sp["iti_a"][m], sp["stim"][m])
     res["variants"]["main", "written"] = classify(G, y, 50, _rng(SEEDS[0], sub, i, 5))
@@ -672,7 +714,7 @@ def participant(sub, only=None, processes=4):
     shift = clock_offset(sub, t, aux, fs)
     tr = trials(sub, t, shift["offset"], shift["late"])
     clock.append(time.time())
-    keep, thr, bad = rejection(x, tr.fixation.values, names)
+    keep, thr, bad, largest = rejection(x, tr.fixation.values, names)
     filed = trials(sub, t, as_filed=True)
     filed = filed[np.isin(np.arange(len(filed)), np.flatnonzero(keep)) & (filed.fixation > 2.5)].reset_index(drop=True)
     lab = labels(sub, xyz)
@@ -685,10 +727,11 @@ def participant(sub, only=None, processes=4):
     with mp.get_context("fork").Pool(processes) as pool:
         res = pool.map(_contact, todo, chunksize=2)
     clock.append(time.time())
+    drop = set(listed(sub))
     for r in res:
         k = names.index(r["name"])
-        r.update(sub=sub, label=lab[k], xyz=xyz[k], flagged=r["name"] in bad)
-    info = dict(sub=sub, fs=fs, shift=shift, contacts=len(names), trials=len(tr), kept=int(keep.sum()), threshold_uV=round(thr), flagged=bad,
+        r.update(sub=sub, label=lab[k], xyz=xyz[k], flagged=r["name"] in bad, listed=r["name"] in drop)
+    info = dict(largest_uV=largest, table=tr.assign(kept=keep), sub=sub, fs=fs, shift=shift, contacts=len(names), trials=len(tr), kept=int(keep.sum()), threshold_uV=round(thr), flagged=bad,
                 sd_uV=np.percentile(x.std(1), [0, 50, 100]).round(1).tolist(),
                 per_format=kept[~kept["catch"]].format.value_counts().to_dict(), catch=int(kept["catch"].sum()),
                 seconds=np.diff(clock).round(1).tolist())

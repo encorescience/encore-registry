@@ -54,6 +54,8 @@ class Results:
     def score(self, fmt, v):
         a = self.acc[:, v.seed, "ab".index(v.m5)]
         if fmt == "all formats":
+            if v.onset:
+                return np.min([self.score(f, v) for f in FORMATS], 0) if v.m9 == "a" else self.variant("sound onset as time zero", fmt)
             return a[:, :4].min(1) if v.m9 == "a" else (a[:, 4] if v.seed == 0 else np.full(len(a), np.nan))
         if v.onset and fmt in ("spoken", "beeps"):
             return self.variant("sound onset as time zero", fmt)
@@ -91,19 +93,17 @@ class Results:
         return int((score[m] > THRESH).sum()), int(m.sum()), len(set(self.sub[m]))
 
     # --- M10
-    def best(self, score, n=3):
-        """Every ordered set of the n contacts with the highest accuracy, ties giving more than one (at most 60000)."""
+    def best(self, score, n=3, ordered=True):
+        """Every ordered set of the n contacts with the highest accuracy, ties giving more than one."""
         cut = np.sort(score)[::-1][n - 1]
         top = np.flatnonzero(score > cut)
         tie = np.flatnonzero(np.isclose(score, cut))
         out = []
         for extra in combinations(tie, n - len(top)):
             s = np.concatenate([top, extra]).astype(int)
-            for p in permutations(s):
+            for p in permutations(s) if ordered else [tuple(s[np.argsort(-score[s], kind="stable")])]:
                 if all(score[p[i]] >= score[p[i + 1]] - 1e-9 for i in range(n - 1)):
                     out.append(p)
-            if len(out) >= 60000:
-                break
         return out
 
     def show(self, i, score):
@@ -205,17 +205,28 @@ def spoken_best_cortex(res, v, parcels=("superiortemporal",)):
                                                                  above_right=int((rest > val[1]).sum()), above_left=int((rest > val[0]).sum()), median=median(g))
 
 
-def dots_left_parietal(res, v, lobes=False):
+def lobe_means(res, v, fmt):
+    """Mean accuracy over the significant contacts of each lobe, pooled, for the six lobes, highest first."""
+    s, lb = res.score(fmt, v), res.lobe(v)
+    return pd.Series({f"{h} {l}": s[(lb == l) & (res.hemi == h) & (s > THRESH)].mean() for l in ("frontal", "parietal", "temporal")
+                      for h in ("left", "right")}).sort_values(ascending=False)
+
+
+def dots_lobes(res, v):
+    """Second form of M8 (b): the left parietal lobe against the other lobes of both hemispheres, every lobe pooled in the
+    same way. The median is that of all regions, pooled (M8 b)."""
+    x = lobe_means(res, v, "dots")
+    a, rest = x["left parietal"], x.drop("left parietal")
+    med = median(res.regions(res.score("dots", v), replace(v, m8="b")))
+    return rank(a > rest.max(), a > med), dict(left_parietal=a, best_other=f"{rest.idxmax()} {rest.max():.3f}", above=int((rest > a).sum()), median=med)
+
+
+def dots_left_parietal(res, v):
     s = res.score("dots", v)
     par = PARIETAL + (["postcentral"] if v.postcentral else [])
     g = res.regions(s, v)
     x = res.area(s, v, par, "left", g)
-    if lobes:                                     # second form of M8 (b): against the other lobes of both hemispheres
-        lb = res.lobe(v)
-        rest = pd.Series({f"{h} {l}": s[(lb == l) & (res.hemi == h) & (s > THRESH)].mean() for l in ("frontal", "parietal", "temporal")
-                          for h in ("left", "right") if (l, h) != ("parietal", "left")})
-    else:
-        rest = g.value[~(g.parcel.isin(par) & (g.hemi == "left"))]
+    rest = g.value[~(g.parcel.isin(par) & (g.hemi == "left"))]
     return rank(x > rest.max(), x > median(g)), dict(left_parietal=x, best_other=f"{rest.idxmax()} {rest.max():.3f}", above=int((rest > x).sum()), median=median(g))
 
 
@@ -271,10 +282,24 @@ def share(sig, pos, band):
     return int(m.sum()), (pos[BANDS[band]][m].mean() if m.any() else np.nan)
 
 
+class Points(tuple):
+    """The (significant, positive) masks of one contact, with the measures the tests take from them kept, as a contact
+    occurs in many of the choices among tied contacts."""
+
+    def keep(self, key, fn):
+        d = self.__dict__.setdefault("kept", {})
+        if key not in d:
+            d[key] = fn()
+        return d[key]
+
+    def share(self, band):
+        return self.keep(band, lambda: share(*self, band))
+
+
 def over_sets(res, v, fmt, test, prefer=None):
     s = res.score(fmt, v)
-    seen, outs = set(), []
-    sets = res.best(s)
+    seen, outs, pts_of = set(), [], {}
+    sets = res.best(s, ordered=False)
     if prefer:                                     # among tied choices, those with most contacts in the named parcel
         n = [sum(res.parcel[i] == prefer for i in t) for t in sets]
         sets = [t for t, k in zip(sets, n) if k == max(n)]
@@ -282,7 +307,11 @@ def over_sets(res, v, fmt, test, prefer=None):
         if frozenset(t) in seen:
             continue
         seen.add(frozenset(t))
-        pts = [res.points(i, fmt, v) for i in t]
+        for i in t:
+            if i not in pts_of:
+                p = res.points(i, fmt, v)
+                pts_of[i] = p if p is None else Points(p)
+        pts = [pts_of[i] for i in t]
         if any(p is None for p in pts):
             outs.append((N, dict(note="a best contact is below the threshold")))
             continue
@@ -295,11 +324,11 @@ def over_sets(res, v, fmt, test, prefer=None):
 
 def s_beeps(res, t, pts):
     held, first, info = 0, 0, {}
-    for i, (sig, pos) in zip(t, pts):
-        g, lo = share(sig, pos, "gamma"), share(sig, pos, "theta to low beta")
-        b = BANDS["gamma"] | BANDS["theta to low beta"]
-        p = (sig & pos)[b]
-        early = p[:, TIMES < 0].sum() / max(p.sum(), 1)
+    def before(q):
+        p = (q[0] & q[1])[BANDS["gamma"] | BANDS["theta to low beta"]]
+        return p[:, TIMES < 0].sum() / max(p.sum(), 1)
+    for i, q in zip(t, pts):
+        g, lo, early = q.share("gamma"), q.share("theta to low beta"), q.keep("before 0 s", lambda: before(q))
         a = g[0] > 0 and g[1] > 0.5 and lo[0] > 0 and lo[1] > 0.5
         first += a
         held += a and early > 0.5
@@ -310,12 +339,14 @@ def s_beeps(res, t, pts):
 def s_spoken(res, t, pts, parcels=("superiortemporal",)):
     use = [(i, p) for i, p in zip(t, pts) if res.parcel[i] in parcels]
     one, two, info = [], [], {}
-    for i, (sig, pos) in use:
-        h, th, al = (share(sig, pos, b) for b in ("high-frequency broadband", "theta", "alpha"))
+    def decreases(q):
+        neg = (q[0] & ~q[1])[BANDS["theta"] | BANDS["alpha"]].any(0)
+        return f"{TIMES[neg].min():.2f} to {TIMES[neg].max():.2f} s, {neg.mean() * 2:.2f} s in all" if neg.any() else "none"
+    for i, q in use:
+        h, th, al = (q.share(b) for b in ("high-frequency broadband", "theta", "alpha"))
         one.append(h[0] > 0 and h[1] > 0.5)
         two.append(th[0] > 0 and th[1] < 0.5 and al[0] > 0 and al[1] < 0.5)
-        neg = (sig & ~pos)[BANDS["theta"] | BANDS["alpha"]].any(0)
-        span = f"{TIMES[neg].min():.2f} to {TIMES[neg].max():.2f} s, {neg.mean() * 2:.2f} s in all" if neg.any() else "none"
+        span = q.keep("decreases", lambda: decreases(q))
         info[res.name[i]] = f"high-frequency {h[0]} points, {h[1]:.2f} positive; theta {th[0]}, {th[1]:.2f}; alpha {al[0]}, {al[1]:.2f}; decreases {span}"
     ok = lambda x: len(x) > 0 and (all(x) or sum(x) >= 2)          # readings (a) all of them, (b) at least two
     both = [a and b for a, b in zip(one, two)]
@@ -323,7 +354,7 @@ def s_spoken(res, t, pts, parcels=("superiortemporal",)):
 
 
 def pooled(pts, band):
-    k = [share(*p, band) for p in pts]
+    k = [p.share(band) for p in pts]
     n = sum(a for a, _ in k)
     return n, sum(a * b for a, b in k if a) / n if n else np.nan
 
@@ -331,7 +362,7 @@ def pooled(pts, band):
 def s_arabic(res, t, pts):
     al, h = pooled(pts, "alpha"), pooled(pts, "high-frequency broadband")
     one, two = al[0] > 0 and 0 < al[1] < 1, h[0] > 0 and h[1] > 0.5
-    tot = sum(p[0][1:].sum() for p in pts)
+    tot = sum(p.keep("all", lambda: p[0][1:].sum()) for p in pts)
     info = {b: f"{pooled(pts, b)[0]} points ({pooled(pts, b)[0] / max(tot, 1):.2f} of all), {pooled(pts, b)[1]:.2f} positive" for b in ("theta", "alpha", "beta", "gamma", "high-frequency broadband")}
     return rank(one and two, one or two), info
 
@@ -341,7 +372,7 @@ def s_dots(res, t, pts):
     n = sum([al[0] > 0 and al[1] < 0.5, be[0] > 0 and be[1] < 0.5, h[0] > 0 and h[1] > 0.5])
     info = {b: f"{pooled(pts, b)[0]} points, {pooled(pts, b)[1]:.2f} positive" for b in ("alpha", "beta", "high-frequency broadband")}
     for i, p in zip(t, pts):
-        info[res.name[i]] = ", ".join(f"{b} {share(*p, b)[0]}/{share(*p, b)[1]:.2f}" for b in ("alpha", "beta", "high-frequency broadband"))
+        info[res.name[i]] = ", ".join(f"{b} {p.share(b)[0]}/{p.share(b)[1]:.2f}" for b in ("alpha", "beta", "high-frequency broadband"))
     return rank(n == 3, n == 2), info
 
 
@@ -467,6 +498,67 @@ def network(res, v, any_format=False):
     one, two = min(n.values()) > 0, sum(n.values()) > 0.5 * m.sum()
     return rank(one and two, one or two), dict(n, contacts=int(m.sum()), share=sum(n.values()) / max(m.sum(), 1), share_of_all_contacts=base,
                                                participants=dict(pd.Series(res.sub[m]).value_counts()))
+
+
+def by_chance(res, v, fmt, parcels, hemi):
+    """How easily an area passes under M8 (a), where it counts by its best label: its labels with a value, those above the
+    median, and the probability that as many labels drawn at random from all with a value hold one above the median."""
+    from math import comb
+    g = res.regions(res.score(fmt, v), v)
+    m, low = g.parcel.isin(parcels) & (g.hemi == hemi), int((g.value <= median(g)).sum())
+    k = int(m.sum())
+    return k, int((g.value[m] > median(g)).sum()), 1 - comb(low, k) / comb(len(g), k)
+
+
+# --- every claim, for comparing whole analyses -----------------------------------------------------------------------
+HESCHL = ("superiortemporal", "transversetemporal")
+BORDER = "lateraloccipital bankssts fusiform inferiortemporal inferiorparietal".split()
+AREAS5 = [("superiortemporal", ["superiortemporal"], "left"), ("superiortemporal", ["superiortemporal"], "right"), ("inferiorparietal", ["inferiorparietal"], "right")]
+AREAS7 = [("frontal", FRONTAL, "left"), ("frontal", FRONTAL, "right"), ("parietal", PARIETAL, "left"), ("inferiortemporal", ["inferiortemporal"], "left"), ("inferiortemporal", ["inferiortemporal"], "right")]
+AREAS8 = [("frontal", FRONTAL, "left"), ("frontal", FRONTAL, "right")]
+
+
+def right_lower_both(res, v):
+    """Both readings of fig8a-dots-right-parietal-lower; where they differ (a) is adopted, as the criterion says."""
+    a, b = dots_right_lower(res, v, "a"), dots_right_lower(res, v, "b")
+    return a[0], dict(significant_contacts=a[1], all_contacts=b[1], readings=f"(a) {a[0]}, (b) {b[0]}")
+
+
+TESTS = {
+    "fig3-significant-contact-counts": counts,
+    "fig3-accuracy-above-chance": above_chance,
+    "results-all-four-formats-74": all_four,
+    "fig4a-left-parietal-lingual-highest": left_parietal_lingual,
+    "fig4a-parietal-bilateral-left-inferior": bilateral_parietal,
+    "fig4b-top-three-contacts": lambda r, v: top_three(r, v, "all formats", t_all),
+    "fig4-frontoparietotemporal-network": network,
+    "fig5a-beeps-temporal-parietal": lambda r, v: above_median(r, v, "beeps", AREAS5, 2),
+    "fig5a-6a-left-putamen-best-subcortical": putamen_first,
+    "fig6a-putamen-similar-to-superior-temporal": putamen_similar,
+    "fig5b-beeps-top-three-contacts": lambda r, v: top_three(r, v, "beeps", t_beeps),
+    "fig5b-beeps-spectral-features": lambda r, v: over_sets(r, v, "beeps", s_beeps),
+    "fig6a-spoken-superior-temporal-best": spoken_best_cortex,
+    "fig6b-spoken-top-three-contacts": lambda r, v: top_three(r, v, "spoken", t_spoken),
+    "fig6b-spoken-spectral-features": lambda r, v: over_sets(r, v, "spoken", s_spoken, prefer="superiortemporal"),
+    "fig7a-arabic-regions": lambda r, v: above_median(r, v, "arabic", AREAS7, 3),
+    "fig7b-arabic-top-three-contacts": lambda r, v: top_three(r, v, "arabic", lambda q, t: t_arabic(q, t, BORDER)),
+    "fig7b-arabic-spectral-features": lambda r, v: over_sets(r, v, "arabic", s_arabic),
+    "fig8a-dots-left-parietal-best": dots_left_parietal,
+    "fig8a-dots-frontal-robust": lambda r, v: above_median(r, v, "dots", AREAS8, 1),
+    "fig8a-dots-right-parietal-lower": right_lower_both,
+    "fig8b-dots-top-three-contacts": lambda r, v: top_three(r, v, "dots", t_dots),
+    "fig8b-dots-spectral-features": lambda r, v: over_sets(r, v, "dots", s_dots),
+    "fig9-theta-to-beta-well-represented": well_represented,
+    "fig9-auditory-high-frequency-increases": auditory_high,
+    "fig9-theta-beta-direction": direction,
+    "fig9-high-frequency-highest-accuracy": high_frequency_best,
+    "fig9-below-30hz-above-chance": below_30,
+}
+
+
+def outcomes(res, v=View(), claims=None):
+    """Outcome of every claim (or those named) for the contacts in res under one view."""
+    return pd.Series({c: TESTS[c](res, v)[0] for c in (claims or TESTS)})
 
 
 # --- running a claim over its readings and the five seeds ------------------------------------------------------------

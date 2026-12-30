@@ -23,7 +23,7 @@ dots, spoken numbers and beeps. One recording is truncated, so 12 participants a
 | Spoken: three best contacts in left superior temporal cortex | Reproduced |
 | Spoken: spectral features | Reproduced |
 | Arabic: frontal, left parietal and inferior temporal areas | Reproduced |
-| Arabic: areas of the three best contacts | Not reproduced |
+| Arabic: areas of the three best contacts | Partially reproduced |
 | Arabic: spectral features | Reproduced |
 | Dots: left parietal cortex best | Partially reproduced |
 | Dots: frontal cortex | Reproduced |
@@ -45,15 +45,18 @@ fixation is the stimulus, and in sub-84 events and behaviour are one trial out o
 `numbers_seeg.py` makes the corrections, and the notebook shows each problem in a cell of its own.
 
 Many outcomes rest on details the paper leaves open, and several change with the reading. The
-notebook shows each reading. Time zero of the sounds is their end, as the paper's Results and
+notebook shows each reading, and its section 4 sets side by side what every outcome would be under the
+other readings, without each participant, and without the contacts that the paper's code lists as
+epileptogenic. Time zero of the sounds is their end, as the paper's Results and
 code have it; a reader confirmed this ([`questions/rockhill-2024.yaml`](../../questions/rockhill-2024.yaml)),
 and the sounds' onset is shown as a variant. The attempt record, with the reasons and the differences from the
 paper's method, is [`attempts/rockhill-2024-01.yaml`](../../attempts/rockhill-2024-01.yaml).
 
 Checks made on the data: recordings deposited twice (none), length of each recording against its
-header, event times against the photodiode and the response of auditory cortex, order of events
+header, event times against the photodiode (also trial by trial) and the response of auditory cortex, order of events
 and behaviour rows, sampling rates and units, channel names against the header, contact counts
-against the paper (2,567, as in its Results), and trials per format.
+against the paper (2,567, as in its Results), trials per format, and trial amplitudes against the
+rejection threshold.
 
 - `reproduce_rockhill_2024.ipynb`: the analysis. It takes about 50 minutes, most of it the
   classification of every contact.
