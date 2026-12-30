@@ -1,0 +1,597 @@
+schema_version: 3
+id: gaston-2023-01
+datasets:
+- archive: openneuro
+  id: ds004276
+  version: 1.1.0
+  doi: 10.18112/openneuro.ds004276.v1.1.0
+  relation: primary
+paper: doi:10.1162/nol_a_00084
+date: '2026-12-30'
+entry: gaston-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52642210278
+inputs:
+- what: Audiobook MEG recordings, alignments, spectrograms and ICA files of Brodbeck et al. (2022), OpenNeuro
+    ds007870 snapshot 1.3.4, in place of the paper's Dryad doi:10.5061/dryad.nvx0k6dv0
+  source: doi:10.18112/openneuro.ds007870.v1.3.4
+- what: MALD word recordings (Tucker et al. 2019)
+  source: doi:10.7939/r3-v0jr-rr12
+- what: MALD phoneme alignments of the words
+  source: doi:10.7939/r32n4zz8j
+- what: Item and probe tables of the experiment, from the paper's OSF project
+  source: https://osf.io/u56ea
+- what: SUBTLEX-US word frequencies (Brysbaert and New 2009)
+  source: https://github.com/words/subtlex-word-frequencies at commit 1b16b4c1f14be2c06549a7af5e609d3d4b03f17e
+- what: CMU Pronouncing Dictionary 0.7b
+  source: https://github.com/Alexir/CMUdict at commit 19b353184ea5fe46ba8b833e7ed2cd7e1d0bf9fa
+- what: FreeSurfer fsaverage brain, as distributed with MNE-Python
+  source: mne.datasets.fetch_fsaverage, MNE-Python 1.13.2
+outcomes:
+- claim: behavior-probe-accuracy-all
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: single_words.ipynb
+  output: finding-excluded-participants
+  notes: The mean and SD are over the 23 participants scored. The dataset holds the 18 included ones only;
+    the participants excluded for accuracy are not in it.
+- claim: behavior-probe-accuracy-included
+  outcome: reproduced
+  notebook: single_words.ipynb
+  output: claim:behavior-probe-accuracy-included
+  measured:
+  - 69.1
+  - 82.9
+  notes: Lowest 69.1% (sub-017), mean 82.9% over 18 participants and 97 probes. No participant has 13
+    correct, so no swapped hands had to be undone.
+- claim: methods-full-model-performance
+  outcome: partially_reproduced
+  notebook: single_words.ipynb
+  output: claim:methods-full-model-performance
+  measured:
+  - 3.7
+  - 0.249
+  notes: The correlation at the best source is 0.249. The explained variability there is 3.70% of the
+    l1 norm (D5 a) and 6.78% of the squares (D5 b), both above 2.9 +/- 0.29. With the 0.6 power scale
+    the values are 3.74%, 6.84% and 0.251. With the l1 error, in the region of interest only, they are
+    3.21%, 5.79% and 0.227.
+  deviations:
+  - Whole-area maps come from boosting on the squared error; the paper's l1 error was used in the region
+    of interest only, for computing time.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: methods-first-phoneme-not-separate
+  outcome: reproduced
+  notebook: single_words.ipynb
+  output: claim:methods-first-phoneme-not-separate
+  notes: One-tailed p for the split model being better is at least 0.999 under all five seeds (l1-norm
+    metric) and 0.997 with squares. The split model is worse, two-tailed p at most 0.0004 (l1 norm) and
+    0.0023 (squares).
+  seed_sensitive: false
+  deviations:
+  - Whole-area maps come from boosting on the squared error; the paper's l1 error was used in the region
+    of interest only, for computing time.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: fig3a-surprisal-improves-model
+  outcome: reproduced
+  notebook: single_words.ipynb
+  output: claim:fig3a-surprisal-improves-model
+  notes: p = 0.0001 one-tailed and 0.0002 two-tailed, largest t = 5.68, and at most 0.0006 in all readings
+    of D3 to D6 and all seeds (printed bound 0.001). In the region of interest, with the l1 error, the
+    gain is positive in 18 of 18 participants, t(17) = 7.09; without ICA in 17 of 18.
+  seed_sensitive: false
+  deviations:
+  - Whole-area maps come from boosting on the squared error; the paper's l1 error was used in the region
+    of interest only, for computing time.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: fig3a-surprisal-in-stg
+  outcome: reproduced
+  notebook: single_words.ipynb
+  output: claim:fig3a-surprisal-in-stg
+  notes: 'Main reading: 55 of 110 left and 71 of 108 right sources of the superior temporal gyrus are
+    significant (reading a) and the peak of the map lies in the right transverse temporal gyrus (reading
+    b). Reading a holds in every variant. Under three of the six combinations of predictors and metric
+    (linear with squares, and the 0.6 power scale with both metrics) the peak lies in precentral cortex,
+    so reading b holds only for part of them.'
+  assumed: true
+  deviations:
+  - Vowel stress stripped (D3 a), linear spectrograms (D4 a) and the l1-norm metric (D5 a) are assumed
+    to be the paper's choices. The first gives the printed correlation of the predictors, and the others
+    follow the paper's text.
+  - Whole-area maps come from boosting on the squared error; the paper's l1 error was used in the region
+    of interest only, for computing time.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: fig3a-entropy-no-improvement
+  outcome: reproduced
+  notebook: single_words.ipynb
+  output: claim:fig3a-entropy-no-improvement
+  notes: p = 0.224 one-tailed (0.223 to 0.228 over seeds; paper 0.260), and 0.0502 (0.6 power scale, squares)
+    to 0.38 one-tailed in the other readings. The two-tailed p on the l1-norm metric is 0.004 because
+    entropy lowers the prediction at some sources (lowest t = -5.83). In the region of interest alone
+    the gain is above 0, d = 0.61, p = 0.019.
+  seed_sensitive: false
+  deviations:
+  - Whole-area maps come from boosting on the squared error; the paper's l1 error was used in the region
+    of interest only, for computing time.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: fig3-surprisal-greater-than-entropy
+  outcome: reproduced
+  notebook: single_words.ipynb
+  output: claim:fig3-surprisal-greater-than-entropy
+  notes: p = 0.015 one-tailed (0.013 to 0.017 over seeds) and 0.033 two-tailed (paper 0.007). Every reading
+    is below 0.05 except the 0.6 power scale with squares, two-tailed, p = 0.091.
+  assumed: true
+  seed_sensitive: false
+  deviations:
+  - Linear spectrograms (D4 a) are assumed, since this paper states no transform, and the one-tailed test
+    on the l1-norm metric is the claims file's deciding reading. One combination of the other readings
+    is not significant.
+  - Whole-area maps come from boosting on the squared error; the paper's l1 error was used in the region
+    of interest only, for computing time.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: results-exclusions-do-not-matter
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: single_words.ipynb
+  output: finding-excluded-participants
+  notes: Needs the three participants excluded for low accuracy, whose recordings are not in the dataset.
+- claim: results-predictor-correlation-single-words
+  outcome: reproduced
+  notebook: single_words.ipynb
+  output: claim:results-predictor-correlation-single-words
+  measured: 0.389
+  notes: r = 0.389 with vowel stress stripped and 0.399 with stress kept, over 4,889 phonemes.
+  deviations:
+  - Words missing from the CMU dictionary take the pronunciation of the MALD alignment.
+- claim: results-predictor-correlation-continuous
+  outcome: not_reproduced
+  notebook: continuous_speech.ipynb
+  output: claim:results-predictor-correlation-continuous
+  measured: 0.476
+  notes: r = 0.476 with stress stripped and 0.474 with stress kept over 27,810 phonemes, against 0.41
+    +/- 0.041. Counting only words listed in SUBTLEX gives 0.509 and 0.505. The same code gives the printed
+    value for the single words. The notes of the claim ask which side a difference comes from; the phoneme
+    counts match the paper, so it lies in the lexicon or its handling of words missing from it, which
+    the paper does not describe.
+  deviations:
+  - The audiobook data were read from OpenNeuro ds007870, snapshot 1.3.4, in place of Dryad doi:10.5061/dryad.nvx0k6dv0,
+    whose files need an account. The phoneme counts equal the printed ones.
+  - Words of the audiobook that are absent from SUBTLEX count with a frequency of 1; the paper does not
+    say how it treated them.
+- claim: fig3b-effect-size-surprisal-single
+  outcome: reproduced
+  notebook: single_words.ipynb
+  output: claim:fig3b-effect-size-surprisal-single
+  measured: 1.67
+  notes: d = 1.67 (STG label, l1 norm), 1.63 (squares), 1.62 and 1.58 (with Heschl's gyrus). Fits on the
+    squared error give 1.32 to 1.60.
+  deviations:
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: fig3b-effect-size-entropy-single
+  outcome: partially_reproduced
+  notebook: single_words.ipynb
+  output: claim:fig3b-effect-size-entropy-single
+  measured: 0.61
+  notes: d = 0.61, 0.65, 0.58 and 0.61 in the readings of D7 and D5 with the l1 error, outside 0.39 +/-
+    0.039 and below 0.8. Fits on the squared error give 0.38 to 0.71; two of them, with vowel stress kept
+    (0.41 and 0.38), are within tolerance.
+  deviations:
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: fig3-roi-hemispheres-single
+  outcome: reproduced
+  notebook: single_words.ipynb
+  output: claim:fig3-roi-hemispheres-single
+  notes: Surprisal t(17) = -0.10, p = 0.923; entropy t(17) = -0.40, p = 0.693. No reading or variant is
+    below 0.05.
+  deviations:
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: fig3-roi-hemispheres-continuous
+  outcome: reproduced
+  notebook: continuous_speech.ipynb
+  output: claim:fig3-roi-hemispheres-continuous
+  notes: Surprisal t(11) = -1.73, p = 0.112; entropy t(11) = 0.85, p = 0.413. The other readings give
+    p of 0.078 or more.
+  deviations:
+  - The audiobook data were read from OpenNeuro ds007870, snapshot 1.3.4, in place of Dryad doi:10.5061/dryad.nvx0k6dv0,
+    whose files need an account. The phoneme counts equal the printed ones.
+  - The ICA components removed are those stored with the audiobook data.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+- claim: fig3b-ratio-single-words
+  outcome: not_reproduced
+  notebook: single_words.ipynb
+  output: claim:fig3b-ratio-single-words
+  measured:
+  - 0.34
+  - 0.58
+  notes: Mean 0.34, SD 0.58 (STG label, l1 norm); the other readings with the l1 error give means of 0.31
+    to 0.38 and SDs of 0.57 to 0.63. The mean is outside 0.10 +/- 0.14 in all of them and the SD is within
+    tolerance. The ratio is unstable. Variants fitted on the squared error range from -0.08 to 0.56, and
+    some have a mean within tolerance (0.14 to 0.24).
+  deviations:
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: results-syllables-surprisal-greater
+  outcome: partially_reproduced
+  notebook: single_words.ipynb
+  output: claim:results-syllables-surprisal-greater
+  notes: Multisyllabic words t(17) = 4.11, p = 0.0007; monosyllabic words t(17) = 1.27, p = 0.220, in
+    the same direction. Both definitions of a monosyllabic word (436 and 435 words; the paper counts 453),
+    both labels and both metrics agree.
+  deviations:
+  - These models were fitted on the squared error only, for computing time.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: fig3d-continuous-surprisal
+  outcome: reproduced
+  notebook: continuous_speech.ipynb
+  output: claim:fig3d-continuous-surprisal
+  notes: p = 0.0002 one-tailed, largest t = 7.08, and at most 0.0015 in all readings. All 4,096 sign changes
+    of the 12 listeners are used, so no seed enters.
+  deviations:
+  - Whole-area maps come from boosting on the squared error; the paper's l1 error was used in the region
+    of interest only, for computing time.
+  - The audiobook data were read from OpenNeuro ds007870, snapshot 1.3.4, in place of Dryad doi:10.5061/dryad.nvx0k6dv0,
+    whose files need an account. The phoneme counts equal the printed ones.
+  - The ICA components removed are those stored with the audiobook data.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+- claim: fig3d-continuous-entropy
+  outcome: reproduced
+  notebook: continuous_speech.ipynb
+  output: claim:fig3d-continuous-entropy
+  notes: p = 0.0002 one-tailed, largest t = 9.54, and at most 0.0010 in all readings. All 4,096 sign changes
+    are used.
+  deviations:
+  - Whole-area maps come from boosting on the squared error; the paper's l1 error was used in the region
+    of interest only, for computing time.
+  - The audiobook data were read from OpenNeuro ds007870, snapshot 1.3.4, in place of Dryad doi:10.5061/dryad.nvx0k6dv0,
+    whose files need an account. The phoneme counts equal the printed ones.
+  - The ICA components removed are those stored with the audiobook data.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+- claim: fig3-continuous-surprisal-entropy-equal
+  outcome: not_reproduced
+  notebook: continuous_speech.ipynb
+  output: claim:fig3-continuous-surprisal-entropy-equal
+  notes: Two-tailed p = 0.027 (one-tailed 0.013) with surprisal larger at 68 right-hemisphere sources;
+    squares 0.022. With the 0.6 power scale p = 0.050 (0.0503) and 0.053, which would be reproduced. The
+    paper prints 0.720. All 4,096 sign changes are used.
+  assumed: true
+  deviations:
+  - Linear spectrograms (D4 a) are assumed, as this paper states no transform. The papers it builds on
+    use the power 0.6. The outcome changes with the 0.6 power scale.
+  - Whole-area maps come from boosting on the squared error; the paper's l1 error was used in the region
+    of interest only, for computing time.
+  - The audiobook data were read from OpenNeuro ds007870, snapshot 1.3.4, in place of Dryad doi:10.5061/dryad.nvx0k6dv0,
+    whose files need an account. The phoneme counts equal the printed ones.
+  - The ICA components removed are those stored with the audiobook data.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+- claim: fig3c-effect-sizes-continuous
+  outcome: reproduced
+  notebook: continuous_speech.ipynb
+  output: claim:fig3c-effect-sizes-continuous
+  measured:
+  - 2.03
+  - 1.86
+  notes: d = 2.03 for surprisal and 1.86 for entropy (STG label, l1 norm); 1.97 and 1.81 with squares.
+    With Heschl's gyrus entropy is 1.97 and 1.92, just outside its tolerance.
+  deviations:
+  - The audiobook data were read from OpenNeuro ds007870, snapshot 1.3.4, in place of Dryad doi:10.5061/dryad.nvx0k6dv0,
+    whose files need an account. The phoneme counts equal the printed ones.
+  - The ICA components removed are those stored with the audiobook data.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+- claim: fig3bc-ratio-higher-continuous
+  outcome: not_reproduced
+  notebook: continuous_speech.ipynb
+  output: claim:fig3bc-ratio-higher-continuous
+  measured: 0.51
+  notes: Mean 0.51 (SD 0.28) for continuous speech against 0.34 (SD 0.58) for single words, t(28) = 0.95,
+    p = 0.351. The other readings give p of 0.27 to 0.55. The direction is the paper's; neither the test
+    nor the mean (0.68 +/- 0.13) holds.
+  deviations:
+  - The audiobook data were read from OpenNeuro ds007870, snapshot 1.3.4, in place of Dryad doi:10.5061/dryad.nvx0k6dv0,
+    whose files need an account. The phoneme counts equal the printed ones.
+  - The ICA components removed are those stored with the audiobook data.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+- claim: fig4-effect-sizes-matched
+  outcome: partially_reproduced
+  notebook: continuous_speech.ipynb
+  output: claim:fig4-effect-sizes-matched
+  measured:
+  - 1.36
+  - 1.64
+  notes: d = 1.36 for surprisal (within tolerance) and 1.64 for entropy (outside 1.36 +/- 0.136), both
+    lower than with the full data (2.03 and 1.86). The other three readings give 1.39 to 1.47 and 1.66
+    to 1.71. One variant on the squared error with vowel stress kept (1.34 and 1.48) has both within tolerance.
+    In three listeners (04, 05 and 06) segments 6 and 7 last 1.26 to 1.27 s longer by their triggers than
+    the segment itself, which the audiobook dataset does not explain; the start triggers were used.
+  deviations:
+  - The audiobook data were read from OpenNeuro ds007870, snapshot 1.3.4, in place of Dryad doi:10.5061/dryad.nvx0k6dv0,
+    whose files need an account. The phoneme counts equal the printed ones.
+  - The ICA components removed are those stored with the audiobook data.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+- claim: fig4-ratio-higher-matched
+  outcome: reproduced
+  notebook: continuous_speech.ipynb
+  output: claim:fig4-ratio-higher-matched
+  measured: 1.15
+  notes: Mean 1.15 (SD 0.98) for segments 5 and 6 against 0.34 for single words, t(28) = 2.89, p = 0.007.
+    The other readings give p of 0.007 to 0.021.
+  deviations:
+  - The audiobook data were read from OpenNeuro ds007870, snapshot 1.3.4, in place of Dryad doi:10.5061/dryad.nvx0k6dv0,
+    whose files need an account. The phoneme counts equal the printed ones.
+  - The ICA components removed are those stored with the audiobook data.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+- claim: fig5a-two-peaks
+  outcome: reproduced
+  notebook: single_words.ipynb
+  output: claim:fig5a-two-peaks
+  measured:
+  - 90
+  - 360
+  notes: 'Average of the hemispheres: maxima at 90 and 360 ms (reading a), midpoints at half height at
+    110 and 355 ms (reading b). Left 90 and 360 ms, right 150 and 320 ms.'
+  deviations:
+  - The TRFs are those fitted on the squared error, since the region reaches beyond the region of interest;
+    where both exist they correlate at 0.79 to 0.95 with the l1 fits.
+  - The mirror-symmetric region was built with FreeSurfer's left-right registered spheres in place of
+    the fsaverage_sym brain.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: fig5b-peaks-in-stg
+  outcome: not_reproduced
+  notebook: single_words.ipynb
+  output: claim:fig5b-peaks-in-stg
+  notes: With windows of 50 ms on each side none of the four maxima lies in the superior temporal or Heschl's
+    gyrus; with windows at half height one does, the late one on the right. The others lie in postcentral
+    and supramarginal cortex, 11 to 17 mm away. The largest value inside the two gyri is 77 to 100% of
+    the maximum, and the late maximum on the right is a near tie. Two of four, which would be partially
+    reproduced, is not reached with either window.
+  assumed: true
+  deviations:
+  - The place of the largest value is assumed as the measure of a map the paper judged by eye (the claims
+    file's measure).
+  - The TRFs are those fitted on the squared error, since the region reaches beyond the region of interest;
+    where both exist they correlate at 0.79 to 0.95 with the l1 fits.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: fig5c-current-directions
+  outcome: reproduced
+  notebook: single_words.ipynb
+  output: claim:fig5c-current-directions
+  notes: Left +0.0158 at 90 ms and -0.0111 at 360 ms; right +0.0037 and -0.0059, with the same signs without
+    centring (D8 b). At the right hemisphere's own early maximum, 150 ms, the current already points down.
+  deviations:
+  - The TRFs are those fitted on the squared error, since the region reaches beyond the region of interest;
+    where both exist they correlate at 0.79 to 0.95 with the l1 fits.
+  - The mirror-symmetric region was built with FreeSurfer's left-right registered spheres in place of
+    the fsaverage_sym brain.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: fig5c-early-peak-not-significant-right
+  outcome: reproduced
+  notebook: single_words.ipynb
+  output: claim:fig5c-early-peak-not-significant-right
+  notes: Right hemisphere, 0 to 100 ms, smallest p = 0.074 at 60 ms (0.069 to 0.074 over seeds), 0.204
+    without centring. Left hemisphere, smallest p = 0.0006 at 70 ms.
+  seed_sensitive: false
+  deviations:
+  - The TRFs are those fitted on the squared error, since the region reaches beyond the region of interest;
+    where both exist they correlate at 0.79 to 0.95 with the l1 fits.
+  - The mirror-symmetric region was built with FreeSurfer's left-right registered spheres in place of
+    the fsaverage_sym brain.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: fig5c-no-hemisphere-difference
+  outcome: not_reproduced
+  notebook: single_words.ipynb
+  output: claim:fig5c-no-hemisphere-difference
+  notes: Smallest p = 0.026 at 110 ms (0.026 to 0.031 over seeds), 0.017 without centring; the paper prints
+    0.063 at 70 ms.
+  seed_sensitive: false
+  deviations:
+  - The TRFs are those fitted on the squared error, since the region reaches beyond the region of interest;
+    where both exist they correlate at 0.79 to 0.95 with the l1 fits.
+  - The mirror-symmetric region was built with FreeSurfer's left-right registered spheres in place of
+    the fsaverage_sym brain.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+- claim: fig5d-dipole-auditory-cortex
+  outcome: partially_reproduced
+  notebook: single_words.ipynb
+  output: claim:fig5d-dipole-auditory-cortex
+  notes: 'With both readings of D8 the largest weight lies in the transverse temporal (Heschl''s) gyrus
+    on the right and in the supramarginal gyrus on the left, 11 mm from the superior temporal and Heschl''s
+    gyri, whose own largest weight is 99% of it. Both are near ties, and the outcome is fragile: in a
+    development run of the same code, whose ICA differed slightly, the maximum on the right lay in the
+    supramarginal gyrus too, which would be not reproduced. Of the region, 24% (left) and 22% (right)
+    lies in those labels. The mean current points forward and up.'
+  assumed: true
+  deviations:
+  - The place of the largest absolute weight is assumed as the measure of a map the paper judged by eye
+    (the claims file's measure).
+  - The TRFs are those fitted on the squared error, since the region reaches beyond the region of interest;
+    where both exist they correlate at 0.79 to 0.95 with the l1 fits.
+  - The mirror-symmetric region was built with FreeSurfer's left-right registered spheres in place of
+    the fsaverage_sym brain.
+  - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
+    by frontal weight and kurtosis), because the paper removed components by inspection and lists none
+    (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
+    and is an assumption.
+  - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
+    of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  - The forward model has one layer and the inverse depth weighting 0.8, the software's defaults, and
+    the midline regions left out were listed here, as the paper names them only in part.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: single_words.ipynb
+  output: finding-excluded-participants
+  statement: The dataset holds the 18 participants the paper included. The six others of the 24 recorded,
+    three of them excluded for low probe accuracy, are not in it, so the paper's group accuracy and its
+    statement that the exclusions do not matter cannot be tested.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: single_words.ipynb
+  output: finding-reversed-hands
+  statement: The participant the paper describes as having swapped hands (13 of 97 correct) cannot be
+    found. No participant has 13 correct, nor 84. The response codes are described only as button response
+    codes, and nothing says which button means related or whether answers were recoded.
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not list the ICA components removed or their number, the parameters of signal
+    space separation, the exponent of the spectrogram scale, or how words missing from the frequency list
+    were treated.
+- kind: methods_unavailable
+  about: paper
+  statement: The definition behind the paper's 453 monosyllabic words is not given. The stimulus table
+    on OSF has 436 words of one syllable, and the CMU dictionary gives 435.
+- kind: paper_inconsistency
+  about: paper
+  statement: The comparisons of surprisal with entropy for mono- and multisyllabic words are printed with
+    28 degrees of freedom, but are within 18 participants. The printed p = 0.027 for t = 2.42 fits 17.
+- kind: metadata_insufficient
+  severity: major
+  versions:
+  - 1.0.0
+  fixed_in: 1.1.0
+  notebook: single_words.ipynb
+  output: finding-versions
+  statement: Snapshot 1.0.0, the version the paper cites, has no word, probe or response columns in its
+    event tables, so a trigger cannot be linked to the word that was played. Snapshot 1.1.0 adds them.
+    Its change log also says that corrupted MEG files were fixed, and all 18 word recordings differ between
+    the two; what was wrong with the earlier files was not examined.
+- kind: other
+  about: data
+  severity: minor
+  notebook: single_words.ipynb
+  output: sanity
+  statement: The pause between the end of a word and the next trigger is 286 ms in the median (266 to
+    308 ms over trials), where the paper gives 267 ms between trials.
