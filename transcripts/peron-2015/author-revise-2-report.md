@@ -1,27 +1,27 @@
-I made no outcome changes and proposed none. The verifier agreed with all 43 outcomes in round 2, and the new check it asked for leaves the whisking result outside the tolerance, though only just. `python tools/entry.py all entries/peron-2015` passes (the notebook runs in 33 s) and `check` reports 0 errors.
+The round-2 revision is written and `entry.py check` gives 0 errors, but I did not complete a full `entry.py all`. The learning, seeds and detector notebooks have not been executed in their final form.
 
-**The new whisking check.** The verifier asked for reading (a), the per-trial angle range, with tracking jumps lasting three or more samples removed. A new cell (34) and new masks in `ssc1.py` do this two ways:
-- **Jump mask:** a step of more than 30° in one 2 ms sample that comes back within 25 samples, plus five other step and duration values.
-- **Running-median filters:** windows of 11 and 21 samples.
+## Outcomes
+- **Unchanged:** all 51 outcomes and measured values are as they were.
+- **One proposed change:** `fig6h-days-different` is proposed as `reproduced`. With all frames it is within tolerance under all five seeds. It is not robust to every reading: using only red-nucleus neurons, the first value is 46 and misses the tolerance.
 
-What the numbers show:
-- **Where the jumps are:** nearly all in an229717. They are in 116 of its 183 trials, against 9 of 764 and 4 of 496 in the other two mice. Its 99.9th percentile step is 34.5°, against 4.5° to 7.0° in the other sessions.
-- **Reading (a) without the jumps:** 69.7 to 70.1 with the jump mask, and 69.2 with all the error masks together. The upper bound is 68.8.
-- **What brings it inside:** only the 21-sample median, which gives 68.6 (68.3 with every mask). That filter also cuts real whisk peaks. It flags 79 trials of an197522, a mouse with no jumps (largest steps 9.1° to 11.3°), and lowers it from 70.1 to 69.0.
-- **Conclusion:** under every cleaning that removes only tracking errors, the result misses by 0.4° to 1.3°, so `not_reproduced` stands. The notes now say the miss is narrow, and that whether a cleaned reading lands inside depends on a choice the paper does not describe.
+## Added
+- **Seeds notebook:** touch and whisking fractions of Figure 6B on all neurons under four more seeds.
+    - Touch misses the 0.10 bound narrowly with the main seed (0.0987, 0.1017, 0.0972) and meets the criterion with the other four.
+    - Whisking holds under all five.
+- **Detector notebook:** decoder chance level, the effect of the rebuilt event detector, and further readings of Figures 6H and S7. S7 is not reproduced under any reading.
+- **Learning notebook:** red-nucleus results for every learning claim.
+- **New critical finding (19):** in `an171923_2012_06_04` the imaging trials are labelled one too high in the whole session. The volume model now realigns it. This moved pooled values by about 0.001, for example whisking from 20.0% to 19.9%. No verifier has reviewed this finding yet.
 
-**Text corrected in the notebook, README and attempt record:**
-- I removed the sentences the verifier found unsupported: "71.7 to 74.1", "tracking errors do not explain the miss" and "most of reading (a) is real whisking".
-- They now give the steady fall with the angle threshold: 74.1 at 88°, 72.4 at 85°, 70.3 at 80°, 67.4 at 70°.
-- "29.0 to 77.0" is now "28.6 to 77.0".
-- The summary and the tracking-error finding now list the multi-sample jumps.
-- The question to the paper's authors now cites 69.2.
-- I removed the unsupported "45 TIFFs and nothing else" from the fig2e note. It now says only what the data description says about the imaging archives.
+## Corrected
+- The details of finding 2, the wording the report quoted, several round-1 responses and the README.
+- The red-nucleus neuropil fraction is now given as 0.166 or 0.167, because one neuron near the threshold differs between runs.
 
-**Recorded:** a round-2 entry under `verifications` in `attempts/peron-2015-01.yaml`, with the verifier's reasons for all 43 claims and my response to each.
+## Not done
+- **Full run:** the runner was about half as fast as before, and a hung timing script cost about an hour.
+- **Run in full:** the main (20 min), neuropil (10 min) and controls notebooks. I made a one-sentence text fix to the neuropil notebook after its run.
+- **Not run in full:** learning, seeds and detector. Their numbers come from development runs of the same helper functions and, for unchanged parts of learning, from the earlier run. I tested their code cells with saved or stand-in results in place of the heavy passes.
+- **Executed copies:** the learning copy is the old version, seeds and detector have none, and the stamp in `executed/` no longer matches the entry.
 
-**Not done:**
-- **No question added to `questions/peron-2015.yaml`:** the verifier found no misreading of the paper. It noted the degree signs in the claims file are garbled, but the numbers are legible and the criterion is unaffected.
-- **Imaging archive contents (point C5) not listed:** that would mean streaming a multi-GB archive, and it bears only on the wording of the fig2e note, which I changed instead.
+**Next step:** the workflow needs to run the whole entry, and the text of those three notebooks should be checked against its output. The runtimes in `entry.yaml` total about 2.5 hours and may be low on a runner this slow; main is listed at 16 minutes and took 20.
 
-Nothing is committed, as instructed.
+Nothing was committed or pushed. The claims file is untouched, and `questions/peron-2015.yaml` needed no change.
