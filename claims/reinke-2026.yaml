@@ -43,7 +43,8 @@
 #   procedure; a participant needs more than 100 valid epochs in each task. From each participant's
 #   ERP per task, per electrode: for faces and emotional faces, the peak-to-peak amplitude, the
 #   difference between the P1 (90 to 130 ms) and the subsequent N1/N170 peak (130 to 220 ms), signed
-#   as N1 minus P1 so that a larger deflection is more negative; for words, the mean amplitude at 130
+#   as N1 minus P1 so that a larger deflection is more negative (the paper does not print the sign;
+#   it follows from its rule that the more negative side is the dominant one); for words, the mean amplitude at 130
 #   to 220 ms. The amplitudes are then averaged over left (O1, P3, P7) and right (O2, P4, P8)
 #   electrodes. The side with the more negative value is the side of lateralization; there is no
 #   threshold and no asymmetry index. Typical is left for words and right for both face tasks.
@@ -56,8 +57,10 @@
 # [B] Between groups (Methods, Analysis). Chi-square test of independence on the group by pattern
 #   table, p by Monte Carlo simulation with 10,000 permutations (R chisq.test), alpha 0.05. Effect
 #   size, bias-corrected Cramer's V. Residuals (SRM) count as significant beyond |2|.
-# [W] Within a group (Methods, Analysis). Chi-square test that the patterns are equally frequent,
-#   same simulation; then the same test on each pair of patterns, Holm-corrected, alpha 0.05.
+# [W] Within a group. Chi-square test over all patterns (Results, Hemispheric segregation by
+#   handedness (left and right), paragraph 2; the Methods name only the pairwise tests), that they are
+#   equally frequent (from the arithmetic), same simulation; then the same test on each pair of
+#   patterns, Holm-corrected, alpha 0.05 (Methods, Analysis).
 # [N] Binomial tests (Methods, Analysis). Per group and task, the number of typical participants
 #   against 50%, Holm-corrected across groups and tasks.
 #
@@ -100,7 +103,11 @@
 #
 # Tolerances. 10% of the reported value, or one participant of the group (100/N percentage points)
 # where that is larger, because the paper's percentages are counts of people and cannot differ by
-# less than one person. For the sample of 98, one participant is 1.02 points.
+# less than one person. The paper prints rounded shares, so 0.05 is added to a tolerance of one
+# participant, rounded up; without it a count one person away can fall outside (3 of 98 is 3.06%,
+# against a printed 2.0%). For the sample of 98 this gives 1.08 points. It never admits a
+# difference of two people. Two printed values are not the rounded share of any count (27% for 5 of
+# 18, 32.8% for 7 of 22); their tolerance reaches one participant either side of that count.
 #
 # Disagreements inside the paper, for the author:
 #   - Results, "all patterns", says that reversed language is the most common 1rFS pattern for
@@ -120,7 +127,9 @@
 #     and 4.1% by mean amplitude, from the figures).
 #   - Supplement B says that TFS is reduced in each group. Its Supplementary Figures 3 and 6 print the
 #     share of the main analysis (Table 5) for left-handed males by both measures (15.4%) and for
-#     right-handed females by peak-to-peak (27.8%); it is lower in the other groups.
+#     right-handed females by peak-to-peak (27.8%); it is lower in the other groups. It also says that
+#     reversed language is more prevalent "across all groups" by peak-to-peak; Supplementary Figure 3
+#     prints the share of Table 5 for right-handed females (27.8%) and left-handed males (23.1%).
 schema_version: 2
 paper: doi:10.3389/fpsyg.2026.1879495
 claims:
@@ -225,7 +234,7 @@ claims:
   expected:
   - quantity: typical, emotional faces, left-handed females
     value: 28.6
-    tolerance: 7.14
+    tolerance: 7.20
     unit: '%'
   - quantity: typical, emotional faces, mixed-handed females
     value: 76.2
@@ -316,11 +325,11 @@ claims:
     unit: '%'
   - quantity: atypical, emotional faces, left-handed females
     value: 71.4
-    tolerance: 7.14
+    tolerance: 7.20
     unit: '%'
   - quantity: atypical, emotional faces, left-handed males
     value: 53.8
-    tolerance: 7.69
+    tolerance: 7.75
     unit: '%'
   criterion: Classes from [M]. Shares of atypical participants. Reproduced when every value is within
     tolerance and each is above 50%. Partially reproduced when only part of this holds. A description,
@@ -361,23 +370,23 @@ claims:
     unit: '%'
   - quantity: emotional faces reversed
     value: 9.2
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: rTFS
     value: 6.1
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: language and emotional faces reversed
     value: 3.1
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: faces and language reversed
     value: 2.0
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: faces reversed
     value: 2.0
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   criterion: Patterns from [M] and [P]. Shares of the 98 participants. Reproduced when every value is
     within tolerance and all eight patterns occur. Partially reproduced when at least four of the seven
@@ -402,7 +411,7 @@ claims:
   expected:
   - quantity: participants with rTFS
     value: 6.1
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   criterion: Patterns from [M] and [P]. The split patterns with reversed language are faces and language
     reversed, and emotional faces and language reversed. Reproduced when every value is within tolerance
@@ -425,8 +434,8 @@ claims:
     unit: '%'
   criterion: Patterns from [M] and [P]. Shares of the 98 participants with 1rFS and with 2rFS. The expected
     totals are the sums of the printed shares' counts (Table 5, 25 and 31 of 98). Reproduced when every
-    value is within tolerance and 2rFS is at least as frequent as 1rFS. Partially reproduced when only
-    part of this holds. The paper reports no test of the two in the whole sample.
+    value is within tolerance, 2rFS is at least as frequent as 1rFS, and the most frequent of the eight
+    patterns after TFS is one with two reversals. Partially reproduced when only part of this holds. The paper reports no test of the two in the whole sample.
 - id: disc-language-faces-same-hemisphere
   statement: Language and faces lie in the same hemisphere in 45.9% of participants.
   source: Discussion, paragraph 3
@@ -591,7 +600,7 @@ claims:
     unit: '%'
   - quantity: TFS, left-handers
     value: 18.5
-    tolerance: 3.7
+    tolerance: 3.76
     unit: '%'
   criterion: Patterns from [M] and [P]. Three groups from [H]; residuals [B] of the table of three groups
     by four patterns. Reproduced when every value is within tolerance and the residual of TFS in left-handers
@@ -744,11 +753,11 @@ claims:
     unit: '%'
   - quantity: rTFS, females
     value: 5.7
-    tolerance: 1.89
+    tolerance: 1.94
     unit: '%'
   - quantity: rTFS, males
     value: 6.7
-    tolerance: 2.22
+    tolerance: 2.28
     unit: '%'
   criterion: Patterns from [M] and [P]. Shares per sex. Reproduced when every value is within tolerance
     and TFS is more frequent in females than in males and rTFS is the rarest of the four patterns in
@@ -843,7 +852,7 @@ claims:
     unit: '%'
   - quantity: 1rFS, mixed-handed females
     value: 9.5
-    tolerance: 4.76
+    tolerance: 4.82
     unit: '%'
   criterion: Patterns from [M] and [P]. Females, three groups from [H]; residuals [B] of the table of
     three groups by four patterns. Reproduced when every value is within tolerance and in mixed-handed
@@ -863,7 +872,7 @@ claims:
     unit: '%'
   - quantity: TFS, left-handed males
     value: 15.4
-    tolerance: 7.69
+    tolerance: 7.75
     unit: '%'
   - quantity: TFS, mixed-handed males
     value: 10.0
@@ -881,7 +890,7 @@ claims:
   expected:
   - quantity: 2rFS, left-handed males
     value: 46.2
-    tolerance: 7.69
+    tolerance: 7.75
     unit: '%'
   - quantity: 2rFS, mixed-handed males
     value: 50.0
@@ -976,19 +985,20 @@ claims:
   expected:
   - quantity: faces and emotional faces reversed, left-handed males
     value: 30.8
-    tolerance: 7.69
+    tolerance: 7.75
     unit: '%'
   - quantity: language and faces reversed, left-handed males
     value: 7.7
-    tolerance: 7.69
+    tolerance: 7.75
     unit: '%'
   - quantity: emotional faces and language reversed, left-handed males
     value: 7.7
-    tolerance: 7.69
+    tolerance: 7.75
     unit: '%'
   criterion: Patterns from [M] and [P]. Males, three groups from [H], the eight patterns. Reproduced
-    when every value is within tolerance and no right- or mixed-handed male shows either other 2rFS
-    pattern. Partially reproduced when only part of this holds.
+    when every value is within tolerance, left-handed males show all three 2rFS patterns with faces
+    and emotional faces reversed the most frequent, and no right- or mixed-handed male shows either
+    other 2rFS pattern. Partially reproduced when only part of this holds.
 - id: fig7-females-2rfs-left-crowding
   statement: In females the most common 2rFS pattern is faces and emotional faces reversed (all functions
     left), shown in all three handedness groups. Faces and language reversed occurs only in right-handed
@@ -1002,16 +1012,16 @@ claims:
   expected:
   - quantity: faces and language reversed, right-handed females
     value: 5.6
-    tolerance: 5.56
+    tolerance: 5.61
     unit: '%'
   - quantity: emotional faces and language reversed, left-handed females
     value: 14.3
-    tolerance: 7.14
+    tolerance: 7.20
     unit: '%'
   criterion: Patterns from [M] and [P]. Females, three groups from [H], the eight patterns. Reproduced
     when every value is within tolerance and faces and emotional faces reversed is the most frequent
     2rFS pattern over all females and occurs in each group, and among females each of the other two
-    occurs only in the group named. Partially reproduced when only part of this holds.
+    occurs in the group named and in no other. Partially reproduced when only part of this holds.
 - id: fig7-language-reversal-most-common-1rfs
   statement: Among patterns with one reversal, reversed language (all functions right) is the most common
     in both sexes. It is shown by 9.1%, 20% and 23.1% of right-, mixed- and left-handed males and by
@@ -1026,7 +1036,7 @@ claims:
   expected:
   - quantity: language reversed, right-handed males
     value: 9.1
-    tolerance: 4.55
+    tolerance: 4.60
     unit: '%'
   - quantity: language reversed, mixed-handed males
     value: 20
@@ -1034,19 +1044,19 @@ claims:
     unit: '%'
   - quantity: language reversed, left-handed males
     value: 23.1
-    tolerance: 7.69
+    tolerance: 7.75
     unit: '%'
   - quantity: language reversed, right-handed females
     value: 27
-    tolerance: 5.56
+    tolerance: 6.39
     unit: '%'
   - quantity: language reversed, mixed-handed females
     value: 4.8
-    tolerance: 4.76
+    tolerance: 4.82
     unit: '%'
   - quantity: language reversed, left-handed females
     value: 7.1
-    tolerance: 7.14
+    tolerance: 7.20
     unit: '%'
   criterion: Patterns from [M] and [P]. Three groups from [H], the eight patterns. Reproduced when every
     value is within tolerance and reversed language is the most frequent of the three 1rFS patterns
@@ -1103,7 +1113,7 @@ claims:
   expected:
   - quantity: emotional faces and language reversed, left-handed females
     value: 14.3
-    tolerance: 7.14
+    tolerance: 7.20
     unit: '%'
   - quantity: TFS, mixed-handed females
     value: 66.7
@@ -1111,7 +1121,7 @@ claims:
     unit: '%'
   - quantity: language reversed, right-handed females
     value: 27.8
-    tolerance: 5.56
+    tolerance: 5.61
     unit: '%'
   criterion: Patterns from [M] and [P]. Females, three groups from [H]; residuals [B] of the table of
     three groups by eight patterns. Reproduced when every value is within tolerance and the three residuals
@@ -1203,23 +1213,23 @@ claims:
     unit: '%'
   - quantity: P1, words right, faces and emotional faces left
     value: 10.2
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: P1, words and faces left, emotional faces right
     value: 5.1
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: P1, words and emotional faces left, faces right
     value: 5.1
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: P1, words and faces right, emotional faces left
     value: 3.1
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: P1, words and emotional faces right, faces left
     value: 1.0
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   criterion: Mean amplitude at 90 to 130 ms in all three tasks (Methods, Exploratory analysis, with
     the P1 window of Data preparation), averaged over left and right electrodes as in [M]; the side
@@ -1272,7 +1282,7 @@ claims:
     unit: '%'
   - quantity: P1 all right, left-handed males
     value: 7.7
-    tolerance: 7.69
+    tolerance: 7.75
     unit: '%'
   criterion: Mean amplitude at 90 to 130 ms in all three tasks (Methods, Exploratory analysis, with
     the P1 window of Data preparation), averaged over left and right electrodes as in [M]; the side
@@ -1315,7 +1325,7 @@ claims:
     unit: '%'
   - quantity: typical, words, peak-to-peak, left-handed females
     value: 71.4
-    tolerance: 7.14
+    tolerance: 7.20
     unit: '%'
   criterion: Supplement B measure, peak-to-peak amplitude in all three tasks, otherwise as in [M]. Words
     task. "Right-handers" are right-handed males, whose values these are in Supplementary Figures 1
@@ -1349,19 +1359,19 @@ claims:
     unit: '%'
   - quantity: rTFS
     value: 10.2
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: faces and language reversed
     value: 1.0
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: faces reversed
     value: 3.1
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: emotional faces and language reversed
     value: 3.1
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   criterion: Supplement B measure, peak-to-peak amplitude in all three tasks, otherwise as in [M]. Patterns
     from [P], shares of the 98 participants. Reproduced when every value is within tolerance and language
@@ -1390,11 +1400,11 @@ claims:
     unit: '%'
   - quantity: typical, emotional faces, mean amplitude, right-handed males
     value: 31.8
-    tolerance: 4.55
+    tolerance: 4.60
     unit: '%'
   - quantity: typical, faces, mean amplitude, right-handed males
     value: 32.8
-    tolerance: 4.55
+    tolerance: 5.6
     unit: '%'
   criterion: Supplement B measure, mean amplitude at 130 to 220 ms in all three tasks, otherwise as
     in [M]. The first two values by the main measure [M] and the next two by the mean amplitude. The
@@ -1403,15 +1413,23 @@ claims:
     half of right-handed males, right-handed females and mixed-handed females are typical in both face
     tasks, against more than half by the main measure. Partially reproduced when only part of this holds.
 - id: supb-mean-mixed-males-unchanged
-  statement: In mixed-handed males the choice of measure makes little difference for the face tasks,
-    with 80% (emotional faces) and 70% (faces) atypical by the mean amplitude against 70% in the main
-    analysis.
+  statement: In left- and mixed-handed males the choice of measure makes little difference for the face
+    tasks. In mixed-handed males 80% (emotional faces) and 70% (faces) are atypical by the mean amplitude,
+    against 70% in the main analysis.
   source: Supplement B, Mean amplitude across all tasks, Patterns of Hemispheric Asymmetry across Tasks,
     paragraph 1; Supplementary Figure 4
   quote: left- and mixed-handed males show very similar percentages when using the peak-to-peak (main)
     analysis or the mean amplitude (70% atypical lateralization the main analysis vs. 80% and 70% atypical
     lateralization in the emotional faces and faces task, respectively, using the mean amplitude)
   expected:
+  - quantity: atypical, emotional faces, main measure, mixed-handed males
+    value: 70
+    tolerance: 10.0
+    unit: '%'
+  - quantity: atypical, faces, main measure, mixed-handed males
+    value: 70
+    tolerance: 10.0
+    unit: '%'
   - quantity: atypical, emotional faces, mean amplitude, mixed-handed males
     value: 80
     tolerance: 10.0
@@ -1420,10 +1438,29 @@ claims:
     value: 70
     tolerance: 10.0
     unit: '%'
+  - quantity: atypical, emotional faces, main measure, left-handed males
+    value: 53.8
+    tolerance: 7.75
+    unit: '%'
+  - quantity: atypical, faces, main measure, left-handed males
+    value: 38.5
+    tolerance: 7.75
+    unit: '%'
+  - quantity: atypical, emotional faces, mean amplitude, left-handed males
+    value: 61.5
+    tolerance: 7.75
+    unit: '%'
+  - quantity: atypical, faces, mean amplitude, left-handed males
+    value: 38.5
+    tolerance: 7.75
+    unit: '%'
   criterion: Supplement B measure, mean amplitude at 130 to 220 ms in all three tasks, otherwise as
-    in [M]. Left-handed males have 61.5% atypical emotional faces and 38.5% atypical faces by the mean
-    amplitude in Supplementary Figure 4, against 53.8% and 38.5% in Supplementary Figure 1; these are
-    reported beside the values below. Reproduced when both values are within tolerance.
+    in [M], beside the main measure [M]. The text gives numbers only for mixed-handed males; those of
+    left-handed males are printed in Supplementary Figures 1 (main measure) and 4 (mean amplitude).
+    "Very similar" has no test or bound in the paper. In those figures the number atypical differs between
+    the measures by at most one participant per group and task. Reproduced when every value is within
+    tolerance. Partially reproduced when only part of this holds. The change between the measures is
+    given in participants.
 - id: supb-mean-pattern-distribution
   statement: With the mean amplitude in all tasks, faces and emotional faces reversed (all functions
     left) is by far the most common pattern (51.0%), and TFS falls to 14.3%.
@@ -1449,19 +1486,19 @@ claims:
     unit: '%'
   - quantity: rTFS
     value: 8.2
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: emotional faces and language reversed
     value: 5.1
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: faces reversed
     value: 5.1
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   - quantity: faces and language reversed
     value: 1.0
-    tolerance: 1.02
+    tolerance: 1.08
     unit: '%'
   criterion: Supplement B measure, mean amplitude at 130 to 220 ms in all three tasks, otherwise as
     in [M]. Patterns from [P], shares of the 98 participants. Reproduced when every value is within
@@ -1488,3 +1525,41 @@ claims:
     98 participants is language reversed for peak-to-peak and faces and emotional faces reversed for
     the mean amplitude. Partially reproduced when the share over the 98 participants is lower for both
     measures and the rest does not hold in full. The number of groups with a lower share is reported.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and both supplements with their figures. The quotes and values from the
+    supplements are not in the .txt; with the text of the two .docx files added, the checker finds all.
+    The tests were recomputed from the counts of Tables 1 to 5 and agree with the printed statistics
+    and with the forms listed in the header.
+  - Tolerances of one participant, all claims. They were 100/N measured from a rounded share, so a count
+    one person away could fail (3 of 98 is 3.06%, outside 2.0 plus 1.02), against the header's own rule.
+    0.05 is added, rounded up, and the header says so.
+  - fig7-language-reversal-most-common-1rfs, tolerance for right-handed females. The printed 27% is 5
+    of 18 (27.8%), so 6 of 18 fell outside; widened to 6.39.
+  - supb-mean-faces-reversal, tolerance for the printed 32.8%. The figure prints 31.8% (7 of 22), so 6
+    of 22 fell outside; widened to 5.6.
+  - supb-mean-mixed-males-unchanged. The sentence covers left- and mixed-handed males and compares two
+    measures; the statement had only mixed-handed males and the criterion only the mean amplitude. Left-handed
+    males and the main-measure values were added, from Supplementary Figures 1 and 4.
+  - fig2-two-reversals-not-rarer, criterion. The statement's second sentence (the most common pattern
+    after TFS has two reversals) was not judged; added.
+  - fig7-males-2rfs-left-crowding and fig7-females-2rfs-left-crowding, criteria. They did not ask that
+    the rare patterns occur in the group named, nor that left crowding leads in left-handed males, as
+    the Results say; added.
+  - Header [W]. The test over all patterns was cited to the Methods, which name only the pairwise tests;
+    it is now cited to the Results.
+  - Header [M]. The sign of the peak-to-peak amplitude is not printed in the paper; now marked as following
+    from the rule on the more negative side.
+  - Header, disagreements. Added that Supplementary Figure 3 shows no rise of reversed language in two
+    groups, against the text's "across all groups".
+  - Not settled. The preprocessing details, the definition of a peak and the trials used (O1 to O4) are
+    in Reinke et al. (2026) or nowhere; that paper was not supplied. The readings stand.
+  - Not settled. The paper's input is the preprocessed data on the OSF, not the raw recordings, and it
+    places the EHI scores there. If the dataset lacks the EHI, every claim by handedness needs that outside
+    source, which the author must pin.
+  - Not checked. The header's account of the R script on the OSF was not read again, and main Figures
+    1 to 7 were not supplied; no criterion rests on either alone.
