@@ -118,7 +118,7 @@ outcomes:
   - -0.0454
   notes: SNR p is 1.6e-16 to 4.3e-16 over the four readings (F 404 to 447). B2 intercept 0.1576 ± 0.0078
     uV and slope -0.0454 ± 0.0023 uV per doubling, within tolerance; B1 0.1314 and -0.0390, outside. The
-    code's picking with C1 gives F = 373, intercept 0.1592 and slope -0.0458.
+    code's picking with C1 gives F = 371.6, intercept 0.1592 and slope -0.0458.
   deviations:
   - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
     both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies.
@@ -194,7 +194,8 @@ outcomes:
   - -0.288
   notes: SNR p below 1e-19 under all four readings. B2 intercept 0.999 ± 0.022 and slope -0.288 ± 0.010
     (F = 1105 with C1), within tolerance; B1 1.004 and -0.298, slope outside. C2 fits are singular (no
-    variance of slopes). With the clean condition included B2 gives 1.000 and -0.288.
+    variance of slopes). With the clean condition included B2 gives 1.000 and -0.288. The code's picking
+    gives 0.997 and -0.286 with F = 1114.8, against the paper's 0.997, -0.286 and 1115.1.
   deviations:
   - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
     both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies.
@@ -224,14 +225,18 @@ outcomes:
   - 7.664
   notes: Means 7.348, 7.416, 7.452 and 7.664 ms rise at each step, but the first three are 0.22 to 0.25
     ms below the paper's. The picking explains it. The deposited code (150 to 500 Hz bandpass for
-    picking, 7 to 10.8 ms, 1500 Hz edge, 0.8 ms delay) gives 7.604, 7.640, 7.684 and 7.852 ms, and 7.732
-    ms at -6 dB when participant 6 is picked before 9.5 ms; these are the paper's four values. By the
-    Methods participant 6 is picked at 10.9 ms at -6 dB, on the later of two nearly equal peaks (14.9 and
-    15.6 nV), against 7.5 to 7.6 ms in the other conditions. With the 0.8 ms delay all means are 0.1 ms
-    longer and the outcome is the same. The end of the search at 9.5 ms is this attempt's choice; any end
-    from 7.7 to 10.6 ms gives the same pick, 7.7 ms. This is the only one of 100 responses with a second
-    maximum above 80% of the first. Four picks are at the 6.8 ms edge of the window (participants 3, 15
-    twice and 18); they are true peaks, as a window from 5.5 ms gives the same 100 picks.
+    picking, 7 to 10.8 ms, 1500 Hz edge, 0.8 ms delay) gives 7.600, 7.640, 7.684 and 7.732 ms, the
+    paper's four values, with no pick changed. It is a variant under the criterion, so it does not decide
+    the outcome. By the Methods participant 6 is picked at 10.9 ms at -6 dB, on the later of two nearly
+    equal peaks (14.9 and 15.6 nV), against 7.5 to 7.6 ms in the other conditions; the code picks the
+    earlier, at 7.8 ms. The code's window ends on the rise to the later peak. If the 0.9 ms delay is used
+    with the code's window, that window reaches 0.1 ms further, participant 6 is picked at its last
+    sample, 10.7 ms, and the mean at -6 dB is 7.752 ms. With the 0.8 ms delay all means by the Methods
+    are 0.1 ms longer and the outcome is the same. As a further variant the Methods' search for
+    participant 6 at -6 dB is ended at 9.5 ms, this attempt's choice; any end from 7.7 to 10.6 ms gives
+    the same pick, 7.7 ms. This is the only one of 100 responses with a second maximum above 80% of the
+    first. Four picks are at the 6.8 ms edge of the window (participants 3, 15 twice and 18); they are
+    true peaks, as a window from 5.5 ms gives the same 100 picks.
   deviations:
   - A tube delay of 0.9 ms is applied to the raw triggers (Methods, Recording). The dataset's events.tsv
     and the code use 0.8 ms, shown as a variant.
@@ -242,10 +247,11 @@ outcomes:
   notebook: reproduce_polonenko_2025.ipynb
   output: claim:fig4c-latency-rises-every-participant
   notes: 24 of 25 slopes are positive; participant 20 is at 7.2 ms in all four conditions, a slope of
-    zero. With the code's picking 22 of 25 are positive. That holds with participant 6 repicked too,
-    where the code's picking gives the paper's means, so all 25 is less well supported than the main
-    count suggests. The slopes of the mixed model are positive in 25 of 25 under every picking; the paper
-    says fit with a line, so they do not decide.
+    zero. The picking does not explain the difference from the paper. The code's picking, which gives the
+    paper's means, has 22 of 25 positive (not participants 2, 14 and 20), and none of the five pickings
+    shown gives 25, so all 25 is less well supported than the main count suggests. The slopes of the
+    mixed model are positive in 25 of 25 under each of the five pickings, with C1 and C2; the paper says
+    fit with a line, so they do not decide.
   deviations:
   - A slope of zero is counted as not positive.
 - claim: fig4c-latency-snr-effect
@@ -256,11 +262,12 @@ outcomes:
   - 7.176
   - 0.151
   notes: SNR p = 0.034 (C1, F = 5.10) and 0.037 (C2). Intercept 7.176 ± 0.084 ms and slope 0.151 ± 0.063
-    ms per doubling, both outside tolerance. The slope is inflated by participant 6's pick at -6 dB; with
-    it moved to the earlier peak the Methods give 7.219 and 0.075 ± 0.010, and the code's picking 7.463
-    and 0.058 ± 0.012 with F = 32.3, close to the paper. With the code's picking and no change SNR has p
-    = 0.075. A 0.8 ms delay moves the intercept to 7.276 ms. The mismatch comes from the Methods and the
-    deposited code picking wave V differently.
+    ms per doubling, both outside tolerance. The mismatch has two causes. One pick, participant 6's at -6
+    dB, doubles the slope; with it moved to the earlier peak the Methods give 7.219 and 0.075 ± 0.010,
+    still outside tolerance. The rest comes from the Methods and the deposited code picking wave V
+    differently. The code's picking with its 0.8 ms delay gives 7.458 ± 0.083 and 0.061 ± 0.012 with F = 33.84 and p = 6.3e-6, against the paper's 7.458 ± 0.083, 0.061 ± 0.011, 33.84 and 6e-6; it is a variant under the criterion, so it does not decide
+    the outcome. With the 0.9 ms delay under the same code participant 6 is picked late again and SNR has
+    p = 0.075. A 0.8 ms delay alone moves the Methods' intercept to 7.276 ms.
   deviations:
   - The mixed models are a Python implementation of the definitions of lme4 and lmerTest (REML, Satterthwaite
     degrees of freedom), as these are R packages; for balanced data its tests equal ordinary tests on
@@ -274,7 +281,8 @@ outcomes:
   output: claim:fig4c-latency-longer-in-males
   measured: 0.383
   notes: Males 0.383 ± 0.140 ms later, p = 0.012 (C1) and 0.013 (C2). With participant 6 repicked 0.340
-    ms, p = 0.021. As a variant, a type I ANOVA gives p = 0.073 and 0.064.
+    ms, p = 0.021. As a variant, a type I ANOVA gives p = 0.073 and 0.064. The code's picking gives 0.375
+    ± 0.138 ms, F = 7.38, close to the paper's 0.375 ± 0.138 and 7.37.
   deviations:
   - The mixed models are a Python implementation of the definitions of lme4 and lmerTest (REML, Satterthwaite
     degrees of freedom), as these are R packages; for balanced data its tests equal ordinary tests on
@@ -284,8 +292,9 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_polonenko_2025.ipynb
   output: claim:fig4c-latency-slope-no-gender-difference
-  notes: Interaction F = 0.39, p = 0.54 (C2, p = 0.55). Male change of slope -0.065 ± 0.105 ms per doubling;
-    with participant 6 repicked 0.010 ± 0.017, p = 0.56.
+  notes: Interaction F = 0.39, p = 0.54 (C2, p = 0.55). Male change of slope -0.065 ± 0.105 ms per
+    doubling; with participant 6 repicked 0.010 ± 0.017, p = 0.56. The code's picking gives -0.009 ±
+    0.019, the paper's value.
   deviations:
   - The mixed models are a Python implementation of the definitions of lme4 and lmerTest (REML, Satterthwaite
     degrees of freedom), as these are R packages; for balanced data its tests equal ordinary tests on
@@ -368,8 +377,10 @@ outcomes:
   - 37.8
   - 5.3
   notes: Amplitude 37.8% (B1) and 35.1% (B2), within tolerance. Latency 5.3%, outside 7.2 to 8.8%. The
-    extremes explain 99.6% and 99.9%. With other picking the latency value is 4.4 to 12.4%. None of these
-    is within tolerance; the closest, the code's with participant 6 repicked, is 9.3%.
+    extremes explain 99.6% and 99.9%. Over the five pickings shown the latency value is 4.4 to 25.0%, the
+    highest without the 500 Hz low-pass. Only the code's picking with its 0.8 ms delay is within
+    tolerance, at 7.9%, with 36.0% for amplitude, against the paper's 8 and 36%; it is a variant, so it does not
+    decide the outcome.
   deviations:
   - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
     both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies.
@@ -378,7 +389,7 @@ outcomes:
   notebook: reproduce_polonenko_2025.ipynb
   output: claim:fig6a-amplitude-slope-no-correlation
   notes: r = 0.024, p = 0.91 (95% interval -0.37 to 0.41). B2 r = 0.034; the model's slopes r = 0.020 and
-    0.023. With participant 2's second behavioral file r = -0.063 (B1) and -0.085 (code's picking); the
+    0.023. With participant 2's second behavioral file r = -0.063 (B1) and -0.084 (code's picking); the
     paper has -0.09. No correlation is detected; the interval does not exclude a moderate one.
     Participant 2's first file is from the day of the EEG.
   deviations:
@@ -392,7 +403,7 @@ outcomes:
   output: claim:fig6b-normalized-slope-no-correlation
   notes: r = -0.064, p = 0.76 for the slope (95% interval -0.45 to 0.34). The intercept, which the code
     correlates, gives r = 0.056, p = 0.79. With participant 2's second file and the code's picking the
-    slope gives 0.095 and the intercept 0.124; the paper has 0.13. No correlation is detected; the
+    slope gives 0.100 and the intercept 0.124; the paper has 0.13. No correlation is detected; the
     interval does not exclude a moderate one.
   deviations:
   - Participants 1 and 2 have two usable behavioral files each and the paper does not say which it used.
@@ -404,8 +415,8 @@ outcomes:
   notebook: reproduce_polonenko_2025.ipynb
   output: claim:fig6c-latency-slope-no-correlation
   notes: r = 0.002, p = 0.99 (95% interval -0.39 to 0.40). With participant 6 repicked r = -0.24, p =
-    0.25. The paper has r = 0.15. No correlation is detected; the interval does not exclude a moderate
-    one.
+    0.25. The code's picking gives r = -0.14, and 0.16 with participant 2's second file. The paper has r
+    = 0.15. No correlation is detected; the interval does not exclude a moderate one.
   deviations:
   - Participants 1 and 2 have two usable behavioral files each and the paper does not say which it used.
     The first is taken, as the criterion says.
@@ -444,9 +455,9 @@ findings:
 - kind: other
   about: data
   severity: minor
-  statement: In participant 23, 10 of 780 start-to-end trigger intervals are outside 99801 to 99804 samples,
-    one of them 40 samples (4 ms) short, and the first file has extra New Segment markers after its last
-    start trigger. The dataset does not mention an interruption.
+  statement: In participant 23, 10 of 780 start-to-end trigger intervals are outside 99801 to 99804
+    samples, one of them 40 samples (4 ms) short, and the first file has two extra New Segment markers
+    within its last trial, after the start trigger. The dataset does not mention an interruption.
   notebook: reproduce_polonenko_2025.ipynb
   output: finding-sub23-triggers
   versions:
@@ -493,17 +504,20 @@ findings:
   - 1.0.0
   - 1.0.1
 - kind: code_mismatch
-  statement: The Methods and the deposited plotting code pick wave V differently. The Methods low-pass
-    at 500 Hz, search 6.8 to 11.5 ms, filter ABRs at 150 to 2000 Hz and correct 0.9 ms; the code uses
-    a 150 to 500 Hz bandpass, 7 to 10.8 ms, 150 to 1500 Hz and 0.8 ms. The paper's latencies are the code's
-    (7.60, 7.64 and 7.68 ms for the first three conditions), where the Methods give 7.35, 7.42 and 7.45
-    ms. With the code's picking 22 of 25 participants have a positive latency slope, where the paper says
-    all 25.
+  statement: The Methods and the deposited plotting code pick wave V differently. The Methods low-pass at
+    500 Hz, search 6.8 to 11.5 ms, filter ABRs at 150 to 2000 Hz and correct 0.9 ms; the code uses a 150
+    to 500 Hz bandpass, 7 to 10.8 ms, 150 to 1500 Hz and 0.8 ms. The paper's latencies are the code's.
+    The code gives the four printed means (7.60, 7.64, 7.68 and 7.73 ms) and the printed model (intercept
+    7.458, slope 0.061, F = 33.84), where the Methods give 7.35, 7.42, 7.45 and 7.66 ms, 7.176, 0.151 and
+    F = 5.10. With the code's picking 22 of 25 participants have a positive latency slope, where the
+    paper says all 25.
 - kind: methods_unavailable
-  statement: Question for the authors. Was participant 6's wave V pick at -6 dB moved by hand from about
-    10.7 ms to about 7.7 ms? The code picks the later of two peaks, which gives a mean of 7.85 ms; with
-    the earlier one the mean is 7.73 ms, the paper's value. The Methods say that both authors inspected
-    the picks and report no change.
+  statement: Questions for the authors. Were the printed latencies picked with the settings of the
+    deposited code and not those of the Methods? The code gives them, and the Methods do not. For
+    participant 6 at -6 dB the settings decide which of two nearly equal peaks is picked (7.8 ms by the
+    code, 10.9 ms by the Methods). And how were all 25 participants found to have a rising latency? With
+    the code's picks the fitted line is flat in participant 20 and falls slightly in participants 2 and
+    14, while the slopes of the mixed model are positive in all 25.
 - kind: methods_unavailable
   statement: Questions for the authors. Which amplitude did the paper's models use, that of the ABR (amp
     in the code's export) or of the low-passed waveform (amp_lp)? The printed values match the first.
@@ -520,6 +534,8 @@ findings:
   statement: The behavioral data hold two complete files for each of participants 1 and 2, and neither
     the paper nor the repository says which was used. For participant 2 they differ by about 5 dB (peaky
     2.40 and -2.85 dB). The paper's means and SEMs are closer to those with participant 2's second file.
+    With that file and the code's picking the correlations of Figure 6 are also near the printed ones
+    (-0.084, 0.124 for the intercept and 0.156, against -0.09, 0.13 and 0.15).
 - kind: code_mismatch
   statement: For Figure 6B the plotting code correlates the intercept of the normalized fit with the thresholds
     (v_amp_norm_coeffs[:, 1]), where the text says the slope. Neither correlation is significant here.
@@ -679,3 +695,153 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: "25 of 25 participants have a usable file, and 24 of 25 have one from the day of their EEG. Shifted numbers give 0 to 4 of 25 (cell 28)."
+- date: '2026-12-30'
+  kind: agent
+  by: Claude Code (claude-opus-5-6), a separate run without the author's context
+  reviewed: "Round 2, on the full executed notebook after the first revision, with its conclusions and summary, the helper module, the claims file, this record, the README and the paper. The verifier recomputed latencies and tests from the stored responses. It did not check the derivation from the raw EEG or lmerTest itself. It agreed with all 29 outcomes and found the three assumptions stated and reasonable, and no misreading of the paper in the claims file that changes an outcome. No finding is rated critical, so the round has none to review, and it would raise none to critical. It listed six sentences that the outputs did not support or did not fully show. Those on a claim are answered under that claim. On finding 9, it said that no output shows the code's pick for participant 6 at -6 dB to be a peak. The notebook now prints the code's waveform there. At 10.7 ms the pick was the last sample allowed, on the rise to a peak, and it came from an error in this attempt's variant (see fig4c-latency-means). On finding 3, the notebook now prints participant 23's last start trigger (sample 1308997) and last end trigger (1408789); the two extra markers lie between them, and the finding says so. The variant's correction also changed statements that the verifier had read and not questioned, so the numbers of the code's picking in this version have not been verified. There is still no lmerTest output, as R is not available here; with the code's picking the Python models give the paper's printed F values for latency to within 0.01. The cell numbers in the reasons are those of the notebook reviewed, and are unchanged."
+  results:
+  - claim: fig2-peaky-thresholds-same
+    agrees: true
+    outcome: reproduced
+    reason: "1.409 and 1.567 dB, p = 0.46 (26)."
+    response: "No change to the outcome or the conclusion."
+  - claim: fig3-clear-abr-all-conditions
+    agrees: true
+    outcome: reproduced
+    reason: "Peaks 7.3 to 7.5 ms, lowest SNR 5.4 dB (38). On the assumption, 0 dB as \"clear\" is lenient, since 2 or 3 of 25 shuffled responses also pass. The notebook says so."
+    response: "No change to the outcome or the conclusion."
+  - claim: fig3-waves-i-and-iii-visible
+    agrees: true
+    outcome: reproduced
+    reason: "Maximum at 3.1 ms and shoulder at 5.8 ms, both below wave V (41)."
+    response: "No change to the outcome or the conclusion."
+  - claim: fig3-wave-iii-amplitude-not-latency
+    agrees: true
+    outcome: reproduced
+    reason: "Falls at each step under both measures; −0.1 against +0.2 ms (44). On the assumption, the two measures of wave III agree, but the latency part rests on one sample. The notebook says so."
+    response: "No change to the outcome or the conclusion."
+  - claim: fig4a-amplitude-means
+    agrees: true
+    outcome: reproduced
+    reason: "All four B2 means within tolerance (47)."
+    response: "No change to the outcome. The variant with the deposited code's picking now places the code's search window on the time axis of its 0.8 ms delay (see fig4c-latency-means). Its four means are the same to 0.001 µV."
+  - claim: fig4a-amplitude-falls-every-participant
+    agrees: true
+    outcome: reproduced
+    reason: "25 of 25 under both rules, B1 and B2 (50)."
+    response: "No change to the outcome or the conclusion."
+  - claim: fig4a-amplitude-snr-effect
+    agrees: true
+    outcome: reproduced
+    reason: "p ≤ 4.3e-16; B2 estimates within tolerance (53)."
+    response: "No change to the outcome. The variant with the deposited code's picking now places the code's search window on the time axis of its 0.8 ms delay (see fig4c-latency-means). It gives F = 371.6 in place of 373; the paper has 371.5."
+  - claim: fig4a-amplitude-gender-effect
+    agrees: true
+    outcome: reproduced
+    reason: "Both effects p ≤ 0.008 in all readings (56)."
+    response: "No change to the outcome or the conclusion."
+  - claim: fig4a-oldest-have-small-responses
+    agrees: true
+    outcome: reproduced
+    reason: "3 of 3 in every reading (59)."
+    response: "No change to the outcome or the conclusion."
+  - claim: fig4a-two-thirds-reduction
+    agrees: true
+    outcome: reproduced
+    reason: "0.659 to 0.680 (62)."
+    response: "No change to the outcome or the conclusion."
+  - claim: fig4b-slope-proportional-to-clean-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: "r = −0.950 to −0.986 (65). On the assumption, Pearson's r for amplitude against slope is partly built in, which is disclosed. r is still −0.883 without the shared point."
+    response: "No change to the outcome or the conclusion."
+  - claim: fig4b-normalized-amplitude-snr-effect
+    agrees: true
+    outcome: reproduced
+    reason: "B2 0.999 and −0.288 (68)."
+    response: "No change to the outcome. The variant with the deposited code's picking now places the code's search window on the time axis of its 0.8 ms delay (see fig4c-latency-means). It gives F = 1114.8; the paper has 1115.1."
+  - claim: fig4b-normalized-amplitude-no-gender-effect
+    agrees: true
+    outcome: reproduced
+    reason: "p = 0.58 and 0.26 (71)."
+    response: "No change to the outcome or the conclusion."
+  - claim: fig4c-latency-means
+    agrees: true
+    outcome: partially_reproduced
+    reason: "Rises at each step, three means outside tolerance (74). The attribution to the Methods and the code picking differently should cover the means and the SNR effect only."
+    response: "While adding the code's waveform for participant 6, this attempt found an error of its own in the variant with the code's picking and 0.8 ms delay. It moved the latencies by 0.1 ms after picking and left the code's search window (7 to 10.8 ms) where it was for the 0.9 ms delay, so that window reached 0.1 ms too far into the response. With the window placed as the code has it, participant 6 at -6 dB is picked at 7.8 ms and the means are 7.600, 7.640, 7.684 and 7.732 ms, the paper's, with no pick changed. The text no longer says that the paper's value needs that pick moved. The question to the authors about a pick moved by hand (finding 9) is withdrawn and replaced. The outcome stays, as the criterion takes the Methods and has the code as a variant."
+  - claim: fig4c-latency-rises-every-participant
+    agrees: true
+    outcome: partially_reproduced
+    reason: "24 of 25 (77). The Methods' picking gives 24 of 25 and the code's gives 22 of 25, so switching to the code moves further from the paper. No line-fit variant shown gives 25. The sentence that the mixed-model slopes are positive in 25 of 25 under every picking is true but not fully shown, as cell 77 omits the variant without the 500 Hz low-pass."
+    response: "The conclusion, the summary, the README and the notes no longer attribute this outcome to the picking, and say that the picking does not explain it. The mixed model's slopes are now shown for all five pickings, with that variant among them, and are positive in 25 of 25 under C1 and C2 in each."
+  - claim: fig4c-latency-snr-effect
+    agrees: true
+    outcome: partially_reproduced
+    reason: "p = 0.034 and 0.037, both estimates outside tolerance (80). The cause given is incomplete. The code's picking alone gives a slope of 0.129 and p = 0.075, which is not significant. The paper's values appear only when participant 6 is also repicked."
+    response: "The conclusion, the summary, the README and the notes now give both causes, the picking rule and participant 6's one pick. The slope of 0.129 and p = 0.075 came from the misplaced window described under fig4c-latency-means. They are those of the code's window with the 0.9 ms delay, and are still shown as such. With the code's own 0.8 ms delay its picking alone gives 7.458 ± 0.083, 0.061 ± 0.012 and F = 33.84, close to all the paper's values, because it picks participant 6 at the earlier peak. Added the intercept, slope and test for every picking."
+  - claim: fig4c-latency-longer-in-males
+    agrees: true
+    outcome: reproduced
+    reason: "p = 0.012 and 0.013, +0.383 ms (83)."
+    response: "No change to the outcome. The variant with the deposited code's picking now places the code's search window on the time axis of its 0.8 ms delay (see fig4c-latency-means). It gives +0.375 ± 0.138 ms and F = 7.38, against the paper's 0.375 ± 0.138 and 7.37, now in the conclusion."
+  - claim: fig4c-latency-slope-no-gender-difference
+    agrees: true
+    outcome: reproduced
+    reason: "p = 0.54 (86)."
+    response: "No change to the outcome. The variant with the deposited code's picking now places the code's search window on the time axis of its 0.8 ms delay (see fig4c-latency-means). It gives -0.009 ± 0.019 ms per doubling, the same as the paper's, now in the conclusion."
+  - claim: fig5a-fast-recording-clean-to-minus3
+    agrees: true
+    outcome: reproduced
+    reason: "2.77, 3.10, 2.99 min; longest 4.64 (92)."
+    response: "No change to the outcome or the conclusion."
+  - claim: fig5a-recording-time-minus6
+    agrees: true
+    outcome: reproduced
+    reason: "7.78 and 8.66 min (95)."
+    response: "No change to the outcome or the conclusion."
+  - claim: fig5a-median-under-2-min
+    agrees: true
+    outcome: reproduced
+    reason: "At most 1.90 min (98)."
+    response: "No change to the outcome or the conclusion."
+  - claim: fig5b-waveform-snr
+    agrees: true
+    outcome: reproduced
+    reason: "All five values within tolerance (89)."
+    response: "No change to the outcome or the conclusion."
+  - claim: extreme-snrs-amplitude-slope
+    agrees: true
+    outcome: reproduced
+    reason: "99.6% (101)."
+    response: "No change to the outcome or the conclusion."
+  - claim: extreme-snrs-latency-slope
+    agrees: true
+    outcome: reproduced
+    reason: "99.9% (104)."
+    response: "No change to the outcome or the conclusion. The value with the code's picking is still 97.0%, now without a changed pick."
+  - claim: inner-snrs-predict-poorly
+    agrees: true
+    outcome: partially_reproduced
+    reason: "37.8% within, 5.3% outside tolerance (107). The range of the latency value is wrong, as cell 107 omits the notebook's own \"no 500 Hz low-pass\" variant. I computed that variant from the stored responses and got 25.0%. It is still outside tolerance, so the outcome stands."
+    response: "Added that variant, 25.0% here too, and corrected the range to 4.4 to 25.0%. The statement that no picking brings the latency value within tolerance was also wrong. With the code's window placed as described under fig4c-latency-means, the code's picking gives 7.9%, within tolerance. The outcome stays, as the criterion takes the Methods and the code is a variant."
+  - claim: fig6a-amplitude-slope-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: "p = 0.91 (110)."
+    response: "No change to the outcome. The variant with the deposited code's picking now places the code's search window on the time axis of its 0.8 ms delay (see fig4c-latency-means). With participant 2's second file it gives r = -0.084 in place of -0.085."
+  - claim: fig6b-normalized-slope-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: "p = 0.76 (113)."
+    response: "No change to the outcome. The variant with the deposited code's picking now places the code's search window on the time axis of its 0.8 ms delay (see fig4c-latency-means). With participant 2's second file its slope gives r = 0.100 in place of 0.095."
+  - claim: fig6c-latency-slope-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: "p = 0.99 (116)."
+    response: "No change to the outcome. The variant with the deposited code's picking now places the code's search window on the time axis of its 0.8 ms delay (see fig4c-latency-means). With participant 2's second file it gives r = 0.16; the paper has 0.15. Both are now in the conclusion."
+  - claim: behavior-participant-link
+    agrees: true
+    outcome: reproduced
+    reason: "25 of 25 usable, 24 of 25 same day, shifted 0 to 4 (29)."
+    response: "No change to the outcome or the conclusion."

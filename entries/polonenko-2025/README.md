@@ -39,12 +39,13 @@ The behavioral thresholds are not in the dataset and are read from the paper's c
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The four partial outcomes all concern latency. Three of them (the means, the rise in every participant, the
-effect of SNR) come from the paper's Methods and its deposited code picking wave V differently. The code's
-picking gives the paper's mean latencies once one pick (participant 6, -6 dB) is moved to an earlier peak, a
-change that is this attempt's choice and that the paper does not report. With that picking 22 of 25 participants
-have a rising latency, where the paper says all 25. The fourth, on the two inner conditions, misses the paper's
-latency value under every picking.
+The four partial outcomes all concern latency. Three of them (the means, the effect of SNR, the two inner
+conditions) come from the paper's Methods and its deposited code picking wave V differently. This attempt follows
+the Methods, as the claims file says. The deposited code's picking, shown as a variant, gives the paper's mean
+latencies, its latency model and its value for the inner conditions. The effect of SNR also depends on one pick,
+participant 6's at -6 dB, which the Methods put at the later of two nearly equal peaks and the code at the earlier.
+The fourth, that latency rises in every participant, is not explained by the picking: 24 of 25 participants have a
+rising latency by the Methods and 22 of 25 by the code, where the paper says all 25.
 
 Some reproduced outcomes have limits. The three on recording time (Figure 5A) rest on the code's extrapolation
 from 30 min; with responses from growing numbers of trials none of them would hold. The three on Figure 6 show

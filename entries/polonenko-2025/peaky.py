@@ -404,16 +404,26 @@ def pick_wave_v(abr: np.ndarray, picked_on: np.ndarray, window=V_WINDOW) -> dict
             "at_edge": (ip == a) | (ip == b - 1), "trough_first": it < ip}
 
 
-def pick_as_code(w: np.ndarray, end_ms: float | None = None) -> dict[str, np.ndarray]:
-    """Variant B3: wave V as the deposited plotting code picks it (analysis_peaky_snr_plotting.py).
-
-    ABR bandpass 150 to 1500 Hz; picks on a further zero-phase 150 to 500 Hz bandpass, from 7 ms up to
-    but not including 10.8 ms; amplitude read from the ABR. `end_ms` shortens the window.
-    """
+def code_waveforms(w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The ABR as the deposited plotting code filters it (150 to 1500 Hz), and the further zero-phase
+    150 to 500 Hz bandpass of it on which that code picks wave V (analysis_peaky_snr_plotting.py)."""
     abr = bandpass(w, 1500.0)
     b, a = sig.butter(1, [150.0, 500.0], btype="bandpass", fs=FS)
+    return abr, sig.filtfilt(b, a, abr, axis=-1)
+
+
+def pick_as_code(w: np.ndarray, end_ms: float | None = None, delay_ms: float = 0.9) -> dict[str, np.ndarray]:
+    """Variant B3: wave V as the deposited plotting code picks it (analysis_peaky_snr_plotting.py).
+
+    Picks on `code_waveforms`, from 7 ms up to but not including 10.8 ms; amplitude read from the ABR.
+    `end_ms` shortens the window. `w` has the Methods' 0.9 ms tube delay; with `delay_ms=0.8`, the
+    code's, the window and the latencies are on the code's time axis, 0.1 ms later than that of `w`.
+    """
+    abr, picked_on = code_waveforms(w)
+    shift = TUBE_SAMPLES * 1e3 / FS - delay_ms
     end = V_WINDOW_CODE[1] - 1e3 / FS if end_ms is None else end_ms
-    return pick_wave_v(abr, sig.filtfilt(b, a, abr, axis=-1), (V_WINDOW_CODE[0], end))
+    v = pick_wave_v(abr, picked_on, (V_WINDOW_CODE[0] - shift, end - shift))
+    return {**v, "lat": v["lat"] + shift, "lat_trough": v["lat_trough"] + shift}
 
 
 def early_wave(w: np.ndarray, window: tuple[float, float], shoulder: bool) -> tuple[float, str]:
