@@ -1,0 +1,774 @@
+# Claims for the paper by Gregory and colleagues (2021), "EEG alpha and theta signatures of socially and
+# non-socially cued working memory in virtual reality", doi:10.1093/scan/nsab123.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-30,
+# protocol as stated in docs/protocol.md.
+#
+# TEXT READ. The version of record as served by PubMed Central (PMC9164206, open access JATS,
+# flattened to text), with Methods and figure legends, and the supplement
+# (scan-21-182-File002.docx: text and its figures). The images of the main figures were not
+# supplied, so Figures 2 to 4 were read from their legends. Quotes from the supplement were
+# checked against text extracted from the docx; they are not in the main text file. The
+# preregistration the paper links (https://osf.io/s4rm9) was read as well.
+#
+# CODE. The Methods say that "analysis scripts and data are available from OpenNeuro"
+# (ds003702). Those scripts sit inside the dataset, which a reader may not open, so they were NOT
+# read. Where a detail is called open below, it is open in the paper, supplement and
+# preregistration. If the deposited scripts settle it, the author follows the scripts and cites
+# them (protocol, Reader, step 2). The OSF project https://osf.io/s9xmu holds the Unity and
+# PsychoPy experiments, example stimuli, ERP data and the Experiment 2 data; its file list
+# and read-me files were read, and it lists no EEG analysis script.
+#
+# DATA THE PAPER USED. Experiment 1 (the EEG study, the one the dataset is meant to hold): 49
+# participants (33 female, 16 male, mean age 21, range 18 to 32). Within-subject factors are cue
+# type (social avatar, non-social stick; blocked, order counterbalanced) and cue validity (valid,
+# invalid; 50% each). 112 experimental trials per cue type (56 valid, 56 invalid) after 10
+# practice trials. Two answers per trial: location (same or different place) and status (yes or
+# no), each with accuracy and reaction time. EEG: 64-channel ANT Neuro eego sports, 500 Hz,
+# reference CPz, ground AFz, no mastoid or EOG electrodes used. Experiment 2 (online, 60 other
+# participants) and the avatar ratings (61 other participants) are separate data on OSF.
+# Trial timeline in seconds, time 0 being the onset of the cue object (Methods, Procedure;
+# Figure 3 legend): fixation -1 to 0; cue looks or points at the table 0 to 1.5; moves up 1.5 to 2;
+# faces the participant 2 to 3; shifts left or right 3 to 3.5; four items shown 3.5 to 4; blank
+# 4 to 5; location probe from 5; status question after the location answer.
+#
+# METHODS SHARED BY THE CRITERIA (each cited; the criteria refer to them by number).
+# B1 Accuracy (Data analysis, Behavioural data): percent accuracy per participant, cue type and
+#    validity, for location and status separately, over the experimental trials; repeated-measures
+#    ANOVA, cue type by validity. The paper names no exclusion of trials or participants from the
+#    accuracy data (the preregistration says all participants are included). Follow-up tests are
+#    paired t-tests (t(48)). Threshold P < 0.05 (preregistration, two-sided as the printed P
+#    values are). Bayes factors (JASP 0.12.2.0, default priors, matched models) are recorded under
+#    `statistics` as the paper gives them; they support the tests and do not decide a claim.
+# E1 Preprocessing (EEG acquisition and pre-processing): FieldTrip 20191028; detrend; bandpass 0.5
+#    to 36 Hz; epochs from 1 s before cue onset to 1 s after the probe response; trials with large
+#    artefacts removed (221 trials left per participant on average); bad electrodes interpolated
+#    by the average method (5 in total); average reference after interpolation; ICA (fastica),
+#    removing noise, blink, saccade, heartbeat and muscle components (11 on average, 2 to 23).
+#    OPEN: artefact trials and components were chosen by inspection, and no list or
+#    threshold is given. Readings: (a) the authors' own cleaned data or lists of removed trials
+#    and components, if deposited; (b) a new cleaning that follows the listed steps and is held
+#    against the printed averages. Reading (a) is the paper's own and is preferred.
+#    The filter type is not given; the FieldTrip default is a standard choice.
+# E2 Trials (Results, EEG): only trials whose location question was answered correctly.
+# E3 Time-frequency (Time-frequency analysis): Morlet wavelets on each trial, 2 to 30 Hz in 1 Hz
+#    steps, three cycles, 50 ms steps; power averaged over trials within each condition; then
+#    decibel baseline correction with -500 to -100 ms before cue onset. Theta is the mean over 3 to
+#    7 Hz, alpha the mean over 8 to 12 Hz.
+# E4 Statistics (Time-frequency analysis; Figure 4 legend; Supplementary Figure 2): cluster-based
+#    permutation test over all electrodes and all 50 ms time points of the window (no averaging over
+#    time), dependent-samples t per point (the maps show the t-statistic), 5000 permutations,
+#    cluster alpha 0.05, critical alpha 0.05, two-tailed. Participants are the unit.
+#    OPEN, three details, each of which could change an outcome:
+#    - The two-tailed correction. Readings: (a) P is two-sided, that is doubled or held against
+#      0.025 per tail; (b) the P of one tail is held against 0.05 ("critical alpha = P < 0.05").
+#    - The electrode neighbours and the minimum number of neighbouring electrodes in a cluster,
+#      which the paper does not mention. Readings: (a) the FieldTrip default, no minimum; (b) a
+#      minimum of 2, as in the FieldTrip tutorials whose approach the Methods say they follow.
+#      The neighbour definition (template, distance or triangulation) is reported.
+#    - Whether CPz, the online reference, is restored as a channel after average referencing.
+#      Readings: (a) not restored, as the electrode lists of Figure 3 omit it; (b) restored.
+#    The cluster statistic is not named; the FieldTrip default (sum of t) is a standard choice, as
+#    is the random seed.
+# E5 Interaction (Time-frequency analysis): for each participant, valid minus invalid for each cue
+#    type, then the two differences compared with the test of E4.
+# E6 Participants: the main text gives no number for the EEG tests. The ERP tests of the supplement,
+#    on "the same pre-processed data as the time frequency analysis", have F(1, 46), so 47
+#    participants. OPEN: which two of the 49 are left out, and why. Readings: (a) the 47 with
+#    usable EEG, if the dataset or scripts identify them; (b) every participant with usable EEG.
+# R1 Several readings (protocol, Reader, step 3). Where the text can mean more than one number, subset
+#    or set of electrodes, a claimed effect is reproduced when it holds under any reading named.
+#    Where a method detail is open (E1, E4, E6, P1, the joining of valid and invalid trials, an
+#    unnamed test), every reading is run and the outcome is the one they all give; if they differ, the
+#    author adopts the reading the paper best supports, as an assumption, or blocks the claim. A claim
+#    of absence is judged on the paper's test alone, never on whichever reading finds nothing.
+# P1 ERP (Supplement, ERP analysis): the preprocessed data of E1, baseline 200 to 0 ms before
+#    the cue shift (the shift starts at 3 s); condition averages; 2 (cue type) by 2 (laterality)
+#    repeated-measures ANOVA on mean amplitudes. Ipsilateral is the mean of left electrodes for
+#    leftward cues and right electrodes for rightward cues; contralateral is the opposite pairing.
+#    EDAN: P7, PO7 and P8, PO8, 200 to 300 ms after the shift. ADAN: F5, F7, FC5, FT7 and F6, F8, FC6,
+#    FT8, 300 to 500 ms.
+#    OPEN: whether trials with a wrong location answer are left out. Readings: (a) correct trials
+#    only, as for all EEG analysis (E2); (b) all clean trials. OPEN: whose left and right name the
+#    cue direction. Readings: (a) the participant's view; (b) the avatar's own side. This only
+#    swaps ipsilateral and contralateral.
+#
+# TOLERANCES. For a mean printed with its s.d., the standard error, s.d. / sqrt(n), from the paper's
+# own spread and n, since 10% of an accuracy near 0.9 would exceed every difference the paper
+# discusses. For a mean printed without an s.d., 10% of the value, the protocol's default.
+#
+# INCONSISTENCIES IN THE PAPER, for the author. (1) Location, social cue: t(48) = 1.102 does not
+# give the printed P = 0.315 (it gives 0.276); d = 0.145 gives t = 1.015, which does. (2) Status
+# interaction: F(1,48) = 0.142 gives P = 0.708, printed 0.798. (3) The Abstract says theta "increased
+# more strongly" for the non-social cue during cueing; the Results say theta decreased for both, more
+# for the social cue. The sign of the difference is the same. (4) The Results cite Figure 4 Panel C
+# for the non-social theta effect; the legend puts all theta effects in B and alpha in C.
+schema_version: 2
+paper: doi:10.1093/scan/nsab123
+claims:
+- id: fig2a-location-no-cue-type-effect
+  statement: Location accuracy did not differ between the social (0.89) and non-social (0.90) cue
+    conditions.
+  source: Results, Behavioural, paragraph 1; Figure 2A
+  quote: Location accuracy was not statistically different for the social ( M = 0.89, s.d. = 0.11) and
+    non-social ( M = 0.90, s.d. = 0.09) cueing conditions
+  statistics:
+  - test: repeated-measures ANOVA, main effect of cue type
+    statistic: F(1,48) = 0.959, partial eta squared = 0.020, BFincl = 0.398
+    p: 0.332
+    n: 49 participants
+  expected:
+  - quantity: mean location accuracy, social cue
+    value: 0.89
+    tolerance: 0.016
+    unit: proportion correct
+  - quantity: mean location accuracy, non-social cue
+    value: 0.90
+    tolerance: 0.013
+    unit: proportion correct
+  criterion: A claim of absence, judged on the paper's test. Method B1, location answers. Reproduced
+    when the main effect of cue type has P >= 0.05 and both means are within tolerance; not
+    reproduced when P < 0.05. The size of the difference is given either way.
+- id: fig2a-location-no-validity-effect
+  statement: Location accuracy did not differ overall between validly and invalidly cued trials
+    (0.90 in both).
+  source: Results, Behavioural, paragraph 1; Figure 2A
+  quote: There was also no difference in location accuracy between the valid ( M = 0.90, s.d. = 0.10) and
+    invalid ( M = 0.90, s.d. = 0.09) conditions
+  statistics:
+  - test: repeated-measures ANOVA, main effect of validity
+    statistic: F(1,48) = 0.398, partial eta squared = 0.008, BFincl = 0.175
+    p: 0.531
+    n: 49 participants
+  expected:
+  - quantity: mean location accuracy, valid trials
+    value: 0.90
+    tolerance: 0.014
+    unit: proportion correct
+  - quantity: mean location accuracy, invalid trials
+    value: 0.90
+    tolerance: 0.013
+    unit: proportion correct
+  criterion: A claim of absence, judged on the paper's test. Method B1, location answers. Reproduced
+    when the main effect of validity has P >= 0.05 and both means are within tolerance; not
+    reproduced when P < 0.05.
+- id: fig2a-location-interaction
+  statement: Cue type and validity interacted in location accuracy.
+  source: Results, Behavioural, paragraph 1; Figure 2A
+  quote: there was a significant interaction between cue type and validity, F (1,48) = 8.958, P = 0.004
+  statistics:
+  - test: repeated-measures ANOVA, cue type by validity interaction
+    statistic: F(1,48) = 8.958, partial eta squared = 0.157, BFincl = 0.464
+    p: 0.004
+    n: 49 participants
+  criterion: Method B1, location answers. Reproduced when the interaction has P < 0.05 and valid minus
+    invalid accuracy is higher for the social than for the non-social cue, the direction of the
+    printed means.
+- id: fig2a-location-social-no-validity-effect
+  statement: For the social cue, location accuracy did not differ between valid (0.90) and invalid
+    (0.89) trials.
+  source: Results, Behavioural, paragraph 1; Figure 2A
+  quote: For the social cue, there was no significant difference in location accuracy between the valid (
+    M = 0.90, s.d. = 0.10) and invalid ( M = 0.89, s.d. = 0.12) conditions
+  statistics:
+  - test: paired t-test
+    statistic: t(48) = 1.102, Cohen's d = 0.145, BF10 = 0.68
+    p: 0.315
+    n: 49 participants
+  expected:
+  - quantity: mean location accuracy, social cue, valid trials
+    value: 0.90
+    tolerance: 0.014
+    unit: proportion correct
+  - quantity: mean location accuracy, social cue, invalid trials
+    value: 0.89
+    tolerance: 0.017
+    unit: proportion correct
+  criterion: A claim of absence, judged on the paper's test. Method B1, two-sided paired t-test of valid
+    against invalid trials with the social cue. Reproduced when P >= 0.05 and both means are within
+    tolerance; not reproduced when P < 0.05. The printed t and P do not agree with each other (see
+    the opening comment), so neither is a value to match.
+- id: fig2a-location-nonsocial-worse-valid
+  statement: For the non-social cue, location accuracy was worse on valid (0.90) than on invalid (0.91)
+    trials.
+  source: Results, Behavioural, paragraph 1; Figure 2A
+  quote: For the non-social cue, however, there was a significant difference with location accuracy being
+    worse in the valid condition ( M = 0.90, s.d. = 0.10) compared to the invalid condition ( M =
+    0.91, s.d. = 0.09)
+  statistics:
+  - test: paired t-test
+    statistic: t(48) = -2.251, Cohen's d = -0.322, BF10 = 1.54
+    p: 0.029
+    n: 49 participants
+  expected:
+  - quantity: mean location accuracy, non-social cue, valid trials
+    value: 0.90
+    tolerance: 0.014
+    unit: proportion correct
+  - quantity: mean location accuracy, non-social cue, invalid trials
+    value: 0.91
+    tolerance: 0.013
+    unit: proportion correct
+  criterion: Method B1, two-sided paired t-test of valid against invalid trials with the non-social cue.
+    Reproduced when P < 0.05 with lower accuracy on valid trials and both means are within
+    tolerance; partially reproduced when the test holds and a mean is outside tolerance.
+- id: fig2b-status-no-cue-type-effect
+  statement: Status accuracy did not differ between the social (0.67) and non-social (0.68) cue
+    conditions.
+  source: Results, Behavioural, paragraph 2; Figure 2B
+  quote: Status accuracy was not statistically different for the social ( M = 0.67, s.d. = 0.09) and
+    non-social ( M = 0.68, s.d. = 0.08) cueing conditions
+  statistics:
+  - test: repeated-measures ANOVA, main effect of cue type
+    statistic: F(1,48) = 0.058, partial eta squared = 0.0001, BFincl = 0.16
+    p: 0.811
+    n: 49 participants
+  expected:
+  - quantity: mean status accuracy, social cue
+    value: 0.67
+    tolerance: 0.013
+    unit: proportion correct
+  - quantity: mean status accuracy, non-social cue
+    value: 0.68
+    tolerance: 0.011
+    unit: proportion correct
+  criterion: A claim of absence, judged on the paper's test. Method B1, status answers. Reproduced when
+    the main effect of cue type has P >= 0.05 and both means are within tolerance; not reproduced
+    when P < 0.05.
+- id: fig2b-status-better-valid
+  statement: Status accuracy was better on validly cued (0.69) than on invalidly cued (0.66) trials.
+  source: Results, Behavioural, paragraph 2; Figure 2B
+  quote: There was a significant main effect of validity, F (1,48) = 6.196, P = 0.016 ... here status
+    accuracy was better in the valid ( M = 0.69, s.d. = 0.07) compared to the invalid condition ( M =
+    0.66, s.d. = 0.09)
+  statistics:
+  - test: repeated-measures ANOVA, main effect of validity
+    statistic: F(1,48) = 6.196, partial eta squared = 0.114, BFincl = 1.99
+    p: 0.016
+    n: 49 participants
+  expected:
+  - quantity: mean status accuracy, valid trials
+    value: 0.69
+    tolerance: 0.01
+    unit: proportion correct
+  - quantity: mean status accuracy, invalid trials
+    value: 0.66
+    tolerance: 0.013
+    unit: proportion correct
+  criterion: Method B1, status answers. Reproduced when the main effect of validity has P < 0.05 with
+    higher accuracy on valid trials and both means are within tolerance; partially reproduced when
+    the test holds and a mean is outside tolerance.
+- id: fig2b-status-no-interaction
+  statement: The effect of cue validity on status accuracy was not modulated by cue type.
+  source: Results, Behavioural, paragraph 2; Figure 2B
+  quote: There was a non-significant interaction between cue type and validity ... indicating that the
+    effect of cue validity on status accuracy was not modulated by cue type
+  statistics:
+  - test: repeated-measures ANOVA, cue type by validity interaction
+    statistic: F(1,48) = 0.142, partial eta squared = 0.003, BFincl = 0.22
+    p: 0.798
+    n: 49 participants
+  criterion: A claim of absence, judged on the paper's test. Method B1, status answers. Reproduced when
+    the interaction has P >= 0.05; not reproduced when P < 0.05. The printed F and P do not agree
+    with each other (see the opening comment), so neither is a value to match.
+- id: supp-location-rt-no-effects
+  statement: Reaction times to the location question did not differ by cue type (1.029 s social, 1.032 s
+    non-social) or validity (1.028 s valid, 1.034 s invalid), and the two did not interact.
+  source: Supplement, Supplementary analysis for behavioural data Experiment 1, paragraph 2
+  quote: For the Location data, reaction times were not statistically different for the social (M =
+    1.029s, SD = 0.203s) and non-social (M = 1.032s, SD = 0.265s) cuing conditions ... There was also
+    no difference in reaction times between the valid (M = 1.028s, SD = 0.221s) and invalid (M =
+    1.034s, SD = 0.215s) condition ... There was also no significant interaction between cue type and
+    validity
+  statistics:
+  - about: main effect of cue type
+    test: repeated-measures ANOVA
+    statistic: F(1,48) = 0.011, partial eta squared < .001, BFincl = 0.155
+    p: 0.917
+    n: 49 participants
+  - about: main effect of validity
+    test: repeated-measures ANOVA
+    statistic: F(1,48) = 0.533, partial eta squared = .011, BFincl = 0.158
+    p: 0.469
+    n: 49 participants
+  - about: cue type by validity interaction
+    test: repeated-measures ANOVA
+    statistic: F(1,48) = 0.005, partial eta squared < .001, BFincl = 0.219
+    p: 0.946
+    n: 49 participants
+  expected:
+  - quantity: mean location reaction time, social cue
+    value: 1.029
+    tolerance: 0.029
+    unit: s
+  - quantity: mean location reaction time, non-social cue
+    value: 1.032
+    tolerance: 0.038
+    unit: s
+  - quantity: mean location reaction time, valid trials
+    value: 1.028
+    tolerance: 0.032
+    unit: s
+  - quantity: mean location reaction time, invalid trials
+    value: 1.034
+    tolerance: 0.031
+    unit: s
+  criterion: A claim of absence, judged on the paper's test. Reaction times of trials with a correct
+    location answer (Supplement, "correct response trials only"), one value per participant, cue type
+    and validity, in a repeated-measures ANOVA. Open is how each participant's trials are
+    summarised, as no outlier rule or summary is named. Readings are (a) the mean of all correct
+    trials; (b) their median. Reproduced when all three effects have P >= 0.05 under (a), the reading
+    the printed means best support, with the four means within tolerance; not reproduced when any has
+    P < 0.05. Reading (b) is shown.
+- id: supp-status-rt-no-effects
+  statement: Reaction times to the status question did not differ by cue type (1.495 s social, 1.456 s
+    non-social) or validity (1.476 s valid, 1.475 s invalid), and the two did not interact.
+  source: Supplement, Supplementary analysis for behavioural data Experiment 1, paragraph 3
+  quote: For the Status data, reaction times were not statistically different for the social (M = 1.495s,
+    SD = 0.275s) and non-social (M = 1.456s, SD = 0.272s) cuing conditions ... There was also no
+    difference in reaction times between the valid (M = 1.476s, SD = 0.259s) and invalid (M = 1.475s,
+    SD = 0.237s) condition ... There was also no significant interaction between cue type and validity
+  statistics:
+  - about: main effect of cue type
+    test: repeated-measures ANOVA
+    statistic: F(1,48) = 1.069, partial eta squared = .022, BFincl = 0.432
+    p: 0.306
+    n: 49 participants
+  - about: main effect of validity
+    test: repeated-measures ANOVA
+    statistic: F(1,48) = 0.001, partial eta squared < .001, BFincl = 0.153
+    p: 0.972
+    n: 49 participants
+  - about: cue type by validity interaction
+    test: repeated-measures ANOVA
+    statistic: F(1,48) = 1.589, partial eta squared = .032, BFincl = 0.274
+    p: 0.214
+    n: 49 participants
+  expected:
+  - quantity: mean status reaction time, social cue
+    value: 1.495
+    tolerance: 0.039
+    unit: s
+  - quantity: mean status reaction time, non-social cue
+    value: 1.456
+    tolerance: 0.039
+    unit: s
+  - quantity: mean status reaction time, valid trials
+    value: 1.476
+    tolerance: 0.037
+    unit: s
+  - quantity: mean status reaction time, invalid trials
+    value: 1.475
+    tolerance: 0.034
+    unit: s
+  criterion: As for supp-location-rt-no-effects, with trials whose status answer was correct and the
+    reaction time to the status question. The same summary is open, with the same readings, (a) the
+    mean and (b) the median. Reproduced when all three effects have P >= 0.05 under (a) with the four
+    means within tolerance; not reproduced when any has P < 0.05.
+- id: fig2c-exp2-better-valid
+  statement: In the online follow-up (Experiment 2, 60 participants), validly cued items were recalled
+    more accurately (0.63) than invalidly cued items (0.58).
+  source: Results, Behavioural, paragraph 3; Figure 2C; Supplement, Experiment 2, Results
+  quote: This 60-participant study replicated the status memory effects showing a significant main effect
+    of validity, F (1,59) = 33.331, P < 0.001 ... with validly cued items ( M = 0.63, s.d. = 0.09)
+    being recalled more accurately than invalidly cued items ( M = 0.58, s.d. = 0.07) items for both
+    the social and non-social cues
+  statistics:
+  - test: repeated-measures ANOVA, main effect of validity
+    statistic: F(1,59) = 33.331, partial eta squared = 0.361, BFincl > 100
+    p: 0.001
+    p_relation: "<"
+    n: 60 participants
+  data: elsewhere
+  where: OSF https://osf.io/s9xmu/, folder "Experiment 2 data" (ProcessedData_TablestudyOnline.csv)
+  expected:
+  - quantity: mean accuracy, valid trials, Experiment 2
+    value: 0.63
+    tolerance: 0.012
+    unit: proportion correct
+  - quantity: mean accuracy, invalid trials, Experiment 2
+    value: 0.58
+    tolerance: 0.009
+    unit: proportion correct
+  criterion: Supplement, Experiment 2, Results. Accuracy at reporting the probe as present or absent, per
+    participant, cue type and validity; repeated-measures ANOVA, cue type by validity. Reproduced
+    when the main effect of validity has P < 0.05 with higher accuracy on valid trials and both
+    means are within tolerance; partially reproduced when the test holds and a mean is outside
+    tolerance.
+- id: supp-exp2-no-cue-type-or-interaction
+  statement: In Experiment 2 memory accuracy did not differ between the social (0.60) and non-social
+    (0.61) cues, and the validity effect was not modulated by cue type.
+  source: Supplement, Experiment 2, Results
+  quote: This showed a non-significant main effect of cue type ... meaning that memory accuracy was not
+    statistically different for the social (M = 0.60) and non-social (M = 0.61) cuing conditions ...
+    There was no significant interaction between cue type and validity
+  statistics:
+  - about: main effect of cue type
+    test: repeated-measures ANOVA
+    statistic: F(1,59) = 2.612, partial eta squared = .042, BFincl = 0.70
+    p: 0.111
+    n: 60 participants
+  - about: cue type by validity interaction
+    test: repeated-measures ANOVA
+    statistic: F(1,59) = 2.666, partial eta squared = .043, BFincl = 0.39
+    p: 0.108
+    n: 60 participants
+  data: elsewhere
+  where: OSF https://osf.io/s9xmu/, folder "Experiment 2 data" (ProcessedData_TablestudyOnline.csv)
+  expected:
+  - quantity: mean accuracy, social cue, Experiment 2
+    value: 0.60
+    tolerance: 0.06
+    unit: proportion correct
+  - quantity: mean accuracy, non-social cue, Experiment 2
+    value: 0.61
+    tolerance: 0.061
+    unit: proportion correct
+  criterion: A claim of absence, judged on the ANOVA of fig2c-exp2-better-valid. Reproduced when the main
+    effect of cue type and the interaction both have P >= 0.05 and both means are within tolerance;
+    not reproduced when either has P < 0.05.
+- id: fig3-encoding-theta-up-alpha-down
+  statement: For both cue types, theta power increased and alpha power decreased, relative to baseline,
+    when the items were presented for encoding.
+  source: Results, EEG, paragraph 1; Figure 3
+  quote: For both cues, the time-frequency representations (TFRs) in Figure 3 show the expected increase
+    in theta power at 3.5 s when the targets are presented for encoding as well as expected decreases
+    in alpha power
+  criterion: Methods E1, E2, E3 and E6. The paper gives no test, so the sign of the group mean is judged.
+    As in Figure 3, valid and invalid trials are collapsed for each cue type and power is averaged
+    over the anterior and over the posterior electrodes listed in its legend. The window is the
+    encoding period, 3.5 to 4 s (Results, Encoding window). Open is which electrodes the sentence is
+    about. Readings are (a) both sets, each on its own; (b) the anterior set for theta and the posterior
+    set for alpha, where the Introduction places the two effects. Reproduced when, for both cue types
+    and under one reading, mean theta is above 0 dB and mean alpha is below 0 dB; partially reproduced
+    when this holds for one cue type or one band only.
+- id: fig4a-cue-shift-theta-lower-social
+  statement: During the cue shift (2.5 to 3.5 s) theta power decreased for both cues, and decreased more
+    for the social than for the non-social cue.
+  source: Results, Cue shift window, paragraph 2; Figure 4A; Supplementary Figure 2A
+  quote: during the cue shift, there was an apparent decrease in theta power for both cues, with this
+    being larger for the social than the non-social cue ( P = 0.023
+  statistics:
+  - about: theta power, social against non-social cue, 2.5 to 3.5 s
+    test: cluster-based permutation test, two-tailed
+    p: 0.023
+    corrected: cluster-based, across time points and electrodes
+    n: not stated for this test; 47 participants in the ERP tests on the same data
+  criterion: Methods E1 to E4 and E6, theta, social against non-social cue, window 2.5 to 3.5 s, all
+    electrodes. Validity was not yet known to the participant, and the paper does not say how valid
+    and invalid trials are joined. Readings are (a) all trials of a cue type averaged together; (b) the
+    mean of the valid and invalid averages. Reproduced when, by rule R1, a cluster with
+    P < 0.05 has lower theta for the social cue, and the group mean theta over that cluster is below
+    0 dB for both cues; partially reproduced when the cluster is found but theta is not below baseline
+    for both cues. Supplementary Figure 2A shows the cluster from 3.30 to 3.50 s; its extent is
+    reported and not judged.
+- id: cue-shift-alpha-no-difference
+  statement: During the cue shift (2.5 to 3.5 s) alpha power did not differ between cue types, with both
+    cues showing a reduction in alpha power.
+  source: Results, Cue shift window, paragraph 2
+  quote: Results show no significant differences in alpha power changes between cue types in this
+    interval, with both cues showing the expected reduction in alpha power
+  criterion: A claim of absence, judged on the paper's test. Methods E1 to E4 and E6, alpha, social
+    against non-social cue, 2.5 to 3.5 s, all electrodes, with the readings for joining valid and
+    invalid trials of fig4a-cue-shift-theta-lower-social. The paper prints no P. Reproduced when no
+    cluster has P < 0.05 and the group mean alpha over all electrodes and the window is below 0 dB for
+    both cues; partially reproduced when no cluster is found but alpha is not below baseline for both;
+    not reproduced when a cluster has P < 0.05.
+- id: eye-contact-no-difference
+  statement: When the cue first moved to face the participant (1.5 to 2.5 s), neither alpha nor theta
+    power differed between the social and non-social cues.
+  source: Results, Cue shift window, last paragraph
+  quote: we compared effects in alpha and theta between the social and non-social cue at the 1.5-s (shift
+    up starts) to 2.5-s interval. Results show no significant differences in alpha or theta power
+    changes between cue types in this interval
+  criterion: A claim of absence, judged on the paper's test. Methods E1 to E4 and E6, alpha and theta
+    separately, social against non-social cue, 1.5 to 2.5 s, all electrodes, with the readings for
+    joining valid and invalid trials of fig4a-cue-shift-theta-lower-social. The paper prints no P.
+    Reproduced when no cluster has P < 0.05 in either band; partially reproduced when that holds in one
+    band only; not reproduced when both bands have one.
+- id: fig4b-encoding-theta-social-lower-valid
+  statement: During encoding (3.5 to 4 s), with the social cue, theta power increased less for valid than
+    for invalid trials.
+  source: Results, Encoding window, paragraph 1; Figure 4B; Supplementary Figure 2B
+  quote: for the social cue there was a significantly smaller increase in theta power (in relation to
+    baseline) for the valid compared to the invalid condition ( P = 0.012
+  statistics:
+  - about: theta power, valid against invalid, social cue, 3.5 to 4 s
+    test: cluster-based permutation test, two-tailed
+    p: 0.012
+    corrected: cluster-based, across time points and electrodes
+    n: not stated for this test; 47 participants in the ERP tests on the same data
+  criterion: Methods E1 to E4 and E6, theta, valid against invalid trials with the social cue, 3.5 to 4 s,
+    all electrodes. Reproduced when, by rule R1, a cluster with P < 0.05 has lower theta for
+    valid trials; not reproduced otherwise. The mean change from baseline of each condition over the
+    cluster is reported, as the paper calls both increases.
+- id: fig4b-encoding-theta-nonsocial-higher-valid
+  statement: During encoding (3.5 to 4 s), with the non-social cue, theta power increased more for valid
+    than for invalid trials.
+  source: Results, Encoding window, paragraph 1; Figure 4B; Supplementary Figure 2C
+  quote: for the non-social cue there was a significantly larger increase in theta power for the valid
+    compared to the invalid condition ( P = 0.044
+  statistics:
+  - about: theta power, valid against invalid, non-social cue, 3.5 to 4 s
+    test: cluster-based permutation test, two-tailed
+    p: 0.044
+    corrected: cluster-based, across time points and electrodes
+    n: not stated for this test; 47 participants in the ERP tests on the same data
+  criterion: Methods E1 to E4 and E6, theta, valid against invalid trials with the non-social cue, 3.5 to
+    4 s, all electrodes. Reproduced when, by rule R1, a cluster with P < 0.05 has higher
+    theta for valid trials; not reproduced otherwise. The mean change from baseline of each condition
+    over the cluster is reported.
+- id: encoding-theta-interaction-all-electrodes
+  statement: Over all electrodes, the validity effect on theta power during encoding did not differ
+    significantly between the two cue types.
+  source: Results, Encoding window, paragraph 1
+  quote: Comparing these validity differences across the two cue types across all electrodes revealed a
+    non-significant difference ( P > 0.10)
+  statistics:
+  - about: valid minus invalid theta power, social against non-social cue, all electrodes
+    test: cluster-based permutation test
+    p: 0.1
+    p_relation: ">"
+    corrected: cluster-based, across time points and electrodes
+    n: not stated for this test; 47 participants in the ERP tests on the same data
+  criterion: A claim of absence, judged on the paper's test. Methods E1 to E6, theta, 3.5 to 4 s, all
+    electrodes. Reproduced when no cluster has P < 0.05; not reproduced when one does. The smallest
+    cluster P is reported against the printed bound of 0.10.
+- id: encoding-theta-topography
+  statement: The theta effect of validity during encoding was confined to occipital electrodes for the
+    non-social cue and was more dispersed in time and location for the social cue.
+  source: Results, Encoding window, paragraph 1; Supplementary Figure 2B and 2C
+  quote: for the non-social cue, effects appear to be located over occipital electrodes, while for the
+    social cue effects are more dispersed both in time and in location
+  depends_on:
+  - fig4b-encoding-theta-social-lower-valid
+  - fig4b-encoding-theta-nonsocial-higher-valid
+  criterion: Judged on the significant clusters of the two claims it depends on, as the paper gives no
+    test. In Supplementary Figure 2 the social cluster runs from 3.60 to 4.00 s over frontal, temporal
+    and posterior electrodes, and the non-social one from 3.60 to 3.70 s over the back of the head.
+    Reproduced when the social cluster covers more time points and more distinct electrodes than the
+    non-social one, and every electrode of the non-social cluster is in the posterior list of the
+    Figure 3 legend; partially reproduced when only some of these three hold. Not testable when either
+    cluster is absent.
+- id: encoding-theta-interaction-occipital
+  statement: Over the occipital electrodes of the significant clusters, the validity effect on theta power
+    during encoding differed between the two cue types.
+  source: Results, Encoding window, paragraph 1; Figure 4 legend (electrodes)
+  quote: Performing a more focussed post hoc cluster-based permutation analysis on the occipital
+    electrodes that make up the significant clusters (see Figure 4 caption) during the encoding window
+    indicates that the changes in theta power at this location are significantly different between the
+    two cue types ( P = 0.046)
+  statistics:
+  - about: valid minus invalid theta power, social against non-social cue, occipital electrodes
+    test: post hoc cluster-based permutation test
+    p: 0.046
+    corrected: cluster-based, across time points and the selected electrodes
+    n: not stated for this test; 47 participants in the ERP tests on the same data
+  criterion: Methods E1 to E6, theta, 3.5 to 4 s, on the electrodes the Figure 4 legend prints, not on
+    clusters found anew. The legend gives two lists, social (CP1, P3, Pz, POz, P1, P2, PO3, Oz) and
+    non-social (Pz, POz, O1, O2, PO5, PO3, PO4, PO6, Oz), and the text does not say how they are joined.
+    Readings are (a) the union of both lists; (b) the non-social list, the cluster the text calls
+    occipital; (c) the electrodes common to both (Pz, POz, PO3, Oz). Reproduced when, under one reading
+    of the electrodes and by rule R1 for the rest, a cluster with P < 0.05 has valid minus invalid theta higher for the non-social than for the
+    social cue; not reproduced otherwise.
+- id: fig4c-encoding-alpha-social-lower-valid
+  statement: During encoding (3.5 to 4 s), with the social cue, alpha power decreased more for valid than
+    for invalid trials.
+  source: Results, Encoding window, paragraph 2; Figure 4C; Supplementary Figure 2D
+  quote: there was a significantly stronger decrease in alpha power in the validly cued compared to the
+    invalidly cued condition for both the social ( P = 0.002) and non-social cue
+  statistics:
+  - about: alpha power, valid against invalid, social cue, 3.5 to 4 s
+    test: cluster-based permutation test, two-tailed
+    p: 0.002
+    corrected: cluster-based, across time points and electrodes
+    n: not stated for this test; 47 participants in the ERP tests on the same data
+  criterion: Methods E1 to E4 and E6, alpha, valid against invalid trials with the social cue, 3.5 to 4 s,
+    all electrodes. Reproduced when, by rule R1, a cluster with P < 0.05 has lower alpha for
+    valid trials; not reproduced otherwise. The mean change from baseline of each condition over the
+    cluster is reported, as the paper calls both decreases.
+- id: fig4c-encoding-alpha-nonsocial-lower-valid
+  statement: During encoding (3.5 to 4 s), with the non-social cue, alpha power decreased more for valid
+    than for invalid trials.
+  source: Results, Encoding window, paragraph 2; Figure 4C; Supplementary Figure 2E
+  quote: there was a significantly stronger decrease in alpha power in the validly cued compared to the
+    invalidly cued condition for both the social ( P = 0.002) and non-social cue ( P < 0.001
+  statistics:
+  - about: alpha power, valid against invalid, non-social cue, 3.5 to 4 s
+    test: cluster-based permutation test, two-tailed
+    p: 0.001
+    p_relation: "<"
+    corrected: cluster-based, across time points and electrodes
+    n: not stated for this test; 47 participants in the ERP tests on the same data
+  criterion: Methods E1 to E4 and E6, alpha, valid against invalid trials with the non-social cue, 3.5 to
+    4 s, all electrodes. Reproduced when, by rule R1, a cluster with P < 0.05 has lower alpha
+    for valid trials; not reproduced otherwise. The mean change from baseline of each condition over
+    the cluster is reported.
+- id: encoding-alpha-no-interaction
+  statement: The size of the validity effect on alpha power during encoding did not differ between the two
+    cue types.
+  source: Results, Encoding window, paragraph 2
+  quote: Comparing the validity differences across the two cue types across all electrodes revealed a
+    non-significant difference in the magnitude of this alpha power change ( P > 0.20)
+  statistics:
+  - about: valid minus invalid alpha power, social against non-social cue, all electrodes
+    test: cluster-based permutation test
+    p: 0.2
+    p_relation: ">"
+    corrected: cluster-based, across time points and electrodes
+    n: not stated for this test; 47 participants in the ERP tests on the same data
+  criterion: A claim of absence, judged on the paper's test. Methods E1 to E6, alpha, 3.5 to 4 s, all
+    electrodes. Reproduced when no cluster has P < 0.05; not reproduced when one does. The smallest
+    cluster P is reported against the printed bound of 0.20.
+- id: probe-no-validity-effect
+  statement: During the probe interval (retrieval, 5 to 6 s) cue validity did not modulate alpha or theta
+    power for either cue type.
+  source: Results, Probe window
+  quote: Results for both cue types showed that cue validity at encoding did not modulate alpha and theta
+    power at retrieval, all P values > 0.1
+  statistics:
+  - about: valid against invalid, alpha and theta power, each cue type, 5 to 6 s
+    test: cluster-based permutation test
+    p: 0.1
+    p_relation: ">"
+    corrected: cluster-based, across time points and electrodes
+    n: not stated for this test; 47 participants in the ERP tests on the same data
+  criterion: A claim of absence, judged on the paper's test. Methods E1 to E4 and E6, valid against invalid
+    trials, 5 to 6 s, all electrodes, four tests (two bands by two cue types). Epochs end 1 s after the
+    probe response (Methods), so they cover the window; how wavelets that run past the end of a short
+    epoch are treated is not stated, and the number of trials with a value at each time is reported.
+    Reproduced when no cluster has P < 0.05 in any of the four tests; partially reproduced when one test
+    has such a cluster; not reproduced when two or more do.
+- id: supp-edan-absent
+  statement: No early directing attention negativity (EDAN) was present for either cue. Posterior amplitude
+    200 to 300 ms after the cue shift showed no effect of cue type or laterality and no interaction.
+  source: Supplement, ERP analysis, EDAN; Supplementary Figure 4
+  quote: There was no main effect of cue type ... no main effect of laterality ... and no interaction
+    between cue type and laterality ... meaning that there was no EDAN component present for either
+    condition
+  statistics:
+  - about: main effect of cue type
+    test: repeated-measures ANOVA
+    statistic: F(1, 46) = 2.025, partial eta squared = 0.042
+    p: 0.162
+    n: 47 participants, from the degrees of freedom
+  - about: main effect of laterality
+    test: repeated-measures ANOVA
+    statistic: F(1, 46) = 0.078, partial eta squared = 0.002
+    p: 0.781
+    n: 47 participants, from the degrees of freedom
+  - about: cue type by laterality interaction
+    test: repeated-measures ANOVA
+    statistic: F(1, 46) = 3.968, partial eta squared = .079
+    p: 0.052
+    n: 47 participants, from the degrees of freedom
+  criterion: A claim of absence, judged on the paper's test. Methods E1, E6 and P1, EDAN electrodes and
+    window, with the readings of P1. Reproduced when all three effects have P >= 0.05; not reproduced
+    when laterality or the interaction, the effects that would show an EDAN, has P < 0.05; partially
+    reproduced when only cue type does. The printed interaction (P = .052) is close to the threshold,
+    so its size is reported.
+- id: supp-adan-cue-type
+  statement: Anterior amplitude 300 to 500 ms after the cue shift was more positive for the stick (0.4105)
+    than for the gaze cue (0.0815).
+  source: Supplement, ERP analysis, ADAN, paragraph 1; Supplementary Figure 6
+  quote: main effect of cue type, F(1, 46) = 10.817, p =.002, ηp² = 0.190. This was due to a more positive
+    mean amplitude in the stick condition (M = 0.4105) compared to the gaze condition (M = 0.0815)
+  statistics:
+  - test: repeated-measures ANOVA, main effect of cue type
+    statistic: F(1, 46) = 10.817, partial eta squared = 0.190
+    p: 0.002
+    n: 47 participants, from the degrees of freedom
+  expected:
+  - quantity: mean anterior amplitude, stick cue (unit not printed, microvolts assumed)
+    value: 0.4105
+    tolerance: 0.041
+    unit: uV
+  - quantity: mean anterior amplitude, gaze cue (unit not printed, microvolts assumed)
+    value: 0.0815
+    tolerance: 0.0082
+    unit: uV
+  criterion: Methods E1, E6 and P1, ADAN electrodes and window, with the readings of P1. Reproduced when,
+    by rule R1, the main effect of cue type has P < 0.05 with the stick more positive and both
+    means are within tolerance; partially reproduced when the test holds and a mean is outside
+    tolerance.
+- id: supp-adan-laterality-reversed
+  statement: Anterior amplitude 300 to 500 ms after the cue shift was more positive at contralateral (0.6450)
+    than at ipsilateral (-0.1532) electrodes, the reverse of the anterior directing attention
+    negativity (ADAN).
+  source: Supplement, ERP analysis, ADAN, paragraph 2; Supplementary Figure 6
+  quote: There was a main effect of laterality, F(1, 46) = 63.688, p <.001, ηp² =0.581, this was not in the
+    expected direction with mean amplitudes being more positive at contralateral (M= 0.6450) than
+    ipsilateral electrode locations (M = -0.1532) thus not showing the ADAN component in the data
+  statistics:
+  - test: repeated-measures ANOVA, main effect of laterality
+    statistic: F(1, 46) = 63.688, partial eta squared = 0.581
+    p: 0.001
+    p_relation: "<"
+    n: 47 participants, from the degrees of freedom
+  expected:
+  - quantity: mean anterior amplitude, contralateral electrodes (unit not printed, microvolts assumed)
+    value: 0.6450
+    tolerance: 0.0645
+    unit: uV
+  - quantity: mean anterior amplitude, ipsilateral electrodes (unit not printed, microvolts assumed)
+    value: -0.1532
+    tolerance: 0.0153
+    unit: uV
+  criterion: Methods E1, E6 and P1, ADAN electrodes and window. Whose left and right name the cue direction
+    decides the sign here, so both readings of P1 are run, (a) the participant's view and (b) the
+    avatar's own side, and the note says which one matches. Reproduced when, under one reading, the main
+    effect of laterality has P < 0.05 with contralateral more positive and both means are within
+    tolerance; partially reproduced when the test holds and a mean is outside tolerance.
+- id: supp-adan-no-interaction
+  statement: The laterality effect at anterior electrodes did not differ between the stick and gaze cues.
+  source: Supplement, ERP analysis, ADAN, paragraph 3; Supplementary Figure 6
+  quote: There was no interaction between cue type and laterality, F(1, 46) = 2.773, p = .103, ηp² = .057,
+    showing that there was no significant difference in the ADAN component between the stick and gaze
+    conditions
+  statistics:
+  - test: repeated-measures ANOVA, cue type by laterality interaction
+    statistic: F(1, 46) = 2.773, partial eta squared = .057
+    p: 0.103
+    n: 47 participants, from the degrees of freedom
+  criterion: A claim of absence, judged on the paper's test. Methods E1, E6 and P1, ADAN electrodes and
+    window, with the readings of P1. Reproduced when the interaction has P >= 0.05; not reproduced when
+    P < 0.05.
+- id: table1-avatars-humanlike
+  statement: In a separate online study (61 participants), the human avatars were rated as more humanlike
+    than a robot avatar on the Godspeed scales of anthropomorphism (5.04 against 2.16), animacy (5.00
+    against 2.55) and likeability (5.22 against 3.25).
+  source: Table 1 and its legend; Supplement, Avatar rating
+  quote: Table 1 also shows the Godspeed ratings (9-point scale) for the human avatars and the robot
+    avatar; ratings were significantly higher and thus more humanlike for the human avatars than for
+    the robot to the P < 0.001 level
+  statistics:
+  - about: Godspeed ratings, human avatars against robot
+    p: 0.001
+    p_relation: "<"
+    n: 61 participants
+  data: elsewhere
+  where: OSF https://osf.io/h89tz/ (ratings by avatar identity and raw data)
+  expected:
+  - quantity: mean anthropomorphism rating, human avatars
+    value: 5.04
+    tolerance: 0.504
+  - quantity: mean anthropomorphism rating, robot
+    value: 2.16
+    tolerance: 0.216
+  - quantity: mean animacy rating, human avatars
+    value: 5.00
+    tolerance: 0.5
+  - quantity: mean animacy rating, robot
+    value: 2.55
+    tolerance: 0.255
+  - quantity: mean likeability rating, human avatars
+    value: 5.22
+    tolerance: 0.522
+  - quantity: mean likeability rating, robot
+    value: 3.25
+    tolerance: 0.325
+  criterion: The paper does not name the test behind P < 0.001. The tolerance is 10%, as the text does not
+    say whether the printed s.d. is over participants or over all ratings. Readings of the test are (a)
+    a paired comparison over participants, each participant's ratings averaged over the eight avatars
+    against that participant's rating of the robot; (b) a comparison of all single ratings. Reproduced
+    when the means are within tolerance and, by rule R1, all three scales are higher for the
+    avatars at P < 0.001; partially reproduced when that holds for one or two scales.
