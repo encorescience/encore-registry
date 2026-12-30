@@ -82,6 +82,9 @@
 #       the series) and shows it; onsets must line up with the volumes analysed.
 #   F6. Event start. (a) the display of the balloon the participant responds to, as a duration equal to
 #       the RT implies; no other reading is supported for pumps and cash-outs.
+#   F7. The pumps behind the average RT that sets the fixed duration of pump events ("the average RT for
+#       all pumps across all participants"). (a) reward and control pumps together, one duration for
+#       both; (b) reward pumps for the reward regressors and control pumps for the control ones.
 #   Standard choices, not stated in the paper: FEAT defaults for prewhitening, for filtering the model
 #   and for derivatives, and the MNI152 2 mm template. All printed coordinates are even, as they are on
 #   that grid. A later FSL version is a deviation, not a different method.
@@ -245,8 +248,8 @@ claims:
   - {quantity: cash-out RT for green, value: 0.88, tolerance: 0.094, unit: s}
   - {quantity: cash-out RT for blue, value: 0.90, tolerance: 0.107, unit: s}
   criterion: A claim of absence, judged on the paper's test. Method B, BALLOON main effect for each of
-    the three variables. The test uses readings B1(a) and the participants printed in Table 1 (16 for
-    all pumps, 14 for the other two). Reproduced when none of the three has p < 0.05 and the nine
+    the three variables. The test uses reading B1(a) and the participants that the degrees of freedom
+    and note of Table 1 imply (16 for all pumps, 14 for the other two). Reproduced when none of the three has p < 0.05 and the nine
     means are within tolerance under one combination of B1, B2 and B3. Partially reproduced when no
     effect is found but a mean is outside tolerance under every combination. Not reproduced when any
     of the three has p < 0.05.
@@ -313,8 +316,8 @@ claims:
   criterion: A claim of absence, judged on the paper's test. Method B, RUN main effect for each of the
     six variables, with readings B1(a) and B4(a), and for the win reading (a)(i) of table1-trial-win
     with an empty cell set to zero. Reproduced when none has p < 0.05. Partially reproduced when the
-    average number of pumps (the variable of Figure 2) shows no effect but one of the other five
-    does. Not reproduced otherwise. The other readings are shown.
+    average number of pumps (the variable of Figure 2) shows no effect but one or more of the
+    other five do. Not reproduced when the average number of pumps shows an effect. The other readings are shown.
 - id: no-balloon-run-interaction
   statement: Balloon colour and run do not interact for any of the behavioural variables.
   source: Results, Behavioral results, paragraph 1
@@ -565,11 +568,12 @@ claims:
     corrected: Gaussian random field cluster extent
     n: 16 participants
   criterion: Method F, contrast Explode Parametric. The anterior cingulate is the Table 2 peak 0 24 28
-    (1993 voxels) and the posterior cingulate the peak 0 -14 34 (1266), matched under C. Table 2 has
-    no right inferior frontal peak; its nearest is R insula (36 10 0, 799). The right inferior frontal
+    (1993 voxels), matched under C. The text says posterior cingulate, while Table 2 lists the peak 0
+    -14 34 (1266) as cingulate gyrus only, so the posterior cingulate is read as (a) that peak, under
+    C, or (b) the Cingulate Gyrus, posterior division, under R; either is enough. Table 2 has no right inferior frontal peak; its nearest is R insula (36 10 0, 799). The right inferior frontal
     gyrus is read as (a) that peak, under C, or (b) the right Inferior Frontal Gyrus labels, under R.
-    Reproduced when both cingulate peaks and the inferior frontal region under either reading are
-    found; partially reproduced when two of the three are. The table's other clusters, lingual gyrus
+    Reproduced when the anterior cingulate peak, the posterior cingulate and the inferior frontal
+    region, the last two under either reading, are found; partially reproduced when two of the three are. The table's other clusters, lingual gyrus
     (4 -80 -12, 17434), L cerebellum (-12 -64 -42, 540) and R superior parietal lobule (24 -56 50,
     285), are reported.
 - id: explosion-parametric-no-negative
@@ -688,3 +692,26 @@ claims:
     nearest the paper's date, and later ones are shown. The prior is not stated either; NeuroSynth's
     default uniform prior of 0.5 is a standard choice. Reproduced when all three values are within
     tolerance and "resting state" is the lowest; partially reproduced when only the order holds.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, with every value of Tables 1 and 2 compared by eye. No statement, quote,
+    source, statistic, expected value or tolerance needed a change. The figures were not seen.
+  - Opening comment, F7 added. The paper sets the fixed pump duration to the average RT of "all pumps"
+    and does not say whether control pumps are in that average; both readings are now named.
+  - rt-no-balloon-effect, the criterion said Table 1 prints the numbers of participants; it prints
+    degrees of freedom and a note, from which 16 and 14 follow. Wording corrected.
+  - no-run-effect, an effect of RUN in two or more of the other five variables fell under "not
+    reproduced" by the letter of the criterion while one gave "partially reproduced"; the
+    criterion now says one or more.
+  - fig5a-explosion-parametric, the criterion took the peak 0 -14 34 as the posterior cingulate without
+    saying that Table 2 labels it cingulate gyrus only; the mismatch with the text is now stated,
+    and the atlas region is added as a second reading.
+  - Not settled, the paper gives no rule for matching clusters or naming regions. The 10 mm distance,
+    the Harvard-Oxford labels and the counts needed for a partial outcome are this file's choices.
+  - Not settled, whether head-motion parameters were in the model (F2), how the exploding press was
+    modelled (F1) and which trials the average win covers (table1-trial-win). The readings are named.
+  - Not settled, neurosynth-vmpfc-terms, the paper gives no version or prior for the NeuroSynth database.
