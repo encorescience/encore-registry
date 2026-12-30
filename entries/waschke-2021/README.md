@@ -54,11 +54,17 @@ reasoning and the differences from the paper's method.
 The analysis starts from the authors' cleaned epochs, as the paper chose artifact components by eye and lists none. The
 spectra end at the first scheduled target time of either modality and come from the current density; the authors' deposited
 spectra confirm both. The resolution is the Methods' 0.5 Hz; with the 0.25 Hz of the authors' files two outcomes differ
-(`fig4s2-parameterization-fit`, `fig4b-auditory-attention-improves-tracking`). The notebook shows every claim under variants
-of these choices, with the authors' own exponents, and with ICLabel's cleaning of the dataset's recordings.
+(`fig4s2-parameterization-fit`, `fig4b-auditory-attention-improves-tracking`). The authors' own fits point to 0.25 Hz for the
+reported results, so these two outcomes are no evidence against the paper. The claims on exponents, alpha power and
+low-frequency power are shown under variants of these choices, most of them also with the authors' own exponents and with
+ICLabel's cleaning of the dataset's recordings. The evoked potentials have ICLabel's cleaning and current density as
+variants, and the response functions other signals, ridge parameters and lags; for neither did the authors deposit results.
 
-The permutation test of the partial least squares, run as in the paper, gives p below 0.05 in 82% of data sets with unrelated
-behaviour. The four claims on tracking and behaviour carry almost no evidence either way.
+The permutation test of the partial least squares follows the source of a toolbox, as the paper does not describe it. It rotates
+each permuted solution to the original one, and then gives p below 0.05 in 82% of data sets with unrelated behaviour (4% without
+the rotation). LNDG/PLS_rank is the one toolbox found that accepts the authors' settings, and its steps come close to the printed
+values on their own exponents; which version they ran is not recorded. The four claims on tracking and behaviour carry almost no
+evidence either way.
 
 Checks made on the data: the authors' epochs and spectra against the recordings; both clocks, attended modality, outcomes and noise levels of every trial against the OSF files; the
 target times against the responses; the order of the electrodes in the eight recordings that do not name them all; the

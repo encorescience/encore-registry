@@ -38,9 +38,13 @@ inputs:
 - what: The authors' analysis code, read for method details and not run (MAVIS_fooof_EEG.py; MAVIS_reproduce_EEG_tracking_results.m,
     MAVIS_run_model.m, MAVIS_prepare_table.m, MAVIS_run_PLS.m).
   source: OSF components xejsq and xf8rk of project xchkq, version 1 of each file
-- what: The source of the PLS toolbox that MAVIS_run_PLS.m calls, read for the permutation test and not
-    run (pls_analysis.m, rri_bootprocrust.m).
-  source: GitHub McIntosh-Lab/PLS, branch master as of 2026-12-30
+- what: The source of the PLS toolbox of the group of a co-author, read for the permutation test and the
+    bootstrap intervals and not run. It accepts the rank correlation that MAVIS_run_PLS.m sets (cormode
+    8). Whether it is the version the authors ran is not recorded.
+  source: GitHub LNDG/PLS_rank, commit 1da562212e463a403a42f3fd85978e502373fafd
+- what: The source of the original PLS toolbox, read for comparison and not run (pls_analysis.m, rri_bootprocrust.m).
+    It refuses the setting that MAVIS_run_PLS.m uses, so it is not the version the authors ran.
+  source: GitHub McIntosh-Lab/PLS, commit 5e1ee59ec2a87f187780c5ffe3e02d19444e2b48
 outcomes:
 - claim: link-osf-trials
   outcome: reproduced
@@ -213,11 +217,14 @@ outcomes:
     (O2, PO4). With 10000 permutations p is 0.069 and 0.210. The regression coefficients (reading b) give
     0.072 and 0.109, and no cluster forms with a minimum of three neighbours. Over the five seeds the
     central cluster runs from 0.063 to 0.080 in reading a and from 0.050 (just under, 50 of 1001) to 0.078
-    in reading b. The signs and places are the paper''s, and the authors'' own exponents come closer,
-    with one of the two clusters below 0.05 in three of the four readings. Voltage has both (0.002 and
-    0.005). p of the central cluster under the five seeds is 0.073, 0.080, 0.072, 0.063 and 0.071 in reading
-    a; in reading b it is 0.072, 0.078, 0.069, 0.050 and 0.071, and the claim would be partially reproduced
-    under the fourth (50 of 1001). The difference comes from the EEG side.'
+    in reading b. The signs and places are the paper''s. The result is fragile. Both clusters are below
+    0.05 in reading b with the fixed window (0.043 and 0.041) and with the script''s alpha range of 7
+    to 13 Hz (0.031 and 0.040), and with voltage in every reading (0.002 and 0.005 in reading a). The
+    authors'' own exponents have one of the two below 0.05 in three of the four readings, and never both
+    with the claim''s seed; both pass in one reading under one other seed (0.043 and 0.045). p of the
+    central cluster under the five seeds is 0.073, 0.080, 0.072, 0.063 and 0.071 in reading a; in reading
+    b it is 0.072, 0.078, 0.069, 0.050 and 0.071, and the claim would be partially reproduced under the
+    fourth (50 of 1001).'
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
     time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
@@ -405,8 +412,10 @@ outcomes:
     0.25 Hz of the authors' script and deposited spectra the lowest is 0.842 and all 64 pass, as they
     do for the authors' own fits. The Methods state 0.5 Hz, which decides here, and that value lies just
     under the criterion. Poor fits cost 68 of 9979 trials (0.7%; the paper has 0.4%, and 39 trials, 0.4%,
-    in the authors' files). Question for the authors. The Methods give 0.5 Hz and the deposited spectra
-    have 0.25 Hz; which one do the reported results use?
+    in the authors' files). The authors' own fits, made at 0.25 Hz, give the printed observations and
+    effect sizes, so the reported results almost certainly use 0.25 Hz and this outcome is no evidence
+    against the paper. Question for the authors. Is it right that the reported results use 0.25 Hz and
+    not the Methods' 0.5 Hz?
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
     time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
@@ -434,7 +443,8 @@ outcomes:
   notes: The mean interaction is positive over the tracking electrodes and higher than elsewhere, for
     auditory (1.15 against 0.82) and visual stimuli (1.05 against 0.66). It is so at 0.25 Hz and with
     the authors' own exponents (1.61 against 0.99, 1.05 against 0.56). Only the dataset's rounded target
-    events reverse the visual one. No electrode passes Holm correction.
+    events reverse the visual one. No electrode passes Holm correction in the main reading; with voltage
+    one does for each modality.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
     time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
@@ -459,12 +469,17 @@ outcomes:
   output: claim:fig4b-auditory-attention-improves-tracking
   assumed: true
   notes: Auditory tracking is higher under auditory attention (0.050 against 0.027, 15 of 24 participants),
-    but not significantly (p = 0.125 and 0.119 in the two readings, d = 0.33). The outcome rests on the
-    resolution. At the 0.25 Hz of the authors' script and deposited spectra p is 0.051 and 0.048, with
-    the authors' own exponents 0.026 in both (d = 0.49), and with the dataset's recordings passed through
-    the recovered filter 0.046 and 0.042. The Methods state 0.5 Hz, which decides here. Question for the
-    authors. The Methods give 0.5 Hz and the deposited spectra have 0.25 Hz; which one do the reported
-    results use? The difference comes from the EEG side.
+    but not significantly (p = 0.125 and 0.119 in the two readings, d = 0.33). The outcome is fragile.
+    At the 0.25 Hz of the authors' script and deposited spectra p is 0.051 and 0.048, with the authors'
+    own exponents 0.026 in both (d = 0.49). At 0.5 Hz p is also at or below 0.05 with the dataset's recordings
+    passed through the recovered filter (0.046 and 0.042), with the dataset's own events (0.016 and 0.012)
+    and with the window ending at the attended modality's target (0.050 and 0.042), and above it with
+    the fixed window (0.172) and voltage (0.070 and 0.066). The Methods state 0.5 Hz, which decides here.
+    The authors' own fits, made at 0.25 Hz, give the printed observations and effect sizes, so the reported
+    results almost certainly use 0.25 Hz and this outcome is no evidence against the paper. Question for
+    the authors. Is it right that the reported results use 0.25 Hz and not the Methods' 0.5 Hz? The authors'
+    own exponents pass with the same stimuli and test, so the difference lies in the processing of the
+    EEG.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
     time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
@@ -546,13 +561,14 @@ outcomes:
   output: claim:fig4s1-erps-do-not-track-exponents
   assumed: true
   seed_sensitive: true
-  notes: Auditory exponents have no cluster (lowest p = 0.23), but for visual exponents a negative cluster
-    around FC1 from 244 to 364 ms has p = 0.049 under the claim's seed. Under the four other seeds it
-    is 0.049, 0.063, 0.051 and 0.057, and 0.050 with 10000 permutations, so the result sits on the threshold.
-    Current density over the same range is clear (p = 0.002 and 0.008), and over 4 s no cluster is significant.
-    Not reproduced, by a hair for voltage. The claim would be reproduced under three of the five seeds.
-    Question for the authors. Which time range and cluster settings were used, and on voltage or current
-    density?
+  notes: No cluster is significant for auditory exponents (lowest p = 0.23), but for visual exponents
+    a negative cluster around FC1 from 244 to 364 ms has p = 0.049 under the claim's seed. Under the four
+    other seeds it is 0.049, 0.063, 0.051 and 0.057, and 0.050 with 10000 permutations, so the result
+    sits on the threshold. The p-values are those of one tail; doubled for two tails, the voltage cluster
+    would not pass and those of current density would. Current density over the same range is clear (p
+    = 0.002 and 0.008), and over 4 s no cluster is significant. Not reproduced, by a hair for voltage.
+    The claim would be reproduced under three of the five seeds. Question for the authors. Which time
+    range and cluster settings were used, and on voltage or current density?
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
     time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
@@ -570,9 +586,12 @@ outcomes:
   notes: At the tracking electrodes the exponent model has the higher log-likelihood in all three comparisons
     (reading b), by 1.75 or more. Reading (a) holds for auditory exponents against low-frequency power
     only. Alpha power is significantly better at Fp1 and POz for auditory exponents, and low-frequency
-    power at 25 electrodes for visual ones, none of them a visual tracking electrode. An alpha peak is
-    missing in 24.1% of trials and electrodes, and in 22.9% of the authors' own fits (the paper has 11.2%).
-    Question for the authors. How was a p-value formed for models with equal numbers of parameters?
+    power at 25 electrodes for visual ones, none of them a visual tracking electrode. The authors' own
+    fits show another pattern. Reading (b) holds in all three comparisons, but reading (a) holds for visual
+    exponents and fails for both auditory comparisons (alpha power better at POz, low-frequency power
+    at Fp2). An alpha peak is missing in 24.1% of trials and electrodes, and in 22.9% of the authors'
+    own fits (the paper has 11.2%). Question for the authors. How was a p-value formed for models with
+    equal numbers of parameters?
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
     time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
@@ -603,7 +622,7 @@ outcomes:
     authors' own fits give 32 and 15 electrodes, POz again among the latter. By the letter of the criterion
     reading (a) alone would give partially reproduced and reading (b) not reproduced. The second is kept,
     because the claim is about one electrode only. Question for the authors. How was a p-value formed
-    for models with equal numbers of parameters? The difference comes from the EEG side.
+    for models with equal numbers of parameters?
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
     time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
@@ -634,13 +653,18 @@ outcomes:
   assumed: true
   notes: By the paper's test the first latent variable has p = 0.027 (0.019 to 0.027 over the five seeds)
     with the behaviour of the Methods, no other is significant, and the bootstrap ratio is higher at frontal
-    and fronto-central electrodes (1.65 against 0.72). This is not evidence for a relation. The toolbox
-    rotates each permuted solution to the original one, and with that rotation 82% of 400 data sets with
-    unrelated behaviour have p below 0.05; without it 4% do. Without it p is 0.21 here and 0.18 with the
-    authors' own exponents. The criterion asks for the paper's test, so the claim is reproduced in that
-    sense only. With the behaviour of the authors' script p is 0.070 here and 0.046 with their exponents.
-    p under the five seeds is 0.027, 0.026, 0.024, 0.023 and 0.019. Question for the authors. Which definition
-    of behaviour does Figure 5 use, that of the Methods or of the script?
+    and fronto-central electrodes (1.65 against 0.72). The test rests on an assumption the paper does
+    not state, that each permuted solution is rotated to the original one before the singular values are
+    compared. The authors' script sets a rank correlation (cormode 8) that the toolbox of McIntosh-Lab/PLS
+    refuses. LNDG/PLS_rank, from the group of a co-author of the paper, accepts it, and both toolboxes
+    rotate. Which version the authors ran is not recorded. With every step as in LNDG/PLS_rank p is 0.020
+    here, and 0.035 with the authors' own exponents and script, where the paper has 0.03. Without the
+    rotation p is 0.21 here and 0.18 with the authors' own exponents. This is not evidence for a relation.
+    With the rotation 82% of 400 data sets with unrelated behaviour have p below 0.05, and without it
+    4% do (80% and 2% with every step as in LNDG/PLS_rank). The criterion asks for the paper's test, so
+    the claim is reproduced in that sense only. With the behaviour of the authors' script p is 0.070 here
+    and 0.046 with their exponents. p under the five seeds is 0.027, 0.026, 0.024, 0.023 and 0.019. Question
+    for the authors. Which definition of behaviour does Figure 5 use, that of the Methods or of the script?
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
     time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
@@ -660,7 +684,11 @@ outcomes:
     a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Behaviour follows the Methods; the main script's definitions are a variant. Permutations are rotated
-    to the original solution as in the source of the PLS toolbox the script calls (read, not run).
+    to the original solution as in the source of LNDG/PLS_rank and McIntosh-Lab/PLS (read, not run). The
+    first accepts the script's setting and the second refuses it, and the version the authors ran is not
+    recorded. Participants are shuffled with both modalities together and intervals run from the 2.5th
+    to the 97.5th percentile; the shuffle over all rows and the 5th to 95th percentile of LNDG/PLS_rank
+    are variants.
 - claim: fig5b-latent-correlations
   outcome: partially_reproduced
   notebook: reproduce_waschke_2021.ipynb
@@ -694,7 +722,11 @@ outcomes:
     a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Behaviour follows the Methods; the main script's definitions are a variant. Permutations are rotated
-    to the original solution as in the source of the PLS toolbox the script calls (read, not run).
+    to the original solution as in the source of LNDG/PLS_rank and McIntosh-Lab/PLS (read, not run). The
+    first accepts the script's setting and the second refuses it, and the version the authors ran is not
+    recorded. Participants are shuffled with both modalities together and intervals run from the 2.5th
+    to the 97.5th percentile; the shuffle over all rows and the 5th to 95th percentile of LNDG/PLS_rank
+    are variants.
 - claim: fig5a-auditory-tracking-and-performance
   outcome: partially_reproduced
   notebook: reproduce_waschke_2021.ipynb
@@ -706,8 +738,58 @@ outcomes:
   assumed: true
   notes: Stronger auditory tracking goes with faster auditory responses (0.56, interval 0.40 to 0.85)
     and slower visual responses (-0.55, -0.85 to -0.39). The relation to visual accuracy has the paper's
-    sign (-0.30) and an interval that includes zero (-0.70 to 0.20). The latent variable behind these
-    values does not stand up to a valid test (see fig5a-pls-latent-variable). The question on the definition
+    sign (-0.30) and an interval that includes zero (-0.70 to 0.20). The two speeds are one result and
+    not two. The Methods take them from one regression over both modalities, whose residuals sum to zero
+    in each participant, so auditory and visual speed have opposite signs in all 24 participants (rho
+    = -0.999 between them). With the authors' own exponents, their script's behaviour and every step as
+    in LNDG/PLS_rank all three correlations pass as in the paper (0.31, -0.24 and -0.29; the paper has
+    0.30, -0.28 and -0.36). That toolbox's intervals run from the 5th to the 95th percentile, and from
+    the 2.5th to the 97.5th the first two include zero. The latent variable behind these values does not
+    stand up to a valid test (see fig5a-pls-latent-variable). The question on the definition of behaviour
+    is that of fig5a-pls-latent-variable.
+  deviations:
+  - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
+  - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
+    which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
+    Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
+    with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
+  - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
+    has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
+  - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
+  - Behaviour follows the Methods; the main script's definitions are a variant. Permutations are rotated
+    to the original solution as in the source of LNDG/PLS_rank and McIntosh-Lab/PLS (read, not run). The
+    first accepts the script's setting and the second refuses it, and the version the authors ran is not
+    recorded. Participants are shuffled with both modalities together and intervals run from the 2.5th
+    to the 97.5th percentile; the shuffle over all rows and the 5th to 95th percentile of LNDG/PLS_rank
+    are variants.
+- claim: fig5a-visual-tracking-and-performance
+  outcome: partially_reproduced
+  notebook: reproduce_waschke_2021.ipynb
+  output: claim:fig5a-visual-tracking-and-performance
+  measured:
+  - 0.23
+  - 0.36
+  assumed: true
+  notes: Visual tracking goes with faster visual responses (0.36, interval 0.12 to 0.77), and with visual
+    accuracy with an interval that includes zero (0.23, -0.16 to 0.69). It also goes with slower auditory
+    responses (-0.36, -0.76 to -0.12), where the paper has no significant relation, but this follows from
+    the construction. The two speeds are one result and not two. The Methods take them from one regression
+    over both modalities, whose residuals sum to zero in each participant, so auditory and visual speed
+    have opposite signs in all 24 participants (rho = -0.999 between them). With the authors' own exponents,
+    their script's behaviour and every step as in LNDG/PLS_rank the result is the paper's, 0.34 for visual
+    accuracy and 0.26 for visual speed (the paper has 0.31 and 0.35) and intervals that include zero for
+    both auditory measures. That toolbox's intervals run from the 5th to the 95th percentile, and from
+    the 2.5th to the 97.5th the one for visual speed includes zero. The latent variable behind these values
+    does not stand up to a valid test (see fig5a-pls-latent-variable). The question on the definition
     of behaviour is that of fig5a-pls-latent-variable.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
@@ -728,47 +810,20 @@ outcomes:
     a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Behaviour follows the Methods; the main script's definitions are a variant. Permutations are rotated
-    to the original solution as in the source of the PLS toolbox the script calls (read, not run).
-- claim: fig5a-visual-tracking-and-performance
-  outcome: partially_reproduced
-  notebook: reproduce_waschke_2021.ipynb
-  output: claim:fig5a-visual-tracking-and-performance
-  measured:
-  - 0.23
-  - 0.36
-  assumed: true
-  notes: Visual tracking goes with faster visual responses (0.36, interval 0.12 to 0.77), and with visual
-    accuracy with an interval that includes zero (0.23, -0.16 to 0.69). It also goes with slower auditory
-    responses (-0.36, -0.76 to -0.12), where the paper has no significant relation. The latent variable
-    behind these values does not stand up to a valid test (see fig5a-pls-latent-variable). The question
-    on the definition of behaviour is that of fig5a-pls-latent-variable.
-  deviations:
-  - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
-    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
-    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
-    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    to the original solution as in the source of LNDG/PLS_rank and McIntosh-Lab/PLS (read, not run). The
+    first accepts the script's setting and the second refuses it, and the version the authors ran is not
+    recorded. Participants are shuffled with both modalities together and intervals run from the 2.5th
+    to the 97.5th percentile; the shuffle over all rows and the 5th to 95th percentile of LNDG/PLS_rank
     are variants.
-  - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
-    which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
-    Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
-    with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
-    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
-  - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
-    has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
-    a resolution of 0.25 Hz and voltage are variants.
-  - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
-  - Behaviour follows the Methods; the main script's definitions are a variant. Permutations are rotated
-    to the original solution as in the source of the PLS toolbox the script calls (read, not run).
 - claim: fig3s1-visual-attention-oz-erp
   outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig3s1-visual-attention-oz-erp
   notes: The response at Oz is larger under visual attention at all 36 time points from 80 to 150 ms (lowest
     corrected p = 0.00014 at 132 ms, 2.58 against 1.97 microvolts, 23 of 24 participants). It holds for
-    voltage and current density in both time ranges, and with ICLabel's cleaning.
+    voltage and current density in both time ranges, and with ICLabel's cleaning. The difference is not
+    confined to 80 to 150 ms. Significant points run from 16 to 596 ms, and from -362 ms when the long
+    range is tested, so part of it precedes the stimulus.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
     time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
@@ -861,9 +916,11 @@ outcomes:
   output: claim:alpha-and-exponent-attention-effects-uncorrelated
   notes: The attention effects on alpha power and exponents correlate across participants at Pz (rho =
     0.69, corrected p = 0.011), FT8 and P2. At 0.25 Hz they do at Pz and P2. With the authors' own exponents
-    and peaks no electrode passes and the lowest corrected p is 0.149, the paper's 0.15; none passes either
-    with the dataset's recordings passed through the recovered filter (0.113). So small differences between
-    fits decide this result. The difference comes from the EEG side.
+    and peaks from 8 to 12 Hz, the Methods' alpha range, no electrode passes and the lowest corrected
+    p is 0.149, the paper's 0.15. With peaks from 7 to 13 Hz, the range of the authors' script, four electrodes
+    pass on the same fits (TP10, Pz, C2 and P2; lowest 0.037). None passes with the dataset's recordings
+    passed through the recovered filter (0.113) or with the dataset's own events (0.059). So small differences
+    between fits and the choice of alpha range decide this result.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
     time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
@@ -883,8 +940,8 @@ outcomes:
     a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Unit of the current density. It scales the linear power that the script substitutes when a trial has
-    no alpha peak. That of the authors' deposited spectra is used, a sphere of radius 1. The test also
-    holds in millimetres, with voltage and with both parts on one scale.
+    no alpha peak. That of the authors' deposited spectra is used, a sphere of radius 1. Electrodes also
+    pass in millimetres (Pz), with voltage (T7, CP1, C5) and with both parts on one scale (Pz).
 - claim: fig4s3-trf-shapes
   outcome: partially_reproduced
   notebook: reproduce_waschke_2021.ipynb
@@ -892,13 +949,13 @@ outcomes:
   measured: 4
   assumed: true
   notes: Visual response functions are more consistent across participants than auditory ones (0.44 against
-    0.28), with a peak at 132 ms, but the auditory function is highest at 4 ms and not near 200 ms. This
-    is the function at a ridge parameter of 1000 or less, with lags from 0 to 500 ms, 0 to 300 ms or 0
-    to 800 ms. With lags from -100 ms it is highest at -96 ms, the edge again, so the 4 ms are an edge
-    effect and not a peak. At 1e5 and 1e6 the auditory function peaks at 212 to 224 ms, near the paper's
-    200 ms, but the paper's range ends at 1000. The visual peak stays at 128 to 136 ms throughout. Question
-    for the authors. Which lags, scaling and ridge parameter were used, and how did the bins enter the
-    model of Figure 4 supplement 5?
+    0.28), with a peak at 132 ms, but the auditory function is highest at 4 ms and not near 200 ms. It
+    is so at every ridge parameter up to 1e4 with lags from 0 to 500 ms, and at 1000 with lags from 0
+    to 300 ms and 0 to 800 ms (these two were run at 1000 and 1e6 only). With lags from -100 ms it is
+    highest at -96 ms, the edge again, so the 4 ms are an edge effect and not a peak. At 1e5 and 1e6 the
+    auditory function peaks at 212 to 224 ms, near the paper's 200 ms, but the paper's range ends at 1000.
+    The visual peak stays at 128 to 136 ms throughout. Question for the authors. Which lags, scaling and
+    ridge parameter were used, and how did the bins enter the model of Figure 4 supplement 5?
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
     time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
@@ -914,12 +971,15 @@ outcomes:
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4s4-backward-model-visual-only
   assumed: true
-  notes: The visual stimulus is reconstructed in 24 of 24 participants (mean r = 0.093, t(23) = 7.08,
+  notes: 'The visual stimulus is reconstructed in 24 of 24 participants (mean r = 0.093, t(23) = 7.08,
     p = 3.2e-07) and the auditory in 2 of 24 (mean r = 0.0017, t(23) = 1.86, p = 0.076). Both readings
-    of the test now agree. At a ridge parameter of 1e5, outside the paper's range, the auditory one is
-    significant over participants (r = 0.007, 10 of 24). Against the previous trial's stimulus no participant
-    passes. Question for the authors. Which lags, scaling and ridge parameter were used, and how did the
-    bins enter the model of Figure 4 supplement 5?
+    of the test agree. Both also agree at a ridge parameter of 1, where the auditory r is negative (-0.0014,
+    p = 0.047, 0 of 24), and with lags from -96 to 496 ms (p = 0.073) and 0 to 800 ms (p = 0.11). They
+    do not in two variants, which would give partially reproduced: lags from 0 to 304 ms, where the auditory
+    r is significant over participants (p = 0.034, 2 of 24), and a ridge parameter of 1e5, outside the
+    paper''s range (r = 0.007, 10 of 24). Against the previous trial''s stimulus no participant passes
+    in the main reading; at most two of 24 do in the variants. Question for the authors. Which lags, scaling
+    and ridge parameter were used, and how did the bins enter the model of Figure 4 supplement 5?'
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
     time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
@@ -941,10 +1001,12 @@ outcomes:
   assumed: true
   notes: 'With raw exponents both slopes are within tolerance: 0.302 for auditory (0.37 +- 0.16) and 0.498
     for visual stimuli (0.59 +- 0.14), and predicted exponents rise with the stimulus exponents in all
-    24 participants for both. Z-scored, the other reading, the slopes are 0.639 and 0.911, both out of
-    tolerance. Counting the bins 1 to 4 gives 0.266 and 0.611, but the criterion does not name that reading
-    and it does not decide. Question for the authors. Which lags, scaling and ridge parameter were used,
-    and how did the bins enter the model of Figure 4 supplement 5?'
+    24 participants for both. Both stay within tolerance at every ridge parameter from 0.001 to 1e4 and
+    with lags from -100 to 500 ms, 0 to 300 ms and 0 to 800 ms; at 1e5 and 1e6, outside the paper''s range,
+    the visual slope is too small (0.367 and 0.317). Z-scored, the other reading, the slopes are 0.639
+    and 0.911, both out of tolerance. Counting the bins 1 to 4 gives 0.266 and 0.611, but the criterion
+    does not name that reading and it does not decide. Question for the authors. Which lags, scaling and
+    ridge parameter were used, and how did the bins enter the model of Figure 4 supplement 5?'
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
     time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
@@ -968,9 +1030,9 @@ findings:
     lie within 21 ms of a whole second after noise onset and equal the experiment's own schedule (authors'
     behaviour files, OSF asv7p) rounded to a second. The responses follow the schedule and not the events.
     Measured from the events, response times of hits have an SD of 0.308 s and 11.4% are below 150 ms;
-    from the schedule 0.185 s and 0.8%, and they are less spread in all 24 participants. Nothing in the
-    dataset says that the times are rounded. Any analysis locked to targets, of response times, or of
-    the period before a target is affected.
+    from the schedule 0.185 s and 0.8%, and they are less spread in all 24 participants. Neither the sidecar
+    of the events nor the README says that the times are rounded. Any analysis locked to targets, of response
+    times, or of the period before a target is affected.
   severity: critical
   notebook: reproduce_waschke_2021.ipynb
   output: finding-target-times
@@ -988,7 +1050,7 @@ findings:
     only by their number, in channels.tsv and in the .set file. The pattern of correlations between channels
     is consistent with the order of the other 16 recordings, only just so in participant 3 (0.32 against
     a maximum of 0.28 over 200 shuffles). The authors' cleaned epochs on OSF (6qbgu) list the labels,
-    in the usual order in all 24.
+    and in all 24 participants they equal the names and order of participant 28's recording.
   severity: major
   notebook: reproduce_waschke_2021.ipynb
   output: finding-channel-names
@@ -1000,7 +1062,7 @@ findings:
   output: finding-doubled-events
 - kind: metadata_error
   statement: The eeg.json files state an average reference ("Avg"), but the mean over the 64 channels
-    is not zero (12.6 to 63.9 microvolts in the first second of participants 7 and 28). The recording
+    is not zero in any of the 24 recordings (-221.5 to 102.0 microvolts in their first second). The recording
     reference is not given. There are no electrode positions, neither in an electrodes file nor in the
     .set files.
   severity: minor
@@ -1059,20 +1121,32 @@ findings:
     in its statistics paragraph.
 - kind: other
   about: paper
-  statement: The permutation test of the partial least squares does not hold its error rate. The toolbox
-    rotates each permuted solution to the original one before comparing singular values. With 24 participants,
-    the electrode correlations of the real betas and unrelated behaviour, the first latent variable has
-    p below 0.05 in 82% of 400 simulated data sets, and in 4% without the rotation. At least one of the
-    two latent correlations has p below 0.05 in 99%. The paper's p of the latent variable and its latent
-    correlations are therefore no evidence for a relation.
+  statement: The permutation test of the partial least squares does not hold its error rate. This holds
+    if the authors' toolbox rotates each permuted solution to the original one before comparing singular
+    values, as LNDG/PLS_rank and McIntosh-Lab/PLS do. The first accepts the script's settings and gives
+    p = 0.035 on the authors' own exponents, where the paper has 0.03; the version they ran is not recorded.
+    With 24 participants, the electrode correlations of the real betas and unrelated behaviour, the first
+    latent variable has p below 0.05 in 82% of 400 simulated data sets, and in 4% without the rotation
+    (80% and 2% with every step as in LNDG/PLS_rank). At least one of the two latent correlations has
+    p below 0.05 in 99%. The paper's p of the latent variable and its latent correlations are therefore
+    no evidence for a relation.
 - kind: paper_inconsistency
   statement: Supplementary files 1 and 2 print an intercept of 1.743 at Cz and resting exponent effects
-    of -0.206 (t = -1.17) and 0.001 (t = 0.005). The authors' deposited exponents give every other printed
-    estimate, but an intercept of 1.443 at Cz and resting exponent effects that are positive and significant
+    of -0.206 (t = -1.17) and 0.001 (t = 0.005). The authors' deposited exponents give the printed attention
+    and stimulus estimates, the intercept at Oz, the number of observations and, at Cz, the t of trial
+    number, but an intercept of 1.443 at Cz and resting exponent effects that are positive and significant
     (t = 7.6 and 10.1). Which resting exponents entered the printed models?
 - kind: paper_inconsistency
   statement: The paper says that no alpha peak was found in 11.2% of trials. In the authors' deposited
     fits none lies between 8 and 12 Hz in 22.9% of trials and electrodes.
+- kind: code_mismatch
+  about: paper
+  statement: The bootstrap intervals of the partial least squares are called 95% intervals. In LNDG/PLS_rank,
+    the one toolbox found that accepts the script's settings, the default limit of 95 gives the 5th and
+    the 95th percentile, which is a 90% interval, and the script does not change it. On the authors' own
+    exponents three of the five correlations read as reliable in Figure 5A (auditory tracking with auditory
+    speed and with visual accuracy, visual tracking with visual speed) have intervals that include zero
+    from the 2.5th to the 97.5th percentile. Which toolbox version and limits were used?
 verifications:
 - date: '2026-12-30'
   kind: agent
@@ -1340,3 +1414,293 @@ verifications:
       from the authors' cleaned epochs (problem 1). With raw exponents both slopes are now within tolerance
       (0.302 and 0.498), which is a reading of the criterion. The bins counted 1 to 4 do not decide, as
       asked (problem 7).
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook after the first revision, the helper modules, the claims file and
+    this record, with the paper. The verifier read the code and the printed outputs and re-ran nothing.
+    Its report is transcripts/waschke-2021/verifier-2-report.md. It agreed with all 39 outcomes, some
+    with reservations, and none changes. Replies to the points that are not about one claim. The opening
+    text and the README said that every claim has the same variants, which was wrong and is corrected.
+    The order of the channels in the authors' files, the reference of all 24 recordings, the trial number's
+    t beside the printed one and the sidecar's text on target times are now printed, and findings 1, 3,
+    5 and 18 follow these outputs. Finding 20 is new and has not been verified. The verifier could not
+    read docs/protocol.md and so could not check statements that cite it. Not done, the PLS toolbox itself
+    was not run, as it needs MATLAB; its steps are coded in stats.py from its source.
+  results:
+  - claim: link-osf-trials
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: link-osf-epochs
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: 24 of 24 pass, by a wide margin. The thresholds were written after the fit was seen,
+      which the notes say. The header of the claims file is out of date, as it says that no data were
+      looked at and that component wyzrg was not opened, and the checks log does not record the addition.'
+    response: No change of outcome. The header and the log of the claims file are left as the reader and
+      the checker wrote them, and are true of those two steps. The notes of this claim say that the author
+      added it in round 1.
+  - claim: fig1b-propofol-increases-exponent
+    agrees: true
+    outcome: blocked
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig1b-ketamine-decreases-exponent
+    agrees: true
+    outcome: blocked
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig1a-anaesthesia-oscillatory-power
+    agrees: true
+    outcome: blocked
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig1s2-anaesthesia-topography
+    agrees: true
+    outcome: blocked
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig2c-visual-more-accurate
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig3b-attention-main-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig3b-attention-roi-interaction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig3b-occipital-flattening
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig3b-central-weaker-flattening
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig3a-attention-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Main p = 0.073 and 0.202 (cell 47). Fragile: reading b gives both clusters below 0.05 in
+      `fixed` (0.043, 0.041) and with the script''s 7 to 13 Hz alpha range (0.031, 0.040). The conclusion
+      names only voltage. "The difference comes from the EEG side" is unsupported, as the authors'' own
+      exponents never give both clusters below 0.05 with the claim''s seed.'
+    response: Right. The conclusion now names both variants, and the sentence on the EEG side is removed.
+      Cell 47 now lists every variant with both clusters below 0.05; the authors' own exponents have them
+      in one reading under one other seed.
+  - claim: fig4a-auditory-tracking-electrodes
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig4a-visual-tracking-electrodes
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: supp1-cz-tracking-model
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: supp2-oz-tracking-model
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig4a-single-subject-auditory-tracking
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig4a-single-subject-visual-tracking
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig4s2-parameterization-fit
+    agrees: true
+    outcome: partially_reproduced
+    reason: The 0.5 Hz assumption is stated, and defensible as "Methods first". The deposited fits give
+      the printed 9940 observations, t = 4.24 and 4.10, and d = 1.03, 0.79 and 0.49, and the `quarter`
+      reading matches those fits with a median difference of 0.000 (cell 27). The reported results therefore
+      almost certainly use 0.25 Hz, and the outcome should not be read as evidence against the paper.
+    response: The conclusion, the summary and the README now say this. The outcome keeps the Methods'
+      0.5 Hz, and the question to the authors now asks them to confirm 0.25 Hz.
+  - claim: fig4b-interaction-topographies
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation. "No electrode passes Holm correction" is true
+      for the main reading. In `volt` one electrode passes in each modality (cell 73).
+    response: The sentence now says so.
+  - claim: fig4b-auditory-attention-improves-tracking
+    agrees: true
+    outcome: not_reproduced
+    reason: The 0.5 Hz assumption is stated, and defensible as "Methods first". The deposited fits give
+      the printed 9940 observations, t = 4.24 and 4.10, and d = 1.03, 0.79 and 0.49, and the `quarter`
+      reading matches those fits with a median difference of 0.000 (cell 27). The reported results therefore
+      almost certainly use 0.25 Hz, and the outcome should not be read as evidence against the paper.
+      "The outcome rests on the resolution" is incomplete. At 0.5 Hz, `recording` gives 0.046 and 0.042,
+      `events` 0.016 and 0.012, and `attended` 0.050 and 0.042 (cell 76). The result is fragile in general,
+      not only to resolution. That the difference comes from the EEG side is supported (0.026 with the
+      deposited fits).
+    response: Corrected. The conclusion now calls the outcome fragile and gives these three variants,
+      and says that it is no evidence against the paper. The outcome keeps the Methods' 0.5 Hz.
+  - claim: fig4b-visual-attention-no-improvement
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig4s7-tracking-controlled-for-performance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: methods-am-exponents-uncorrelated
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: fig4s1-erps-do-not-track-exponents
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I drop my round-1 disagreement. The claim''s seed gives 0.049 and current density is clear
+      (0.002, 0.008). For voltage it is a coin-flip: three of five seeds are above 0.05. Cell 129 prints
+      that p-values are per tail; the conclusion does not. Voltage and 0 to 600 ms are stated and reasonable.
+      "Auditory exponents have no cluster" is not supported: clusters form; none is significant. The same
+      cell also states the outcome twice.'
+    response: Corrected. The conclusion now says that no auditory cluster is significant, that three of
+      five seeds are above 0.05 and that the p-values are those of one tail, and states the outcome once.
+  - claim: fig4s6-exponent-models-fit-better
+    agrees: true
+    outcome: partially_reproduced
+    reason: On the authors' own fits, reading (a) holds for visual against low-frequency power and fails
+      for both auditory comparisons (cell 90). The main reading shows a different pattern. This is not
+      mentioned. The assumption (chi-squared with one degree of freedom, choice of reading) is stated
+      and reasonable.
+    response: Added to the conclusion, and cell 90 now prints which comparisons pass each reading for
+      every variant.
+  - claim: fig4s6-alpha-visual-one-electrode
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The assumption (chi-squared with one degree of freedom, choice of reading) is stated and
+      reasonable. "The difference comes from the EEG side" is wrong: the authors'' own fits fail in the
+      same way, with 32 and 15 electrodes including POz (cell 93).'
+    response: Right. The sentence is removed.
+  - claim: fig5a-pls-latent-variable
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree in the formal sense only. The rotation is an assumption that decides the outcome:
+      p = 0.027 with it, 0.214 without. Neither the paper''s Methods nor the criterion mentions it. The
+      script''s behaviour gives 0.070, which would also change the outcome. The support for the rotation
+      is overstated: the toolbox version read accepts cormode 0, 2, 4 and 6, while the script sets 8,
+      so the authors used another version, and the notebook, README and record never say this.'
+    response: Right. A toolbox that accepts cormode 8 was found, LNDG/PLS_rank, from the group of a co-author.
+      It rotates in the same way. Its other steps are added as a variant (p = 0.020 here, and 0.035 on
+      the authors' own exponents with their script's behaviour, where the paper has 0.03). The conclusion
+      now names the rotation as an assumption and says that the version the authors ran is not recorded.
+      Finding 17 is now conditional on it, and the inputs are corrected.
+  - claim: fig5b-latent-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial is right. The two speed measures that enter the behaviour are opposite in sign by
+      construction.
+    response: Outcome unchanged. Cell 96 now prints the signs of the two speeds, and the conclusions of
+      the two fig5a correlation claims explain them.
+  - claim: fig5a-auditory-tracking-and-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial is right. Under the Methods' behaviour the residuals come from one regression over
+      both modalities, with a constant, and sum to zero in each participant. Mean auditory and visual
+      speed therefore always have opposite signs. The two speed correlations are one result, not two.
+      The outcomes stay partial, but the text should say this.
+    response: The conclusion now says this, and cell 96 shows it (opposite signs in 24 of 24 participants,
+      rho = -0.999). With the script's behaviour, which regresses out modulation depth too and takes medians,
+      it is not so (10 of 24).
+  - claim: fig5a-visual-tracking-and-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial is right. The "extra" relation to auditory speed follows from the construction of
+      the two speed measures, which are opposite in sign, and the two speed correlations are one result.
+      The outcomes stay partial, but the text should say this.
+    response: The conclusion now says this.
+  - claim: fig3s1-visual-attention-oz-erp
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation. The Oz effect is not confined to 80 to 150 ms.
+      Significant points run from 16 to 596 ms, and from -362 ms over the long range (cell 123), so part
+      of the difference precedes the stimulus.
+    response: Added to the conclusion.
+  - claim: fig3s1-no-attention-effect-cz-erp
+    agrees: true
+    outcome: reproduced
+    reason: The assumption (voltage, 0 to 600 ms) is stated and reasonable; the claims file sets it.
+    response: No change.
+  - claim: alpha-attention-main-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: alpha-attention-roi-interaction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome without reservation.
+    response: No change.
+  - claim: alpha-and-exponent-attention-effects-uncorrelated
+    agrees: true
+    outcome: not_reproduced
+    reason: '"With the authors'' own exponents and peaks no electrode passes" is true only for 8 to 12
+      Hz. With 7 to 13 Hz, cell 116 gives a lowest p of 0.037 and four electrodes (TP10, Pz, C2, P2),
+      and the main script uses 7 to 13 Hz. The deviation "The test also holds in millimetres, with voltage
+      and with both parts on one scale" is also wrong for this claim. All three variants have significant
+      electrodes.'
+    response: Right. The conclusion now gives both ranges and says that the choice of range decides the
+      result on the authors' fits. The deviation is corrected and the sentence on the EEG side removed.
+  - claim: fig4s3-trf-shapes
+    agrees: true
+    outcome: partially_reproduced
+    reason: Lags and scaling remain guesses, and are stated as such. For lags of 0 to 300 ms and 0 to
+      800 ms only ridge parameters of 1000 and 1e6 were run. In the round-1 response, "above the paper's
+      range of ridge parameters the peak is at 212 to 224 ms" is not supported at 1e4, where the peak
+      is at 4 ms (cell 132).
+    response: Corrected in the conclusion. The round-1 response is wrong at 1e4 and stays as it was given;
+      the peak is at 212 to 224 ms at 1e5 and 1e6 only.
+  - claim: fig4s4-backward-model-visual-only
+    agrees: true
+    outcome: reproduced
+    reason: Auditory p = 0.076 at ridge 1000. At 1e5 both modalities are significant, which would be partial.
+      The assumption is stated and reasonable. Lags were not varied. "Against the previous trial's stimulus
+      no participant passes" is true at ridge 1000 only. One visual participant passes at ridge 1, and
+      one auditory and two visual at 1e5 (cell 135).
+    response: Three other lag ranges are added. With -96 to 496 ms and 0 to 800 ms the outcome is the
+      same; with 0 to 304 ms the auditory p is 0.034, which would be partial, and the conclusion says
+      so. The backward model is now computed in double precision, because at ridge 1 the result depended
+      on rounding; at 1000 and 1e5 nothing changes. At ridge 1 it is now one auditory and no visual participant
+      that passes against the previous trial. The sentence is limited to the main reading.
+  - claim: fig4s5-canonical-trf-predicts-exponents
+    agrees: true
+    outcome: reproduced
+    reason: Holds under one of the two readings, as the criterion allows. Only one ridge value and one
+      lag range were run. The assumption is stated and reasonable.
+    response: Added five other ridge parameters and three other lag ranges. Both raw slopes stay within
+      tolerance up to 1e4 and with every lag range; at 1e5 and 1e6 the visual one does not.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: 'Cell 12 shows what the finding states. `critical` is right. The times look plausible, no
+      printed output flags the rounding, and target-locked or response-time analyses come out wrong. A
+      careful user could notice the whole-second values, but not the true times. One sentence is only
+      partly shown, "Nothing in the dataset says that the times are rounded": cell 19 prints just the
+      first 400 characters of the events sidecar.'
+    response: The rating stays. Cell 12 now prints what the sidecar says of the target times and the README
+      of the dataset, and searches both for a mention of rounding; there is none. The statement now names
+      these two files.

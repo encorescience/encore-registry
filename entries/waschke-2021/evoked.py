@@ -10,10 +10,12 @@ Hz; ridge regression, parameters 0.001 to 1000, as in the mTRF toolbox. Choices 
   advise; the scale sets the weight of the ridge parameter, so a much larger one (1e6) is shown too;
 - separate models for the auditory and the visual stimulus;
 - the backward models are fitted at 62.5 Hz, not 250 Hz, which keeps the stimulus (below 20 Hz) and makes 64
-  electrodes x 32 lags tractable; the ridge parameter is divided by four with the number of samples.
+  electrodes x 32 lags tractable; the ridge parameter is divided by four with the number of samples. Three other
+  ranges of lags are fitted beside the main one here too (BACK).
 """
 
 import numpy as np
+from scipy.linalg import solve
 from scipy.signal import butter, hilbert, resample_poly, sosfiltfilt
 
 import mavis as M
@@ -23,6 +25,8 @@ LAGS = np.arange(0, 126)                 # 0 to 500 ms at 250 Hz
 WIDE_LAGS = np.arange(-25, 201)          # -100 to 800 ms, from which the ranges below are cut
 RANGES = {"main": (0, 125), "-100 to 500": (-25, 125), "0 to 300": (0, 75), "0 to 800": (0, 200)}      # name in ms: first and last sample
 RIDGE = (1e-3, 1.0, 1e3, 1e4, 1e5, 1e6)
+BACK = {"main": (0, 31), "-96 to 496": (-6, 31), "0 to 304": (0, 19), "0 to 800": (0, 50)}      # the same in steps of 16 ms
+LAM_BACK = (1.0, 1e3, 1e5)
 FS_AUD, FS_VIS = 44100, 85
 
 
@@ -105,34 +109,52 @@ def responses(ep, t, D, names, exps, stim):
                     XX += X.T @ X; XY += X.T @ e.T
                 for rng, (lo, hi) in RANGES.items():
                     i = np.append(np.where((WIDE_LAGS >= lo) & (WIDE_LAGS <= hi))[0], len(WIDE_LAGS))
-                    if rng == "main" or cond == "all":
+                    if rng == "main" or cond == "all" or kind == "density":
                         out["trf", kind, k, cond, rng] = np.stack([ridge(XX[np.ix_(i, i)], XY[i], l)[:-1] for l in RIDGE]).astype(np.float32)
         if kind == "density":
             back = resample_poly(E, 1, 4, axis=-1).astype(np.float32)
         del z_, E
-    nb = back.shape[-1]; L = 32
-    full = np.zeros((len(back), nb, len(names), L), np.float32)       # EEG after the stimulus: positive lags
-    for l in range(L):
-        full[:, :nb - l, :, l] = back[:, :, l:].transpose(0, 2, 1)
-    X = full.reshape(-1, len(names) * L); del full
-    m = X.mean(0); XX = (X.T @ X).astype(float) - len(X) * np.outer(m, m)
-    lam = (1.0, 1e3, 1e5)
     ys = {k: resample_poly(S[k], 1, 4, axis=-1).astype(np.float32) for k in S}
-    for k, y in ys.items():
-        yy = y.ravel(); XY = X.T @ yy - len(X) * m * yy.mean()
-        w = [np.linalg.solve(XX + l / 4 * np.eye(len(XX)), XY) for l in lam]
-        out["back", k] = np.array([np.append(v, yy.mean() - m @ v) for v in w], np.float32)
-    out["lam_back"] = lam
+    out.update(backward(back, ys))
+    out["lam_back"] = LAM_BACK
     out["eeg"] = back; out["stim"] = ys
     return out
 
 
-def reconstruct(eeg, w):
-    """Stimulus reconstructed from trials x electrodes x time with one backward model."""
+def backward(back, ys):
+    """Backward models of each stimulus (62.5 Hz) for every range of lags in BACK. The sums are kept in double
+    precision: the cleaned EEG has few dimensions, so that at a ridge parameter of 1 the rounding of single
+    precision would decide the weights."""
+    n, nc, nb = back.shape; wide = np.arange(-6, 51); L, N = len(wide), n * nb; out = {}
+    x = np.zeros((nc, n, nb + 2 * 51)); x[..., 51:51 + nb] = back.transpose(1, 0, 2)      # zero outside the trial
+    at = lambda l: x[..., 51 + l:51 + l + nb].reshape(nc, -1)         # the EEG `l` samples after the stimulus
+    edge = lambda t: x[..., 51 + t]                                   # one time point: electrodes x trials
+    m = np.stack([at(l).sum(1) for l in wide], 1).ravel()
+    XY = {k: np.stack([at(l) @ y.ravel().astype(float) for l in wide], 1).ravel() for k, y in ys.items()}
+    Q = np.zeros((nc, L, nc, L)); first = at(wide[0])
+    for d in range(L):                                                # products of lags i and i + d: the next pair differs
+        q = first @ at(wide[d]).T                                     # from this one by its first and last time points
+        for i in range(L - d):
+            Q[:, i, :, i + d] = q; Q[:, i + d, :, i] = q.T
+            u, v = wide[i], wide[i + d]; q = q - edge(u) @ edge(v).T + edge(nb + u) @ edge(nb + v).T
+    XX = Q.reshape(nc * L, nc * L); m /= N; XX -= N * np.outer(m, m)
+    for k, y in ys.items():
+        mean = float(y.mean(dtype=float)); q = XY[k] - N * m * mean
+        for rng, (lo, hi) in BACK.items():
+            i = (np.arange(nc)[:, None] * L + np.where((wide >= lo) & (wide <= hi))[0]).ravel()
+            w = [solve(XX[np.ix_(i, i)] + l / 4 * np.eye(len(i)), q[i], assume_a="pos") for l in (LAM_BACK if rng == "main" else (1e3,))]
+            out["back", k, rng] = np.array([np.append(v, mean - m[i] @ v) for v in w])
+    return out
+
+
+def reconstruct(eeg, w, first=0):
+    """Stimulus reconstructed from trials x electrodes x time with one backward model whose lags start at `first`."""
     n, c, T = eeg.shape; L = (len(w) - 1) // c; W = w[:-1].reshape(c, L)
-    y = np.full((n, T), w[-1], np.float32)
-    for l in range(L):
-        y[:, :T - l] += np.einsum("c,nct->nt", W[:, l], eeg[:, :, l:])
+    y = np.full((n, T), float(w[-1]))
+    for i in range(n):
+        q = W.T @ eeg[i].astype(float)                                # lags x time
+        for j in range(L):
+            l = first + j; y[i, max(-l, 0):T - max(l, 0)] += q[j, max(l, 0):T + min(l, 0)]
     return y
 
 

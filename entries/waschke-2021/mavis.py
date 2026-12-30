@@ -192,7 +192,7 @@ class Inflate:
 
 
 def author_epochs(osf, s, names):
-    """The authors' cleaned trials (OSF 6qbgu): trials x channels x time, -1 to 4 s at 500 Hz, and `trialinfo`."""
+    """The authors' cleaned trials (OSF 6qbgu): trials x channels x time, -1 to 4 s at 500 Hz, `trialinfo`, and the labels."""
     f = osf[f"/MAVIS_trlEEG_sub_{s}.mat"]; c = _chunks(f["url"], f["sha256"])
     d = Inflate(c).matrix(keep=lambda x: x[:, ::FS_RAW // FS].astype(np.float32),
                           stop={"trial", "time", "label", "trialinfo"})
@@ -200,7 +200,7 @@ def author_epochs(osf, s, names):
         pass
     t = d["time"][0].ravel()
     assert d["label"] == names and t[0] == -1 and abs(t[-1] - 3.999) < 1e-9 and d["fsample"].item() == FS_RAW
-    return np.stack(d["trial"]), d["trialinfo"].astype(float)
+    return np.stack(d["trial"]), d["trialinfo"].astype(float), list(d["label"])
 
 
 def events_table(files, s):
@@ -485,9 +485,9 @@ def participant(args):
     s, files, osf, names, deleted, behav, exps, stim = args
     I = np.eye(len(names), dtype=np.float32); D = csd_matrix(positions(names)).astype(np.float32)
     tr, t = trials_kept(s, files, deleted, behav)
-    clean, info = author_epochs(osf, s, names)
+    clean, info, labels = author_epochs(osf, s, names)
     att = np.where(info[:, 3] == 66, -1, 1)                # columns 4, 7 and 8: attention code, the two target times
-    res = dict(s=s, trials=t, info=dict(trials=len(info), attention=float((att == t.attention.values).mean()),
+    res = dict(s=s, trials=t, info=dict(trials=len(info), labels=labels, attention=float((att == t.attention.values).mean()),
                                         waits=float(np.nanmax(np.abs(info[:, 6:8] - t[["aud_wait", "vis_wait"]].values)))))
     dep, spec = deposited(osf, s, SUBJECTS.index(s))
     for k in [k for k, v in READINGS.items() if v[0] == "epochs"]:
