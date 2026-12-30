@@ -4,15 +4,20 @@
 Analyses of Geometric Invariance; Supplement A; the paper's 00_get_orth_model_rdms.py as the claims file reports it).
 
 THE FONT IS A STAND-IN. The paper's Arial Light (Arial-Lgt.ttf) is in the authors' GIN repository, which refused
-every request from this machine (HTTP 403), and is not free. The main stand-in is Arimo, an open font drawn to
-Arial's metrics, with its strokes thinned by 0.0134 em on every side. That amount makes the mean ink per letter equal to that in
-the paper's Supplementary Figure 8 (letter size, pixel sums at 250 pixels, read from the figure while preparing). It
-was fixed before any neural data were compared with a model. The other fonts are shown as variants.
+every request from the machines of both author runs (HTTP 403), and is not free. The main stand-in is Arimo, an open font
+drawn to Arial's metrics, made lighter along its own weight axis: each outline point is moved from the regular weight by
+0.73 of the step from bold to regular, continued in the same direction (`lighten`). The amount makes the mean ink per
+letter equal to that in the paper's Supplementary Figure 8 (letter size, pixel sums at 250 pixels, read from the figure
+while preparing). This replaces the first round's stand-in, Arimo with its strokes eroded by 0.0134 em on every side, which
+also shortened the letters. Over the 30 letters the ink of the lightened font agrees better with the figure (rank
+correlation 0.99 against 0.98; spread of the ratio 4.2% against 5.5%). It was chosen on those numbers alone, before it was
+compared with neural data. The other fonts are shown as variants.
 
 Assumption on the optimiser (G): for a given transport plan the best rotation, scale and translation of the point
 cloud are found with Nelder-Mead, and the plan is solved again, until the distance stops falling. The starting values are
 the paper's five equidistant ones for rotation and scale; translation starts where the centres of mass meet (T alone also
 at the cross-correlation peak). The paper runs Nelder-Mead on the exact distance itself. Both minimise the same quantity.
+The default position is always allowed, so the smaller of the distance found and the default distance is kept.
 """
 import io
 import itertools
@@ -29,10 +34,11 @@ LETTERS = list("abcdefghijklmnopqrstuvwxyzäöüß")
 PAIRS = [(i, j) for i in range(30) for j in range(i)]              # lower triangle, 435 pairs
 FONTS_SHA = "d50d12f162efc7bde4ce60f64b03949c56c9f317"            # github.com/google/fonts
 ARIMO, ROBOTO, OPENSANS = "arimo/Arimo[wght].ttf", "roboto/Roboto[wdth,wght].ttf", "opensans/OpenSans[wdth,wght].ttf"
-# name: (file, weight axis, thinning in em)
-FONTS = {"Arimo thinned (main)": (ARIMO, 400, 0.0134), "Arimo thinned more": (ARIMO, 400, 0.018),
-         "Arimo regular": (ARIMO, 400, 0.0), "Roboto Light": (ROBOTO, 300, 0.0),
-         "Open Sans Light": (OPENSANS, 300, 0.0)}
+# name: (file, weight axis, how it is made lighter, amount)
+MAIN = "Arimo lightened (main)"
+FONTS = {MAIN: (ARIMO, 400, "axis", 0.73), "Arimo eroded": (ARIMO, 400, "erode", 0.0134),
+         "Arimo regular": (ARIMO, 400, "", 0.0), "Roboto Light": (ROBOTO, 300, "", 0.0),
+         "Open Sans Light": (OPENSANS, 300, "", 0.0)}
 VARIANTS = ["-", "R", "S", "T", "RS", "RT", "ST", "RST"]
 
 
@@ -47,11 +53,48 @@ def crop(a):
     return a[y[0]:y[-1] + 1, x[0]:x[-1] + 1]
 
 
-def draw(data, px, weight, thin):
-    """The 30 letters, white on black, 0 to 1, cropped. `px` is the font size (M: 250, G: 75)."""
+def lighten(data, amount):
+    """A static font whose outlines are regular - amount x (bold - regular), from the font's own variation table."""
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib.iup import iup_delta
+    f = TTFont(io.BytesIO(data))
+    g, metrics, cmap = f["glyf"], f["hmtx"].metrics, f.getBestCmap()
+    todo, names = [cmap[ord(c)] for c in LETTERS], set()
+    while todo:                                                     # the letters and the parts of the accented ones
+        n = todo.pop()
+        if n not in names:
+            names.add(n)
+            todo += [c.glyphName for c in g[n].components] if g[n].isComposite() else []
+    for n in names:
+        xy, ctl = g._getCoordinatesAndControls(n, metrics)
+        step = np.zeros((len(xy), 2))
+        for v in f["gvar"].variations.get(n, []):
+            assert v.axes == {"wght": (0, 1.0, 1.0)}, v.axes        # one master at the bold end
+            d = v.coordinates
+            if None in d:
+                d = [x or (0, 0) for x in d] if g[n].isComposite() else iup_delta(d, xy, list(ctl.endPts))
+            step += np.array(d, float)
+        g._setCoordinates(n, type(xy)([tuple(q) for q in np.round(np.array(xy) - amount * step).astype(int)]), metrics)
+        g[n].removeHinting()
+    for t in ("fvar", "gvar", "avar", "HVAR", "MVAR", "STAT", "cvar", "fpgm", "prep", "cvt "):
+        if t in f:
+            del f[t]
+    out = io.BytesIO()
+    f.save(out)
+    return out.getvalue()
+
+
+def draw(name, px):
+    """The 30 letters of a font of FONTS, white on black, 0 to 1, cropped. `px` is the font size (M: 250, G: 75)."""
+    path, weight, how, amount = FONTS[name]
+    data = font_bytes(path)
+    if how == "axis":
+        data = lighten(data, amount)
+    thin = amount if how == "erode" else 0
     ss = 8 if thin else 1
     f = ImageFont.truetype(io.BytesIO(data), px * ss)
-    f.set_variation_by_axes([weight if b"eight" in a["name"] else a["default"] for a in f.get_variation_axes()])
+    if how != "axis":
+        f.set_variation_by_axes([weight if b"eight" in a["name"] else a["default"] for a in f.get_variation_axes()])
     out = []
     for ch in LETTERS:
         l, t, r, b = f.getbbox(ch)
@@ -120,10 +163,12 @@ def jaccard_variant(a, b, v, topleft=False):
         if abs(ls) > np.log(2):
             return 2.0
         w = warp(a, th, np.exp(ls))
+        if topleft:
+            w = crop(np.where(w > 0.02, w, 0))                      # the canvas has a margin, the letter must touch the corner
         return jaccard_aligned(w, b) if tra else jaccard_default(w, b, topleft)
     starts = list(itertools.product(*([ROT] if rot else []), *([LOGS] if sca else [])))
     vals = [f(s) for s in starts]
-    best = min(vals)
+    best = min(vals + ([] if tra else [jaccard_default(a, b, topleft)]))   # the default position is allowed
     step = ([0.3] if rot else []) + ([0.12] if sca else [])
     for k in np.argsort(vals):
         x = np.array(starts[k])
@@ -220,6 +265,9 @@ def wasserstein_variant(a, b, v, small):
     tries.sort(key=lambda t: t[0])
     out = [_refine(X, p, Y, q, m, np.r_[x[:2], x[2:] * k], free, 4, 2e-3) for _, x in tries[:1]]
     d, x = min(out, key=lambda t: t[0])
+    d0 = wasserstein_images(a, b)                                    # the default position is allowed
+    if d0 < d:
+        return d0, 0.0
     return d, np.abs(x[2:]).max() / max(a.shape + b.shape)
 
 
@@ -233,10 +281,22 @@ def gromov(a, b):
                                             tol_rel=1e-6, tol_abs=1e-6)
 
 
-def planned_pair(a, b):
-    """M: Jaccard and Wasserstein distance of a pair aligned at the cross-correlation peak."""
+def wasserstein_blocks(a, b, k):
+    """M: Wasserstein distance of a pair drawn and aligned at full size, with the mass of each k x k block of pixels put at
+    the block's centre before the exact transport is solved. In pixels of the full size. No mass moves more than
+    0.71 (k - 1) pixels when the blocks are formed, so the result is within twice that of the distance at full size; the
+    notebook ica_and_distance_checks.ipynb compares it with the exact solution."""
     dy, dx = peak_shift(a, b)
-    return jaccard_at(a, b, dy, dx), wasserstein_images(a, b, dy, dx)
+    if k == 1:
+        return wasserstein_images(a, b, dy, dx)
+    oy, ox = min(dy, 0), min(dx, 0)
+    H, W = max(a.shape[0], dy + b.shape[0]) - oy, max(a.shape[1], dx + b.shape[1]) - ox
+    H, W = -(-H // k) * k, -(-W // k) * k
+    A, B = np.zeros((H, W)), np.zeros((H, W))
+    A[-oy:-oy + a.shape[0], -ox:-ox + a.shape[1]] = a
+    B[dy - oy:dy - oy + b.shape[0], dx - ox:dx - ox + b.shape[1]] = b
+    f = lambda z: z.reshape(H // k, k, W // k, k).sum((1, 3))
+    return k * wasserstein_images(f(A), f(B))
 
 
 def variant_pair(a, b, small):
@@ -259,11 +319,11 @@ def ranks(d):
 
 # ---------------------------------------------------------------- all pairs, in parallel
 def _planned(x):
-    return jaccard_aligned(x[0], x[1]), planned_pair(x[2], x[3])[1]
+    return jaccard_aligned(x[0], x[1]), wasserstein_blocks(*x)
 
 
 def _w_only(x):
-    return planned_pair(*x)[1]
+    return wasserstein_blocks(*x)
 
 
 def _variant(x):
@@ -278,25 +338,19 @@ def _pool(fn, jobs, chunk=4):
         return np.array(pool.map(fn, jobs, chunksize=chunk))
 
 
-def planned_rdms(name, px=250, px_w=100):
-    """Jaccard distance at the paper's 250 pixels and Wasserstein distance at `px_w` pixels, for one font of FONTS.
-    Exact transport at 250 pixels takes hours here. The paper notes that a change of font size keeps the rank order
-    (Supplement A), and the notebook checks it between 75, 100 and 150 pixels."""
-    path, wght, thin = FONTS[name]
-    data = font_bytes(path)
-    a, b = draw(data, px, wght, thin), draw(data, px_w, wght, thin)
-    return _pool(_planned, [(a[i], a[j], b[i], b[j]) for i, j in PAIRS]).T, np.array([x.sum() for x in a])
+def planned_rdms(name, k=2, px=250):
+    """Jaccard and Wasserstein distance of the 435 pairs at the paper's 250 pixels (blocks of k pixels for the second), and
+    the ink of the letters."""
+    a = draw(name, px)
+    return _pool(_planned, [(a[i], a[j], k) for i, j in PAIRS]).T, np.array([x.sum() for x in a])
 
 
-def wasserstein_at(name, px, pairs):
-    path, wght, thin = FONTS[name]
-    b = draw(font_bytes(path), px, wght, thin)
-    return _pool(_w_only, [(b[i], b[j]) for i, j in pairs])
+def wasserstein_at(name, px, pairs, k=1):
+    b = draw(name, px)
+    return _pool(_w_only, [(b[i], b[j], k) for i, j in pairs], 1)
 
 
-def variant_rdms(name):
+def variant_rdms(name, px=75):
     """All columns of VARIANT_COLUMNS for the 435 pairs at 75 pixels (G)."""
-    path, wght, thin = FONTS[name]
-    data = font_bytes(path)
-    a, s = draw(data, 75, wght, thin), draw(data, 30, wght, thin)
+    a, s = draw(name, px), draw(name, 30)
     return _pool(_variant, [(a[i], a[j], (s[i], s[j])) for i, j in PAIRS])

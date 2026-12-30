@@ -196,7 +196,8 @@ def _infomax_pass(D, perm, rp, W, bias, lr, block, signs, oldsigns, oldk, ext, s
 
 
 def infomax(D, seed, max_iter=500):
-    """Extended infomax on whitened data (samples x components). Returns the unmixing matrix and the passes."""
+    """Extended infomax on whitened data (samples x components). Returns the unmixing matrix, the passes, and for each pass
+    since the last restart the relative change of the weights and the learning rate."""
     rng = np.random.RandomState(seed)
     n, p = D.shape
     lr = 0.01 / math.log(p ** 2.0)
@@ -208,6 +209,7 @@ def infomax(D, seed, max_iter=500):
         return np.eye(p), np.zeros(p), first.copy(), np.zeros(p), np.zeros(p), 1, 0
     W, bias, signs, oldsigns, oldk, ext, sc = start()
     old, bn, step, small, od, oc = W.copy(), 0, 0, 0, np.zeros(p * p), 0.0
+    trace = []
     while step < max_iter:
         perm = rng.permutation(n)
         rp = np.floor(rng.uniform(0, 1, (n // block // ext + 2, 6000)) * (n - 1)).astype(np.int64)
@@ -215,6 +217,7 @@ def infomax(D, seed, max_iter=500):
         if blow or not np.isfinite(W).all():
             W, bias, signs, oldsigns, oldk, ext, sc = start()
             old, bn, step, od, oc = W.copy(), 1, 0, np.zeros(p * p), 0.0
+            trace = []
             lr *= 0.9
             if lr < 1e-10:
                 raise ValueError("infomax: the weights blow up at every learning rate")
@@ -222,6 +225,7 @@ def infomax(D, seed, max_iter=500):
         step += 1
         d = (W - old).ravel()
         c = d @ d
+        trace.append((math.sqrt(c / (old.ravel() @ old.ravel())), lr))
         ang = 0.0
         if step > 2 and c > 0 and oc > 0:
             ang = math.degrees(math.acos(max(-1.0, min(1.0, d @ od / math.sqrt(c * oc)))))
@@ -239,13 +243,13 @@ def infomax(D, seed, max_iter=500):
             break
         if c > 1e4:
             lr *= 0.5
-    return W.T, step
+    return W.T, step, np.array(trace)
 
 
 class Decomposition:
     """ICA of the kept samples of X (channels x samples), laid out as mne.preprocessing.ICA does it."""
 
-    def __init__(self, X, keep, n_components=32, seed=97):
+    def __init__(self, X, keep, n_components=32, seed=97, own_mne=False):
         n = int(keep.sum())
         chunks = np.array_split(np.flatnonzero(keep), 40)
         s1 = sum(X[:, c].astype("f8").sum(1) for c in chunks)
@@ -267,7 +271,12 @@ class Decomposition:
         for c in chunks:
             D[a:a + len(c)] = (wh @ (X[:, c].astype("f8") / self.scale - self.mean[:, None])).T
             a += len(c)
-        W, self.steps = infomax(D, seed)
+        if own_mne:                                                 # MNE's own code, for comparison with the compiled one
+            from mne.preprocessing import infomax as mne_infomax
+            W, self.steps = mne_infomax(D.astype("f8"), extended=True, random_state=seed, max_iter=500, return_n_iter=True)
+            self.trace = np.zeros((1, 2))
+        else:
+            W, self.steps, self.trace = infomax(D, seed)
         self.unmix = W @ wh                                          # sources = unmix (x / scale - mean)
         self.mix = (self.U[:, :k] * self.sd) @ np.linalg.pinv(W)
         self.k, self.W = k, W
@@ -307,6 +316,9 @@ class Decomposition:
     def removal(self, bad):
         """Matrix that takes the components `bad` out of the data (the constant it leaves goes with the baseline)."""
         return np.eye(len(self.mix)) - self.mix[:, bad] @ self.unmix[bad]
+
+
+CLASSES = ["brain", "muscle", "eye blink", "heart", "line noise", "channel noise", "other"]
 
 
 def artefacts(p):
@@ -365,6 +377,9 @@ def average(A, M, trials, drops):
     ptp = np.concatenate([np.ptp(e, axis=2) for e in epochs(A, M, trials)])
     amp = (ptp < FLAT).any(1) | (ptp > NOISY).any(1)
     worst = ((ptp < FLAT) | (ptp > NOISY)).mean(0).max()
+    dropped = [dict(trial=int(t), letter=trials["stimulus"][t], response=bool(drops["a"][t]), response_b=bool(drops["b"][t]),
+                    channels=int(((ptp[t] < FLAT) | (ptp[t] > NOISY)).sum()), worst_channel=int(ptp[t].argmax()),
+                    peak_to_peak=float(ptp[t].max()), flattest=float(ptp[t].min())) for t in np.flatnonzero(drops["a"] | drops["b"] | amp)]
     li = trials["stimulus"].map({c: i for i, c in enumerate(LETTERS)}).values
     out = {}
     for r, resp in {**drops, "amplitude only": np.zeros(len(li), bool)}.items():
@@ -377,7 +392,7 @@ def average(A, M, trials, drops):
         n = np.bincount(li[ok], minlength=30)
         out[r] = dict(erp=(S / n[:, None, None]).astype("f4"), n=n, response=int(resp.sum()),
                       amplitude=int((amp & ~resp).sum()), kept=int(ok.sum()))
-    return out, worst
+    return out, worst, dropped
 
 
 class _NoLock:
@@ -411,7 +426,9 @@ def process(files, sub, lock=None, variants=("P", "code")):
         A = bandpass(X, 0.1, 40)
         trials = letter_trials(ev)
         drops = response_drop(trials, ev)
-        res = dict(sub=sub, names=names, bads=bads, samples=X.shape[1], trials=len(trials), out={})
+        keys = ev["sample"][ev.trial_type == "keypress"].values
+        near = [min((k - s - ONSET_DELAY for k in keys), key=abs, default=np.nan) for s in trials["sample"].values]
+        res = dict(sub=sub, names=names, bads=bads, samples=X.shape[1], trials=len(trials), nearest_key=near, out={})
         for v in variants:
             B = bandpass(X, 1, 100) if v == "P" else bandpass(A, 1, 100)    # V3: made from the 0.1 to 40 Hz data
             if v == "P":
@@ -423,8 +440,8 @@ def process(files, sub, lock=None, variants=("P", "code")):
             del B
             bad = artefacts(p)
             M = dec.removal(bad)
-            out, worst = average(A, M, trials, drops)
-            res["out"][v] = dict(readings=out, removed=bad.tolist(), prob=p, steps=dec.steps,
+            out, worst, dropped = average(A, M, trials, drops)
+            res["out"][v] = dict(readings=out, removed=bad.tolist(), prob=p, steps=dec.steps, dropped=dropped,
                                  kept_for_ica=float(keep.mean()), worst_channel=float(worst),
                                  explained=float(dec.explained(A)))
         res["seconds"] = time.time() - t0
@@ -432,11 +449,12 @@ def process(files, sub, lock=None, variants=("P", "code")):
 
 
 # ---------------------------------------------------------------- ICA comparisons of Supplement B (one participant)
-def ica_report(files, sub, n_components, hi, source="raw", mask="P", seed=97):
+def ica_report(files, sub, n_components, hi, source="raw", mask="P", seed=97, own_mne=False):
     """One ICA fit. source "raw": the 1 to `hi` Hz copy is made from the unfiltered data (Methods); "0.1-40": from the
     filtered data (V3). mask "P": breaks cut; "V6": all but the spans marked BAD. Returns the variance explained in the
     0.1 to 40 Hz data, ICLabel's classes, and the mean ERP of all letter epochs without amplitude rejection."""
     from threadpoolctl import threadpool_limits
+    t0 = time.time()
     with threadpool_limits(1):
         ev, names, bads, X = prepare(files, sub, _NoLock())
         A = bandpass(X, 0.1, 40)
@@ -444,20 +462,20 @@ def ica_report(files, sub, n_components, hi, source="raw", mask="P", seed=97):
         del X
         keep = (break_mask if mask == "P" else annotation_mask)(ev, A.shape[1])
         if n_components < len(names):
-            dec = Decomposition(B, keep, n_components, seed)
+            dec = Decomposition(B, keep, n_components, seed, own_mne)
             p, expl, steps, M = dec.labels(B, names), dec.explained(A), dec.steps, None
             M = dec.removal(artefacts(p))
-            ratio = dec.eig[0] / dec.eig[n_components - 1]
+            extra = dict(maps=dec.mix, eig=dec.eig, singular=np.linalg.svd(dec.unmix, compute_uv=False), trace=dec.trace)
         else:
-            p, expl, steps, M, ratio = _mne_fit(A, B, keep, names, n_components, seed)
+            p, expl, steps, M, extra = _mne_fit(A, B, keep, names, n_components, seed)
         tr = letter_trials(ev)
         mean = lambda m: sum(e.sum(0) for e in epochs(A, m, tr)) / len(tr)
         return dict(n=n_components, hi=hi, source=source, mask=mask, seed=seed, explained=float(expl), prob=p, steps=steps,
-                    ratio=float(ratio), removed=artefacts(p).tolist(), erp=mean(M).astype("f4"),
+                    own_mne=own_mne, names=names, seconds=time.time() - t0, **extra, removed=artefacts(p).tolist(), erp=mean(M).astype("f4"),
                     erp_none=mean(np.eye(len(names))).astype("f4"))
 
 
-FROZEN = 60   # passes after the last restart at which the 64-component fit is stopped: the weights no longer move
+FROZEN = 60   # passes after the last restart at which the 64-component fit is stopped; the notebook shows the weight change
 
 
 def _mne_fit(A, B, keep, names, n_components, seed):
@@ -468,8 +486,8 @@ def _mne_fit(A, B, keep, names, n_components, seed):
     info, steps = make_info(names), []
 
     def fast(data, random_state=None, max_iter=500, return_n_iter=False, **kw):
-        W, k = infomax(np.ascontiguousarray(data, "f4"), seed, FROZEN)
-        steps.append(k)
+        W, k, trace = infomax(np.ascontiguousarray(data, "f4"), seed, FROZEN)
+        steps.append((k, trace))
         return (W, k) if return_n_iter else W
     ica, old = ICA(n_components, method="infomax", fit_params=dict(extended=True), random_state=seed), im.infomax
     im.infomax = fast
@@ -495,7 +513,10 @@ def _mne_fit(A, B, keep, names, n_components, seed):
         a += (P @ z).var(0).sum()
         b += z.var(0).sum()
     ev = ica.pca_explained_variance_
-    return p, 1 - a / b, steps[-1], apply(exclude=artefacts(p).tolist()), ev[0] / ev[n_components - 1]
+    unmix = ica.unmixing_matrix_
+    extra = dict(maps=ica.get_components(), eig=ev, singular=np.linalg.svd(unmix, compute_uv=False), trace=steps[-1][1],
+                 mixing_norm=float(np.linalg.norm(ica.mixing_matrix_)), identity_error=float(np.abs(ica.mixing_matrix_ @ unmix - np.eye(len(unmix))).max()))
+    return p, 1 - a / b, steps[-1][0], apply(exclude=artefacts(p).tolist()), extra
 
 
 # ---------------------------------------------------------------- running many recordings

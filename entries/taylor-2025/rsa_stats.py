@@ -23,9 +23,10 @@ def seed_of(claim, k=0):
     return zlib.crc32(f"taylor-2025/{claim}".encode()) + k
 
 
-def neural_rdm(erp, channels, t0, t1, v1=False, v2=False):
-    """435 ranked correlation distances between the letters' ERPs, samples t0 to t1 - 1 ms (erp starts at -200 ms)."""
-    x = erp[:, channels, t0 + 200:t1 + 200].astype(float)
+def neural_rdm(erp, channels, t0, t1, v1=False, v2=False, shift=0):
+    """435 ranked correlation distances between the letters' ERPs, samples t0 to t1 - 1 ms (erp starts at -200 ms).
+    `shift` moves the window by whole samples (T: the code's bins start one sample later)."""
+    x = erp[:, channels, t0 + 200 + shift:t1 + 200 + shift].astype(float)
     x = x.mean(2) if v1 else x.reshape(30, -1)
     if v2:
         x = x[V2_ORDER]
