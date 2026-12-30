@@ -20,7 +20,7 @@ scores of sleepiness, vigilance and mood.
 | `fig2b-duration-b-decrease` | Not reproduced | t = -0.35, p = 0.73 |
 | `fig2b-duration-c-increase` | Reproduced | t = -2.57, p = 0.012 |
 | `fig2c-occurrence-c-increase` | Not reproduced | t = 1.26, p = 0.21 |
-| `fig2c-occurrence-a-decrease` | Reproduced; not reproduced is proposed | t = 2.09, p = 0.040; with its own seed t = 1.86, p = 0.067 |
+| `fig2c-occurrence-a-decrease` | Not reproduced | t = 1.86, p = 0.067, in the paper's direction |
 | `fig2c-occurrence-b-decrease` | Reproduced | t = 4.60, p < 0.001 |
 | `occurrence-d-no-increase` | Reproduced | t = 1.37, p = 0.18 |
 | `results-coverage-a-decrease` | Not reproduced | t = 1.18, p = 0.24 |
@@ -31,7 +31,7 @@ scores of sleepiness, vigilance and mood.
 | `fig3c-rt-duration-b` | Not reproduced | r = -0.06, p = 0.755 |
 | `fig3d-rt-duration-c-none` | Reproduced | r = -0.25, p = 0.20 |
 | `kss-only-occurrence-b` | Reproduced | smallest p of classes A, C and D 0.079 |
-| `mood-change-no-correlation` | Reproduced; not reproduced is proposed | smallest p of 24 tests 0.052; with its own seed 0.048 |
+| `mood-change-no-correlation` | Not reproduced, depends on the seed | positive affect with coverage of B r = -0.33, p = 0.048, one of 24 tests |
 | `fig4a-pa-duration-b-sd` | Not reproduced | r = 0.13, p = 0.44 |
 | `fig4b-pa-duration-b-sc-none` | Reproduced | r = -0.07, p = 0.58 |
 | `results-pa-coverage-b-sd` | Not reproduced | r = 0.15, p = 0.37 |
@@ -42,9 +42,13 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 The microstate outcomes rest on assumptions, as the paper's cleaning was done by hand and its
 clustering settings are not stated. Several solutions for the group maps fit almost equally well.
-Two outcomes, marked in the table, change with the random seed. The recorded results share one
-seed; under these claims' own seeds both are not reproduced, and that change is proposed for a
-further verification.
+Two claims, `fig2c-occurrence-a-decrease` and `mood-change-no-correlation`, are at the threshold.
+Under the seed the microstate claims share they came out as reproduced. Each claim's own seed
+decides, and gives not reproduced for both; a third verification agreed. The fall in the occurrence
+of A is a near miss, in the paper's direction under all 31 seeds run, 2 of which reproduce it. The
+outcome on mood changes with the seed (14 of 31 not reproduced, 12 reproduced, 5 in part) and does
+not show a link between mood and class B. The table gives the own-seed values for these two and the
+shared-seed values for the other microstate claims, whose outcomes are the same under both.
 
 The electrode names stored with 15 of the 142 recordings do not belong to their signals. The main
 reading corrects them, and the outcomes are about the corrected data. With the names as stored, the
