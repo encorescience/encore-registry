@@ -13,8 +13,10 @@ code. "Code" is github.com/NadineJac/gaitEEG_task_terrain, tag v1.0.1.
   2 to 60 Hz with FWHM log2(f) at 1 Hz, 100 points per stride, dB to standing: criterion.
 - Data span, from 60 s before start_restEEG to the last event: code (task_prep_ICA.m).
 - ASR window 0.5 s, step half a window, at most 66% of dimensions: defaults of clean_rawdata 2.3.
-- Channel rejection by RANSAC (50 samples of 25% of channels, 5-s windows, at most 40% broken time):
-  defaults of clean_rawdata 2.3.
+- Channel rejection by RANSAC (50 samples of 25% of channels, 5-s windows, at most 50% broken time):
+  defaults of clean_rawdata 2.3 as the code calls it, through pop_clean_rawdata (task_prep_ICA.m).
+  clean_artifacts.m passes ChannelCriterionMaxBadTime = 0.5 on; the 0.4 inside clean_channels.m only
+  holds when that function is called alone.
 
 Substitutions, as the MATLAB tools cannot run here: extended Infomax by Picard for AMICA (both are
 maximum-likelihood ICA; only eye components are removed), ONNX IClabel (same network), an own
@@ -204,8 +206,10 @@ def spline(pos_from, pos_to):
     return _make_interpolation_matrix(pos_from, pos_to, alpha=1e-5)
 
 
-def bad_channels(x, pos, rng):
-    """clean_rawdata 2.3: flat for 5 s, RANSAC correlation below 0.8, line noise above 4 SD."""
+def bad_channels(x, pos, rng, broken=0.5):
+    """clean_rawdata 2.3: flat for 5 s, RANSAC correlation below 0.8 in more than `broken` of the
+    windows, line noise above 4 SD. Returns the rejected channels, each channel's share of windows
+    below 0.8, and its line-noise z."""
     flat = np.array([max((len(m) for m in re.findall(b"\x01+", (np.abs(np.diff(c)) < 20 * np.finfo(np.float32).eps)
                                                     .astype(np.uint8).tobytes())), default=0) > 5 * FS for c in x])
     h = signal.firwin2(101, [0, 90 / FS, 100 / FS, 1], [1, 1, 0, 0])
@@ -225,7 +229,61 @@ def bad_channels(x, pos, rng):
         guess = np.partition(projectors @ s, 24, axis=0)[24]
         r = (s * guess).sum(1) / np.sqrt((s ** 2).sum(1) * (guess ** 2).sum(1) + 1e-20)
         flagged[:, w] = r < 0.8
-    return flat | (flagged.mean(1) > 0.4) | (z > 4)
+    return flat | (flagged.mean(1) > broken) | (z > 4), flagged.mean(1), z
+
+
+def clean_channels_port(x, pos, rng):
+    """clean_channels.m of clean_rawdata 2.3 (commit d79d2c8) line by line, with its own filter design
+    (design_fir.m) and spline (sphericalSplineInterpolate.m), to check bad_channels. Returns the share
+    of windows below 0.8 and the line-noise z of each channel."""
+    from scipy.interpolate import PchipInterpolator
+
+    def legendre_sum(c):
+        before, now, total = np.ones_like(c), c.copy(), 3 * c / 2 ** 4.
+        for n in range(2, 501):
+            before, now = now, ((2 * n - 1) * c * now - (n - 1) * before) / n
+            total += (2 * n + 1) * now / (n * n + n) ** 4.
+        return total / (4 * np.pi)
+
+    def spherical(src, dest):
+        n = len(src)
+        c = np.ones((n + 1, n + 1))
+        c[:n, :n], c[n, n] = legendre_sum(src @ src.T) + 1e-5 * np.eye(n), 0
+        return np.column_stack([legendre_sum(dest @ src.T), np.ones(len(dest))]) @ np.linalg.pinv(c)[:, :n]
+    x, n, nfft, win = x.astype(float), len(x), 512, 5 * FS
+    h = PchipInterpolator(np.round(np.array([0, 90 / FS, 100 / FS, 1]) * nfft), [1, 1, 0, 0])(np.arange(nfft + 1))
+    h = h * np.exp(-50j * np.pi * np.arange(nfft + 1) / nfft)
+    h = np.fft.ifft(np.concatenate([h, h[-2:0:-1].conj()])).real[:101] * np.hamming(101)
+    low = signal.oaconvolve(x, np.convolve(h, h[::-1])[None], "same", axes=1)
+    mad = lambda a: np.median(np.abs(a - np.median(a, -1, keepdims=True)), -1)
+    noise = mad(x - low) / mad(low)
+    z = (noise - np.median(noise)) / (1.4826 * mad(noise))
+    p = np.zeros((50, n, n))
+    for k in range(50):
+        pick = rng.choice(n, int(round(0.25 * n)), replace=False)
+        p[k][:, pick] = spherical(pos[pick], pos)
+    starts = range(0, x.shape[1] - win, win)
+    below = np.zeros(n)
+    for a in starts:
+        s = low[:, a:a + win]
+        y = np.sort(p @ s, axis=0)[24]
+        below += (s * y).sum(1) / np.sqrt((s ** 2).sum(1) * (y ** 2).sum(1)) < 0.8
+    return below / len(starts), z
+
+
+def compare_asr(x, calibration, a, b, cutoff=20):
+    """`asr` against asrpy's own processing loop on samples a to b, same calibration and step."""
+    from asrpy import asr_calibrate, asr_process
+    m, t = asr_calibrate(calibration.astype(float), FS, cutoff=cutoff)
+    seg = x[:, a:b]
+    mine = asr(seg, calibration, cutoff)[0].astype(float)
+    ref = asr_process(np.concatenate([seg, 2 * seg[:, -1:] - seg[:, -2:-2 - FS // 4:-1]], 1).astype(float), FS, m, t,
+                      stepsize=FS // 4, mem_splits=1)
+    ref = ref[:, FS // 4:][:, :b - a]
+    cut = slice(FS, ref.shape[1] - FS)                      # the first second holds the filter's start
+    r = [np.corrcoef(u, v)[0, 1] for u, v in zip(mine[:, cut], ref[:, cut])]
+    rms = lambda q: np.sqrt((q[:, cut] ** 2).mean())
+    return {"r, median": np.median(r), "r, lowest channel": min(r), "rms difference / rms of what ASR removed": rms(mine - ref) / rms(seg[:, :ref.shape[1]] - ref)}
 
 
 def asr(x, calibration, cutoff=20):
@@ -348,14 +406,16 @@ def decompose(x, n_comp, passband, labels, start=None):
     d, v = d[::-1][:n_comp], v[:, ::-1][:, :n_comp]
     white, back = (v / np.sqrt(d)).T, v * np.sqrt(d)
     w0 = np.eye(n_comp) if start is None else warm_start(start, back)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
+    with warnings.catch_warnings(record=True) as said:
+        warnings.simplefilter("always")
         settings = dict(whiten=False, centering=False, ortho=False, extended=True, tol=1e-3,
                         return_n_iter=True)
         # first on every fifth sample, to come near the optimum cheaply, then on all of them
         z = white @ train
         w0, n_first = picard(z[:, ::5].copy(), w_init=w0, max_iter=300, **settings)[1::2]
+        said.clear()
         w, n_iter = picard(z, w_init=w0, max_iter=100, **settings)[1::2]
+        left = [float(re.search(r"gradient norm : (\S+?)\.? ", str(m.message))[1]) for m in said if "did not converge" in str(m.message)]
         del z
         unmix = w @ white
         unmix /= (unmix @ train).std(1, keepdims=True)
@@ -375,6 +435,7 @@ def decompose(x, n_comp, passband, labels, start=None):
         ica.mixing_matrix_ = np.linalg.pinv(ica.unmixing_matrix_)
         proba = iclabel(raw, ica)
     return {"unmix": unmix, "maps": np.linalg.pinv(unmix), "proba": proba, "n_iter": (n_first, n_iter),
+            "gradient": left[0] if left else None,  # None: below the tolerance of 0.001
             "epochs": n_ep, "epochs_used": int(ok.sum())}
 
 
@@ -499,9 +560,15 @@ def process(job):
         x = signal.resample_poly(x - x[:, :1], 1, 2, axis=1).astype(np.float32)
         x = fir(highpass(x, 0.2), 56, 67.5, "low")
         draws = job["seeds"] if job.get("reseed", False) else job["seeds"][:1]
-        bads = [bad_channels(x, pos, np.random.default_rng(s)) for s in draws]
+        checks = [bad_channels(x, pos, np.random.default_rng(s)) for s in draws]
+        bads = [c[0] for c in checks]
         out = {"stand": stand, "segments": seg, "bads": [[labels[i] for i in np.flatnonzero(b)] for b in bads], "t_read": t_read,
-               "strides": job["strides"], "versions": {}}
+               "strides": job["strides"], "versions": {}, "below": checks[0][1], "line_z": checks[0][2]}
+        if job.get("compare"):
+            out["port"] = clean_channels_port(x, pos, np.random.default_rng(draws[0]))
+            i, k = (int((v - t0) * FS) for v in stand)
+            a = int((seg["ST uneven"][0] - t0) * FS)
+            out["asr_check"] = compare_asr(x[~bads[0]], x[~bads[0]][:, i:k], a, a + 60 * FS)
         done = {}
         for k, bad in enumerate(bads):
             key = bad.tobytes()
@@ -669,7 +736,8 @@ def talairach(mni):
 
 def cluster_maps(job):
     """ERSPs of a participant's components in the best cluster: projected to the 64 channels and
-    summed (for the footprint), and each component's own (for the cluster GPM)."""
+    summed (for the footprint), and each component's own (for the cluster GPM). With `channels_only`
+    the first alone."""
     from threadpoolctl import threadpool_limits
     with threadpool_limits(1):
         src, begin = job["sources"], job["t_sources"]
@@ -681,6 +749,8 @@ def cluster_maps(job):
             act[:, i:i + v.shape[1]] = v
         rule, stand, seg = {"350": (350, 0, "plausible")}, job["stand"], job["segments"]
         x = (job["maps"] @ act).astype(np.float32)
+        if job.get("channels_only"):
+            return gait_ersp(x, t0, stand, seg, job["strides"], rule, np.abs(x).max(0))["350"]["all"]
         own = gait_ersp(act, t0, stand, seg, job["strides"], rule, np.abs(x).max(0), center=False)["350"]["all"]
         if len(act) == 1:  # one component: its change from standing is the same at every channel
             chan = np.repeat(own, 64, axis=1)
@@ -753,7 +823,9 @@ def source_model():
 def cluster_test(diff, rng, n_perm=4000, alpha=0.05):
     """Cluster-based permutation test of paired differences (units x freq x points): dependent-samples
     t, two-sided cluster-forming p 0.05, maximum summed t, sign flips, two-sided p (criterion of
-    gpm-terrain-effect). Returns the t map and the clusters, smallest p first."""
+    gpm-terrain-effect). The released code instead compares the p of one tail, half of this one, with
+    0.05, since EEGLAB 2020.0 sets correcttail = 'alpha' (statcondfieldtrip.m), FieldTrip then leaves p
+    undoubled, and plot_ERSP_stats.m thresholds that p. Returns the t map and the clusters, smallest p first."""
     from scipy import ndimage, stats
     n = len(diff)
     crit = stats.t.ppf(1 - alpha / 2, n - 1)

@@ -24,7 +24,7 @@ task (pressing a button).
 | No interaction in the power modulation | Reproduced |
 | Alpha and beta are modulated more on uneven terrain | Reproduced |
 | The terrain effect is largest around the vertex | Not reproduced |
-| Its sources: lingual gyrus and isthmus, with sensorimotor activity | Partially reproduced |
+| Its sources: lingual gyrus and isthmus, with sensorimotor activity | Partially reproduced (differs between seeds) |
 | All five artifact features fall with artifact attenuation | Reproduced |
 | The footprint moves by a median distance of 2.94 | Partially reproduced |
 | Power at Cz falls below standing in alpha, beta and at 50 Hz | Not reproduced |
@@ -35,15 +35,17 @@ task (pressing a button).
 | Attenuation reduces modulation above 30 Hz and hardly below | Partially reproduced |
 | Neck beta modulation is reduced, and a frontocentral one emerges | Partially reproduced |
 | Occipital beta modulation is reduced | Reproduced |
-| Of five pipelines, spectral PCA reduces the artifact most | Partially reproduced (differs between seeds) |
-| Clustering dipolar components gives a similar beta increase | Reproduced (differs between seeds) |
+| Of five pipelines, spectral PCA reduces the artifact most | Not reproduced (differs between seeds) |
+| Clustering dipolar components gives a similar beta increase | Partially reproduced (differs between seeds) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
 
 Before using the dataset, note that snapshot 1.0.2 holds three recordings twice (sub-005 = sub-007,
 sub-006 = sub-008, sub-009 = sub-013), as the paper's own analysis does. The gait events of sub-011
-and sub-017 are not on the clock of the EEG, and the EEG file of sub-019 is cut short. The main
+and sub-017 are not on the clock of the EEG, and the EEG file of sub-019 is cut short. With
+the gait events of those two corrected, the terrain effect on beta power is no longer significant.
+The main
 results rest on the distinct recordings, 16 for behaviour and 15 for the EEG. Most claims are also
 shown with the lost recordings restored from snapshot 1.0.0, on the paper's 19 folders, and with
 the settings of the released code.
@@ -51,12 +53,13 @@ the settings of the released code.
 Checks made on the data: checksums of every EEG file against each other and the earlier snapshots,
 file size against the stated duration and channel count, amplitudes, participant table, block
 lengths, stride counts and event order, and the clock of the gait events against the head's
-accelerometer in the EEG file. In 17 of the 19 recordings processed the two clocks are consistent.
+accelerometer in the EEG file. In 17 of the 19 recordings processed the two clocks are consistent. The order of the EEG channels
+is the same in all recordings and in the authors' source model.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/jacobsen-2022-mobile-01.yaml`](../../attempts/jacobsen-2022-mobile-01.yaml).
 
-- `reproduce_jacobsen_2022_mobile.ipynb`: the analysis. It takes about 53 minutes, most of it the
+- `reproduce_jacobsen_2022_mobile.ipynb`: the analysis. It takes about 45 minutes, most of it the
   EEG processing of 19 recordings.
 - `gaiteeg.py`: reading the recordings and gait events, the check of the gait clock against the
   head's accelerometer, the EEG processing, and the measures. Other notebooks on this dataset can

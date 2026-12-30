@@ -1,0 +1,29 @@
+# Questions from attempt jacobsen-2022-mobile-01 (author revision after verifier round 1, 2026-12-30) about
+# the claims file claims/jacobsen-2022-mobile.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+paper: doi:10.3389/fspor.2022.945341
+questions:
+  - claim: gpm-terrain-effect
+    asked: '2026-12-30'
+    question: The criterion says that the settings the analysis code leaves to EEGLAB 2020.0 and FieldTrip
+      amount to a two-sided test at 0.05 overall. The code's decision rule is different. Should the criterion,
+      which gpm-terrain-cluster, gpm-no-task-effect and gpm-no-interaction also use, describe the released
+      code as testing each tail at 0.05, and which level is the main one?
+    passage: Methods, Statistical analysis, "The alpha level was kept at 0.05". In the code, statcondfieldtrip.m
+      of EEGLAB 2020.0 sets cfg.correcttail = 'alpha'; ft_statistics_montecarlo.m then halves alpha for
+      its mask and leaves the p-values undoubled; plot_ERSP_stats.m and task_clusterEffectSize.m of gaitEEG_task_terrain
+      (v1.0.1) use those p-values with < .05 and not the mask. That is a two-sided level of 0.10.
+    why: The main outcomes are the same under both rules (undoubled p 0.005 for terrain, 0.083 for task
+      and 0.145 for the interaction). Some variants are not. With the gait clocks of two recordings corrected
+      the terrain test has 0.084 two-sided and 0.042 undoubled, and the interaction test on the paper's
+      19 folders has 0.052 and 0.026.
+  - claim: terrain-cluster-topography
+    asked: '2026-12-30'
+    question: The criterion takes the channel with the largest absolute difference. The paper does not
+      say whether the greatest effect is signed. Should the largest difference in the direction of the
+      effect (less power on uneven terrain) be listed as a second reading?
+    passage: Results, Gait-phase related power modulations, "The topography of the cluster showed the greatest
+      effect of terrain around the vertex".
+    why: The reading decides the outcome. The largest absolute difference is at I1 (-0.39 dB, more power
+      on uneven terrain), which gives not reproduced. The largest difference in the direction of the effect
+      is at Cz (+0.34 dB), in the main analysis and under all five seeds, which would give reproduced.
