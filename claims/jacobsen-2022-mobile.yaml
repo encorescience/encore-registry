@@ -31,6 +31,8 @@
 # analysis code the conditions are bounded by the events start_/end_ standing, easy, easy_button,
 # difficult and difficult_button (easy = even, difficult = uneven, _button = DT), and the gait
 # events RightHS, LeftTO, LeftHS and RightTO are read from the event list of the raw recordings.
+# The Data availability statement cites version 1.0.2 of ds003039, and gives OSF
+# (doi:10.17605/OSF.IO/A8QCM) for the experimental files.
 #
 # Two pieces of method are used by many claims and are written out once: the choice of strides in
 # the criterion of stride-time-terrain, and the EEG processing in the criterion of
@@ -329,7 +331,9 @@ claims:
     channels less one], apply the weights to the unfiltered copy, and remove components that
     IClabel gives over 90% probability of eye. Morlet wavelets at 2 to 60 Hz in 2 Hz steps
     [Brainstorm's morlet_transform, central frequency 1 Hz, time resolution FWHM log2(f) s at
-    that central frequency; the magnitude, not its square, is averaged]. Gait cycles that are
+    that central frequency; the magnitude, not its square, is averaged; the channel mean is
+    subtracted once more before the wavelets, and standing samples over the amplitude threshold
+    are dropped]. Gait cycles that are
     plausible (stride-time-terrain) and hold no sample above threshold are resampled to 100
     points and averaged. The gait ERSP is the dB change [20 log10 of the ratio of mean
     magnitudes] to the mean over the standing baseline. Spectral PCA per participant on the ERSP
@@ -345,7 +349,15 @@ claims:
     passband edge at 1 Hz in the Methods and at 2 Hz (cut-off 1 Hz) in the code; the reported
     order of 415 fits the code's filter, which is shown as a variant. (4) The code calls zapline
     plus without storing its output, so its data may still hold the line noise; leaving that step
-    out is a variant.
+    out is a variant. (5) The Methods average the kept gait cycles. The code (gait_ersp.m) sets up
+    one row of zeros per detected cycle, fills only the kept ones and averages all rows, so its mean
+    magnitude is too low by the share of cycles kept. In dB this is one offset per participant and
+    condition, the same at every channel, frequency and time point. It leaves the GPMs as they are,
+    but lowers the ERSPs before the spectral PCA and so bears on the ERSP and footprint claims. The
+    Methods' average is the main result and the code's a variant for those claims. (6) In the same
+    script the lower time limit (0.5 s) is compared with a number of samples, so it excludes
+    nothing, and the order check asks only that all four kinds of event occur. The Methods' limits
+    and order are the main result and the code's a variant.
     JUDGEMENT. The paper describes the group average and gives no test. The group mean GPM at Cz
     is averaged over each band and over double support (0 to 16% and 50 to 66%) and single support
     (16 to 50% and 66 to 100%, the supplement's section 2.6). Reproduced when, in each of the four
@@ -396,7 +408,10 @@ claims:
     uneven terrain). Reproduced when the cluster's mean frequency and mean time lie inside 18 to
     34 Hz and 2 to 15%, the group mean GPM in it is negative on both terrains and lower on uneven,
     and d is within tolerance; partially reproduced when all but d hold. The cluster's extent is
-    reported beside the paper's. The paper itself warns that the test does not locate the effect.
+    reported beside the paper's. The cluster and d under the code's test with 38 pairs
+    (gpm-terrain-effect) are shown as a variant, since task_clusterEffectSize.m takes its cluster
+    from that test and then computes d over the 19 participants. The paper itself warns that the
+    test does not locate the effect.
 - id: gpm-no-task-effect
   statement: GPMs at Cz do not differ between single-task and dual-task walking.
   source: Results, Gait-phase related power modulations; Discussion, Gait-phase related power
@@ -433,12 +448,13 @@ claims:
     especially pronounced in the alpha/mu and beta bands
   criterion: The GPMs come from the EEG processing of gpm-cz-pattern-all-conditions, averaged over
     task as in gpm-terrain-effect. The paper gives no test and does not define modulation depth. The
-    readings are (a) the mean absolute GPM over the gait cycle, the measure of modulation in Figure
-    5H, and (b) the difference between the highest and lowest GPM over the gait cycle; each is taken
-    per frequency on the group average, then averaged over 10 to 16 Hz (alpha/mu) and 20 to 40 Hz
-    (beta), the bands of the Results. Reproduced when, under one reading, both bands are larger on
-    uneven terrain; partially reproduced when one band is. The theta band (6 to 8 Hz) and the
-    participant-level differences are reported.
+    readings are (a) the mean absolute GPM over the gait cycle, taken per participant and then
+    averaged over participants, the measure of Figure 5H (plot_artifact_attenuation_lineplot.m), and
+    (b) the difference between the highest and lowest GPM over the gait cycle on the group average,
+    the maps that Figure 6 shows. Each is taken per frequency, then averaged over 10 to 16 Hz
+    (alpha/mu) and 20 to 40 Hz (beta), the bands of the Results. Reproduced when, under one reading,
+    both bands are larger on uneven terrain; partially reproduced when one band is. The theta band
+    (6 to 8 Hz) and the participant-level differences are reported.
 - id: terrain-cluster-topography
   statement: The terrain effect in the beta cluster is greatest around the vertex.
   source: Results, Gait-phase related power modulations; Figure 6, right side
@@ -613,7 +629,7 @@ claims:
 - id: gpm-beta-topography
   statement: Artifact attenuation reduces but does not abolish beta GPMs over the neck, and with it
     beta modulation emerges slightly anterior to the vertex, so that apart from the neck the
-    greatest modulations at 20 to 30 Hz are at frontocentral electrodes around Cz.
+    greatest modulations at 20 to 30 Hz are at frontocentral electrodes around Cz in all conditions.
   source: Results, EEG data quality, paragraph 3; Discussion, Gait-phase related power modulations,
     paragraph 5; Figure 5I and 5J
   quote: Topographies revealed that power at electrodes located over the neck was reduced but not fully
@@ -629,7 +645,8 @@ claims:
     still exceeds the median of all channels, a reading of not fully diminished that the paper does
     not spell out, and (3) with attenuation the channel with the highest value outside the neck is
     one of Cz, C1, C2, FC1, FC2 and Fz. Partially reproduced when (1) holds with one of the other
-    two. Part (3) is also shown for each condition.
+    two. "In all conditions" can mean (a) all conditions together, as in Figure 5, or (b) each of the
+    four conditions; part (3) holds when it does under one reading, and both are shown.
 - id: gpm-beta-sources
   statement: Source activity of beta GPMs is spread over the cortex, most over occipital areas, and is
     reduced by artifact attenuation.
@@ -685,14 +702,17 @@ claims:
     components with at least 90%, (C) repetitive clustering of all components, (D) the same for
     dipolar components with residual variance below 15%, and (E) the main analysis. The features of
     footprint-features-decrease are computed on the group mean ERSP (Supplementary Table 2;
-    task_GA_footprint.m). The supplement does not say how the features combine into the footprint's
-    decrease. The readings are (a) the Euclidean distance from the features without attenuation, the
-    measure of the main text, and (b) the sum of the five features. Reproduced when pipeline E has
-    the largest decrease of the five under one reading and at least eight of the ten expected values
-    are within tolerance; partially reproduced when the order holds and fewer values match. The
-    tolerance for feature B in pipeline E is 10% of its value without attenuation, as 10% of zero is
-    zero. If C and D cannot be run, E is compared with A and B and the claim is at most partially
-    reproduced.
+    task_GA_footprint.m). Supplementary Figure 1 gives the wavelets as 6 to 60 Hz, while the main
+    Methods and the pipeline comparison code have 2 to 60 Hz; 2 to 60 Hz is the main result and 6 to
+    60 Hz a variant. The data without attenuation use the two amplitude thresholds of
+    footprint-features-decrease, and either may give the match. The supplement does not say how the
+    features combine into the footprint's decrease. The readings are (a) the Euclidean distance from
+    the features without attenuation, the measure of the main text, and (b) the sum of the five
+    features. Reproduced when pipeline E has the largest decrease of the five under one reading and
+    at least eight of the ten expected values are within tolerance; partially reproduced when the
+    order holds and fewer values match. The tolerance for feature B in pipeline E is 10% of its
+    value without attenuation, as 10% of zero is zero. If C and D cannot be run, E is compared with
+    A and B and the claim is at most partially reproduced.
 - id: supp-dipolar-clustering-similar
   statement: Repetitive clustering of dipolar independent components (pipeline D) gives results very
     similar to those of spectral PCA, with small beta power increases during single support in the
@@ -711,3 +731,23 @@ claims:
     GPM of the best fitting cluster, averaged over that band, is positive in both windows; partially
     reproduced when it is in one. The best cluster's size (14 components from 12 participants in the
     supplement) is reported.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header. Added the dataset version the paper cites (1.0.2, Data availability statement) and the OSF record, which the author needs to choose the version to pin.
+  - gpm-cz-pattern-all-conditions, criterion. Added detail (5). gait_ersp.m averages rejected gait cycles as rows of zeros, where the Methods average the kept cycles. This shifts each ERSP by a constant and leaves the GPMs unchanged. The Methods are followed and the code is a variant for the ERSP and footprint claims.
+  - gpm-cz-pattern-all-conditions, criterion. Added detail (6). In gait_ersp.m the 0.5 s limit is compared with samples and has no effect, and the order check tests only that the events are present. The Methods are followed and the code is a variant.
+  - gpm-cz-pattern-all-conditions, criterion. Added two steps of the code on which the Methods are silent, the second subtraction of the channel mean and the removal of standing samples over the threshold (baselineF.m, gait_ersp.m, task_sPCA_sensor.m).
+  - gpm-terrain-cluster, criterion. Added the cluster and d of the code's test with 38 pairs as a variant, because the code computes d in the cluster found by that test.
+  - gpm-modulation-greater-uneven, criterion. Reading (a) was called the measure of Figure 5H but was taken on the group average. The code of that figure takes absolute values per participant and then averages, and the reading now does so.
+  - gpm-beta-topography, statement and criterion. The Discussion says "in all conditions", which the statement left out. It was added, and its two readings (together or each) are named.
+  - supp-pipeline-comparison, criterion. Added that Supplementary Figure 1 gives 6 to 60 Hz where the Methods and the code have 2 to 60 Hz, and that both amplitude thresholds apply to the data without attenuation.
+  - Not settled, stride-time-terrain and stride-variability-terrain. The printed F values (102.15.21 and 4.68) are misprints. The authors' JASP output gives 102.145 and 16.205. The statistics keep what is printed and F is not judged.
+  - Not settled, stride-variability-terrain. The paper prints d = -0.95 and the JASP output -0.924. The paper's value stays, and the JASP value is within its tolerance.
+  - Not settled, gpm-terrain-effect and gpm-terrain-cluster. The Methods describe a test on 19 participant means and the released code runs it on 38 pairs. The paper does not say which gave the printed cluster.
+  - Not settled, footprint-distance and supp-pipeline-comparison. The printed values may come from the code's average with zeros and its thresholds of 300 and 600 microvolts, so a mismatch under the Methods should be read beside the variants.
+  - Not settled, gpm-cz-spectra-high-frequency-reduction, terrain-cluster-sources, ersp-beta-sources and gpm-beta-topography. The paper gives no measure for negligible, for activity at sensorimotor areas, for persisting parietal activity or for not fully diminished. The rules in the criteria are the registry's assumptions and are marked so.
+  - Not settled, gait-detection-accuracy. The paper gives no data or details for the motion capture validation, so the claim can probably not be tested.
