@@ -12,7 +12,7 @@ datasets:
   doi: 10.18112/openneuro.ds004482.v1.0.0
   relation: primary
 paper: doi:10.7554/elife.84376
-date: 2026-12-30
+date: &id001 2026-12-30
 entry: roumi-2023
 provenance:
   kind: agent
@@ -40,6 +40,9 @@ inputs:
   source: Planton et al. (2021), doi:10.1371/journal.pcbi.1008598
 - what: The formula of change complexity, written again in behaviour.py.
   source: https://github.com/cran/acss at commit a4567bebbaa10b3b9b176b10c4f0ad0c78e02e53
+- what: The AAL atlas, used to say which regions the clusters of the fMRI maps lie in (reading (b) of
+    the claims file). The notebook checks the sha256 of the file.
+  source: https://www.gin.cnrs.fr/wp-content/uploads/aal_for_SPM12.tar.gz, sha256 1a2817b2745ceae8e92f97a82b8a8390965d8b636dd890348de7c908da18975b
 outcomes:
 - claim: fig6a-gfp-habituation
   outcome: reproduced
@@ -47,76 +50,90 @@ outcomes:
   output: claim:fig6a-gfp-habituation
   notes: 'Positive cluster 116 to 176 ms, p = 0.0046 (paper 108 to 208 ms). Mean correlation at 108 to
     208 ms 0.313, above 0 in 16 of 19 participants. Seeds +0 to +4000: p 0.0029 to 0.0046, edges 112 or
-    116 to 176 ms. With a 0.1 Hz high-pass 112 to 180 ms, p = 0.0015. Without the runs whose labels were
-    restored 116 to 176 ms, p = 0.0061.'
+    116 to 176 ms. With a 0.1 Hz high-pass 112 to 180 ms, p = 0.0015. With no epoch rejected 112 to 172
+    ms, p = 0.0081. Without the runs whose labels were restored 116 to 176 ms, p = 0.0061.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - Labels of habituation sounds missing from the events tables were restored from the order of the sounds,
     and the sequence of the six runs without a table was inferred as the one of the 14 that the participant's
     other runs lack (assumption). Their test trials are not used.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig6a-gfp-standard-no-effect
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
   output: claim:fig6a-gfp-standard-no-effect
   notes: No cluster with p below 0.05 under any of the five seeds or with a 0.1 Hz high-pass; smallest
-    p 0.59. Mean correlation at 108 to 208 ms 0.024 (habituation 0.313).
+    p 0.59. Mean correlation at 108 to 208 ms 0.024 (habituation 0.313). Nor with no epoch rejected.
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig6a-gfp-deviant
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
   output: claim:fig6a-gfp-deviant
   notes: 'Negative clusters 104 to 328 and 360 to 600 ms, p = 0.0002 each (paper 116 to 300 and 312 to
     560 ms). Mean correlation at 108 to 208 ms -0.427, negative in all 19 participants. Seeds +0 to +4000:
-    both windows covered, largest p 0.0007.'
+    both windows covered, largest p 0.0007. The 0.1 Hz high-pass and the check with no epoch rejected
+    cover both windows too (largest p 0.0051).'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig6b-regression-habituation
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
   output: claim:fig6b-regression-habituation
   notes: 'Negative cluster 80 to 208 ms, p = 0.0010, and positive 96 to 172 ms, p = 0.027. Seeds +0 to
-    +4000: both signs each time, negative p 0.0008 to 0.0016, positive p 0.023 to 0.047.'
+    +4000: both signs each time, negative p 0.0008 to 0.0016, positive p 0.023 to 0.047. Both signs also
+    with the 0.1 Hz high-pass and with no epoch rejected.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - Labels of habituation sounds missing from the events tables were restored from the order of the sounds,
     and the sequence of the six runs without a table was inferred as the one of the 14 that the participant's
     other runs lack (assumption). Their test trials are not used.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig6b-regression-standard
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
   output: claim:fig6b-regression-standard
   seed_sensitive: true
   notes: 'Positive cluster 92 to 196 ms, p = 0.010, and negative 100 to 180 ms, p = 0.023. Seeds +0 to
-    +4000: both; none; negative only (p = 0.045); both; positive only (p = 0.012). The outcome depends
-    on the random start of the ICA, which changes the components taken out.'
+    +4000: both; none; negative only (p = 0.045); both; positive only (p = 0.012). With the first start
+    of the ICA all five permutation seeds give both clusters, so the change comes from the start of the
+    ICA, which changes the components taken out. The 0.1 Hz high-pass gives both clusters. With no epoch
+    rejected there is none, which would be not reproduced.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig6b-regression-deviant
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -124,14 +141,18 @@ outcomes:
   seed_sensitive: true
   notes: 'Negative cluster 80 to 600 ms, p = 0.0002, and positive 248 to 600 ms, p = 0.0098. Seeds +0
     to +4000: the negative cluster each time (p at most 0.0004); the positive one under +0 and +3000 (p
-    = 0.039) only.'
+    = 0.039) only. With the first start of the ICA all five permutation seeds give both, so the change
+    comes from the start of the ICA. The 0.1 Hz high-pass gives both. With no epoch rejected both signs
+    are significant in clusters of 8 to 28 ms only.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig6b-opposite-sign-deviants
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -140,16 +161,19 @@ outcomes:
   notes: 'Reading (b), correlation of the t-maps over 102 magnetometers, deviant with habituation -0.879
     and with standard -0.735. Reading (a), the pairs of clusters that share most sensors have mean t of
     -2.36 and 1.67 (habituation, 28 sensors) and 1.43 and -2.14 (standard, 35 sensors). Seeds +0 to +4000:
-    opposite for both except under +1000, where standard trials have no cluster.'
+    opposite for both except under +1000, where standard trials have no cluster. The 0.1 Hz high-pass
+    agrees. With no epoch rejected the standard trials have no cluster, which would be partial.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - Reading (a) is decided on the pair of clusters that shares most sensors, as the claims file does not
     say which cluster of each type Figure 6B shows. All pairs are printed.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig6b-sources-temporal-precentral
   outcome: blocked
   blocked_by: data_missing
@@ -162,58 +186,71 @@ outcomes:
   output: claim:fig6s1-gfp-deviant-minus-standard
   notes: (a) all matched standards, negative 100 to 508 ms (p = 0.0002) and 572 to 600 ms (p = 0.025);
     (b) equal numbers, negative 104 to 260 and 320 to 512 ms (p = 0.0002 each). They overlap the figure's
-    three windows under (a) and the first two under (b). All five seeds agree.
+    three windows under (a) and the first two under (b). All five seeds agree. With no epoch rejected
+    (a) 108 to 188 ms, p = 0.019, and (b) 108 to 148 ms, p = 0.046.
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig6s1-regression-deviant-minus-standard
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
   output: claim:fig6s1-regression-deviant-minus-standard
   notes: '(a) three clusters, negative 80 to 324 (p = 0.0006) and 332 to 600 ms (p = 0.0008), positive
     100 to 280 ms (p = 0.012); (b) the same three (p = 0.0004, 0.0008 and 0.011). They overlap the figure''s
-    120 to 352 ms. Seeds +0 to +4000: at least two clusters each time.'
+    120 to 352 ms. Seeds +0 to +4000: at least two clusters each time. With no epoch rejected at least
+    three clusters, of 8 to 20 ms.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig6s2-complexity-controlled-habituation
   outcome: partially_reproduced
   notebook: reproduce_roumi_2023.ipynb
   output: claim:fig6s2-complexity-controlled-habituation
   notes: 'Negative cluster 108 to 212 ms, p = 0.0054. The best positive cluster has p = 0.14. Seeds +0
-    to +4000: the negative cluster only, p 0.0044 to 0.0078.'
+    to +4000: the negative cluster only, p 0.0044 to 0.0078. The 0.1 Hz high-pass and the check with no
+    epoch rejected give the negative cluster only as well.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig6s2-complexity-controlled-standard
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
   output: claim:fig6s2-complexity-controlled-standard
   seed_sensitive: true
   notes: 'Negative cluster 108 to 204 ms, p = 0.017, and positive 108 to 176 ms, p = 0.048, at the threshold.
-    Seeds +0 to +4000: both; none; negative only (p = 0.031); none; positive only (p = 0.034). With a
-    0.1 Hz high-pass the negative cluster only. In a run made while preparing, not in the notebook, numpy
-    2.5.5 in place of 2.6.0 changed the rejection threshold of sub-07 and gave the positive cluster p
-    = 0.076, so this outcome also depends on rounding.'
+    Seeds +0 to +4000: both; none; negative only (p = 0.031); none; positive only (p = 0.034). With the
+    first start of the ICA all five permutation seeds give both (positive p 0.043 to 0.048), so the change
+    comes from the start of the ICA. With a 0.1 Hz high-pass the negative cluster only, which would be
+    partial, and with no epoch rejected none, which would be not reproduced. In a run made while preparing,
+    not in the notebook, numpy 2.5.5 in place of 2.6.0 changed the rejection threshold of sub-07 and gave
+    the positive cluster p = 0.076, so this outcome also depends on rounding.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig6s2-complexity-controlled-deviant
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -221,14 +258,18 @@ outcomes:
   seed_sensitive: true
   notes: 'Negative cluster 112 to 600 ms, p = 0.0002, and positive 140 to 600 ms, p = 0.0046. Seeds +0
     to +4000: the negative cluster each time (p at most 0.0022), the positive one under the claim''s seed
-    only.'
+    only. With the first start of the ICA all five permutation seeds give both, so the change comes from
+    the start of the ICA. The 0.1 Hz high-pass gives both. With no epoch rejected both signs are significant
+    in clusters of 8 to 28 ms only.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig6s3-complexity-on-residuals
   outcome: partially_reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -237,14 +278,18 @@ outcomes:
   notes: 'Both signs for deviants (112 to 600 and 140 to 600 ms, p = 0.0002 and 0.0058) and standard sounds
     (108 to 204 and 108 to 176 ms, p = 0.018 and 0.049); the negative one only for habituation (108 to
     216 ms, p = 0.0052). All overlap the figure''s windows. Seeds +0 to +4000: partial, not, partial,
-    not, not reproduced. Under the four other seeds no trial type has both signs.'
+    not, not reproduced. Under the four other seeds no trial type has both signs. With the first start
+    of the ICA all five permutation seeds give a partial result, so the change comes from the start of
+    the ICA. The 0.1 Hz high-pass and the check with no epoch rejected are partial too.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig6s4-transition-regressor-latencies
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -254,19 +299,25 @@ outcomes:
   - 164
   - 116
   seed_sensitive: true
-  notes: 'Measured values are the habituation peaks of reading (b), the largest absolute coefficient over
-    sensors, 76 and 164 ms for repetition or alternation and 116 ms for surprise; standard sounds have
-    80, 168 and 108 ms. Under (a), root mean square, 84, 164 and 108 ms (habituation) and 92, 172 and
-    112 ms (standard), so the early peak on standard sounds is out of tolerance. The curves have many
-    small local maxima, 15 for habituation, so the test of the early peak is lenient. Seeds +0 to +4000:
-    reproduced, partial, then reproduced three times.'
+  notes: 'Reproduced by the criterion, on weak evidence. Measured values are the habituation peaks of
+    reading (b), the largest absolute coefficient over sensors, 76 and 164 ms for repetition or alternation
+    and 116 ms for surprise; standard sounds have 80, 168 and 108 ms. Under (a), root mean square, 84,
+    164 and 108 ms (habituation) and 92, 172 and 112 ms (standard), so the early peak on standard sounds
+    is out of tolerance. The curves of repetition or alternation have 11 to 15 local maxima in 250 ms,
+    so finding one near each target says little. Their largest peak is at 184 ms (habituation) and 160
+    ms (standard) under both readings. The latency of surprise is the informative part. That surprise
+    has a single peak is in the claim and not in the criterion, and is not tested. Seeds +0 to +4000:
+    reproduced, partial, then reproduced three times. The 0.1 Hz high-pass agrees; with no epoch rejected
+    the result is partial.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig7a-decoding-by-sequence
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -282,8 +333,10 @@ outcomes:
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - sub-03 has no usable test trials for Pairs&Alt.1, whose only run lost its labels.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig7a-early-peak-simple-sequences
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -295,70 +348,85 @@ outcomes:
   notes: 'Peaks at 152 ms (Repeat) and 160 ms (Alternate), amplitudes 0.81 and 0.84 against 0.55, 0.53,
     0.32, 0.07 and -0.02. Maxima of the other decoded sequences at 168, 208 and 500 ms, and first clusters
     from 116 ms against 72 ms. Seeds +0 to +4000: Repeat 152, 152, 152, 160, 160 ms; Alternate 160, 160,
-    160, 160, 168 ms. The last one is out of tolerance, so not reproduced under that seed.'
+    160, 160, 168 ms. The last one is out of tolerance, so not reproduced under that seed. With the 0.1
+    Hz high-pass 152 and 156 ms, reproduced.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
     share one decoder.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig7a-decoding-correlates-with-complexity
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
   output: claim:fig7a-decoding-correlates-with-complexity
   notes: 'Negative cluster 84 to 544 ms, p = 0.0002 (paper 90 to 580 ms). Mean correlation -0.426, negative
     in 18 of 19 participants. Seeds +0 to +4000: p at most 0.0005, starts 80 to 96 ms, ends 508 to 552
-    ms.'
+    ms. With the 0.1 Hz high-pass 88 to 360 ms (p = 0.0002) and 376 to 528 ms (p = 0.024).'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
     share one decoder.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig7b-habituation-projection
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
   output: claim:fig7b-habituation-projection
   notes: 'Positive clusters 80 to 184 ms (p = 0.0002) and 348 to 428 ms (p = 0.022). Seeds +0 to +4000:
-    both windows covered each time, second cluster p 0.0010 to 0.022.'
+    both windows covered each time, second cluster p 0.0010 to 0.022. The 0.1 Hz high-pass covers both
+    windows too.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
     share one decoder.
   - Labels of habituation sounds missing from the events tables were restored from the order of the sounds,
     and the sequence of the six runs without a table was inferred as the one of the 14 that the participant's
     other runs lack (assumption). Their test trials are not used.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig7b-delay-with-complexity
   outcome: partially_reproduced
   notebook: reproduce_roumi_2023.ipynb
   output: claim:fig7b-delay-with-complexity
   seed_sensitive: true
-  notes: '(b) half-way times 116, 124, 152, 152, 152, 168 and 172 ms, r = 0.75, p = 0.052; (a) first zero
-    crossing r = 0.31, p = 0.50. Seeds +0 to +4000: best r 0.75, 0.80, 0.64, 0.87 and 0.90, with p 0.052,
-    0.030, 0.125, 0.010 and 0.006, so reproduced under three. In runs made while preparing, not in the
-    notebook, small changes to the rejection threshold gave p = 0.033 and 0.059 under the claim''s seed.'
+  notes: '(a) first zero crossing r = 0.31, p = 0.50. (b) half way to the first local minimum after the
+    early maximum r = 0.53, p = 0.22; these curves ripple around zero before 100 ms, and the first minimum
+    can be such a ripple (Repeat has its maximum at 16 ms and first minimum at 20 ms). Half way to the
+    lowest value that follows, the choice of round 1, 116, 124, 152, 152, 152, 168 and 172 ms, r = 0.75,
+    p = 0.052. All three are partial. Seeds +0 to +4000 with the first local minimum: partial, then reproduced
+    four times, under (a), (b), (b) and (a); with the lowest value: partial, reproduced, partial, reproduced,
+    reproduced. The 0.1 Hz high-pass gives (b) r = 0.77, p = 0.042, reproduced. In runs made while preparing,
+    not in the notebook, small changes to the rejection threshold gave p = 0.033 and 0.059 under the claim''s
+    seed with the lowest value.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
     share one decoder.
-  - The early maximum of reading (b) is sought before the next sound (0 to 250 ms), and the following
-    minimum in the rest of the window.
+  - The early maximum of reading (b) is sought before the next sound (0 to 250 ms). The following minimum
+    is the first local minimum after it; the lowest value in the rest of the window is shown beside it.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig8a-individual-deviants
   outcome: not_reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -367,17 +435,20 @@ outcomes:
     and of the 8 of Shrinking and Complex 0, 0, 1 and 1 (the paper has 20 and 2). Seeds +0 to +4000: at
     most 3, 7, 3, 5 and 7 of 20. The deviants do evoke the response. With a baseline in the 100 ms before
     each deviant, not the paper''s, 15 of 20 and 1 of 8 are significant (12 to 17 and 1 to 3 over the
-    seeds), so slow drift since the baseline before the sequence hides them. The two-tailed test gives
-    3 of 20, a 0.1 Hz high-pass 3 of 20.'
+    seeds), so the failure looks like slow drift since the baseline before the sequence, not like absent
+    responses. The two-tailed test gives 3 of 20, a 0.1 Hz high-pass 4, 4, 3 and 3 of 20 under the four
+    readings.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
     share one decoder.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig8a-alternate-two-peaks
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -385,33 +456,39 @@ outcomes:
   notes: Cleaned epochs, positions 9, 12, 14, 15, first peak 0.83, 0.86, 0.57 and 0.52 at 174 to 204 ms,
     second 0.76, 0.82, 0.46 and 0.40 at 412 to 448 ms. Not cleaned, 3 of 4 positions. In Repeat the second
     is 0.28, 0.07, -0.12 and -0.26. All five seeds have 4 of 4. No test is made, as the paper gives none.
+    The 0.1 Hz high-pass also has 4 of 4.
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
     share one decoder.
   - The criterion does not say which of the readings of fig8a-individual-deviants decides; the best of
     the four does, and all are printed.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig8a-chunk-number-violations
   outcome: not_reproduced
   notebook: reproduce_roumi_2023.ipynb
   output: claim:fig8a-chunk-number-violations
   notes: 'Pairs has position 14 significant (p = 0.021) and Quadruplets none. Seeds +0 to +4000: at most
     1, 2, 0, 2 and 2 of the eight positions. With a baseline just before the deviant, positions 10, 11,
-    14 of Pairs and 9, 12 of Quadruplets are significant, which would be partial.'
+    14 of Pairs and 9, 12 of Quadruplets are significant, which would be partial. With the 0.1 Hz high-pass
+    no position is significant under any reading.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
     share one decoder.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig8a-pairsalt-nested-context
   outcome: not_reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -419,16 +496,19 @@ outcomes:
   seed_sensitive: true
   notes: 'Position 10 is significant in cleaned epochs (p = 0.031), and 11, 14 and 15 are not. Seeds +0
     to +4000: not, partially, not, fully and partially reproduced under the best reading of each. With
-    a baseline just before the deviant p = 0.003, 0.080, 0.190 and 0.003.'
+    a baseline just before the deviant p = 0.003, 0.080, 0.190 and 0.003. With the 0.1 Hz high-pass positions
+    10 and 14 are significant in epochs that are not cleaned (p = 0.039 and 0.040), which would be partial.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
     share one decoder.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig8a-habituation-deviant-like
   outcome: not_reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -436,16 +516,20 @@ outcomes:
   notes: 'Cleaned epochs, centre, reading (a), habituation minus standard 0.138, p = 0.030; correlation
     with complexity -0.033 (p = 0.73) for habituation and -0.053 (p = 0.54) for standard. Reading (b)
     0.177 (p = 0.008), 0.007 and -0.016. Not cleaned, no part holds. Seeds +0 to +4000: at most 1, 1,
-    0, 0 and 1 of the three parts.'
+    0, 0 and 1 of the three parts. With the 0.1 Hz high-pass one of the eight readings has two parts (cleaned,
+    centre, (b), habituation 0.205, p = 0.043, difference p = 0.004), which would be partial; the seven
+    others have at most one.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
     share one decoder.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig8b-gat-by-sequence
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -453,16 +537,18 @@ outcomes:
   seed_sensitive: true
   notes: 'Smallest cluster p 0.0024, 0.0002, 0.0012, 0.0007, 0.0122 for the five simpler sequences, 0.80
     for Shrinking and 0.74 for Complex. Seeds +0 to +4000: 7, 7, 6, 6 and 7 of 7 agree, Quadruplets being
-    lost once and Pairs&Alt.1 once.'
+    lost once and Pairs&Alt.1 once. The 0.1 Hz high-pass has 7 of 7.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
     share one decoder.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: fig8b-gat-repeat-alternate-shape
   outcome: partially_reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -473,18 +559,20 @@ outcomes:
     value is the training time, the one out of tolerance). 416 significant cells of Repeat are more than
     250 ms apart. Alternate has a local maximum in all four quadrants, near (172, 168), (192, 392), (384,
     156) and (364, 396) ms. Seeds +0 to +4000: training time 184, 192, 188, 200 and 164 ms, so all three
-    parts hold under the last.'
+    parts hold under the last. With the 0.1 Hz high-pass (172, 148) ms, also partial.'
   deviations:
   - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
     EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
   - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
     peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
     Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
-    the repair variant the claims file names was not run.
+    the repair variant the claims file names was not run. The autoreject package itself was not run.
   - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
     share one decoder.
   - A local maximum is the highest cell within 48 ms on both axes, half the smoothing window. Smaller
     neighbourhoods give the same four quadrants.
+  - The random starts of the ICA are the same for all MEG claims and come from the seed of fig6a-gfp-habituation,
+    as the recordings are cleaned once per seed. The permutation seeds are the claim's own.
 - claim: behav-detection-above-chance
   outcome: reproduced
   notebook: reproduce_roumi_2023.ipynb
@@ -493,7 +581,8 @@ outcomes:
   assumed: true
   notes: Reading (b), lowest mean d' 0.556 at position 12 of Complex, smallest t(22) = 2.92, p = 0.0079,
     all as printed. All 40 cells are above 0 under every reading; the other readings have a minimum of
-    0.78 to 1.15.
+    0.78 to 1.15. This choice decides the outcome. Counting only presses in trials without a deviant per
+    sequence, the strict wording of the criterion, would be partial.
   deviations:
   - 'Assumed: a false alarm is every press in the sequence''s trials that is not the first press 200 to
     2500 ms after a deviant, set against the 24 test trials without a deviant. The paper gives the interval
@@ -511,7 +600,8 @@ outcomes:
   assumed: true
   notes: Reading (b), R squared 0.952, F(1, 8) = 159.4, mixed-model slope -0.0923 (se 0.0066) and intercept
     3.386 (se 0.172), as printed. Negative slope in all 23 participants. The other readings have both
-    slopes negative and miss the slope or the intercept.
+    slopes negative and miss the slope or the intercept. This choice decides the outcome. With presses
+    in trials without a deviant only, the intercept is 3.67 and the result would be partial.
   deviations:
   - 'Assumed: a false alarm is every press in the sequence''s trials that is not the first press 200 to
     2500 ms after a deviant, set against the 24 test trials without a deviant. The paper gives the interval
@@ -539,7 +629,8 @@ outcomes:
   notes: Reading (b), a count per sequence, F(1, 8) = 2.18, p = 0.18 on group means, mixed-model slope
     0.0375 (se 0.0171, p = 0.028) and intercept 1.570 (se 0.390), as printed. 475 presses, of which 128
     are a second press within 2.5 s of the same deviant. Counting only presses in trials without a deviant,
-    the group p is 0.042 (count) and 0.050 (percentage).
+    the group p is 0.042 (count) and 0.050 (percentage). This choice decides the outcome. The strict count
+    would be not reproduced, and the percentage partial.
   deviations:
   - 'Assumed: a false alarm is every press in the sequence''s trials that is not the first press 200 to
     2500 ms after a deviant, set against the 24 test trials without a deviant. The paper gives the interval
@@ -582,12 +673,16 @@ outcomes:
   - 3031.2
   - 3038.1
   assumed: true
-  notes: LoT with surprise has the lowest AIC for response time under every reading and for d' under maximum
-    likelihood. Under restricted likelihood, which gives the paper's values (response time 3031.2 and
-    3038.1; d' 587.9 for LoT), d' is best fitted by LoT without surprise (587.9 against 590.8). Measured
-    values are for reading (b), no decay, restricted likelihood. The paper's 582.9 and 610.8 for d' with
-    surprise come from fits to 227 of the 230 cells (see fig2b-surprise-improves-fit).
+  notes: The outcome rests on maximum likelihood, the sound choice for comparing fixed effects. LoT with
+    surprise has the lowest AIC for response time under every reading and for d' under maximum likelihood.
+    Under restricted likelihood, which gives the paper's values (response time 3031.2 and 3038.1; d' 587.9
+    for LoT), d' is best fitted by LoT without surprise (587.9 against 590.8). Measured values are for
+    reading (b), no decay, restricted likelihood. The paper's 582.9 and 610.8 for d' with surprise come
+    from fits to 227 of the 230 cells (see fig2b-surprise-improves-fit).
   deviations:
+  - 'Assumed: the models are fitted by maximum likelihood. The paper does not name the method, and the
+    AIC values it prints are those of restricted likelihood, under which the outcome would be partial.
+    Both are shown.'
   - 'Assumed: a false alarm is every press in the sequence''s trials that is not the first press 200 to
     2500 ms after a deviant, set against the 24 test trials without a deviant. The paper gives the interval
     and the rate on no-violation trials (Methods, Behavioral data analysis; Results, paragraph 1) and
@@ -607,8 +702,9 @@ outcomes:
     d', at most four of six positive, means 3.7 to 12.3 over the readings (paper 18.54). With surprise
     averaged over detected deviants only, three cells have no value. Comparing the models with surprise
     on those 227 cells with the models without it on all 230 gives a mean gain of 18.48 and the paper's
-    582.9 for LoT with surprise. On the same 227 cells the gain is 3.77, positive for two of six metrics.
-    Measured values are for reading (b), no decay, restricted likelihood.
+    582.9 for LoT with surprise. That the paper compared the models in this way is inferred from the match.
+    On the same 227 cells the gain is 3.77, positive for two of six metrics. Measured values are for reading
+    (b), no decay, restricted likelihood.
   deviations:
   - 'Assumed: a false alarm is every press in the sequence''s trials that is not the first press 200 to
     2500 ms after a deviant, set against the 24 test trials without a deviant. The paper gives the interval
@@ -626,131 +722,325 @@ outcomes:
   blocked_by: data_missing
   notes: The questionnaire responses are in neither dataset (see fig2c-bracketing-lot).
 - claim: fig3a-habituation-positive-network
-  outcome: blocked
-  blocked_by: too_large
-  notes: The fMRI participants' images are in ds004482 (115 recordings, 54.6 GB). Timed on one recording
-    in the notebook (cell blocked-fmri), download, decompression, smoothing and five resamplings per volume
-    take at least 2.8 min on one core, 5.4 h for all and 1.3 h on 4 cores, before any model is fitted,
-    over the limit of one hour per notebook. The method also needs SPM12 and FSL's TOPUP (Methods), which
-    a locked Python environment cannot install. Nothing was computed from the images.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  outcome: reproduced
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: claim:fig3a-habituation-positive-network
+  assumed: true
+  notes: Reading (b), atlas voxels on the left and right, SMA 366 and 202, precentral 223 and 266, cerebellum
+    VI 25 and 83, cerebellum VIII 28 and 46, superior or middle temporal 127 and 128, inferior parietal
+    40 and 13. 2466 voxels in 14 clusters. Reading (a), only SMA on both sides holds a reported peak.
+    With sub-09 the same. With the 16 complete participants the left inferior parietal part has no voxel,
+    which would be partial.
+  deviations:
+  - SPM12 and FSL's TOPUP are replaced by dipy, nilearn's MNI template and code written for this entry
+    (fmri.py, fmri_group.py). The steps and settings are those of the Methods. Images are analysed on
+    a 2.5 mm grid, interpolated once after 5 mm smoothing in the space of the recording. Slice timing
+    is linear interpolation, the noise is a first-order autoregression with one coefficient per participant,
+    and the aCompCor regions come from the tissue maps of the template.
+  - 'Assumed: sub-09 is the participant the paper left out for movement (3.2 SD above the mean here, 3.3
+    in the paper, which does not name it). Results with sub-09 are shown.'
+  - sub-16 is left out, as the anatomy, both field maps and nearly all of the recordings are cut short
+    in the archive. sub-10, 11, 19, 20 and 26 miss 3 to 8 of their 20 mini-sessions for the same reason,
+    and sub-19 has no distortion correction. 21 participants are used where the paper has 22. Results
+    with only the 16 complete participants are shown.
+  - The group analysis has no correction for non-sphericity. Cluster p-values are from random field theory
+    with the false discovery rate over clusters, computed in Python. sub-11 is left out of it, as no recording
+    of one sequence is complete, so 20 participants are used.
+  - Table 1 has no minus signs in any published version. They were put back from the hemisphere, the anatomy
+    and the centres of the spheres, for reading (a) only.
 - claim: table1-habituation-negative-network
-  outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  outcome: reproduced
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: claim:table1-habituation-negative-network
+  assumed: true
+  notes: Reading (b), medial frontal 1153 voxels, left middle cingulate 357, left angular 255, left pars
+    orbitalis 112, and all four in the two other sets of participants. Reading (a), two of four. The network
+    has 9584 voxels against 2466 for the positive one, where the statement calls it smaller; the criterion
+    does not judge the size.
+  deviations:
+  - SPM12 and FSL's TOPUP are replaced by dipy, nilearn's MNI template and code written for this entry
+    (fmri.py, fmri_group.py). The steps and settings are those of the Methods. Images are analysed on
+    a 2.5 mm grid, interpolated once after 5 mm smoothing in the space of the recording. Slice timing
+    is linear interpolation, the noise is a first-order autoregression with one coefficient per participant,
+    and the aCompCor regions come from the tissue maps of the template.
+  - 'Assumed: sub-09 is the participant the paper left out for movement (3.2 SD above the mean here, 3.3
+    in the paper, which does not name it). Results with sub-09 are shown.'
+  - sub-16 is left out, as the anatomy, both field maps and nearly all of the recordings are cut short
+    in the archive. sub-10, 11, 19, 20 and 26 miss 3 to 8 of their 20 mini-sessions for the same reason,
+    and sub-19 has no distortion correction. 21 participants are used where the paper has 22. Results
+    with only the 16 complete participants are shown.
+  - The group analysis has no correction for non-sphericity. Cluster p-values are from random field theory
+    with the false discovery rate over clusters, computed in Python. sub-11 is left out of it, as no recording
+    of one sequence is complete, so 20 participants are used.
+  - Table 1 has no minus signs in any published version. They were put back from the hemisphere, the anatomy
+    and the centres of the spheres, for reading (a) only.
 - claim: fig3s1-standard-trials-network
-  outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  outcome: not_reproduced
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: claim:fig3s1-standard-trials-network
+  assumed: true
+  notes: The positive network has 2715 voxels (all items of the test phase) or 2596 (trials without a
+    deviant) against 2466 in habituation, so it is not smaller. In the paper's tables it is about a quarter.
+    All positive and negative regions are found under (b), the left lobule VIII with 5 to 8 voxels only.
+    With sub-09 also not smaller (2504 and 2408 against 2222). With the 16 complete participants smaller
+    (2142 and 2029 against 2363), which would meet the criterion.
+  deviations:
+  - SPM12 and FSL's TOPUP are replaced by dipy, nilearn's MNI template and code written for this entry
+    (fmri.py, fmri_group.py). The steps and settings are those of the Methods. Images are analysed on
+    a 2.5 mm grid, interpolated once after 5 mm smoothing in the space of the recording. Slice timing
+    is linear interpolation, the noise is a first-order autoregression with one coefficient per participant,
+    and the aCompCor regions come from the tissue maps of the template.
+  - 'Assumed: sub-09 is the participant the paper left out for movement (3.2 SD above the mean here, 3.3
+    in the paper, which does not name it). Results with sub-09 are shown.'
+  - sub-16 is left out, as the anatomy, both field maps and nearly all of the recordings are cut short
+    in the archive. sub-10, 11, 19, 20 and 26 miss 3 to 8 of their 20 mini-sessions for the same reason,
+    and sub-19 has no distortion correction. 21 participants are used where the paper has 22. Results
+    with only the 16 complete participants are shown.
+  - The group analysis has no correction for non-sphericity. Cluster p-values are from random field theory
+    with the false discovery rate over clusters, computed in Python. sub-11 is left out of it, as no recording
+    of one sequence is complete, so 20 participants are used.
 - claim: fig4-deviant-negative-network
-  outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  outcome: partially_reproduced
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: claim:fig4-deviant-negative-network
+  assumed: true
+  notes: Negative 9529 voxels, positive 47. Nine of ten negative regions under (b); the right pars triangularis
+    has none. The one positive cluster has its peak at (-37, 15, 57), left middle frontal and not medial.
+    The outcome is the same in the two other sets of participants.
+  deviations:
+  - SPM12 and FSL's TOPUP are replaced by dipy, nilearn's MNI template and code written for this entry
+    (fmri.py, fmri_group.py). The steps and settings are those of the Methods. Images are analysed on
+    a 2.5 mm grid, interpolated once after 5 mm smoothing in the space of the recording. Slice timing
+    is linear interpolation, the noise is a first-order autoregression with one coefficient per participant,
+    and the aCompCor regions come from the tissue maps of the template.
+  - 'Assumed: sub-09 is the participant the paper left out for movement (3.2 SD above the mean here, 3.3
+    in the paper, which does not name it). Results with sub-09 are shown.'
+  - sub-16 is left out, as the anatomy, both field maps and nearly all of the recordings are cut short
+    in the archive. sub-10, 11, 19, 20 and 26 miss 3 to 8 of their 20 mini-sessions for the same reason,
+    and sub-19 has no distortion correction. 21 participants are used where the paper has 22. Results
+    with only the 16 complete participants are shown.
+  - The group analysis has no correction for non-sphericity. Cluster p-values are from random field theory
+    with the false discovery rate over clusters, computed in Python. sub-11 is left out of it, as no recording
+    of one sequence is complete, so 20 participants are used.
 - claim: fig4-detected-deviants
-  outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  outcome: partially_reproduced
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: claim:fig4-detected-deviants
+  assumed: true
+  notes: 18 participants have a detected deviant in every sequence. Negative 1518 voxels, 72% of them
+    inside the map of all deviants. Five of six regions under (b), temporal 768 voxels, supramarginal
+    60, postcentral 19, insula 19, middle cingulate 3; SMA has none. A medial superior frontal cluster
+    is positive (peak -2, 32, 37). The outcome is the same in the two other sets of participants.
+  deviations:
+  - SPM12 and FSL's TOPUP are replaced by dipy, nilearn's MNI template and code written for this entry
+    (fmri.py, fmri_group.py). The steps and settings are those of the Methods. Images are analysed on
+    a 2.5 mm grid, interpolated once after 5 mm smoothing in the space of the recording. Slice timing
+    is linear interpolation, the noise is a first-order autoregression with one coefficient per participant,
+    and the aCompCor regions come from the tissue maps of the template.
+  - 'Assumed: sub-09 is the participant the paper left out for movement (3.2 SD above the mean here, 3.3
+    in the paper, which does not name it). Results with sub-09 are shown.'
+  - sub-16 is left out, as the anatomy, both field maps and nearly all of the recordings are cut short
+    in the archive. sub-10, 11, 19, 20 and 26 miss 3 to 8 of their 20 mini-sessions for the same reason,
+    and sub-19 has no distortion correction. 21 participants are used where the paper has 22. Results
+    with only the 16 complete participants are shown.
+  - The group analysis has no correction for non-sphericity. Cluster p-values are from random field theory
+    with the false discovery rate over clusters, computed in Python. sub-11 is left out of it, as no recording
+    of one sequence is complete, so 20 participants are used.
+  - Two participants have no detected deviant in one of the sequences and are left out.
 - claim: fig3a-roi-habituation-linear
-  outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  outcome: partially_reproduced
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: claim:fig3a-roi-habituation-linear
+  assumed: true
+  notes: (a) random intercept, t(187) from 2.00 (R-IPS) to 5.98 (SMA), all positive, seven of nine at
+    corrected p < 0.05; R-IPS has corrected p 0.43 and L-IPS 0.10. (b) random slope, three of nine. With
+    sub-09 and with the complete participants only, also seven under (a).
+  deviations:
+  - SPM12 and FSL's TOPUP are replaced by dipy, nilearn's MNI template and code written for this entry
+    (fmri.py, fmri_group.py). The steps and settings are those of the Methods. Images are analysed on
+    a 2.5 mm grid, interpolated once after 5 mm smoothing in the space of the recording. Slice timing
+    is linear interpolation, the noise is a first-order autoregression with one coefficient per participant,
+    and the aCompCor regions come from the tissue maps of the template.
+  - 'Assumed: sub-09 is the participant the paper left out for movement (3.2 SD above the mean here, 3.3
+    in the paper, which does not name it). Results with sub-09 are shown.'
+  - sub-16 is left out, as the anatomy, both field maps and nearly all of the recordings are cut short
+    in the archive. sub-10, 11, 19, 20 and 26 miss 3 to 8 of their 20 mini-sessions for the same reason,
+    and sub-19 has no distortion correction. 21 participants are used where the paper has 22. Results
+    with only the 16 complete participants are shown.
 - claim: fig3a-roi-habituation-quadratic
-  outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  outcome: partially_reproduced
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: claim:fig3a-roi-habituation-quadratic
+  assumed: true
+  notes: Uncorrected and (a), negative and significant in SMA, L-CER6, L-IPS, L-preCG and R-CER8, five
+    of the seven; L-STG has p = 0.054 and R-IPS 0.45. With a random slope six. R-preCG and R-STG have
+    none (p = 0.32 and 0.45). Corrected, SMA and L-CER6 only. Six with sub-09, four with the complete
+    participants only.
+  deviations:
+  - SPM12 and FSL's TOPUP are replaced by dipy, nilearn's MNI template and code written for this entry
+    (fmri.py, fmri_group.py). The steps and settings are those of the Methods. Images are analysed on
+    a 2.5 mm grid, interpolated once after 5 mm smoothing in the space of the recording. Slice timing
+    is linear interpolation, the noise is a first-order autoregression with one coefficient per participant,
+    and the aCompCor regions come from the tissue maps of the template.
+  - 'Assumed: sub-09 is the participant the paper left out for movement (3.2 SD above the mean here, 3.3
+    in the paper, which does not name it). Results with sub-09 are shown.'
+  - sub-16 is left out, as the anatomy, both field maps and nearly all of the recordings are cut short
+    in the archive. sub-10, 11, 19, 20 and 26 miss 3 to 8 of their 20 mini-sessions for the same reason,
+    and sub-19 has no distortion correction. 21 participants are used where the paper has 22. Results
+    with only the 16 complete participants are shown.
 - claim: fig3a-roi-deviant-linear
-  outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  outcome: partially_reproduced
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: claim:fig3a-roi-deviant-linear
+  assumed: true
+  notes: All nine slopes are negative. Under (a) seven have corrected p < 0.05, SMA at the threshold (0.049);
+    R-preCG has 0.16 and L-preCG 1. Under (b) six. With sub-09 six, with the complete participants only
+    five.
+  deviations:
+  - SPM12 and FSL's TOPUP are replaced by dipy, nilearn's MNI template and code written for this entry
+    (fmri.py, fmri_group.py). The steps and settings are those of the Methods. Images are analysed on
+    a 2.5 mm grid, interpolated once after 5 mm smoothing in the space of the recording. Slice timing
+    is linear interpolation, the noise is a first-order autoregression with one coefficient per participant,
+    and the aCompCor regions come from the tissue maps of the template.
+  - 'Assumed: sub-09 is the participant the paper left out for movement (3.2 SD above the mean here, 3.3
+    in the paper, which does not name it). Results with sub-09 are shown.'
+  - sub-16 is left out, as the anatomy, both field maps and nearly all of the recordings are cut short
+    in the archive. sub-10, 11, 19, 20 and 26 miss 3 to 8 of their 20 mini-sessions for the same reason,
+    and sub-19 has no distortion correction. 21 participants are used where the paper has 22. Results
+    with only the 16 complete participants are shown.
 - claim: roi-deviant-quadratic
-  outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  outcome: not_reproduced
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: claim:roi-deviant-quadratic
+  assumed: true
+  notes: L-STG t(186) = 2.34, p = 0.021, corrected 0.19. No region has corrected p < 0.05 (smallest 0.15,
+    L-IPS). With sub-09 L-STG has corrected p 0.053, with the complete participants only 0.48.
+  deviations:
+  - SPM12 and FSL's TOPUP are replaced by dipy, nilearn's MNI template and code written for this entry
+    (fmri.py, fmri_group.py). The steps and settings are those of the Methods. Images are analysed on
+    a 2.5 mm grid, interpolated once after 5 mm smoothing in the space of the recording. Slice timing
+    is linear interpolation, the noise is a first-order autoregression with one coefficient per participant,
+    and the aCompCor regions come from the tissue maps of the template.
+  - 'Assumed: sub-09 is the participant the paper left out for movement (3.2 SD above the mean here, 3.3
+    in the paper, which does not name it). Results with sub-09 are shown.'
+  - sub-16 is left out, as the anatomy, both field maps and nearly all of the recordings are cut short
+    in the archive. sub-10, 11, 19, 20 and 26 miss 3 to 8 of their 20 mini-sessions for the same reason,
+    and sub-19 has no distortion correction. 21 participants are used where the paper has 22. Results
+    with only the 16 complete participants are shown.
 - claim: roi-detected-deviants
-  outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  outcome: partially_reproduced
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: claim:roi-detected-deviants
+  assumed: true
+  notes: Negative slope at corrected p < 0.05 in L-STG (t(184) = -4.39) and R-CER8 (-4.17) and in no other
+    region. R-STG has p = 0.010 and L-IPS 0.086 before correction. The same two regions with sub-09 and
+    with the complete participants only.
+  deviations:
+  - SPM12 and FSL's TOPUP are replaced by dipy, nilearn's MNI template and code written for this entry
+    (fmri.py, fmri_group.py). The steps and settings are those of the Methods. Images are analysed on
+    a 2.5 mm grid, interpolated once after 5 mm smoothing in the space of the recording. Slice timing
+    is linear interpolation, the noise is a first-order autoregression with one coefficient per participant,
+    and the aCompCor regions come from the tissue maps of the template.
+  - 'Assumed: sub-09 is the participant the paper left out for movement (3.2 SD above the mean here, 3.3
+    in the paper, which does not name it). Results with sub-09 are shown.'
+  - sub-16 is left out, as the anatomy, both field maps and nearly all of the recordings are cut short
+    in the archive. sub-10, 11, 19, 20 and 26 miss 3 to 8 of their 20 mini-sessions for the same reason,
+    and sub-19 has no distortion correction. 21 participants are used where the paper has 22. Results
+    with only the 16 complete participants are shown.
 - claim: fig3b-time-course
-  outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  outcome: partially_reproduced
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: claim:fig3b-time-course
+  assumed: true
+  notes: Reading (a), the simple sequences lie below the next five in 6 of 9 regions, Complex below their
+    highest in 9, and the slopes agree in 5; all three together in 4 (SMA, R-preCG, L-preCG, L-STG), where
+    5 are needed. Reading (b) 4, 9, 5 and 3. With sub-09 partial. With the 16 complete participants all
+    three hold in 5 regions, which would be reproduced.
+  deviations:
+  - SPM12 and FSL's TOPUP are replaced by dipy, nilearn's MNI template and code written for this entry
+    (fmri.py, fmri_group.py). The steps and settings are those of the Methods. Images are analysed on
+    a 2.5 mm grid, interpolated once after 5 mm smoothing in the space of the recording. Slice timing
+    is linear interpolation, the noise is a first-order autoregression with one coefficient per participant,
+    and the aCompCor regions come from the tissue maps of the template.
+  - 'Assumed: sub-09 is the participant the paper left out for movement (3.2 SD above the mean here, 3.3
+    in the paper, which does not name it). Results with sub-09 are shown.'
+  - sub-16 is left out, as the anatomy, both field maps and nearly all of the recordings are cut short
+    in the archive. sub-10, 11, 19, 20 and 26 miss 3 to 8 of their 20 mini-sessions for the same reason,
+    and sub-19 has no distortion correction. 21 participants are used where the paper has 22. Results
+    with only the 16 complete participants are shown.
 - claim: fig3b-ips-chunk-number
-  outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  outcome: partially_reproduced
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: claim:fig3b-ips-chunk-number
+  assumed: true
+  notes: Reading (a), R-IPS -0.019, 0.014 and 0.028, p = 0.0099; L-IPS -0.017, -0.002 and 0.001, p = 0.054.
+    No other region has a significant slope. Reading (b), no order in either. With sub-09 the same. With
+    the 16 complete participants p = 0.0038 and 0.026, which would be reproduced.
+  deviations:
+  - SPM12 and FSL's TOPUP are replaced by dipy, nilearn's MNI template and code written for this entry
+    (fmri.py, fmri_group.py). The steps and settings are those of the Methods. Images are analysed on
+    a 2.5 mm grid, interpolated once after 5 mm smoothing in the space of the recording. Slice timing
+    is linear interpolation, the noise is a first-order autoregression with one coefficient per participant,
+    and the aCompCor regions come from the tissue maps of the template.
+  - 'Assumed: sub-09 is the participant the paper left out for movement (3.2 SD above the mean here, 3.3
+    in the paper, which does not name it). Results with sub-09 are shown.'
+  - sub-16 is left out, as the anatomy, both field maps and nearly all of the recordings are cut short
+    in the archive. sub-10, 11, 19, 20 and 26 miss 3 to 8 of their 20 mini-sessions for the same reason,
+    and sub-19 has no distortion correction. 21 participants are used where the paper has 22. Results
+    with only the 16 complete participants are shown.
 - claim: fig5a-overlap-math
-  outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  outcome: partially_reproduced
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: claim:fig5a-overlap-math
+  assumed: true
+  notes: 586 voxels shared with the calculation network (4369 voxels) and 500 with the language network
+    (6892). The first overlap has SMA, both precentral gyri (30 and 14 voxels) and both inferior parietal
+    regions (17 and 8), and no lobule VI. With sub-09 475 against 479 voxels and with the complete participants
+    only 341 against 411, which would both be not reproduced.
+  deviations:
+  - SPM12 and FSL's TOPUP are replaced by dipy, nilearn's MNI template and code written for this entry
+    (fmri.py, fmri_group.py). The steps and settings are those of the Methods. Images are analysed on
+    a 2.5 mm grid, interpolated once after 5 mm smoothing in the space of the recording. Slice timing
+    is linear interpolation, the noise is a first-order autoregression with one coefficient per participant,
+    and the aCompCor regions come from the tissue maps of the template.
+  - 'Assumed: sub-09 is the participant the paper left out for movement (3.2 SD above the mean here, 3.3
+    in the paper, which does not name it). Results with sub-09 are shown.'
+  - sub-16 is left out, as the anatomy, both field maps and nearly all of the recordings are cut short
+    in the archive. sub-10, 11, 19, 20 and 26 miss 3 to 8 of their 20 mini-sessions for the same reason,
+    and sub-19 has no distortion correction. 21 participants are used where the paper has 22. Results
+    with only the 16 complete participants are shown.
+  - The group analysis has no correction for non-sphericity. Cluster p-values are from random field theory
+    with the false discovery rate over clusters, computed in Python. sub-11 is left out of it, as no recording
+    of one sequence is complete, so 20 participants are used.
+  - The localizer maps are tested over the 21 participants.
 - claim: fig5b-language-rois
   outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images. The regions
-    of interest of the two papers cited for them would also be needed as an outside input.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  blocked_by: other
+  notes: The masks of the regions, from Pallier et al. (2011) and Amalric and Dehaene (2016), are needed.
+    The paper gives no place to download them, ds004482 does not hold them, and a web search found no
+    public copy, only tables of peaks. A sphere at a printed peak would be another region than the paper's.
+    The images themselves are deposited and were processed for the other fMRI claims.
 - claim: fig5b-math-rois-habituation
   outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images. The regions
-    of interest of the two papers cited for them would also be needed as an outside input.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  blocked_by: other
+  notes: The masks of the regions, from Pallier et al. (2011) and Amalric and Dehaene (2016), are needed.
+    The paper gives no place to download them, ds004482 does not hold them, and a web search found no
+    public copy, only tables of peaks. A sphere at a printed peak would be another region than the paper's.
+    The images themselves are deposited and were processed for the other fMRI claims.
 - claim: fig5b-math-rois-quadratic
   outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images. The regions
-    of interest of the two papers cited for them would also be needed as an outside input.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  blocked_by: other
+  notes: The masks of the regions, from Pallier et al. (2011) and Amalric and Dehaene (2016), are needed.
+    The paper gives no place to download them, ds004482 does not hold them, and a web search found no
+    public copy, only tables of peaks. A sphere at a printed peak would be another region than the paper's.
+    The images themselves are deposited and were processed for the other fMRI claims.
 - claim: fig5b-math-rois-deviants
   outcome: blocked
-  blocked_by: too_large
-  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
-    fig3a-habituation-positive-network for the timing). Nothing was computed from the images. The regions
-    of interest of the two papers cited for them would also be needed as an outside input.
-  notebook: reproduce_roumi_2023.ipynb
-  output: blocked-fmri
+  blocked_by: other
+  notes: The masks of the regions, from Pallier et al. (2011) and Amalric and Dehaene (2016), are needed.
+    The paper gives no place to download them, ds004482 does not hold them, and a web search found no
+    public copy, only tables of peaks. A sphere at a printed peak would be another region than the paper's.
+    The images themselves are deposited and were processed for the other fMRI claims.
 findings:
 - kind: metadata_error
   statement: The onsets in all 257 events tables of ds004483 are wrong. In 176 tables every onset is the
@@ -806,11 +1096,11 @@ findings:
   output: finding-high-pass
 - kind: other
   statement: The AIC values of the models of d' with surprise (582.9 for LoT, 610.8 for change complexity)
-    and their mean gain of 18.54 are obtained when these models are fitted to the 227 participant and
-    sequence cells with a detected deviant, and the models without surprise to all 230. AIC values of
-    fits to different data cannot be compared. On the same cells the mean gain is about 4 and surprise
-    lowers the AIC for two of the six metrics. The likelihood ratio tests on equal data still favour surprise.
-    Were the models compared on the same cells?
+    and their mean gain of 18.54 come back when these models are fitted to the 227 participant and sequence
+    cells with a detected deviant, and the models without surprise to all 230. AIC values of fits to different
+    data cannot be compared. On the same cells the mean gain is about 4 and surprise lowers the AIC for
+    two of the six metrics. The likelihood ratio tests on equal data still favour surprise. That the paper
+    compared them this way is inferred from the match. Were the models compared on the same cells?
   about: paper
   notebook: reproduce_roumi_2023.ipynb
   output: claim:fig2b-surprise-improves-fit
@@ -835,3 +1125,460 @@ findings:
     or the cleaned epochs, be shared?
   notebook: reproduce_roumi_2023.ipynb
   output: claim:fig6b-regression-standard
+- kind: data_missing
+  statement: 18 image files of ds004482 end before the content their headers state, at the size the archive
+    lists. Thirteen are recordings (sub-10 runs 1 and 2, sub-11 runs 1 and 4, sub-16 runs 1, 2, 3 and
+    5 and the localizer, sub-19 run 3, sub-20 runs 3 and 5, sub-26 run 3), with 0 to 338 complete volumes
+    left of 354 (4 of 175 for the localizer). The others are the T1 image of sub-16 and both field maps
+    of sub-16 and sub-19. sub-16 cannot be used for the imaging claims. Can the files be uploaded again?
+  severity: major
+  datasets:
+  - openneuro-ds004482
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: finding-files-cut-short
+- kind: metadata_error
+  statement: The names of the field maps of ds004482 have the two directions swapped, for all 23 participants.
+    The files named dir-ap have PhaseEncodingDirection j and the series name PA, and those named dir-pa
+    have j- and AP. The JSON files are right and should be used.
+  severity: minor
+  datasets:
+  - openneuro-ds004482
+  notebook: reproduce_roumi_2023_fmri.ipynb
+  output: finding-fieldmap-names
+verifications:
+- date: *id001
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
+    modules and the claims file, with the paper. The verifier tested the helper functions on synthetic
+    data and did not re-run the recordings. It agreed with all 34 tested outcomes. It agreed that the
+    17 fMRI claims were blocked in the version it read, and not with the reason given. Its general points:
+    the MEG claims share their ICA starts (now stated in the notebook and the record), the 0.1 Hz run
+    was not graded (now graded for each claim), 15.7% of the sounds are lost against the paper''s 4.6%
+    (the claims on evoked responses and regressions are now also shown with no epoch rejected; the autoreject
+    package was not run), and the restored labels are reasonable. It found no misreading of the paper
+    in the claims file that changes a tested outcome.'
+  results:
+  - claim: fig6a-gfp-habituation
+    agrees: true
+    outcome: reproduced
+    reason: Positive cluster at 116-176 ms, p 0.0046. It holds for all seeds and with the 0.1 Hz filter.
+    response: The outcomes with the 0.1 Hz high-pass and with no epoch rejected are now printed and are
+      the same. No other change.
+  - claim: fig6a-gfp-standard-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: No cluster; smallest p 0.59. Mean r at 108-208 ms is 0.024.
+    response: The outcomes with the 0.1 Hz high-pass and with no epoch rejected are now printed and are
+      the same. No other change.
+  - claim: fig6a-gfp-deviant
+    agrees: true
+    outcome: reproduced
+    reason: Negative clusters at 104-328 and 360-600 ms, both p 0.0002, cover both windows.
+    response: The outcomes with the 0.1 Hz high-pass and with no epoch rejected are now printed and are
+      the same. No other change.
+  - claim: fig6b-regression-habituation
+    agrees: true
+    outcome: reproduced
+    reason: Negative cluster 80-208 ms (p 0.001), positive 96-172 ms (p 0.027). Both signs hold for all
+      seeds.
+    response: The outcomes with the 0.1 Hz high-pass and with no epoch rejected are now printed and are
+      the same. No other change.
+  - claim: fig6b-regression-standard
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, fragile. Both signs at the claim's seed (p 0.010 and 0.023). Seed +1000 finds
+      no cluster and two others find one sign. The 0.1 Hz variant finds both. ICA and permutation seeds
+      move together, so the cause cannot be separated.
+    response: The start of the ICA and the permutation seeds are now varied apart (cell ica-or-permutations).
+      The start of the ICA is the cause. The outcome it would give with the 0.1 Hz high-pass is now printed
+      (reproduced), and with no epoch rejected (not reproduced). Outcome kept.
+  - claim: fig6b-regression-deviant
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, fragile. Negative cluster is robust. The positive one (p 0.0098) appears in 2
+      of 5 seeds and with the 0.1 Hz filter. ICA and permutation seeds move together, so the cause cannot
+      be separated.
+    response: The start of the ICA and the permutation seeds are now varied apart (cell ica-or-permutations).
+      The start of the ICA is the cause. The outcome it would give with the 0.1 Hz high-pass is now printed
+      (reproduced), and with no epoch rejected (reproduced, in short clusters only). Outcome kept.
+  - claim: fig6b-opposite-sign-deviants
+    agrees: true
+    outcome: reproduced
+    reason: t-map correlations are -0.88 (habituation) and -0.74 (standard). Signs are opposite on the
+      most-shared sensors; 4 of 5 seeds agree.
+    response: The outcomes with the 0.1 Hz high-pass (reproduced) and with no epoch rejected (partially
+      reproduced) are now printed. Outcome kept.
+  - claim: fig6b-sources-temporal-precentral
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked: data_missing. ds004483 has no T1 images, surfaces or derivatives (checked through
+      the API).'
+    response: No change needed.
+  - claim: fig6s1-gfp-deviant-minus-standard
+    agrees: true
+    outcome: reproduced
+    reason: Negative clusters with p 0.0002 under both readings and all seeds.
+    response: The outcomes with the 0.1 Hz high-pass and with no epoch rejected are now printed and are
+      the same. No other change.
+  - claim: fig6s1-regression-deviant-minus-standard
+    agrees: true
+    outcome: reproduced
+    reason: At least two clusters under both readings and all seeds; overlaps 120-352 ms.
+    response: The outcomes with the 0.1 Hz high-pass and with no epoch rejected are now printed and are
+      the same. No other change.
+  - claim: fig6s2-complexity-controlled-habituation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Negative cluster only (p 0.0054). The best positive cluster has p 0.14.
+    response: The outcomes with the 0.1 Hz high-pass and with no epoch rejected are now printed and are
+      the same. No other change.
+  - claim: fig6s2-complexity-controlled-standard
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, very fragile. Positive p is 0.0482 and negative 0.017. Two seeds find nothing,
+      two find one sign, and the 0.1 Hz variant finds only the negative. ICA and permutation seeds move
+      together, so the cause cannot be separated.
+    response: The start of the ICA and the permutation seeds are now varied apart (cell ica-or-permutations).
+      The start of the ICA is the cause. The outcome it would give with the 0.1 Hz high-pass is now printed
+      (partially reproduced), and with no epoch rejected (not reproduced). Outcome kept, as the claims
+      file sets no added filter.
+  - claim: fig6s2-complexity-controlled-deviant
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, fragile. Both signs at the claim's seed (positive p 0.0046) and at 0.1 Hz. The
+      other four seeds find only the negative cluster. ICA and permutation seeds move together, so the
+      cause cannot be separated.
+    response: The start of the ICA and the permutation seeds are now varied apart (cell ica-or-permutations).
+      The start of the ICA is the cause. The outcome it would give with the 0.1 Hz high-pass is now printed
+      (reproduced), and with no epoch rejected (reproduced, in short clusters only). Outcome kept.
+  - claim: fig6s3-complexity-on-residuals
+    agrees: true
+    outcome: partially_reproduced
+    reason: Both signs for standard and deviant, negative only for habituation. Three other seeds give
+      not_reproduced. ICA and permutation seeds move together, so the cause cannot be separated.
+    response: The start of the ICA and the permutation seeds are now varied apart (cell ica-or-permutations).
+      The start of the ICA is the cause. The outcome it would give with the 0.1 Hz high-pass is now printed
+      (partially reproduced). Outcome kept.
+  - claim: fig6s4-transition-regressor-latencies
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced by the letter, weak evidence. Reading (b) gives 76/164 and 80/168 ms, with surprise
+      at 116 and 108 ms. The repetition part barely discriminates. Any 4 ms ripple counts as a peak, and
+      the curves have 11-16 maxima in 250 ms. In my simulation, 88% of lightly smoothed noise curves had
+      maxima within both repetition tolerances. Only the surprise latency is informative. The largest
+      repetition peak should be reported.
+    response: The latency and height of the largest peaks, the number of maxima and the curves are printed.
+      The largest repetition peak is at 184 ms (habituation) and 160 ms (standard). The conclusion says
+      that the evidence is weak and that the single peak of surprise is not tested. Outcome kept by the
+      criterion.
+  - claim: fig7a-decoding-by-sequence
+    agrees: true
+    outcome: reproduced
+    reason: 7 of 7 sequences agree. Two other seeds give 6 of 7, losing Pairs&Alt.1.
+    response: The outcome with the 0.1 Hz high-pass is now printed and is the same. No other change.
+  - claim: fig7a-early-peak-simple-sequences
+    agrees: true
+    outcome: reproduced
+    reason: Peaks at 152 and 160 ms, the highest amplitudes, and the others are later. Seed +4000 fails
+      because Alternate peaks at 168 ms.
+    response: The outcome with the 0.1 Hz high-pass is now printed and is the same. No other change.
+  - claim: fig7a-decoding-correlates-with-complexity
+    agrees: true
+    outcome: reproduced
+    reason: Negative cluster at 84-544 ms, p 0.0002, all seeds.
+    response: The outcome with the 0.1 Hz high-pass is now printed and is the same. No other change.
+  - claim: fig7b-habituation-projection
+    agrees: true
+    outcome: reproduced
+    reason: Positive clusters at 80-184 and 348-428 ms cover both windows for all seeds.
+    response: The outcome with the 0.1 Hz high-pass is now printed and is the same. No other change.
+  - claim: fig7b-delay-with-complexity
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partially_reproduced, at the threshold. Reading (b) gives r 0.75, p 0.052. Three other seeds
+      reach p < 0.05. The criterion says "following minimum". The code takes the lowest value anywhere
+      to about 552 ms, which can fall after the next sound. With p at 0.052, a local minimum could change
+      the grade.
+    response: The first local minimum after the maximum is now used, with the lowest value beside it,
+      and the seven curves with their maximum and minimum are printed. r = 0.53, p = 0.22 with the first,
+      0.75 and 0.052 with the second. Outcome unchanged.
+  - claim: fig8a-individual-deviants
+    agrees: true
+    outcome: not_reproduced
+    reason: At best 3 of 20 cells at the claim's seed and 7 of 20 at any seed; 15 are needed for partial.
+      The failure looks like slow drift in long epochs, not absent responses. The authors' filter step
+      is unknown, and the write-up should say so.
+    response: The tables of all four readings with the 0.1 Hz high-pass are added (at most 4 of 20). The
+      conclusion says that the failure looks like slow drift and that the authors' filter step is not
+      published.
+  - claim: fig8a-alternate-two-peaks
+    agrees: true
+    outcome: reproduced
+    reason: Both peaks are above 0 at 4 of 4 positions with cleaned epochs, for all seeds. This is descriptive,
+      with no test.
+    response: The outcome with the 0.1 Hz high-pass is now printed and is the same. No other change.
+  - claim: fig8a-chunk-number-violations
+    agrees: true
+    outcome: not_reproduced
+    reason: Only Pairs position 14 is significant, and no Quadruplets position.
+    response: The test with the 0.1 Hz high-pass is added for all readings (no position significant).
+      Outcome unchanged.
+  - claim: fig8a-pairsalt-nested-context
+    agrees: true
+    outcome: not_reproduced
+    reason: Not_reproduced, seed-dependent. Only position 10 is significant (p 0.031-0.035). Other seeds
+      range up to reproduced.
+    response: The test with the 0.1 Hz high-pass is added for all readings (partial in epochs that are
+      not cleaned). Outcome kept.
+  - claim: fig8a-habituation-deviant-like
+    agrees: true
+    outcome: not_reproduced
+    reason: At most 1 of 3 parts holds under any main reading. The 0.1 Hz run meets 2 of 3. The notebook
+      calls the filtered run a reading but never grades it. Only one of the eight reading combinations
+      is shown for it. The claims file sets "no added filter" as the main reading, so I kept the main
+      grades.
+    response: All eight readings with the 0.1 Hz high-pass are printed. One of them has two parts, the
+      others at most one. The outcome it would give (partially reproduced) is stated in the conclusion.
+      Outcome kept, as the claims file sets no added filter.
+  - claim: fig8b-gat-by-sequence
+    agrees: true
+    outcome: reproduced
+    reason: 7 of 7 agree; two other seeds give 6 of 7.
+    response: The outcome with the 0.1 Hz high-pass is now printed and is the same. No other change.
+  - claim: fig8b-gat-repeat-alternate-shape
+    agrees: true
+    outcome: partially_reproduced
+    reason: The Repeat peak is at (184, 144) ms, so its training time is out of tolerance. The other two
+      parts hold.
+    response: The outcome with the 0.1 Hz high-pass is now printed and is the same. No other change.
+  - claim: behav-detection-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: All 40 cells are above 0. The lowest d′ is 0.556 and t is 2.92, matching the paper. I accept
+      "every". It should be stated as the deciding choice. Under the strict wording this claim would be
+      partial.
+    response: The conclusion and the record now say that this choice decides the outcome, and the notebook
+      prints the grade under each reading. Outcome kept.
+  - claim: fig2a-dprime-complexity
+    agrees: true
+    outcome: reproduced
+    reason: R² 0.952, slope -0.0923, intercept 3.386, F 159.4. I accept "every". It should be stated as
+      the deciding choice. Under the strict wording this claim would be partial.
+    response: The conclusion and the record now say that this choice decides the outcome, and the notebook
+      prints the grade under each reading. Outcome kept.
+  - claim: fig2a-rt-complexity
+    agrees: true
+    outcome: reproduced
+    reason: R² 0.846, slope 17.39, intercept 475.4.
+    response: No change needed.
+  - claim: behav-false-alarms
+    agrees: true
+    outcome: reproduced
+    reason: 'Count reading: F 2.18, slope 0.0375, intercept 1.570. I accept "every". It should be stated
+      as the deciding choice. Under the strict wording this claim would be partial.'
+    response: 'The conclusion and the record now say that this choice decides the outcome. The grade under
+      each reading is printed: the percentage of trials gives partially reproduced, and the count in trials
+      without a deviant not reproduced (group p = 0.042). Outcome kept.'
+  - claim: behav-surprise-and-complexity
+    agrees: true
+    outcome: reproduced
+    reason: χ² is 4.33 for d′ and 12.28 for response time (paper 4.35 and 12.27). Complexity stays significant.
+    response: No change needed.
+  - claim: behav-quadratic-term
+    agrees: true
+    outcome: reproduced
+    reason: 4 of 4 tests agree under every reading.
+    response: No change needed.
+  - claim: fig2b-lot-best-model
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced under maximum likelihood. LoT + surprise is lowest for both measures under maximum
+      likelihood. Under restricted likelihood it is lowest for d′ in only one false-alarm reading. The
+      "reproduced" grade rests on maximum likelihood. That is the sounder choice for comparing fixed effects,
+      but it is not the fit the paper appears to have used.
+    response: The conclusion and the record now say that the outcome rests on maximum likelihood and what
+      restricted likelihood gives. The grade under each is printed. Outcome kept.
+  - claim: fig2b-surprise-improves-fit
+    agrees: true
+    outcome: not_reproduced
+    reason: No allowed reading gives 12 of 12 positive gains; the best is 9 of 12. This is strong evidence
+      of an invalid AIC comparison in the paper, though still an inference.
+    response: The conclusion and the finding now call it an inference from the match of the numbers. Outcome
+      unchanged.
+  - claim: fig2c-bracketing-lot
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked: data_missing. Neither dataset''s file list holds questionnaire or bracketing data.'
+    response: No change needed.
+  - claim: behav-bracketing-surprise
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked: data_missing. Neither dataset''s file list holds questionnaire or bracketing data.'
+    response: No change needed.
+  - claim: fig3a-habituation-positive-network
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Outcome changed from blocked (too_large) to reproduced. The verifier is right that the reason
+      was not shown. The images are now processed with Python tools in place of SPM12 and TOPUP, and the
+      claim is tested in a second notebook.
+  - claim: table1-habituation-negative-network
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Outcome changed from blocked (too_large) to reproduced. The verifier is right that the reason
+      was not shown. The images are now processed with Python tools in place of SPM12 and TOPUP, and the
+      claim is tested in a second notebook.
+  - claim: fig3s1-standard-trials-network
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Outcome changed from blocked (too_large) to not reproduced. The verifier is right that the
+      reason was not shown. The images are now processed with Python tools in place of SPM12 and TOPUP,
+      and the claim is tested in a second notebook.
+  - claim: fig4-deviant-negative-network
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Outcome changed from blocked (too_large) to partially reproduced. The verifier is right
+      that the reason was not shown. The images are now processed with Python tools in place of SPM12
+      and TOPUP, and the claim is tested in a second notebook.
+  - claim: fig4-detected-deviants
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Outcome changed from blocked (too_large) to partially reproduced. The verifier is right
+      that the reason was not shown. The images are now processed with Python tools in place of SPM12
+      and TOPUP, and the claim is tested in a second notebook.
+  - claim: fig3a-roi-habituation-linear
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Outcome changed from blocked (too_large) to partially reproduced. The verifier is right
+      that the reason was not shown. The images are now processed with Python tools in place of SPM12
+      and TOPUP, and the claim is tested in a second notebook.
+  - claim: fig3a-roi-habituation-quadratic
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Outcome changed from blocked (too_large) to partially reproduced. The verifier is right
+      that the reason was not shown. The images are now processed with Python tools in place of SPM12
+      and TOPUP, and the claim is tested in a second notebook.
+  - claim: fig3a-roi-deviant-linear
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Outcome changed from blocked (too_large) to partially reproduced. The verifier is right
+      that the reason was not shown. The images are now processed with Python tools in place of SPM12
+      and TOPUP, and the claim is tested in a second notebook.
+  - claim: roi-deviant-quadratic
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Outcome changed from blocked (too_large) to not reproduced. The verifier is right that the
+      reason was not shown. The images are now processed with Python tools in place of SPM12 and TOPUP,
+      and the claim is tested in a second notebook.
+  - claim: roi-detected-deviants
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Outcome changed from blocked (too_large) to partially reproduced. The verifier is right
+      that the reason was not shown. The images are now processed with Python tools in place of SPM12
+      and TOPUP, and the claim is tested in a second notebook.
+  - claim: fig3b-time-course
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Outcome changed from blocked (too_large) to partially reproduced. The verifier is right
+      that the reason was not shown. The images are now processed with Python tools in place of SPM12
+      and TOPUP, and the claim is tested in a second notebook.
+  - claim: fig3b-ips-chunk-number
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Outcome changed from blocked (too_large) to partially reproduced. The verifier is right
+      that the reason was not shown. The images are now processed with Python tools in place of SPM12
+      and TOPUP, and the claim is tested in a second notebook.
+  - claim: fig5a-overlap-math
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Outcome changed from blocked (too_large) to partially reproduced. The verifier is right
+      that the reason was not shown. The images are now processed with Python tools in place of SPM12
+      and TOPUP, and the claim is tested in a second notebook.
+  - claim: fig5b-language-rois
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Still blocked, now as other. The images could be processed, but the masks of the regions
+      are not public.
+  - claim: fig5b-math-rois-habituation
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Still blocked, now as other. The images could be processed, but the masks of the regions
+      are not public.
+  - claim: fig5b-math-rois-quadratic
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Still blocked, now as other. The images could be processed, but the masks of the regions
+      are not public.
+  - claim: fig5b-math-rois-deviants
+    agrees: true
+    outcome: blocked
+    reason: Blocked; the reason too_large is not shown. The raw data are all deposited. The notebook's
+      own estimate still does not show the data are too large. The stated obstacle, SPM12 and TOPUP, is
+      a software limit, which fits "other" better. The ROI claims, whose sphere centres are printed, look
+      the most testable with substitute software, as a declared deviation.
+    response: Still blocked, now as other. The images could be processed, but the masks of the regions
+      are not public.

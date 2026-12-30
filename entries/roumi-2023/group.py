@@ -48,10 +48,10 @@ def temporal(x, times, window, claim, tail=0, seeds=SEEDS):
     return parallel(clusters_1d, [(x, times, window, seed(claim, k), tail) for k in seeds])
 
 
-def spatiotemporal(maps, info, window, claim):
-    """The spatiotemporal test of coefficient maps (participants x sensors x samples), the first under
-    the claim's seed, the next under the seed plus 1000 and so on: [clusters of each map]."""
-    return [c for _, c in parallel(clusters_st, [(x, info, window, seed(claim, k)) for x, k in zip(maps, SEEDS)])]
+def spatiotemporal(maps, info, window, claim, seeds=SEEDS):
+    """The spatiotemporal test of coefficient maps (participants x sensors x samples), each under the
+    claim's seed plus its own number in `seeds`: [clusters of each map]."""
+    return [c for _, c in parallel(clusters_st, [(x, info, window, seed(claim, k)) for x, k in zip(maps, seeds)])]
 
 
 def t_map(x, window):
@@ -80,17 +80,21 @@ def sequence_correlation(draws, field, claim, k):
 
 
 def switch_times(h):
-    """When each sequence's mean projection turns from deviant to standard: (a) its first crossing
-    from positive to negative after onset, (b) half way from its maximum before the next sound to
-    the lowest value that follows."""
-    cross, half = [], []
+    """When each sequence's mean projection turns from deviant to standard: (a) its first crossing from
+    positive to negative after onset, (b) half way from its maximum before the next sound to the minimum
+    that follows. That minimum is taken as the first local minimum after the maximum, or as the lowest
+    value up to the end of the epoch. Returns for each sequence a dict of latencies in ms."""
+    out = []
+    half = lambda v, top, low: float(STIMES[top + np.where(v[top : low + 1] <= (v[top] + v[low]) / 2)[0][0]])
     for v in h:
         at = [j for j in range(1, len(v)) if v[j - 1] > 0 >= v[j]]
-        cross.append(float(STIMES[at[0]]) if at else np.nan)
         top = v[STIMES <= 250].argmax()
         low = top + v[top:].argmin()
-        half.append(float(STIMES[top + np.where(v[top : low + 1] <= (v[top] + v[low]) / 2)[0][0]]))
-    return cross, half
+        near = next((j for j in range(top + 1, len(v) - 1) if v[j] < v[j - 1] and v[j] <= v[j + 1]), len(v) - 1)
+        out.append({"(a) first crossing": float(STIMES[at[0]]) if at else np.nan, "(b) half way to the first local minimum": half(v, top, near),
+                    "(b) half way to the lowest value": half(v, top, low), "maximum": float(STIMES[top]),
+                    "first local minimum": float(STIMES[near]), "lowest": float(STIMES[low])})
+    return out
 
 
 def whole_sequence(draws, reading, k, tail=1, rebaseline=False, claim="fig8a-individual-deviants"):

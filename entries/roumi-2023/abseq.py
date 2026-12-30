@@ -379,11 +379,12 @@ def clean_subject(files, subject, ica_seeds):
     return {"data": data, "clean": clean, "info": mne.pick_info(infos[runs[0]], meg), "onsets": onsets, "labels": labels, "log": log}
 
 
-def epoch_subject(clean, start=0, highpass=None):
+def epoch_subject(clean, start=0, highpass=None, reject=True):
     """Epochs on sounds and on whole sequences, on 102 virtual magnetometers (M2 to M4).
 
     Returns the epochs on sounds (`item`, epochs x sensors x samples), those on whole sequences
-    (`full`), their labels, and which pass autoreject.
+    (`full`), their labels, and which pass autoreject. Without `reject` all epochs on sounds pass, and
+    none are made on whole sequences.
     """
     matrix, info = to_magnetometers(clean["info"])
     remove = clean["clean"][start]
@@ -398,13 +399,18 @@ def epoch_subject(clean, start=0, highpass=None):
         offset += d.shape[1]
         labels.append(lab)
     for name, window, base, step in (("item", ITEM, 13, 1), ("full", FULL, 51, 16)):
-        good, limit = rejection(clean, data, remove, window, base, step)
+        if reject:
+            good, limit = rejection(clean, data, remove, window, base, step)
+        elif name == "full":
+            continue
         epochs, labs = [], []
         for lab, (r, d) in zip(labels, data.items()):
             e, ok = cut(matrix @ d, clean["onsets"][r][::step], window)
             epochs.append(e - e[:, :, :base].mean(2, keepdims=True))  # M2; Methods, Epoching parameters
             labs.append(lab[::step][ok])
         out[name] = np.concatenate(epochs)
+        if not reject:
+            good, limit = np.ones(len(out[name]), bool), {}
         out[name + "_lab"] = pd.concat(labs, ignore_index=True)
         out[name + "_good"] = good
         log[name] = {"n": len(good), "dropped": float(1 - good.mean()), **limit}
@@ -716,6 +722,10 @@ def reduce_subject(args):
         # the second reading: a high-pass filter at the 0.1 Hz of the Methods, under the first seed
         sub = epoch_subject(clean, 0, highpass=HIGHPASS)
         out["high"] = {"log": sub["log"], "evoked": evokeds(sub), "beta": regressions(sub), "decode": decode(sub, rng(seeds[0]))}
+        del sub
+        # no epoch rejected, under the first seed: how much the rejection matters
+        sub = epoch_subject(clean, 0, reject=False)
+        out["all"] = {"evoked": evokeds(sub), "beta": regressions(sub)}
         del sub
         out["log"] |= {"total_s": time.time() - t0,
                        "peak_gb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6}
