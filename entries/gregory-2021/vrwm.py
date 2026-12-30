@@ -23,7 +23,8 @@ the paper's own analysis code, which the Methods name):
   samples t, 5000 permutations within participants, cluster-forming threshold
   "nonparametric_common" at 0.05 two-sided (the 2.5% and 97.5% points of all permuted t values
   pooled), minimum of 2 neighbouring channels (minnbchan = 2), sum of t, neighbours from the
-  snapshot's code/neighbours.mat. P of a cluster is that of its own tail.
+  snapshot's code/neighbours.mat. P of a cluster is that of its own tail. Held against 0.05 (an
+  assumption, see the notebook) this is about a 10% test over both tails.
 - ERP: baseline 200 to 0 ms before the cue shift at 3 s, electrodes and windows as in the
   supplement (ERP analysis).
 """
@@ -57,6 +58,7 @@ KEEP_S = (-1.0, 6.75)                             # what the wavelets up to 6 s 
 ERP_S = (2.2, 5.6)
 CUES = {1: "stick", 2: "avatar"}                  # code/TrialInformationEEGProcessedData.txt, column 6
 N_PERM = 5000
+KEEP_SINGLE_UV = 30.0                             # trials with a larger s.d. are also kept singly, for `adjust`
 
 ANTERIOR = ("Fp1 Fpz Fp2 AF7 AF3 AF4 AF8 F7 F5 F3 F1 Fz F2 F4 F6 F8 FT7 FC5 FC3 FC1 FCz FC2 FC4 FC6 "
             "FT8").split()                        # Figure 3 legend
@@ -139,6 +141,11 @@ def with_po5_po6(neighbours: np.ndarray, labels: list[str]) -> np.ndarray:
     return out
 
 
+def read_text(files: dict, name: str) -> list[str]:
+    """The lines of a text file of the snapshot, such as the authors' scripts in code/."""
+    return read_bytes(files[name]).decode("utf-8", "replace").splitlines()
+
+
 # ---------------------------------------------------------------- one participant's EEG
 
 def wavelet_matrix(freq: float, n_keep: int) -> tuple[np.ndarray, np.ndarray, int]:
@@ -160,9 +167,40 @@ def wavelet_matrix(freq: float, n_keep: int) -> tuple[np.ndarray, np.ndarray, in
     return matrix, boi, n
 
 
-def _removed_components(cfg) -> int | None:
-    """How many independent components the authors removed, when the file's history says."""
-    return int(np.size(cfg.component)) if hasattr(cfg, "component") else None
+def read_epochs(entry: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """One participant's cleaned trials as `load_participant` uses them (trials x channels x samples from
+    -1 to 6.75 s, each channel's trial mean removed, zeros after a trial's end), trialinfo, and lengths."""
+    mat = sio.loadmat(io.BytesIO(read_bytes(entry)), squeeze_me=True, struct_as_record=False,
+                      variable_names=["trialinfo", "trial"])
+    n_keep = int(round((KEEP_S[1] - KEEP_S[0]) * FSAMPLE)) + 1
+    trials = mat["trial"]
+    X = np.zeros((len(trials), trials[0].shape[0], n_keep))
+    for i, x in enumerate(trials):
+        m = min(n_keep, x.shape[1])
+        X[i, :, :m] = (x - x.mean(1, keepdims=True))[:, :m]
+    return X, np.asarray(mat["trialinfo"], float), np.array([x.shape[1] for x in trials])
+
+
+def _history(cfg):
+    """The file's cfg and the steps before it (FieldTrip's cfg.previous), newest first, along the main input."""
+    while hasattr(cfg, "_fieldnames"):
+        yield cfg
+        cfg = getattr(cfg, "previous", None)
+        if isinstance(cfg, np.ndarray):
+            cfg = cfg[0] if cfg.size else None
+
+
+def _cleaning(cfg) -> dict:
+    """From the file's history: how many independent components the authors removed, and the start sample
+    of every trial they rejected by eye (ft_rejectvisual)."""
+    components = next((int(np.size(c.component)) for c in _history(cfg) if hasattr(c, "component")), None)
+    rejected = np.zeros(0, int)
+    for c in _history(cfg):
+        for name in getattr(getattr(c, "artfctdef", None), "_fieldnames", []):
+            marked = getattr(getattr(c.artfctdef, name), "artifact", None)
+            if marked is not None and np.size(marked):
+                rejected = np.atleast_2d(marked)[:, 0].astype(int)
+    return {"components_removed": components, "rejected_by_eye": rejected}
 
 
 def load_participant(args) -> dict:
@@ -170,7 +208,8 @@ def load_participant(args) -> dict:
 
     Cells are cue (stick, avatar) x validity (valid, invalid) x location answer (wrong, correct) for
     power, and cue x direction (left, right) x validity x answer for the ERP. Sums with their trial counts let
-    every joining of trials be made later.
+    every joining of trials be made later. The first stick trial and trials with a large s.d. are also kept
+    singly, so that `adjust` can leave them out or move them to another condition.
     """
     sub, entry = args
     raw = read_bytes(entry)
@@ -201,6 +240,10 @@ def load_participant(args) -> dict:
     power = np.zeros((8, n_ch, len(FREQS), len(TOI)))
     count = np.zeros((8, len(FREQS), len(TOI)), int)
     flat = X.reshape(-1, n_keep)
+    keep = sorted(set(np.flatnonzero(np.array(sds) > KEEP_SINGLE_UV)) | {int(np.flatnonzero(cue == 0)[0])})
+    single = {int(i): {"power": np.zeros((n_ch, len(FREQS), len(TOI))), "count": np.zeros((len(FREQS), len(TOI)), int),
+                       "erp": erp[i].astype(float), "cell": (int(cue[i]), int(direction[i]), int(validity[i]), int(correct[i]))}
+              for i in keep}
     for f, freq in enumerate(FREQS):
         W, boi, n = wavelet_matrix(freq, n_keep)
         valid = (boi[None] >= n / 2) & (boi[None] < lengths[:, None] - n / 2)
@@ -209,13 +252,16 @@ def load_participant(args) -> dict:
         for c in range(8):
             power[c, :, f] = p[cell == c].sum(0, dtype=float)
             count[c, f] = valid[cell == c].sum(0)
+        for i in keep:
+            single[i]["power"][:, f], single[i]["count"][f] = p[i], valid[i]
     erp_cell = cue * 8 + direction * 4 + validity * 2 + correct
     erp_sum = np.stack([erp[erp_cell == c].sum(0, dtype=float) for c in range(16)])
     return {"sub": sub, "labels": [str(c) for c in mat["label"]], "info": info, "lengths": lengths,
             "start": np.array([t[0] for t in times]), "end": np.array([t[-1] for t in times]),
             "sampleinfo": np.asarray(mat["sampleinfo"]), "fsample": float(mat["fsample"]),
             "max_abs_channel_mean": mean_ref, "sd": float(np.median(sds)), "max_trial_sd": float(max(sds)),
-            "components_removed": _removed_components(mat["cfg"]),
+            "trial_sd": np.array(sds), "single": single,
+            **_cleaning(mat["cfg"]),
             "power": power.reshape(2, 2, 2, n_ch, len(FREQS), len(TOI)),
             "count": count.reshape(2, 2, 2, len(FREQS), len(TOI)),
             "erp": erp_sum.reshape(2, 2, 2, 2, n_ch, -1),
@@ -229,6 +275,28 @@ def load_eeg(files: dict, subs: list[str] | None = None, workers: int = 3) -> li
         subs = sorted(re.search(r"sub-(\d+)/Proc", k)[1] for k in files if k.endswith("data_ica.mat"))
     with ProcessPoolExecutor(workers) as pool:
         return list(pool.map(load_participant, [(s, files[PROCESSED.format(s)]) for s in subs]))
+
+
+def adjust(person: dict, drop=(), recode: dict[int, int] | None = None) -> dict:
+    """The participant with some trials left out, or moved to the condition of another code.
+
+    drop: trial numbers from 0. recode: trial number -> code 1 to 8 (trialinfo column 3; 1 to 4 valid, and
+    1, 2, 5, 6 cue left, as code/TrialInformationEEGProcessedData.txt says). Only trials in `single`.
+    """
+    new = dict(person, **{k: person[k].copy() for k in ("power", "count", "erp", "erp_n")})
+    moves = [(i, None) for i in drop] + list((recode or {}).items())
+    for i, code in moves:
+        one = person["single"][i]
+        c, d, v, a = one["cell"]
+        places = [(-1, d, v)]
+        if code is not None:
+            places.append((1, ((code - 1) % 4) // 2, (code - 1) // 4))
+        for sign, d, v in places:
+            new["power"][c, v, a] += sign * one["power"]
+            new["count"][c, v, a] += sign * one["count"]
+            new["erp"][c, d, v, a] += sign * one["erp"]
+            new["erp_n"][c, d, v, a] += sign
+    return new
 
 
 # ---------------------------------------------------------------- time-frequency measures
@@ -454,15 +522,18 @@ def read_markers(files: dict, sub: str) -> tuple[str, pd.DataFrame]:
 
 # Files the authors put on OSF, by their OSF file id, with the SHA-256 of the version read (each has one).
 OSF = {"experiment2": ("g87vm", "82246264ca20"),    # osf.io/s9xmu, ProcessedData_TablestudyOnline.csv
-       "godspeed": ("8e6dw", "08303efea6c2")}       # osf.io/h89tz, DataCollatedAvatarRatings_Godspeed.csv
+       "godspeed": ("8e6dw", "08303efea6c2"),       # osf.io/h89tz, DataCollatedAvatarRatings_Godspeed.csv
+       "godspeed_readme": ("wnt56", "a014f896cd31")}   # osf.io/h89tz, ReadMeData.txt
 
 
-def read_osf(name: str) -> pd.DataFrame:
-    """One table from OSF, checked against the start of its SHA-256."""
+def read_osf(name: str) -> pd.DataFrame | str:
+    """One table from OSF (or the text of a read-me), checked against the start of its SHA-256."""
     file_id, sha = OSF[name]
     for attempt in range(5):
         reply = requests.get(f"https://osf.io/download/{file_id}/", timeout=120)
         if reply.ok and hashlib.sha256(reply.content).hexdigest().startswith(sha):
+            if name.endswith("readme"):
+                return reply.content.decode("utf-8", "replace")
             return pd.read_csv(io.BytesIO(reply.content), encoding="utf-8-sig")
         time.sleep(5 * (attempt + 1))
     raise OSError(f"OSF file {file_id}: status {reply.status_code} or a changed checksum")

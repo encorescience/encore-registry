@@ -14,8 +14,9 @@ virtual reality remembered kitchen items cued by an avatar's gaze or by a moving
 | Theta rises and alpha falls at encoding | Partially reproduced |
 | Cue shift: lower theta for the social cue, no alpha difference; eye contact period (three claims) | Reproduced |
 | Encoding theta: lower on valid trials with the social cue | Reproduced |
-| Encoding theta: higher on valid trials with the non-social cue; topography (two claims) | Reproduced, on an assumption |
-| Encoding theta: no interaction over all electrodes, an interaction over occipital ones (two claims) | Reproduced |
+| Encoding theta: higher on valid trials with the non-social cue; topography (two claims) | Reproduced, on an assumption; fragile |
+| Encoding theta: no interaction over all electrodes | Reproduced, but it rests on one participant |
+| Encoding theta: an interaction over occipital electrodes | Reproduced |
 | Encoding alpha: lower on valid trials with each cue, no interaction (three claims) | Reproduced |
 | Probe: no effect of validity | Reproduced |
 | Supplement, EDAN absent | Partially reproduced |
@@ -26,15 +27,17 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The assumption is that the P of one tail of the cluster test is held against 0.05, as the paper's P = 0.044 implies.
+That is about a 10% test over both tails, not a two-sided test at 5%. Without sub-02 the interaction over all electrodes has
+P = 0.006, so its absence in the 47 participants is weak evidence.
 The two ADAN effects have the opposite sign when time zero is the cue shift at 3 s. They have the printed sign, and the
-waveforms look like the supplement's figures, when time zero is 2.5 s.
+waveforms look like the supplement's figures, when time zero is 2.5 s. No ERP code is deposited, and the 2.5 s variant decides nothing.
 
 Checks made on the data: trial counts, the timeline of the EEG events, the average reference, duplicate recordings, the
-match of every EEG trial with the behaviour (condition, answers, response time), and the cue direction, from the raw
-signals of eight participants. The problems found are in the attempt record,
+match of every EEG trial with the behaviour (condition, answers, response time), the cue direction, against
+the behaviour table and the raw signals of eight participants, and the power and cluster routines against MNE-Python. The problems found are in the attempt record,
 [`attempts/gregory-2021-01.yaml`](../../attempts/gregory-2021-01.yaml).
 
-- `reproduce_gregory_2021.ipynb`: the analysis. It takes about five minutes, most of it reading 27 GB of EEG into memory
+- `reproduce_gregory_2021.ipynb`: the analysis. It takes about six minutes, most of it reading 27 GB of EEG into memory
   a few files at a time.
 - `vrwm.py`: reading the snapshot, Morlet power and the cluster permutation test as FieldTrip computes them, the 2 by 2
   ANOVA and the ERP measures. Other notebooks on this dataset can import it.
