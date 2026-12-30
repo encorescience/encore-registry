@@ -43,7 +43,10 @@ The rise of 40 Hz phase locking between frontal and parietal sites holds under e
 method. The two claims not reproduced are failures under assumed settings, not plain failures. The rise
 among parietal sites is significant under three of five filters on the deposited signals (p = 0.0017 with
 the narrower passband, 0.057 with the one adopted) and under none after bad dipoles are removed. The onset
-times come from noisy curves. The partial outcomes for the return after the stimulus and for the faster
+times come from noisy curves, and the claim on them holds in part with the narrower passband. The signals are
+used as deposited, as the claims file says for recordings already preprocessed, although the paper's wording
+favours rejecting bad dipoles first. With the adopted filter that rejection would change 7 of the 20 phase
+locking outcomes, three from partial to not reproduced and four from reproduced to partial. The partial outcomes for the return after the stimulus and for the faster
 parietal sites are close to what their criteria give by chance.
 
 Checks made on the data: counts of participants, groups, trials and channels, ages, sampling rate,

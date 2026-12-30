@@ -435,7 +435,8 @@ def shifted_onset_locked(courses, n_trials, rng, draws):
     is rotated by a random amount first (window times at the end, all trials).
 
     The curves keep their own noise and smoothness but are no longer tied to the stimulus, so they show
-    what the rules of Figure 4b give by chance."""
+    what the rules of Figure 4b give by chance. They still hold the responses to the stimulus, at the
+    wrong times; `noise_onset_locked` takes those out."""
     t0 = course_times(1)[0]
     total = np.zeros((draws, len(EPOCH), 3))
     for course, n in zip(courses, n_trials):
@@ -443,6 +444,27 @@ def shifted_onset_locked(courses, n_trials, rng, draws):
         ok = (i >= 0) & (i < len(course))
         for d, shift in enumerate(rng.integers(len(course), size=draws)):
             y = course[(i - shift) % len(course)]
+            total[d] += (y * ok[..., None]).sum(0) / ok.sum(0)[:, None]
+    return total / len(courses)
+
+
+def noise_onset_locked(courses, n_trials, rng, draws):
+    """As `shifted_onset_locked`, without the stimulus response those curves still hold.
+
+    Each participant's mean course over the 60 s cycle is subtracted, and every trial is then read from
+    a random place of its own. What is left is scaled by sqrt(n / (n - 1)), n being the number of
+    trials, for the noise the subtraction also takes out. The recorded part of each trial is kept."""
+    t0, cycle = course_times(1)[0], round((STIM_S + REST_S) / 0.2)
+    total = np.zeros((draws, len(EPOCH), 3))
+    for course, n in zip(courses, n_trials):
+        phase = np.arange(len(course)) % cycle
+        count = np.bincount(phase, minlength=cycle)
+        mean = np.stack([np.bincount(phase, course[:, k], cycle) / count for k in range(3)], -1)
+        left = (course - mean[phase]) * np.sqrt(n / (n - 1)) + course.mean(0)
+        i = np.round((np.array([onset(k) for k in range(n)])[:, None] + EPOCH - t0) / 0.2).astype(int)
+        ok = (i >= 0) & (i < len(course))
+        for d, start in enumerate(rng.integers(len(course), size=(draws, n))):
+            y = left[(start[:, None] + np.arange(len(EPOCH))) % len(course)]
             total[d] += (y * ok[..., None]).sum(0) / ok.sum(0)[:, None]
     return total / len(courses)
 
