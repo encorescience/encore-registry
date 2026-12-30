@@ -48,13 +48,18 @@
 # electrodes when any one electrode fails.
 #   Open: which components and trials were rejected (chosen by eye, no list in the text), so
 #   preprocessed data or a rejection list deposited by the authors is to be preferred, and otherwise
-#   the choice is an assumption. Open: the Welch window and overlap; the Methods give 0.5 Hz
+#   the choice is an assumption. The main script loads such a list (MAVIS_deleted_trials, from its
+#   behaviour folder). Open: the Welch window and overlap; the Methods give 0.5 Hz
 #   resolution, the main script's frequency axis is 1 to 100 Hz in steps of 0.25 Hz. Readings: (i) 0.5
 #   Hz, (ii) 0.25 Hz, each with MATLAB's default Hamming window and 50% overlap as the standard choice.
 #
 # "Alpha power" (Methods, same section). The power of a peak found in the alpha range by the
 # parameterization, and otherwise the mean spectral power from 8 to 12 Hz. The Methods give 8 to 12 Hz
-# for the peak; the main script accepts peaks from 7 to 13 Hz and averages several (variant).
+# for the peak; the main script accepts peaks from 7 to 13 Hz and averages several (variant). The
+# script takes the peak's height as the parameterization returns it (log10 units above the aperiodic
+# fit) and fills the other trials with the mean of the linear spectrum, so the two are on different
+# scales. It is followed here, as the Methods describe the same substitution; both on one scale (the
+# log10 of the 8 to 12 Hz mean above the aperiodic fit) is a variant.
 #
 # "Stimulus exponents" (Methods, Stimulus generation). Each trial's AM spectrum, 1 to 30 Hz at 0.1 Hz
 # resolution (pwelch), parameterized from 1 to 25 Hz with peak width limits 0.5 to 12, unlimited
@@ -75,6 +80,11 @@
 # mixed model per electrode over all trials of all participants, EEG exponent ~ auditory stimulus
 # exponent * attention + visual stimulus exponent * attention + trial number + resting exponent + (1 +
 # attention | participant), attention coded -1 (auditory) and 1 (visual), stimulus exponents z-scored.
+# The Methods z-score all continuous variables across participants. The script (MAVIS_prepare_table.m)
+# z-scores the stimulus exponents within participant and again over all trials, the resting exponent
+# and the attention code over all trials (the code stays close to -1 and 1), and leaves the EEG exponent
+# and trial number raw; the tables of Supplementary files 1 and 2 fit the script (intercept 1.743 at Cz,
+# trial number 0.000), so it is followed.
 # The main script reads the main effects of Figure 4A from this model with interactions; the same
 # model without them is a variant. p-values are corrected over the 64 electrodes with Bonferroni-Holm.
 #
@@ -298,8 +308,10 @@ claims:
   criterion: Per participant, the auditory minus visual difference at each electrode, z-scored over
     the 64 electrodes and tested against zero with a cluster-based permutation test (Results;
     Methods, Attention tracking). Settings from the main script, dependent samples t, 1000
-    randomizations, cluster-forming alpha 0.05, maximum cluster sum, at least 3 neighbouring
-    channels, neighbours by triangulation, two tails. The difference can be read as (a) that of the
+    randomizations, cluster-forming alpha 0.05, maximum cluster sum, neighbours by triangulation, two
+    tails. The minimum number of neighbouring channels can be read as (i) none, FieldTrip's default,
+    which is what the script ran, as it misspells the option (minbchann for minnbchan) and FieldTrip
+    ignores it, or (ii) 3, the value it meant to set. Both are run. The difference can be read as (a) that of the
     attention residuals (Methods and Figure 3A legend), or (b) the attention coefficient of a
     regression that also holds the covariates and trial number x attention, which the main script
     tests; its sign is visual minus auditory and is flipped here. Reproduced when a negative cluster
@@ -350,7 +362,7 @@ claims:
 - id: supp1-cz-tracking-model
   statement: In the tracking model at electrode Cz, the auditory stimulus exponent has a positive
     effect on the EEG exponent (estimate 0.012), attention has a negative one (-0.013), and the
-    visual stimulus exponent has none (-0.001).
+    visual stimulus exponent has no significant one (-0.001).
   source: Supplementary file 1, table
   inferred: Read from the table of Supplementary file 1; no sentence of the paper states these
     numbers.
@@ -397,8 +409,8 @@ claims:
     uncorrected p below 0.05, and the visual effect has p of 0.05 or more. Partially reproduced when
     the auditory effect meets its part and another does not. The table's note calls the coefficients
     standardized, but its intercept (1.743) is on the scale of raw exponents and the script does not
-    z-score the EEG exponent, so the EEG exponent is left unscaled and the predictors z-scored; a
-    fully z-scored model is a variant. The attention estimate is per unit of the -1 and 1 coding.
+    z-score the EEG exponent, so the EEG exponent and trial number are left unscaled and the stimulus
+    and resting exponents z-scored (opening comment); a fully z-scored model is a variant. The attention estimate is per unit of the -1 and 1 coding.
 - id: supp2-oz-tracking-model
   statement: In the tracking model at electrode Oz, the visual stimulus exponent has a positive
     effect on the EEG exponent (estimate 0.013), attention has a negative one (-0.040), and the
@@ -595,7 +607,7 @@ claims:
     reproduced when one does. The time range and the cluster settings are not given and no code is
     deposited. Range readings are (a) 0 to 600 ms after noise onset, the evoked period the paper
     excludes from tracking, and (b) noise onset to the end of the 4 s stimulus. The cluster settings of
-    fig3a-attention-clusters are used. Whether the ERPs were taken before or after the current density
+    fig3a-attention-clusters are used, without a minimum number of neighbours (its reading i). Whether the ERPs were taken before or after the current density
     transform is open; voltage, the Methods' word here, is the main reading. The outcome is that of
     voltage over range (a), as an assumption, with the others shown.
 - id: fig4s6-exponent-models-fit-better
@@ -612,10 +624,10 @@ claims:
     the mean power from 1 to 5 Hz (Methods); the main script uses a detected peak or else the mean from
     1 to 6.5 Hz (variant). The three comparisons are auditory against alpha, auditory against
     low-frequency and visual against low-frequency. The models have the same number of parameters, so a
-    likelihood ratio test has no degrees of freedom and the paper does not say how its p-values were
-    formed. "Throughout" can be read as (a) no electrode where the power-based model is significantly
+    likelihood ratio test has no degrees of freedom. The main script takes the statistic and p-value
+    of MATLAB's compare without comment, and the paper does not say how a p-value was formed with none. "Throughout" can be read as (a) no electrode where the power-based model is significantly
     better (Figure 4 supplement 6 legend), taking twice the log-likelihood difference against
-    chi-squared with one degree of freedom at 0.05, or (b) a higher log-likelihood for the
+    chi-squared with one degree of freedom at 0.05 (the reader's choice, not the paper's), or (b) a higher log-likelihood for the
     exponent-based model at the tracking electrodes of that modality. Reproduced when both hold in all
     three comparisons, partially reproduced when both hold in one or two or when only one reading
     holds. The number of electrodes with a higher log-likelihood for each predictor is reported.
@@ -640,7 +652,7 @@ claims:
     electrodes (Figure 4 supplement 6B). The electrode is not named in the text. Reproduced when, under
     one reading, one or two electrodes pass, at least one is parietal, and none is a visual tracking
     electrode. Not reproduced when none passes or a tracking electrode does; partially reproduced
-    otherwise.
+    otherwise. The paper found one electrode; allowing two is the reader's margin.
 - id: fig5a-pls-latent-variable
   statement: Across participants, auditory and visual stimulus tracking relate to behavioural
     performance through one significant latent variable with a fronto-central topography.
@@ -880,7 +892,7 @@ claims:
   quote: auditory response functions appeared unreliable and displayed an uncommon shape with only one
     peak at a lag of 200 ms whereas visual response functions appeared stable
   expected:
-    quantity: lag of the auditory response function's peak
+  - quantity: lag of the auditory response function's peak
     value: 200
     tolerance: 20
     unit: ms
@@ -891,7 +903,9 @@ claims:
     ROIs of the attention residuals. The ridge parameter is searched from 0.001 to 1000 and the one used
     is not given; 1000, the value shown in Figure 4 supplement 4C, is the main reading and the others are
     shown. The range of lags is not given; 0 to 500 ms is a standard choice. "Unreliable" and "stable"
-    have no stated measure; the mean correlation of each participant's function with the average of the
+    have no stated measure; the figure shows the functions separately for auditory and visual attention,
+    while the Methods train on all trials, so the functions from all trials decide and those of each
+    condition are shown. The mean correlation of each participant's function with the average of the
     others is used, a choice of the reader. Reproduced when the largest auditory peak is within
     tolerance and the visual functions are more consistent than the auditory ones. Partially reproduced
     when one holds.
@@ -902,7 +916,8 @@ claims:
     spectra and resulting EEG spectra, paragraph 2; Figure 4 supplement 4
   quote: backward models only yielded significant stimulus reconstruction for the visual domain
   criterion: Backward models with the stimulus features and ridge parameters of fig4s3-trf-shapes,
-    trained on all but one participant and applied to the one left out; reconstructed and observed
+    fitted per participant, their response functions and constants averaged over all but one
+    participant and applied to the one left out; reconstructed and observed
     stimuli correlated per trial; for each participant a one-sample t-test of the trial correlations
     against zero (Methods, Temporal response functions). The text does not say how the 24 tests are
     summed up. Readings are (a) significant when most participants have a positive mean with p below 0.05,
@@ -946,3 +961,23 @@ claims:
     trials enter (all participants or one stimulus set) is not said; all trials are used. Reproduced when
     both slopes are positive with p below 0.05 and within tolerance under one reading. Partially
     reproduced when both are positive with p below 0.05 but out of tolerance, or when one is.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Read against the full text, both supplementary tables and the authors' five code files on OSF. The 14 values the checker does not find are all in the tables of Supplementary files 1 and 2 (docx, not in the text file) and were confirmed there.
+  - Header, EEG exponents. Added that the main script loads a list of deleted trials (MAVIS_deleted_trials), which is the rejection list the note asks for. Whether it is deposited was not looked at.
+  - Header, Alpha power. Added that the script mixes scales, peak height in log10 units above the aperiodic fit and the substitute as mean linear power, which was not said and can affect the alpha claims and covariate.
+  - Header, Tracking model, and supp1-cz-tracking-model, criterion. The scaling was given as all predictors z-scored. MAVIS_prepare_table.m leaves trial number and the EEG exponent raw, which the printed tables fit; corrected, and the Methods' statement that all continuous variables were z-scored is now named.
+  - fig3a-attention-clusters, criterion. "At least 3 neighbouring channels" was given as a setting of the script. The script writes minbchann, while FieldTrip's option is minnbchan (default 0), so the setting had no effect. Both values are now readings.
+  - fig4s1-erps-do-not-track-exponents, criterion. It borrows those cluster settings; the one that decides is now named (no minimum).
+  - supp1-cz-tracking-model, statement. "Has none" for the visual exponent changed to "no significant one", which is what p = 0.6758 shows.
+  - fig4s6-exponent-models-fit-better, criterion. Added that the script takes its p-values from MATLAB's compare, and marked the chi-squared test with one degree of freedom as the reader's choice.
+  - fig4s6-alpha-visual-one-electrode, criterion. The paper reports one electrode; the allowance of two is now marked as the reader's.
+  - fig4s3-trf-shapes. The expected value was a mapping and is now a list, as in the other claims. Added that the figure splits the functions by attention condition while the Methods train on all trials, and which decides.
+  - fig4s4-backward-model-visual-only, criterion. The models were said to be trained on all but one participant; the Methods fit each participant and average the response functions over all but one. Corrected.
+  - Not settled, fig4s6-exponent-models-fit-better and fig4s6-alpha-visual-one-electrode. The compared models have equal numbers of parameters, so neither paper nor code gives a valid p-value for the comparison; the outcome rests on an assumption.
+  - Not settled, fig1b-propofol-increases-exponent and fig1b-ketamine-decreases-exponent. The five central electrodes are shown only in a figure inset, which was not available, and the paper gives both five and four participants per drug.
+  - Not settled, the tracking electrodes. The script gives channel numbers; the names in the header are a reading of the usual channel order and are to be checked against the recordings.
