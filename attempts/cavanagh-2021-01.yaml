@@ -1,0 +1,857 @@
+schema_version: 3
+id: cavanagh-2021-01
+datasets:
+- archive: openneuro
+  id: ds003638
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds003638.v1.0.0
+  relation: primary
+paper: doi:10.1038/s41398-021-01562-w
+date: 2026-12-30
+entry: cavanagh-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52717570550
+outcomes:
+- claim: prbt-human-breakpoint
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:prbt-human-breakpoint
+  measured: 7.23
+  notes: The mean breakpoint is 7.23 over the 56 subjects with PRBT behaviour (reading a) and 7.33 over
+    the 52 of the EEG sample (reading b), both within tolerance. The most common value is 7 (19 subjects).
+    The number of level displays minus 1 equals the breakpoint in the authors' sheet in 52 of 52 subjects.
+  deviations:
+  - The breakpoint is counted from the level displays (code 121) in the events. The last display closes
+    a level that was not finished, so it is not counted. For two subjects whose recordings lack these
+    events the authors' sheet is used.
+- claim: prbt-mouse-breakpoint
+  outcome: not_reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:prbt-mouse-breakpoint
+  measured: 23.77
+  notes: By the definition of the Methods, the last ratio completed with the ratio stepping up every three
+    trials, the mean over 22 mice is 23.77 touches (reading a) and the most common value is 16 (reading
+    b), far from 4. The deposited code gives a mean of 4.45 and a most common value of 4 (17 of 22 mice),
+    because it matches the number of stimuli shown to the cumulative number of touches, not to the trial
+    number. The time from stimulus to reward rises with the ratio the trial number implies (Spearman rho
+    0.37, p = 4.7e-15), as it should when each trial needs that many touches. The paper's value of 4 thus
+    comes from the code's matching and not from the definition in the Methods.
+  deviations:
+  - Touches are not in the files, so the ratio reached is derived from the number of rewards and the schedule
+    of the Methods (1, 1, 1, 2, 2, 2, 4, 4, 4, 7 and so on).
+  - 22 mice have files, where the Methods give 24.
+- claim: prbt-behavior-no-sex-difference
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:prbt-behavior-no-sex-difference
+  notes: No comparison is significant. Humans, breakpoint t = 0.92 (p = 0.36), 1 s epochs completed t
+    = -0.52 (p = 0.60). Mice, breakpoint t = -1.07 (p = 0.30) by the Methods and -1.51 (p = 0.15) by the
+    code, rewards t = -1.10 (p = 0.28). Welch's test agrees. The human feedback events, another count
+    of trials, give t = 1.73 (p = 0.09).
+  deviations:
+  - The human number of trials completed is taken as the number of 1 s epochs, as in the deposited code;
+    the number of feedback events is shown too.
+  - The sexes of the mice are taken from the comments of the deposited code, the only place that gives
+    them.
+- claim: prbt-human-alpha-late-early
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:prbt-human-alpha-late-early
+  assumed: true
+  notes: Alpha is 1.66 dB higher in the last than in the first 50 epochs (95% CI 1.11 to 2.21, n = 52,
+    t(51) = 6.04, d = 0.94, main effect of time F(1,50) = 34.77, partial eta squared 0.41; the paper has
+    t = 6.14 and F = 36.40). It is higher at the end in 43 of 52 subjects. All 72 combinations of the
+    readings give the same outcome. The direction is that of the Results, not the decline of the Discussion.
+    Question for the paper's authors, which components were removed (see the methods_unavailable finding);
+    no choice tried here changes the outcome.
+  deviations:
+  - Assumption. The independent components the authors removed as blinks are not deposited (their lists
+    ICAs.xlsx and ICAs_PRBP.xlsx, read by Step2_Process_UH2.m, are absent) and the paper gives no rule.
+    The components that match the recorded vertical EOG are removed here (|z| over 3 across components,
+    else the largest), one of the automatic proposals of the deposited APPLE_UH2.m and the rule the criterion
+    names. The result with the frontopolar template's components removed too, and with none removed, is
+    shown.
+  - E1 is settled by the deposited APPLE_UH2.m. A channel is interpolated when FASTER (|z| over 3 on variance
+    or Hurst exponent) or pop_rejchan (kurtosis over 400) flags it, and epochs are rejected by FASTER.
+    Interpolating only the channels both flag is shown as a variant. The ICA is solved with picard on
+    the same infomax likelihood in place of EEGLAB's runica.
+  - E4 and E5 are settled by the deposited code (nearest grid frequencies, logarithmic growth of the width).
+    The other readings are shown.
+  - The subject with ID 38 is left out, as the authors' own table (UH2DATA.xlsx, ForCorrelation) does
+    without a reason; the result with this subject is shown.
+  - E6. The main ANOVA uses type III sums of squares; type II is shown and gives the same outcome.
+- claim: prbt-mouse-alpha-late-early
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:prbt-mouse-alpha-late-early
+  notes: Alpha is 4.60 dB higher after the last five than after the first five rewards (95% CI 0.48 to
+    8.73, n = 21, t(20) = 2.33, p = 0.030, d = 0.72; main effect of time F(1,19) = 5.70, p = 0.028). Every
+    variant agrees. Without LEC4_3.0 and with the code's baseline the paper's values come out (n = 20,
+    t = 2.15, F = 4.44). The effect is close to the threshold and one mouse, LEC3_5.0, has a difference
+    of 37.3 dB. Without the mice whose lead reaches the amplifier limits in most epochs, n = 17, p = 0.048
+    and 0.046.
+  deviations:
+  - 21 mice (11 M, 10 F), all with ten rewards or more, where the paper has 20 (11 M, 9 F) and does not
+    say which was left out.
+  - E4 and E5 are settled by the deposited code; the other readings are shown.
+  - No artifact rejection for mice, as in the paper and the code.
+  - The sexes of the mice are taken from the comments of the deposited code, the only place that gives
+    them.
+  - E6. The main ANOVA uses type III sums of squares; type II is shown and gives the same outcome.
+- claim: prbt-alpha-no-sex-effect
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:prbt-alpha-no-sex-effect
+  assumed: true
+  notes: Humans, sex F(1,50) = 1.34 (p = 0.25, partial eta squared 0.03), time by sex F = 0.21 (p = 0.65,
+    0.00). Mice, sex F(1,19) = 0.78 (p = 0.39, 0.04), time by sex F = 3.67 (p = 0.070, 0.16). No reading
+    of either species gives a significant effect. The mouse interaction is close to the threshold, as
+    in the paper (F = 4.16, p = 0.06). Question for the paper's authors, which components were removed
+    (see the methods_unavailable finding); no choice tried here changes the outcome.
+  deviations:
+  - Assumption. The independent components the authors removed as blinks are not deposited (their lists
+    ICAs.xlsx and ICAs_PRBP.xlsx, read by Step2_Process_UH2.m, are absent) and the paper gives no rule.
+    The components that match the recorded vertical EOG are removed here (|z| over 3 across components,
+    else the largest), one of the automatic proposals of the deposited APPLE_UH2.m and the rule the criterion
+    names. The result with the frontopolar template's components removed too, and with none removed, is
+    shown.
+  - E1 is settled by the deposited APPLE_UH2.m. A channel is interpolated when FASTER (|z| over 3 on variance
+    or Hurst exponent) or pop_rejchan (kurtosis over 400) flags it, and epochs are rejected by FASTER.
+    Interpolating only the channels both flag is shown as a variant. The ICA is solved with picard on
+    the same infomax likelihood in place of EEGLAB's runica.
+  - The subject with ID 38 is left out, as the authors' own table (UH2DATA.xlsx, ForCorrelation) does
+    without a reason; the result with this subject is shown.
+  - The sexes of the mice are taken from the comments of the deposited code, the only place that gives
+    them.
+- claim: prbt-human-alpha-breakpoint-correlation
+  outcome: not_reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:prbt-human-alpha-breakpoint-correlation
+  assumed: true
+  notes: rho = -0.085 (p = 0.55, n = 52), outside the margin of 0.1 around -0.28, and no reading reaches
+    it with p < 0.05. The paper's value comes from a table whose rows are misaligned. In the sheet ForCorrelation
+    of UH2DATA.xlsx the alpha and seconds columns are in the order of file names and the breakpoints in
+    the order of the IDs. As deposited the table gives the paper's rho = -0.279, p = 0.045; with the rows
+    realigned the authors' own alpha values give rho = 0.002, p = 0.99. Question for the paper's authors,
+    which components were removed (see the methods_unavailable finding); no choice tried here changes
+    the outcome.
+  deviations:
+  - Assumption. The independent components the authors removed as blinks are not deposited (their lists
+    ICAs.xlsx and ICAs_PRBP.xlsx, read by Step2_Process_UH2.m, are absent) and the paper gives no rule.
+    The components that match the recorded vertical EOG are removed here (|z| over 3 across components,
+    else the largest), one of the automatic proposals of the deposited APPLE_UH2.m and the rule the criterion
+    names. The result with the frontopolar template's components removed too, and with none removed, is
+    shown.
+  - E1 is settled by the deposited APPLE_UH2.m. A channel is interpolated when FASTER (|z| over 3 on variance
+    or Hurst exponent) or pop_rejchan (kurtosis over 400) flags it, and epochs are rejected by FASTER.
+    Interpolating only the channels both flag is shown as a variant. The ICA is solved with picard on
+    the same infomax likelihood in place of EEGLAB's runica.
+  - E4 and E5 as in prbt-human-alpha-late-early.
+  - The subject with ID 38 is left out, as the authors' own table (UH2DATA.xlsx, ForCorrelation) does
+    without a reason; the result with this subject is shown.
+- claim: prbt-human-time-breakpoint-no-correlation
+  outcome: not_reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:prbt-human-time-breakpoint-no-correlation
+  notes: Time on the task and breakpoint are correlated, rho = 0.645 (p = 2.5e-07, n = 52) for the time
+    from the first to the last task event, 0.461 (p = 0.0006) for the number of 1 s markers, and 0.287
+    (p = 0.039) without the reward screens. The paper's -0.15 comes from the same misaligned table; as
+    deposited it gives rho = -0.146 (p = 0.30), and with the rows realigned 0.539 (p = 3.7e-05). The task
+    was stopped at about 12 min for 33 of the 52 subjects; among the other 19, rho = 0.738.
+  deviations:
+  - Seconds on the task run from the first to the last PRBT event, since the start and end of the session
+    have no other marker. The number of 1 s markers (the code's measure) and the time without reward screens
+    are shown.
+  - The subject with ID 38 is left out, as the authors' own table (UH2DATA.xlsx, ForCorrelation) does
+    without a reason; the result with this subject is shown.
+- claim: prbt-human-regression-breakpoint-not-time
+  outcome: partially_reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:prbt-human-regression-breakpoint-not-time
+  assumed: true
+  notes: Seconds alone do not predict the alpha difference (step 1 F(1,50) = 2.24, p = 0.14), but adding
+    the breakpoint does not improve the model significantly, under (a) F change (1,49) = 3.87, p = 0.055,
+    or (b) whole model F(2,49) = 3.12, p = 0.053 (R2 change 0.070). Only the first part holds. The second
+    test is just above the threshold. The deposited table gives the paper's F(2,49) = 4.03 (p = 0.024)
+    only with its rows misaligned; realigned it gives F(2,49) = 2.40, p = 0.10, and F change p = 0.14.
+    With ID 38, step 1 has p = 0.042 and the model p = 0.020. Question for the paper's authors, which
+    components were removed (see the methods_unavailable finding); no choice tried here changes the outcome.
+  deviations:
+  - Assumption. The independent components the authors removed as blinks are not deposited (their lists
+    ICAs.xlsx and ICAs_PRBP.xlsx, read by Step2_Process_UH2.m, are absent) and the paper gives no rule.
+    The components that match the recorded vertical EOG are removed here (|z| over 3 across components,
+    else the largest), one of the automatic proposals of the deposited APPLE_UH2.m and the rule the criterion
+    names. The result with the frontopolar template's components removed too, and with none removed, is
+    shown.
+  - E1 is settled by the deposited APPLE_UH2.m. A channel is interpolated when FASTER (|z| over 3 on variance
+    or Hurst exponent) or pop_rejchan (kurtosis over 400) flags it, and epochs are rejected by FASTER.
+    Interpolating only the channels both flag is shown as a variant. The ICA is solved with picard on
+    the same infomax likelihood in place of EEGLAB's runica.
+  - E4 and E5 as in prbt-human-alpha-late-early.
+  - The subject with ID 38 is left out, as the authors' own table (UH2DATA.xlsx, ForCorrelation) does
+    without a reason; the result with this subject is shown.
+  - Seconds run from the first to the last PRBT event; the number of 1 s markers gives the same outcome.
+- claim: prbt-mouse-alpha-epochs-no-correlation
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:prbt-mouse-alpha-epochs-no-correlation
+  notes: rho = -0.029 (p = 0.90, n = 21) between the alpha difference and the number of rewards. With
+    the mouse of 6 rewards rho = 0.025 (p = 0.91), and without leads at the amplifier limits 0.072 (p
+    = 0.78).
+  deviations:
+  - 21 mice, where the paper prints rho(22) and analyses 20.
+- claim: prbt-mouse-alpha-breakpoint-groups
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:prbt-mouse-alpha-breakpoint-groups
+  notes: By the definition of the Methods no mouse has a breakpoint of four and two have seven, so the
+    groups do not exist (see prbt-mouse-breakpoint). With the breakpoints of the deposited code, which
+    do not follow that definition, the difference is 5.50 dB in 17 mice at four and 0.80 dB in 4 at seven
+    (t = 0.93, p = 0.36), in the direction the paper reports.
+- claim: plt-human-accuracy-above-chance
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-human-accuracy-above-chance
+  notes: Accuracy over the three blocks is 65.2% (SD 11.3, n = 54), above 50% with t(53) = 9.90, p = 1.2e-13.
+    Counting only trials with a response changes nothing (14 trials without one). For comparison with
+    the paper's F(1,51) = 54.40, the test against chance with sex as a factor gives F = 97.47 and 80/20
+    against 60/40 gives F = 46.25, so the paper's value is of the size of the second.
+  deviations:
+  - The blocks have 50 trials each and not 80, so accuracy is over 150 trials. A fourth block at 50/50,
+    which the paper does not mention, is left out as it has no target; with it the outcome is the same.
+  - 54 subjects have a behaviour sheet, where the paper's df give 53.
+- claim: plt-human-accuracy-no-sex-difference
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-human-accuracy-no-sex-difference
+  notes: Main effect of sex F(1,52) = 1.22, p = 0.28, partial eta squared 0.02 (M 63.4%, F 66.8%). Over
+    the 80/20 and 60/40 blocks, sex F = 0.11 and probability by sex F = 0.27.
+  deviations:
+  - As for plt-human-accuracy-above-chance, 150 trials and 54 subjects.
+- claim: plt-mouse-accuracy-chance
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-mouse-accuracy-chance
+  notes: Mean accuracy is 49.7% over 21 mice (t(20) = -0.36, p = 0.72). The mean of the three blocks gives
+    50.2% (n = 20, p = 0.71) and counting trials at the feedback 49.9% (p = 0.94).
+  deviations:
+  - 21 mice (12 M, 9 F), where the paper's F(1,18) implies 20.
+  - Epochs deposited more than once are left out (finding on repeated epochs); the result with them kept
+    is shown.
+- claim: plt-mouse-eeg-cohort-above-chance
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-mouse-eeg-cohort-above-chance
+  notes: Under reading (b), the 14 mice with 30 epochs of both punishments, accuracy is 51.0%, t(13) =
+    2.26, p = 0.042, d = 0.60, the paper's values. Under reading (a), the 13 mice with 30 epochs of both
+    rewards, it is 50.9%, t(12) = 1.90, p = 0.082. The effect is one percentage point. The sexes do not
+    differ (t = -0.75).
+  deviations:
+  - Epochs deposited more than once are left out (finding on repeated epochs); the result with them kept
+    is shown.
+  - Accuracy is counted over all trials of a mouse at the stimulus, as in the deposited code; counted
+    at the feedback both cohorts are significant (p = 0.024 and 0.011).
+- claim: plt-human-delta-low-high
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-human-delta-low-high
+  assumed: true
+  notes: Delta is 0.54 dB higher after low than high probability rewards (95% CI 0.19 to 0.89, n = 20,
+    t(19) = 3.19, p = 0.005, d = 0.48; main effect of probability F(1,18) = 10.83, p = 0.004). The paper
+    has n = 18, t = 2.44, F = 6.67. The result depends on two choices. With each condition's own baseline
+    (E3 a) 5 of 20 combinations give a partial result and 4 none. With the minimum of 20 epochs moved,
+    it is significant at 18 and 21 and not at 15, 19, 22 or 25. Question for the paper's authors, which
+    components were removed (see the methods_unavailable finding); no choice tried here changes the outcome.
+  deviations:
+  - Assumption. The independent components the authors removed as blinks are not deposited (their lists
+    ICAs.xlsx and ICAs_PRBP.xlsx, read by Step2_Process_UH2.m, are absent) and the paper gives no rule.
+    The components that match the recorded vertical EOG are removed here (|z| over 3 across components,
+    else the largest), one of the automatic proposals of the deposited APPLE_UH2.m and the rule the criterion
+    names. The result with the frontopolar template's components removed too, and with none removed, is
+    shown.
+  - E1 is settled by the deposited APPLE_UH2.m. A channel is interpolated when FASTER (|z| over 3 on variance
+    or Hurst exponent) or pop_rejchan (kurtosis over 400) flags it, and epochs are rejected by FASTER.
+    Interpolating only the channels both flag is shown as a variant. The ICA is solved with picard on
+    the same infomax likelihood in place of EEGLAB's runica.
+  - E2 to E5 are settled by the deposited code (Step2_Process_UH2.m). The baseline is -300 to -200 ms
+    before the locked event, averaged over all trials of the task, the band edges are the nearest grid
+    frequencies, and the wavelet width grows in logarithmic steps. Every other reading is shown.
+  - E6. The main ANOVA uses type III sums of squares; type II is shown and gives the same outcome.
+  - PLT trials with feedback more than 4.2 s after the stimulus are left out (80 trials), because the
+    analysis window ends outside the authors' 5 s epoch.
+  - 20 subjects (8 M, 12 F) have 20 epochs of each type, where the paper has 18 (7 M, 11 F).
+- claim: plt-human-delta-sex-effect
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-human-delta-sex-effect
+  assumed: true
+  notes: Delta is higher in males (1.28 dB) than in females (0.01 dB), F(1,18) = 11.00, p = 0.004, partial
+    eta squared 0.38, with no interaction (F = 0.80, p = 0.38). Every reading agrees at 20 epochs. With
+    at least 15 epochs (n = 36) p = 0.10. Question for the paper's authors, which components were removed
+    (see the methods_unavailable finding); no choice tried here changes the outcome.
+  deviations:
+  - Assumption. The independent components the authors removed as blinks are not deposited (their lists
+    ICAs.xlsx and ICAs_PRBP.xlsx, read by Step2_Process_UH2.m, are absent) and the paper gives no rule.
+    The components that match the recorded vertical EOG are removed here (|z| over 3 across components,
+    else the largest), one of the automatic proposals of the deposited APPLE_UH2.m and the rule the criterion
+    names. The result with the frontopolar template's components removed too, and with none removed, is
+    shown.
+  - E1 is settled by the deposited APPLE_UH2.m. A channel is interpolated when FASTER (|z| over 3 on variance
+    or Hurst exponent) or pop_rejchan (kurtosis over 400) flags it, and epochs are rejected by FASTER.
+    Interpolating only the channels both flag is shown as a variant. The ICA is solved with picard on
+    the same infomax likelihood in place of EEGLAB's runica.
+  - E2 to E5 are settled by the deposited code (Step2_Process_UH2.m). The baseline is -300 to -200 ms
+    before the locked event, averaged over all trials of the task, the band edges are the nearest grid
+    frequencies, and the wavelet width grows in logarithmic steps. Every other reading is shown.
+  - PLT trials with feedback more than 4.2 s after the stimulus are left out (80 trials), because the
+    analysis window ends outside the authors' 5 s epoch.
+  - 20 subjects, where the paper has 18.
+- claim: plt-mouse-delta-low-high
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-mouse-delta-low-high
+  measured: 0.53
+  notes: Delta is 0.53 dB higher after low probability rewards (95% CI 0.07 to 0.99, n = 13, t(12) = 2.51,
+    p = 0.027, F(1,11) = 6.42). With the repeated epochs kept, as the authors did, the paper's values
+    come out (0.64 dB, CI 0.14 to 1.15, t = 2.78, F = 7.01). The result rests on the baseline. With one
+    baseline for both conditions the difference is -0.04 dB (p = 0.89), and with a baseline before the
+    stimulus 0.21 dB (p = 0.60). Without the four mice whose frontal lead reaches the amplifier limits,
+    n = 9, 0.65 dB, p = 0.050.
+  deviations:
+  - E2 to E5 are settled by the deposited mouse code. The baseline is taken before the locked event, for
+    each condition from its own trials, the band edges are the nearest grid frequencies, and the wavelet
+    width grows in logarithmic steps. The other readings are shown.
+  - Epochs deposited more than once are left out (finding on repeated epochs); the result with them kept
+    is shown.
+  - No artifact rejection for mice, as in the paper and the code.
+  - The sexes of the mice are taken from the comments of the deposited code, the only place that gives
+    them.
+- claim: plt-mouse-delta-no-sex-effect
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-mouse-delta-no-sex-effect
+  notes: Sex F(1,11) = 0.47 (p = 0.51, partial eta squared 0.04) and probability by sex F = 0.43 (p =
+    0.53, 0.04). No reading gives a significant effect.
+  deviations:
+  - E2 to E5 are settled by the deposited mouse code. The baseline is taken before the locked event, for
+    each condition from its own trials, the band edges are the nearest grid frequencies, and the wavelet
+    width grows in logarithmic steps. The other readings are shown.
+  - Epochs deposited more than once are left out (finding on repeated epochs); the result with them kept
+    is shown.
+  - The sexes of the mice are taken from the comments of the deposited code, the only place that gives
+    them.
+- claim: plt-mouse-cohort2-accuracy
+  outcome: not_reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-mouse-cohort2-accuracy
+  measured: 67.1
+  notes: The always rewarded option was chosen on 67.1% of trials (58 to 78% over 12 mice), above chance
+    (t(11) = 8.72, p = 2.8e-06) but outside the tolerance of 80 plus or minus 8. The deposited code counts
+    only the rewarded choices of the 50% option and so leaves out half of its choices; that gives 80.3%
+    (t = 21.99). With the repeated epochs kept it gives 79.5% (t = 19.05).
+  deviations:
+  - Choices are counted from the epochs at the feedback.
+  - Epochs deposited more than once are left out (finding on repeated epochs); the result with them kept
+    is shown.
+- claim: plt-mouse-cohort2-delta-same-size
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-mouse-cohort2-delta-same-size
+  measured: 0.63
+  notes: The difference is 0.63 dB (95% CI -0.98 to 2.25, n = 12, t(11) = 0.86, p = 0.41), as in the paper
+    (0.65 dB, CI -0.97 to 2.27). The interval is wide, and the sign depends on the epoch rejection. Without
+    it the difference is -1.32 dB (p = 0.40).
+  deviations:
+  - E2 to E5 are settled by the deposited mouse code. The baseline is taken before the locked event, for
+    each condition from its own trials, the band edges are the nearest grid frequencies, and the wavelet
+    width grows in logarithmic steps. The other readings are shown.
+  - Epochs with a value beyond 1 mV are rejected, as in the deposited code for this cohort (207 of 2327
+    and 55 of 560). The paper does not mention it.
+  - Epochs deposited more than once are left out (finding on repeated epochs); the result with them kept
+    is shown.
+- claim: cpt-human-hit-rate-lower-hard
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-human-hit-rate-lower-hard
+  notes: The hit rate falls from 93.5% to 83.9% (F(1,54) = 23.02, p < 0.0001, partial eta squared 0.30;
+    the paper has 23.07), lower in hard in 39 of 56 subjects. Any response to a target as a hit gives
+    F = 26.82.
+  deviations:
+  - 56 subjects are tested, where the paper's df give 55. ID 1, whose recording has 433 stimuli in place
+    of 216, is left out.
+  - E6. The main ANOVA uses type III sums of squares; type II is shown and gives the same outcome.
+- claim: cpt-human-rt-longer-hard
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-human-rt-longer-hard
+  notes: Hit reaction times rise from 528 to 622 ms (mean; F(1,54) = 182.86) and from 511 to 597 ms (median;
+    F = 199.02), both p < 0.0001, in 56 of 56 subjects.
+  deviations:
+  - 56 subjects are tested, where the paper's df give 55. ID 1, whose recording has 433 stimuli in place
+    of 216, is left out.
+  - E6. The main ANOVA uses type III sums of squares; type II is shown and gives the same outcome.
+- claim: cpt-human-dprime-lower-hard
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-human-dprime-lower-hard
+  notes: d prime falls from 3.36 to 2.66 (F(1,54) = 31.49 under reading a, 32.53 under b, 30.83 with the
+    code's treatment, all p < 0.0001; the paper has 28.78). It is lower in hard in 40 of 56 subjects.
+    The false alarm rate is 0 in 71 of 112 cells.
+  deviations:
+  - 56 subjects are tested, where the paper's df give 55. ID 1, whose recording has 433 stimuli in place
+    of 216, is left out.
+  - E6. The main ANOVA uses type III sums of squares; type II is shown and gives the same outcome.
+  - The deposited code replaces only a hit rate of 1 (by 0.99) and a false alarm rate of 0 (by 0.01);
+    this is shown beside the two readings of the criterion.
+- claim: cpt-human-fa-bias-unchanged
+  outcome: partially_reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-human-fa-bias-unchanged
+  notes: The false alarm rate rises from 1.5% to 7.0% (F(1,54) = 13.03, p = 0.0007, partial eta squared
+    0.19; 15 against 71 false alarms). The bias c does not change, F = 0.93 (p = 0.34, reading a), 2.00
+    (p = 0.16, b) and 0.03 (p = 0.86, the code's treatment). ln beta does not either. The paper's F of
+    2.01 comes from the rates in UH2DATA.xlsx, which hold about 11 false alarms where the triggers hold
+    81 (53 subjects compared). With any response to a target taken as a hit, the bias changes too (F =
+    11.63, p = 0.001).
+  deviations:
+  - 56 subjects are tested, where the paper's df give 55. ID 1, whose recording has 433 stimuli in place
+    of 216, is left out.
+  - E6. The main ANOVA uses type III sums of squares; type II is shown and gives the same outcome.
+  - Criterion c is also the bias of the deposited code (Step3b_UH2_5CCPT_BEH.m).
+- claim: cpt-human-behavior-no-sex-effect
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-human-behavior-no-sex-effect
+  notes: No effect of sex is significant. Main effects, hit rate F = 0.98 (p = 0.33), false alarms 0.01
+    (0.90), d prime 1.93 (0.17), bias 2.98 (0.09), hit RT 1.99 (0.16). Interactions with difficulty, 0.16
+    (0.69), 0.15 (0.70), 0.80 (0.38), 0.01 (0.94), 0.13 (0.72). These use the code's treatment of rates
+    of 0 and 1. For the main effect on the bias the two readings of the criterion fall on either side
+    of the threshold, (a) p = 0.065 and (b) p = 0.049, so the absence is not firm. Without ID 29, who
+    has a hit rate of 26% in hard, RT (p = 0.037), d prime (p = 0.043) and, under (a) and (b), the bias
+    differ by sex.
+  deviations:
+  - 56 subjects are tested, where the paper's df give 55. ID 1, whose recording has 433 stimuli in place
+    of 216, is left out.
+  - Rates of 0 and 1 are treated as in the deposited code (Step3b_UH2_5CCPT_BEH.m sets a hit rate of 1
+    to 0.99 and a false alarm rate of 0 to 0.01), because the criterion's two readings disagree on one
+    of the ten tests. The code's formula for the bias is c, as in the criterion.
+- claim: cpt-mouse-behavior-difficulty
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-mouse-behavior-difficulty
+  assumed: true
+  notes: Hit reaction times are shorter in hard, 1.52 against 2.05 s (F(1,15) = 8.04, p = 0.013), and
+    no other measure changes at p < 0.05. Hit rate F = 0.38 (p = 0.55), false alarm rate 4.33 (0.056),
+    d prime 0.91 (0.36), bias 3.48 (0.085), the last two with the code's treatment of rates; the paper's
+    values for the last three are 4.33, 0.91 and 3.48. The absences are weak. With type II sums of squares
+    the false alarm rate (p = 0.042) and the bias (p = 0.047) change, a partial result, and among the
+    mice with ten target trials of each kind the false alarm rate (p = 0.013) and d prime (p = 0.014)
+    do.
+  deviations:
+  - Assumption. The paper does not name the type of sums of squares (E6) and the two types give different
+    outcomes. Type III is adopted because it gives the paper's own F values for three of the measures.
+  - Rates of 0 and 1 are treated as in the deposited code; the bias under reading (a) has p = 0.051 and
+    under (b) 0.082.
+  - 12 files of two mice lack the false alarm events, so these mice have no false alarm rate, d prime
+    or bias (n = 16 and 15).
+  - Group LEC2 had windows of 2 and 4 s, where the paper gives 1.5 and 3 s.
+  - Epochs deposited more than once are left out (finding on repeated epochs); the result with them kept
+    is shown.
+- claim: cpt-mouse-behavior-no-sex-effect
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-mouse-behavior-no-sex-effect
+  notes: None of the ten effects is significant. Main effects of sex, hit rate F = 2.76 (p = 0.12), false
+    alarms 2.32 (0.15), d prime 0.53 (0.48), bias 3.52 (0.08), hit RT 3.44 (0.08). Interactions, 0.59
+    (0.46), 0.11 (0.75), 0.13 (0.72), 1.98 (0.18), 2.75 (0.12). The other treatments of rates and the
+    mice with ten trials of each kind agree.
+  deviations:
+  - Rates of 0 and 1 are treated as in the deposited code; the other two treatments agree.
+  - The females of LEC2 had other response windows (2 and 4 s) than the males, so sex and task are mixed.
+  - The sexes of the mice are taken from the comments of the deposited code, the only place that gives
+    them.
+  - Epochs deposited more than once are left out (finding on repeated epochs); the result with them kept
+    is shown.
+- claim: cpt-human-theta-target-nontarget
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-human-theta-target-nontarget
+  assumed: true
+  notes: The main effect of response is F(1,53) = 26.62, p < 0.0001, partial eta squared 0.33, with targets
+    above nontargets in 42 of 55 subjects. Locking nontargets to 1 s after offset gives F = 30.39. Locking
+    them to the trigger the code uses (code 30, 1.59 s after the stimulus) gives F = 85.43, near the paper's
+    82.41. It holds in all combinations of the readings but half of those with each condition's own baseline
+    (30 of 60), where nontargets are above targets. Question for the paper's authors, which components
+    were removed (see the methods_unavailable finding); no choice tried here changes the outcome.
+  deviations:
+  - Assumption. The independent components the authors removed as blinks are not deposited (their lists
+    ICAs.xlsx and ICAs_PRBP.xlsx, read by Step2_Process_UH2.m, are absent) and the paper gives no rule.
+    The components that match the recorded vertical EOG are removed here (|z| over 3 across components,
+    else the largest), one of the automatic proposals of the deposited APPLE_UH2.m and the rule the criterion
+    names. The result with the frontopolar template's components removed too, and with none removed, is
+    shown.
+  - E1 is settled by the deposited APPLE_UH2.m. A channel is interpolated when FASTER (|z| over 3 on variance
+    or Hurst exponent) or pop_rejchan (kurtosis over 400) flags it, and epochs are rejected by FASTER.
+    Interpolating only the channels both flag is shown as a variant. The ICA is solved with picard on
+    the same infomax likelihood in place of EEGLAB's runica.
+  - E2 to E5 are settled by the deposited code (Step2_Process_UH2.m). The baseline is -300 to -200 ms
+    before the locked event, averaged over all trials of the task, the band edges are the nearest grid
+    frequencies, and the wavelet width grows in logarithmic steps. Every other reading is shown.
+  - E6. The main ANOVA uses type III sums of squares; type II is shown and gives the same outcome.
+  - 55 subjects (25 M, 30 F), where the paper has 26 M and 29 F.
+- claim: cpt-human-theta-difficulty-main
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-human-theta-difficulty-main
+  assumed: true
+  notes: The main effect of difficulty is F(1,53) = 6.01, p = 0.018, partial eta squared 0.10, hard above
+    easy (the paper has 6.39). It holds in all 120 combinations with a baseline shared by the conditions
+    and in 30 of 60 with each condition's own. Question for the paper's authors, which components were
+    removed (see the methods_unavailable finding); no choice tried here changes the outcome.
+  deviations:
+  - Assumption. The independent components the authors removed as blinks are not deposited (their lists
+    ICAs.xlsx and ICAs_PRBP.xlsx, read by Step2_Process_UH2.m, are absent) and the paper gives no rule.
+    The components that match the recorded vertical EOG are removed here (|z| over 3 across components,
+    else the largest), one of the automatic proposals of the deposited APPLE_UH2.m and the rule the criterion
+    names. The result with the frontopolar template's components removed too, and with none removed, is
+    shown.
+  - E1 is settled by the deposited APPLE_UH2.m. A channel is interpolated when FASTER (|z| over 3 on variance
+    or Hurst exponent) or pop_rejchan (kurtosis over 400) flags it, and epochs are rejected by FASTER.
+    Interpolating only the channels both flag is shown as a variant. The ICA is solved with picard on
+    the same infomax likelihood in place of EEGLAB's runica.
+  - E2 to E5 are settled by the deposited code (Step2_Process_UH2.m). The baseline is -300 to -200 ms
+    before the locked event, averaged over all trials of the task, the band edges are the nearest grid
+    frequencies, and the wavelet width grows in logarithmic steps. Every other reading is shown.
+  - E6. The main ANOVA uses type III sums of squares; type II is shown and gives the same outcome.
+- claim: cpt-human-theta-interaction
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-human-theta-interaction
+  assumed: true
+  notes: Response by difficulty F(1,53) = 20.31, p < 0.0001, partial eta squared 0.28, with means in the
+    paper's order (hard target 0.25, easy target -0.31, easy nontarget -0.62, hard nontarget -0.75 dB).
+    It holds in all 120 combinations with a shared baseline and in none of 60 with each condition's own.
+    Question for the paper's authors, which components were removed (see the methods_unavailable finding);
+    no choice tried here changes the outcome.
+  deviations:
+  - Assumption. The independent components the authors removed as blinks are not deposited (their lists
+    ICAs.xlsx and ICAs_PRBP.xlsx, read by Step2_Process_UH2.m, are absent) and the paper gives no rule.
+    The components that match the recorded vertical EOG are removed here (|z| over 3 across components,
+    else the largest), one of the automatic proposals of the deposited APPLE_UH2.m and the rule the criterion
+    names. The result with the frontopolar template's components removed too, and with none removed, is
+    shown.
+  - E1 is settled by the deposited APPLE_UH2.m. A channel is interpolated when FASTER (|z| over 3 on variance
+    or Hurst exponent) or pop_rejchan (kurtosis over 400) flags it, and epochs are rejected by FASTER.
+    Interpolating only the channels both flag is shown as a variant. The ICA is solved with picard on
+    the same infomax likelihood in place of EEGLAB's runica.
+  - E2 to E5 are settled by the deposited code (Step2_Process_UH2.m). The baseline is -300 to -200 ms
+    before the locked event, averaged over all trials of the task, the band edges are the nearest grid
+    frequencies, and the wavelet width grows in logarithmic steps. Every other reading is shown.
+  - E6. The main ANOVA uses type III sums of squares; type II is shown and gives the same outcome.
+- claim: cpt-human-theta-hard-easy-hits
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-human-theta-hard-easy-hits
+  assumed: true
+  notes: Theta before hits is 0.56 dB higher for hard than for easy targets (95% CI 0.38 to 0.74, t(54)
+    = 6.24, p < 0.0001, d = 1.10; the paper has 5.58 and 1.06), in 43 of 55 subjects. With each condition's
+    own baseline before the response the difference is -0.04 dB (p = 0.38). Question for the paper's authors,
+    which components were removed (see the methods_unavailable finding); no choice tried here changes
+    the outcome.
+  deviations:
+  - Assumption. The independent components the authors removed as blinks are not deposited (their lists
+    ICAs.xlsx and ICAs_PRBP.xlsx, read by Step2_Process_UH2.m, are absent) and the paper gives no rule.
+    The components that match the recorded vertical EOG are removed here (|z| over 3 across components,
+    else the largest), one of the automatic proposals of the deposited APPLE_UH2.m and the rule the criterion
+    names. The result with the frontopolar template's components removed too, and with none removed, is
+    shown.
+  - E1 is settled by the deposited APPLE_UH2.m. A channel is interpolated when FASTER (|z| over 3 on variance
+    or Hurst exponent) or pop_rejchan (kurtosis over 400) flags it, and epochs are rejected by FASTER.
+    Interpolating only the channels both flag is shown as a variant. The ICA is solved with picard on
+    the same infomax likelihood in place of EEGLAB's runica.
+  - E2 to E5 are settled by the deposited code (Step2_Process_UH2.m). The baseline is -300 to -200 ms
+    before the locked event, averaged over all trials of the task, the band edges are the nearest grid
+    frequencies, and the wavelet width grows in logarithmic steps. Every other reading is shown.
+- claim: cpt-mouse-theta-target-nontarget
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-mouse-theta-target-nontarget
+  notes: Only 2 of 18 mice (LEC3_3.0 and LEC4_4.0) have 30 epochs in each of the four conditions, the
+    paper's rule, so the ANOVA cannot be run. Correct rejections are too few (4 to 43 per condition).
+    The deposited code does not apply the rule. In all 17 mice with the four conditions the response effect
+    is F = 1.09 (p = 0.31) with each condition's own baseline and 17.91 (p = 0.001) with a common one;
+    the paper has 19.03 in 11 mice.
+- claim: cpt-mouse-theta-no-difficulty
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-mouse-theta-no-difficulty
+  notes: Depends on cpt-mouse-theta-target-nontarget, whose sample does not exist under the paper's rule
+    of 30 epochs. On hits alone 9 mice meet the rule, and hard minus easy is 1.18 dB (95% CI -1.02 to
+    3.39, p = 0.25); in all 17 mice it is 0.58 dB (p = 0.33). Both agree with the claim.
+- claim: cpt-theta-no-sex-effect
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-theta-no-sex-effect
+  notes: The claim covers both species and depends on cpt-mouse-theta-target-nontarget, which is blocked
+    for lack of mice with 30 epochs per condition. The human half holds. Sex F(1,53) = 0.965 (p = 0.33),
+    response by sex 1.44 (0.24), difficulty by sex 0.02 (0.90), three-way 0.94 (0.34), and none is significant
+    in any of the 180 combinations of the readings. In all 17 mice with the four conditions, which is
+    not the claim's sample, no effect of sex reaches F = 2.8.
+- claim: plt-human-punishment-theta
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-human-punishment-theta
+  assumed: true
+  notes: Theta is 0.66 dB higher after low than high probability punishments (95% CI 0.23 to 1.09, n =
+    37, t(36) = 3.13, p = 0.003, F(1,35) = 9.46, p = 0.004). The paper has n = 32, t = 2.33, F = 5.79.
+    With each condition's own baseline before the feedback the t test gives p = 0.058, and 9 of 20 combinations
+    with such a baseline do not fully reproduce it. With at least 15 to 22 epochs in place of 20 it holds.
+    Question for the paper's authors, which components were removed (see the methods_unavailable finding);
+    no choice tried here changes the outcome.
+  deviations:
+  - Assumption. The independent components the authors removed as blinks are not deposited (their lists
+    ICAs.xlsx and ICAs_PRBP.xlsx, read by Step2_Process_UH2.m, are absent) and the paper gives no rule.
+    The components that match the recorded vertical EOG are removed here (|z| over 3 across components,
+    else the largest), one of the automatic proposals of the deposited APPLE_UH2.m and the rule the criterion
+    names. The result with the frontopolar template's components removed too, and with none removed, is
+    shown.
+  - E1 is settled by the deposited APPLE_UH2.m. A channel is interpolated when FASTER (|z| over 3 on variance
+    or Hurst exponent) or pop_rejchan (kurtosis over 400) flags it, and epochs are rejected by FASTER.
+    Interpolating only the channels both flag is shown as a variant. The ICA is solved with picard on
+    the same infomax likelihood in place of EEGLAB's runica.
+  - E2 to E5 are settled by the deposited code (Step2_Process_UH2.m). The baseline is -300 to -200 ms
+    before the locked event, averaged over all trials of the task, the band edges are the nearest grid
+    frequencies, and the wavelet width grows in logarithmic steps. Every other reading is shown.
+  - E6. The main ANOVA uses type III sums of squares; type II is shown and gives the same outcome.
+  - PLT trials with feedback more than 4.2 s after the stimulus are left out (80 trials), because the
+    analysis window ends outside the authors' 5 s epoch.
+  - 37 subjects (20 M, 17 F) have 20 epochs of each type, where the paper has 32.
+- claim: plt-mouse-punishment-theta-absent
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-mouse-punishment-theta-absent
+  notes: Low minus high is 0.42 dB (95% CI -0.61 to 1.44, n = 14, t(13) = 0.87, p = 0.40); the ANOVA gives
+    F(1,12) = 0.24, p = 0.63. No reading is significant. With the repeated epochs kept F = 0.31, the paper's
+    value.
+  deviations:
+  - E2 to E5 are settled by the deposited mouse code. The baseline is taken before the locked event, for
+    each condition from its own trials, the band edges are the nearest grid frequencies, and the wavelet
+    width grows in logarithmic steps. The other readings are shown.
+  - Epochs deposited more than once are left out (finding on repeated epochs); the result with them kept
+    is shown.
+  - The sexes of the mice are taken from the comments of the deposited code, the only place that gives
+    them.
+- claim: plt-mouse-punishment-theta-sex
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-mouse-punishment-theta-sex
+  notes: Theta is higher in females (-1.76 dB) than in males (-4.72 dB), F(1,12) = 6.59, p = 0.025, partial
+    eta squared 0.36 (the paper has 6.77, which comes out with the repeated epochs kept). With a baseline
+    before the stimulus p = 0.10. In the four females of LEC2 the frontal lead reaches the amplifier limits
+    in every epoch or nearly so; without them F = 1.93, p = 0.20 (n = 10), so the difference may come
+    from the recordings.
+  deviations:
+  - E2 to E5 are settled by the deposited mouse code. The baseline is taken before the locked event, for
+    each condition from its own trials, the band edges are the nearest grid frequencies, and the wavelet
+    width grows in logarithmic steps. The other readings are shown.
+  - Epochs deposited more than once are left out (finding on repeated epochs); the result with them kept
+    is shown.
+  - The sexes of the mice are taken from the comments of the deposited code, the only place that gives
+    them.
+- claim: plt-mouse-accuracy-theta-correlation
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-mouse-accuracy-theta-correlation
+  notes: rho = 0.552, p = 0.041, n = 14 (the paper has 0.69). Accuracy counted at the feedback gives 0.657
+    (p = 0.011). With one baseline for both conditions rho = 0.429 (p = 0.13), and without the leads at
+    the amplifier limits 0.467 (p = 0.17, n = 10).
+  deviations:
+  - E2 to E5 are settled by the deposited mouse code. The baseline is taken before the locked event, for
+    each condition from its own trials, the band edges are the nearest grid frequencies, and the wavelet
+    width grows in logarithmic steps. The other readings are shown.
+  - Epochs deposited more than once are left out (finding on repeated epochs); the result with them kept
+    is shown.
+- claim: plt-mouse-accuracy-delta-correlation
+  outcome: reproduced
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-mouse-accuracy-delta-correlation
+  notes: rho = 0.214, p = 0.48, n = 13 (the paper has 0.38, p = 0.20). The sign depends on the baseline.
+    With one baseline for both conditions or one before the stimulus rho = -0.209 (p = 0.49), so the data
+    show no more than the absence of a clear relation.
+  deviations:
+  - E2 to E5 are settled by the deposited mouse code. The baseline is taken before the locked event, for
+    each condition from its own trials, the band edges are the nearest grid frequencies, and the wavelet
+    width grows in logarithmic steps. The other readings are shown.
+  - Epochs deposited more than once are left out (finding on repeated epochs); the result with them kept
+    is shown.
+- claim: srt-mouse-hit-rate-duration
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-files-absent
+  notes: The dataset holds no data of the pre-training on the five-choice serial reaction time task. The
+    mouse folders are PRBP, PSD and 5CCPT for the first cohort and PLT for the second, and no file name
+    refers to the pre-training (cell finding-files-absent).
+findings:
+- kind: metadata_error
+  statement: In code/UH2DATA.xlsx, sheet ForCorrelation, the columns First, Last and Seconds are in the
+    order of file names (10, 11, ..., 4, 50, ...) while ID, sex, age and Brekpoint are in the order of
+    the IDs, so each row joins the measures of two people. In file-name order the seconds correlate with
+    the 1 s markers of the recordings at r = 0.9991, as labelled at 0.09, and only that order gives the
+    paper's Table 1 (F 36.40, 0.45, 0.02). The paper's correlations with the breakpoint (rho -0.28 and
+    -0.15) and its regression come from the misaligned rows; realigned they are 0.002 and 0.539.
+  severity: critical
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-table-misaligned
+- kind: other
+  about: data
+  statement: Two mouse sessions are deposited twice under different dates. All 60 feedback epochs of EWD2_3.0_PLT_D3_110320.mat
+    are those of EWD2_3.0_PLT_D2_110320.mat, and the epochs of LEC34.1_5to1Var_FvS_04-10-18.mat are among
+    those of LEC34.1_5to1Var_FvS_04-09-18.mat.
+  severity: critical
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-duplicate-sessions
+- kind: other
+  about: data
+  statement: In 13 mouse files, apart from the duplicate sessions, single epochs are deposited several
+    times under events that exclude each other, up to 21 times in EWDF2_2.1_PLT_HC100-50_10-20-20.mat
+    (rewarded and unrewarded choices of both options) and 30 times under 24 events in LEC4_3.0_PSD_D5_05252018.mat.
+    An analysis that takes the counts and averages as given includes trials that did not happen.
+  severity: critical
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-repeated-epochs
+- kind: other
+  about: data
+  statement: In several mice a lead reaches the largest value of the files (6.386, taken as the amplifier
+    limit) in nearly every epoch. In the frontal lead they include all the LEC2 females; in the posterior
+    lead they include LEC2_3.0, LEC3_3.0 and, in the PRBT, LEC4_4.1. The traces are clipped, their amplitude
+    is far above that of other leads, and nothing in the dataset says so. The sex difference in punishment
+    theta is not significant without these leads.
+  severity: major
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-railed-leads
+- kind: data_missing
+  statement: 12 of the 116 mouse 5C-CPT files (LEC34.1 and LEC45.1, group LEC3) lack the two false alarm
+    events (Hold Incor Pres 1.5s and 3s), so false alarm rate, d prime and bias cannot be computed for
+    these two mice. Code that reads the events by position takes others in their place.
+  severity: major
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-false-alarm-events-missing
+- kind: metadata_error
+  statement: The human 5C-CPT false alarm rates in code/UH2DATA.xlsx (FARSt, FARMa) do not match the triggers.
+    Over 53 subjects they amount to about 11 false alarms, where the recordings hold 81 responses to nontargets
+    (codes 61 to 65); the hit rates of the same sheet do match (r = 0.9986). The paper's test of the false
+    alarm rate (F = 2.01, no effect) comes from this sheet; the triggers give F = 13.03, p = 0.0007.
+  severity: major
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-false-alarm-rates
+- kind: other
+  about: data
+  statement: The human probabilistic learning task has four blocks of 50 trials at 80, 60, 70 and 50%
+    in all 54 behaviour sheets, where the paper describes three blocks of 80 trials at 80/20, 70/30 and
+    60/40. The block at 50% is not mentioned in the paper.
+  severity: major
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-plt-design
+- kind: data_missing
+  statement: The recordings of sub-001, sub-002 and sub-003 have almost no 1 s markers (code 116) and
+    no level displays (code 121) in the progressive ratio task, so its EEG analysis and breakpoint cannot
+    be computed from them. sub-001 also has 433 5C-CPT stimuli in place of 216 and 2 probabilistic learning
+    trials in place of 200. No note says so.
+  severity: major
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-prbt-markers-missing
+- kind: metadata_insufficient
+  statement: The mouse data are not described. The README says only that there are mouse data in the code
+    folder. The number of mice, their sexes, the leads, the units, the event names and the tasks are not
+    given; the sexes of the first cohort are only in comments of the Matlab code (LEC and LEC3 males,
+    LEC2 and LEC4 females).
+  severity: major
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-mice-undescribed
+- kind: data_missing
+  statement: The mouse pre-training data (five-choice serial reaction time task), which the paper reports
+    in its supplement and Figure S1, are not in the dataset, although the paper says all data are.
+  severity: major
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-files-absent
+- kind: other
+  about: data
+  statement: The timing in the human 5C-CPT differs from the paper. The mask follows the stimulus by about
+    105 ms in place of 10 ms, and the trigger for a correct rejection comes about 1.59 s after the stimulus,
+    where the response window is given as 1 s; 160 of 9092 hits are later than 1 s.
+  severity: minor
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-cpt-timing
+- kind: other
+  about: data
+  statement: Mouse group LEC2 (females) did the 5C-CPT with response windows of 2 and 4 s, by the event
+    names, where the paper gives 1.5 and 3 s for all mice.
+  severity: minor
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-false-alarm-events-missing
+- kind: metadata_insufficient
+  statement: Many event codes in the human events files have no name (among them 118, 119, 121 and 122
+    of the progressive ratio task and 46, 47, 50, 56 and 57), and eeg.json gives 0 EOG channels while
+    EXG5 and EXG6 hold the vertical EOG.
+  severity: minor
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-event-names
+- kind: methods_unavailable
+  statement: Which independent components were removed from each subject's EEG is not available. Step2_Process_UH2.m
+    reads them from ICAs.xlsx (and ICAs_PRBP.xlsx for the progressive ratio task), which are not deposited,
+    and the paper gives no rule. Question for the authors. Can these two files be shared, or can you say
+    how the components were chosen from the proposals of APPLE_UH2.m? This attempt removed those that
+    match the vertical EOG; the human EEG claims gave the same outcome with the frontopolar template's
+    components removed too and with none removed.
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: finding-files-absent
+- kind: code_mismatch
+  statement: The code computes the mouse breakpoint (UH2_PRBP_LEC1234.m) by matching the number of stimuli
+    shown to the cumulative number of touches in the schedule, which gives about 4. The Methods define
+    it as the last ratio completed with a step every three trials, which gives a mean of 23.77. Question
+    for the authors. Which is meant?
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:prbt-mouse-breakpoint
+- kind: code_mismatch
+  statement: The code for the second mouse cohort (UH3_PST_C2.m) computes accuracy without the unrewarded
+    choices of the 50% option. This gives about 80%, the paper's value; over all choices the better option
+    was chosen on 67.1% of trials.
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-mouse-cohort2-accuracy
+- kind: code_mismatch
+  statement: The Methods require 30 epochs per condition for mice. The code for the mouse 5C-CPT (UH2_5CCPT_LEC1234.m)
+    does not leave out the mice below it; its step for this blanks one frequency row. Only 2 of 18 mice
+    meet the rule, where the paper analyses 11.
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:cpt-mouse-theta-target-nontarget
+- kind: selection_undocumented
+  about: paper
+  statement: The paper does not say which units were left out of three analyses. Its 11 mice of the 5C-CPT
+    EEG include 3 females, while 9 females have the four conditions. Its 20 mice of the progressive ratio
+    EEG are those of the dataset with ten rewards but LEC4_3.0, which has 25; without it the paper's t
+    = 2.15 and F = 4.44 come out. The human ID 38 is absent from the authors' table of the progressive
+    ratio task and has a usable recording. Question for the authors. Why were these left out?
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:prbt-mouse-alpha-late-early
+- kind: code_mismatch
+  statement: The code uses two baselines. For humans it averages over all trials of a task (Step2_Process_UH2.m),
+    for mice over each condition's own trials (UH2_PST_LEC1234.m), and the paper does not say so. The
+    mouse delta effect is 0.53 dB (p = 0.027) with the second and -0.04 dB (p = 0.89) with the first;
+    the human theta interaction and the difference between hard and easy hits hold only with the first.
+    Question for the authors. Was the difference intended?
+  notebook: reproduce_cavanagh_2021.ipynb
+  output: claim:plt-mouse-delta-low-high
