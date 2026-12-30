@@ -1,55 +1,98 @@
-## Verifier report, round 2: Lohani, Moberly et al. 2022 on dandiset 001172 (0.260129.0829)
+# Verifier report, round 2: Lohani et al. (2022), DANDI:001172 draft
 
-The claims file has 26 claims. The attempt record has 26 outcomes: 12 reproduced, 8 partially_reproduced, 1 not_reproduced and 5 blocked (data_missing). The paper text (PMC10661869, BioC JSON and plain text) is saved in `paper/`.
+I read all executed outputs, the README, claims file, attempt record and paper text with its supplement, plus the new `meso.py` hemodynamic code. I did not re-run the notebook or any helper.
 
-### 1. Outcomes
+The claims file has 26 claims. The attempt record gives 10 reproduced, 9 partially reproduced, 3 not reproduced and 4 blocked. The README and summary tables match it, including the seven assumption marks.
 
-I agree with 25 of the 26 outcomes. The one I do not accept as it stands is fig2c-face-best-predictor-calcium (partially_reproduced).
+## 1. Outcomes and assumptions
 
-- **fig2c-face-best-predictor-calcium.** I don't dispute the arithmetic. With |speed|, wheel beats face in grabAM06 (0.147 vs 0.142, cell 35), so the result is partial. I dispute the reason for switching to |speed|. The record says "The paper's predictor is speed, so the main analysis now uses |WheelSpeed|". That is my round-1 point 3, and checked against the sources it was wrong:
-  - The Methods define speed as "a differential of distance" after unwrapping (paper/PMC10661869.txt, line 64), which keeps its sign.
-  - The paper's code computes it signed: `wheel_changepoints.m` line 50, `db1SpeedMpS = conv(diff(db1RunDistM)…)`. The code takes `abs` only for the threshold on mean epoch speed (line 135).
-  - The file's WheelSpeed is very likely that same series: the code's change-point method run on it recovers every WheelActivation epoch to the sample (cell 13).
-  - The code repository the attempt already uses as an input contains `Figure2Regression/Fig2RawData.mat`, the paper's own per-mouse R² values (6 × 52). For calcium, its single-variable face R² is above wheel in all 6 mice. If its rows 1 to 4 are grabAM05 to grabAM08 (not established), its wheel R² for mouse 1 is 0.0246 (calcium) and 0.0014 (ACh). This attempt gets 0.0253 and 0.0017 with signed speed for grabAM05, and 0.0483 and 0.0031 with |speed|. The other mice are mixed: for calcium, mice 3 and 4 sit closer to |speed|.
-  
-  On this evidence signed speed is the better-supported reading, and under it the claim is reproduced (cell 37). The outcome should either go back to reproduced with |speed| as the variant, or stay partial with a reason that matches the sources.
-- **allen-parcel-link (partially_reproduced).** I agree. The record says openly that the per-session reading was chosen after the data were seen, and that the per-movie reading would make it not reproduced.
+**I agree with all 26 outcomes.**
 
-### 2. Statements the printed outputs do not support
+| Claim | Outcome I agree with | Basis (cell) |
+|---|---|---|
+| allen-parcel-link | partially, assumed | 31 of 32 movies match; L-VISp is largest in 2 of 4 mice and a left visual parcel in 4 of 4 (8, 10) |
+| fig2a | reproduced | p = 1.9e-6 and 4.4e-6 (18) |
+| fig2b | reproduced | rho -0.716 and +0.575 (21) |
+| fig2c ACh | reproduced | 4 of 4 mice, p = 0.018 (24) |
+| fig2c calcium | reproduced | 4 of 4 mice, one by 0.0001 (27) |
+| s7 face onset | partially | Calcium 0.918 is above tolerance (32) |
+| s7 locomotion onset | partially | ACh p = 0.068; calcium 1.961 is above tolerance (35) |
+| s7 ACh same across onsets | reproduced, weak test | p = 0.868 (39) |
+| s7 calcium largest at locomotion | partially | 4 of 4 mice, p = 0.084 (42) |
+| s7 gradient of transients | reproduced | ACh p = 0.003 and 3.5e-5; calcium p = 0.98 and 0.66 (45) |
+| fig3c ACh, face | partially, assumed | LSD p = 0.065, paired t p = 0.076 (54) |
+| fig3c ACh, locomotion | reproduced, weak test | LSD p = 0.367, and at least 0.140 in all 24 variants (57) |
+| fig3c calcium | not reproduced, assumed | The order fails in grabAM07, 0.046 against 0.125 (60) |
+| s7 gradient, sustained | partially | ACh p = 8.6e-6; calcium p = 0.063 (63) |
+| fig3d | partially, assumed | 4 of 4 mice, p = 0.061 (66) |
+| fig4a up with face | not reproduced, assumed, undecided | 0 of 253 pairs (71) |
+| fig4a down with locomotion | reproduced | 158 pairs, 62% (74) |
+| fig4b up with face | reproduced | 104 pairs, 41% (77) |
+| fig4b down, posterior | reproduced | 38% of posterior against 5% of other pairs (80) |
+| fig5 up with face | partially, assumed | 2 to 6 of 23 parcels (84) |
+| fig5 down, frontal | not reproduced | No parcel passes; MOs corrected p = 0.51 (87) |
+| s3 hemodynamic correction | partially, assumed | ACh p = 0.0048, calcium p = 0.037, 4 of 4 mice each (92) |
+| fig3b, fig3e, s2, s8 | blocked, data_missing | No such objects, sessions or mice (97) |
 
-- **Cell 0 and README** say the run "takes about 13 minutes". Cell 82 prints "notebook ran in 16.5 min".
-- **Cell 81:** "Without grabAM06 … the tests across mice lose significance". The same cell's output (cell 80) has calcium locomotion minus high face at LSD p = 0.019, which is still significant.
-- **Cell 81:** "The anterior-posterior gradients stay (rho = -0.874 and 0.437)". The calcium gradient does not stay the same. It goes from not significant with 3 mice (p = 0.125, cell 61) to p = 0.037 without grabAM06 (cell 80), which would meet that half of the s7-ap-gradient-sustained criterion. The record's response for s7-ap-gradient-sustained gives only the rho values and leaves out this change.
-- **Summary (cell 83):** "without it the directions of Figures 3c and 3d hold but their tests across mice are not significant". Same issue: fig3c-calcium locomotion vs high face has p = 0.019 (cell 80).
-- **fig2c-calcium, record deviation and response:** "The paper's predictor is speed". The paper's speed is signed (see section 1).
-- **Minor, not shown by any output:**
-  - Cell 6, "The pattern fits the code's removal of saturated pixels".
-  - Cell 0, "6 visual stimulus sessions". Only 4 are opened.
-  - README, "streams about 110 GB".
-  - Cell 12, last sentence ("Locomotion onsets at lag 0 … tells a response from an offset"). It is unclear and backed by no output.
-- **Cell 19 oddity:** keeping the final quiescent period should only add face onsets, but grabAM08 goes from 30 to 29. Cell 20's "changes no other mouse by more than 1" is literally true but hides the fact that the count went down. This does not affect a conclusion.
+**The assumptions are stated and reasonable:**
+- **Including grabAM07 11262019.** The puff table now exists, and Supplemental Table 1 lists the session with 27.90 s.
+- **Leaving out the last quiet period.** This fits the paper's table in 10 of 10 sessions (105).
+- **Relaxing the mask rule.** This was done after the failure was seen. The notebook and the record say so, and give the strict outcome.
+- **The s3 choices.** The per-trial minimum follows the Methods. The pixel-wise form follows the Methods' one-pixel case. The code's measure is shown and fails for calcium (p = 0.193). The outcome could not exceed partial anyway, because the control mice are missing.
 
-I checked every other "**Result:**" sentence, the Summary, the README table and the record's notes and findings against the outputs, and they match.
+**Where the claims file misreads or lacks something:**
+- **Post hoc test.** The criteria define a pooled LSD. The paper's text does say "LSD", so the wording is faithful, but its own numbers exclude a pooled error (51).
+- **Transient gradient.** The file says the paper does not state which onsets. Supplemental Table 2 gives both.
+- **Air-puff table.** The statement that grabAM07 11262019 has none is out of date for this draft.
+- **s3-hemodynamic-correction.** There is no criterion. The statement also says better removal is "shown in GFP and mCherry control mice". For visual stimuli, Supplemental Table 2 gives pixel-wise against spatial p = 0.107 in GFP, and a non-significant ANOVA in mCherry (p = 0.059). In the control mice, only the GFP air-puff comparison is significant (p = 0.015). The record does not mention this.
 
-On my round-1 reasons: the `verifications` block carries every per-claim reason I gave in round 1, in my words or a close paraphrase, and the ones I attached to specific claims are there. Problems 9, 10, 12 and 14 do not appear in any reason. All four were marked as not affecting a conclusion, so this is acceptable. Problem 12 is discussed in cell 12.
+## 2. Sentences the numbers do not support
 
-### 3. Round-1 points
+**One error of substance, in the Summary (cell 107):**
 
-**Resolved:**
-- 1: mask agreement per movie is now shown for the vis-stim sessions, and the 263 pixels are located in R-AUD.
-- 2: per-mouse durations and a variant without grabAM06 were added, though cells 81 and 83 misdescribe the variant (above).
-- 4 and 5: the wording is fixed.
-- 6: a random-time null was added; all mice are above its 95th percentile.
-- 7: predictors are now scaled within training folds.
-- 8: exact Friedman p-values were added.
-- 11: the code's behaviour is shown, with a variant.
-- 13: the s3 notes were updated and a blue/violet correlation check was added.
-- 9, 10 and 14 needed no change.
-- 12 is described but not explained, which is acceptable.
+> "Without it three outcomes would differ under the main readings (`fig3c-calcium-sustained`, `fig3d-ach-frontal-above-visual`, `fig4a-ach-correlations-up-with-face`), and others under some of the other readings (`fig3c-ach-sustained-face`, `fig5-coupling-up-with-face`)."
 
-**Addressed, but the fix is wrong:**
-- 3: the switch to |speed| is not supported by the Methods or the code (section 1).
+It is four, not three. In cell 54, the row "claims file, puffs code, last quiet out, by session" is the main reading without that session. It gives LSD p = 0.048 and "reproduced" for `fig3c-ach-sustained-face`. The record's notes and deviations for that claim, and cell 55, should also say this directly. They give only "9 of 12 with 3 mice".
 
-**Remaining items that bear on a conclusion:**
-1. **fig2c-face-best-predictor-calcium.** Decide the wheel predictor from the sources: the code's signed `db1SpeedMpS` and the Methods' definition. Compare the per-mouse single-variable and ΔR² values with `Fig2RawData.mat`, after confirming its row-to-mouse mapping. This would also give the first external check of the ridgeMML port, which was still open from round 1. As one data point, in that file the calcium ΔR² of mouse 1 has pupil above face (0.026 vs 0.023), just as grabAM05 does here.
-2. **The robustness text without grabAM06** (cells 81 and 83, and the record response for s7-ap-gradient-sustained). Correct it to say that fig3c-calcium locomotion vs high face stays significant (p = 0.019) and that the calcium sustained-state gradient becomes significant (p = 0.037). The outcomes don't change, because the criteria fix the 3 mice, but the stated conclusion about robustness does.
+**Minor points:**
+- **Cell 91:** "and only at an offset of 499 frames". Cell 90 tests only one frame earlier and one later.
+- **Cell 85 and the record's fig5-up note:** "With the last quiet period kept it is 10" and "10 parcels". This holds for the claim's seed and three others. Seed +3000 gives 6 (84).
+- **README:** "The outcomes marked as assumptions depend on a choice that the paper leaves open or that changed with the data." This does not cover `allen-parcel-link`, where the claim's own rule was relaxed after it failed. The README should say so.
+- **README and cell 0:** "every claim is also shown without it" / "on the claims file's set without it". This is not so for `allen-parcel-link` and `s3-hemodynamic-correction`. Their deciding tests use visual sessions, so nothing changes.
+- **Cell 107:** "onset counts … follow the paper's Supplemental Table 1". This is true, as I checked against the supplement, but the notebook never prints the paper's counts.
+
+All other "Result" conclusions, summary entries, README statements and record notes agree with the outputs.
+
+**My round-1 reasons** are stated faithfully, mostly verbatim, with the B and C points attached to the right claims. One entry reads oddly: `s3-hemodynamic-correction` has `agrees: false` with `outcome: blocked`. My objection was to blocking the whole claim, since the ACh3.0 part was testable. The reason text makes that clear.
+
+## 3. Round-1 points
+
+| Point | Status |
+|---|---|
+| B1 post hoc test | Resolved. Both tests are applied, the pooled p-values are printed, and the calcium conclusion separates the two halves. |
+| B2 last quiet period | Resolved. The main analysis changed, and `fig3c-ach-sustained-face` is now partial. |
+| B3 one grabAM07 epoch | Resolved in the analysis (leave-one-out, "undecided" wording), except for the Summary count in section 2. |
+| B4 mask rule | Resolved in the notebook and record; not mentioned in the README. |
+| B5 hemodynamic correction | Resolved. The ACh3.0 part is tested. |
+| B6 onsets of the gradient | Resolved. |
+| B7 tolerances from 6 mice | Resolved. |
+| B8 and C, 1.0 s wheel differences | Resolved. Both epochs begin after the last imaging frame. The cause is still unknown, which the notebook says. |
+| C, Figure 2 values by mouse | Resolved (15). |
+| C, frame offset of 499 | Resolved to one frame (90). |
+| C, which pairs change | Partly resolved. Maps are printed, but not compared with Supplemental Table 3, and this is disclosed. |
+
+**What remains that bears on a conclusion:**
+1. Correct the "three outcomes" sentence, and state that `fig3c-ach-sustained-face` would be reproduced without grabAM07 11262019 under the main reading.
+2. Four outcomes still turn on that one session: fig3c ACh face, fig3c calcium, fig3d and fig4a-up. This is a limit of the data, not a fault in the analysis.
+
+No outcome needs to change.
+
+## 4. Critical findings
+
+**No finding is rated `critical`**, and I would not raise any to it. The outputs show no duplicated recording, misfiled session, wrong label or clock mismatch (5, 8). None of the findings gives `versions` or `fixed_in`.
+
+The given severities are reasonable: major for findings 1 and 2, minor for 3, 4 and 9.
+
+Two non-critical findings name a cell that does not show all they state:
+- **Finding 7 (filter length)** names `claim:s3-hemodynamic-correction`. The match to about 1e-6 is in cell 90, which has no tag; the tagged cell 92 does not show it. No output shows the point about subtracting each pixel's minimum.
+- **Finding 6 (post hoc test)** names `claim:fig3c-calcium-sustained`. Cell 60 shows 0.590 and 0.009, but the 0.249 is in untagged cell 51.

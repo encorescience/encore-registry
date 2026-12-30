@@ -1,532 +1,569 @@
-# 001172 · recorder · run 39171549090
+# lohani-2022 · recorder · run 52790620703
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-python tools/readme_row.py 001172 --write; git diff README.md; ls claims/001172 transcripts/001172; cat attempts/001172-lohani-2022-01.yaml; grep -n "^### " docs/pilot-notes.md | tail -6
-```
-
-```
-<persisted-output>
-Output too large (44.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/0d42658b-bb8e-4a5f-b44f-6ad2903f89da/tool-results/b6bxndefy.txt
-
-Preview (first 2KB):
-diff --git a/README.md b/README.md
-index 0fffd8b..e419374 100644
---- a/README.md
-+++ b/README.md
-@@ -94,6 +94,7 @@ please [open an issue](https://github.com/catalystneuro/reproduction-registry/is
- | [001075](https://dandiarchive.org/dandiset/001075) | [Randi et al. 2023](https://doi.org/10.1038/s41586-023-06683-4) | 4 | 4 (+1) | 0 (+1) | 7 | [`001075-randi-2023`](entries/001075-randi-2023) |
- | [001084](https://dandiarchive.org/dandiset/001084) | [Vu et al. 2024](https://doi.org/10.1016/j.neuron.2023.12.011) | 10 (+1) | 10 | 0 | 1 | [`001084-vu-2024`](entries/001084-vu-2024) |
- | [001170](https://dandiarchive.org/dandiset/001170) | [Ling et al. 2023](https://doi.org/10.1101/2023.04.24.538157) | 2 (+1) | 4 | 4 | 3 | [`001170-ling-2023`](entries/001170-ling-2023) |
-+| [001172](https://dandiarchive.org/dandiset/001172) | [Lohani et al. 2022](https://doi.org/10.1038/s41593-022-01202-6) | 13 | 7 | 1 | 5 | [`001172-lohani-2022`](entries/001172-lohani-2022) |
- 
- Counts are of claims that rest on the dandiset, including those that take
- names for its own codes from elsewhere. Claims that also use data from
-claims/001172:
-10.1038-s41593-022-01202-6.yaml
-
-transcripts/001172:
-[... 34 more lines not kept]
+git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5 | while read f; do echo "=== $f"; cat "$f"; done; echo; echo "=== knierim"; cat docs/pilot-notes/knierim-2000-02.md; echo "=== row"; python tools/readme_row.py lohani-2022; ls -la transcripts/lohani-2022 attempts/lohani* summaries | head -60; python - <<'E'
+import json
+d=json.load(open('targets/dandisets.json'))
+def w(o):
+    if isinstance(o,dict):
+        if '001172' in map(str,o.values()): print(json.dumps(o,indent=1))
+        for k,v in o.items():
+            if '001172' in k: print(k,json.dumps(v,indent=1))
+            w(v)
+    elif isinstance(o,list):
+        for v in o: w(v)
+w(d)
+E
 ```
 
 **Agent calls Bash**
 
 ```bash
-grep -n "^| Dandiset\|^|---\|^| ---" README.md | head; cat attempts/001172-lohani-2022-01.yaml; grep -n "^### " docs/pilot-notes.md | tail -6
-```
-
-```
-<persisted-output>
-Output too large (43.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/0d42658b-bb8e-4a5f-b44f-6ad2903f89da/tool-results/bah5caii9.txt
-
-Preview (first 2KB):
-49:| Dandiset | Paper | Reproduced | Partially | Not reproduced | Blocked | Entry |
-50:|---|---|---|---|---|---|---|
-schema_version: 1
-id: 001172-lohani-2022-01
-dandiset: "001172"
-dandiset_version: 0.260129.0829
-paper: doi:10.1038/s41593-022-01202-6
-date: 2026-10-18
-entry: 001172-lohani-2022
-provenance:
-  kind: agent
-  accountable:
-    name: CatalystNeuro
-  agent:
-    harness: Claude Code (GitHub Actions)
-    model: claude-opus-5-5
-[... 24 more lines not kept]
-```
-
-**Agent**
-
-The attempt file is large; I'll read it directly.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "attempts/001172-lohani-2022-01.yaml"
-}
-```
-
-```
-1	schema_version: 1
-2	id: 001172-lohani-2022-01
-3	dandiset: "001172"
-4	dandiset_version: 0.260129.0829
-5	paper: doi:10.1038/s41593-022-01202-6
-6	date: 2026-10-18
-7	entry: 001172-lohani-2022
-8	provenance:
-9	  kind: agent
-10	  accountable:
-11	    name: CatalystNeuro
-12	  agent:
-13	    harness: Claude Code (GitHub Actions)
-14	    model: claude-opus-5-5
-15	    protocol: pilot-7
-16	inputs:
-17	- what: The Allen parcel masks parcells_updated121519.mat and the brain mask brainMask.mat of the
-18	    paper's code, which name the pixels of the dandiset's atlas-registered ΔF/F. The procedures
-19	    (frame timing, locomotion change points, face normalisation, sustained states, onsets,
-20	    cross-correlation and permutation statistics) follow the same code where the Methods are silent.
-[... 745 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n "^### " docs/pilot-notes.md | tail -6; wc -l docs/pilot-notes.md; python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-d=d if isinstance(d,list) else d.get('dandisets',d)
-it=d if isinstance(d,list) else d.values()
-for e in it:
-  if '001172' in json.dumps(e): print(json.dumps(e,indent=1))"
-```
-
-```
-<persisted-output>
-Output too large (172.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/0d42658b-bb8e-4a5f-b44f-6ad2903f89da/tool-results/bankt9954.txt
-
-Preview (first 2KB):
-3039:### 000947, Schwab et al. 2020
-3132:### 000971, Seiler et al. 2022
-3233:### 001038, Azcorra et al. 2023
-3328:### 001075, Randi et al. 2023
-3423:### 001084, Vu et al. 2024
-3523:### 001170, Ling et al. 2023
-3631 docs/pilot-notes.md
-[
- {
-  "dandiset": "000003",
-  "name": "Physiological Properties and Behavioral Correlates of Hippocampal Granule Cells and Mossy Cells",
-  "published_version": "0.260218.2052",
-  "asset_count": 101,
-  "size_gb": 2559.25,
-  "data_standards": [
-   "Neurodata Without Borders (NWB)"
-[... 58 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-for e in d:
-  if e['dandiset']=='001172': print(json.dumps(e,indent=1))"
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "<string>", line 4, in <module>
-    if e['dandiset']=='001172': print(json.dumps(e,indent=1))
-       ~^^^^^^^^^^^^
-TypeError: string indices must be integers, not 'str'
+wc -c attempts/lohani-2022-02.yaml claims/lohani-2022.yaml transcripts/lohani-2022/*-report.md; cat claims/lohani-2022.yaml
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "docs/pilot-notes.md",
- "offset": 3233
+ "file_path": "attempts/lohani-2022-02.yaml",
+ "allow_large": true
 }
 ```
 
 ```
-3233	### 001038, Azcorra et al. 2023
-3234	
-3235	Sixteen claims reproduced, seven partially and one not reproduced on the
-3236	dandiset, none blocked. Five claims on data in other archives: two
-3237	reproduced, on the snRNA-seq count matrices in GEO (GSE222558), and three
-3238	blocked. Round 1 gave its own outcome for each claim from the notebook with
-3239	its conclusions removed and agreed with all 29, giving other reasons only for
-3240	the three blocked claims; the author kept `not_runnable` for the two claims
-3241	that need Seurat and LIGER in R and `other` for the histology claim, which
-3242	rests on manual cell counts that are not deposited, as the images are public
-3243	on Zenodo. After round 1, `fig5ab-transient-scaling` uses the recomputed onsets
-3244	that are also stored, which carry the code's exclusion after every reward
-3245	(241, 246 and 232% against 239, 266 and 222% before), and stays partially
-3246	reproduced. Round 2 agreed with all 29 and nothing was proposed, so there was
-3247	no third round. The paper reports that genetic subtypes of dopamine neurons
-3248	signal differently: Vglut2 and Calb1 axons in striatum show transients after
-3249	decelerations and respond to rewards and air puffs, Anxa1 axons show
-3250	transients after accelerations, have almost no reward response and decrease
-3251	to air puffs, the subtypes can be clustered from these responses, and somas in
-3252	SNc track their axons. The recording counts, the cross-correlations with
-[... 380 more lines not kept]
-```
+<persisted-output>
+Output too large (43.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/f1afad56-e4fd-4867-9a4c-9d7253811373/tool-results/bklnzi65j.txt
 
-**Agent calls Bash**
+Preview (first 2KB):
+=== docs/pilot-notes/abramson-2023-01.md
+# abramson-2023, Abramson et al. 2023
 
-```bash
-python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-d=d['dandisets'] if isinstance(d,dict) and 'dandisets' in d else d
-print(type(d), list(d)[:3] if isinstance(d,dict) else '')
-it=d.values() if isinstance(d,dict) else d
-for e in it:
-  if isinstance(e,dict) and e.get('dandiset')=='001172': print(json.dumps(e,indent=1))
-"; wc -w transcripts/001172/*report.md
+Ten claims reproduced on the dataset, three partially and three not
+reproduced; none is blocked. Seven outcomes rest on an assumption, the rule for
+keeping cells, which the paper leaves open: all 12 combinations of its readings
+were run, and where they differ the one whose counts are closest to the paper's
+444 and 235 cells (acb) decides, as the claims file directs. Both verification
+rounds agreed with all 16 outcomes and nothing was proposed after the second,
+so there was no third round. It pins version 288013. The paper, Abramson,
+Kraus, White, Hasselmo, Morris and Derdikman, "Flexible coding of time or
+distance in hippocampal cells" (eLife 12:e83930), re-analyses CA1 recordings of
+Kraus et al. (2013) from six rats running on a treadmill for a fixed time or a
+fixed distance, and reports that distance cells are the majority in
+fixed-distance sessions (67%) and time cells in fixed-time sessions (68%). The
+claims were written from the version of record and the authors' code, without
+[... 14 more lines not kept]
 ```
 
 ```
-<class 'dict'> ['schema_version', 'generated', 'source']
-  771 transcripts/001172/author-report.md
-  605 transcripts/001172/author-revise-1-report.md
-  510 transcripts/001172/author-revise-2-report.md
-  224 transcripts/001172/author-revise-3-report.md
- 1750 transcripts/001172/verifier-1-report.md
- 1037 transcripts/001172/verifier-2-report.md
-  514 transcripts/001172/verifier-3-report.md
- 5411 total
-```
-
-**Agent calls Bash**
-
-```bash
-python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-print(list(d))
-for k,v in d.items():
-  if isinstance(v,list):
-    for e in v:
-      if isinstance(e,dict) and e.get('dandiset')=='001172': print(json.dumps(e,indent=1))
-"; cat transcripts/001172/author-report.md transcripts/001172/author-revise-1-report.md
-```
-
-```
-['schema_version', 'generated', 'source', 'counts', 'targets']
-{
- "dandiset": "001172",
- "name": "Dual-color mesoscopic imaging of both ACh and calcium across the neocortex of awake mice.",
- "published_version": "0.260129.0829",
- "asset_count": 32,
- "size_gb": 700.01,
- "data_standards": [
-  "Neurodata Without Borders (NWB)"
- ],
- "species": [
-  "Mus musculus - House mouse"
- ],
- "approaches": [
-  "microscopy approach; cell population imaging",
-  "behavioral approach"
- ],
- "papers": [
-  {
-   "doi": "10.1038/s41593-022-01202-6",
-[... 83 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/001172; cat author-revise-2-report.md author-revise-3-report.md verifier-3-report.md; head -c 5000 verifier-1-report.md; echo ----; head -c 4000 verifier-2-report.md
+1	schema_version: 3
+2	id: lohani-2022-02
+3	datasets:
+4	- archive: dandi
+5	  id: '001172'
+6	  version: draft
+7	  modified: '2026-12-04T01:42:09.756976Z'
+8	  relation: primary
+9	paper: doi:10.1038/s41593-022-01202-6
+10	date: '2026-12-30'
+11	entry: lohani-2022
+12	provenance:
+13	  kind: agent
+14	  accountable:
+15	    name: CatalystNeuro
+16	  agent:
+17	    harness: Claude Code
+18	    model: claude-opus-5-6
+19	    protocol: pilot-20
+20	  runner:
+[... 1010 more lines not kept]
 ```
 
 ```
-No outcome changed in this round. I'm proposing one change, for fig2c-face-best-predictor-calcium, which a third round needs to review. The entry re-ran cleanly with `python tools/entry.py all` (0 check errors, notebook passes in 17.1 min), and the numbers came out the same in both runs.
+<persisted-output>
+Output too large (30.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/f1afad56-e4fd-4867-9a4c-9d7253811373/tool-results/bclrs8nt6.txt
 
-**Proposed change of outcome**
-- **fig2c-face-best-predictor-calcium:** the record keeps `partially_reproduced` and proposes `reproduced`. The verifier was right that the paper's speed is signed. The Methods define it as "a differential of distance", and the code's `wheel_changepoints.m` keeps the sign. My switch to |speed| after round 1 was a mistake.
-  - The main regression now uses the signed WheelSpeed, and |speed| is a variant.
-  - With signed speed, face PC1 is the best single variable in all 4 mice (Friedman p = 0.018). Its unique contribution is also the largest in all 4, though in grabAM05 only by 0.002 over pupil.
-
-**Comparison with the paper's own values**
-- I added a check against `Fig2RawData.mat` from the paper's code repository, with a small loader in `meso.py`. Rows are matched to mice by comparing full-model R² across the 23 left parcels.
-- Rows 1, 3 and 4 match grabAM05, grabAM07 and grabAM08 closely (Spearman 0.94 to 0.98 for both signals). grabAM06 has no clear row.
-- For those three mice, our mean full-model R² is close to the paper's. This is the first outside check of the ridge regression port.
-- grabAM05 is the one mouse where the two speed readings differ clearly, and it matches signed speed: calcium wheel R² is 0.0246 in the paper's file, 0.0253 here with signed speed and 0.0483 with |speed|. grabAM07 and grabAM08 don't favour either reading.
-
-**Corrected text**
-- **Robustness without grabAM06:** the conclusion, summary and record now say:
-  - calcium locomotion above high face stays significant (p = 0.019);
-  - the calcium sustained-state gradient becomes significant (p = 0.037). With 2 mice that would meet the calcium half of the s7-ap-gradient-sustained
-[... 119 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  head -40 claims/001172/*.yaml; grep -n "^  statement\|^- id\|^  - id" claims/001172/*.yaml | head -60
-```
-
-```
+Preview (first 2KB):
+ 67176 attempts/lohani-2022-02.yaml
+ 31280 claims/lohani-2022.yaml
+  6361 transcripts/lohani-2022/author-report.md
+  2671 transcripts/lohani-2022/author-revise-1-report.md
+  2138 transcripts/lohani-2022/author-revise-2-report.md
+  3637 transcripts/lohani-2022/reconcile-report.md
+ 10447 transcripts/lohani-2022/verifier-1-report.md
+  8330 transcripts/lohani-2022/verifier-2-report.md
+132040 total
 # Claims for Lohani, Moberly et al. (2022) on dandiset 001172.
 # Source: the accepted author manuscript in PubMed Central (PMC10661869), full text, read from its
 # Results, figure legends and Methods. The version of record is not open access.
+# Quotes and statistics added 2026-10-19 from the full text (PMC10661869, JATS XML via NCBI E-utilities).
 #
 # When these criteria were written, the author had seen the data check only, run outside the
 # notebook while preparing: the file list, the metadata and every dataset of the files, the frame
-# counts of all 16 sessions, the stimulus and air-puff tables, the match of the ΔF/F brain mask to
-# the paper code's brainMask.mat (rotated by 180 degrees), and, on one session (grabAM05,
-# 11222019 spont), the frame offset between raw and ΔF/F movies (499 frames), the lag between
-# wheel speed and the calcium signal under the files' timing (499 frames), the lag between
-# FaceMap PC1 and wheel speed under the files' timestamps and under the camera pulses, and the
-# identity of the parcellated series (calcium, 150 frames later than the ΔF/F). No claim's
-# analysis had been run.
-#
-# The author also read the paper's code (github.com/cardin-higley-lab/Lohani_Moberly_et_al_2022,
-# commit c337686fb3776112f1609ec1a19256d277c930fd) and the conversion code
-# (github.com/catalystneuro/higley-lab-to-nwb, commit 20c40d39412e7c94219438f33cae52a765ba3d87).
-#
-# The dandiset holds 4 of the paper's 6 ACh3.0 and jRCaMP1b mice (grabAM05 to grabAM08; the code
-# lists grabAM05 to grabAM10), with spontaneous, air-puff and visual stimulus sessions. It holds
-[... 72 more lines not kept]
+[... 16 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/f1afad56-e4fd-4867-9a4c-9d7253811373/tool-results/bklnzi65j.txt",
+ "allow_large": true
+}
+```
+
+```
+1	=== docs/pilot-notes/abramson-2023-01.md
+2	# abramson-2023, Abramson et al. 2023
+3	
+4	Ten claims reproduced on the dataset, three partially and three not
+5	reproduced; none is blocked. Seven outcomes rest on an assumption, the rule for
+6	keeping cells, which the paper leaves open: all 12 combinations of its readings
+7	were run, and where they differ the one whose counts are closest to the paper's
+8	444 and 235 cells (acb) decides, as the claims file directs. Both verification
+9	rounds agreed with all 16 outcomes and nothing was proposed after the second,
+10	so there was no third round. It pins version 288013. The paper, Abramson,
+11	Kraus, White, Hasselmo, Morris and Derdikman, "Flexible coding of time or
+12	distance in hippocampal cells" (eLife 12:e83930), re-analyses CA1 recordings of
+13	Kraus et al. (2013) from six rats running on a treadmill for a fixed time or a
+14	fixed distance, and reports that distance cells are the majority in
+15	fixed-distance sessions (67%) and time cells in fixed-time sessions (68%). The
+16	claims were written from the version of record and the authors' code, without
+17	the figure images, so counts printed only in figures are not held to a value.
+18	Every claim could be tested, but on 15 of the paper's 18 sessions, and rat
+19	BK49's own dependence on session type could not. Cell type depends on session
+20	type in every reading (chi-square 28.2, p = 1.1e-07 in the adopted one, against
+[... 629 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "claims/lohani-2022.yaml",
+ "allow_large": true
+}
+```
+
+```
+1	# Claims for Lohani, Moberly et al. (2022) on dandiset 001172.
+2	# Source: the accepted author manuscript in PubMed Central (PMC10661869), full text, read from its
+3	# Results, figure legends and Methods. The version of record is not open access.
+4	# Quotes and statistics added 2026-10-19 from the full text (PMC10661869, JATS XML via NCBI E-utilities).
+5	#
+6	# When these criteria were written, the author had seen the data check only, run outside the
+7	# notebook while preparing: the file list, the metadata and every dataset of the files, the frame
+8	# counts of all 16 sessions, the stimulus and air-puff tables, the match of the ΔF/F brain mask to
+9	# the paper code's brainMask.mat (rotated by 180 degrees), and, on one session (grabAM05,
+10	# 11222019 spont), the frame offset between raw and ΔF/F movies (499 frames), the lag between
+11	# wheel speed and the calcium signal under the files' timing (499 frames), the lag between
+12	# FaceMap PC1 and wheel speed under the files' timestamps and under the camera pulses, and the
+13	# identity of the parcellated series (calcium, 150 frames later than the ΔF/F). No claim's
+14	# analysis had been run.
+15	#
+16	# The author also read the paper's code (github.com/cardin-higley-lab/Lohani_Moberly_et_al_2022,
+17	# commit c337686fb3776112f1609ec1a19256d277c930fd) and the conversion code
+18	# (github.com/catalystneuro/higley-lab-to-nwb, commit 20c40d39412e7c94219438f33cae52a765ba3d87).
+19	#
+20	# The dandiset holds 4 of the paper's 6 ACh3.0 and jRCaMP1b mice (grabAM05 to grabAM08; the code
+[... 548 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat >> docs/pilot-notes.md <<'EOF'
-
-### 001172, Lohani et al. 2022
-
-Thirteen claims reproduced, seven partially, one not reproduced and five
-blocked on the dandiset. Round 1 gave its own outcome for each claim from the
-notebook with its conclusions removed and agreed with all 26, but noted that
-the wheel predictor of the Figure 2 regressions was signed speed while the
-paper says locomotion speed. The author then made |speed| the main predictor,
-under which wheel speed beats face PC1 in grabAM06 (0.147 against 0.142), and
-lowered `fig2c-face-best-predictor-calcium` to partially reproduced. Round 2
-agreed with 25 of the 26 and disputed that reason: the Methods define speed as
-a differential of distance, which keeps the sign, and the paper's
-`wheel_changepoints.m` uses a signed `db1SpeedMpS`. The author returned to
-signed speed, added a comparison with the paper's own per-mouse R2 values in
-`Fig2RawData.mat`, where the row matched to grabAM05 gives a calcium wheel R2
-of 0.0246 against 0.0253 here with signed speed and 0.0483 with |speed|, and
-proposed reproduced. A third round reviewed only that proposal and agreed, and
-the claim is reproduced. The paper images ACh (ACh3.0) and calcium (jRCaMP1b)
-together across the dorsal neocortex of awake mice, and reports that facial
-movement and locomotion relate to both signals with opposite
-anterior-posterior gradients, that transients and sustained states differ
-across areas, and that correlations between areas and the coupling of ACh and
-calcium change with behavioural state. The link to the paper's Allen parcel
-masks, the regressions of Figure 2, the transients at face and locomotion
-onsets, the sustained states, the correlations between areas and the
-ACh-calcium coupling were tested. The ECoG, scopolamine, hemodynamic
-correction, sensor validation and cholinergic axon claims are blocked as
-`data_missing`. `fig5-coupling-down-frontal-with-locomotion` is not
-reproduced: coupling is lower with locomotion in all 23 parcels but no parcel
-decreases significantly at q = 0.01, and the largest decreases are in PTLp and
-SSp-tr, not frontal cortex. Some outcomes rest on weak ground:
-`allen-parcel-link` is partially reproduced under a per-session reading of its
-mask criterion chosen after one movie was seen to fail it per movie (0.996
-against 0.999), which would make it not reproduced; the claims of Figures 3 to
-5 rest on 3 mice, and without grabAM06, which contributes 2 epochs per state,
-the LSD p of `fig3c-ach-sustained-face` is 0.207 and the paired t p of
-`fig3d-ach-frontal-above-visual` is 0.247; `fig3c-ach-locomotion-no-further-increase`
-is an absence result where locomotion exceeds high face in all 3 mice; and
-the ACh mean of `s7-face-onset-transients` is inside tolerance by 0.002. The
-author used the author manuscript in PubMed Central (PMC10661869) and took the
-parcel masks and the procedures the Methods leave open from the paper's code
-at commit c337686.
-
-The dandiset was converted by CatalystNeuro (catalystneuro/higley-lab-to-nwb).
-It holds 4 of the 6 ACh3.0 and jRCaMP1b mice of the paper's code (grabAM05 to
-grabAM08) and no ECoG, drug sessions, control mice or ChAT-GCaMP6s mice, so
-five of the paper's findings cannot be tested. The ΔF/F series are given the
-starting time of raw frame 0 while their frame 0 is raw frame 499, so their
-times are 49.9 s early in every session. The FaceMap, pupil, eye and video
-timestamps are spaced 111 ms where the camera pulses are 100 ms apart, span
-about 10% longer than the session and end with two values equal to the first
-camera pulse; with them face movement and wheel speed are misaligned by 23 to
-60 s, and with frame i at camera pulse i, as the paper's code does, they
-align. RoiResponseSeriesParcellated holds the calcium ΔF/F but its
-segmentation is linked to the ACh imaging plane, its image masks are
-transposed relative to the ΔF/F images, and its starting time is 64.9 s before
-its first frame. The ΔF/F descriptions mention detrending only, while the blue
-and green ΔF/F are also hemodynamically corrected and registered to the Allen
-atlas, rotated by 180 degrees; the Allen parcels the paper analyses are not in
-the files, and the parcellation that is there is a functional one with 89 to
-107 ROIs per session and no area names. Other findings: in the VisualStimulus
-tables the columns from `stimulus_size` on are shifted by one, and the tables
-do not say where the monitor stood relative to the mouse; the air-puff session
-grabAM07 11262019 has no Airpuff table, and no puff in the other tables (29
-puffs) is followed by a locomotion onset within 5 s, which fits the code
-keeping only puffs without running, a selection the files do not state;
-WheelSpeed and pupil_area have the unit "unknown", and WheelSpeed is signed,
-which its description does not say; and in the calcium ΔF/F of grabAM08
-11232019 spont 263 pixels inside the brain mask, all in the right AUD parcel,
-are zero in every frame.
-
-The notebook ran in 716 s in the first clean run, 12.1 minutes after round 1,
-17.1 minutes after round 2 and 1047 s after round 3. One development run
-failed because the helper module was missing from the scratch directory, and a
-request to delete an empty harness directory in the entry was denied. Round 2
-also found statements the outputs did not support, among them that the tests
-across mice lose significance without grabAM06, where calcium locomotion above
-high face stays at p = 0.019 and the calcium sustained-state gradient becomes
-significant (p = 0.037), a runtime of 13 minutes and a data size of 110 GB,
-and these were corrected or removed. Untracked files in the repository root
-that the author did not create were left alone. The author's points on the
-protocol: a link criterion found ambiguous after the analysis, with no rule
-for a link claim that fails on one movie when 21 claims depend on it; parcel
-masks that name pixels but bring no measurements, which `with_labels` does not
-exactly cover; paired tests that cannot reach p < 0.05 with 4 mice; the
-paper's uncertainty given as mean ± SEM; no rule for leaving out a session
-whose event table is missing or for how few mice is too few; no rule for whose
-timing convention to use once the file times are shown wrong; and a 10-minute
-runtime aim the streamed data volume rules out.
-EOF
-git status --short
+cd transcripts/lohani-2022; cat author-report.md author-revise-1-report.md author-revise-2-report.md reconcile-report.md
 ```
 
 ```
-M README.md
- M docs/pilot-notes.md
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? scripts
+The attempt is finished: 26 claims, of which 11 reproduced, 7 partially reproduced, 3 not reproduced and 5 blocked. The entry passes its checks and ran clean from a fresh environment. The handover package is built, and nothing was committed or pushed. I saw no earlier attempt's results.
+
+## 1. Outcomes
+
+"(A)" marks an outcome that rests on a stated assumption.
+
+| Claim | Outcome | Key numbers |
+|---|---|---|
+| `allen-parcel-link` | Partial (A) | Masks fit under one orientation only; left VISp has the largest response in 2 of 4 mice |
+| `fig2a-r2-differs-across-areas` | Reproduced | p = 1.9e-6 (ACh), 4.4e-6 (calcium) |
+| `fig2b-ap-gradient-inverted` | Reproduced | rho -0.716 (ACh), 0.575 (calcium) |
+| `fig2c-face-best-predictor-ach` | Reproduced | 4 of 4 mice, p = 0.018 |
+| `fig2c-face-best-predictor-calcium` | Reproduced | 4 of 4 mice, but one by only 0.0001 in R² |
+| `s7-face-onset-transients` | Partial | ACh 0.726%; calcium 0.918%, above tolerance |
+| `s7-locomotion-onset-transients` | Partial | ACh 0.762%, p = 0.068; calcium 1.961%, above tolerance |
+| `s7-ach-transients-same-across-states` | Reproduced | p = 0.868 |
+| `s7-calcium-transients-largest-at-locomotion` | Partial | 4 of 4 mice, p = 0.084 |
+| `s7-ap-gradient-transients` | Reproduced | ACh rho -0.595 and -0.752; calcium not significant |
+| `fig3c-ach-sustained-face` | Reproduced (A) | -0.103% to 0.121%, p = 0.042; 11 of 24 variants reproduce, 13 are partial |
+| `fig3c-ach-locomotion-no-further-increase` | Reproduced | p = 0.461 |
+[... 156 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 79,82p claims/001172/*.yaml; sed -i 's/exactly cover; paired tests that cannot reach/exactly cover; signed-rank tests that cannot reach/' docs/pilot-notes.md; grep -c "signed-rank tests that cannot" docs/pilot-notes.md; grep -n "—\|rather" <(tail -95 docs/pilot-notes.md)
+cat transcripts/lohani-2022/verifier-1-report.md transcripts/lohani-2022/verifier-2-report.md
 ```
 
 ```
-statement: The coupling of behaviour to fluorescence has anterior-posterior gradients that are
-    inverted between the signals, with ACh most strongly linked to behaviour in frontal areas and
-    calcium in posterior areas.
-  source: Results, Calcium and cholinergic signals encode behavioral state; Figure 2b
-1
+Exit code 2
+cat: transcripts/lohani-2022/verifier-1-report.md: No such file or directory
+cat: transcripts/lohani-2022/verifier-2-report.md: No such file or directory
+```
+
+**Agent calls Bash**
+
+```bash
+cd  && cat transcripts/lohani-2022/verifier-1-report.md transcripts/lohani-2022/verifier-2-report.md
+```
+
+```
+# Verifier report, round 1: Lohani et al. (2022), DANDI:001172 draft
+
+I read all executed outputs, ran `meso.py` helpers on synthetic data, and read the paper's text, its supplement and the linked code at commit c337686. I also queried the archive. I did not re-run the notebook.
+
+The claims file has 26 claims: 21 tested and 5 treated as blocked. My outcomes for the 21 are 10 reproduced, 8 partially reproduced and 3 not reproduced.
+
+**Reference analysis.** For the sustained-state claims I use all sessions, puffs "code", last quiet period **left out**. This is the only reading that matches Supplemental Table 1 (see B2).
+
+## A. Outcomes
+
+| Claim | Outcome | Reason |
+|---|---|---|
+| allen-parcel-link | partially_reproduced | The mask matches under rot180 only (100% in 31 of 32 movies, best other 98.18%). One calcium movie is at 99.6%, below the 99.9% rule (B4). L-VISp is largest in 2 of 4 mice (3 needed), a left visual parcel is largest in 4 of 4, and left is above right in 4 of 4. |
+| fig2a-r2-differs-across-areas | reproduced | Friedman p = 1.9e-6 (ACh) and 4.4e-6 (calcium). |
+| fig2b-ap-gradient-inverted | reproduced | ACh rho = -0.716, p = 0.00012; calcium rho = +0.575, p = 0.0041. The paper has -0.871 and +0.574. |
+| fig2c-face-best-predictor-ach | reproduced | p = 0.018, face highest in 4 of 4 mice. ΔR² agrees (p = 0.039). |
+| fig2c-face-best-predictor-calcium | reproduced, fragile | p = 0.018, face highest in 4 of 4, but by 0.0884 to 0.0883 over wheel in grabAM07. The pooled-R² variant gives 3 of 4. |
+| s7-face-onset-transients | partially_reproduced | Both are above 0 (p = 0.009 and 0.006). ACh 0.726 is within tolerance; calcium 0.918 is outside 0.69 ± 0.15. |
+| s7-locomotion-onset-transients | partially_reproduced | Both are positive in every mouse. ACh 0.762 is within tolerance but p = 0.068; calcium 1.96 is outside 1.50 ± 0.11. |
+| s7-ach-transients-same-across-states | reproduced | Onset type p = 0.868. This is weak evidence of absence: n = 4, and per-mouse 
+[... 167 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+head -qn 1 docs/pilot-notes/*-02.md | tail -n 25; ls docs/pilot-notes | grep lohani; cat summaries/README.md summaries/abramson-2023-01.md summaries/azcorra-2023-02.md summaries/asari-2009-02.md; cat docs/pilot-notes/azcorra-2023-02.md; git status --short
+```
+
+```
+# 000691, Scherrer et al. 2023, second attempt
+# schwab-2020, Schwab et al. 2020, second attempt
+# 001271, Semenov et al. 2025
+# 001516, Semenov et al. 2026
+# senzai-2017, Senzai et al. 2017, second attempt
+# siegle-2021, Siegle et al. 2021, again (blind repeat of siegle-2021-01)
+# 001276, Silkuniene et al. 2025
+# sylwestrak-2022, Sylwestrak et al. 2022, second attempt
+# tang-2025, Tang et al. 2025, second attempt
+# tingley-2018 again, Tingley et al. 2018
+# tingley-2019, Tingley et al. 2019, second attempt
+# valero-2022, Valero et al. 2022, again on version 0.261203.0131
+# vu-2024, Vu et al. 2024, second attempt
+# wang-2025, Wang et al. 2025, second attempt
+# crcns-fcx-1, Watson et al. 2016
+# xiao-2024, Xiao et al. 2024, second attempt
+# yang-2025, Yang et al. 2025, second attempt
+# yang-2025-integrator, Yang et al. 2025, second attempt
+# yang-2026-electrophysiological, Yang et al. 2026, second attempt
+# yang-2026-flexible, Yang et al. 2026, second attempt
+[... 135 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > docs/pilot-notes/lohani-2022-02.md <<'E'
+# lohani-2022, Lohani et al. 2022, second attempt
+
+Ten claims reproduced on the dataset, eight partially, three not reproduced and
+four blocked, all four for missing data; the link claim `allen-parcel-link`,
+that the paper's Allen parcel masks can be laid on the files' pixels, is counted
+apart and partially reproduced. Seven outcomes rest on an assumption, the link
+claim among them. The first verification round agreed with 24 of the 26 outcomes
+and gave `fig3c-ach-sustained-face` as partially reproduced where the record had
+reproduced, and held that `s3-hemodynamic-correction`, which the record had
+blocked, could be tested in part; the author took both, and the second is now
+partially reproduced. The second round agreed with all 26 and nothing was
+proposed after it, so there was no third round. The attempt pins `draft`,
+modified on 2026-12-04. The paper, Lohani, Moberly et al., "Spatiotemporally
+heterogeneous coordination of cholinergic and neocortical activity"
+(doi:10.1038/s41593-022-01202-6), images acetylcholine (ACh3.0) and calcium
+(jRCaMP1b) together across the neocortex of awake mice, and reports that
+behavioral state is linked most strongly to ACh in frontal and to calcium in
+posterior areas, that facial movement is the best predictor of both, and that
+facial movement and locomotion change the correlations between areas and between
+the two signals. The claims were written from the accepted manuscript in PubMed
+Central, as the version of record is not open access. The imaging claims could
+be tested on 4 of the paper's 6 mice; the ECoG, scopolamine, sensor validation
+and cholinergic axon claims could not, and the hemodynamic correction only in
+the ACh3.0 mice. The gradients of the regression are inverted as reported (rho
+-0.716 for ACh and 0.575 for calcium, against -0.871 and 0.574), and face
+movement predicts both signals best in 4 of 4 mice, though for calcium by 0.0001
+in R2 in grabAM07. Locomotion lowers ACh correlations in 158 of 253 pairs, and
+face movement raises calcium correlations in 104. `fig5-coupling-up-with-face`
+is partial with 2 of 23 parcels where the criterion asks for 12, and
+`fig5-coupling-down-frontal-with-locomotion` finds no parcel, the largest
+decrease being in MOs (uncorrected p = 0.006, corrected 0.51). Four outcomes
+turn on one session, grabAM07 11262019, which the claims file leaves out for
+want of an air-puff table that the draft now has, and which gives that mouse its
+only matched epoch: without it `fig3c-ach-sustained-face`,
+`fig3d-ach-frontal-above-visual` and `fig4a-ach-correlations-up-with-face` would
+be reproduced and `fig3c-calcium-sustained` partially reproduced. The record
+calls the rise of ACh correlations with face movement undecided by these data:
+0 of 253 pairs pass with 10,000 permutations, where 16 must reach the smallest
+possible p before any does, and 10 to 12 pass with 100,000. The two claims of no
+difference in ACh between face movement and locomotion reproduce with weak
+support, and the tolerances are the paper's SEM over 6 mice applied to 4. The
+link claim is partial under a mask rule relaxed after one of 32 movies failed
+it; read strictly it would be not reproduced. Round 1 also found that the epochs
+match the paper's Supplemental Table 1 only when the quiet period after the last
+run is left out, which became the main analysis, and that the paper's code runs
+paired t-tests where the criterion uses a pooled LSD, so both are now shown;
+tables leaving out each mouse and a comparison with the published Figure 2
+values were added. Round 2 found that the summary counted three outcomes
+depending on that session where there are four, and that two findings named cells
+that did not show all they state, which were corrected. Against the first
+attempt five outcomes changed: `fig3c-calcium-sustained` from partially to not
+reproduced, `fig3d-ach-frontal-above-visual` from reproduced to partially and
+`fig4a-ach-correlations-up-with-face` from reproduced to not reproduced, all
+three because the draft has the air-puff table of that session;
+`fig3c-ach-sustained-face` from reproduced to partially, from the reading of the
+last quiet period together with that session; and `s3-hemodynamic-correction`
+from blocked to partially, as the signals were rebuilt from the raw movies. The
+attempt was blind to the first. Five questions went to a reader in
+`questions/lohani-2022.yaml`. The notebook ran in 225 s at first, 1,147 s after
+round 1 and 1,025 s after round 2. No model fit or claim test failed, though a
+few of the author's scripts crashed during development and were fixed;
+Supplemental Table 3 could not be downloaded, so the significant pairs are not
+compared with it.
+
+The dataset was converted by CatalystNeuro (catalystneuro/higley-lab-to-nwb). It
+holds 4 of the paper's 6 ACh3.0 and jRCaMP1b mice and none of the data behind
+the ECoG, pharmacology, control mouse (GFP, mCherry), sensor validation and
+cholinergic axon results, so four of the 26 claims cannot be tested and a fifth
+only in the ACh3.0 mice (major). Three sessions of the four mice that the paper
+analysed are also missing, one of grabAM06 and two of grabAM08 (major). The
+other findings on the data are minor. The control dF/F (`DfOverFControl`) is
+smoothed in time over five raw frames, a Gaussian with an SD of one frame, which
+neither its description nor the paper's Methods or code says. In the calcium
+dF/F of grabAM08 11232019-spont, 263 of the 401 pixels of right auditory cortex
+are NaN in every frame read, which the files do not mention, so the stored R-AUD
+trace averages the other 138. The files with visual stimuli do not say on which
+side of the mouse the monitor stood, the sex of all four mice is U, and the age
+is the same range, P60D/P100D, for all. Of the first attempt's eleven findings,
+eight are fixed (the times of the dF/F movies and of the face, pupil, eye and
+video series, the parcellated series, the dF/F descriptions and Allen parcels,
+the visual stimulus columns, the missing air-puff table, the selection of puffs,
+and the units and sign of wheel speed), one is partly fixed (the pixels without
+calcium data, zeros before and NaN now) and two are still present (the side of
+the monitor, the missing mice and data). In the paper's code, the script for
+sustained states keeps the quiet period after the last run, while Supplemental
+Table 1 fits only without it (24.20 s for grabAM05 11222019-spont, where the
+script gives 29.20 s); paired t-tests are run where the paper names LSD, and a
+pooled LSD on the paper's calcium numbers would give p = 0.249 for high against
+low face where it reports 0.020; and the baseline filter has a length of 1000
+where the Methods give 100, with the files' control dF/F matching the longer
+one. The questions put to the paper's authors are whether the quiet period after
+the last run was left out, whether epochs were averaged or the frames of a
+session pooled, whether both hemispheres were used for Figure 3d, whether air
+puffs with locomotion near them were left in the quiet periods, and for Figure
+S3 whether the minimum was taken in each trial or on the mean of the trials (p =
+0.037 and 0.193 for calcium here), how the pixel-wise regression was done and
+whether the 395 nm signal was smoothed before it.
+
+The author's points on the protocol: it does not say what to do when a new draft
+removes the reason for a choice in the claims file, and the paper was followed
+with both versions shown; the mask criterion does not say whether each movie
+must match alone or a session's two movies together, and they were taken
+together; it asks for non-zero pixels where those outside the brain are now NaN,
+so finite, non-zero pixels were counted; with 10,000 permutations at least 16 of
+253 pairs must reach the smallest possible p before any can pass, and the
+criterion was kept; `s3-hemodynamic-correction` has no criterion, and it was
+blocked at first; "averaged over epochs and sessions" can be read in more than
+one way, and the alternatives were shown; and the handover removes the
+conclusion cells but not the outcomes the cells print for each variant, which
+the verifier therefore sees, and the protocol should say whether that is
+allowed.
+E
+cat > summaries/lohani-2022-02.md <<'E'
+Several of the paper's main findings held up in this data, but others did not or held only in part. Behavioral state was linked most strongly to acetylcholine in frontal cortex and to calcium in posterior cortex, facial movement predicted both signals best, and locomotion reduced correlations between areas, as reported. Acetylcholine correlations did not rise significantly with facial movement, nor calcium consistently with locomotion, both decided by one mouse with a single usable epoch. Coupling between the two signals rose with facial movement in only 2 of 23 areas and showed no significant frontal drop with locomotion, in four of the paper's six mice. The electrocorticogram and scopolamine findings could not be tested, as those recordings are missing from the dataset.
+E
+wc -w summaries/lohani-2022-02.md; grep -nE '—|–|\*\*|\brather\b' docs/pilot-notes/lohani-2022-02.md summaries/lohani-2022-02.md; git status --short docs summaries attempts claims entries
+grep -c '' questions/lohani-2022.yaml; awk 'length>80' docs/pilot-notes/lohani-2022-02.md
+```
+
+```
+122 summaries/lohani-2022-02.md
+?? docs/pilot-notes/lohani-2022-02.md
+?? summaries/lohani-2022-02.md
+61
+depending on that session where there are four, and that two findings named cells
+```
+
+**Agent calls Bash**
+
+```bash
+sed -i 's/Several of the paper.s main findings held up in this data, but others did not or held only in part\./Several of the paper'"'"'s main findings held up in this data, but others failed or held only in part./; s/, as those recordings are missing from the dataset\./, as the dataset lacks those recordings./; s/Coupling between the two signals rose/Coupling between the signals rose/' summaries/lohani-2022-02.md
+sed -i 's/^depending on that session where there are four, and that two findings named cells$/depending on that session where there are four, and that two findings named\ncells/' docs/pilot-notes/lohani-2022-02.md
+python - <<'E'
+import re
+p='docs/pilot-notes/lohani-2022-02.md'
+s=open(p).read().replace("named\ncells\nthat did","named\ncells that did")
+open(p,'w').write(s)
+E
+wc -w summaries/lohani-2022-02.md; awk 'length>80' docs/pilot-notes/lohani-2022-02.md; cat docs/pilot-notes/lohani-2022-02.md summaries/lohani-2022-02.md
+```
+
+```
+118 summaries/lohani-2022-02.md
+# lohani-2022, Lohani et al. 2022, second attempt
+
+Ten claims reproduced on the dataset, eight partially, three not reproduced and
+four blocked, all four for missing data; the link claim `allen-parcel-link`,
+that the paper's Allen parcel masks can be laid on the files' pixels, is counted
+apart and partially reproduced. Seven outcomes rest on an assumption, the link
+claim among them. The first verification round agreed with 24 of the 26 outcomes
+and gave `fig3c-ach-sustained-face` as partially reproduced where the record had
+reproduced, and held that `s3-hemodynamic-correction`, which the record had
+blocked, could be tested in part; the author took both, and the second is now
+partially reproduced. The second round agreed with all 26 and nothing was
+proposed after it, so there was no third round. The attempt pins `draft`,
+modified on 2026-12-04. The paper, Lohani, Moberly et al., "Spatiotemporally
+heterogeneous coordination of cholinergic and neocortical activity"
+(doi:10.1038/s41593-022-01202-6), images acetylcholine (ACh3.0) and calcium
+(jRCaMP1b) together across the neocortex of awake mice, and reports that
+behavioral state is linked most strongly to ACh in frontal and to calcium in
+posterior areas, that facial movement is the best predictor of both, and that
+facial movement and locomotion change the correlations between areas and between
+[... 93 more lines not kept]
 ```
 
 **Agent**
 
-I ran `python tools/readme_row.py 001172 --write`. It added the row to README.md: 13 reproduced, 7 partially, 1 not reproduced, 5 blocked. I then appended the subsection below to the end of `docs/pilot-notes.md`. Nothing is committed. The repository root has untracked files I didn't create, such as `.bashrc`, `.idea` and `scripts`, and I left them alone.
+I wrote both files and changed nothing else: `docs/pilot-notes/lohani-2022-02.md` and `summaries/lohani-2022-02.md` (118 words). Nothing is committed.
 
-Two judgement calls:
-- The last five subsections all end with a paragraph on run times and failed steps before the protocol points. I followed that shape, so the run times and the denied directory deletion are in the last paragraph.
-- In the protocol sentence I left out the author's figure of about 85 GB streamed. The author later dropped a similar size (110 GB) because no output supported it.
+# lohani-2022, Lohani et al. 2022, second attempt
 
-### 001172, Lohani et al. 2022
+Ten claims reproduced on the dataset, eight partially, three not reproduced and
+four blocked, all four for missing data; the link claim `allen-parcel-link`,
+that the paper's Allen parcel masks can be laid on the files' pixels, is counted
+apart and partially reproduced. Seven outcomes rest on an assumption, the link
+claim among them. The first verification round agreed with 24 of the 26 outcomes
+and gave `fig3c-ach-sustained-face` as partially reproduced where the record had
+reproduced, and held that `s3-hemodynamic-correction`, which the record had
+blocked, could be tested in part; the author took both, and the second is now
+partially reproduced. The second round agreed with all 26 and nothing was
+proposed after it, so there was no third round. The attempt pins `draft`,
+modified on 2026-12-04. The paper, Lohani, Moberly et al., "Spatiotemporally
+heterogeneous coordination of cholinergic and neocortical activity"
+(doi:10.1038/s41593-022-01202-6), images acetylcholine (ACh3.0) and calcium
+(jRCaMP1b) together across the neocortex of awake mice, and reports that
+behavioral state is linked most strongly to ACh in frontal and to calcium in
+posterior areas, that facial movement is the best predictor of both, and that
+facial movement and locomotion change the correlations between areas and between
+the two signals. The claims were written from the accepted manuscript in PubMed
+Central, as the version of record is not open access. The imaging claims could
+be tested on 4 of the paper's 6 mice; the ECoG, scopolamine, sensor validation
+and cholinergic axon claims could not, and the hemodynamic correction only in
+the ACh3.0 mice. The gradients of the regression are inverted as reported (rho
+-0.716 for ACh and 0.575 for calcium, against -0.871 and 0.574), and face
+movement predicts both signals best in 4 of 4 mice, though for calcium by 0.0001
+in R2 in grabAM07. Locomotion lowers ACh correlations in 158 of 253 pairs, and
+face movement raises calcium correlations in 104. `fig5-coupling-up-with-face`
+is partial with 2 of 23 parcels where the criterion asks for 12, and
+`fig5-coupling-down-frontal-with-locomotion` finds no parcel, the largest
+decrease being in MOs (uncorrected p = 0.006, corrected 0.51). Four outcomes
+turn on one session, grabAM07 11262019, which the claims file leaves out for
+want of an air-puff table that the draft now has, and which gives that mouse its
+only matched epoch: without it `fig3c-ach-sustained-face`,
+`fig3d-ach-frontal-above-visual` and `fig4a-ach-correlations-up-with-face` would
+be reproduced and `fig3c-calcium-sustained` partially reproduced. The record
+calls the rise of ACh correlations with face movement undecided by these data:
+0 of 253 pairs pass with 10,000 permutations, where 16 must reach the smallest
+possible p before any does, and 10 to 12 pass with 100,000. The two claims of no
+difference in ACh between face movement and locomotion reproduce with weak
+support, and the tolerances are the paper's SEM over 6 mice applied to 4. The
+link claim is partial under a mask rule relaxed after one of 32 movies failed
+it; read strictly it would be not reproduced. Round 1 also found that the epochs
+match the paper's Supplemental Table 1 only when the quiet period after the last
+run is left out, which became the main analysis, and that the paper's code runs
+paired t-tests where the criterion uses a pooled LSD, so both are now shown;
+tables leaving out each mouse and a comparison with the published Figure 2
+values were added. Round 2 found that the summary counted three outcomes
+depending on that session where there are four, and that two findings named
+cells that did not show all they state, which were corrected. Against the first
+attempt five outcomes changed: `fig3c-calcium-sustained` from partially to not
+reproduced, `fig3d-ach-frontal-above-visual` from reproduced to partially and
+`fig4a-ach-correlations-up-with-face` from reproduced to not reproduced, all
+three because the draft has the air-puff table of that session;
+`fig3c-ach-sustained-face` from reproduced to partially, from the reading of the
+last quiet period together with that session; and `s3-hemodynamic-correction`
+from blocked to partially, as the signals were rebuilt from the raw movies. The
+attempt was blind to the first. Five questions went to a reader in
+`questions/lohani-2022.yaml`. The notebook ran in 225 s at first, 1,147 s after
+round 1 and 1,025 s after round 2. No model fit or claim test failed, though a
+few of the author's scripts crashed during development and were fixed;
+Supplemental Table 3 could not be downloaded, so the significant pairs are not
+compared with it.
 
-Thirteen claims reproduced, seven partially, one not reproduced and five
-blocked on the dandiset. Round 1 gave its own outcome for each claim from the
-notebook with its conclusions removed and agreed with all 26, but noted that
-the wheel predictor of the Figure 2 regressions was signed speed while the
-paper says locomotion speed. The author then made |speed| the main predictor,
-under which wheel speed beats face PC1 in grabAM06 (0.147 against 0.142), and
-lowered `fig2c-face-best-predictor-calcium` to partially reproduced. Round 2
-agreed with 25 of the 26 and disputed that reason: the Methods define speed as
-a differential of distance, which keeps the sign, and the paper's
-`wheel_changepoints.m` uses a signed `db1SpeedMpS`. The author returned to
-signed speed, added a comparison with the paper's own per-mouse R2 values in
-`Fig2RawData.mat`, where the row matched to grabAM05 gives a calcium wheel R2
-of 0.0246 against 0.0253 here with signed speed and 0.0483 with |speed|, and
-proposed reproduced. A third round reviewed only that proposal and agreed, and
-the claim is reproduced. The paper images ACh (ACh3.0) and calcium (jRCaMP1b)
-together across the dorsal neocortex of awake mice, and reports that facial
-movement and locomotion relate to both signals with opposite
-anterior-posterior gradients, that transients and sustained states differ
-across areas, and that correlations between areas and the coupling of ACh and
-calcium change with behavioural state. The link to the paper's Allen parcel
-masks, the regressions of Figure 2, the transients at face and locomotion
-onsets, the sustained states, the correlations between areas and the
-ACh-calcium coupling were tested. The ECoG, scopolamine, hemodynamic
-correction, sensor validation and cholinergic axon claims are blocked as
-`data_missing`. `fig5-coupling-down-frontal-with-locomotion` is not
-reproduced: coupling is lower with locomotion in all 23 parcels but no parcel
-decreases significantly at q = 0.01, and the largest decreases are in PTLp and
-SSp-tr, not frontal cortex. Some outcomes rest on weak ground:
-`allen-parcel-link` is partially reproduced under a per-session reading of its
-mask criterion chosen after one movie was seen to fail it per movie (0.996
-against 0.999), which would make it not reproduced; the claims of Figures 3 to
-5 rest on 3 mice, and without grabAM06, which contributes 2 epochs per state,
-the LSD p of `fig3c-ach-sustained-face` is 0.207 and the paired t p of
-`fig3d-ach-frontal-above-visual` is 0.247; `fig3c-ach-locomotion-no-further-increase`
-is an absence result where locomotion exceeds high face in all 3 mice; and
-the ACh mean of `s7-face-onset-transients` is inside tolerance by 0.002. The
-author used the author manuscript in PubMed Central (PMC10661869) and took the
-parcel masks and the procedures the Methods leave open from the paper's code
-at commit c337686.
+The dataset was converted by CatalystNeuro (catalystneuro/higley-lab-to-nwb). It
+holds 4 of the paper's 6 ACh3.0 and jRCaMP1b mice and none of the data behind
+the ECoG, pharmacology, control mouse (GFP, mCherry), sensor validation and
+cholinergic axon results, so four of the 26 claims cannot be tested and a fifth
+only in the ACh3.0 mice (major). Three sessions of the four mice that the paper
+analysed are also missing, one of grabAM06 and two of grabAM08 (major). The
+other findings on the data are minor. The control dF/F (`DfOverFControl`) is
+smoothed in time over five raw frames, a Gaussian with an SD of one frame, which
+neither its description nor the paper's Methods or code says. In the calcium
+dF/F of grabAM08 11232019-spont, 263 of the 401 pixels of right auditory cortex
+are NaN in every frame read, which the files do not mention, so the stored R-AUD
+trace averages the other 138. The files with visual stimuli do not say on which
+side of the mouse the monitor stood, the sex of all four mice is U, and the age
+is the same range, P60D/P100D, for all. Of the first attempt's eleven findings,
+eight are fixed (the times of the dF/F movies and of the face, pupil, eye and
+video series, the parcellated series, the dF/F descriptions and Allen parcels,
+the visual stimulus columns, the missing air-puff table, the selection of puffs,
+and the units and sign of wheel speed), one is partly fixed (the pixels without
+calcium data, zeros before and NaN now) and two are still present (the side of
+the monitor, the missing mice and data). In the paper's code, the script for
+sustained states keeps the quiet period after the last run, while Supplemental
+Table 1 fits only without it (24.20 s for grabAM05 11222019-spont, where the
+script gives 29.20 s); paired t-tests are run where the paper names LSD, and a
+pooled LSD on the paper's calcium numbers would give p = 0.249 for high against
+low face where it reports 0.020; and the baseline filter has a length of 1000
+where the Methods give 100, with the files' control dF/F matching the longer
+one. The questions put to the paper's authors are whether the quiet period after
+the last run was left out, whether epochs were averaged or the frames of a
+session pooled, whether both hemispheres were used for Figure 3d, whether air
+puffs with locomotion near them were left in the quiet periods, and for Figure
+S3 whether the minimum was taken in each trial or on the mean of the trials (p =
+0.037 and 0.193 for calcium here), how the pixel-wise regression was done and
+whether the 395 nm signal was smoothed before it.
 
-The dandiset was converted by CatalystNeuro (catalystneuro/higley-lab-to-nwb).
-It holds 4 of the 6 ACh3.0 and jRCaMP1b mice of the paper's code (grabAM05 to
-grabAM08) and no ECoG, drug sessions, control mice or ChAT-GCaMP6s mice, so
-five of the paper's findings cannot be tested. The ΔF/F series are given the
-starting time of raw frame 0 while their frame 0 is raw frame 499, so their
-times are 49.9 s early in every session. The FaceMap, pupil, eye and video
-timestamps are spaced 111 ms where the camera pulses are 100 ms apart, span
-about 10% longer than the session and end with two values equal to the first
-camera pulse; with them face movement and wheel speed are misaligned by 23 to
-60 s, and with frame i at camera pulse i, as the paper's code does, they
-align. RoiResponseSeriesParcellated holds the calcium ΔF/F but its
-segmentation is linked to the ACh imaging plane, its image masks are
-transposed relative to the ΔF/F images, and its starting time is 64.9 s before
-its first frame. The ΔF/F descriptions mention detrending only, while the blue
-and green ΔF/F are also hemodynamically corrected and registered to the Allen
-atlas, rotated by 180 degrees; the Allen parcels the paper analyses are not in
-the files, and the parcellation that is there is a functional one with 89 to
-107 ROIs per session and no area names. Other findings: in the VisualStimulus
-tables the columns from `stimulus_size` on are shifted by one, and the tables
-do not say where the monitor stood relative to the mouse; the air-puff session
-grabAM07 11262019 has no Airpuff table, and no puff in the other tables (29
-puffs) is followed by a locomotion onset within 5 s, which fits the code
-keeping only puffs without running, a selection the files do not state;
-WheelSpeed and pupil_area have the unit "unknown", and WheelSpeed is signed,
-which its description does not say; and in the calcium ΔF/F of grabAM08
-11232019 spont 263 pixels inside the brain mask, all in the right AUD parcel,
-are zero in every frame.
+The author's points on the protocol: it does not say what to do when a new draft
+removes the reason for a choice in the claims file, and the paper was followed
+with both versions shown; the mask criterion does not say whether each movie
+must match alone or a session's two movies together, and they were taken
+together; it asks for non-zero pixels where those outside the brain are now NaN,
+so finite, non-zero pixels were counted; with 10,000 permutations at least 16 of
+253 pairs must reach the smallest possible p before any can pass, and the
+criterion was kept; `s3-hemodynamic-correction` has no criterion, and it was
+blocked at first; "averaged over epochs and sessions" can be read in more than
+one way, and the alternatives were shown; and the handover removes the
+conclusion cells but not the outcomes the cells print for each variant, which
+the verifier therefore sees, and the protocol should say whether that is
+allowed.
 
-The notebook ran in 716 s in the first clean run, 12.1 minutes after round 1,
-17.1 minutes after round 2 and 1047 s after round 3. One development run
-failed because the helper module was missing from the scratch directory, and a
-request to delete an empty harness directory in the entry was denied. Round 2
-also found statements the outputs did not support, among them that the tests
-across mice lose significance without grabAM06, where calcium locomotion above
-high face stays at p = 0.019 and the calcium sustained-state gradient becomes
-significant (p = 0.037), a runtime of 13 minutes and a data size of 110 GB,
-and these were corrected or removed. Untracked files in the repository root
-that the author did not create were left alone. The author's points on the
-protocol: a link criterion found ambiguous after the analysis, with no rule
-for a link claim that fails on one movie when 21 claims depend on it; parcel
-masks that name pixels but bring no measurements, which `with_labels` does not
-exactly cover; signed-rank tests that cannot reach p < 0.05 with 4 mice; the
-paper's uncertainty given as mean ± SEM; no rule for leaving out a session
-whose event table is missing or for how few mice is too few; no rule for whose
-timing convention to use once the file times are shown wrong; and a 10-minute
-runtime aim the streamed data volume rules out.
+**Summary**
+
+Several of the paper's main findings held up in this data, but others failed or held only in part. Behavioral state was linked most strongly to acetylcholine in frontal cortex and to calcium in posterior cortex, facial movement predicted both signals best, and locomotion reduced correlations between areas, as reported. Acetylcholine correlations did not rise significantly with facial movement, nor calcium consistently with locomotion, both decided by one mouse with a single usable epoch. Coupling between the signals rose with facial movement in only 2 of 23 areas and showed no significant frontal drop with locomotion, in four of the paper's six mice. The electrocorticogram and scopolamine findings could not be tested, as the dataset lacks those recordings.
 
 ## End of run
 
-13 turns, 1 minutes, result: success.
+12 turns, 2 minutes, $1.07 at API prices, result: success.

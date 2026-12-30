@@ -1,0 +1,1588 @@
+schema_version: 3
+id: taylor-2025-01
+datasets:
+- archive: openneuro
+  id: ds005594
+  version: 1.0.3
+  doi: 10.18112/openneuro.ds005594.v1.0.3
+  relation: primary
+paper: doi:10.1162/nol.a.19
+date: '2026-12-30'
+entry: taylor-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52570548011
+inputs:
+- what: Stand-in fonts for the letter images (Arimo, Roboto and Open Sans, variable fonts), in place of
+    the paper's Arial Light. The main one is Arimo, made lighter in the notebook.
+  source: https://github.com/google/fonts at commit d50d12f162efc7bde4ce60f64b03949c56c9f317
+- what: SUBTLEX-DE word counts, for the letter frequency control RDM (data_repository/corpora/SUBTLEX-DE.tsv).
+  source: https://github.com/JackEdTaylor/orthoPE at commit 75392ebb40e1e913c4de0cee7616dbc1a353a5ad
+- what: PanPhon articulatory features, for the two phonological control RDMs (the Python package panphon,
+    version in the lock file).
+  source: https://pypi.org/project/panphon/
+- what: ResNet-50 weights trained on ImageNet (torchvision IMAGENET1K_V2), for a partial look at Figure
+    8.
+  source: https://download.pytorch.org/models/resnet50-11ad3fa6.pth (the name carries the start of the
+    file's SHA-256, which is checked)
+- what: CORnet-Z weights trained on ImageNet, for a partial look at Figure 8.
+  source: https://s3.amazonaws.com/cornet-models/cornet_z-5c427c9c.pth (the name carries the start of
+    the file's SHA-256, which is checked)
+- what: The authors' repository. The stimulus font Arial Light, the frequency and phoneme RDMs, the Gromov-Wasserstein
+    distances and the layer RDMs of the six networks, for the proposed changes; the authors' neural RDMs,
+    distances and table of excluded epochs, as checks only. Read in the third author run only; the server
+    refused in every other author run, so no outcome uses them.
+  source: https://gin.g-node.org/JackEdTaylor/lettersim-ot-rsa at commit cb102ba93b93bb3aa8ae1e5c411bbb7ff503814a
+outcomes:
+- claim: preprocessing-epochs-kept
+  outcome: not_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:preprocessing-epochs-kept
+  measured:
+  - 1.16
+  - 8.67
+  - 0
+  - 45
+  - 20
+  - 25
+  notes: Under reading (a) of the response rule a mean of 8.67 epochs per participant is excluded (1.16%),
+    and 8.53 under (b); both means lie above the tolerance around 7.47. The range (0 to 45) and the 20
+    to 25 epochs per letter agree. The 130 exclusions under (a) are 43 trials missing from sub-01's recording,
+    27 with a key press and 60 by amplitude; the paper's mean is 112 in all. With the amplitude rule alone
+    all six values are within tolerance (mean 6.93, range 0 to 43). The paper's largest value, 43, equals
+    the trials missing from sub-01, so that participant's two letter trials with a key press (442 and
+    409 ms after onset) were not excluded in the paper. The authors' own table of excluded epochs was
+    read in the third author run only. No executed notebook shows it, and it is not relied on here. Question
+    for the authors. Were letter trials with a key press excluded? 'Epochs were excluded if the participant
+    responded to no-go (i.e., letter) trials' (Preprocessing) does not fit a largest value of 43, which
+    is the number of letter trials missing from sub-01's recording.
+  deviations:
+  - Two readings of the response rule (O1) and two bases of the percentage were run; none gives a mean
+    within tolerance.
+  - The extended infomax was run in a compiled version with 32-bit data and the random numbers of seed
+    97 in another order; on sub-12 it gives the same components as MNE's own. Electrode positions are
+    MNE's standard_1005 template.
+- claim: preprocessing-channels-interpolated
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:preprocessing-channels-interpolated
+  measured:
+  - 1.53
+  - 5
+  notes: The channel tables mark a mean of 1.53 EEG channels per participant as bad, and at most 5.
+- claim: supp-c-no-exclusions
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-c-no-exclusions
+  notes: No participant has more than 12 errors, 5 bad channels, or fewer than 20 epochs for a letter,
+    under either pipeline and either reading of the response rule.
+- claim: supp-b-ica-64-components-fail
+  outcome: partially_reproduced
+  notebook: ica_and_distance_checks.ipynb
+  output: claim:supp-b-ica-64-components-fail
+  measured:
+  - 0.0
+  - 96.1
+  notes: 'With 32 components the ICA explains 96.1% of the variance and ICLabel finds an eye component
+    (probability 0.997). With 64 components it explains none (0.0%, where the paper has 4.1%) and no component
+    reaches the eye threshold (largest probability 0.09), with or without the breaks. The failure is the
+    same in kind. The reason is visible above: two interpolated channels and the average reference leave
+    three components with almost no variance, and the last is zero up to rounding. Its weight in the unmixing
+    matrix is so large that the pseudo-inverse discards all but three of the 64 directions, so the back-projected
+    data, and the cleaned ERP, are zero. How much survives depends on rounding, so 4.1% cannot be expected
+    to repeat. The weights were still changing by about one part in a thousand per pass when the fit was
+    stopped.'
+  deviations:
+  - The 64-component fit was stopped 60 passes after its last restart, when its weights still changed
+    by about one part in a thousand per pass.
+- claim: supp-b-ica-lowpass-similar
+  outcome: reproduced
+  notebook: ica_and_distance_checks.ipynb
+  output: claim:supp-b-ica-lowpass-similar
+  measured:
+  - 96.6
+  - 96.1
+  notes: The two fits explain 96.1% and 96.6%. The cleaned ERPs differ from each other by 0.38 uV (root
+    mean square), less than either differs from the ERP without ICA (0.86 and 0.91 uV), and correlate
+    at 0.97. The difference is about a quarter of the ERP's own size, so 'almost identical' is too strong
+    for copies made from the unfiltered data; for copies made as the paper's script makes them it is 0.09
+    uV. ICLabel removes 13 components with the 100 Hz copy and 2 with the 40 Hz copy. Four more seeds
+    were run for the 32-component fits. Question for the authors. How was the similarity judged?
+  deviations:
+  - The paper names no measure of similarity; the criterion's comparison with the ERP without ICA is used
+    as an assumption.
+  assumed: true
+- claim: fig2d-model-rdm-correlation
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig2d-model-rdm-correlation
+  measured: 0.614
+  notes: The rank correlation is 0.614, and 0.546 to 0.603 over the four other fonts, against 0.57 in
+    the paper. This does not test the paper's own images.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  assumed: true
+- claim: fig4-h1-wasserstein-positive
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig4-h1-wasserstein-positive
+  measured: 0.036
+  notes: 'The median correlation is 0.036 (89% HDI 0.017 to 0.056), against 0.035 in the paper, and the
+    Bayes factor is 508 (504 in the run of round 3, with the code unchanged), far above 15 under both
+    readings, all seeds, all variants and all fonts. The median depends on the font: with two of the four
+    others, the eroded and the regular Arimo, it is 0.057 to 0.058, just outside the tolerance. The correlation
+    is positive in 11 of 15 participants. The seeds change the medians by 0.0001 at most.'
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig4-jaccard-correlation
+  outcome: not_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig4-jaccard-correlation
+  measured: 0.04
+  notes: The Jaccard median is 0.040, outside the tolerance around 0.014, its 89% HDI (0.020 to 0.060)
+    excludes zero, and it is not below the Wasserstein median (0.036). With each of the four other fonts
+    it is below, which would make the outcome partially reproduced. With the samples of the window averaged,
+    as the paper's code does (V1), the median is 0.009 with an HDI that includes zero, as in the paper.
+    Both the stand-in font, the only one of five that puts Jaccard above Wasserstein distance, and the
+    concatenation of samples bear on this failure. Question for the authors. Was the averaging intended,
+    and should the Methods say so?
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+  proposed:
+    outcome: partially_reproduced
+    reason: With the paper's own font, Arial Light, and samples concatenated as the Methods say, the Jaccard
+      median (0.040) is below the Wasserstein median (0.048), but it lies outside the tolerance around
+      0.014 and its 89% HDI (0.021 to 0.061) excludes zero. The criterion calls that partially reproduced.
+      Reading (b) of O1 and all five seeds agree. With averaged samples (V1) it would be reproduced (0.014).
+      The change no longer rests on an assumed font. These values were printed in the third author run,
+      the only one in which the authors' server answered; the cell is arial-light-planned in arial_light_and_networks.ipynb.
+      The round-3 verifier did not agree. That cell did not run in the re-executed notebook, as the server
+      refused again, so none of these values can be traced to the data. This is a lack of evidence, not
+      evidence that the proposed outcome is wrong. The executed main analysis has Jaccard distance (0.0402)
+      above Wasserstein distance (0.0363). The verifier calls the change plausible, as the four other
+      stand-in fonts would give partially reproduced. The verifier would keep not reproduced until a re-executed
+      notebook shows the output.
+- claim: fig4-partial-wasserstein
+  outcome: partially_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig4-partial-wasserstein
+  measured: 0.015
+  notes: The partial correlation is positive (median 0.015), at the lower edge of the tolerance around
+    0.034, but its 89% HDI (-0.006 to 0.034) includes zero and it is below that of Jaccard distance (0.023).
+    With samples averaged over time (V1) it is 0.031 with an HDI above zero, and above Jaccard distance.
+    With each of the four other fonts it is 0.025 to 0.040 with an HDI above zero, and above Jaccard distance,
+    so the outcome would be reproduced with concatenated samples. The stand-in font alone can explain
+    this failure. Question for the authors. Was the averaging intended, and should the Methods say so?
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  - The criterion defines no partial outcome; the protocol's general definition is used (an effect present
+    but weaker).
+  assumed: true
+  proposed:
+    outcome: reproduced
+    reason: With the paper's own font and concatenated samples the partial correlation is 0.030, within
+      tolerance of 0.034, its 89% HDI (0.010 to 0.049) lies above zero, and it is above that of Jaccard
+      distance (0.016). Reading (b) of O1, all five seeds, V1 and V2 agree. The change no longer rests
+      on an assumed font. These values were printed in the third author run, the only one in which the
+      authors' server answered; the cell is arial-light-planned in arial_light_and_networks.ipynb. The
+      round-3 verifier did not agree. That cell did not run in the re-executed notebook, as the server
+      refused again, so none of these values can be traced to the data. This is a lack of evidence, not
+      evidence that the proposed outcome is wrong. The executed main analysis gives 0.0146 with an HDI
+      that includes zero. The verifier calls the change plausible, as all four other fonts meet the full
+      criterion. The verifier would keep partially reproduced until a re-executed notebook shows the output.
+- claim: fig4-partial-jaccard
+  outcome: not_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig4-partial-jaccard
+  measured: 0.023
+  notes: The partial correlation of Jaccard distance is positive (median 0.023, 3% of draws below zero).
+    With the samples averaged over time (V1) it is -0.012, with 83% of draws below zero, as in the paper
+    (-0.011). The sign therefore depends on whether the window's samples are concatenated, as the Methods
+    say, or averaged, as the code does. With concatenated samples it is positive with all five fonts (0.010
+    to 0.023), so the font does not explain it. Question for the authors. Was the averaging intended,
+    and should the Methods say so?
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig4-h2-wasserstein-above-jaccard
+  outcome: not_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig4-h2-wasserstein-above-jaccard
+  notes: The two Bayes factors are equal, but 0.54, so Wasserstein is not above Jaccard distance. With
+    the four other fonts they are 1.8 to 10.6, above 1 but still below 15. With samples averaged over
+    time (V1) they are 34 with the main font, near the paper's 23.37, but 8.1 with Open Sans Light and
+    754, 1,110 and 1,332 with the three others. Both the font and the concatenation of samples bear on
+    this failure. The five seeds give 0.54 to 0.55. Question for the authors. Was the averaging intended,
+    and should the Methods say so?
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+  proposed:
+    outcome: partially_reproduced
+    reason: With the paper's own font and concatenated samples both Bayes factors are 2.8, equal, above
+      1 and below 15. The criterion calls that partially reproduced. Reading (b) of O1 (2.9) and all five
+      seeds agree. With averaged samples (V1) they are 90. The change no longer rests on an assumed font.
+      These values were printed in the third author run, the only one in which the authors' server answered;
+      the cell is arial-light-planned in arial_light_and_networks.ipynb. The round-3 verifier did not
+      agree. That cell did not run in the re-executed notebook, as the server refused again, so none of
+      these values can be traced to the data. This is a lack of evidence, not evidence that the proposed
+      outcome is wrong. The executed main analysis gives 0.55 for both Bayes factors. The other fonts
+      give 1.8 to 10.6, which would be partially reproduced. The verifier would keep not reproduced until
+      a re-executed notebook shows the output.
+- claim: fig4-noise-ceiling
+  outcome: partially_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig4-noise-ceiling
+  measured:
+  - 0.235
+  - 0.387
+  notes: With concatenated samples the noise ceiling is 0.235 to 0.387, above both medians but far from
+    the paper's 0.085 to 0.297. With samples averaged over time (V1) it is 0.094 to 0.302, close to the
+    figure. The noise ceiling uses no model RDM and no font, so this points to V1 as the way the printed
+    numbers were made. A comparison with the authors' own neural RDMs and stored noise ceiling was made
+    in the third author run only. No executed notebook shows it, and it is not relied on here. Question
+    for the authors. Was the averaging intended, and should the Methods say so?
+  deviations:
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+- claim: supp-f-prior-sensitivity
+  outcome: not_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-f-prior-sensitivity
+  notes: 'The estimates are as robust to the prior as the paper says: the medians move only for eta above
+    about 100. But the pattern the criterion asks for, Wasserstein above Jaccard distance, is absent at
+    every one of the 50 values, because it is absent from the planned model itself. With V1 and V2 it
+    holds for all 50. The sweep was not run with the four other stand-in fonts. Question for the authors.
+    Was the averaging intended, and should the Methods say so?'
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+  proposed:
+    outcome: reproduced
+    reason: With the paper's own font and concatenated samples Wasserstein distance is above Jaccard distance
+      in the plain and the partial correlations, with its 89% HDI above zero, for all 50 values of eta,
+      under both readings of O1 and in every variant. The change no longer rests on an assumed font. These
+      values were printed in the third author run, the only one in which the authors' server answered;
+      the cell is arial-light-planned in arial_light_and_networks.ipynb. The round-3 verifier did not
+      agree. That cell did not run in the re-executed notebook, as the server refused again, so none of
+      these values can be traced to the data. This is a lack of evidence, not evidence that the proposed
+      outcome is wrong. The executed sweep holds for 0 of 50 values, and no sweep with another font was
+      executed with concatenated samples. The verifier would keep not reproduced until a re-executed notebook
+      shows the output.
+- claim: supp-d-controls-do-not-explain
+  outcome: not_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-d-controls-do-not-explain
+  notes: With the control RDMs in the model the partial correlation of Wasserstein distance is slightly
+    negative (-0.014) and that of Jaccard distance positive (0.023); letter size takes the variance (partial
+    0.081). With samples averaged over time (V1) the paper's pattern returns with the main font (0.021
+    and -0.011) and three of the four others; with Open Sans Light part (b) still fails. With the main
+    font it holds with V1 and V2 together in both pipelines, but not with V2 alone. With concatenated
+    samples it fails with all five fonts. Question for the authors. Was the averaging intended, and should
+    the Methods say so?
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The phoneme transcriptions are standard German ones chosen to match the features drawn in Supplementary
+    Figure 8, as the authors' epitran mapping and letter-name transcriptions could not be fetched for
+    this outcome (arial_light_and_networks.ipynb uses the authors' RDMs when their server answers). SUBTLEX-DE
+    counts come from a copy in the first author's public repository; they are about 15% above those in
+    Supplementary Figure 8.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: supp-d-visual-size-early
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-d-visual-size-early
+  notes: In all five bins from 80 to 130 ms the correlation of visual size is 0.050 to 0.122 with an 89%
+    HDI above zero, and its partial correlation is a half to two thirds as large. That this drop shows
+    variance shared with Jaccard distance is an assumption; the size RDM correlates with the Jaccard RDM
+    at 0.24 and with the Wasserstein RDM at 0.40, so more of it may be shared with Wasserstein distance.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The phoneme transcriptions are standard German ones chosen to match the features drawn in Supplementary
+    Figure 8, as the authors' epitran mapping and letter-name transcriptions could not be fetched for
+    this outcome (arial_light_and_networks.ipynb uses the authors' RDMs when their server answers). SUBTLEX-DE
+    counts come from a copy in the first author's public repository; they are about 15% above those in
+    Supplementary Figure 8.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  - The paper does not say what shows that visual size shares variance with Jaccard distance. The criterion's
+    reading is used as an assumption, that the drop from the plain to the partial correlation shows it.
+    The drop can also come from the other RDMs of the model.
+  assumed: true
+- claim: supp-d-letter-frequency-late
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-d-letter-frequency-late
+  notes: The largest median (0.080) comes at 660 ms and exceeds every earlier one (at most 0.051), and
+    the 89% HDI at 150 to 225 ms includes zero while 49 of 50 bins from 500 ms have one above zero. Before
+    500 ms, though, 30 of 50 bins also have an HDI that excludes zero (17 above, 13 below), so 'no clear
+    effect' rests on the readings used.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The phoneme transcriptions are standard German ones chosen to match the features drawn in Supplementary
+    Figure 8, as the authors' epitran mapping and letter-name transcriptions could not be fetched for
+    this outcome (arial_light_and_networks.ipynb uses the authors' RDMs when their server answers). SUBTLEX-DE
+    counts come from a copy in the first author's public repository; they are about 15% above those in
+    Supplementary Figure 8.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: supp-d-no-phonological-effect
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-d-no-phonological-effect
+  notes: 'The 89% HDI includes zero for both phonological RDMs, plain and partial. The largest median
+    is 0.017. One variant differs: with the code''s ICA and concatenated samples the letter-name RDM has
+    HDIs just above zero.'
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The phoneme transcriptions are standard German ones chosen to match the features drawn in Supplementary
+    Figure 8, as the authors' epitran mapping and letter-name transcriptions could not be fetched for
+    this outcome (arial_light_and_networks.ipynb uses the authors' RDMs when their server answers). SUBTLEX-DE
+    counts come from a copy in the first author's public repository; they are about 15% above those in
+    Supplementary Figure 8.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+  proposed:
+    outcome: not_reproduced
+    reason: With the authors' own RDM of the letter names and the paper's own font, the 89% HDI of that
+      RDM lies above zero at the posterior electrodes, in the plain correlation and in the partial one
+      (0.021, HDI 0.002 to 0.041), under both readings of O1. The criterion for this claim of absence
+      calls that not reproduced. The effect is small. With averaged samples (V1), as in the paper's code,
+      both HDIs of both RDMs include zero. The verified outcome used transcriptions chosen by this attempt.
+      These values were printed in the third author run, the only one in which the authors' server answered;
+      the cell is arial-light-controls in arial_light_and_networks.ipynb. The round-3 verifier did not
+      agree. That cell did not run in the re-executed notebook, as the server refused again, so none of
+      these values can be traced to the data. This is a lack of evidence, not evidence that the proposed
+      outcome is wrong. In the executed main analysis all four HDIs include zero. The lower bound proposed
+      here is close to zero, so the change needs the printed output. The verifier would keep reproduced
+      until a re-executed notebook shows the output.
+- claim: supp-d-all-channels-similar
+  outcome: partially_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-d-all-channels-similar
+  notes: 'Over all 64 channels there is no clear phonological effect: the HDIs of both RDMs include zero,
+    plain and partial. The pattern for the two distances holds only in part. Wasserstein is above Jaccard
+    distance in both correlations, but the partial median of Jaccard distance is not negative (0.0015),
+    and both partial medians are close to zero (0.003 for Wasserstein). With the four other fonts, and
+    with V1 or V2, it is negative and the pattern holds.'
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The phoneme transcriptions are standard German ones chosen to match the features drawn in Supplementary
+    Figure 8, as the authors' epitran mapping and letter-name transcriptions could not be fetched for
+    this outcome (arial_light_and_networks.ipynb uses the authors' RDMs when their server answers). SUBTLEX-DE
+    counts come from a copy in the first author's public repository; they are about 15% above those in
+    Supplementary Figure 8.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+  proposed:
+    outcome: reproduced
+    reason: With the paper's own font and the authors' control RDMs, over all 64 channels Wasserstein
+      distance is above Jaccard distance in both correlations, its partial median is positive (0.004)
+      and that of Jaccard distance is negative, and no phonological HDI excludes zero. The margin is minute.
+      The partial Jaccard median is negative by 0.0002 or less in all five seeds, with half of the draws
+      above zero. V1, V2 and reading (b) of O1 agree, V1 with a clear margin (-0.017). These values were
+      printed in the third author run, the only one in which the authors' server answered; the cell is
+      arial-light-controls in arial_light_and_networks.ipynb. The round-3 verifier did not agree. That
+      cell did not run in the re-executed notebook, as the server refused again, so none of these values
+      can be traced to the data. This is a lack of evidence, not evidence that the proposed outcome is
+      wrong. The executed value is +0.0015, so part (b) fails, though the four other fonts give the pattern.
+      Even if confirmed, the change would meet the criterion by almost nothing, and the outcome should
+      say so. The verifier would keep partially reproduced until a re-executed notebook shows the output.
+- claim: fig5a-early-peak
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig5a-early-peak
+  measured:
+  - 0.156
+  - 100
+  - 0.1205
+  - 110
+  notes: The Wasserstein correlation peaks at 0.156 in the bin at 100 ms and the Jaccard correlation at
+    0.1205 in the bin at 110 ms, the paper's bins. The Jaccard height is 0.0005 above its lower limit
+    of 0.12 (0.0004 in the run round 2 verified). It passes under all five seeds, both readings of O1
+    and V1. It falls below the limit with bins one sample later (0.117), with V2 and with V1 and V2 together,
+    the code's full treatment of the neural RDMs (0.112 both), and with two of the four other fonts (0.119).
+    The five seeds give Jaccard heights of 0.1205 to 0.1206.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig5b-partial-peaks
+  outcome: partially_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig5b-partial-peaks
+  measured:
+  - 0.113
+  - 100
+  - 0.061
+  - 290
+  notes: The Wasserstein partial correlation peaks at 0.113 in the bin at 100 ms, within tolerance, and
+    is the higher of the two. The largest Jaccard partial correlation (0.061) has the right height but
+    comes at 290 ms, not at 110 ms, where a smaller, earlier maximum of 0.039 lies. The criterion defines
+    no partial outcome; the general meaning of the word is used.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  - The criterion defines no partial outcome; the protocol's general definition is used.
+  assumed: true
+- claim: fig5a-poi-difference
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig5a-poi-difference
+  notes: 'The mean difference over the window is +0.012 in favour of Wasserstein distance, and the largest
+    difference (0.050) is in the bin at 140 ms, in every variant. In the main analysis the advantage is
+    confined to the first bins of the window: from 190 to 230 ms it is between -0.011 and +0.001.'
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig5c-evidence-periods
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig5c-evidence-periods
+  notes: Every bin of both periods has a Bayes factor above 700, and the median of each period is above
+    that of the bins from 160 to 230 ms (1.2). The three bins between the periods are above 15 as well,
+    and so are 47 of the 77 bins from 230 ms, all 6 bins from 0 to 60 ms and 8 of the 20 bins before the
+    letter appears. The model treats 435 pairs of 15 participants as 6525 independent rows, so small differences,
+    and noise shared by pairs of letters, give large Bayes factors.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig5a-jaccard-negative-late
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig5a-jaccard-negative-late
+  notes: From 400 to 1000 ms the Jaccard median is below zero in 57 of 60 bins and its 89% HDI in 44;
+    the longest run of negative medians is 52 bins.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo, an open font with Arial's metrics, made
+    lighter along its weight axis by 0.73 of the step from bold to regular, stands in for it. The amount
+    makes the mean ink per letter equal to that of Supplementary Figure 8. It replaces the first round's
+    stand-in (Arimo with eroded strokes), as its ink per letter agrees better with that figure, and it
+    was chosen before it was compared with neural data. Four other fonts are shown.
+  - For the Wasserstein distance the letters are drawn and aligned at the paper's 250 pixels, and the
+    mass of each block of 2 x 2 pixels (3 x 3 for the other fonts) is put at its centre before the exact
+    transport, which takes hours without this. On eight pairs the result is within 0.06% of the exact
+    one.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig7-invariance-no-gain-poi
+  outcome: not_reproduced
+  notebook: geometric_variants.ipynb
+  output: claim:fig7-invariance-no-gain-poi
+  notes: 'For Wasserstein distance no optimised variant has an 89% HDI wholly above that of the default
+    one; the largest gain is 0.033 (RST). For Jaccard distance the variant optimised for rotation and
+    scale does: its lower bound is about 0.006 above the default''s upper bound, under all five seeds
+    and both readings of O1, a gain of 0.045. With samples averaged over time (V1) no variant is above
+    the default, as in the paper. With Roboto Light the outcome is the same and the exceptions are more.
+    The Wasserstein variants ST and RST and the Jaccard variants R and RS lie wholly above the default.'
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo made lighter along its weight axis, matched
+    to the ink of Supplementary Figure 8 before any comparison with neural data, stands in for it, drawn
+    at the 75 pixels of the claims file. One other font, Roboto Light, is shown at 50 pixels.
+  - The optimiser alternates between the transport plan and the transformation for Wasserstein distance,
+    from the five starting values per dimension of the Methods for rotation and scale and from the meeting
+    of the centres of mass for translation, and keeps the default position when it is better. The paper
+    runs Nelder-Mead on the distance itself. The code's optimiser was read only in the third author run.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  - The paper names no test for 'did not seem to greatly increase'. The criterion reads it as a comparison
+    of 89% HDIs, and the outcome rests on that reading.
+  assumed: true
+  proposed:
+    outcome: reproduced
+    reason: With the paper's own font no optimised variant of either distance has an 89% HDI wholly above
+      that of the default one at 150 to 225 ms, in the main analysis, under both readings of O1, in V1
+      and V2 and with all five seeds. The largest gains are 0.036 for both distances. The verified outcome
+      came from one Jaccard variant that passed the limit by 0.005 to 0.006 with the stand-in font. It
+      still rests on reading the sentence as a comparison of HDIs. These values were printed in the third
+      author run, the only one in which the authors' server answered; the cell is arial-light-geometry
+      in arial_light_and_networks.ipynb. The round-3 verifier did not agree. That cell did not run in
+      the re-executed notebook, as the server refused again, so none of these values can be traced to
+      the data. This is a lack of evidence, not evidence that the proposed outcome is wrong. In the executed
+      run the Jaccard variant RS lies wholly above the default one by about 0.006 with all five seeds.
+      Roboto Light also fails, so other fonts do not support the change. The verifier would keep not reproduced
+      until a re-executed notebook shows the output.
+- claim: fig7a-p1-gromov-lowest
+  outcome: reproduced
+  notebook: geometric_variants.ipynb
+  output: claim:fig7a-p1-gromov-lowest
+  notes: 'All eight Wasserstein variants correlate more in the 80 to 130 ms window (0.141 to 0.193) than
+    in the later one, and Gromov-Wasserstein distance is the lowest of the nine (0.112; 0.111 in the run
+    round 2 verified). Reading (a) does not hold: only two of the eight reach the lower bound of the noise
+    ceiling. With Roboto Light the outcome is the same (0.103, and two of eight).'
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo made lighter along its weight axis, matched
+    to the ink of Supplementary Figure 8 before any comparison with neural data, stands in for it, drawn
+    at the 75 pixels of the claims file. One other font, Roboto Light, is shown at 50 pixels.
+  - The optimiser alternates between the transport plan and the transformation for Wasserstein distance,
+    from the five starting values per dimension of the Methods for rotation and scale and from the meeting
+    of the centres of mass for translation, and keeps the default position when it is better. The paper
+    runs Nelder-Mead on the distance itself. The code's optimiser was read only in the third author run.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig7b-p1-jaccard-variability
+  outcome: reproduced
+  notebook: geometric_variants.ipynb
+  output: claim:fig7b-p1-jaccard-variability
+  notes: The Jaccard medians span 0.112 and the Wasserstein medians 0.052, scale-optimised Jaccard distance
+    is the best (0.193), and six of the seven invariant variants are below the default one. With Roboto
+    Light the outcome is the same (0.094 against 0.070).
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo made lighter along its weight axis, matched
+    to the ink of Supplementary Figure 8 before any comparison with neural data, stands in for it, drawn
+    at the 75 pixels of the claims file. One other font, Roboto Light, is shown at 50 pixels.
+  - The optimiser alternates between the transport plan and the transformation for Wasserstein distance,
+    from the five starting values per dimension of the Methods for rotation and scale and from the meeting
+    of the centres of mass for translation, and keeps the default position when it is better. The paper
+    runs Nelder-Mead on the distance itself. The code's optimiser was read only in the third author run.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig7b-jaccard-translation-worst
+  outcome: reproduced
+  notebook: geometric_variants.ipynb
+  output: claim:fig7b-jaccard-translation-worst
+  notes: The translation-only variant is the second lowest of the eight Jaccard variants (0.038), next
+    to translation with scale (0.036), in the main analysis and with V1, V2 or both. With Roboto Light
+    it is the lowest (0.046).
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo made lighter along its weight axis, matched
+    to the ink of Supplementary Figure 8 before any comparison with neural data, stands in for it, drawn
+    at the 75 pixels of the claims file. One other font, Roboto Light, is shown at 50 pixels.
+  - The optimiser alternates between the transport plan and the transformation for Wasserstein distance,
+    from the five starting values per dimension of the Methods for rotation and scale and from the meeting
+    of the centres of mass for translation, and keeps the default position when it is better. The paper
+    runs Nelder-Mead on the distance itself. The code's optimiser was read only in the third author run.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig7-wasserstein-outperforms-jaccard
+  outcome: reproduced
+  notebook: geometric_variants.ipynb
+  output: claim:fig7-wasserstein-outperforms-jaccard
+  notes: Over both windows Wasserstein distance is higher in 10 of 16 pairs. In the 150 to 225 ms window
+    alone it is higher in 4 of 8, which is not more than half. With samples averaged over time it is higher
+    in 8 of 8 there. With Roboto Light it is higher in 9 of 16 pairs over both windows and in 4 of 8 in
+    the later one.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo made lighter along its weight axis, matched
+    to the ink of Supplementary Figure 8 before any comparison with neural data, stands in for it, drawn
+    at the 75 pixels of the claims file. One other font, Roboto Light, is shown at 50 pixels.
+  - The optimiser alternates between the transport plan and the transformation for Wasserstein distance,
+    from the five starting values per dimension of the Methods for rotation and scale and from the meeting
+    of the centres of mass for translation, and keeps the default position when it is better. The paper
+    runs Nelder-Mead on the distance itself. The code's optimiser was read only in the third author run.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig7a-gromov-later
+  outcome: reproduced
+  notebook: geometric_variants.ipynb
+  output: claim:fig7a-gromov-later
+  measured: 155
+  notes: Gromov-Wasserstein distance is below all eight Wasserstein variants at 80 to 130 ms, has a local
+    peak in the bin centred on 155 ms (0.136 against at most 0.098), and is above the best of them in
+    64 of the 83 bins from 170 ms (0.137 and 65 in the run round 2 verified). With Roboto Light the outcome
+    is the same (peak at 155 ms, above the best variant in 57 bins, 56 in the run of round 3).
+  deviations:
+  - The paper's font, Arial Light, could not be fetched for this outcome (the authors' GIN repository
+    answered HTTP 403 to every request of the first two author runs). It answered in the third and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to repeat
+    the test with that font, shows no result. Assumed that Arimo made lighter along its weight axis, matched
+    to the ink of Supplementary Figure 8 before any comparison with neural data, stands in for it, drawn
+    at the 75 pixels of the claims file. One other font, Roboto Light, is shown at 50 pixels.
+  - The optimiser alternates between the transport plan and the transformation for Wasserstein distance,
+    from the five starting values per dimension of the Methods for rotation and scale and from the meeting
+    of the centres of mass for translation, and keeps the default position when it is better. The paper
+    runs Nelder-Mead on the distance itself. The code's optimiser was read only in the third author run.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig8-anns-similar-to-wasserstein
+  outcome: blocked
+  blocked_by: other
+  notes: Needs the RDMs of six networks. They are public in the authors' GIN repository (stim_sim/ANNs),
+    but that server refused every request of the first two author runs (HTTP 403, 'Request forbidden by
+    administrative rules'), and no other copy was found. It answered in the third author run and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to test
+    the claim, shows no result and the claim stays blocked. A change to reproduced is proposed, and the
+    round-3 verifier did not agree with it. For the two public networks, trained on ImageNet alone, and
+    letters in the stand-in font, the best CORnet-Z layer overlaps the best Wasserstein variant in both
+    windows and the best ResNet-50 layer in neither. This is a third of the networks the criterion names
+    and decides no outcome (geometric_variants.ipynb, cell tagged fig8-public-networks).
+  proposed:
+    outcome: reproduced
+    reason: The layer RDMs of the six networks could be read in the third author run. The 89% HDI of the
+      best layer of each architecture overlaps that of the best Wasserstein variant in both windows (0.115
+      and 0.106 against 0.103 at 150 to 225 ms, 0.191 and 0.198 against 0.204 at 80 to 130 ms), in every
+      variant and with all five seeds. These values were printed in the third author run, the only one
+      in which the authors' server answered; the cell is arial-light-networks in arial_light_and_networks.ipynb.
+      The round-3 verifier did not agree. That cell did not run in the re-executed notebook, as the server
+      refused again, so none of these values can be traced to the data. This is a lack of evidence, not
+      evidence that the proposed outcome is wrong. The RDMs of the six networks were not read in the executed
+      notebook. With the two public networks, the best ResNet-50 layer overlaps Wasserstein distance in
+      neither window. The verifier would keep blocked (other) until a re-executed notebook shows the output.
+- claim: fig8-architectures-compared
+  outcome: blocked
+  blocked_by: other
+  notes: Needs the RDMs of six networks. They are public in the authors' GIN repository (stim_sim/ANNs),
+    but that server refused every request of the first two author runs (HTTP 403, 'Request forbidden by
+    administrative rules'), and no other copy was found. It answered in the third author run and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to test
+    the claim, shows no result and the claim stays blocked. A change to reproduced is proposed, and the
+    round-3 verifier did not agree with it. For the two public networks, trained on ImageNet alone, the
+    best layers overlap in the 150 to 225 ms window and not in the 80 to 130 ms window. The part on training
+    sets cannot be tested with them. This is a third of the networks the criterion names and decides no
+    outcome (geometric_variants.ipynb, cell tagged fig8-public-networks).
+  proposed:
+    outcome: reproduced
+    reason: With the layer RDMs of the six networks the HDIs of the best ResNet-50 and CORnet-Z layers
+      overlap in both windows, and the medians vary less over the three training sets for CORnet-Z (mean
+      range 0.008 and 0.009) than for ResNet-50 (0.032 and 0.065), in every variant and with all five
+      seeds. These values were printed in the third author run, the only one in which the authors' server
+      answered; the cell is arial-light-networks in arial_light_and_networks.ipynb. The round-3 verifier
+      did not agree. That cell did not run in the re-executed notebook, as the server refused again, so
+      none of these values can be traced to the data. This is a lack of evidence, not evidence that the
+      proposed outcome is wrong. The ranges over the training sets are not in any output, and the two
+      public networks cannot test that part. The verifier would keep blocked (other) until a re-executed
+      notebook shows the output.
+- claim: fig8-deep-not-final-layers
+  outcome: blocked
+  blocked_by: other
+  notes: Needs the RDMs of six networks. They are public in the authors' GIN repository (stim_sim/ANNs),
+    but that server refused every request of the first two author runs (HTTP 403, 'Request forbidden by
+    administrative rules'), and no other copy was found. It answered in the third author run and refused
+    again when the entry was executed for round 3, so arial_light_and_networks.ipynb, written to test
+    the claim, shows no result and the claim stays blocked. A change to reproduced is proposed, and the
+    round-3 verifier did not agree with it. For the two public networks, trained on ImageNet alone, the
+    best layer is in the second half and not the last in one of the four cases (V4 of CORnet-Z at 80 to
+    130 ms). This is a third of the networks the criterion names and decides no outcome (geometric_variants.ipynb,
+    cell tagged fig8-public-networks).
+  proposed:
+    outcome: reproduced
+    reason: With the layer RDMs of the six networks the best layer is in the second half and not the last
+      in 8 of 12 cases (5 of 6 for ResNet-50, 3 of 6 for CORnet-Z), and in 8 or 9 in every variant and
+      seed. This is reading (a). By window it holds in 2 of 6 cases at 150 to 225 ms and in all 6 at 80
+      to 130 ms. The outcome would rest on the criterion's assumption that deep means the second half
+      of the layers. These values were printed in the third author run, the only one in which the authors'
+      server answered; the cell is arial-light-networks in arial_light_and_networks.ipynb. The round-3
+      verifier did not agree. That cell did not run in the re-executed notebook, as the server refused
+      again, so none of these values can be traced to the data. This is a lack of evidence, not evidence
+      that the proposed outcome is wrong. In the main analysis of the two public networks one of four
+      cases qualifies. The change would hold only under reading (a), and at 150 to 225 ms in 2 of 6 cases.
+      The verifier would keep blocked (other) until a re-executed notebook shows the output.
+- claim: supp-g-ann-letter-accuracy
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the authors' trained networks. The paper names no deposit of them, the claims file reports
+    that none was found in the authors' repository, whose list of files, read in the third author run,
+    shows none, and the first author's public GitHub repositories and the OSF registration (xwma2) were
+    looked through without finding them.
+findings:
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_taylor_2025.ipynb
+  output: finding-no-stimuli
+  statement: The snapshot holds no stimulus images and no font file, only the letter's identity and, in
+    its title and task description, the font names. Every comparison with letter shape needs the exact
+    glyphs of Arial Light, a font that is not free, and the one public source found, the authors' GIN
+    repository, refused every request in the first two author runs of this attempt, answered in the third
+    and refused again after it. The files also give no electrode positions.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_taylor_2025.ipynb
+  output: finding-sub01-boundary
+  statement: The README says that the point where sub-01's two recordings are joined is marked with a
+    boundary event. Neither events.tsv nor the .vmrk file has one. The gap is visible from the trials,
+    869 of 918, with 82 in block 10 and 1 in block 11, so that block numbers around the join are not reliable
+    either.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_taylor_2025.ipynb
+  output: finding-event-rows
+  statement: Rows of type 'BAD incorrect' repeat the stimulus, accuracy and block of the trial they follow,
+    so that selecting trials by the stimulus column counts these letter trials twice (25 rows in 11 recordings).
+    events.json does not describe the type, and names 'BAD_keypress' where the files have 'BAD keypress'.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_taylor_2025.ipynb
+  output: finding-event-rows
+  statement: events.json says that accuracy is n/a when the participant did not respond. The 28 targets
+    without a response have accuracy 0.
+- kind: code_mismatch
+  statement: The Methods concatenate the samples of the 150 to 225 ms window into each letter's vector;
+    the authors' code, as the claims file describes it, averages them over time. The noise ceiling, which
+    uses no model and no font, is 0.235 to 0.387 with concatenation and 0.094 to 0.302 with averaging;
+    the paper's Figure 4 shows about 0.085 to 0.297. With letters in a stand-in font, averaging also gives
+    values near the printed ones for Jaccard distance (0.009, printed 0.014; partial -0.012, printed -0.011)
+    and for the Bayes factor of H2 (34, printed 23.37; 8.1 to 1,332 with four other fonts), and concatenation
+    does not (0.040, 0.023 and 0.54). This points to averaged vectors as the source of the printed numbers.
+    Question for the authors. Was the averaging intended, and should the Methods say so?
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig4-noise-ceiling
+- kind: paper_inconsistency
+  statement: The paper excludes letter epochs with a response, and reports at most 43 excluded epochs
+    for a participant. Sub-01 lacks 43 letter trials in the recording and has two more with a key press,
+    so the rule as written gives 45. With the amplitude rule alone all six reported values are met. Question
+    for the authors. Were letter trials with a key press excluded? "Epochs were excluded if the participant
+    responded to no-go (i.e., letter) trials" (Preprocessing) does not fit a largest value of 43, which
+    is the number of letter trials missing from sub-01's recording.
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:preprocessing-epochs-kept
+- kind: methods_unavailable
+  statement: The authors' GIN repository, the paper's only source for the font, the phoneme transcriptions,
+    the geometric optimiser and the neural-network RDMs, refused every request in the first two author
+    runs of this attempt (HTTP 403), answered in the third and refused again after it. Someone who starts
+    from the dataset alone cannot count on it. Question for the authors. Can the letter images, the model
+    RDMs and the network RDMs be deposited with the dataset, for example under stimuli/ and derivatives/?
+- kind: methods_unavailable
+  statement: Question for the authors. How was it judged that the ERPs after the 1 to 40 Hz and the 1
+    to 100 Hz fits are "almost identical" (Supplement B)? No measure is given. With copies made from the
+    unfiltered data ICLabel removes 13 components after one fit and 2 after the other.
+- kind: code_mismatch
+  statement: Four letters may be mislabelled in the authors' neural RDMs. The code, as the claims file
+    reads it, sorts the sharp s before the three umlauts and labels it after them. That would concern
+    110 of the 435 pairs in every comparison with a model RDM, and not the noise ceiling. It is not confirmed
+    on the authors' stored RDMs. In the third author run these matched the dataset best with the four
+    wrong labels, but the executed notebook shows no output for this (arial_light_and_networks.ipynb,
+    cell authors-neural-rdms, which needs the authors' server). Question for the authors. Can the labels
+    be confirmed and, if they are wrong, the numbers be given with the right ones?
+- kind: code_mismatch
+  statement: Not confirmed. The authors' stored Jaccard distances with translation (stim_sim/jacc_geom),
+    one of the variants behind Figure 7, may compare letters in two different fonts, Arial Light for the
+    first letter of a pair and Arial regular for the second, where the Methods describe one font. This
+    was seen in the third author run only. The executed notebook shows no output for it (arial_light_and_networks.ipynb,
+    cell geometry-fonts, which needs the authors' server). Question for the authors. Were the variants
+    of Figure 7 calculated from Arial Light for both letters?
+verifications:
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook without its conclusions, the helper modules and the claims
+    file, as committed in e19b9eb6.
+  results:
+  - claim: preprocessing-epochs-kept
+    agrees: true
+    outcome: not_reproduced
+    reason: Mean excluded is 8.67 (a) or 8.53 (b), against a limit of 8.217. The percentage also fails
+      on either base. The other four values pass. Only "amplitude only" (6.93) fits, and O1 does not allow
+      that reading.
+    response: No change of outcome. Added the list of excluded epochs with reason, channel and key-press
+      time, and a table of the removed ICA components with class and probability (problem 10).
+  - claim: preprocessing-channels-interpolated
+    agrees: true
+    outcome: reproduced
+    reason: Mean 1.533, max 5 (cell 16).
+    response: No change.
+  - claim: supp-c-no-exclusions
+    agrees: true
+    outcome: reproduced
+    reason: At most 12 errors, at most 5 bad channels, at least 20 epochs per letter (cell 18).
+    response: No change.
+  - claim: supp-b-ica-64-components-fail
+    agrees: true
+    outcome: partially_reproduced
+    reason: 32 components explain 96.08% with one eye component (0.997). 64 components explain 0.00%,
+      not 4.1 ± 0.41, with no eye component. That is less than half of the 32-component value.
+    response: No change of outcome. Problem 6 is right. The notebook now runs V6, prints the variances,
+      the singular values and the weight change per pass, and explains the 0.00%, which comes from a pseudo-inverse
+      that discards all but three directions. The claim that the weights no longer move was wrong and
+      is withdrawn.
+  - claim: supp-b-ica-lowpass-similar
+    agrees: true
+    outcome: reproduced
+    reason: 96.1% and 96.6% explained. RMS difference 0.376 µV, against 0.861 and 0.914 from the ERP without
+      ICA. The outcome rests on the criterion's assumed measure.
+    response: No change of outcome. Three more seeds were run, the removed components of sub-12 are shown
+      with class, probability and map, and the compiled infomax is compared with MNE's own on this participant.
+  - claim: fig2d-model-rdm-correlation
+    agrees: true
+    outcome: reproduced
+    reason: ρ = 0.583; five fonts give 0.546 to 0.611. I got 0.603 with the real font (B1).
+    response: The letters are now drawn in a stand-in font closer to Arial Light and aligned at 250 pixels
+      (problems 1 and 2). The real font could not be used, as GIN still refused this machine. No change
+      of outcome. The notebook compares the merged-pixel distances with the exact solution at 250 pixels
+      on eight pairs.
+  - claim: fig4-h1-wasserstein-positive
+    agrees: true
+    outcome: reproduced
+    reason: Median 0.0525 (limit 0.055), BF about 36,000. The margin is small (B2).
+    response: The letters are now drawn in a stand-in font closer to Arial Light and aligned at 250 pixels
+      (problems 1 and 2). The real font could not be used, as GIN still refused this machine. No change
+      of outcome. The median is now 0.036, near the paper's value, and the notes say which fonts put it
+      outside the tolerance.
+  - claim: fig4-jaccard-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Median 0.0424 is outside 0.014 ± 0.022 and the HDI [0.023, 0.063] excludes zero. It is below
+      Wasserstein.
+    response: Changed from partially reproduced to not reproduced. The letters are now drawn in a stand-in
+      font closer to Arial Light and aligned at 250 pixels (problems 1 and 2). The real font could not
+      be used, as GIN still refused this machine. With them the Jaccard median is no longer below the
+      Wasserstein median, which the partial outcome needs. The conclusion says that with the four other
+      fonts it would stay partial, and that the mismatch probably reflects the paper's text and code disagreeing
+      (problem 4).
+  - claim: fig4-partial-wasserstein
+    agrees: true
+    outcome: reproduced
+    reason: 0.0343 [0.014, 0.054], above Jaccard's 0.0145.
+    response: Changed from reproduced to partially reproduced. The letters are now drawn in a stand-in
+      font closer to Arial Light and aligned at 250 pixels (problems 1 and 2). The real font could not
+      be used, as GIN still refused this machine. With them the median is 0.015, its HDI includes zero
+      and it is below that of Jaccard distance. The results with the other fonts and with V1 are given.
+  - claim: fig4-partial-jaccard
+    agrees: true
+    outcome: not_reproduced
+    reason: '+0.0145: wrong sign and outside tolerance. Only 12% of draws are below zero.'
+    response: The letters are now drawn in a stand-in font closer to Arial Light and aligned at 250 pixels
+      (problems 1 and 2). The real font could not be used, as GIN still refused this machine. No change
+      of outcome. The conclusion now says that the mismatch probably reflects the paper's text and code
+      disagreeing, not the data (problem 4).
+  - claim: fig4-h2-wasserstein-above-jaccard
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Both BFs are 4.39: equal, above 1, below 15.'
+    response: Changed from partially reproduced to not reproduced. The letters are now drawn in a stand-in
+      font closer to Arial Light and aligned at 250 pixels (problems 1 and 2). The real font could not
+      be used, as GIN still refused this machine. With them both Bayes factors are 0.54, below 1. The
+      results with the other fonts (1.8 to 10.6) and with V1 (34) are given, and the conclusion says that
+      the mismatch probably reflects the paper's text and code disagreeing.
+  - claim: fig4-noise-ceiling
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.235 to 0.387, against 0.085 to 0.297. Only the order holds.
+    response: No change of outcome. The conclusion now says that the mismatch probably reflects the paper's
+      text and code disagreeing, not the data (problem 4).
+  - claim: supp-f-prior-sensitivity
+    agrees: true
+    outcome: reproduced
+    reason: The pattern holds for 50 of 50 eta values.
+    response: Changed from reproduced to not reproduced. The pattern is absent from the planned model
+      with the new stand-in font and 250-pixel alignment, so it is absent for all 50 values. The estimates
+      themselves are as robust as the paper says.
+  - claim: supp-d-controls-do-not-explain
+    agrees: true
+    outcome: not_reproduced
+    reason: The Wasserstein partial (-0.005) is below Jaccard's (+0.022), so (a) and (b) both fail.
+    response: The letters are now drawn in a stand-in font closer to Arial Light and aligned at 250 pixels
+      (problems 1 and 2). The real font could not be used, as GIN still refused this machine. No change
+      of outcome. V2 alone, reading (b) of O1, four other fonts and four more seeds were added (problem
+      9).
+  - claim: supp-d-visual-size-early
+    agrees: true
+    outcome: reproduced
+    reason: HDI is above zero in all five bins from 80 to 130 ms. At the peak, plain 0.118 drops to partial
+      0.055.
+    response: The letters are now drawn in a stand-in font closer to Arial Light and aligned at 250 pixels
+      (problems 1 and 2). The real font could not be used, as GIN still refused this machine. No change
+      of outcome. V1 and V2 alone, reading (b) and a second font were added.
+  - claim: supp-d-letter-frequency-late
+    agrees: true
+    outcome: reproduced
+    reason: Readings (a) and (b) both hold, with the peak at 660 ms. However, 29 of 50 bins from 0 to
+      500 ms have an HDI excluding zero, so "no clear effect" rests on the criterion.
+    response: No change of outcome. The conclusion now gives the number of early bins whose HDI excludes
+      zero on either side (30 of 50). V1 and V2 alone, reading (b) and a second font were added.
+  - claim: supp-d-no-phonological-effect
+    agrees: true
+    outcome: reproduced
+    reason: All four HDIs include zero.
+    response: No change of outcome. V2 alone and the code's ICA with concatenated samples were added;
+      in the second the letter-name HDIs lie just above zero, and the conclusion says so.
+  - claim: supp-d-all-channels-similar
+    agrees: true
+    outcome: reproduced
+    reason: '(a), (b), (i) and (ii) hold, but barely: partials are +0.009 and -0.002, both HDIs including
+      zero. The posterior analysis it should resemble fails the same pattern.'
+    response: Changed from reproduced to partially reproduced. The letters are now drawn in a stand-in
+      font closer to Arial Light and aligned at 250 pixels (problems 1 and 2). The real font could not
+      be used, as GIN still refused this machine. The pattern held barely, as the verifier says, and with
+      them the partial median of Jaccard distance is 0.0015, no longer below zero, so part (b) fails.
+      It holds with the four other fonts.
+  - claim: fig5a-early-peak
+    agrees: true
+    outcome: partially_reproduced
+    reason: Times are right (100 and 110 ms) and Wasserstein is 0.155. Jaccard is 0.119, just below the
+      0.12 limit.
+    response: Changed from partially reproduced to reproduced. The letters are now drawn in a stand-in
+      font closer to Arial Light and aligned at 250 pixels (problems 1 and 2). The real font could not
+      be used, as GIN still refused this machine. With them the Jaccard height is 0.1205, just inside
+      the limit. As problem 5 asks, it was run with four other fonts, four more seeds, reading (b) of
+      O1 and bins one sample later, and the conclusion says which of them fail.
+  - claim: fig5b-partial-peaks
+    agrees: true
+    outcome: partially_reproduced
+    reason: Wasserstein is 0.116 at 100 ms and is the higher peak. Jaccard peaks at 280 ms, not 110. The
+      criterion defines no partial outcome; this is my reading.
+    response: The letters are now drawn in a stand-in font closer to Arial Light and aligned at 250 pixels
+      (problems 1 and 2). The real font could not be used, as GIN still refused this machine. No change
+      of outcome. The conclusion and the deviations now say that the criterion defines no partial outcome.
+  - claim: fig5a-poi-difference
+    agrees: true
+    outcome: reproduced
+    reason: Mean difference +0.022 to +0.023, largest at 140 ms.
+    response: The letters are now drawn in a stand-in font closer to Arial Light and aligned at 250 pixels
+      (problems 1 and 2). The real font could not be used, as GIN still refused this machine. No change
+      of outcome. The conclusion now says that the difference vanishes from 190 ms.
+  - claim: fig5c-evidence-periods
+    agrees: true
+    outcome: reproduced
+    reason: All six bins have BF above 3,000; the later median is 14.9. See B7.
+    response: The letters are now drawn in a stand-in font closer to Arial Light and aligned at 250 pixels
+      (problems 1 and 2). The real font could not be used, as GIN still refused this machine. No change
+      of outcome. The conclusion and the notes now say that the evidence is not specific to the two periods,
+      count the bins before onset and from 0 to 60 ms, and name the 6525 rows treated as independent (problem
+      7).
+  - claim: fig5a-jaccard-negative-late
+    agrees: true
+    outcome: reproduced
+    reason: Median is negative in 56 of 60 bins, HDI below zero in 43.
+    response: The letters are now drawn in a stand-in font closer to Arial Light and aligned at 250 pixels
+      (problems 1 and 2). The real font could not be used, as GIN still refused this machine. No change
+      of outcome.
+  - claim: fig7-invariance-no-gain-poi
+    agrees: true
+    outcome: reproduced
+    reason: No HDI lies wholly above "-". Jaccard RS misses by about 0.002 (B5).
+    response: Changed from reproduced to not reproduced. The letters are now drawn in a stand-in font
+      closer to Arial Light at 75 pixels (50 for Roboto Light), as the claims file says for these variants
+      (problems 1 and 2). The real font could not be used, as GIN still refused this machine. With them
+      the Jaccard variant RS lies wholly above the default, by about 0.006. As problem 5 asks, it was
+      run with four more seeds, reading (b) of O1 and a second font. An optimised distance can no longer
+      exceed the default one (problem 8).
+  - claim: fig7a-p1-gromov-lowest
+    agrees: true
+    outcome: reproduced
+    reason: (b) holds for all eight variants, and G-W is lowest (0.109). (a) holds for only 2 of 8.
+    response: The letters are now drawn in a stand-in font closer to Arial Light at 75 pixels (50 for
+      Roboto Light), as the claims file says for these variants (problems 1 and 2). The real font could
+      not be used, as GIN still refused this machine. No change of outcome. An optimised distance can
+      no longer exceed the default one (problem 8).
+  - claim: fig7b-p1-jaccard-variability
+    agrees: true
+    outcome: reproduced
+    reason: Range 0.107 against 0.050; S is best; six variants fall below "-".
+    response: The letters are now drawn in a stand-in font closer to Arial Light at 75 pixels (50 for
+      Roboto Light), as the claims file says for these variants (problems 1 and 2). The real font could
+      not be used, as GIN still refused this machine. No change of outcome.
+  - claim: fig7b-jaccard-translation-worst
+    agrees: true
+    outcome: reproduced
+    reason: T is lowest of eight in every variant.
+    response: The letters are now drawn in a stand-in font closer to Arial Light at 75 pixels (50 for
+      Roboto Light), as the claims file says for these variants (problems 1 and 2). The real font could
+      not be used, as GIN still refused this machine. No change of outcome. T is now the second lowest
+      of eight, next to ST.
+  - claim: fig7-wasserstein-outperforms-jaccard
+    agrees: true
+    outcome: reproduced
+    reason: 5 of 8 and 11 of 16 pairs. This is the narrowest majority under (a).
+    response: The letters are now drawn in a stand-in font closer to Arial Light at 75 pixels (50 for
+      Roboto Light), as the claims file says for these variants (problems 1 and 2). The real font could
+      not be used, as GIN still refused this machine. No change of outcome, but it now rests on reading
+      (b), 10 of 16 pairs, as reading (a) gives 4 of 8.
+  - claim: fig7a-gromov-later
+    agrees: true
+    outcome: reproduced
+    reason: All three parts hold. The peak is at 155 ms (0.147 against 0.099), and G-W is highest in 66
+      of 83 later bins.
+    response: The letters are now drawn in a stand-in font closer to Arial Light at 75 pixels (50 for
+      Roboto Light), as the claims file says for these variants (problems 1 and 2). The real font could
+      not be used, as GIN still refused this machine. No change of outcome.
+  - claim: fig8-anns-similar-to-wasserstein
+    agrees: true
+    outcome: blocked
+    reason: The inputs were not obtained, but they are obtainable (B3).
+    response: The reason is changed to other, as the verifier gives it. GIN still refused every request
+      from this machine, so the RDMs could not be read. The two public networks were run and their results
+      are shown as a partial look.
+  - claim: fig8-architectures-compared
+    agrees: true
+    outcome: blocked
+    reason: As above.
+    response: The reason is changed to other, as the verifier gives it. GIN still refused every request
+      from this machine, so the RDMs could not be read. The two public networks were run and their results
+      are shown as a partial look.
+  - claim: fig8-deep-not-final-layers
+    agrees: true
+    outcome: blocked
+    reason: As above.
+    response: The reason is changed to other, as the verifier gives it. GIN still refused every request
+      from this machine, so the RDMs could not be read. The two public networks were run and their results
+      are shown as a partial look.
+  - claim: supp-g-ann-letter-accuracy
+    agrees: true
+    outcome: blocked
+    reason: The letter-trained networks are not in the dataset. The paper names no deposit, and the claims
+      file reports none in the repository.
+    response: No change.
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebooks with their conclusions and summaries, the helper modules,
+    the README and the attempt record, as contained in f2300f4f.
+  results:
+  - claim: preprocessing-epochs-kept
+    agrees: true
+    outcome: not_reproduced
+    reason: Mean 8.67 (a) or 8.53 (b), limit 8.217 (R16).
+    response: No change of outcome. The authors' table of excluded epochs, now readable, was added beside
+      ours. It shows that trials with a key press were not excluded.
+  - claim: preprocessing-channels-interpolated
+    agrees: true
+    outcome: reproduced
+    reason: 1.533, max 5 (R20).
+    response: No change.
+  - claim: supp-c-no-exclusions
+    agrees: true
+    outcome: reproduced
+    reason: At most 12 errors and 5 bad channels, at least 20 epochs (R23).
+    response: No change.
+  - claim: supp-b-ica-64-components-fail
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.00% against 96.08%; eye component only with 32 (I5).
+    response: No change of outcome. The stale sentence in the notebook, that V6 was not run for 64 components,
+      is corrected.
+  - claim: supp-b-ica-lowpass-similar
+    agrees: true
+    outcome: reproduced
+    reason: 0.376 µV, below 0.861 and 0.914 (I8).
+    response: No change.
+  - claim: fig2d-model-rdm-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 0.614, limit 0.627 (R26).
+    response: No change of outcome. The test was repeated with the paper's own font (arial_light_and_networks.ipynb),
+      which gives the same outcome.
+  - claim: fig4-h1-wasserstein-positive
+    agrees: true
+    outcome: reproduced
+    reason: 0.0363, BF 508 (R29).
+    response: No change of outcome. The Bayes factor in the notebook's conclusion is corrected to 508.
+      The test was repeated with the paper's own font (arial_light_and_networks.ipynb), which gives the
+      same outcome.
+  - claim: fig4-jaccard-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.0402, above Wasserstein's 0.0363 (R32).
+    response: The verified outcome is kept, as round 2 requires. The repository answered in this run,
+      and the test was repeated with the paper's own font, where the Jaccard median is below the Wasserstein
+      median. Partially reproduced is proposed. The attribution to the paper's text and code now names
+      the font as a second cause.
+  - claim: fig4-partial-wasserstein
+    agrees: true
+    outcome: partially_reproduced
+    reason: Lenient. Only the median passes (0.0146, limit 0.013). The HDI includes zero and Jaccard is
+      higher (R35). With the Methods' concatenated samples, all four other fonts meet the full criterion.
+      The font alone can explain this failure.
+    response: The verified outcome is kept, as round 2 requires. The repository answered in this run,
+      and the test was repeated with the paper's own font, where all parts of the criterion hold. Reproduced
+      is proposed. The sentence blaming the paper's text and code is removed, and the notebook says that
+      the font alone can explain the failure and that the other fonts would give reproduced.
+  - claim: fig4-partial-jaccard
+    agrees: true
+    outcome: not_reproduced
+    reason: +0.0228, wrong sign (R38).
+    response: No change of outcome. The test was repeated with the paper's own font (arial_light_and_networks.ipynb),
+      which gives the same outcome. The notes now say that the font does not explain this failure.
+  - claim: fig4-h2-wasserstein-above-jaccard
+    agrees: true
+    outcome: not_reproduced
+    reason: Both BFs 0.54 (R41).
+    response: The verified outcome is kept, as round 2 requires. The repository answered in this run,
+      and the test was repeated with the paper's own font, where both Bayes factors are 2.8. Partially
+      reproduced is proposed. The V1 Bayes factors of all fonts are now given, and the font is named as
+      a second cause.
+  - claim: fig4-noise-ceiling
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.235 to 0.387; only the order holds (R44).
+    response: No change of outcome. The authors' neural RDMs and stored noise ceiling were compared with
+      ours and confirm V1.
+  - claim: supp-f-prior-sensitivity
+    agrees: true
+    outcome: not_reproduced
+    reason: Pattern holds for 0 of 50 values. The robustness itself does hold, and the notes say so (R47).
+      No eta sweep was run with another font (R47).
+    response: The verified outcome is kept, as round 2 requires. The repository answered in this run,
+      and the test was repeated with the paper's own font, where the pattern holds for all 50 values.
+      Reproduced is proposed. The notebook now says that the sweep was not run with the other stand-in
+      fonts.
+  - claim: supp-d-controls-do-not-explain
+    agrees: true
+    outcome: not_reproduced
+    reason: -0.0143 against +0.0229 (R65). With Open Sans Light, part (b) still fails (R65).
+    response: No change of outcome. The test was repeated with the paper's own font (arial_light_and_networks.ipynb),
+      which gives the same outcome. The notebook now says that with V1 part (b) still fails with Open
+      Sans Light.
+  - claim: supp-d-visual-size-early
+    agrees: true
+    outcome: reproduced
+    reason: All five HDIs above zero, partials smaller (R68). The assumption about shared variance is
+      in the notes but not among the deviations.
+    response: No change of outcome. The assumption about shared variance is now a deviation. The test
+      was repeated with the paper's own font (arial_light_and_networks.ipynb), which gives the same outcome.
+  - claim: supp-d-letter-frequency-late
+    agrees: true
+    outcome: reproduced
+    reason: Both readings hold (R71).
+    response: No change of outcome. The test was repeated with the paper's own font (arial_light_and_networks.ipynb),
+      which gives the same outcome.
+  - claim: supp-d-no-phonological-effect
+    agrees: true
+    outcome: reproduced
+    reason: All four HDIs include zero (R74).
+    response: The verified outcome is kept, as round 2 requires. The repository answered in this run,
+      and the test was repeated with the authors' own transcriptions and font, where the HDI of the letter-name
+      RDM lies just above zero. Not reproduced is proposed.
+  - claim: supp-d-all-channels-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: Jaccard partial +0.0015, so (b) fails; no phonological effect (R77).
+    response: The verified outcome is kept, as round 2 requires. The repository answered in this run,
+      and the test was repeated with the paper's own font and the authors' control RDMs, where the pattern
+      holds by a minute margin. Reproduced is proposed.
+  - claim: fig5a-early-peak
+    agrees: true
+    outcome: reproduced
+    reason: Marginal. Jaccard 0.1204, limit 0.12 (R50).
+    response: No change of outcome. The run of this round gives 0.1205, 0.0005 above the limit, and seeds
+      of 0.1205 to 0.1206, where the verified run gave 0.1204. The last digit moves between runs with
+      the code unchanged. The record and the notebook give the new value and name the verified one, and
+      both say that V1 with V2 fails too. The test was repeated with the paper's own font (arial_light_and_networks.ipynb),
+      which gives the same outcome.
+  - claim: fig5b-partial-peaks
+    agrees: true
+    outcome: partially_reproduced
+    reason: Jaccard peak at 290 ms (R53).
+    response: No change of outcome. The test was repeated with the paper's own font (arial_light_and_networks.ipynb),
+      which gives the same outcome.
+  - claim: fig5a-poi-difference
+    agrees: true
+    outcome: reproduced
+    reason: +0.0117 (+0.0104 with the 220 ms bin), largest at 140 ms (R56).
+    response: No change of outcome. The test was repeated with the paper's own font (arial_light_and_networks.ipynb),
+      which gives the same outcome.
+  - claim: fig5c-evidence-periods
+    agrees: true
+    outcome: reproduced
+    reason: Lowest BF 753.7, later median 1.23 (R59).
+    response: No change of outcome. The test was repeated with the paper's own font (arial_light_and_networks.ipynb),
+      which gives the same outcome.
+  - claim: fig5a-jaccard-negative-late
+    agrees: true
+    outcome: reproduced
+    reason: 57 and 44 of 60 bins (R62).
+    response: No change of outcome. The test was repeated with the paper's own font (arial_light_and_networks.ipynb),
+      which gives the same outcome.
+  - claim: fig7-invariance-no-gain-poi
+    agrees: true
+    outcome: not_reproduced
+    reason: Jaccard RS lies above "-" by 0.005 to 0.006 (G7). The outcome also rests on reading "did not
+      seem to greatly increase" as a comparison of HDIs. The conclusion says so; the record's deviations
+      do not.
+    response: The verified outcome is kept, as round 2 requires. The repository answered in this run,
+      and the test was repeated with the paper's own font, where no variant lies wholly above the default
+      one. Reproduced is proposed. The reading as a comparison of HDIs is now a deviation.
+  - claim: fig7a-p1-gromov-lowest
+    agrees: true
+    outcome: reproduced
+    reason: Reading (b) only (G10).
+    response: No change of outcome. The run of this round gives 0.112 where the verified run gave 0.111.
+      The record and the notebook give the new value and name the verified one. These figures move by
+      about 0.001 between runs, with the code unchanged, which is why earlier texts and outputs differed.
+      The test was repeated with the paper's own font (arial_light_and_networks.ipynb), which gives the
+      same outcome.
+  - claim: fig7b-p1-jaccard-variability
+    agrees: true
+    outcome: reproduced
+    reason: 0.113 against 0.051; S best (G13).
+    response: No change of outcome. The run of this round gives 0.112 against 0.052, and the record and
+      the notebook's conclusion now say so. The test was repeated with the paper's own font (arial_light_and_networks.ipynb),
+      which gives the same outcome.
+  - claim: fig7b-jaccard-translation-worst
+    agrees: true
+    outcome: reproduced
+    reason: Second lowest (G16).
+    response: No change of outcome. The test was repeated with the paper's own font (arial_light_and_networks.ipynb),
+      which gives the same outcome.
+  - claim: fig7-wasserstein-outperforms-jaccard
+    agrees: true
+    outcome: reproduced
+    reason: Weak. Reading (b) only, 10 of 16; the planned window gives 4 of 8 (G19).
+    response: No change of outcome. The test was repeated with the paper's own font (arial_light_and_networks.ipynb),
+      which gives the same outcome.
+  - claim: fig7a-gromov-later
+    agrees: true
+    outcome: reproduced
+    reason: All three parts hold (G22).
+    response: No change of outcome. The run of this round gives 0.136, 0.098 and 64 bins where the verified
+      run gave 0.137, 0.098 and 65. The record and the notebook give the new values and name the verified
+      ones. These figures move by about 0.001 between runs, with the code unchanged, which is why earlier
+      texts and outputs differed. The test was repeated with the paper's own font (arial_light_and_networks.ipynb),
+      which gives the same outcome.
+  - claim: fig8-anns-similar-to-wasserstein
+    agrees: true
+    outcome: blocked
+    reason: The six networks' RDMs were not obtained.
+    response: The verified outcome is kept, as round 2 requires. The repository answered in this run,
+      and the claim was tested on the RDMs of all six networks. Reproduced is proposed.
+  - claim: fig8-architectures-compared
+    agrees: true
+    outcome: blocked
+    reason: The six networks' RDMs were not obtained.
+    response: The verified outcome is kept, as round 2 requires. The repository answered in this run,
+      and the claim was tested on the RDMs of all six networks. Reproduced is proposed.
+  - claim: fig8-deep-not-final-layers
+    agrees: true
+    outcome: blocked
+    reason: The six networks' RDMs were not obtained.
+    response: The verified outcome is kept, as round 2 requires. The repository answered in this run,
+      and the claim was tested on the RDMs of all six networks. Reproduced is proposed.
+  - claim: supp-g-ann-letter-accuracy
+    agrees: true
+    outcome: blocked
+    reason: No deposit is known.
+    response: No change. The list of files in the authors' repository was read and holds no trained network.
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. Only the ten changes of outcome proposed after round 2, with the re-executed notebooks,
+    the claims file and the attempt record. The verifier agreed with none, for one reason. The authors'
+    server refused every request of the re-execution (HTTP 403), so the analysis behind the changes did
+    not run. It found no error in the unexecuted code or its criteria that would change an outcome. In
+    its reasons, A is arial_light_and_networks.ipynb, R is reproduce_taylor_2025.ipynb and G is geometric_variants.ipynb,
+    with cells counted from 0. Its report is transcripts/taylor-2025/verifier-3-report.md. It also noted
+    that many responses of round 2 say the test with the paper's own font gives the same outcome, and
+    that no executed output shows this. Those responses describe the third author run and are left as
+    written; the outcome notes and findings no longer rely on that run, and the two findings that rest
+    on it say that they are not confirmed.
+  results:
+  - claim: fig4-jaccard-correlation
+    agrees: false
+    outcome: not_reproduced
+    reason: A11 did not run. The 0.040 against 0.048 is only in A12. The executed main analysis has Jaccard
+      0.0402 above Wasserstein 0.0363 (R29). The four other stand-in fonts would give partial (R29), so
+      the proposal is plausible.
+    response: Outcome kept as not reproduced. The proposal stays, with the verifier's view added to its
+      reason. The authors' server refused this run too (HTTP 403), so the missing output could not be
+      added. The notebooks' text and the README now say that the change was reviewed and not agreed. The
+      notes no longer cite the authors' neural RDMs.
+  - claim: fig4-partial-wasserstein
+    agrees: false
+    outcome: partially_reproduced
+    reason: A11 did not run. The 0.030 (0.010 to 0.049) is only in A12. The executed main analysis gives
+      0.0146 with an HDI that includes zero (R29). All four other fonts meet the full criterion (R29),
+      so this is plausible too.
+    response: Outcome kept as partially reproduced. The proposal stays, with the verifier's view added
+      to its reason. The authors' server refused this run too (HTTP 403), so the missing output could
+      not be added. The notebooks' text and the README now say that the change was reviewed and not agreed.
+      The notes no longer cite the authors' neural RDMs.
+  - claim: fig4-h2-wasserstein-above-jaccard
+    agrees: false
+    outcome: not_reproduced
+    reason: A11 did not run. The Bayes factors of 2.8 are only in A12. The executed main analysis gives
+      0.55 for both (R29). The other fonts give 1.8 to 10.6, which would be partial.
+    response: Outcome kept as not reproduced. The proposal stays, with the verifier's view added to its
+      reason. The authors' server refused this run too (HTTP 403), so the missing output could not be
+      added. The notebooks' text and the README now say that the change was reviewed and not agreed. The
+      notes no longer cite the authors' neural RDMs.
+  - claim: supp-f-prior-sensitivity
+    agrees: false
+    outcome: not_reproduced
+    reason: A11 did not run. "All 50 values" is only in A12. The executed sweep holds for 0 of 50 (R47).
+      No sweep with another font was executed with concatenated samples.
+    response: Outcome kept as not reproduced. The proposal stays, with the verifier's view added to its
+      reason. The authors' server refused this run too (HTTP 403), so the missing output could not be
+      added. The notebooks' text and the README now say that the change was reviewed and not agreed. The
+      notes no longer cite the authors' neural RDMs, and the notebook no longer says that the stand-in
+      font caused this failure.
+  - claim: supp-d-no-phonological-effect
+    agrees: false
+    outcome: reproduced
+    reason: A17 did not run. The HDI of 0.002 to 0.041 is only in A18. In the executed main analysis all
+      four HDIs include zero (R74). The lower bound is close to zero, so this needs the printed output.
+    response: Outcome kept as reproduced. The proposal stays, with the verifier's view added to its reason.
+      The authors' server refused this run too (HTTP 403), so the missing output could not be added. The
+      notebooks' text and the README now say that the change was reviewed and not agreed.
+  - claim: supp-d-all-channels-similar
+    agrees: false
+    outcome: partially_reproduced
+    reason: A17 did not run. The negative Jaccard partial is only in A18, and is 0.0002 or less in size.
+      The executed value is +0.0015, so part (b) fails (R77). The four other fonts give the pattern (R77).
+      Even if confirmed, this would meet the criterion by almost nothing. A18 says half the draws are
+      above zero. The outcome should say so.
+    response: Outcome kept as partially reproduced. The proposal stays, with the verifier's view added
+      to its reason. The authors' server refused this run too (HTTP 403), so the missing output could
+      not be added. The notebooks' text and the README now say that the change was reviewed and not agreed.
+      The proposal keeps the statement that its margin is 0.0002 or less with half of the draws above
+      zero.
+  - claim: fig7-invariance-no-gain-poi
+    agrees: false
+    outcome: not_reproduced
+    reason: A20 did not run. "No variant above" is only in A21. In the executed run Jaccard RS lies wholly
+      above "-" by about 0.006 with all five seeds (G7). Roboto Light also fails, so other fonts do not
+      support the change.
+    response: Outcome kept as not reproduced. The proposal stays, with the verifier's view added to its
+      reason. The authors' server refused this run too (HTTP 403), so the missing output could not be
+      added. The notebooks' text and the README now say that the change was reviewed and not agreed. The
+      notebook's conclusion now says that Roboto Light fails as well.
+  - claim: fig8-anns-similar-to-wasserstein
+    agrees: false
+    outcome: blocked
+    reason: A23 did not run, so the six networks' RDMs were not read in this execution. With the two public
+      networks, the best ResNet-50 layer overlaps Wasserstein in neither window (G25). Blocked (other).
+    response: Outcome kept as blocked (other). The proposal stays, with the verifier's view added to its
+      reason. The authors' server refused this run too (HTTP 403), so the missing output could not be
+      added. The notebooks' text and the README now say that the change was reviewed and not agreed. The
+      notes now say that the server refused again and that the claim stays blocked.
+  - claim: fig8-architectures-compared
+    agrees: false
+    outcome: blocked
+    reason: A23 did not run. The training-set ranges (0.008 and 0.009 against 0.032 and 0.065) are only
+      in A24. The public networks cannot test that part. Blocked (other).
+    response: Outcome kept as blocked (other). The proposal stays, with the verifier's view added to its
+      reason. The authors' server refused this run too (HTTP 403), so the missing output could not be
+      added. The notebooks' text and the README now say that the change was reviewed and not agreed. The
+      notes now say that the server refused again and that the claim stays blocked.
+  - claim: fig8-deep-not-final-layers
+    agrees: false
+    outcome: blocked
+    reason: A23 did not run. "8 of 12" is only in A24. In the main analysis of the public networks, one
+      of four cases qualifies (G25). By A24's own text it would hold only under reading (a). At 150 to
+      225 ms it holds in 2 of 6 cases. Blocked (other).
+    response: Outcome kept as blocked (other). The proposal stays, with the verifier's view added to its
+      reason. The authors' server refused this run too (HTTP 403), so the missing output could not be
+      added. The notebooks' text and the README now say that the change was reviewed and not agreed. The
+      notes now say that the server refused again and that the claim stays blocked. The proposal keeps
+      the statement that it rests on reading (a) and on 2 of 6 cases in the later window.
