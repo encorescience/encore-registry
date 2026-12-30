@@ -785,6 +785,31 @@ findings:
 - kind: paper_inconsistency
   statement: The Discussion cites Fig. 2 for the effect of the pulse number, which is Fig. 3, and Fig.
     1B, C for the effect of the phase ratio across field strengths, which is Fig. 2B, C.
+- kind: other
+  about: data
+  severity: minor
+  datasets:
+  - "000448"
+  notebook: earlier_findings.ipynb
+  output: finding-dark-frames
+  statement: All 18 strobe recordings hold frames without a laser flash, 40 in all, with a mean of 180
+    to 196 counts against medians of 292 to 447. The first frame is one in 16 recordings, and the others
+    lie anywhere in the train. The files do not mark them, and a pole signal that keeps them has false
+    points.
+  found: on_prompt
+- kind: selection_undocumented
+  about: data
+  severity: major
+  datasets:
+  - "000489"
+  notebook: earlier_findings.ipynb
+  output: finding-dish-selection
+  statement: The dish numbers of the Fig. 2 files run up to 18 (Fig2_50_18) and 17 dishes are deposited,
+    3 per amplitude and 5 at 50%. Neither the dataset's description nor the files say which dishes were
+    exposed, which were left out, or why. All unipolar dishes are from 2021-07-29 and all 75% and 100%
+    dishes from 2021-08-24, a date with no unipolar dish, so for these two amplitudes the second phase
+    cannot be told apart from the session.
+  found: on_prompt
 verifications:
 - date: '2026-12-30'
   kind: agent
@@ -1169,3 +1194,221 @@ verifications:
       it for the whole image, with the same footprint values and maximum.'
     response: No change of rating. The cell of the finding now prints the change from 31 to 67% itself,
       and compares the whole central region of the image (11 x 9.2 mm) as well as the piece.
+reconciliation:
+  earlier: kim-2022-02
+  date: '2026-12-30'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 8
+    note: 000489 still holds only the 17 dishes of Fig. 2 and the Fig1F sample, and finding 8 reports
+      the missing thermometry of Fig. 1E. The dishes of Figs. 3 to 6 are in 000548, 000549 and 000550,
+      which the registry now lists for the paper and this attempt used; that part changed in the
+      registry's list, not in the files, and no dandiset's metadata names another of the five
+      (earlier_findings.ipynb, earlier-1).
+  - finding: 2
+    status: still_present
+    now: 12
+    note: Finding 12 reports that the 18 and 17 cells of the paper are not marked in the files, so how
+      the recordings relate to them is still not said. It reads each of the 9 recordings as a field of
+      several cells (28 unipolar and 20 bipolar cells outlined), where the earlier attempt counted each as
+      one cell, so the shortfall of 5 and 4 cells is not supported by this attempt's count.
+  - finding: 3
+    status: still_present
+    now: 1
+    note: Both find the YO-PRO-1 channel of Fig2-0-03 and Fig2-25-04 to be the same image. This attempt
+      also settles whose it is, as the image matches the MemBrite channel of Fig2-25-04 (correlation 0.54)
+      and not that of Fig2-0-03 (-0.01), and the right image of dish 03 is in 000548.
+  - finding: 4
+    status: still_present
+    now: 2
+    note: Both find the two channels of Fig1F to be the same image; this attempt also identifies it as
+      the MemBrite channel of Fig6-5xUni-10kHz-09 in 000550.
+  - finding: 5
+    status: still_present
+    now: 7
+    note: Finding 7 reports the missing pixel size and electrode polarity, and adds the pulse voltage.
+      The missing electrode and ROI positions and ROI fields are not restated there; this attempt also had
+      to locate the electrodes and compute the fields, as its deviations say.
+  - finding: 6
+    status: still_present
+    now: 11
+    note: Finding 11 reports the same description of 144 tiles (12 x 12) of a six-well plate. The other
+      two parts are still there, as the 17 Fig. 2 files name "Channel1" for both filter sets and MemBrite,
+      and the three 25% files share the series name Fig2_25 (earlier_findings.ipynb, earlier-6).
+  - finding: 7
+    status: still_present
+    now: 12
+    note: Finding 12 reports that the files give neither the delay of the first frame nor which pole
+      faces the cathode, and that reversed recordings, put in order of delay, start 116 frames before the
+      first pulse against 42 for forward ones, the 74 frames of the earlier finding.
+  - finding: 8
+    status: still_present
+    now: 12
+    note: Finding 12 reports the same filing of the two recordings of each field as two subjects.
+  - finding: 9
+    status: still_present
+    now: 18
+    note: Not reported by the blind attempt, though its loader leaves such frames out. In
+      earlier_findings.ipynb (finding-dark-frames) the darkest frame is the first in 10 of 18 files and
+      frames below half the median occur in 5, as before; below three quarters of the median, the rule of
+      this attempt's loader, all 18 files have them.
+  - finding: 10
+    status: still_present
+    now: 13
+    note: Finding 13 asks again how the ROI were placed along bb', and finding 16 whether the t-test was
+      paired.
+  - finding: 11
+    status: still_present
+    now: 15
+    note: Finding 15 asks again how the pole regions of Fig. 7 were drawn and adds the background, the
+      choice of cells and the points fitted. The position of the cathode is in finding 12.
+  - finding: 12
+    status: still_present
+    now: 10
+    note: Finding 10 reports the same storage of a two-channel image as an ImageSeries at 2 Hz whose
+      first axis reads as over 22,000 frames.
+  - finding: 13
+    status: still_present
+    now: 19
+    note: Not reported by the blind attempt. The dish numbers, dates and missing account of the
+      selection are as before (earlier_findings.ipynb, finding-dish-selection). The higher uptake of the
+      100% dishes is not, as with the right image of unipolar dish 03 the largest mean is 826 for unipolar
+      and 760 for 100% pulses, and the 100% mean is higher at 2 of 11 ROI (10 of 11 without that dish).
+  outcomes:
+  - claim: fig2a-uptake-rises-with-field
+    earlier: reproduced
+    cause: data_used
+    supports: partially_reproduced
+    confidence: high
+    note: The outcomes turn on the 25% group. The earlier attempt left out Fig2-25-04, which shares its
+      YP image with Fig2-0-03, and found p = 0.044 with 2 dishes; this attempt kept it, as the image is
+      its own, and found p = 0.097 with 3 (dish values 90, 613 and 567 at the centre). A check for this
+      diagnosis (not in the notebooks) ran both attempts' code on both sets of dishes. With the dish the
+      25% test fails under both codes and without it passes under both.
+  - claim: fig2b-exponential-same-slope
+    earlier: partially_reproduced
+    cause: label
+    confidence: high
+    note: Both find the exponential better than a line for 3 of 5 amplitudes (the line better for
+      unipolar and 50%) and no bipolar slope different from the unipolar one (smallest p 0.12 and 0.337).
+      The criterion names no outcome for this case, and the earlier attempt recorded partially reproduced,
+      as one part holds, where this one recorded not reproduced. At 50% this attempt has a tie (residuals
+      3333 and 3332).
+  - claim: fig2c-inhibition-flat-above-8-7
+    earlier: reproduced
+    cause: data_used
+    confidence: medium
+    note: The 100% pulses decide it, with p = 0.78 (121.3 against 114.6% of unipolar) in the earlier
+      attempt and p = 0.041 (70.4 against 103.6%) here. A check for this diagnosis (not in the notebooks)
+      ran both attempts' code on both sets of dishes. Adding the right image of unipolar dish 03 from
+      000548, which the earlier attempt did not have, lowers p to 0.108 with the earlier code; the
+      differences in electrode location and footprint background take it to 0.041, and with the earlier
+      dishes this attempt's code gives no p below 0.095. Both changes are needed to cross 0.05, so it is a
+      close call.
+  - claim: fig2c-weaker-at-6-7
+    earlier: partially_reproduced
+    cause: label
+    confidence: high
+    note: The test results are alike and the rule differs. Pooling every dish and ROI value, the
+      criterion's wording, gives p of 1.5e-09 (50%) and 2.6e-09 (100%) in the earlier attempt and below
+      0.0001 for both here; one value per dish gives 0.049 and 0.011 there and 0.045 and 0.007 here, so
+      50% misses 0.01 in both. This attempt applied the wording and the earlier one the test by dish, a
+      stated deviation, and each would have the other's outcome under the other's rule.
+  - claim: fig3-uptake-linear-in-pulse-number
+    earlier: blocked
+    cause: data_used
+    supports: not_reproduced
+    confidence: high
+    note: The earlier attempt blocked the claim because 000548 was not among the paper's datasets then.
+      This attempt read it. The ratios are 1.53 and 3.70 for unipolar and 2.27 and 3.36 for bipolar
+      pulses, against 2 and 3, and every reading fails.
+  - claim: fig3d-cancellation-independent-of-number
+    earlier: blocked
+    cause: data_used
+    confidence: high
+    note: The earlier attempt blocked the claim because 000548 was not among the paper's datasets then.
+      This attempt read it. 5 of 35 comparisons are below 0.05, all involving the 10-pulse condition,
+      whose bipolar value rests on one dish; without it none of 13 is.
+  - claim: fig4ac-ns-bipolar-20-25pct
+    earlier: blocked
+    cause: data_used
+    supports: not_reproduced
+    confidence: high
+    note: The earlier attempt blocked the claim because 000549 was not among the paper's datasets then.
+      This attempt read it. The mean ratios are 29.6 to 32.7% under all three fit readings, above the
+      range of 18 to 27.5%.
+  - claim: fig4d-1200ns-tenfold
+    earlier: blocked
+    cause: data_used
+    confidence: high
+    note: The earlier attempt blocked the claim because 000549 was not among the paper's datasets then.
+      This attempt read it. The lowest ratio is 11.1%, just outside 9 to 11%, with two unipolar dishes,
+      and other readings of the fit and background are inside.
+  - claim: fig4eg-us-bipolar-30-50pct
+    earlier: blocked
+    cause: data_used
+    confidence: high
+    note: The earlier attempt blocked the claim because 000549 was not among the paper's datasets then.
+      This attempt read it. Uptake is lower after bipolar pulses for all three durations, but p < 0.01
+      holds for none (0.078, 0.047 and 0.100), with two dishes against two for 50 and 500 us.
+  - claim: fig4h-us-stronger-at-low-field
+    earlier: blocked
+    cause: data_used
+    confidence: high
+    note: The earlier attempt blocked the claim because 000549 was not among the paper's datasets then.
+      This attempt read it. The ratio rises with field for 50 and 500 us and not for 100 us, and the
+      result depends on the background and the fit.
+  - claim: fig5-ns-symmetric-along-aa
+    earlier: blocked
+    cause: data_used
+    confidence: high
+    note: The earlier attempt blocked the claim because 000549 was not among the paper's datasets then.
+      This attempt read it. One of 24 comparisons is below 0.05 (p = 0.048), about what chance would give,
+      where the criterion allows none.
+  - claim: fig5-us-anode-stronger
+    earlier: blocked
+    cause: data_used
+    confidence: high
+    note: The earlier attempt blocked the claim because 000549 was not among the paper's datasets then.
+      This attempt read it. No distance reaches p < 0.01 with unipolar pulses, with two or three dishes
+      per duration.
+  - claim: fig6ad-unipolar-833khz-enhanced
+    earlier: blocked
+    cause: data_used
+    confidence: high
+    note: The earlier attempt blocked the claim because 000550 was not among the paper's datasets then.
+      This attempt read it. The fold at 833 kHz is within 1.8 to 3.3 at 23 of 33 comparisons, and the 833
+      kHz and 1 Hz dishes are from different sessions.
+  - claim: fig6be-bipolar-khz-less-than-1hz
+    earlier: blocked
+    cause: data_used
+    confidence: high
+    note: The earlier attempt blocked the claim because 000550 was not among the paper's datasets then.
+      This attempt read it. The ratio at the highest field is 2.69, within range, but the largest, 3.14,
+      is at the next ROI; the grade is this attempt's own, as the criterion has none for a partial result.
+  - claim: fig6cf-833khz-thirtyfold
+    earlier: blocked
+    cause: data_used
+    confidence: high
+    note: The earlier attempt blocked the claim because 000550 was not among the paper's datasets then.
+      This attempt read it. The bipolar effect is 4.8% of the unipolar one against 3 to 4%, and 3.7% on
+      the lower side of the centre alone.
+  - claim: fig6cf-cancellation-stronger-at-high-field
+    earlier: blocked
+    cause: data_used
+    supports: reproduced
+    confidence: high
+    note: The earlier attempt blocked the claim because 000550 was not among the paper's datasets then.
+      This attempt read it. At 833 kHz the ratio falls from 8.3 to 4.7% with field (p = 0.031), under
+      every fit and reading.
+  protocol: docs/pilot-notes.md has no heading after pilot-14, so the changes are taken from
+    docs/protocol.md and tools/entry.py, which name them for all versions but pilot-16. Pilot-15 asks what
+    a finding of kind other or selection_undocumented is about, pilot-17 which notes from the paper's
+    authors were used, pilot-18 a severity for each finding about the data and a second reading of each
+    critical one, pilot-19 the cell that shows a critical or major finding, and pilot-20 stops recording
+    checks that passed as findings. They changed how this attempt's findings are recorded (finding 1 is
+    rated critical and was reviewed in round 2) and no outcome. The claims file is the same. The 12 claims
+    on Figs. 3 to 6 were tested because 000548, 000549 and 000550 were added to the paper's datasets,
+    which is not a protocol change.

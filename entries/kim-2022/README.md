@@ -35,4 +35,5 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 Checks made on the data: the two channels of each image against each other, repeated images, the electrode spacing against the assumed pixel size, the computed field against the paper's value, each monolayer file's description against its name, dishes per condition, and the pulse timing in the strobe recordings. The attempt record, with the reasons, the differences from the paper's method and the problems found in the data, is [`attempts/kim-2022-03.yaml`](../../attempts/kim-2022-03.yaml).
 
 - `reproduce_kim_2022.ipynb`: the analysis. Most of its time is streaming the images.
+- `earlier_findings.ipynb`: checks of four findings of the earlier attempt, kim-2022-02, for the comparison of the two attempts in the record.
 - `pulses.py`: streaming, field model, monolayer and strobe measures, fits and tests. Other notebooks on these datasets can import it.
