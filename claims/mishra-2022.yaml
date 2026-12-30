@@ -23,7 +23,8 @@
 #
 # SHARED METHOD, cited by the criteria below. All of it is from the paper.
 #   EEG (Methods 2.5.1): average reference; fifth-order Butterworth bandpass, 1 to 40 Hz; segments
-#   from 6 s before to 1 s after each click; electrodes and samples with very high amplitude
+#   from 6 s before to 1 s after each click, and a baseline segment from 10 to 70 s (of the 80 s
+#   eyes-open recording, Methods 2.4), concatenated for the cleaning steps; electrodes and samples with very high amplitude
 #   removed by hand (the sheet is online, reference 47); ICA to remove eye blinks; automatic
 #   channel rejection; a second ICA, keeping components whose ICLabel brain probability is above
 #   0.3.
@@ -66,9 +67,15 @@
 #      whether removed channels are interpolated. The readings on removed channels are (a) left
 #      out of the region mean; (b) interpolated. The paper gives nothing to choose a rejection
 #      rule from; the author's choice is an assumption, to be shown beside a run with the manual
-#      rejection alone.
+#      rejection alone. "The concatenated signals" (Methods 2.5.1) follows the extraction of the
+#      baseline and click segments, so both ICAs are run on the two together, per participant.
 #   O5 details unlikely to change an outcome, where a standard choice is enough: band edges
 #      inclusive or not, filter phase, the FFT taper (none is mentioned), the random seed of ICA.
+#   O6 model selection "according to the recommendations by [50]" (Methods 2.8) is not described, and
+#      no selected model is given. The fixed effects are those Methods 2.8 name; where a result may
+#      come from a smaller model, the criterion names the readings.
+#   Where a criterion has readings of its own as well as O1, "under one reading" means one
+#   combination of the two, with sign, p and size all met by the same fit.
 #   The Introduction says the interest is in the time "just before the experience", but Methods
 #   2.5 fix the segment at -6 to 1 s, which is used; -6 to 0 s may be shown as a variant.
 #
@@ -139,18 +146,22 @@ claims:
     paper does not say which fixed effects accompany ECG power in this test. The readings are (a)
     the ECG term of the model with familiarity and the interaction; (b) the ECG term with
     familiarity but no interaction; (c) ECG power alone. O1 changes the test under (a), as the
-    term is then the slope where familiarity is zero. Reproduced when, under one reading, the
+    term is then the slope where familiarity is zero, and it changes the size of the coefficient
+    under all three. Reproduced when, under one reading, the
     coefficient is negative with p < 0.05 and within tolerance; partially reproduced when it is
     negative with p < 0.05 but its size does not match; not reproduced otherwise. O2, O3 and O4
     apply.
 - id: fig4a-left-pf-gamma-interaction
   statement: The interaction between familiarity and midF ECG power predicts gamma power in the left
-    prefrontal region, with a more positive ECG slope for more familiar stimuli.
+    prefrontal region, with a more positive ECG slope for more familiar stimuli; for highly
+    familiar stimuli gamma power rises with ECG power.
   source: Results 3.2, paragraph 2; Figure 4a
   quote: The interaction between familiarity and power of cardiac activity in the midF range was a
     significant predictor of the left PF activity in the gamma band (F(1, 162.41) = 3.58, β = 0.083,
     p = 0.043). The regression coefficient for EEG power as a function of ECG midF power was more
-    positive for the more familiar compared to the less familiar emotional stimulus.
+    positive for the more familiar compared to the less familiar emotional stimulus. When
+    participants had an affective experience with a highly familiar stimulus, the gamma band activity
+    in left PF increased with the increase in ECG power
   statistics:
   - test: linear mixed model, F test of the ECG midF power by familiarity interaction
       (Kenward-Roger)
@@ -165,8 +176,9 @@ claims:
   - trials-with-clicks
   criterion: Linear model of the shared method for left PF gamma power, Kenward-Roger F test of the
     interaction. Reproduced when the coefficient is positive with p < 0.05 and within tolerance
-    under one reading of O1. Partially reproduced when it is positive with p < 0.05 but its size
-    does not match, or when it is positive and F is within 10% of 3.58 but p is not below 0.05
+    under one reading of O1, and the fitted ECG slope at familiarity 5 (the top of the scale,
+    Methods 2.3) is positive. Partially reproduced when it is positive with p < 0.05 but its size
+    or the slope at familiarity 5 does not match, or when it is positive and F is within 10% of 3.58 but p is not below 0.05
     (the printed F gives p of about 0.060, not 0.043). Not reproduced otherwise. O2, O3 and O4
     apply.
 - id: fig4b-right-fc-lower-beta-interaction
@@ -294,30 +306,43 @@ claims:
   statement: At low familiarity, high arousal is more probable when ECG power is low and right
     prefrontal gamma power high, or the reverse. At high familiarity, high arousal is generally
     favoured; its probability rises with EEG power when ECG power is high, and is high at low
-    EEG power when ECG power is low, falling little as EEG power increases.
-  source: Results 3.3, paragraph 1; Figure 5
+    EEG power when ECG power is low, falling little as EEG power increases; at high EEG power, ECG
+    power does not matter. At medium familiarity there is less cardiac-brain interaction, and the
+    mean probability depends little on ECG power.
+  source: Results 3.3, paragraph 1; Figure 5; Discussion, paragraph 9
   quote: for low familiarity, the probability for arousal being higher is greater when ECG power is
     lower and EEG power is high. Furthermore, when ECG power is high and EEG power is low, the
     prediction probability is greater for high arousal. On the other hand, when familiarity is
     higher, the predictions generally favour higher arousal. However, when ECG power is low, the
     probability for higher arousal is high with less EEG power but it does not decrease that much
     with the increase in EEG power. When the ECG power is high, the probability for higher arousal
-    increases with EEG
+    increases with EEG and at high values of EEG power, the ECG power does not matter. With medium
+    levels of familiarity, the mean probability does not seem to depend too much on ECG power ...
+    There seems to be less cardiac–brain interaction with stimuli of medium familiarity
   depends_on:
   - arousal-right-pf-gamma-three-way
   criterion: Fitted probability of high arousal from the logistic model of
     arousal-right-pf-gamma-three-way, against standardized EEG power, for low and high
-    standardized ECG power and low and high familiarity (Figure 5 legend). The text does not give
-    the values drawn. The readings are, for familiarity, (a) 1 and 5, the ends of the scale, or
-    (b) one standard deviation below and above the mean; for ECG and EEG power, (a) one standard
-    deviation below and above the mean or (b) the lowest and highest observed values. Four parts
-    are judged. (1) At low familiarity the probability rises with EEG power when ECG power is
-    low, and falls with it when ECG power is high. (2) At high familiarity and high ECG power it
-    rises with EEG power. (3) At high familiarity and low ECG power it falls with EEG power by
-    less than it rises in part 2. (4) Averaged over the four corners of ECG and EEG power, it is
-    above 0.5 at high familiarity. Reproduced when all four hold under one combination of
-    readings; partially reproduced when part 1 and one other hold; not reproduced otherwise.
-    O2, O3 and O4 apply.
+    standardized ECG power and low, medium and high familiarity (Figure 5 legend), with the
+    participant intercept at zero (a standard choice; the paper names none). The text does not
+    give the values drawn. The readings are, for familiarity, (a) 1, 3 and 5, the ends and middle
+    of the scale, or (b) one standard deviation below the mean, the mean and one above; for ECG and
+    EEG power, (a) one standard deviation below and above the mean or (b) the lowest and highest
+    observed values. The paper describes the plot in words and gives no measure for "generally",
+    "not that much", "does not matter" or "less"; the comparisons below put those words into
+    numbers and are the registry's. Rises and falls are between low and high EEG power. Six parts
+    are judged. (1) At low familiarity the probability rises with EEG power when ECG power is low,
+    and falls with it when ECG power is high. (2) At high familiarity and high ECG power it rises
+    with EEG power. (3) At high familiarity and low ECG power it is above 0.5 at low EEG power, and
+    any fall with EEG power is smaller than the rise in part 2. (4) Averaged over the four corners
+    of ECG and EEG power, it is above 0.5 at high familiarity. (5) At high familiarity the
+    difference between low and high ECG power is smaller at high than at low EEG power. (6) The
+    interaction of ECG and EEG power (the change with EEG power at high ECG power minus that at low
+    ECG power, in absolute value) is smaller at medium than at low and at high familiarity.
+    Reproduced when all six hold under one combination of readings; partially reproduced when
+    part 1 and at least one other hold; not reproduced otherwise. The remark that ECG power
+    "appears to increase variability" at medium familiarity is not judged, as the paper does not
+    say of what. O2, O3 and O4 apply.
 - id: fig6-arousal-right-fc-lower-beta-by-familiarity
   statement: The interaction of right frontocentral lower beta power and familiarity predicts arousal;
     higher EEG power goes with lower arousal when familiarity is low and with higher arousal when
@@ -427,9 +452,9 @@ claims:
     and familiarity raw, as in the legends of Figures 5 and 6, and the other scales are shown.
     The other four bands are shown as variants. O2, O3 and O4 apply.
 - id: arousal-po-no-three-way
-  statement: The interaction of familiarity and ECG power in predicting arousal, seen in the prefrontal
-    region, is not present in the parietooccipital regions.
-  source: Discussion, paragraph 10
+  statement: The interaction of EEG power with familiarity and ECG power in predicting arousal, seen in
+    the right prefrontal region, is not present in the parietooccipital regions.
+  source: Discussion, paragraph 10 (the prefrontal interaction, paragraph 9)
   quote: The interaction with familiarity and ECG power in predicting arousal is not present in posterior
     (PO) regions
   depends_on:
@@ -440,3 +465,40 @@ claims:
     bands, as the sentence names the regions without a band. Reproduced when none of the ten tests
     is significant; not reproduced when any is. The coefficients are given either way. The scale
     (O1) cannot change this test. O2, O3 and O4 apply.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the stored full text. The reference list is missing from that text; references 45 and 47
+    were confirmed in the PubMed Central XML. The figure images could not be fetched. The
+    recomputed p-values, exp(beta) values and interval half-widths agree with the file.
+  - Header, shared EEG method. The baseline segment (10 to 70 s) that Methods 2.5.1 extracts and
+    concatenates with the click segments before the manual check and ICA was left out; added,
+    with a line under O4 on what the ICAs are run on.
+  - Header, O6 added. Methods 2.8 mention a model selection procedure they do not describe, and the file
+    did not name it. A line was added on how a criterion's own readings combine with O1, which
+    was not said.
+  - ecg-main-effect-right-po-alpha, criterion. It said O1 matters only to the test under reading (a);
+    the scale changes the size of the coefficient under all three readings.
+  - fig4a-left-pf-gamma-interaction, statement, quote and criterion. Results 3.2, paragraph 2 also says that
+    gamma power increased with ECG power for highly familiar stimuli; added, judged by the slope
+    at familiarity 5, as fig4b already did.
+  - fig5-arousal-pattern-by-familiarity, statement, quote and source. The quote stopped before "at high
+    values of EEG power, the ECG power does not matter" and the sentence on medium familiarity
+    (Results 3.3, paragraph 1; Discussion, paragraph 9); both added.
+  - fig5-arousal-pattern-by-familiarity, criterion. Parts 5 and 6 judge the added findings. Part 3 now also
+    requires a high probability at low EEG power, as the paper says, and accepts no fall at all.
+    The comparisons that stand for the paper's vague words are named as the registry's, and
+    the participant intercept as a standard choice.
+  - arousal-po-no-three-way, statement. "Interaction of familiarity and ECG power" read as a two-way term;
+    Discussion, paragraphs 9 and 10 mean the interaction with EEG power, which the criterion
+    tests. The region is right prefrontal, not prefrontal at large.
+  - Not settled, Figures 4 to 6. The familiarity, ECG and EEG values drawn are visible only in the images,
+    if at all, so the readings in the criteria stand.
+  - Not settled, fig4a and fig4b. The printed F and p disagree (p of about 0.060 and 0.052 from F), and the
+    paper does not show which is wrong. The criteria allow for it with a partial outcome.
+  - Not settled, the printed odds. They match no exp(beta), and the paper does not explain them.
+  - Not settled, arousal-po-no-three-way. The paper names no band and no correction, so ten tests at p <
+    0.05 are judged, and one may be significant by chance.
