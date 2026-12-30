@@ -17,7 +17,7 @@ neocortex of 4 mice, with wheel speed, face movement and pupil size.
 | ACh transients the same for both onsets | Reproduced |
 | Calcium transients largest at locomotion | Partially reproduced |
 | Gradient of transients for ACh only | Reproduced |
-| Face movement raises ACh | Reproduced (assumption) |
+| Face movement raises ACh | Partially reproduced (assumption) |
 | Locomotion adds nothing for ACh | Reproduced |
 | Face movement and locomotion raise calcium | Not reproduced (assumption) |
 | Gradients of sustained differences | Partially reproduced |
@@ -28,19 +28,26 @@ neocortex of 4 mice, with wheel speed, face movement and pupil size.
 | Calcium correlations down in posterior areas | Reproduced |
 | ACh and calcium coupling up with face | Partially reproduced (assumption) |
 | Coupling down in frontal cortex with locomotion | Not reproduced |
-| ECoG, drugs, sensor validation, hemodynamic controls, cholinergic axons (5 claims) | Blocked |
+| Spatial regression removes blood signals better | Partially reproduced (assumption) |
+| ECoG, drugs, sensor validation, cholinergic axons (4 claims) | Blocked |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The outcomes marked as assumptions depend on a choice that the paper leaves open or that changed with the
 data. The main one is the session grabAM07 11262019. The claims file leaves it out because it had no
 air-puff table. The draft now has one and the paper used the session, so it is included, and every claim
-is also shown without it.
+is also shown without it. The second is the quiet period after the last run, which is left out because only
+then do the epochs match the paper's Supplemental Table 1; the published script keeps it.
+
+With 4 mice, one of them with a single epoch per state, several outcomes are undecided more than negative.
+This holds most for the ACh correlations with face movement.
 
 Checks made on the data: the paper's parcel masks against the files' masks, pixels and parcel traces; LED
 and camera pulses against frame counts and time stamps; the wheel table against the paper's method run on
 the stored speed; face movement and calcium at the wheel's onset; visual responses with the stimulus times
-shifted; recordings deposited twice; and epoch durations against the paper's Supplemental Table 1.
+shifted; recordings deposited twice; epoch numbers and durations against the paper's
+Supplemental Table 1; the R2 values against those published with the paper's code; and the control ΔF/F
+rebuilt from the raw movie against the stored one, which also fixes the frame offset between them.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/lohani-2022-02.yaml`](../../attempts/lohani-2022-02.yaml).

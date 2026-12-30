@@ -38,6 +38,7 @@ import remfile
 import requests
 import scipy.io
 from dandi.dandiapi import DandiAPIClient
+from scipy import signal as signal_
 from scipy import stats
 from scipy.optimize import minimize_scalar
 
@@ -653,3 +654,194 @@ def fisher_z(epochs: dict, which: str) -> dict:
                         rows.append(max_crosscorr(x, x)[PAIRS])
             out[k].append(np.arctanh(np.array(rows)))
     return out
+
+
+# ---------------------------------------------------------------- hemodynamic correction (Figure S3f-k)
+#
+# The files hold the corrected ACh and calcium dF/F and the control (395 nm) dF/F, all on the atlas, and the raw
+# movies. The uncorrected dF/F is rebuilt here from the raw movies with the steps of tiffExtractionPreProcessing1.m
+# and 2.m: imresize by 0.5, the pixels moved to the atlas with nearest-neighbour sampling, detrending with
+# fir1(1000, 0.001) (detrend_all_pixels.m), and (F - F0) / F0. The files do not store the lab's transforms, so
+# they are recovered by matching pixels of the stored dF/F to pixels of the raw movies.
+
+SMOOTH = np.exp(-0.5 * np.arange(-2, 3) ** 2) / np.exp(-0.5 * np.arange(-2, 3) ** 2).sum()   # found in DfOverFControl
+VISUAL_WINDOW = (2, 5)          # ExtractNegativeDips_DFF_dualmice.m: preEventWin, postEventWin (s)
+
+
+def _cubic(x, a=-0.5):
+    x = np.abs(x)
+    return np.where(x <= 1, (a + 2) * x ** 3 - (a + 3) * x ** 2 + 1,
+                    np.where(x < 2, a * x ** 3 - 5 * a * x ** 2 + 8 * a * x - 4 * a, 0))
+
+
+def half_size(x: np.ndarray) -> np.ndarray:
+    """MATLAB's imresize(x, 0.5) of (frame, row, column), bicubic with antialiasing."""
+    w = _cubic(np.arange(-3.5, 4) / 2)
+    w = (w / w.sum()).astype(np.float32)
+    for ax in (1, 2):
+        pad = [(0, 0)] * 3
+        pad[ax] = (3, 3)
+        y = np.moveaxis(np.pad(x, pad, mode="symmetric").astype(np.float32), ax, -1)
+        n = x.shape[ax] // 2
+        x = np.moveaxis(sum(w[j] * y[..., j:j + 2 * n:2] for j in range(8)), -1, ax)
+    return np.rint(x)
+
+
+def _read_block(args) -> np.ndarray:
+    """Frames of a movie. With pixels (row, column on the 256 grid), the half-size movie at those pixels only."""
+    url, path, start, stop, pixels = args
+    d = open_nwb(url)[path]
+    if pixels is None:
+        return d[start:stop]
+    r, c = pixels
+    r0, r1, c0, c1 = max(r.min() - 2, 0), min(r.max() + 3, 256), max(c.min() - 2, 0), min(c.max() + 3, 256)
+    return half_size(d[start:stop][:, 2 * r0:2 * r1, 2 * c0:2 * c1])[:, r - r0, c - c0].astype(np.uint16)
+
+
+RAW = {g: f"acquisition/OnePhotonSeries{g}/data" for g in ("ACh", "Calcium", "Control")}
+STORED = {g: f"processing/ophys/DfOverF{g}/data" for g in ("ACh", "Calcium", "Control")}
+
+
+def _unit(x):
+    """Frame-to-frame differences of each column, scaled so that a product of two is a correlation."""
+    x = np.diff(x, axis=0)
+    x = x - x.mean(0)
+    n = np.sqrt((x ** 2).sum(0))
+    return x / np.where(n > 0, n, 1)
+
+
+def similarity(x, y, r, c, w):
+    """Least-squares similarity transform (no reflection) from (x, y) to (c, r), pixels weighted by w."""
+    one, nil, w2 = np.ones(len(x)), np.zeros(len(x)), np.r_[w, w][:, None]
+    a = np.r_[np.c_[x, -y, one, nil], np.c_[y, x, nil, one]].astype(float)
+    return np.linalg.lstsq(a * w2, np.r_[c, r] * w2[:, 0], rcond=None)[0]
+
+
+def apply_similarity(p, y, x):
+    """(row, column) in the half-size raw movie for atlas pixels (y, x)."""
+    return np.rint(p[1] * x + p[0] * y + p[3]).astype(int), np.rint(p[0] * x - p[1] * y + p[2]).astype(int)
+
+
+def atlas_maps(url: str, pool, seed_: int) -> dict:
+    """The similarity transforms from atlas pixels to raw pixels for the green camera (ACh and control) and the red
+    one (calcium), from 1200 brain pixels in 6 blocks of 95 frames. The control is matched after the smoothing found
+    in it, and fixes the transform exactly. ACh is matched as calcium is, to show how well matching works without an
+    exact copy of the signal."""
+    f = open_nwb(url)
+    first = {g: f[STORED[g]][100] for g in STORED}
+    n = f[STORED["ACh"]].shape[0]
+    ty, tx = np.nonzero(np.isfinite(first["ACh"]) & np.isfinite(first["Calcium"]) & (first["Control"] != 0))
+    k = np.random.default_rng(seed_).permutation(len(ty))[:1200]
+    ty, tx = ty[k], tx[k]
+    starts = [int(q) * 19 for q in np.linspace(60, n // 19 - 10, 6)]
+    jobs = [(url, p[g], a + o, a + o + 95, None) for g in RAW for p, o in ((RAW, FIRST_FRAME), (STORED, 0)) for a in starts]
+    blocks = list(pool.map(_read_block, jobs))
+    out = {}
+    for i, g in enumerate(RAW):
+        raw = [half_size(b) for b in blocks[12 * i:12 * i + 6]]
+        kept = [b[:, ty, tx] for b in blocks[12 * i + 6:12 * i + 12]]
+        if g == "Control":
+            raw = [sum(SMOOTH[j] * b[j:len(b) - 4 + j] for j in range(5)) for b in raw]
+            kept = [b[2:-2] for b in kept]
+        a = np.concatenate([_unit(b.reshape(len(b), -1)) for b in raw]) / np.sqrt(6)
+        c = (np.concatenate([_unit(b) for b in kept]) / np.sqrt(6)).T @ a
+        best, r = c.argmax(1), c.max(1)
+        ry, rx = np.unravel_index(best, (256, 256))
+        good = r > np.median(r)
+        for _ in range(15):
+            p = similarity(tx, ty, ry, rx, good.astype(float))
+            e = np.hypot(p[1] * tx + p[0] * ty + p[3] - ry, p[0] * tx - p[1] * ty + p[2] - rx)
+            good = e < max(1.0, 2 * np.median(e[good]))
+        qy, qx = apply_similarity(p, ty, tx)
+        ok = (qy >= 0) & (qy < 256) & (qx >= 0) & (qx < 256)
+        out[g] = {"p": p, "r": float(np.median(c[np.flatnonzero(ok), qy[ok] * 256 + qx[ok]])),
+                  "exact": float(((qy == ry) & (qx == rx)).mean()), "inliers": float(good.mean())}
+    return out
+
+
+def detrend(raw: np.ndarray) -> np.ndarray:
+    """dF/F of (frame, pixel): baseline F0 from fir1(1000, 0.001), delay removed (detrend_all_pixels.m), then
+    (F - F0) / F0 as in the Methods. The published code also subtracts each pixel's minimum before the division; the
+    files' dF/F does not have that offset (shown in the notebook)."""
+    x = raw.astype(np.float32)
+    base = signal_.oaconvolve(x, signal_.firwin(1001, 0.001).astype(np.float32)[:, None], mode="full", axes=0)[999:len(x)]
+    x = x[499:len(x) - 500]
+    n = min(len(x), len(base))
+    return x[:n] / base[:n] - 1
+
+
+def pixelwise(y: np.ndarray, control: np.ndarray) -> np.ndarray:
+    """Regression of each pixel on its own control signal, the mean kept (Methods: 'simple regression based on
+    pixelwise correlations')."""
+    c = control - control.mean(0)
+    b = ((y - y.mean(0)) * c).sum(0) / (c ** 2).sum(0)
+    return y - b * c
+
+
+def spatial(y: np.ndarray, control: np.ndarray, middle: int) -> np.ndarray:
+    """regress_filter.m for one patch: the corrected trace of its middle pixel, without the mean. The tolerance of
+    the pseudo-inverse is MATLAB's: subtracting the median eigenvalue leaves one that is zero up to rounding."""
+    y1, y2 = (y - y.mean(0)).astype(float), (control - control.mean(0)).astype(float)
+    d, z = y1.shape[1], np.concatenate([y1, y2], 1)
+    s = z.T @ z / len(z)
+    s1, s12, s2 = s[:d, :d], s[:d, d:], s[d:, d:]
+    n1, n2 = (np.median(np.linalg.svd(q, compute_uv=False)) for q in (s1, s2))
+    sx = s1 - n1 * np.eye(d) - s12 @ np.linalg.pinv(s2 - n2 * np.eye(d), rcond=d * np.finfo(float).eps) @ s12.T
+    return z @ (np.r_[sx[middle], np.zeros(d)] @ np.linalg.pinv(s, rcond=2 * d * np.finfo(float).eps))
+
+
+def _smooth(x: np.ndarray) -> np.ndarray:
+    return np.concatenate([x[:2], sum(SMOOTH[j] * x[j:len(x) - 4 + j] for j in range(5)), x[-2:]])
+
+
+def visual_corrections(url: str, pool, seed_: int, patch: int = 9, every: int = 25) -> dict:
+    """The left V1 traces of one session, in percent: 'uncorrected' (mean over the parcel's pixels), 'pixel-wise' and
+    'pixel-wise, smoothed control' (pixelwise, with the control rebuilt from the raw movie or smoothed as the files'
+    control is), 'spatial' (the files' own corrected parcel trace) and 'spatial, rebuilt' (regress_filter.m here, on
+    every 25th V1 pixel, with patches of 9 x 9 pixels as in the Methods). Also the checks of the rebuilt signals."""
+    f = open_nwb(url)
+    table = f["processing/ophys/ImageSegmentation/PlaneSegmentationAllenParcelsACh/area"][()]
+    k = [canonical(x.decode()) for x in table].index("L-VISp")
+    v1 = stored_masks(f)[k]
+    good = np.isfinite(f[STORED["ACh"]][100]) & np.isfinite(f[STORED["Calcium"]][100])
+    h, (a, b) = patch // 2, np.nonzero(v1)
+    area = np.zeros_like(v1)
+    area[max(a.min() - h, 0):a.max() + h + 1, max(b.min() - h, 0):b.max() + h + 1] = True
+    ty, tx = np.nonzero(area & good)
+    where = {q: i for i, q in enumerate(zip(ty.tolist(), tx.tolist()))}
+    inside = np.flatnonzero(v1[ty, tx])
+    maps = atlas_maps(url, pool, seed_)
+    df = {}
+    for g in RAW:
+        n = f[RAW[g]].shape[0]
+        px = apply_similarity(maps["Calcium" if g == "Calcium" else "Control"]["p"], ty, tx)
+        df[g] = detrend(np.concatenate(list(pool.map(_read_block, [(url, RAW[g], s, min(s + 190, n), px) for s in range(0, n, 190)]))))
+    n = min(len(x) for x in df.values())
+    control = df["Control"][:n]
+    smooth = _smooth(control)
+    at = 9500
+    kept = f[STORED["Control"]][at:at + 190][:, ty, tx]
+    mine = {lag: smooth[at + lag:at + 190 + lag] for lag in (-1, 0, 1)}
+    out = {"maps": maps, "pixels": len(inside),
+           "control": {lag: float(np.median(np.abs(x - kept).max(0))) for lag, x in mine.items()}, "control SD": float(np.median(kept.std(0)))}
+    for g in ("ACh", "Calcium"):
+        y = df[g][:n]
+        stored = f[f"processing/ophys/Fluorescence/DfOverFAllenParcels{g}/data"][:n, k]
+        own = []
+        for i in inside[::every]:
+            near = [where[q] for p in range(-h, h + 1) for r in range(-h, h + 1) if (q := (int(ty[i]) + p, int(tx[i]) + r)) in where]
+            own.append(spatial(y[:, near], smooth[:, near], near.index(i)))
+        out[g] = {"uncorrected": y[:, inside].mean(1), "pixel-wise": pixelwise(y[:, inside], control[:, inside]).mean(1),
+                  "pixel-wise, smoothed control": pixelwise(y[:, inside], smooth[:, inside]).mean(1), "spatial": stored,
+                  "spatial, rebuilt": np.mean(own, 0)}
+        out[g] = {name: 100 * x for name, x in out[g].items()}
+    return out
+
+
+def rm_anova1(y: np.ndarray) -> tuple[float, float, float]:
+    """One-way repeated measures ANOVA of y[mouse, method]: F, p and the error mean square."""
+    n, a = y.shape
+    err = y - y.mean(0) - y.mean(1, keepdims=True) + y.mean()
+    ms = (err ** 2).sum() / ((n - 1) * (a - 1))
+    F = n * ((y.mean(0) - y.mean()) ** 2).sum() / (a - 1) / ms
+    return F, stats.f.sf(F, a - 1, (n - 1) * (a - 1)), ms

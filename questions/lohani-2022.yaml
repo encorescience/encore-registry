@@ -1,0 +1,39 @@
+# Questions from attempt lohani-2022-02 (author revision after verifier round 1, 2026-12-30) about the claims
+# file claims/lohani-2022.yaml. Each is on a point the verifier reported. The attempt applied the criteria as written.
+dataset: dandi:001172
+paper: doi:10.1038/s41593-022-01202-6
+questions:
+- claim: fig3c-ach-sustained-face
+  asked: '2026-12-30'
+  question: The criterion uses Fisher's LSD on the state means with the ANOVA's pooled state-by-mouse error.
+    The paper's post hoc tests appear to be paired t-tests after a significant ANOVA (protected paired t-tests).
+    Should the criterion use the paired t-test? The same question applies to fig3c-ach-locomotion-no-further-increase
+    and fig3c-calcium-sustained, which use the same test.
+  passage: Methods, Validation of hemodynamics correction, "using protected paired t-tests following repeated
+    measures ANOVA"; the paper's code at commit c337686, SustainedStatesAmplitudes.m, lines 212 to 222, which
+    run ttest on the per-mouse means; Supplemental Table 2, Fig 3c, F(2,10) = 9.251 with low against high p
+    = 0.020 for jRCaMP1b.
+  why: The paper's calcium means and F give p = 0.249 for low against high face with a pooled LSD, not the
+    0.020 it reports, so the pooled test cannot be the one used. In the attempt, 11 of 24 readings of the ACh
+    claim give reproduced with the LSD and none with the paired t-test. Under the main reading the outcomes
+    of the three claims are the same with both tests.
+- claim: s7-ap-gradient-transients
+  asked: '2026-12-30'
+  question: The criterion says "The paper does not say which onsets". Supplemental Table 2 reports the gradient
+    for both onset types. Should the criterion require the ACh gradient at both, and give the paper's values?
+  passage: Supplemental Table 2, Fig. S7c, after FM onset, Ach3.0 rs = -0.660, p < 0.001, jRCaMP1b rs = 0.010,
+    p = 0.962; after locomotion onset, Ach3.0 rs = -0.768, p < 0.001, jRCaMP1b rs = 0.029, p = 0.895.
+  why: The criterion counts the claim as reproduced when ACh has a gradient at only one of the two onsets,
+    which is weaker than what the paper reports. In the attempt the gradient holds at both, so its outcome
+    would not change.
+- claim: s3-hemodynamic-correction
+  asked: '2026-12-30'
+  question: The claim has no criterion. Its statement covers GFP and mCherry control mice and ACh3.0 mice,
+    and the paper reports a separate test for each. Should it have a criterion, or be split, so that the ACh3.0
+    part, which the dandiset can test, is judged on its own?
+  passage: Supplemental Table 2, Fig. S3h (Ach 3.0, F(2,10) = 54.423, p < 0.001; pixelwise against spatial
+    p = 0.001) and Fig. S3k (jRCaMP1b, F(2,10) = 6.776, p = 0.014; pixelwise against spatial p = 0.048), n
+    = 6 mice; Methods, Validation of hemodynamics correction.
+  why: The attempt judged the ACh3.0 part by the paper's own test and recorded partially reproduced, because
+    the control mice are not in the files. With a claim of its own the ACh3.0 part would be reproduced under
+    the Methods' measure.
