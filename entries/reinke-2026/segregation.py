@@ -19,7 +19,8 @@ the paragraphs of the shared method in claims/reinke-2026.yaml.
   of bad channels that rejects an epoch is cross-validated; "literal", the same per-channel thresholds
   with every epoch of more than four bad channels rejected. ASSUMPTION: "pipeline" is the main reading,
   because the claims file asks for "that pipeline's automatic peak-to-peak rejection" and the paper
-  reports more than 100 valid epochs for everybody, which only this reading gives (the notebook shows it).
+  reports more than 100 valid epochs for everybody, which this reading gives for all but one participant and
+  the literal one for all but about 20 (the notebook shows both). The cited wording is the "literal" one.
 - Handedness groups: [H]. The paper gives the cut-offs (above 60, between, below -60) and not the group of a
   score of exactly 60 or -60. The groups are the ones with the paper's printed sizes (Methods, Participants:
   40 right, 31 mixed and 27 left, by sex 18 and 22, 21 and 10, 14 and 13), which are those with 60 counted as
@@ -91,10 +92,19 @@ def read_tsv(files, name):
     return pd.read_csv(io.BytesIO(_get(files[name]["url"])), sep="\t", encoding="utf-8-sig")
 
 
-def read_events(files, sub, task):
+def read_all_events(files, sub, task):
+    """Every row of the events file, the codes that are not stimuli (9999 and above) included."""
+    return read_tsv(files, f"{sub}/eeg/{sub}_task-{task}_events.tsv")
+
+
+def stimuli(e):
     """Stimulus events. Each event is written twice (durations 0 and 0.002 s); one copy is kept."""
-    e = read_tsv(files, f"{sub}/eeg/{sub}_task-{task}_events.tsv").drop_duplicates(["sample", "value"])
+    e = e.drop_duplicates(["sample", "value"])
     return e[e.value < 9999].reset_index(drop=True)
+
+
+def read_events(files, sub, task):
+    return stimuli(read_all_events(files, sub, task))
 
 
 def read_osf():
@@ -147,7 +157,10 @@ def measures(erp, times):
     p = np.where((times >= P1_WIN[0] - eps) & (times <= P1_WIN[1] + eps))[0]
     n = np.where((times >= N1_WIN[0] - eps) & (times <= N1_WIN[1] + eps))[0]
     wide = lambda i: np.r_[i[0] - 1, i, i[-1] + 1]
-    out = {"p1mean": erp[:, p].mean(1), "n1mean": erp[:, n].mean(1),
+    at = lambda y, i, j: np.isclose(y[i[j]], y[i].max())  # is the extreme at this end of the window?
+    out = {"p1_at_edge": np.array([at(y, p, 0) or at(y, p, -1) for y in erp], float),
+           "n1_at_edge": np.array([at(-y, n, 0) or at(-y, n, -1) for y in erp], float),
+           "p1mean": erp[:, p].mean(1), "n1mean": erp[:, n].mean(1),
            "p2p_extreme": erp[:, n].min(1) - erp[:, p].max(1),
            "p2p_local": np.array([_local(y[wide(n)], -1) - _local(y[wide(p)], 1) for y in erp])}
     return out
@@ -164,13 +177,14 @@ def process(files, sub, task, seeds):
     raw.set_eeg_reference("average")
     E = np.c_[ev["sample"], 0 * ev["sample"], ev["value"]].astype(int)
     base = mne.Epochs(raw, E, tmin=-0.3, tmax=0.8, baseline=None, preload=True)
-    eog = mne.preprocessing.create_eog_epochs(raw, ch_name=["Fp1", "Fp2"], baseline=(None, -0.2))
+    fp = [c for c in ("Fp1", "Fp2") if c in ch]  # sub-099, processed for its epoch count only, has no Fp1
+    eog = mne.preprocessing.create_eog_epochs(raw, ch_name=fp, baseline=(None, -0.2))
     rows, erps = [], {}
     for k, seed in enumerate(seeds):
         ica = mne.preprocessing.ICA(n_components=0.999999, method="picard", max_iter=500,
                                     random_state=seed)
         ica.fit(base, decim=2)
-        ica.exclude, _ = ica.find_bads_eog(eog, ch_name=["Fp1", "Fp2"], threshold=3.0)
+        ica.exclude, _ = ica.find_bads_eog(eog, ch_name=fp, threshold=3.0)
         ep = ica.apply(base.copy()).apply_baseline((None, 0))
         for rule in ("pipeline", "literal") if k == 0 else ("pipeline",):
             if rule == "pipeline":
@@ -213,6 +227,19 @@ def process(files, sub, task, seeds):
                     if k == 0 and rule == "pipeline" and trials == "all" and avg == "pooled":
                         erps = e
     return rows, (sub, task, erps, ep.times)
+
+
+def without_ica(a):
+    """Mean amplitudes at 130 to 220 ms (uV) of one recording with no ICA component removed and no epoch
+    rejected. A check of what the component removal does; no claim uses it."""
+    files, sub, task = a
+    raw, ev = load_raw(files, sub, task), read_events(files, sub, task)
+    raw.notch_filter(50)
+    raw.filter(1, 40)
+    raw.set_eeg_reference("average")
+    E = np.c_[ev["sample"], 0 * ev["sample"], ev["value"]].astype(int)
+    ep = mne.Epochs(raw, E, tmin=-0.3, tmax=0.8, baseline=(None, 0), preload=True, picks=POST)
+    return pd.Series(measures(ep.average(picks="all").data * 1e6, ep.times)["n1mean"], POST, name=(sub, task))
 
 
 def target_response(a):
