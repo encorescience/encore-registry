@@ -1,0 +1,712 @@
+schema_version: 3
+id: wickramasuriya-2019-01
+datasets:
+- archive: physionet
+  id: noneeg
+  version: 1.0.0
+  doi: 10.13026/c26q2z
+  relation: primary
+paper: doi:10.3389/fnins.2019.00780
+date: 2026-12-21
+entry: wickramasuriya-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50767485557
+inputs: []
+outcomes:
+- claim: table1-participants
+  outcome: reproduced
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:table1-participants
+  measured: 6
+  notes: The ages, sexes and BMIs (weight over height squared from subjectinfo.csv) of dataset subjects
+    1, 5, 8, 9, 12 and 16 match Table 1 for all six; the BMIs are 30.0041, 24.7555, 19.3213, 21.7051,
+    20.1951 and 16.6667, each within 0.01 of the printed value (24.75, 21.70 and 16.66 agree with truncation,
+    not rounding). The WFDB header comments agree with subjectinfo.csv for all 20 subjects. As a note
+    only, the six used subjects do not stand apart from the other 14 on simple artifact measures over
+    the psychological part (median jumps above 0.3 uS 2.5 against 1.5, accelerometer SD 0.080 against
+    0.068); subject 18 has EDA below 0.05 uS in 99% of samples and subject 17 has 71 jumps.
+  deviations:
+  - The paper gives no rule for discarding recordings, so the choice of six is not retested, as the criterion
+    says.
+- claim: table2-time-constants
+  outcome: not_reproduced
+  assumed: true
+  notebook: paper_order.ipynb
+  output: claim:table2-time-constants
+  measured:
+  - 0.4587
+  - 0.4021
+  - 0.526
+  - 0.8733
+  - 0.4738
+  - 0.4679
+  - 2.3808
+  - 2.5474
+  - 2.3222
+  - 2.1517
+  - 2.8374
+  - 2.8998
+  notes: Measured values are in the paper's order of steps (FOCUSS+ once per start) with p = 0.5, resampling
+    (a), the claim's own seed and 30 rounds. Of the 12 times 3 are within 10% of Table 2 (tau_d of participants
+    1 and 5, tau_r of participant 4), and at p = 1 2 are; the criterion asks for 6 for a partial outcome.
+    In all 16 runs (p = 0.5 and 1, both resamplings, five seeds, 30 or 120 rounds) 0 to 5 are within.
+    Under the five seeds with resampling (a) the numbers are 3, 2, 3, 2 and 5 at p = 0.5 and 2, 1, 2,
+    0 and 1 at p = 1, so the outcome is the same under every seed. The smallest squared error over the
+    50 starts of the five seeds gives 3 and 1. After 30 rounds at most 2 of the 6 kept starts have converged,
+    after 120 rounds 4 to 6 have, and the number within 10% stays the same. The failure may belong to
+    this implementation and not to the paper, since in this order it passes at most 4 of 12 cases of the
+    simulated-data check at any setting tried. With FOCUSS+ in every round (reproduce_wickramasuriya_2019.ipynb,
+    a departure from the paper) 6 are within under the claim's seed with resampling (a), 5 with (b) and
+    4 under each other seed, and the smallest squared error over 50 starts gives 4. The outcome recorded
+    before the third verification round, partially reproduced, came from that run. The z-scored cvxEDA
+    input gave 7 and 6 there and the later counting segment 6; neither was run in the paper's order, which
+    is a gap. The question on the settings is for the paper's authors (finding 4).
+  deviations:
+  - FOCUSS+ initialises u once per start, then GCV-FOCUSS+ and the interior point step alternate, as Methods
+    1.2.2, last paragraph, gives it ("randomly initializing τ and performing the initialization step for
+    u using FOCUSS+. Thereafter, we proceed with coordinate descent using GCV-FOCUSS+ and the interior
+    point method") and as the claims header reads it. An earlier paragraph of the same section, on the
+    u step ("We initialize GCV-FOCUSS+ with the result from FOCUSS+ and then run the IRLS until convergence"),
+    could, read alone, allow FOCUSS+ in every round. The main notebook does that, because in the paper's
+    order this implementation passes at most 4 of 12 cases of the simulated-data check (p = 0.5 and 1,
+    four values of lambda_max, 3 or 10 starts), against 12 of 12 with FOCUSS+ in every round.
+  - Assumed p = 0.5 and FOCUSS+ lambda_max = 0.03 rms(y)^1.5. The paper gives neither (Methods 1.2.2,
+    "We consider lp-norm penalization in this particular formulation"). They were chosen on simulated
+    data only, by the check the paper reports in Table 3 (tau within 10%, counts within 3, R2 above 0.98
+    at 25 dB), on random impulse trains with Table 2's tau and counts, with FOCUSS+ in every round, where
+    p = 0.5 passes 12 of 12 and p = 1 none. In the paper's order p = 0.5 passes 4 of 12 with 10 starts
+    and p = 1 passes 1. Against the choice, Methods 1.2.2 calls the u step "a sparse recovery problem
+    with a constrained convex optimization formulation", which holds for p of 1 or more, and the claims
+    header names p = 1 as a standard choice. p = 1 is therefore run too, with the same outcome.
+  - Assumed that the EDA enters cvxEDA in microsiemens as recorded. The paper does not say how the input
+    was scaled (Discussion 3.1, the parameter "depends on how the data is scaled in reality"); the introduction
+    gives SCR thresholds of 0.01 to 0.05 uS and Methods 1.2.2 a minimum impulse amplitude of 0.01. The
+    z-scored input that Greco et al. (2016) recommend was run only with FOCUSS+ in every round, not in
+    the paper's order.
+  - The backward counting task is taken as the first 180 s of the CognitiveStress annotation, which covers
+    counting and Stroop together (346 to 364 s). Methods 1.1 says subjects "had to count backwards in
+    7's beginning at 2,485 for 3 min and then perform the Stroop test". The wrist movement rises at 180
+    to 210 s in all six recordings, which is consistent with this. A segment that starts 300 s before
+    the end of the period was run only with FOCUSS+ in every round.
+  - cvxEDA is run on each subject's whole recording, then the counting segment is taken. The paper does
+    not say on which span cvxEDA was run (a standard choice; cvxEDA is local through its 10 s knots).
+  - The IRLS stopping rule is a choice. FOCUSS+ runs at most 60 steps and GCV-FOCUSS+ at most 100 in the
+    first u step of a start and at most 30 in each later round, each stopping when the relative change
+    is below 1e-6, where the paper says "until convergence" (Methods 1.2.2). No output shows the effect
+    of the limits.
+  - Impulses below the 0.01 minimum amplitude are removed after every u step, where the paper says "We
+    finally constrain the minimum amplitude" (Methods 1.2.2), which can mean once at the end. In the paper's
+    order an impulse once removed cannot return. No output shows the effect of this choice.
+  - The pruning of IRLS entries below 1e-6, 10 random starts uniform in the box and a coordinate-descent
+    stop when tau changes by less than 1e-4 s (at most 30 rounds, 120 in a check) are choices; the paper
+    gives none of them.
+  - y0 is estimated by least squares at each step. The interior point step uses scipy's trust-constr method.
+- claim: table2-impulse-counts
+  outcome: partially_reproduced
+  assumed: true
+  seed_sensitive: true
+  notebook: paper_order.ipynb
+  output: claim:table2-impulse-counts
+  measured:
+  - 68
+  - 59
+  - 46
+  - 41
+  - 79
+  - 58
+  notes: The outcome shows agreement on which participants have the fewest and the most impulses, not
+    on the counts, and it is weak evidence. In the paper's order of steps, under the claim's seed with
+    resampling (a), the counts are 68, 59, 46, 41, 79 and 58 at p = 0.5 (the measured values) and 120,
+    113, 73, 64, 325 and 167 at p = 1, 2.1 to 9.3 times the paper's 20, 17, 14, 8, 35 and 28. Over all
+    16 runs the ratio is 1.6 to 10.1, and no count is within 10% in any of them. Participant 4 is lowest
+    and participant 5 highest under the claim's seed at both p, under both resamplings and with 30 or
+    120 rounds, which the criterion calls partially reproduced. The ranking depends on the seed. At p
+    = 0.5 it holds under the claim's seed only; the seeds plus 1000, 2000, 3000 and 4000 give (39, 49,
+    49, 59, 87, 60), (33, 54, 43, 57, 85, 97), (32, 47, 46, 50, 84, 88) and (55, 65, 44, 45, 97, 72).
+    At p = 1 it holds under 3 of 5 seeds; the four others give (99, 99, 75, 69, 330, 191), which holds,
+    (61, 97, 70, 73, 327, 270) and (75, 94, 71, 72, 323, 255), which fail, and (132, 117, 73, 66, 352,
+    250), which holds. In the smallest-error solutions over 50 starts it fails at p = 0.5 (participant
+    3 is lowest) and holds at p = 1 by one impulse (72 against 73). The main notebook's own run of this
+    order at p = 0.5, with 5 starts and other random starts, also fails it (93, 55, 33, 35, 82, 63). With
+    FOCUSS+ in every round, the main notebook's departure from the paper, the counts are 38, 40, 43, 44,
+    54 and 49 and participant 1 is lowest, which was recorded as not reproduced before the third verification
+    round. The z-scored input was not run in the paper's order. GCV fits these signals more closely than
+    the paper did; in the main notebook's fits, raising lambda until R2 is about the paper's brings the
+    counts to 18, 27, 26, 22, 44 and 32, still 2 to 3 times the paper's for participants 3 and 4.
+  deviations:
+  - Same deconvolution, segment and assumed settings as table2-time-constants, in the paper's order of
+    steps, with the same choices for the IRLS limits and the 0.01 minimum amplitude.
+- claim: table2-goodness-of-fit
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:table2-goodness-of-fit
+  measured:
+  - 0.9961
+  - 0.9946
+  - 0.997
+  - 0.9964
+  - 0.9879
+  - 0.991
+  notes: R2 (1 - SSE/SST, reading a) exceeds 0.93 for all six participants, 0.9879 to 0.9970 with resampling
+    (a) and 0.9880 to 0.9972 with (b); the squared correlation (reading b) gives the same. The lowest
+    value under the five seeds is 0.9877 and under any setting shown 0.9696. The values are above the
+    paper's 0.9399 to 0.9868, in line with the larger number of impulses fitted, so the match says little
+    about whether the paper's fits were found. In the paper's order of steps (paper_order.ipynb) the lowest
+    value is 0.9915, the same outcome.
+  deviations:
+  - Same segment and assumed settings as table2-time-constants, but the values are from the main notebook,
+    which departs from the paper's order of steps (FOCUSS+ in every round, where the paper uses it once
+    per start) because this implementation then passes the simulated-data check.
+- claim: table3-simulated-recovery
+  outcome: not_reproduced
+  assumed: true
+  notebook: paper_order.ipynb
+  output: claim:table3-simulated-recovery
+  notes: In the paper's order of steps, used for the fit that gives the truth and for the fit of the simulated
+    signal, only one of the three parts (R2 above 0.98) holds, in all five noise draws at both p = 0.5
+    and p = 1, and a partial outcome needs two. In the first draw (the claim's seed), which decides, both
+    tau errors are below 10% for 3 of 6 participants at p = 0.5 and 1 of 6 at p = 1, where 5 are needed,
+    and the counts are off by up to 29 and 159, where 3 is allowed. The other draws give 1, 1, 2 and 2
+    participants at p = 0.5 and 0, 0, 0 and 1 at p = 1, and every draw has a count off by more than 3.
+    The lowest R2 is 0.9838. The truth is this attempt's own fit, as the criterion requires; only 1 of
+    the 6 kept fits had converged after 30 rounds at each p, and the trains hold 41 to 79 impulses at
+    p = 0.5 and 64 to 325 at p = 1, against the paper's 8 to 35. The five draws vary the noise and the
+    starts, not the truth, and the test was run only with resampling (a) and truth fits of 30 rounds.
+    The failure may belong to this implementation and not to the paper, since in this order it passes
+    at most 4 of 12 simulated cases with Table 2's tau and counts at any setting tried. With FOCUSS+ in
+    every round (reproduce_wickramasuriya_2019.ipynb, a departure from the paper) two parts hold in the
+    first draw and in three of the four others, which was recorded as partially reproduced before the
+    third verification round.
+  deviations:
+  - Same deconvolution, segment and assumed settings as table2-time-constants, in the paper's order of
+    steps, with the same choices for the IRLS limits and the 0.01 minimum amplitude.
+  - The noise SD is set from the power of the simulated signal and y0 = 0, the standard choices named
+    in the criterion.
+- claim: fig4-participant1
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:fig4-participant1
+  notes: All three parts hold in the 16 of 32 readings that take "remains above 90%" as more than half
+    of the bins, under both resampling readings. HAI is above 0.9 in 72 to 80% of the cognitive bins (not
+    in all, so the strict reading gives partially reproduced), its mean in relaxation is 0.19 to 0.27,
+    and its maximum in the first 60 s of emotional stress is at least 0.99, 0.57 to 0.69 above the end
+    of relaxation. The five seeds and every variant give the same outcome. With tau fitted in the paper's
+    order of steps (paper_order.ipynb; p = 1 under resampling a only), the outcome is the same at p =
+    0.5 under all five seeds and both resamplings, and at p = 1.
+  deviations:
+  - Rests on the assumed settings of the sparse recovery, on tau fitted with FOCUSS+ in every round (a
+    departure from the paper, which uses it once per start) and on the cvxEDA input in microsiemens (see
+    table2-time-constants).
+  - Impulses are recovered over each whole recording with the tau and lambda_max of the counting segment
+    (Methods 1.2.2, "perform sparse recovery with GCV-FOCUSS+ on the entire skin conductance signal"),
+    then the arousal model is run on the analysed window. Recovery from the second relaxation on, without
+    the physical stress, is a variant and gives the same outcome.
+  - The EM starts from sigma_eps^2 = 0.005 and z_0 = 0, a standard choice (the paper gives none); every
+    fit converged.
+  - '"Remains above 90%" is met only in the criterion''s lenient reading, HAI above 0.9 in more than half
+    of the cognitive bins.'
+- claim: fig4-participant2
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:fig4-participant2
+  notes: The cognitive and relaxation parts hold together only in window (b) with the more-than-half reading
+    (HAI above 0.9 in 58 to 74% of the cognitive bins, relaxation mean 0.45 and 0.47). There the rise
+    at the start of emotional stress is smaller than participant 1's (0.575 against 0.576 under resampling
+    a, 0.618 against 0.691 under b), but no peak appears in the middle of relaxation. In window (a) the
+    peak is there (0.70 and 0.82) and the cognitive part fails (29 to 37%). The five seeds agree. Variants
+    differ. A fixed lambda_max of 1e-3 gives reproduced and p = 0.2 not reproduced; the z-scored input
+    gives partially reproduced. With tau fitted in the paper's order of steps (paper_order.ipynb; p =
+    1 under resampling a only), the outcome is the same at p = 0.5 under all five seeds and both resamplings,
+    and at p = 1.
+  deviations:
+  - Rests on the assumed settings of the sparse recovery, on tau fitted with FOCUSS+ in every round (a
+    departure from the paper, which uses it once per start) and on the cvxEDA input in microsiemens (see
+    table2-time-constants).
+  - Impulses are recovered over each whole recording with the tau and lambda_max of the counting segment
+    (Methods 1.2.2, "perform sparse recovery with GCV-FOCUSS+ on the entire skin conductance signal"),
+    then the arousal model is run on the analysed window. Recovery from the second relaxation on, without
+    the physical stress, is a variant and gives the same outcome.
+  - The EM starts from sigma_eps^2 = 0.005 and z_0 = 0, a standard choice (the paper gives none); every
+    fit converged.
+  - '"Remains above 90%" is met only in the criterion''s lenient reading, HAI above 0.9 in more than half
+    of the cognitive bins.'
+- claim: fig4-participant3
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:fig4-participant3
+  notes: All three parts hold in window (a) with the more-than-half reading, by a small margin. HAI is
+    above 0.9 in 54% of the cognitive bins with the instruction period included (48% without it) under
+    resampling (a) and in 54 to 59% under (b); the relaxation mean is 0.31 and the rise at the start of
+    emotional stress 0.49 to 0.51. In window (b) the relaxation mean is 0.54 to 0.56 and the outcome would
+    be partial. The five seeds agree. The z-scored input, p = 0.2 and a fixed lambda_max of 1e-3 give
+    partially reproduced. With tau fitted in the paper's order of steps (paper_order.ipynb; p = 1 under
+    resampling a only), the outcome is the same at p = 0.5 under resampling (a) with all five seeds, and
+    at p = 1; under resampling (b) it would be partially reproduced.
+  deviations:
+  - Rests on the assumed settings of the sparse recovery, on tau fitted with FOCUSS+ in every round (a
+    departure from the paper, which uses it once per start) and on the cvxEDA input in microsiemens (see
+    table2-time-constants).
+  - Impulses are recovered over each whole recording with the tau and lambda_max of the counting segment
+    (Methods 1.2.2, "perform sparse recovery with GCV-FOCUSS+ on the entire skin conductance signal"),
+    then the arousal model is run on the analysed window. Recovery from the second relaxation on, without
+    the physical stress, is a variant and gives the same outcome.
+  - The EM starts from sigma_eps^2 = 0.005 and z_0 = 0, a standard choice (the paper gives none); every
+    fit converged.
+  - '"Remains above 90%" is met only in the criterion''s lenient reading, HAI above 0.9 in more than half
+    of the cognitive bins.'
+- claim: fig4-participant4
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:fig4-participant4
+  notes: All three parts hold in window (a). HAI reaches 0.9 in 2 to 5 separate episodes covering 14 to
+    16% of the cognitive bins, the relaxation mean is 0.44 to 0.45, and HAI exceeds 0.9 within the first
+    60 s of emotional stress. In window (b) the relaxation mean is 0.65 to 0.66 and the outcome would
+    be partial. The five seeds and every variant give reproduced under at least 8 of the 32 readings.
+    With tau fitted in the paper's order of steps (paper_order.ipynb; p = 1 under resampling a only),
+    the outcome is the same at p = 0.5 under all five seeds and both resamplings, and at p = 1.
+  deviations:
+  - Rests on the assumed settings of the sparse recovery, on tau fitted with FOCUSS+ in every round (a
+    departure from the paper, which uses it once per start) and on the cvxEDA input in microsiemens (see
+    table2-time-constants).
+  - Impulses are recovered over each whole recording with the tau and lambda_max of the counting segment
+    (Methods 1.2.2, "perform sparse recovery with GCV-FOCUSS+ on the entire skin conductance signal"),
+    then the arousal model is run on the analysed window. Recovery from the second relaxation on, without
+    the physical stress, is a variant and gives the same outcome.
+  - The EM starts from sigma_eps^2 = 0.005 and z_0 = 0, a standard choice (the paper gives none); every
+    fit converged.
+- claim: fig4-participant5
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:fig4-participant5
+  notes: All three parts hold under all 32 readings and both resampling readings. HAI is above 0.9 in
+    every cognitive bin, its mean in relaxation is 0.24 to 0.47, and in emotional stress it has 4 to 6
+    peaks at least 0.2 above the end of relaxation and a maximum of 0.51 to 0.84. The five seeds agree.
+    The z-scored input under resampling (a) gives partially reproduced. With tau fitted in the paper's
+    order of steps (paper_order.ipynb; p = 1 under resampling a only), the outcome at p = 0.5 is the same
+    only under resampling (b); under (a) all five seeds give partially reproduced, and so does p = 1.
+    The claim is met under one resampling reading, so the outcome is kept.
+  deviations:
+  - Rests on the assumed settings of the sparse recovery, on tau fitted with FOCUSS+ in every round (a
+    departure from the paper, which uses it once per start) and on the cvxEDA input in microsiemens (see
+    table2-time-constants).
+  - Impulses are recovered over each whole recording with the tau and lambda_max of the counting segment
+    (Methods 1.2.2, "perform sparse recovery with GCV-FOCUSS+ on the entire skin conductance signal"),
+    then the arousal model is run on the analysed window. Recovery from the second relaxation on, without
+    the physical stress, is a variant and gives the same outcome.
+  - The EM starts from sigma_eps^2 = 0.005 and z_0 = 0, a standard choice (the paper gives none); every
+    fit converged.
+- claim: fig4-participant6
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:fig4-participant6
+  notes: All three parts hold in window (a). HAI is above 0.9 in 52 to 56% of the cognitive bins (participant
+    4, 14 to 16%), the relaxation mean is 0.34 to 0.35, and HAI exceeds 0.9 in the first 60 s of emotional
+    stress for 42 to 43% of that window. In window (b) the last two parts fail, which would give not reproduced.
+    The five seeds agree. A fixed lambda_max of 1e-3 gives partially reproduced. With tau fitted in the
+    paper's order of steps (paper_order.ipynb; p = 1 under resampling a only), the outcome at p = 0.5
+    is the same under both resamplings and four of five seeds; seed plus 2000 gives partially reproduced,
+    and so does p = 1.
+  deviations:
+  - Rests on the assumed settings of the sparse recovery, on tau fitted with FOCUSS+ in every round (a
+    departure from the paper, which uses it once per start) and on the cvxEDA input in microsiemens (see
+    table2-time-constants).
+  - Impulses are recovered over each whole recording with the tau and lambda_max of the counting segment
+    (Methods 1.2.2, "perform sparse recovery with GCV-FOCUSS+ on the entire skin conductance signal"),
+    then the arousal model is run on the analysed window. Recovery from the second relaxation on, without
+    the physical stress, is a variant and gives the same outcome.
+  - The EM starts from sigma_eps^2 = 0.005 and z_0 = 0, a standard choice (the paper gives none); every
+    fit converged.
+- claim: fig4-cognitive-above-emotional
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:fig4-cognitive-above-emotional
+  notes: The cognitive mean of HAI exceeds the emotional mean in all six participants, and the mean of
+    the last half of emotional stress is below that of its first 60 s in five or six of six, under every
+    reading, seed and variant. Under resampling (a), window (a), counting and Stroop, the cognitive means
+    are 0.67 to 1.00 and the emotional means 0.14 to 0.35. As a note, the Wilcoxon signed-rank test gives
+    p = 0.031, the smallest possible with six pairs. The statement's "almost constantly high" is weaker
+    here for participants 2, 3 and 6 (see their claims). With tau fitted in the paper's order of steps
+    (paper_order.ipynb; p = 1 under resampling a only), the outcome is the same at p = 0.5 under all five
+    seeds and both resamplings, and at p = 1.
+  deviations:
+  - Rests on the assumed settings of the sparse recovery, on tau fitted with FOCUSS+ in every round (a
+    departure from the paper, which uses it once per start) and on the cvxEDA input in microsiemens (see
+    table2-time-constants).
+  - Impulses are recovered over each whole recording with the tau and lambda_max of the counting segment
+    (Methods 1.2.2, "perform sparse recovery with GCV-FOCUSS+ on the entire skin conductance signal"),
+    then the arousal model is run on the analysed window. Recovery from the second relaxation on, without
+    the physical stress, is a variant and gives the same outcome.
+  - The EM starts from sigma_eps^2 = 0.005 and z_0 = 0, a standard choice (the paper gives none); every
+    fit converged.
+- claim: fig4-state-follows-hai
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:fig4-state-follows-hai
+  notes: The Spearman correlation of z_j|J with HAI is at least 0.94 for every participant under every
+    window, p0 reading, seed and variant (the criterion asks for 0.5). The smoothed variance changes by
+    a factor of 110 to 468 over the window (resampling a, window a). HAI is computed from the state, so
+    a high value is expected. With tau fitted in the paper's order of steps (paper_order.ipynb; p = 1
+    under resampling a only), the lowest correlation is 0.939 at p = 0.5 and 0.789 at p = 1, the same
+    outcome.
+  deviations:
+  - Rests on the assumed settings of the sparse recovery, on tau fitted with FOCUSS+ in every round (a
+    departure from the paper, which uses it once per start) and on the cvxEDA input in microsiemens (see
+    table2-time-constants).
+  - Impulses are recovered over each whole recording with the tau and lambda_max of the counting segment
+    (Methods 1.2.2, "perform sparse recovery with GCV-FOCUSS+ on the entire skin conductance signal"),
+    then the arousal model is run on the analysed window. Recovery from the second relaxation on, without
+    the physical stress, is a variant and gives the same outcome.
+  - The EM starts from sigma_eps^2 = 0.005 and z_0 = 0, a standard choice (the paper gives none); every
+    fit converged.
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The EDA channel's unit is "NU" in every WFDB header. The values (0 to 9.15) are in the range
+    of microsiemens, the unit of the Affectiva Q sensor, but no file or the project page says so.
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: finding-eda-unit
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The 40 s instruction period before the cognitive tasks is annotated "EmotionalStress", the
+    same label as the horror-movie period, so the label alone does not tell them apart (the project page
+    explains it as "mini-emotional stress"). The counting and Stroop tasks share one "CognitiveStress"
+    annotation, 346 to 364 s long where the description gives 5 min, with no boundary between the two
+    tasks; an analysis of the counting task has to assume its first 3 min.
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: finding-period-labels
+- kind: other
+  about: data
+  severity: minor
+  statement: The emotional stress period lasts 355 to 368 s (1 min anticipation and the 5 min clip) in
+    18 subjects, but 610 s in subject 11 and 601 s in subject 20; nothing in the files or the description
+    explains the longer periods.
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: finding-emotional-duration
+- kind: methods_unavailable
+  statement: The paper does not give p of its lp penalty, the FOCUSS+ and GCV-FOCUSS+ settings (lambda_max,
+    the stopping rules), the number of random tau initialisations, the stopping rule of the coordinate
+    descent, the scale of the input to cvxEDA or the EM starting values, and links no code. These settings
+    change the number of impulses in a 3 min segment several-fold (20 to 325 over the settings of the
+    main notebook, against the paper's 8 to 35) and the fitted rise and decay times. In the order of steps
+    the paper gives (FOCUSS+ once per start), this attempt's implementation recovers known impulses in
+    at most 4 of 12 simulated cases at any setting tried, where the paper's Table 3 reports good recovery
+    for five of six participants. It passes all 12 only at p = 0.5 with FOCUSS+ repeated in every round,
+    which the paper does not describe, and Methods 1.2.2 calls the step convex, which p = 0.5 is not.
+    Question for the authors - which p, lambda_max, number of starts and input scale produced Table 2,
+    and could the code be published?
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:table2-impulse-counts
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text. The verifier ran the deconvolution on synthetic
+    data with known impulses, compared design with kernel_matrix and checked subjectinfo.csv on PhysioNet.
+    For the nine blocked claims, agrees is false because it gave the same outcome, blocked, but rejected
+    the recorded reason (too_large). Its report is transcripts/wickramasuriya-2019/verifier-1-report.md.
+  results:
+  - claim: table1-participants
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 13: age, sex and BMI match for all six subjects (BMI within 0.01). I checked this against
+      the live subjectinfo.csv on PhysioNet and it agrees (for example subject 12 is 53 kg and 162 cm,
+      BMI 20.195).'
+    response: No change.
+  - claim: table2-time-constants
+    agrees: true
+    outcome: not_reproduced
+    reason: At most 2 of 12 values are within tolerance, under resampling readings (a) and (b) with p
+      = 1, and 1 and 0 of 12 with p = 0.5. The criterion needs 6 for partial. The result is probably an
+      artifact of the implementation (problem 1). The sparse recovery over-detects impulses on synthetic
+      data from the paper's own model at 25 dB SNR (20 true impulses recovered as 103, 35 as 144, 8 as
+      31), so the GCV lambda fits noise and biases tau, and the Table 2 misses cannot be attributed to
+      the paper or the data. cvxEDA runs on raw uS values, where Greco et al. recommend z-scoring, and
+      was run under only one reading (problem 2). Only one seed was run (problem 5).
+    response: The over-detection was confirmed and its cause found. With the true tau given, no lambda
+      tried at p = 1 gives a count near the truth, so the penalty and not GCV is at fault. p, the FOCUSS+
+      initialisation and lambda_max are now chosen on simulated data (new section of the notebook), and
+      the assumption is revised to p = 0.5 with FOCUSS+ in every round and an amplitude-dependent lambda_max.
+      The z-scored input, five seeds, a later counting segment, a plot of the whole cognitive period,
+      the amplitude histograms and the GCV lambda were added. The outcome changes to partially_reproduced
+      (6 of 12 under the claim's seed) and is marked seed-sensitive, since the four other seeds give 4.
+  - claim: table2-impulse-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: By the letter of the criterion. No count is within tolerance under any reading. Under (a),
+      p = 1 the counts are 4 to 9 times too many. The ranking (P4 lowest, P5 highest) holds only under
+      that one reading, and the criterion grants partial for the ranking alone. As evidence this is weak.
+    response: With the revised settings the counts are 38 to 54, none is within 10% and participant 4
+      is not the lowest, under both resampling readings, five seeds and the z-scored input. The outcome
+      changes to not_reproduced; the ranking held only at the p = 1 setting that fails on simulated data.
+  - claim: table2-goodness-of-fit
+    agrees: true
+    outcome: reproduced
+    reason: By the letter of the criterion. R2 is above 0.93 for all six under every reading (0.996 to
+      1.0). The values are well above the paper's 0.94 to 0.99 because the fits use 4 to 9 times more
+      impulses, so the match says little about the paper's fit.
+    response: Outcome kept; R2 is now 0.988 to 0.997 with 1.5 to 5.5 times the paper's impulses, and the
+      conclusion says that the match says little about the paper's fit.
+  - claim: table3-simulated-recovery
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other, not run; data available). The claim needs nothing beyond the tau and u already
+      in FIT, and it costs about as much as cell 16. "too_large" does not hold; the data are small and
+      the cost is runtime.
+    response: The verifier is right that too_large did not hold. The simulation is now run with five noise
+      draws. The outcome changes from blocked to partially_reproduced, and it is seed-sensitive (one draw
+      of five gives not_reproduced).
+  - claim: fig4-participant1
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other, not run; data available). The EM, HAI and measures exist in scr.py but were
+      never executed. The archive has everything needed, 8 Hz EDA and the period annotations for all six
+      subjects.
+    response: Run now, under the adopted settings, both resampling readings, all 32 readings of the claims
+      file and five seeds, with the p0 values, EM convergence, HAI per 30 s and the parts of the criterion
+      printed. Blocked before; now reproduced.
+  - claim: fig4-participant2
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other, not run; data available). Same as participant 1.
+    response: Run now, under the adopted settings, both resampling readings, all 32 readings of the claims
+      file and five seeds, with the p0 values, EM convergence, HAI per 30 s and the parts of the criterion
+      printed. Blocked before; now partially_reproduced.
+  - claim: fig4-participant3
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other, not run; data available). Same as participant 1.
+    response: Run now, under the adopted settings, both resampling readings, all 32 readings of the claims
+      file and five seeds, with the p0 values, EM convergence, HAI per 30 s and the parts of the criterion
+      printed. Blocked before; now reproduced.
+  - claim: fig4-participant4
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other, not run; data available). Same as participant 1.
+    response: Run now, under the adopted settings, both resampling readings, all 32 readings of the claims
+      file and five seeds, with the p0 values, EM convergence, HAI per 30 s and the parts of the criterion
+      printed. Blocked before; now reproduced.
+  - claim: fig4-participant5
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other, not run; data available). Same as participant 1.
+    response: Run now, under the adopted settings, both resampling readings, all 32 readings of the claims
+      file and five seeds, with the p0 values, EM convergence, HAI per 30 s and the parts of the criterion
+      printed. Blocked before; now reproduced.
+  - claim: fig4-participant6
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other, not run; data available). Same as participant 1.
+    response: Run now, under the adopted settings, both resampling readings, all 32 readings of the claims
+      file and five seeds, with the p0 values, EM convergence, HAI per 30 s and the parts of the criterion
+      printed. Blocked before; now reproduced.
+  - claim: fig4-cognitive-above-emotional
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other, not run; data available). Same as participant 1.
+    response: Run now, under the adopted settings, both resampling readings, all 32 readings of the claims
+      file and five seeds, with the p0 values, EM convergence, HAI per 30 s and the parts of the criterion
+      printed. Blocked before; now reproduced.
+  - claim: fig4-state-follows-hai
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other, not run; data available). Same as participant 1.
+    response: Run now, under the adopted settings, both resampling readings, all 32 readings of the claims
+      file and five seeds, with the p0 values, EM convergence, HAI per 30 s and the parts of the criterion
+      printed. Blocked before; now reproduced.
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with its conclusions and summary, the helper module, the
+    README, the claims file and the attempt record, with the paper's full text. It disagrees with one
+    outcome, table2-time-constants, and agrees with the eight Figure 4 outcomes and table3-simulated-recovery
+    conditionally. It found no misreading of the paper in the claims file and no finding rated critical,
+    and it would rate none so. It also reported that by the accelerometer contrast subjects 5 and 20 do
+    not support the clock check, and that the annotation files of subjects 9 and 13 are identical; the
+    revision shows both in the data check (a measure of sustained movement is largest with the true labels
+    in all 20 subjects). Its report is transcripts/wickramasuriya-2019/verifier-2-report.md.
+  results:
+  - claim: table1-participants
+    agrees: true
+    outcome: reproduced
+    reason: All six match (cell 15).
+    response: No change of outcome. The note and the notebook now name three values that agree with truncation,
+      21.70 as well as 24.75 and 16.66.
+  - claim: table2-time-constants
+    agrees: false
+    outcome: not_reproduced
+    reason: With one initialisation, 1 of 12 values (p = 1) and 4 of 12 (p = 0.5) are within tolerance
+      (cell 25). Even with the adopted setting, only the claim's seed under resampling (a) reaches 6.
+      Resampling (b) gives 5, and the other four seeds give 4 each. The paper keeps the solution with
+      the smallest squared error. Over all 50 starts, that rule gives 4 of 12 (cell 28). P4 counts as
+      a match only because the claim's seed kept a worse solution (SSE 0.00097 against 0.00077). Partial
+      does hold by the letter for the claim's own seed, and for the z-scored readings (7 and 6, one seed
+      each).
+    response: The verifier is right, and not_reproduced is proposed. No outcome may change after round
+      2, so the recorded one stays until a third round. The paper's order was run with 10 starts, five
+      seeds, both resamplings, p = 0.5 and 1 and up to 120 rounds (paper_order.ipynb), and gives 0 to
+      5 of 12 in every run. The conclusion now states the smallest-error result, participant 4's solution
+      and the effect of the 120-round fits (5 of 12), and the tables say whether the kept start converged.
+      The statement that the paper leaves the use of FOCUSS+ open is corrected everywhere, and its use
+      in every round is recorded as a departure.
+  - claim: table2-impulse-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: No count is within 10% under the adopted settings, and P4 is not lowest (cells 25, 31). The
+      claims header's p = 1 with one initialisation still gives "partial" on ranking alone. That is weak
+      evidence, and p = 1 fails on simulated data.
+    response: Outcome kept, and partially_reproduced is proposed. In the paper's order with 10 starts
+      the ranking holds under the claim's seed at p = 0.5 as well as at p = 1, though not under every
+      seed. The excess of impulses, which the verifier called unexplained, was examined in paper_order.ipynb.
+      Raising lambda until R2 is about the paper's brings the counts to 18 to 44, so closer fits are part
+      of the reason and not all of it.
+  - claim: table2-goodness-of-fit
+    agrees: true
+    outcome: reproduced
+    reason: The lowest R2 under any setting is 0.9696 (cell 34). It says little about the paper's own
+      fits, as the notebook states.
+    response: No change. The paper's order gives the same outcome (lowest R2 0.9915).
+  - claim: table3-simulated-recovery
+    agrees: true
+    outcome: partially_reproduced
+    reason: Yes, conditionally. The first draw meets two of three parts; one draw of five gives not reproduced
+      (cell 37). It was run only with FOCUSS+ in every round. "Conditionally" - the outcome follows from
+      the printed numbers, but no run used the paper's stated FOCUSS+ order.
+    response: The paper's order is now run with five draws at p = 0.5 and p = 1 (paper_order.ipynb). Every
+      draw gives not reproduced, so the outcome is kept and not_reproduced is proposed. The sentence that
+      more impulses make the trains harder to recover, which no output tests, was removed.
+  - claim: fig4-participant1
+    agrees: true
+    outcome: reproduced
+    reason: Yes, conditionally. Holds only in the more-than-half reading (cell 44). "Conditionally" -
+      the outcome follows from the printed numbers, but no run used the paper's stated FOCUSS+ order.
+    response: Outcome kept. The paper's order is now run in paper_order.ipynb at p = 0.5 (five seeds,
+      both resamplings) and p = 1, and its use in every round is recorded as a departure. There, the outcome
+      is the same at p = 0.5 under all five seeds and both resamplings, and at p = 1.
+  - claim: fig4-participant2
+    agrees: true
+    outcome: partially_reproduced
+    reason: Yes, conditionally. Holds only in window (b) with the more-than-half reading (cell 47). "Conditionally"
+      - the outcome follows from the printed numbers, but no run used the paper's stated FOCUSS+ order.
+    response: Outcome kept. The paper's order is now run in paper_order.ipynb at p = 0.5 (five seeds,
+      both resamplings) and p = 1, and its use in every round is recorded as a departure. There, the outcome
+      is the same at p = 0.5 under all five seeds and both resamplings, and at p = 1. The summary now
+      says that this outcome, too, needs the more-than-half reading.
+  - claim: fig4-participant3
+    agrees: true
+    outcome: reproduced
+    reason: 'Yes, conditionally. Marginal: 53.6% of bins in resampling (a). Three variants give partial
+      (cells 42, 50). "Conditionally" - the outcome follows from the printed numbers, but no run used
+      the paper''s stated FOCUSS+ order.'
+    response: Outcome kept. The paper's order is now run in paper_order.ipynb at p = 0.5 (five seeds,
+      both resamplings) and p = 1, and its use in every round is recorded as a departure. There, the outcome
+      is the same at p = 0.5 under resampling (a) with all five seeds, and at p = 1; under resampling
+      (b) it would be partially reproduced.
+  - claim: fig4-participant4
+    agrees: true
+    outcome: reproduced
+    reason: Yes, conditionally. Window (a) only (cell 53). "Conditionally" - the outcome follows from
+      the printed numbers, but no run used the paper's stated FOCUSS+ order.
+    response: Outcome kept. The paper's order is now run in paper_order.ipynb at p = 0.5 (five seeds,
+      both resamplings) and p = 1, and its use in every round is recorded as a departure. There, the outcome
+      is the same at p = 0.5 under all five seeds and both resamplings, and at p = 1.
+  - claim: fig4-participant5
+    agrees: true
+    outcome: reproduced
+    reason: Yes, conditionally. All 32 readings, both resamplings (cell 56). "Conditionally" - the outcome
+      follows from the printed numbers, but no run used the paper's stated FOCUSS+ order.
+    response: Outcome kept. The paper's order is now run in paper_order.ipynb at p = 0.5 (five seeds,
+      both resamplings) and p = 1, and its use in every round is recorded as a departure. There, the outcome
+      at p = 0.5 is the same only under resampling (b); under (a) all five seeds give partially reproduced,
+      and so does p = 1. The claim is met under one resampling reading, so the outcome is kept.
+  - claim: fig4-participant6
+    agrees: true
+    outcome: reproduced
+    reason: Yes, conditionally. Window (a) only; window (b) gives not reproduced (cell 59). "Conditionally"
+      - the outcome follows from the printed numbers, but no run used the paper's stated FOCUSS+ order.
+    response: Outcome kept. The paper's order is now run in paper_order.ipynb at p = 0.5 (five seeds,
+      both resamplings) and p = 1, and its use in every round is recorded as a departure. There, the outcome
+      at p = 0.5 is the same under both resamplings and four of five seeds; seed plus 2000 gives partially
+      reproduced, and so does p = 1.
+  - claim: fig4-cognitive-above-emotional
+    agrees: true
+    outcome: reproduced
+    reason: Yes, conditionally. Counts are 6 of 6, and 5 or 6 of 6, everywhere (cell 62). "Conditionally"
+      - the outcome follows from the printed numbers, but no run used the paper's stated FOCUSS+ order.
+    response: Outcome kept. The paper's order is now run in paper_order.ipynb at p = 0.5 (five seeds,
+      both resamplings) and p = 1, and its use in every round is recorded as a departure. There, the outcome
+      is the same at p = 0.5 under all five seeds and both resamplings, and at p = 1.
+  - claim: fig4-state-follows-hai
+    agrees: true
+    outcome: reproduced
+    reason: Yes, conditionally. Lowest correlation is 0.944 (cell 65). This is close to guaranteed, because
+      HAI is computed from the state. "Conditionally" - the outcome follows from the printed numbers,
+      but no run used the paper's stated FOCUSS+ order.
+    response: Outcome kept. The paper's order is now run in paper_order.ipynb at p = 0.5 (five seeds,
+      both resamplings) and p = 1, and its use in every round is recorded as a departure. There, the lowest
+      correlation is 0.939 at p = 0.5 and 0.789 at p = 1, the same outcome.
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The three proposed changes of outcome and the analysis behind them in paper_order.ipynb,
+    with the helper module, the claims file, the attempt record and the paper's full text. The verifier
+    did not re-run anything; it read the code and recomputed the tallies from the printed values. It agrees
+    with all three, weakly for table2-impulse-counts. It found that the paper's order was not selected
+    for agreement with the paper, and no misreading of the paper in the claims file that affects these
+    claims. It asked that two implementation choices be listed (the limit of 30 GCV-FOCUSS+ steps after
+    the first round and the 0.01 cut in every round), which the deviations, the notebook and the helper
+    now do. It qualified its round-2 wording on the order of steps, since an earlier paragraph of Methods
+    1.2.2 read alone could allow FOCUSS+ in every round; the record now quotes it. Its report is transcripts/wickramasuriya-2019/verifier-3-report.md.
+  results:
+  - claim: table2-time-constants
+    agrees: true
+    outcome: not_reproduced
+    reason: Between 0 and 5 of the 12 values are within 10% in all 16 runs (cell 8), and partial needs
+      6. Under the claim's seed with resampling (a), 3 are within at p = 0.5 and 2 at p = 1. The smallest
+      squared error over 50 starts gives 3 and 1. The z-scored cvxEDA input was not run in the paper's
+      order. The header does not list it as a reading, so this does not block the change, but the record
+      should state the gap.
+    response: Outcome changed to not_reproduced. The measured values, notebook and output now come from
+      paper_order.ipynb, whose cells carry the claim tags. The notes and deviations state that the z-scored
+      input and the later counting segment were not run in the paper's order. The seed_sensitive flag
+      is removed, as the outcome is the same under all five seeds.
+  - claim: table2-impulse-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: Yes, weakly. No count is within 10% in any run. Participant 4 is lowest and participant 5
+      highest under the claim's seed, at both p values and both resamplings (cell 10). The criterion calls
+      that partial. It must be marked seed-sensitive. This outcome shows agreement on which participants
+      are lowest and highest, not on the counts. The outcome note should say so.
+    response: Outcome changed to partially_reproduced and marked seed_sensitive. The notes open with what
+      the outcome does and does not show, and now give the counts under every seed, the ratio over all
+      16 runs (1.6 to 10.1) and the main notebook's run of this order with 5 starts, which fails the ranking.
+  - claim: table3-simulated-recovery
+    agrees: true
+    outcome: not_reproduced
+    reason: Only the R2 part holds, in all five draws at both p values (cell 14), and partial needs two
+      parts. In the deciding first draw, both tau errors are below 10% for 3 of 6 participants (p = 0.5)
+      and 1 of 6 (p = 1). Counts are off by up to 29 and 159. The five draws vary the noise and the starts,
+      not the truth. The test was run only with resampling (a) and 30-round truth fits.
+    response: Outcome changed to not_reproduced, from paper_order.ipynb. The notes state the limits the
+      verifier names (own fits as the truth, 1 of 6 converged, one resampling, draws that do not vary
+      the truth). The seed_sensitive flag is removed, as every draw gives the same outcome.

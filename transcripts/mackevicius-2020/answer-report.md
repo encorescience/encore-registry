@@ -1,0 +1,9 @@
+I changed the claims file for all three questions. I set `answered: 2026-12-14` on each, the quote checker reports 0 problems, and both YAML files parse. Nothing is committed or pushed.
+
+1. **fig3-subsong-onset-bursts: changed.** The sentence that gives the count of six neurons does not say how a recording was assigned to subsong, and the paper calls subsong a stage of the song. The 50 dph or younger rule comes from the Fig. 3c legend's age bins. The criterion now allows two readings: (a) the age rule, or (b) the song stage the dataset's annotation gives each recording. The claim is reproduced when either reading gives six units (four projectors), at least five of them song-locked.
+
+2. **fig4e-example-neuron-singing: changed.** The legend never places the example among the 8 neurons of Fig. 4f; panel a calls it only "a NIf neuron". The protocol says to follow the paper's code where the text leaves a choice open, so the example is now the unit `Figure4_revised.m` plots for Fig. 4d,e. The search for the F nearest 83.6 is kept only for when the code names no unit. The thresholds and the expected F are unchanged.
+
+3. **fig2e-projector-population-peak, and fig5g-tutoring-population-peak with it: changed.** The Methods do not say what the population peak is compared with, and their bound does not fit their own count: 1 in 5 × 10^6 is 2 × 10^-7, not 2 × 10^-6. The header now names two readings: (a) each control's peak, or (b) every value of the control population averages, which is what the paper's figure code does. Both claims hold when either reading meets the paper's bounds; reading (b) needs at least 5 × 10^5 control values.
+
+The analysis code is not in the repo; it sits in the dataset's `code.zip`, which I could not open. For questions 2 and 3, the row 31 unit and how `Figure5_revised.m` compares the peak are as the question quotes them. My changes rest on the paper's text, which leaves both points open.

@@ -449,24 +449,61 @@ def test_a_chain_whose_recorder_has_run_only_finishes(tmp_path):
     assert runs(rounds, proposed="true") == ["the paper match of dandi-000001", "claims", "claims-check", "verifier-3", "author-revise-3"]
 
 
-def test_a_first_attempt_reads_its_claims_even_when_a_version_is_named():
-    # 2026-11-25: four run requests for costabile-2023 named their published versions. The chain took a version
-    # for a repeat attempt, which keeps the claims file, but main had none: the author ran with no claims.
+def test_reading_the_claims_does_not_depend_on_the_version():
+    # The claims are the paper's. A new attempt keeps the claims file main has whether or not a version is named,
+    # and reads the claims when main has none it can use. (2026-11-25: four run requests for costabile-2023 named
+    # their published versions; a version then meant "keep the claims", main had none, and the author ran with no
+    # claims. 2026-12-11: a request with no version read the claims again for a paper that had them.)
     chain = (REPO / "tools" / "runner" / "chain.sh").read_text()
     block = chain[chain.index('if [ -n "$recorded" ]; then\n  :'):chain.index("step author\n")]
-    def runs(version, claims_on_main, ready="false"):
-        script = (f'd=x-2020\nVERSION="{version}"\nREPLICATE=""\nrecorded=""\ndeprecated=false\non_main={ready}\n'
+    assert "$VERSION" not in block
+    def runs(version, kept, ready="false", deprecated="false", read=""):
+        script = (f'd=x-2020\nVERSION="{version}"\nREPLICATE=""\nrecorded=""\ndeprecated={deprecated}\non_main={ready}\n'
+                  f'READ_CLAIMS={read}\n'
+                  f'kept={kept}\n'
                   'is_done(){ return 1; }\nlog(){ :; }\nfetch(){ :; }\nend(){ echo "END $*"; exit 0; }\n'
                   'step(){ echo "RUN $1"; }\nclaims_file(){ echo claims/x-2020.yaml; }\nhere=/nonexistent\n'
-                  f'git(){{ [ "$1 $2" = "cat-file -e" ] && return {0 if claims_on_main else 1}; return 0; }}\n'
+                  'git(){ return 0; }\n'
                   'on_branch(){ echo "checks: [{ready: true}]"; }\n'
                   f'python(){{ {sys.executable} "$@"; }}\n' + block)
         out = subprocess.run(["bash", "-c", script], capture_output=True, text=True).stdout
         return [line[4:] for line in out.splitlines() if line.startswith("RUN ")]
-    assert runs("0.230316.1519", claims_on_main=False)[:2] == ["claims", "claims-check"]
-    assert runs("", claims_on_main=False)[:2] == ["claims", "claims-check"]
-    assert runs("0.261124.1906", claims_on_main=True) == []                  # a repeat keeps the claims file
-    assert runs("", claims_on_main=True, ready="true") == []                  # checked claims on main
+    for version in ("0.230316.1519", ""):
+        assert runs(version, kept="false")[:2] == ["claims", "claims-check"]          # none to keep: read them
+        assert runs(version, kept="true") == []                                       # main's claims are kept
+        assert runs(version, kept="true", ready="true") == []                         # checked claims on main
+        assert runs(version, kept="true", deprecated="true")[:2] == ["claims", "claims-check"]
+        assert runs(version, kept="true", ready="true", read="1")[:2] == ["claims", "claims-check"]   # asked to
+
+
+def test_the_chain_takes_read_claims_anywhere_among_its_arguments():
+    chain = (REPO / "tools" / "runner" / "chain.sh").read_text()
+    head = chain[chain.index("READ_CLAIMS=${READ_CLAIMS:-}"):chain.index("STATE=${RUNNER_STATE")]
+    def parsed(*args):
+        script = "set -uo pipefail\n" + head + 'echo "$1|$VERSION|$READ_CLAIMS|$#"'
+        return subprocess.run(["/bin/bash", "-c", script, "chain.sh", *args], capture_output=True, text=True).stdout.strip()
+    assert parsed("gable-2026") == "gable-2026|||1"
+    assert parsed("000147", "0.261124.1906") == "000147|0.261124.1906||2"
+    assert parsed("gable-2026", "--read-claims") == "gable-2026||1|1"
+    assert parsed("000147", "0.261124.1906", "--read-claims") == "000147|0.261124.1906|1|2"
+    assert parsed("--read-claims").startswith("usage:")
+
+
+def test_main_s_claims_are_kept_unless_missing_unready_or_short_of_a_dataset(monkeypatch):
+    sys.path.insert(0, str(REPO / "tools" / "runner"))
+    import describe
+    files = {}
+    monkeypatch.setattr(describe, "main_yaml", lambda path: files.get(path))
+    monkeypatch.setattr(describe, "main_papers", lambda: ({}, {"x-2020": ["a"], "y-2021": ["a", "b"]}))
+    assert describe.claims_kept("x-2020") is False                                     # no file
+    files["claims/x-2020.yaml"] = {"claims": [{"id": "c1"}]}
+    assert describe.claims_kept("x-2020") is True                                      # from before claims were checked
+    files["claims/x-2020.yaml"]["checks"] = [{"ready": True}, {"ready": False}]
+    assert describe.claims_kept("x-2020") is False                                     # its check says not ready
+    files["claims/y-2021.yaml"] = {"claims": [{"id": "c1"}], "checks": [{"ready": True}]}
+    assert describe.claims_kept("y-2021") is False                                     # a dataset its claims do not name
+    files["claims/y-2021.yaml"]["claims"][0]["datasets"] = ["a"]
+    assert describe.claims_kept("y-2021") is True
 
 
 def test_a_failed_commit_job_is_found_by_its_name_in_a_called_workflow():
@@ -477,3 +514,70 @@ def test_a_failed_commit_job_is_found_by_its_name_in_a_called_workflow():
     only_commit = lambda log: subprocess.run(["bash", "-c", f"runlog=$'{log}'; {test}"]).returncode == 0
     assert only_commit("commit\tx") and only_commit("attempt / commit\tx\npapers / commit\ty")
     assert not only_commit("attempt / run\tx\nattempt / commit\ty") and not only_commit("run\tx")
+
+
+def test_a_long_log_is_searched_to_its_end():
+    # 2026-12-28: vittani-2025's verifier was flagged on the unverified account, and the chain did not see it. With
+    # pipefail, `echo "$runlog" | grep -q` fails on a long log that does match: grep stops at the match, echo gets a
+    # broken pipe, and the pipe's status is echo's. The log is given to grep as a here-string instead.
+    import re
+    chain = (REPO / "tools" / "runner" / "chain.sh").read_text()
+    assert "pipefail" in chain and not re.search(r'echo "\$runlog" \| grep -q', chain)
+    not_kept = re.search(r"^NOT_KEPT='(.*)'$", chain, re.M).group(1)
+    test = re.search(r'^    if (grep -qE "\$NOT_KEPT".*); then$', chain, re.M).group(1)
+    script = f"set -uo pipefail; NOT_KEPT='{not_kept}'; runlog=$(cat)\nif {test}; then echo found; else echo missed; fi"
+    def look(log):
+        return subprocess.run(["/bin/bash", "-c", script], input=log, capture_output=True, text=True).stdout.strip()
+    rest = "attempt / run\tUNKNOWN STEP\t2026-12-28T00:00:00Z a line of the notebook's output\n" * 40000
+    flag = "attempt / run\tUNKNOWN STEP\t2026-12-28T00:00:00Z ##[error]FLAGGED on the unverified account: a reason\n"
+    assert look(flag + rest) == "found"
+    assert look(rest) == "missed"
+
+
+def start_role(tmp_path, reply, listed):
+    """chain.sh's start of a role: `reply` is what `gh workflow run` prints, `listed` the runs found by name, in turn."""
+    chain = (REPO / "tools" / "runner" / "chain.sh").read_text()
+    block = chain[chain.index("      before=${id:-}\n"):chain.index('      log "$role started: run $id"\n')]
+    (tmp_path / "listed").write_text("".join(f"{line}\n" for line in listed))
+    script = f"""set -uo pipefail
+        cd "$1"; reply=$2; id=${{3:-}}; role=verifier-1; d=heller-2024; account=unverified; VERSION=""; REPLICATE=""
+        log(){{ echo "log: $*"; }}; sleep(){{ :; }}; workflow_of(){{ echo attempt.yml; }}
+        gh_failed(){{ echo "gh failed: $1"; exit 1; }}
+        gh(){{ echo started >> starts; echo "$reply"; }}
+        run_of(){{ echo looked >> looks; head -n 1 listed; sed 1d listed > rest; mv rest listed; }}
+        start(){{ while true; do
+        {block}
+        echo "following $id"; return 0; done; }}
+        start"""
+    def run(before=""):
+        out = subprocess.run(["/bin/bash", "-c", script, "chain.sh", str(tmp_path), reply, before],
+                             capture_output=True, text=True)
+        assert not out.stderr, out.stderr
+        count = lambda name: len((tmp_path / name).read_text().split()) if (tmp_path / name).exists() else 0
+        return out.stdout.strip(), count("starts"), count("looks")
+    return run
+
+
+def test_a_chain_follows_the_run_it_started_by_its_number(tmp_path):
+    # 2026-12-29: GitHub listed runs it had not begun as "Agent run", with no paper, for 30 to 45 minutes, and four chains
+    # that looked for theirs by name stopped for a person. gh prints the address of the run it starts.
+    reply = "https://github.com/encorescience/encore-registry/actions/runs/52456262219"
+    assert start_role(tmp_path, reply, [])() == ("following 52456262219", 1, 0)
+
+
+def test_the_run_s_number_is_read_among_other_lines_of_gh(tmp_path):
+    reply = ("! a new release of gh is available: 2.108.0 -> 2.109.0\n"
+             "https://github.com/encorescience/encore-registry/actions/runs/52456262219\n"
+             "hint: gh run view 1234567")
+    assert start_role(tmp_path, reply, [])() == ("following 52456262219", 1, 0)
+
+
+def test_a_gh_that_gives_no_number_has_its_run_looked_for_by_name(tmp_path):
+    # The run before it, of the same role, is not taken for the new one.
+    listed = ["52440000000 completed", "", "52456262219 queued"]
+    assert start_role(tmp_path, "", listed)("52440000000") == ("following 52456262219", 1, 3)
+
+
+def test_a_run_never_listed_and_without_a_number_stops_the_chain(tmp_path):
+    out, starts, looks = start_role(tmp_path, "", [])()
+    assert out == "log: STOPPED: the run of verifier-1 was not found" and (starts, looks) == (1, 240)

@@ -1,67 +1,101 @@
-**Round 2 verification: Peyrache et al. 2015 on DANDI:000056 (version 0.261106.1949)**
+**Verifier report, round 2: doi:10.1038/nn.3968**
 
-Counts are taken from the claims file (35 claims) and the attempt record (35 outcomes: 34 tested, 1 blocked). The notebook has been renumbered since round 1, so cell indices below are for the round-2 `reproduce_peyrache_2015.ipynb` (R) and `glm_peyrache_2015.ipynb` (G).
+I decided from the printed outputs and did not re-run the notebook. Cell numbers are the notebook's own, counted from 0.
 
-### 1. Outcomes and assumptions
+## 1. Outcomes and assumptions
 
-I agree with 33 of the 35 outcomes. The two exceptions:
+**I agree with all 35 stated outcomes:** 21 reproduced, 8 partially reproduced, 6 not reproduced, none blocked. These counts are from the attempt record. The README and Summary tables match it claim by claim, in outcome and in the assumption mark. I also agree with the two changed outcomes:
+- **`ensemble-sizes`, not reproduced:** the PoS mean is 5.57 (hd-b) and 4.19 (hd-a), against 4.5–5.5 (cell 36).
+- **`fig5b-adn-decoded-tuning`, partially reproduced:** waking passes under both readings, SWS under hd-a only, and REM under neither (cell 102).
 
-- **fig5e-readout-windows, blocked (too_large): I disagree.** The block rests on the GLM run taking "21.1 minutes", with the longest session at 952 s. G cell 2 prints "analysed 26 sessions in 12.2 min", and G cell 4 gives 561 s as the longest session. At the record's own factor of 3.3, the denser grid would take about 40 minutes, which is under the 60-minute limit. The printed outputs do not support the block.
-- **fig4d-ole-near-bayesian, not_reproduced: I agree only provisionally.** The first part now holds in ADn (25 of 25 ensembles, p = 6.0e-8). In PoS all 5 ensembles also favour the covariance OLE, but p = 0.0625, which is the lowest p a test on 5 pairs can give. This is because only hd-a ensembles were decoded. Under hd-b, 11 PoS sessions would qualify (R cell 58), and that could make the outcome partially_reproduced.
+**Seven claims are marked `assumed: true`.** Each assumption is stated.
 
-Changes from round 1 that I now accept:
+| Claim | Assumption | Reasonable? |
+|---|---|---|
+| `supptable1-per-animal`, `hd-cell-fraction` | The 29 selected thalamic sessions | Yes. Its circularity is disclosed. |
+| `fig3a-adn-stronger-than-pos` | rate-a | Yes. The mixed evidence is stated. |
+| `fig4d-ole-near-bayesian`, `fig4e-ole-covariance` | Form of the linear estimator | Yes. |
+| `fig7e-driven-pos-hd-information` | Whole-recording spikes and the wavelet | Yes. The dependence on both is stated. |
+| `fig7e-interneurons-no-difference` | hd-a and the wavelet | Acceptable, but the weakest. |
 
-- **fig2e-decoded-speed, partially_reproduced: I now agree.** The criterion allows "one of the two holds" per structure. The PoS REM ratio is 0.93 under (a, w-a) and also 1.00 under (b, w-a), and the (b, w-a) reading does not need the sub-degree interpolation. It rests on 4 ensembles.
-- **ensemble-sizes, partially_reproduced: I agree.** It follows the criterion, but it is fragile: the PoS mean of 5.22 depends on Mouse20's 3 PoS sessions, which have no HD cells. Without them the mean is 6.00 and falls outside tolerance. The record states this.
+- **`fig7e-interneurons-no-difference`:** hd-b, the set shown first everywhere else, gives p = 0.109, which would be "reproduced". hd-a is chosen because it agrees with the lab's flags. This is disclosed, and it is defensible because those flags are the paper's own classification.
 
-Outcomes marked `assumed: true`:
+**Two outcomes rest on the session selection and are not marked as assumed (cell 141):**
+- **`adn-pos-peak-rate`:** with all sessions the ratio of medians is 3.74 (hd-a), 3.44 (hd-b) and 3.43 (lab), all above 3.3. On medians the claim would be partially reproduced. The ratio of means is not printed for that sample.
+- **`supfig2a-unimodality`:** with all sessions the ADn fraction is 0.126 under hd-b, inside 0.108–0.132. That would be partially reproduced. With Mouse24's other pair it is 0.132, at the limit.
 
-- **fig6a-fast-oscillation and fig6b-adn-synchrony (analytic jitter null):** stated, and reasonable.
-- **fig7c-adn-triggered-pos-lfp (one 14-minute LFP chunk per session):** stated, and reasonable.
-- **fig4d-ole-near-bayesian and fig4e-ole-covariance (the OLE estimator):** stated, but the reading now adopted is the less reasonable of the two. In the main reading the signal Q comes entirely from the tuning curves, with no noise variance on its diagonal (`ole_fit`, diag="signal"). The resulting signal decoder errs by up to 99 to 103° in some ensembles, worse than the 90° expected by chance (R cell 58), with a median of 46°. It is close to a non-working decoder, so the fig4e ratio of 0.25 measures that failure rather than the paper's gain. The variant, which puts the observed variances on the diagonal (independent neurons), is the usual signal-only OLE. Under it the ratio is 0.99, so both outcomes are still not_reproduced.
+Both should be marked `assumed: true`, as `hd-cell-fraction` is, and their conclusions should give these values.
 
-Possible misreadings in the claims file (reported, not corrected):
+## 2. Sentences checked against the outputs
 
-- **fig4d:** it takes the signal Q "from the tuning curves read at the head direction". The paper says "tuning curve covariances (i.e., signal correlation only)", which excludes noise correlations, not the cells' own variances. This wording invited the reading that does not work.
-- **recording-sample:** the criterion defines only "reproduced", so partially_reproduced is the author's judgement. It is reasonable.
+The notes in the attempt record are identical to the "**Result:" conclusions, so each point below applies to both.
 
-### 2. Statements the printed numbers do not support
+**Not supported, or incomplete in a way that bears on a conclusion**
 
-- **The GLM timing:** "about 21 minutes" in G cell 0, G cell 11 and the README; "took 21.1 minutes … longest session Mouse28-140313 at 952 s" in the record's fig5e-readout-windows notes; "about 70 minutes" in R cell 85 and G cell 11. The printed figures are 12.2 min (G cell 2) and 561 s (G cell 4).
-- **R cell 15:** "the 8 of 10 needed is out of reach by at most one count". Under hd-b, 5 of the 9 testable counts are within tolerance. Even if Mouse32 passed, that would be 6, so 2 more would be needed. The sentence is wrong as written; the record's own wording ("the outcome would be the same with Mouse32 left out") is correct.
-- **R cell 86 (Summary):** "Recorded unit counts match Supplementary Table 1 in the thalamus-only mice and in PoS". Mouse20 has 48 against 49 (R cell 14).
-- **R cell 76:** "The direction holds: binomial p = 0.064 (17 of 24 against one half)". At 0.064 the first binomial reading fails; only the second reading (p = 0.0009) holds.
-- **Record, fig6b-adn-synchrony:** `measured: 1320` is the all-pairs waking count. The deciding sample is the pairs on different shanks: 492 per state, 1476 pooled (R cell 72).
-- **Record notes for fig2f-sws-tenfold-faster and fig2f-rem-similar-to-wake, and R cells 39 and 43:** "no fitted speed is 0" is true only literally. Every state has fits at 1.5e-14 deg/s (R cell 38), which are effectively 0. The medians are not affected.
-- **R cell 46 and the record's fig3a-packet-60-degrees notes:** "Under rate-a the PoS-PoS tests reach only p = 5.5e-6 to 7.2e-5". This holds only under hd-a; under hd-b rate-a all 9 tests pass. With the cosine of the offset, p reaches 1.3e-4.
+1. **Summary (cell 142):** "With all sessions the claim on the fraction of HD cells fails." This is true but incomplete. Cell 141 shows that `adn-pos-peak-rate` and `supfig2a-unimodality` also change.
+2. **Summary (cell 142):** "The two readings of the HD cell fit named in the claims file decide the outcomes. The lab's flags in the files are shown beside them." This is not true of `fig7e-interneurons-no-difference`, where the lab's flags decide between the two readings (cells 134, 136). Cell 3 says the same and has the same problem.
+3. **`fig4d-ole-near-bayesian` (cell 74):** "It comes within 25% of the Bayesian decoder in ADn (13.2 against 10.8 degrees, ratio 1.222)". This holds for the ratio of medians only. The median per-ensemble ratio is 1.307, outside 25% (cell 73). The mean-subtracted form gives 1.319 and 1.329. The outcome does not change, but the choice should be stated.
 
-Every other "**Result:**" sentence, the rest of the Summary, the README and the record's notes match the printed outputs. That includes the 34 tested and 1 blocked counts, and the 1007 of 1064 cells on which the file's HD labels agree with hd-a.
+**Not supported as worded, no effect on an outcome**
 
-The record states my round-1 reasons faithfully in its own wording, with small omissions. For example, my fig3b-packet-coherence reason in the record leaves out the qualifier "with the mean summary and every reference and distance".
+4. **Finding 10 and Summary (cell 142):** "The counts of Supplementary Table 1 single out 29 sessions". The counts alone leave three subsets for Mouse25. The three-day rule is needed to reach one (cell 22).
+5. **`fig3a-adn-stronger-than-pos` (cell 83):** "Under (rate-b) every p is at most 1.9e-06". This holds with all shanks. For pairs on different shanks p reaches 0.0037 (hd-a) and 1.9e-05 (hd-b) (cell 82).
+6. **`fig7e-driven-pos-hd-information` (cell 133):** "(hd-a) and (hd-b) name the same driven cells." This fits the whole recording. With scored states and rate-b they give 6 and 7 driven cells (cell 132).
+7. **`fig7e-driven-pos-hd-information` and `fig7e-interneurons-no-difference` (cells 133, 136):** "the 160 others 0.574" and "0.0154 against 0.0063 … 41 and 117 cells". The printed medians 0.574 and 0.00629 belong to the 156 and 113 cells that pass the rate rule. The medians of the 160 and 117 cells paired with p = 0.0311 and 0.0316 are not printed (cells 132, 135).
+8. **README:** "The HD flags stored in the files give the 242 thalamic and 111 post-subicular HD cells of the paper once its sessions are selected." This is listed as a check that passed. The sessions were partly selected on the flagged-cell counts, so the 242 is not an independent check (cell 22).
 
-### 3. Round-1 points
+**Omissions worth a clause**
+- **`fig2f-sws-tenfold-faster` (cell 60):** the signed PoS ratio is within 9–11 in one variant (9.85, hd-b, rate-a, different shanks; cell 59). The outcome stays partial.
+- **`fig5e-adn-predicts-pos` (cell 114):** with all cells as targets, ADn cells are significantly better predicted in REM, the reverse of the paper. In cell 113 that row's REM gap of 1.2e+02, its count of 1 in `holds` and its "largest gap REM" are artefacts of dividing by a negative median. The conclusion's text is correct.
+- **`fig6a-fast-oscillation` (cell 119):** SWS also has a trough at 1.5 periods (p = 7.8e-06) and a small peak at two periods (+0.07, p = 1.9e-04; cell 118). The conclusion mentions neither.
 
-**Resolved:**
+All other sentences I checked agree with the outputs.
 
-- 1: ensemble-sizes under hd-b.
-- 3: fig2e reading (a), now located below the 1° grid.
-- 4: the plain signal-OLE reading has been run.
-- 5: Mouse20 now follows the files' labels throughout.
-- 6: Mouse32 is reported as untestable.
-- 7: the supfig5 grouping.
-- 8: infinite and zero speeds.
-- 9: the coherence shuffle control.
-- 10: the monotonicity column, the 4765-pair maximum and Mouse28-140314.
-- 11: fig5d-adn-predicts-pos-reliably and fig5e-adn-predicts-pos are now tested.
-- The open checks: the wake/open-field overlap (0.9998 to 1), the Mouse20 electrode groups, the speed-fit quality, the fig7 pairs per session and the GLM per-session timing.
+**My round-1 reasons** are reproduced in my own words for all 35 claims. Five qualifiers from my outcome column (lab flags only, marginal, fragile, conditional, weak) were moved into the reason text, without changing the meaning.
 
-**Remaining, and bearing on a conclusion:**
+I found no place where the claims file misreads the paper.
 
-- **Round-1 point 2 (decoding uses hd-a ensembles only):** in round 1 I marked this as not affecting a conclusion. It now does. With 5 PoS ensembles, the fig4d PoS test cannot reach p < 0.05, and the fig4e Mann-Whitney test has little power. Decoding the hd-b ensembles (27 ADn, 11 PoS) could change fig4d, and possibly fig4e, to partially_reproduced.
-- **fig5e-readout-windows:** the block as too_large is contradicted by the printed timing. It should be run with the denser window grid, or the block justified with timing the notebook actually prints.
-- **fig4d and fig4e:** the adopted signal OLE performs at or worse than chance in some ensembles. Under the observed-variance variant (the usual signal-only OLE), the ADn part of fig4d fails (p = 0.156). The outcome should be described as resting on that variant, not on the degenerate decoder.
-- **Borderline results:**
-  - adn-pos-hd-information: the PoS mean is 1.004 against a lower bound of 0.999.
-  - fig7e-driven-pos-hd-information: p = 0.040 with the Methods' baseline, 0.075 with the jitter baseline.
-  - fig4d-ole-near-bayesian: covariance/Bayes is 1.264 against the 1.25 margin.
-  - ensemble-sizes: the PoS mean depends on Mouse20's sessions.
+## 3. Round-1 points
+
+| Point | Status |
+|---|---|
+| B1 lab flags as first reading | Resolved, except as the tie-break in `fig7e-interneurons-no-difference` |
+| B2 fitted session selection | Partly resolved. Disclosed, and the alternatives were run, but two dependent outcomes are not marked |
+| B3 evidence for rate-a | Resolved (count table, cell 82) |
+| B4 0.5 Hz rule in the fine correlograms | Resolved (cells 116–126) |
+| B5 `fig6a` exclusion and oscillation | Resolved. The peak no longer depends on the exclusion under rate-a, and the weak evidence for oscillation is stated |
+| B6 waveform classes | Resolved as disclosure. The mismatch remains (158 interneurons against 92) |
+| B7 skipped reading in `fig5e` | Resolved |
+| B8 linear estimator descriptions | Resolved. The text now matches the helper code |
+| B9 speed fits at the grid limit | Resolved |
+| B10 lenient coherence test | Resolved |
+| B11 LFP coverage | Resolved (waking spikes in all 20 sessions) |
+| B12 claims run on lab flags only | Resolved |
+
+**What remains that bears on a conclusion**
+1. Mark `adn-pos-peak-rate` and `supfig2a-unimodality` as assumed, give the all-session values, and correct the Summary sentence.
+2. Correct the Summary and cell 3 on the role of the lab's flags in `fig7e-interneurons-no-difference`.
+3. State in `fig4d-ole-near-bayesian` that the ADn margin holds for the ratio of medians and not for the median ratio.
+
+These change no outcome. The figure-only values (Fig. 2a,b insets, Fig. 4d errors, Fig. 6c band) still cannot be compared, and the record says so.
+
+## 4. Critical findings
+
+One finding is rated `critical`: **number 3, units that are copies of another unit.**
+
+**Does the named cell show it?** The finding names `finding-split-units`, which is cell 16. That cell shows the core of it:
+- Mouse17-130129: 91% of unit 20's spikes coincide with unit 18's.
+- Mouse17-130131: 83% of unit 14's coincide with unit 12's.
+- Mouse25-140123: 77% of unit 17's coincide with unit 13's.
+- Each pair is on adjacent shank numbers, and units 18 and 20 are both flagged as HD cells.
+
+**Parts shown in other cells, which the finding does not name**
+- The SWS peak of 174–250 Hz with the pair, and 158–162 Hz without it, is in cell 118.
+- Unit 20's waking rate of 0.32 Hz, which fails rate-a, is in cell 116.
+- The total of 1,212 units is the sum of 855 and 357 in cell 6.
+
+**Part not shown:** "Nothing in the files marks them" is not printed anywhere.
+
+**Is `critical` right?** Yes. One cell deposited as two units, with one train holding another unit's spikes and no visible sign, is what the definition describes. It also gives a wrong result when the data are taken as given: with the lab's flags and rate-b, the SWS peak moves from 162 to 250 Hz in all five seeds. The reach is narrow, at three units, with no effect on `fig6a` under rate-a and no changed conclusion in `fig6b`. The finding says most population results change little.
+
+**Versions:** the finding gives no `versions` or `fixed_in`, so there is nothing to check. It lists only DANDI:000056, and the outputs do not test whether CRCNS:th-1 has the same copies.

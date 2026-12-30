@@ -1,107 +1,78 @@
-# jacobsen-2022 · author-revise-1 · run 43674083742
+# jacobsen-2022 · author-revise-1 · run 49958850072
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-date -u; cat transcripts/jacobsen-2022/verifier-1-report.md; ls entries/jacobsen-2022 entries/jacobsen-2022/*; wc -l docs/protocol.md
+date -u; ls; ls entries/jacobsen-2022 transcripts/jacobsen-2022 paper questions 2>/dev/null | head -50; wc -l docs/protocol.md
 ```
 
 ```
-Sun Nov 15 03:56:50 UTC 2026
-**A. Outcomes**
-
-The claims file has 28 claims. The notebook tests 7 and marks 21 as blocked (19 histology, 2 imaging).
-
-| Claim | Outcome | Reason |
-|---|---|---|
-| fig5c-functional-cell-types | reproduced | Cell 11, standard shuffle: grid cells T1 C89 and T1 C50, a head direction cell T4 C16 (MVL 0.912, stability 0.97) and a border cell T4 C50 (0.656 against a threshold of 0.555). Under the literal ±20 s shuffle, T4 C50 narrowly fails (0.656 against 0.663), so no border cell is found under that reading (see B2). |
-| fig5c-responsive-grid-cell | reproduced | Cell 14, onset reading: T1 C89 has latency 2.75 ms and fidelity 40.73%, and is a grid cell under both shuffles. Under onset, 9 unit-sessions are responsive; 6 of them are the single unit of 70375. |
-| fig5c-example-cells | reproduced | Cell 16, onset: all nine values are within tolerance. C89 matches over the whole session; C57 matches on laser epoch 2 (3.895 ms, 35.636%); C52 matches on epoch 1 (2.646 ms, 11.636%). No single epoch choice fits both C57 and C52. With both epochs pooled, C52's latency is 2.358 ms against a floor of 2.385, which would make this partial. The four-digit matches show the paper analysed the epochs separately (B3). |
-| figs3-stable-input-cell | partially_reproduced | Cell 19, onset: 17 of 18 values match and the unit is responsive in 6 of 6 sessions. The miss is the day 14 session 2 rate, 0.899 Hz against 1.06 ± 0.106. Over the first 1800 s it is 1.064 Hz, and the first 275 pulses give 2.95 ms and 48.00% exactly. So with the open field taken as the Methods' "approximately 30 min", all 18 match, but that variant was not a declared reading (B4). |
-| figs4-nonresponsive-cells | partially_reproduced | Cell 21: none of the three units is responsive in any reading or epoch. All three open-field rates match (1.047, 1.692, 0.776) and the MVL matches (0.912). The peak rate of 9.02 Hz misses in all four tuning readings (10.62 to 13.92). No computed quantity can be id
-[... 39 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat docs/protocol.md
-```
-
-```
-<persisted-output>
-Output too large (37.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/3ee524a1-2bdd-44f9-a835-1c673ba1dcd3/tool-results/b2l1vwea2.txt
-
-Preview (first 2KB):
-# Protocol for an attempt
-
-Version: `pilot-14`. Record this version in the attempt's provenance.
-
-This is what agents, or people, do to attempt a target and deposit the
-result. A target is a dataset in a public archive and a paper it names. How
-each archive's datasets are named, versioned and read is in
-[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
-([pilot notes](pilot-notes.md)); the reasons for the rules are there.
-
-An attempt has three roles, each a separate run with a separate context:
-
-- The **reader** reads the paper and writes the claims file: every finding,
-  and how each is to be tested, taken from the paper. A second reader checks
-  it against the paper. Readers never see the dataset's data.
-- The **author** tests the claims on the dataset. It reads the paper to
-[... 19 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat entries/jacobsen-2022/entry.yaml; ls attempts* 2>/dev/null | head; git ls-files | grep -i jacobsen
-```
-
-```
-schema_version: 1
-name: jacobsen-2022
-type: reproduction
-title: Optogenetic tagging of rabies-labelled MEC input cells (Jacobsen et al. 2022)
-description: Tests the findings of Jacobsen, Nair, Obenhaus, Donato, Slettmoen, Moser and Moser (2022)
-  that can be tested on dandiset 000230, which holds nine optrode sessions of two mice with the 12
-  curated MEC units shown in Figures 5C, S3 and S4. It classifies the units as grid, head direction and
-  border cells, and measures their open-field rates and their latency and fidelity to laser pulses.
-  The histology of the single-cell tracing and the two-photon imaging are not in the dandiset.
-license: Apache-2.0
-notebooks:
-- path: reproduce_jacobsen_2022.ipynb
-  title: Reproducing Jacobsen et al. (2022) from dandiset 000230
-  runtime_minutes: 2
-helpers:
-- mec_units.py
-related:
-- id: dandi:000230/0.220506.1516
-  relation: uses_data
-- id: doi:10.1016/j.crmeth.2022.100221
-[... 32 more lines not kept]
+Thu Dec 17 02:34:50 UTC 2026
+LICENSE
+LICENSE-data
+README.md
+attempts
+bunfig.toml
+claims
+docs
+entries
+executed
+n-desk.png
+n-phone.png
+n-phone2.png
+node_modules
+ov-papers-rows.png
+package-lock.json
+package.json
+paper
+papers
+pnpm-lock.yaml
+[... 62 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/3ee524a1-2bdd-44f9-a835-1c673ba1dcd3/tool-results/b2l1vwea2.txt"
+ "file_path": "transcripts/jacobsen-2022/verifier-1-report.md"
+}
+```
+
+```
+1	**A. Outcomes**
+2	
+3	There are 29 claims in the claims file. The notebook tests 7 and treats 22 as blocked, and its table covers all 29.
+4	
+5	| Claim | Outcome | Reason |
+6	|---|---|---|
+7	| fig5c-functional-cell-types | reproduced | Grid cells (1050, 1089) and a head direction cell (4016) pass under both shuffle readings, for all five seeds (cell 21). The border cell (4050, T4 C50) passes only under shuffle reading (b): its score is 0.482 against thresholds of 0.223 to 0.283. Under the literal Rowland "± 20 s" reading (a), the threshold is 0.494 to 0.497 and it fails narrowly. See B1. |
+8	| fig5c-responsive-grid-cell | reproduced | 1089 is classed as a grid cell under both readings. With pulse onset it is responsive: 2.75 ms, 40.73%, pre-pulse 0%, and 0% with times shifted by 50 ms (cells 8 and 24). It is not responsive with pulse offset (1.70 ms). |
+9	| fig5c-example-cells | reproduced | With pulse onset, all nine values match to 0.01: C89 1.098 Hz / 2.75 ms / 40.73%; C57 12.67 / 3.90 / 35.64 (laser epoch 1); C52 0.303 / 2.65 / 11.64 (laser epoch 0) (cell 26). The match holds only if the day-17 laser epoch is chosen per unit (B2). Even so, the latencies fall within 1.8 to 4.4 ms under any choice, so the result is at worst partially_reproduced. |
+10	| figs3-stable-input-cell | reproduced (with caveat) | With pulse onset: latencies 2.50 to 3.05 ms, responsive in all six sessions, 18 of 18 values in tolerance when the rate uses the first 1800 s. With the tracked-period rate it is 17 of 18: day 14 session 2 gives 0.899 Hz against 1.06 (cell 28). The cell is identified by assuming one curated unit per session, not by the criterion's waveform match (B4). |
+11	| figs4-nonresponsive-cells | partially_reproduced | The three units are non-responsive under every reading, and their rates match (1.047, 1.692, 0.776 Hz). The MVL of T4 C16 is 0.912 against 0.90 ± 0.09. The head direction score of 0.81 has no reproducible definition: Rowland et al. call the MVL the head directi
+[... 29 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "docs/protocol.md"
 }
 ```
 
 ```
 1	# Protocol for an attempt
 2	
-3	Version: `pilot-14`. Record this version in the attempt's provenance.
+3	Version: `pilot-20`. Record this version in the attempt's provenance.
 4	
 5	This is what agents, or people, do to attempt a target and deposit the
 6	result. A target is a dataset in a public archive and a paper it names. How
 7	each archive's datasets are named, versioned and read is in
 8	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
-9	([pilot notes](pilot-notes.md)); the reasons for the rules are there.
+9	([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
 10	
 11	An attempt has three roles, each a separate run with a separate context:
 12	
@@ -113,49 +84,1576 @@ related:
 18	  claim's statement, expected values or criterion. A method detail the file
 19	  lacks it takes from the paper, citing the passage, and it asks a reader
 20	  only when it believes the file misreads the paper.
-[... 628 more lines not kept]
+[... 800 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat attempts/jacobsen-2022-01.yaml; ls questions/ | grep jacob; cat questions/jacobsen-2022.yaml 2>/dev/null
+ls attempts | grep jacobsen; cat attempts/jacobsen-2022-02.yaml; cat entries/jacobsen-2022/entry.yaml; ls executed/jacobsen-2022; ls transcripts/jacobsen-2022; cat questions/jacobsen-2022.yaml 2>/dev/null
 ```
 
 ```
 Exit code 1
+jacobsen-2022-02.yaml
 schema_version: 3
-id: jacobsen-2022-01
+id: jacobsen-2022-02
 datasets:
 - archive: dandi
   id: "000230"
   version: 0.220506.1516
   doi: 10.48324/dandi.000230/0.220506.1516
   relation: primary
+- archive: ebrains
+  id: PH62-JRD
+  version: v1
+  doi: 10.25493/PH62-JRD
+  relation: primary
 paper: doi:10.1016/j.crmeth.2022.100221
-date: 2026-11-15
+date: '2026-12-17'
 entry: jacobsen-2022
 provenance:
   kind: agent
-  accountable:
-    name: CatalystNeuro
-  agent:
-    harness: Claude Code
-    model: claude-opus-5-5
-    protocol: pilot-14
-[... 158 more lines not kept]
+[... 165 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 95,200p attempts/jacobsen-2022-01.yaml
+sed -n 95,260p attempts/jacobsen-2022-02.yaml
 ```
 
 ```
-Figure 5C uses. Each epoch and both together were run; the outcome takes the epoch per cell, an
-    assumption. This is asked of the paper's authors (findings).
+- 0.303
+  - 2.65
+  - 11.64
+  notes: The units were found by their labels (unit id 1089 is T1 C89, 1057 T1 C57, 1052 T1 C52), so no
+    rate was used to choose them. Under the onset reading all nine values equal the printed ones to the
+    printed precision. T1 C57 matches with the second laser epoch of day 17 (the first gives 4.65 ms and
+    29.45%; the pooled epochs 4.24 ms and 32.55%, also within tolerance), and T1 C52 with the first (the
+    second gives 2.11 ms and 13.45%). Under the offset reading the latencies are 1.70, 3.00 and 1.67 ms,
+    and no cell matches all three values.
+  deviations:
+  - The claim's "each of the day's sessions is tried" is applied to the two laser epochs of the one day
+    17 session, and the paper used a different epoch for each of the two day 17 cells; the files do not
+    say how the epochs differ (both have the description N/A).
+  - Pulses as in fig5c-responsive-grid-cell (1 ms TTL events, STAR Methods).
 - claim: figs3-stable-input-cell
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: claim:figs3-stable-input-cell
+  measured:
+[... 146 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jacobsen-2022; wc -l optotag.py; python -c "
+import json;nb=json.load(open('reproduce_jacobsen_2022.ipynb'))
+for i,c in enumerate(nb['cells']):
+    print('=====',i,c['cell_type'],c['metadata'].get('tags'))
+    print(''.join(c['source']))
+"
+```
+
+```
+<persisted-output>
+Output too large (35.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/15cedf09-3ed6-4a8c-ad07-d93ee9865dfc/tool-results/bvctvyzzu.txt
+
+Preview (first 2KB):
+424 optotag.py
+===== 0 markdown None
+# Reproducing Jacobsen et al. (2022) from DANDI:000230 and EBRAINS:PH62-JRD
+
+Paper: Jacobsen, Nair, Obenhaus, Donato, Slettmoen, Moser & Moser (2022), "All-viral tracing of
+monosynaptic inputs to single birthdate-defined neurons in the intact brain", Cell Reports
+Methods 2, 100221, [doi:10.1016/j.crmeth.2022.100221](https://doi.org/10.1016/j.crmeth.2022.100221).
+
+Datasets:
+
+- [DANDI:000230](https://dandiarchive.org/dandiset/000230/0.220506.1516), version
+  0.220506.1516. This is the version the paper cites (Key resources table and Data and code
+  availability), and it is also the newest published version; the draft holds the same nine
+  assets. Nine NWB files, streamed with remfile.
+- [EBRAINS:PH62-JRD](https://doi.org/10.25493/PH62-JRD), version v1, the only version, read
+  through the EBRAINS data proxy into memory with fsspec. Its file list repeats the dandiset's
+[... 23 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/15cedf09-3ed6-4a8c-ad07-d93ee9865dfc/tool-results/bvctvyzzu.txt"
+}
+```
+
+```
+1	424 optotag.py
+2	===== 0 markdown None
+3	# Reproducing Jacobsen et al. (2022) from DANDI:000230 and EBRAINS:PH62-JRD
+4	
+5	Paper: Jacobsen, Nair, Obenhaus, Donato, Slettmoen, Moser & Moser (2022), "All-viral tracing of
+6	monosynaptic inputs to single birthdate-defined neurons in the intact brain", Cell Reports
+7	Methods 2, 100221, [doi:10.1016/j.crmeth.2022.100221](https://doi.org/10.1016/j.crmeth.2022.100221).
+8	
+9	Datasets:
+10	
+11	- [DANDI:000230](https://dandiarchive.org/dandiset/000230/0.220506.1516), version
+12	  0.220506.1516. This is the version the paper cites (Key resources table and Data and code
+13	  availability), and it is also the newest published version; the draft holds the same nine
+14	  assets. Nine NWB files, streamed with remfile.
+15	- [EBRAINS:PH62-JRD](https://doi.org/10.25493/PH62-JRD), version v1, the only version, read
+16	  through the EBRAINS data proxy into memory with fsspec. Its file list repeats the dandiset's
+17	  nine files under `000230/`.
+18	
+19	Text the claims file was written from: the version of record (PMC9142754) with its supplement
+20	(Document S1, Tables S1 and S2), as the claims file's opening comment says. Claims:
+[... 543 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd ../..; grep -n "id: figs3-stable-input-cell" -A60 claims/jacobsen-2022.yaml | head -80; grep -n "id: figs4-nonresponsive" -A50 claims/jacobsen-2022.yaml | grep -n -i -E "criterion|tolerance|score|reading"
+```
+
+```
+601:- id: figs3-stable-input-cell
+602-  statement: The firing properties of one input cell stayed stable across six sessions on three
+603-    days (14, 15 and 16 days after the rabies injection); it responded to every laser session
+604-    with a latency of 2.50 to 2.95 ms.
+605-  source: Results, The functional properties of input cells to birthdate-defined cell populations
+606-    can be determined with optogenetics in vivo, paragraph 3; Figure S3B
+607-  quote: The firing properties of an individual input cell were also found to remain stable for at
+608-    least 3 days of continuous rabies expression (Figure S3)
+609-  expected:
+610-  - quantity: open-field rate, day 14 session 1
+611-    value: 0.89
+612-    tolerance: 0.089
+613-    unit: Hz
+614-  - quantity: open-field rate, day 14 session 2
+615-    value: 1.06
+616-    tolerance: 0.106
+617-    unit: Hz
+618-  - quantity: open-field rate, day 15 session 1
+619-    value: 0.28
+620-    tolerance: 0.028
+[... 53 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 660,735p claims/jacobsen-2022.yaml; grep -n "id: fig5c-example-cells" -A50 claims/jacobsen-2022.yaml | grep -A8 criterion
+```
+
+```
+tolerance: 2.76
+    unit: percent
+  - quantity: fidelity, day 14 session 2
+    value: 48.00
+    tolerance: 4.80
+    unit: percent
+  - quantity: fidelity, day 15 session 1
+    value: 68.71
+    tolerance: 6.87
+    unit: percent
+  - quantity: fidelity, day 15 session 2
+    value: 64.36
+    tolerance: 6.44
+    unit: percent
+  - quantity: fidelity, day 16 session 1
+    value: 76.73
+    tolerance: 7.67
+    unit: percent
+  - quantity: fidelity, day 16 session 2
+    value: 81.82
+[... 62 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 594,600p claims/jacobsen-2022.yaml; grep -n -i "open-field rate\|session duration\|spikes over" claims/jacobsen-2022.yaml | head; grep -n "def \|^[A-Z_]* =" entries/jacobsen-2022/optotag.py
+```
+
+```
+since its rate was used to choose it. Which of the day's sessions (up to two per day) is meant is not
+    stated; each is tried. Reproduced when all nine values are within tolerance under one
+    reading; partially reproduced when the latencies all lie within 1.8 to 4.4 ms but other
+    values miss.
+  datasets:
+  - "000230"
+  - ebrains-ph62-jrd
+79:#   the open field session", read as spikes over session duration.
+545:  statement: Three example responsive cells of mouse 58313 had these open-field rates, latencies
+553:  - quantity: T1 C89 open-field rate
+565:  - quantity: T1 C57 open-field rate
+577:  - quantity: T1 C52 open-field rate
+592:    open-field rate is closest to the printed value is taken, and the match is marked as
+610:  - quantity: open-field rate, day 14 session 1
+614:  - quantity: open-field rate, day 14 session 2
+618:  - quantity: open-field rate, day 15 session 1
+622:  - quantity: open-field rate, day 15 session 2
+79:DANDISET = "000230"
+80:VERSION = "0.220506.1516"
+81:EBRAINS_DOI = "10.25493/PH62-JRD"
+[... 37 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "entries/jacobsen-2022/optotag.py",
+ "offset": 1,
+ "limit": 80
+}
+```
+
+```
+1	"""Loading and measures for the optogenetic tagging recordings of Jacobsen et al. (2022).
+2	
+3	Jacobsen, Nair, Obenhaus, Donato, Slettmoen, Moser & Moser (2022), "All-viral tracing of
+4	monosynaptic inputs to single birthdate-defined neurons in the intact brain", Cell Reports
+5	Methods 2, 100221, doi:10.1016/j.crmeth.2022.100221.
+6	
+7	The recordings are in two deposits: dandiset 000230, version 0.220506.1516 (the version the
+8	paper cites), and EBRAINS dataset PH62-JRD, version v1, whose file list repeats the dandiset's
+9	nine NWB files. `load_session` streams a file from DANDI (remfile and h5py) and reads the same
+10	file from the EBRAINS data proxy into memory (fsspec), and returns the SHA-256 of the EBRAINS
+11	bytes so that the notebook can compare it with the digest DANDI records. Nothing is written to
+12	disk.
+13	
+14	Each file holds one session: an open-field part (tracking at 50 Hz, position in cm, head
+15	direction in radians), one or two laser epochs in a holding box (`epochs`), TTL onset and offset
+16	times (`task_events`, codes 0 and 1), and a curated subset of units ("Only a curated subset of
+17	tasks and/or units are exported", the session description says).
+18	
+19	Where the parameters come from:
+20	
+[... 60 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "entries/jacobsen-2022/optotag.py",
+ "offset": 240
+}
+```
+
+```
+240	    return bool(np.isfinite(lat) and lo <= lat <= hi and round(fid, 2) >= floor)
+241	
+242	
+243	def open_field_rate(st, s):
+244	    """Spikes over the open-field duration (Hz)."""
+245	    end = tracking_end(s)
+246	    return float(np.sum((st >= s["pos_start"]) & (st < end)) / (end - s["pos_start"]))
+247	
+248	
+249	# --- spatial measures ------------------------------------------------------------------------
+250	
+251	def open_field(s):
+252	    """Position, head direction, speed and their times over the open-field part."""
+253	    n = len(s["pos"])
+254	    t = s["pos_start"] + np.arange(n) / s["pos_rate"]
+255	    return t, s["pos"][:, 0], s["pos"][:, 1], s["hd"], s["speed"]
+256	
+257	
+258	def spike_samples(st, t):
+259	    """Tracking sample index of each spike inside the tracked period."""
+[... 166 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+ls questions/ | grep jacob; sed -n 1,80p questions/README.md; grep -n "verifications" -A60 schemas/*.json | grep -v "^--$" | head -120
+```
+
+```
+# Questions
+
+`<dandiset>.yaml` holds an attempt's questions to a reader: places where the author or a verifier
+believes the claims file misreads the paper (docs/protocol.md, "Author", step 1.6, and "Hand over for
+verification"), and the reader's answers ("Reader", step 6), which say whether the claims file was
+amended and why. Each question has `claim`, `question`, `passage`, `why` (how the misreading could
+change the outcome), and, once answered, `answer` and `answered` (a date). Method details the claims
+file lacks are not asked here: the author takes them from the paper, and a detail the paper does not
+settle is a question for the paper's authors, recorded in the claim's notes and as a
+`methods_unavailable` finding in the attempt. Files from before protocol `pilot-11` also hold
+questions about method details, asked under the earlier rule.
+schemas/attempt.schema.json:400:    "verifications": {
+schemas/attempt.schema.json-401-      "type": "array",
+schemas/attempt.schema.json-402-      "items": {
+schemas/attempt.schema.json-403-        "type": "object",
+schemas/attempt.schema.json-404-        "additionalProperties": false,
+schemas/attempt.schema.json-405-        "required": [
+schemas/attempt.schema.json-406-          "date",
+schemas/attempt.schema.json-407-          "kind",
+schemas/attempt.schema.json-408-          "by",
+[... 52 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 460,520p schemas/attempt.schema.json; ls questions | head -3; head -30 questions/adams-2017.yaml; grep -l "verifications" attempts/*.yaml | head -2
+```
+
+```
+}
+          },
+          "reviewed": {
+            "description": "What was reviewed, e.g. a commit, when the attempt changed afterwards.",
+            "type": "string"
+          },
+          "findings": {
+            "description": "From protocol pilot-18, in round 2: what the verifier said of each finding the record rates `critical` (docs/protocol.md, the attempt record).",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "finding",
+                "agrees"
+              ],
+              "properties": {
+                "finding": {
+                  "description": "The finding's number in this record's `findings`, from 1.",
+                  "type": "integer",
+[... 76 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 260,340p attempts/jacobsen-2022-02.yaml
+```
+
+```
+- claim: fig3-inputs-reflect-starter-identity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Input cell types from histology; not in either dataset.
+- claim: fig4a-distant-granule-input
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology of animal 60047; not in either dataset.
+- claim: fig4b-granule-inputs-dominate
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology of animal 60652; not in either dataset.
+- claim: fig4-subgranular-inputs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology; not in either dataset.
+- claim: fig4c-dg-starter-local-and-mec-inputs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology of animal 60259; not in either dataset.
+[... 61 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "entries/jacobsen-2022/optotag.py",
+ "offset": 96,
+ "limit": 145
+}
+```
+
+```
+96	def list_assets():
+97	    """The dandiset's assets at the pinned version: path, asset id, SHA-256."""
+98	    url = f"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/?page_size=100"
+99	    out = []
+100	    for a in requests.get(url, timeout=60).json()["results"]:
+101	        md = requests.get(
+102	            f"{API}/dandisets/{DANDISET}/versions/{VERSION}/assets/{a['asset_id']}/", timeout=60
+103	        ).json()
+104	        s3 = [u for u in md["contentUrl"] if "s3" in u][0]
+105	        out.append({"path": a["path"], "asset_id": a["asset_id"], "size": a["size"],
+106	                    "sha256": md["digest"]["dandi:sha2-256"], "s3": s3})
+107	    return sorted(out, key=lambda a: a["path"])
+108	
+109	
+110	def list_ebrains():
+111	    """The EBRAINS dataset's files as the data proxy lists them."""
+112	    r = requests.get(f"{PROXY}?limit=500", timeout=60).json()
+113	    return [{"path": o["name"], "size": o["bytes"], "etag": o.get("hash")} for o in r["objects"]]
+114	
+115	
+[... 125 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jacobsen-2022 && ls ../../.venv* ~/.venv 2>/dev/null | head; which python; python -c "import pynwb, remfile; print('ok')"
+```
+
+```
+Exit code 1
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/python
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import pynwb, remfile; print('ok')
+    ^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'pynwb'
+```
+
+**Agent calls Bash**
+
+```bash
+ls /tmp/claude* $TMPDIR 2>/dev/null | head; grep -n "venv\|def run\|def cmd_run" ../../tools/entry.py | head -20
+```
+
+```
+/tmp/claude-http-15eaa56fdb2dd619.sock
+
+/tmp/claude-1001:
+-home-runner-work--temp
+-home-runner-work-encore-registry-encore-registry
+bash-edit-diff
+
+/tmp/claude-1001:
+-home-runner-work--temp
+-home-runner-work-encore-registry-encore-registry
+grep: ../../tools/entry.py: No such file or directory
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "venv" tools/entry.py | head -20; echo $TMPDIR
+```
+
+```
+609:        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
+645:    venv = (output_dir / ".venv").resolve()
+646:    python = venv / "bin" / "python"
+650:    for cmd in (["uv", "venv", "--quiet", "--clear", "--python", python_of(entry_dir), str(venv)],
+653:                [str(python), "-m", "ipykernel", "install", "--prefix", str(venv), "--name", kernel]):
+667:            env={**os.environ, "JUPYTER_PATH": str(venv / "share" / "jupyter")})
+/tmp/claude-1001
+```
+
+**Agent calls Bash**
+
+```bash
+ls -a executed/jacobsen-2022/; sed -n 630,650p tools/entry.py
+```
+
+```
+.
+..
+.clean-run.json
+.venv
+reproduce_jacobsen_2022.ipynb
+result.json
+        return None
+
+
+def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float, fresh: bool = False) -> int:
+    entry = yaml.safe_load((entry_dir / "entry.yaml").read_text())
+    stamp = None if fresh else reusable(entry_dir, output_dir, max_minutes)
+    if stamp:
+        when = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(stamp["finished"]))
+        for r in stamp["results"]:
+            print(f"pass  {r['notebook']}  ({r['seconds']} s, reused)")
+        print(f"reused the executed copies of {when}: nothing the run reads has changed since (hash "
+              f"{stamp['hash'][:12]}). Nothing was executed and no environment was built; --fresh runs it again.")
+        return 0
+    (output_dir / STAMP).unlink(missing_ok=True)   # whatever is there is no longer what a run left
+[... 7 more lines not kept]
+```
+
+**Agent**
+
+Good, the entry's venv exists. I'll explore with it, loading DANDI only and caching to $TMPDIR for development.
+
+**Agent calls Bash**
+
+```bash
+cd entries/jacobsen-2022 && cat > $TMPDIR/load.py <<'EOF'
+import pickle, time, h5py, remfile, pynwb, optotag as o
+t=time.time()
+S=[]
+for a in o.list_assets():
+    with h5py.File(remfile.File(a["s3"]), "r") as f:
+        with pynwb.NWBHDF5IO(file=f, load_namespaces=True) as io_:
+            d=o._read(io_.read())
+    d["path"]=a["path"]; S.append(d)
+pickle.dump(S, open(__import__('os').environ['TMPDIR']+"/S.pkl","wb"))
+print(time.time()-t)
+EOF
+../../executed/jacobsen-2022/.venv/bin/python $TMPDIR/load.py
+```
+
+```
+Exit code 1
+Traceback (most recent call last):
+  File "/tmp/claude-1001/load.py", line 1, in <module>
+    import pickle, time, h5py, remfile, pynwb, optotag as o
+ModuleNotFoundError: No module named 'optotag'
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jacobsen-2022 && PYTHONPATH=. ../../executed/jacobsen-2022/.venv/bin/python $TMPDIR/load.py
+```
+
+```
+26.28039789199829
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/ex1.py <<'EOF'
+import pickle, os, numpy as np, optotag as o
+S=pickle.load(open(os.environ['TMPDIR']+"/S.pkl","rb"))
+s=[s for s in S if s["subject"]=="70375" and s["day"]==14 and s["session"]==2][0]
+st=s["units"][0]["spike_times"]
+print(s["epochs"])
+on,off,_=o.pulses(s,0)
+print(len(on))
+for n in (275,):
+    print("first",n,o.latency_fidelity(st,on[:n]), "last", o.latency_fidelity(st,on[-n:]), "rest", o.latency_fidelity(st,on[n:]))
+print("all", o.latency_fidelity(st,on))
+d=np.diff(on); print("gaps >1s at", np.where(d>1)[0][:5], "large gaps>10s", np.where(d>10)[0], d[d>10])
+# speed check
+for x in S:
+    p=x["pos"]; t=np.arange(len(p))/x["pos_rate"]
+    v=np.hypot(*np.gradient(p,axis=0).T)*x["pos_rate"]
+    ok=np.isfinite(v)&(x["speed"]>2)&(x["speed"]<50)
+    print(x["subject"],x["day"],x["session"], "ratio speed_from_pos/stored median", np.median(v[ok]/x["speed"][ok]).round(3),
+          "edge occupancy within 2.5cm of x-min/x-max", [round(float(np.mean(p[:,0]<np.nanmin(p[:,0])+2.5)),3), round(float(np.mean(p[:,0]>np.nanmax(p[:,0])-2.5)),3)],
+          "median speed", np.median(x["speed"]).round(1), "path cm/s from pos", np.nanmedian(v).round(1))
+EOF
+PYTHONPATH=. ../../executed/jacobsen-2022/.venv/bin/python $TMPDIR/ex1.py
+```
+
+```
+start_time  stop_time  ...        arena    arena_dimensions
+0      3328.0     3509.0  ...  holding_box  [20.0, 25.0, 15.0]
+
+[1 rows x 6 columns]
+413
+first 275 (2.951388888897616, 48.0, 132, 275) last (3.134567901243254, 49.09090909090909, 135, 275) rest (3.2663194444770243, 43.47826086956522, 60, 138)
+all (3.0498046875161813, 46.48910411622276, 192, 413)
+gaps >1s at [ 4 10 16 22 28] large gaps>10s [] []
+58313 17 1 ratio speed_from_pos/stored median 0.932 edge occupancy within 2.5cm of x-min/x-max [0.02, 0.013] median speed 6.5 path cm/s from pos 5.9
+58313 18 2 ratio speed_from_pos/stored median 0.933 edge occupancy within 2.5cm of x-min/x-max [0.023, 0.01] median speed 10.7 path cm/s from pos 9.9
+58313 19 1 ratio speed_from_pos/stored median 0.929 edge occupancy within 2.5cm of x-min/x-max [0.02, 0.007] median speed 11.1 path cm/s from pos 10.2
+70375 14 1 ratio speed_from_pos/stored median 0.948 edge occupancy within 2.5cm of x-min/x-max [0.027, 0.008] median speed 13.7 path cm/s from pos 13.3
+70375 14 2 ratio speed_from_pos/stored median 0.947 edge occupancy within 2.5cm of x-min/x-max [0.004, 0.023] median speed 12.8 path cm/s from pos 12.5
+70375 15 1 ratio speed_from_pos/stored median 0.954 edge occupancy within 2.5cm of x-min/x-max [0.038, 0.042] median speed 13.5 path cm/s from pos 13.4
+70375 15 2 ratio speed_from_pos/stored median 0.954 edge occupancy within 2.5cm of x-min/x-max [0.03, 0.016] median speed 13.9 path cm/s from pos 13.5
+70375 16 1 ratio speed_from_pos/stored median 0.951 edge occupancy within 2.5cm of x-min/x-max [0.039, 0.015] median speed 14.4 path cm/s from pos 13.9
+70375 16 2 ratio speed_from_pos/stored median 0.961 edge occupancy within 2.5cm of x-min/x-max [0.032, 0.013] median speed 15.7 path cm/s from pos 15.4
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'EOF'
+p="optotag.py"; s=open(p).read()
+s=s.replace('''def grid_score(rm, bin_cm=BIN_CM):
+    """Gridness score of Rowland et al. (2018), Methods (expanding circular samples)."""''','''def grid_score(rm, bin_cm=BIN_CM, detail=False):
+    """Gridness score of Rowland et al. (2018), Methods (expanding circular samples).
+
+    With `detail`, also returns the autocorrelogram, the central peak's radius, and the outer
+    radius and the five rotation correlations of the sample that gives the score."""''')
+s=s.replace('''    if peak is None:
+        return float("nan")
+    rots''','''    if peak is None:
+        return (float("nan"), {"ac": ac}) if detail else float("nan")
+    rots''')
+s=s.replace('''    scores = []
+    for outer in np.arange(peak + 10.0, rmax + 1e-9, bin_cm):''','''    scores, corrs = [], []
+    outers = np.arange(peak + 10.0, rmax + 1e-9, bin_cm)
+    for outer in outers:''')
+s=s.replace('''        scores.append(min(c[60], c[120]) - max(c[30], c[90], c[150]))
+    scores = np.array(scores, dtype=float)
+    return float(np.nanmax(scores)) if np.isfinite(scores).any() else float("nan")''','''        scores.append(min(c[60], c[120]) - max(c[30], c[90], c[150]))
+        corrs.append(c)
+    scores = np.array(scores, dtype=float)
+    score = float(np.nanmax(scores)) if np.isfinite(scores).any() else float("nan")
+    if not detail:
+        return score
+    best = int(np.nanargmax(scores)) if np.isfinite(scores).any() else None
+    return score, {"ac": ac, "peak_cm": float(peak),
+                   "outer_cm": float(outers[best]) if best is not None else float("nan"),
+                   "corr": corrs[best] if best is not None else {}}''')
+s=s.replace('''def shuffle_thresholds(s, st, rng, reading="a", n=N_SHUFFLES, q=95):
+    """95th percentile of shuffled scores; reading (a) shifts in -20..20 s, (b) in 20..T-20 s."""''','''def shuffle_thresholds(s, st, rng, reading="a", n=N_SHUFFLES, q=95, return_scores=False):
+    """95th percentile of shuffled scores; reading (a) shifts in -20..20 s, (b) in 20..T-20 s.
+
+    Shuffles whose score is NaN (no field of 200 cm2 for the border score, no central peak or
+    too little overlap for the grid score) are left out of the percentile; with
+    `return_scores`, the shuffled scores are returned too, so that the number left out can be
+    reported."""''')
+s=s.replace('''    sh = [scores(s, st, d) for d in shifts]
+    return {k: float(np.nanpercentile([d[k] for d in sh], q)) for k in ("grid", "border", "mvl")}''','''    sh = [scores(s, st, d) for d in shifts]
+    keys = ("grid", "border", "mvl")
+    th = {k: float(np.nanpercentile([d[k] for d in sh], q)) for k in keys}
+    if return_scores:
+        return th, {k: np.array([d[k] for d in sh]) for k in keys}
+    return th''')
+open(p,"w").write(s)
+EOF
+grep -n "detail\|return_scores" optotag.py
+```
+
+```
+309:def grid_score(rm, bin_cm=BIN_CM, detail=False):
+312:    With `detail`, also returns the autocorrelogram, the central peak's radius, and the outer
+328:        return (float("nan"), {"ac": ac}) if detail else float("nan")
+348:    if not detail:
+426:def shuffle_thresholds(s, st, rng, reading="a", n=N_SHUFFLES, q=95, return_scores=False):
+431:    `return_scores`, the shuffled scores are returned too, so that the number left out can be
+442:    if return_scores:
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/ex2.py <<'EOF'
+import pickle, os, zlib, time, numpy as np, optotag as o
+S=pickle.load(open(os.environ['TMPDIR']+"/S.pkl","rb"))
+SEED = zlib.crc32(b"jacobsen-2022/fig5c-functional-cell-types")
+i=0
+t0=time.time()
+for s in S:
+    t=o.open_field(s)[0]
+    for u in s["units"]:
+        if u["id"] in (4050,1050,1089):
+            st=u["spike_times"]
+            sc=o.scores(s,st)
+            for reading in "ab":
+                gi=2*i+(reading=="b")
+                th,sh=o.shuffle_thresholds(s,st,np.random.default_rng(SEED+gi),reading=reading,return_scores=True)
+                for k in ("grid","border"):
+                    v=sh[k]; f=v[np.isfinite(v)]
+                    print(u["id"],reading,k,"score",round(sc[k],3),"thr",round(th[k],3),"NaN",int(np.isnan(v).sum()),"pct 5/50/95/max",np.round(np.percentile(f,[5,50,95,100]),3), "frac>=score", round(float(np.mean(f>=sc[k])),3))
+            x,y=o.open_field(s)[1:3]
+            ex,ey=o.edges(x,y); idx=o.spike_samples(st,t)
+            g,d=o.grid_score(o.rate_map(x,y,s["speed"],idx,ex,ey),detail=True)
+            print(u["id"],"grid",round(g,3),d["peak_cm"],d["outer_cm"],{k:round(v,3) for k,v in d["corr"].items()}, d["ac"].shape)
+        i+=1
+print(time.time()-t0)
+EOF
+PYTHONPATH=. ../../executed/jacobsen-2022/.venv/bin/python $TMPDIR/ex2.py
+```
+
+```
+4050 a grid score -0.539 thr -0.019 NaN 1 pct 5/50/95/max [-0.71  -0.368 -0.019  0.336] frac>=score 0.749
+4050 a border score 0.482 thr 0.495 NaN 0 pct 5/50/95/max [0.202 0.426 0.495 0.523] frac>=score 0.2
+4050 b grid score -0.539 thr 0.562 NaN 0 pct 5/50/95/max [-0.375 -0.002  0.562  0.943] frac>=score 1.0
+4050 b border score 0.482 thr 0.223 NaN 0 pct 5/50/95/max [-0.411 -0.064  0.223  0.387] frac>=score 0.0
+4050 grid -0.539 55.0 87.5 {30: np.float64(0.192), 60: np.float64(-0.344), 90: np.float64(-0.538), 120: np.float64(-0.338), 150: np.float64(0.195)} (75, 77)
+1050 a grid score 1.014 thr 0.901 NaN 0 pct 5/50/95/max [-0.203  0.05   0.901  1.176] frac>=score 0.03
+1050 a border score -0.173 thr 0.378 NaN 0 pct 5/50/95/max [-0.143  0.232  0.378  0.416] frac>=score 0.955
+1050 b grid score 1.014 thr 0.583 NaN 0 pct 5/50/95/max [-0.312  0.03   0.583  0.824] frac>=score 0.0
+1050 b border score -0.173 thr 0.471 NaN 0 pct 5/50/95/max [0.161 0.361 0.471 0.531] frac>=score 0.99
+1050 grid 1.014 12.5 52.5 {30: np.float64(-0.336), 60: np.float64(0.692), 90: np.float64(-0.323), 120: np.float64(0.691), 150: np.float64(-0.337)} (75, 75)
+1089 a grid score 0.881 thr 0.686 NaN 0 pct 5/50/95/max [-0.403  0.085  0.686  0.998] frac>=score 0.02
+1089 a border score -1.0 thr 0.31 NaN 0 pct 5/50/95/max [-0.47  -0.076  0.31   0.395] frac>=score 1.0
+1089 b grid score 0.881 thr 0.565 NaN 0 pct 5/50/95/max [-0.327  0.084  0.565  1.157] frac>=score 0.025
+1089 b border score -1.0 thr 0.386 NaN 2 pct 5/50/95/max [-0.409  0.058  0.386  0.476] frac>=score 1.0
+1089 grid 0.881 12.5 55.0 {30: np.float64(-0.241), 60: np.float64(0.718), 90: np.float64(-0.163), 120: np.float64(0.719), 150: np.float64(-0.243)} (75, 75)
+23.218807220458984
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n -i "30 min\|approximately 30\|open field" ../../paper/10.1016-j.crmeth.2022.100221.txt | head -20
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+python - <<'EOF'
+p="optotag.py"; s=open(p).read()
+old_doc='''- Open-field rate: spikes over the duration of the open-field part, claims file. The open-field
+  part is taken as the tracked period, from 0 s to the end of the position series; the files
+  do not mark it in `epochs`, which hold only the laser epochs.'''
+new_doc='''- Open-field rate: spikes over the duration of the open-field part, claims file. The files do
+  not mark the open-field part in `epochs`, which hold only the laser epochs. It is taken as
+  the first 1800 s of the position series (an assumption): the STAR Methods, "In vivo
+  electrophysiology", say the mouse "explored an open field environment ... for approximately
+  30 min", and eight of the nine position series last 1800 or 1801 s, while one (sub-70375 day
+  14 session 2) runs 2722 s. The spatial scores use the same 1800 s. `OPEN_FIELD_S = None`
+  gives the whole tracked period, the other reading.'''
+assert old_doc in s; s=s.replace(old_doc,new_doc)
+s=s.replace('''N_SHUFFLES = 200
+''','''N_SHUFFLES = 200
+OPEN_FIELD_S = 1800.0  # s, STAR Methods "approximately 30 min" (assumption, see above)
+''')
+old='''def open_field_rate(st, s):
+    """Spikes over the open-field duration (Hz)."""
+    end = tracking_end(s)
+    return float(np.sum((st >= s["pos_start"]) & (st < end)) / (end - s["pos_start"]))'''
+new='''def open_field_end(s, max_s=OPEN_FIELD_S):
+    """End of the open-field part (s): the end of the tracking, or `max_s` after its start."""
+    end = tracking_end(s)
+    return end if max_s is None else min(end, s["pos_start"] + max_s)
+
+
+def open_field_rate(st, s, max_s=OPEN_FIELD_S):
+    """Spikes over the open-field duration (Hz)."""
+    end = open_field_end(s, max_s)
+    return float(np.sum((st >= s["pos_start"]) & (st < end)) / (end - s["pos_start"]))'''
+assert old in s; s=s.replace(old,new)
+old='''def open_field(s):
+    """Position, head direction, speed and their times over the open-field part."""
+    n = len(s["pos"])
+    t = s["pos_start"] + np.arange(n) / s["pos_rate"]
+    return t, s["pos"][:, 0], s["pos"][:, 1], s["hd"], s["speed"]'''
+new='''def open_field(s, max_s=OPEN_FIELD_S):
+    """Position, head direction, speed and their times over the open-field part."""
+    n = len(s["pos"]) if max_s is None else min(len(s["pos"]), int(round(max_s * s["pos_rate"])))
+    t = s["pos_start"] + np.arange(n) / s["pos_rate"]
+    return t, s["pos"][:n, 0], s["pos"][:n, 1], s["hd"][:n], s["speed"][:n]'''
+assert old in s; s=s.replace(old,new)
+open(p,"w").write(s)
+EOF
+grep -n "open_field(s\|open_field_rate\|tracking_end" optotag.py
+```
+
+```
+194:def tracking_end(s):
+250:    end = tracking_end(s)
+254:def open_field_rate(st, s, max_s=OPEN_FIELD_S):
+262:def open_field(s, max_s=OPEN_FIELD_S):
+423:    t, x, y, hd, speed = open_field(s)
+444:    t = open_field(s)[0]
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'EOF'
+p="optotag.py"; s=open(p).read()
+old='''    if return_scores:
+        return th, {k: np.array([d[k] for d in sh]) for k in keys}'''
+new='''    if return_scores:
+        return th, {"shift": shifts, **{k: np.array([d[k] for d in sh]) for k in keys}}'''
+s=s.replace(old,new)
+s=s.replace("""    `return_scores`, the shuffled scores are returned too, so that the number left out can be
+    reported.""","""    `return_scores`, the shifts and the shuffled scores are returned too, so that the number
+    left out can be reported.""")
+open(p,"w").write(s)
+EOF
+sed -n 440,460p optotag.py
+```
+
+```
+Shuffles whose score is NaN (no field of 200 cm2 for the border score, no central peak or
+    too little overlap for the grid score) are left out of the percentile; with
+    `return_scores`, the shifts and the shuffled scores are returned too, so that the number
+    left out can be reported."""
+    t = open_field(s)[0]
+    T = len(t) / TRACKING_HZ
+    if reading == "a":
+        shifts = rng.uniform(-20, 20, n)
+    else:
+        shifts = rng.uniform(20, T - 20, n)
+    sh = [scores(s, st, d) for d in shifts]
+    keys = ("grid", "border", "mvl")
+    th = {k: float(np.nanpercentile([d[k] for d in sh], q)) for k in keys}
+    if return_scores:
+        return th, {"shift": shifts, **{k: np.array([d[k] for d in sh]) for k in keys}}
+    return th
+```
+
+**Agent**
+
+Now the notebook edits.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/edit_nb.py <<'PYEOF'
+import json
+p="reproduce_jacobsen_2022.ipynb"
+nb=json.load(open(p))
+C=nb["cells"]
+def src(i): return "".join(C[i]["source"])
+def setsrc(i, text): C[i]["source"]=text.splitlines(keepends=True)
+def rep(i, old, new):
+    t=src(i); assert old in t, (i, old[:60]); setsrc(i, t.replace(old,new))
+def code(text, tags=None):
+    c={"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":text.splitlines(keepends=True)}
+    if tags: c["metadata"]["tags"]=tags
+    return c
+def md(text):
+    return {"cell_type":"markdown","metadata":{},"source":text.splitlines(keepends=True)}
+
+# 13: position extent, add speed check
+rep(13, '''          f"open-field arena in epochs: {'none' if not (s['epochs'].arena != 'holding_box').any() else 'given'}")''',
+'''          f"open-field arena in epochs: {'none' if not (s['epochs'].arena != 'holding_box').any() else 'given'}; "
+          f"median stored speed {np.median(s['speed']):.1f} cm/s, stored speed against speed from the positions "
+          f"(median ratio, 2 to 50 cm/s) {np.median((np.hypot(*np.gradient(p, axis=0).T) * s['pos_rate'] / s['speed'])[(s['speed'] > 2) & (s['speed'] < 50)]):.3f}")
+print("The stored speed agrees with the positions in the same ratio on day 17 as elsewhere, so it does not tell a smaller arena from a different scale.")''')
+
+# 17: markdown on rates
+rep(17, '''The open-field rate is spikes over the
+tracked period (0 s to the end of the position series); the rate over the first 1800 s is shown
+beside it, since the Methods describe "approximately 30 min" of open field.''',
+'''The open-field part is taken as the
+first 1800 s of the position series, an assumption: the STAR Methods ("In vivo
+electrophysiology") say the mouse explored the open field "for approximately 30 min", eight of
+the nine position series last 1800 or 1801 s, and one runs 2722 s (cell
+`finding-open-field-epoch`). The open-field rate is spikes over that part (`rate_1800s`); the
+rate over the whole tracked period (`rate_tracked`) is shown beside it as the other reading.''')
+rep(18, '''                                  rate_tracked=round(o.open_field_rate(st, s), 3),
+                                  rate_1800s=round(np.sum(st < 1800) / 1800, 3)))''',
+'''                                  rate_1800s=round(o.open_field_rate(st, s), 3),
+                                  rate_tracked=round(o.open_field_rate(st, s, max_s=None), 3)))''')
+
+# 19: markdown
+rep(19, '''Each unit is classified in each of its
+sessions.''', '''Each unit is classified in each of its
+sessions, over the first 1800 s of tracking.''')
+
+# 20: store shuffled scores under the claim seed
+rep(20, '''                th = o.shuffle_thresholds(s, st, rng, reading=reading)''',
+'''                th, sh = o.shuffle_thresholds(s, st, rng, reading=reading, return_scores=True)''')
+rep(20, '''                    row[f"types_{reading}"] = "+".join(types) or "-"''',
+'''                    row[f"types_{reading}"] = "+".join(types) or "-"
+                    row[f"shuf_{reading}"] = sh
+                    row[f"nan_{reading}"] = {k: int(np.isnan(sh[k]).sum()) for k in ("grid", "border", "mvl")}''')
+
+new22 = code('''# Shuffled distributions under the claim seed: how many shuffles had no score and were left out of
+# the percentile, the spread of the shuffled scores, and, for reading (a), how they depend on the size of the shift.
+print("shuffles with a NaN score, of 200 (claim seed), per unit-session:")
+print(C[["subject", "day", "session", "unit", "nan_a", "nan_b"]].to_string(index=False))
+for uid, key in ((4050, "border"), (1050, "grid"), (1089, "grid"), (4016, "mvl"), (3024, "mvl")):
+    r = C[C.unit == uid].iloc[0]
+    for reading in ("a", "b"):
+        sh = r[f"shuf_{reading}"]
+        v, d = sh[key], np.abs(sh["shift"])
+        f = np.isfinite(v)
+        q = np.percentile(v[f], [5, 25, 50, 75, 95])
+        line = (f"unit {uid} {key} score {r[key]:.3f}, reading ({reading}): {int((~f).sum())} NaN; shuffled 5/25/50/75/95th "
+                f"percentiles {np.round(q, 3).tolist()}, max {v[f].max():.3f}; {100 * np.mean(v[f] >= r[key]):.1f}% at or above the score")
+        if reading == "a":
+            near = f & (d < 5)
+            line += (f"; median for |shift| < 5 s {np.median(v[near]):.3f} (n {int(near.sum())}), for 5 to 20 s "
+                     f"{np.median(v[f & ~near]):.3f} (n {int((f & ~near).sum())}); "
+                     f"Spearman rho of score with |shift| {pd.Series(v[f]).corr(pd.Series(d[f]), method='spearman'):.2f}")
+        print(line)
+''', ["claim:fig5c-functional-cell-types"])
+
+new23 = code('''# The grid score's parts for the two grid cells: the rotation correlations of the ring that gives the score.
+fig, axes = plt.subplots(1, 2, figsize=(8, 4))
+for ax, (day, uid) in zip(axes, ((19, 1050), (19, 1089))):
+    s = [x for x in S if x["subject"] == "58313" and x["day"] == day][0]
+    u = [u for u in s["units"] if u["id"] == uid][0]
+    t, x, y, hd, sp = o.open_field(s)
+    idx = o.spike_samples(u["spike_times"], t)
+    ex, ey = o.edges(x, y)
+    g, det = o.grid_score(o.rate_map(x, y, sp, idx, ex, ey), detail=True)
+    ac = det["ac"]
+    print(f"unit {uid} day {day}: grid score {g:.3f}; central peak radius {det['peak_cm']:.1f} cm, ring out to {det['outer_cm']:.1f} cm; "
+          "rotation correlations " + ", ".join(f"r{a} {c:.3f}" for a, c in det["corr"].items())
+          + f"; autocorrelogram {ac.shape}, values {np.nanmin(ac):.2f} to {np.nanmax(ac):.2f}, {int(np.isnan(ac).sum())} lags NaN")
+    ax.imshow(ac.T, origin="lower", cmap="jet", vmin=-1, vmax=1)
+    ax.set_title(f"58313 d{day} {uid} autocorrelogram\\ngrid score {g:.2f}", fontsize=8); ax.axis("off")
+plt.tight_layout(); plt.show()
+print("autocorrelograms: colour scale -1 to 1, which holds every value")
+
+# The one session longer than 1800 s, scored over its whole tracked period as the other reading (no shuffles).
+s = [x for x in S if x["subject"] == "70375" and x["day"] == 14 and x["session"] == 2][0]
+u = s["units"][0]
+sc_all = o.scores(dict(s), u["spike_times"]) if False else None
+t, x, y, hd, sp = o.open_field(s, max_s=None)
+idx = o.spike_samples(u["spike_times"], t)
+ex, ey = o.edges(x, y)
+rm = o.rate_map(x, y, sp, idx, ex, ey)
+c_, r_ = o.hd_curve(hd, idx)
+r0 = C[C.unit == u["id"]].iloc[0]
+print(f"70375 day 14 s2 unit {u['id']}, whole tracked period ({len(t) / 50:.0f} s): grid {o.grid_score(rm):.3f}, border {o.border_score(rm):.3f}, "
+      f"mvl {o.mvl(c_, r_):.3f}; first 1800 s: grid {r0.grid}, border {r0.border}, mvl {r0.mvl}, types (a) {r0.types_a}, (b) {r0.types_b}")
+''', ["claim:fig5c-functional-cell-types"])
+C.insert(22, new22); C.insert(23, new23)
+nb["cells"]=C
+json.dump(nb, open(p,"w"), indent=1, ensure_ascii=False); open(p,"a").write("\n")
+PYEOF
+python $TMPDIR/edit_nb.py && echo ok
+```
+
+```
+ok
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/edit_nb2.py <<'PYEOF'
+import json
+p="reproduce_jacobsen_2022.ipynb"
+nb=json.load(open(p)); C=nb["cells"]
+def src(i): return "".join(C[i]["source"])
+def setsrc(i, text): C[i]["source"]=text.splitlines(keepends=True)
+def rep(i, old, new):
+    t=src(i); assert old in t, (i, old[:60]); setsrc(i, t.replace(old,new))
+rep(23, "sc_all = o.scores(dict(s), u[\"spike_times\"]) if False else None\n", "")
+# example cells: adopted rate and fixed-epoch check
+assert "EXP = {1089" in src(30)
+rep(30, '''        ok = [abs(x.rate_tracked - r0) <= TOL[uid][0],''', '''        ok = [abs(x.rate_1800s - r0) <= TOL[uid][0],''')
+rep(30, '''rows.append(dict(unit=uid, day=x.day, epoch=x.epoch, pulse=x.pulse, rate=x.rate_tracked, expected_rate=r0,''',
+        '''rows.append(dict(unit=uid, day=x.day, epoch=x.epoch, pulse=x.pulse, rate=x.rate_1800s, rate_tracked=x.rate_tracked, expected_rate=r0,''')
+setsrc(30, src(30) + '''
+# One laser epoch for both day 17 cells, the same for each: how many of the nine values match (onset reading).
+for ep in (0, 1, "pooled"):
+    sel = E[(E.pulse == "a onset") & ((E.day == 19) | (E.epoch == ep))]
+    n_ok = int(sel[["rate_ok", "latency_ok", "fidelity_ok"]].values.sum())
+    miss = [f"{r.unit} {k.split('_')[0]}" for _, r in sel.iterrows() for k in ("rate_ok", "latency_ok", "fidelity_ok") if not r[k]]
+    print(f"day 17 epoch {ep} for both cells: {n_ok} of 9 values within tolerance; missing {miss}")
+''')
+# figs3: adopted rate and first-275-pulse variant
+assert "EXP_S3" in src(33)
+setsrc(33, src(33) + '''
+# Variant: the first 275 pulses of each session, the number in seven of the eight laser epochs (onset reading).
+print("\\nfirst 275 pulses of each session (onset):")
+for i, s in enumerate(s70):
+    on, off, _ = o.pulses(s, 0)
+    lat, fid, hit, n = o.latency_fidelity(s["units"][0]["spike_times"], on[:275])
+    print(f"  day {s['day']} s{s['session']}: {len(on)} pulses; first 275: latency {lat:.2f} ms, fidelity {fid:.2f}% ({hit}/{n}); "
+          f"printed {EXP_S3['latency'][i]} ms, {EXP_S3['fidelity'][i]}%")
+''')
+# figs4: fix the combined check
+t=src(36)
+old='''both = G.mvl.between(0.81, 0.891) & G.peak_hz.between(8.12, 9.92)
+print(f"choices with the MVL inside both tolerances (0.81 to 0.891) and the peak within tolerance: {int(both.sum())} of {len(G)}")'''
+new='''both = G.mvl.between(0.81, 0.99) & G.peak_hz.between(8.12, 9.92)
+print(f"choices with the MVL within 0.90 +/- 0.09 and the peak within 9.02 +/- 0.90: {int(both.sum())} of {len(G)}")
+print(G[both].to_string(index=False))
+hds = G.mvl.between(0.729, 0.891) & G.peak_hz.between(8.12, 9.92)
+print(f"choices with the MVL within the head direction score's 0.81 +/- 0.081 and the peak within tolerance: {int(hds.sum())} of {len(G)}")
+print("named variants: 60 bins, no smoothing, no speed filter:", G[(G.bins == 60) & (G.sigma_bins == 0) & (G.speed_min == 0)][["mvl", "peak_hz"]].values.tolist(),
+      "| 60 bins, no smoothing, speed above 5 cm/s:", G[(G.bins == 60) & (G.sigma_bins == 0) & (G.speed_min == 5)][["mvl", "peak_hz"]].values.tolist(),
+      "| archdata bins and smoothing, speed above 5 cm/s:", G[(G.bins == 180) & (G.sigma_bins == 2) & (G.speed_min == 5)][["mvl", "peak_hz"]].values.tolist())'''
+assert old in t; t=t.replace(old,new)
+old='''print(f"MVL of the spikes' head directions, no binning: {np.abs(np.mean(np.exp(1j * hd[idx]))):.3f}")'''
+new='''print(f"MVL of the spikes' head directions, no binning: {np.abs(np.mean(np.exp(1j * hd[idx]))):.3f}; "
+      f"spikes at speeds above 5 cm/s only: {np.abs(np.mean(np.exp(1j * hd[idx[sp[idx] > 5]]))):.3f}")'''
+assert old in t; t=t.replace(old,new)
+t=t.replace('''    print(f"T{uid//1000} C{uid%1000} day {day}: rate {x.rate_tracked.iloc[0]:.3f} Hz (expected {r0} +/- {0.1*r0:.3f}); "''',
+            '''    print(f"T{uid//1000} C{uid%1000} day {day}: rate {x.rate_1800s.iloc[0]:.3f} Hz (whole tracked period {x.rate_tracked.iloc[0]:.3f}; expected {r0} +/- {0.1*r0:.3f}); "''')
+setsrc(36,t)
+nb["cells"]=C
+json.dump(nb, open(p,"w"), indent=1, ensure_ascii=False); open(p,"a").write("\n")
+PYEOF
+python $TMPDIR/edit_nb2.py && echo ok
+```
+
+```
+ok
+```
+
+**Agent calls Bash**
+
+```bash
+grep -c "whole tracked period {x.rate_tracked" reproduce_jacobsen_2022.ipynb; date -u; cd ../.. && time python tools/entry.py all entries/jacobsen-2022 2>&1 | tail -30
+```
+
+```
+1
+Thu Dec 17 02:39:24 UTC 2026
+[31mIndexError[39m                                Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[12][39m[32m, line 10[39m
+[32m      6[39m     [38;5;28;01mfor[39;00m u [38;5;28;01min[39;00m s[[33m"units"[39m]:
+[32m      7[39m         st = u[[33m"spike_times"[39m]
+[32m      8[39m         sc = o.scores(s, st)
+[32m      9[39m         idx = o.spike_samples(st, t)
+[32m---> [39m[32m10[39m         stab = o.hd_stability(s[[33m"hd"[39m], idx, len(t))
+[32m     11[39m         row = dict(subject=s["subject"], day=s["day"], session=s["session"], unit=u["id"],
+[32m     12[39m                    grid=round(sc[[33m"grid"[39m], [32m3[39m), border=round(sc[[33m"border"[39m], [32m3[39m), mvl=round(sc[[33m"mvl"[39m], [32m3[39m),
+[32m     13[39m                    hd_stability=round(stab, [32m3[39m))
+
+[36mFile [39m[32m~/work/encore-registry/encore-registry/entries/jacobsen-2022/optotag.py:415[39m, in [36mhd_stability[39m[34m(hd, idx, n)[39m
+[32m    413[39m half = n // [32m2[39m
+[32m    414[39m k1 = np.arange(n) < half
+[32m--> [39m[32m415[39m c, r1 = [30;43mhd_curve[39;49m[30;43m([39;49m[30;43mhd[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43midx[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mk1[39;49m[30;43m)[39;49m
+[32m    416[39m _, r2 = hd_curve(hd, idx, ~k1)
+[32m    417[39m [38;5;28;01mreturn[39;00m [38;5;28mfloat[39m(np.corrcoef(r1, r2)[[32m0[39m, [32m1[39m])
+
+[... 17 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/jacobsen-2022 && grep -n 's\[\\"hd\\"\]\|s\[\\"speed\\"\]\|s\[\\"pos\\"\]' reproduce_jacobsen_2022.ipynb
+```
+
+```
+151:    "    p = s[\"pos\"]\n",
+302:    "    p = s[\"pos\"]\n",
+451:    "        stab = o.hd_stability(s[\"hd\"], idx, len(t))\n",
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'EOF'
+import json
+p="reproduce_jacobsen_2022.ipynb"; nb=json.load(open(p))
+c=nb["cells"][20]; t="".join(c["source"])
+t=t.replace('    t = o.open_field(s)[0]\n','    t, _, _, hd_of, _ = o.open_field(s)\n').replace('o.hd_stability(s["hd"], idx, len(t))','o.hd_stability(hd_of, idx, len(t))')
+c["source"]=t.splitlines(keepends=True)
+json.dump(nb, open(p,"w"), indent=1, ensure_ascii=False); open(p,"a").write("\n")
+EOF
+grep -n "hd_of" reproduce_jacobsen_2022.ipynb; cd ../.. && python tools/entry.py all entries/jacobsen-2022 2>&1 | tail -30
+```
+
+```
+446:    "    t, _, _, hd_of, _ = o.open_field(s)\n",
+451:    "        stab = o.hd_stability(hd_of, idx, len(t))\n",
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+Installed kernelspec registry-jacobsen-2022 in executed/jacobsen-2022/.venv/share/jupyter/kernels/registry-jacobsen-2022
+0 error(s)
+pass  reproduce_jacobsen_2022.ipynb  (473 s)
+```
+
+**Agent calls Bash**
+
+```bash
+cd executed/jacobsen-2022 && python -c "
+import json;nb=json.load(open('reproduce_jacobsen_2022.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code' or i in (3,5,8): continue
+    print('=====',i,c['metadata'].get('tags'))
+    for o in c.get('outputs',[]):
+        if 'text' in o: print(''.join(o['text'])[:6000])
+        elif 'data' in o and 'text/plain' in o['data'] and 'image/png' not in o['data']: print(''.join(o['data']['text/plain'])[:3000])
+"
+```
+
+```
+<persisted-output>
+Output too large (37.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/15cedf09-3ed6-4a8c-ad07-d93ee9865dfc/tool-results/b77t4arpq.txt
+
+Preview (first 2KB):
+===== 1 None
+DANDI 000230 0.220506.1516 | EBRAINS 10.25493/PH62-JRD v1
+
+===== 11 ['finding-first-ttl-event']
+58313 day 17 s1 epoch 0: epoch start 2245.000 s, first onset 2245.000 s, first event lasts 809.6 ms; median of the others 1.06 ms
+58313 day 17 s1 epoch 1: epoch start 2384.000 s, first onset 2384.000 s, first event lasts 1523.6 ms; median of the others 1.06 ms
+58313 day 18 s2 epoch 0: epoch start 2054.000 s, first onset 2054.000 s, first event lasts 1527.3 ms; median of the others 1.06 ms
+58313 day 19 s1 epoch 0: epoch start 2050.000 s, first onset 2050.000 s, first event lasts 1872.9 ms; median of the others 1.06 ms
+70375 day 14 s1 epoch 0: epoch start 2108.000 s, first onset 2108.000 s, first event lasts 631.4 ms; median of the others 1.06 ms
+70375 day 14 s2 epoch 0: epoch start 3328.000 s, first onset 3328.000 s, first event lasts 1689.4 ms; median of the others 1.06 ms
+70375 day 15 s1 epoch 0: epoch start 1936.000 s, first onset 1936.000 s, first event lasts 44.8 ms; median of the others 1.06 ms
+70375 day 15 s2 epoch 0: epoch start 2082.000 s, first onset 2082.000 s, first event lasts 888.0 ms; median of the others 1.06 ms
+70375 day 16 s1 epoch 0: epoch start 2238.000 s, first onset 2238.000 s, first event lasts 1414.2 ms; median of the others 1.06 ms
+70375 day 16 s2 epoch 0: epoch start 2160.000 s, first onset 2160.000 s, first event lasts 1053.1 ms; median of the others 1.06 ms
+T1 C89 fidelity with every onset event: (40.57971014492754, 112, 276) | without the first event: (40.72727272727273, 112, 275)
+
+[... 8 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/15cedf09-3ed6-4a8c-ad07-d93ee9865dfc/tool-results/b77t4arpq.txt",
+ "offset": 20
+}
+```
+
+```
+20	unit 3020: rate over the tracked period 0.899 Hz, over the first 1800 s 1.064 Hz; Figure S3B prints 1.06 Hz
+21	  58313 day 17 s1 unit 1052: spikes between tracking end and first laser epoch 94, after the last laser epoch 0
+22	  58313 day 17 s1 unit 1057: spikes between tracking end and first laser epoch 2533, after the last laser epoch 0
+23	  58313 day 17 s1 unit 4016: spikes between tracking end and first laser epoch 129, after the last laser epoch 0
+24	  58313 day 18 s2 unit 4050: spikes between tracking end and first laser epoch 32, after the last laser epoch 23
+25	  58313 day 19 s1 unit 1050: spikes between tracking end and first laser epoch 9, after the last laser epoch 0
+26	  58313 day 19 s1 unit 1089: spikes between tracking end and first laser epoch 46, after the last laser epoch 139
+27	  70375 day 14 s1 unit 3043: spikes between tracking end and first laser epoch 88, after the last laser epoch 278
+28	  70375 day 14 s2 unit 3020: spikes between tracking end and first laser epoch 484, after the last laser epoch 191
+29	  70375 day 15 s1 unit 3017: spikes between tracking end and first laser epoch 0, after the last laser epoch 156
+30	  70375 day 15 s2 unit 3024: spikes between tracking end and first laser epoch 192, after the last laser epoch 0
+31	  70375 day 16 s1 unit 3009: spikes between tracking end and first laser epoch 239, after the last laser epoch 0
+32	  70375 day 16 s2 unit 3031: spikes between tracking end and first laser epoch 260, after the last laser epoch 311
+33	mean speed by 300 s block (cm/s): [14.6, 14.8, 14.8, 14.6, 15.9, 13.9, 13.5, 13.0, 13.4, 5.2]
+34	
+35	===== 13 ['finding-position-extent']
+36	58313 day 17 s1: x extent 75.0 cm, y extent 74.0 cm; open-field arena in epochs: none; median stored speed 6.5 cm/s, stored speed against speed from the positions (median ratio, 2 to 50 cm/s) 0.932
+37	58313 day 18 s2: x extent 93.3 cm, y extent 94.7 cm; open-field arena in epochs: none; median stored speed 10.7 cm/s, stored speed against speed fro
+[... 341 more lines not kept]
+```
+
+**Agent**
+
+Run passes (7.8 min). Key new outputs: 0 to 2 NaN shuffles per unit; first 275 pulses reproduce day 14 session 2 exactly; 8 of 32 binnings match MVL and peak together. Now updating the conclusions.
+
+**Agent calls Bash**
+
+```bash
+cd ../../entries/jacobsen-2022 && python - <<'EOF'
+import json
+nb=json.load(open("reproduce_jacobsen_2022.ipynb"))
+for i in (6,25,26,28,31,32,34,35,37,44):
+    print("=====",i); print("".join(nb["cells"][i]["source"]))
+EOF
+```
+
+```
+===== 6
+Checks of the description against the data, from the output above:
+
+- The two deposits hold the same nine files: same sizes, same SHA-256, and the same arrays and
+  unit labels when read. They are counted once; every result below holds for both.
+- Two subjects, 58313 (days 17, 18, 19; six units) and 70375 (days 14, 15 and 16, two sessions
+  a day; one unit per session), as Table S2 and Figures 5C, S3 and S4 describe. The session
+  description gives the day after the rabies injection and the session number.
+- Unit ids read as tetrode times 1000 plus cell ID (1089 is T1 C89): the tetrode from the id
+  agrees with the unit's electrode in every unit. The files do not state this. The ids match
+  the cells the figures name (T1 C89, T1 C57, T1 C52, T4 C16, T4 C50, T1 C50).
+- Position is stored in cm (conversion 0.01 to metres), head direction in radians from 0 to 2 pi,
+  tracking at 50 Hz, as the Methods say. Speed is stored in cm/s.
+- The laser pulses last 1.00 to 1.13 ms and come every 100 ms, in trains of six, as the Methods'
+  "1 ms light pulses at 10 Hz" says; trains are separated by about 2.1 s, which the Methods do
+  not mention. Each epoch's first onset event is not a pulse (next cell).
+===== 25
+**Result: reproduced, resting on the shuffle reading.** Under reading (b) (shifts of at least
+20 s) there are grid cells (T1 C50, score 1.014, and T1 C89, 0.881, at day 19), head direction
+cells (T4 C16, mean vector length 0.912, stability 0.972, and the 70375 unit at day 15 session 2,
+[... 99 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/edit_nb3.py <<'PYEOF'
+import json
+p="reproduce_jacobsen_2022.ipynb"
+nb=json.load(open(p)); C=nb["cells"]
+def setsrc(i, text): C[i]["source"]=text.splitlines(keepends=True)
+def src(i): return "".join(C[i]["source"])
+def rep(i, old, new):
+    t=src(i); assert old in t, (i, old[:60]); setsrc(i, t.replace(old,new))
+
+# silence the divide warning in the position-extent cell
+rep(13, "for s in S:\n    p = s[\"pos\"]", "for s in S:\n    p = s[\"pos\"]\n    np.seterr(invalid=\"ignore\", divide=\"ignore\")")
+
+setsrc(25, '''**Result: reproduced, resting on the shuffle reading.** Under reading (b) (shifts of at least
+20 s) there are grid cells (T1 C50, score 1.014, and T1 C89, 0.881, at day 19), head direction
+cells (T4 C16, mean vector length 0.912, stability 0.972, and the 70375 unit at day 15 session 2,
+0.123 against a threshold of 0.080, stability 0.675) and a border cell (T4 C50, border score
+0.482 against a threshold of 0.221), the same under all five seeds. Under reading (a) (shifts
+within plus or minus 20 s) there are grid and head direction cells but no border cell (T4 C50
+0.482 against 0.495; 0.494 to 0.497 over the five seeds). Under reading (a) the shuffled scores
+fall off with the size of the shift: for T4 C16 the median shuffled mean vector length is 0.470
+for shifts under 5 s and 0.116 for 5 to 20 s (Spearman rho -0.94), and for T4 C50 the median
+border score is 0.474 against 0.407 (rho -0.29), so the upper tail under (a) comes largely from
+shifts that leave the spike train close to its own. No shuffle of T4 C50 had a NaN score under
+either reading, so its threshold under (b) is not set by dropped shuffles; at most 2 of 200
+shuffles of any unit were dropped. The two grid cells' autocorrelograms give r60 and r120 of 0.69
+to 0.72 and r30, r90 and r150 of -0.34 to -0.16. Reading (b) is adopted. The datasets hold only
+seven curated cells, so this shows that the three types are among them, not how common they are.
+''')
+
+setsrc(31, '''**Result: reproduced, resting on the choice of laser epoch per cell.** Under the onset reading
+all nine printed values are matched: T1 C89 1.098 Hz, 2.75 ms, 40.73%; T1 C57 12.670 Hz, 3.90 ms,
+35.64% (second laser epoch of day 17); T1 C52 0.303 Hz, 2.65 ms, 11.64% (first laser epoch). The
+criterion tries each of the day's sessions; day 17 has one session with two laser epochs, and the
+match needs a different epoch for each cell. With one epoch for both cells, 7 of 9 values match
+under epoch 0 or epoch 1, and 8 of 9 with the epochs pooled (T1 C52 latency 2.36 ms against
+2.385 to 2.915). Under the offset reading no cell matches all three, its latencies being about
+1 ms shorter. The units were found by their labels, not by rate.
+''')
+
+rep(32, '''The open-field rate
+is shown over the tracked period and over the first 1800 s.''', '''The open-field rate
+is over the first 1800 s (the adopted reading) and, as the other reading, over the whole tracked
+period. As a variant, latency and fidelity are also computed over the first 275 pulses of each
+session.''')
+
+setsrc(34, '''**Result: reproduced, resting on the reading of the open-field duration and on the unit being
+one cell.** The unit is found in all six sessions (one unit per session, tetrode 3, waveform
+correlations 0.918 to 0.998) and is responsive in each under the onset reading, with latencies of
+2.50 to 3.05 ms. With the open-field rate over the first 1800 s, all 18 values are within
+tolerance (day 14 session 2, 1.064 Hz against 1.06). Over the whole tracked period that rate is
+0.899 Hz, and 17 of 18 match. Day 14 session 2 has 413 pulses; over all of them its latency and
+fidelity are 3.05 ms and 46.49%, and over the first 275 they are 2.95 ms and 48.00%, the printed
+values. In day 15 session 1 the printed 68.71% is all 278 pulses (the first 275 give 69.09%).
+Under the offset reading the latencies are 1.44 to 1.99 ms.
+''')
+
+setsrc(37, '''**Result: partially reproduced.** The three units are not responsive (fidelity at most 1.82%),
+and their rates match (1.047, 1.692 and 0.776 Hz), as does the mean vector length of T4 C16
+(0.912). The head direction score, taken as the mean vector length as Rowland et al. (2018) name
+it, is 0.912 against 0.81 +/- 0.081, and the peak of the tuning curve with the code's 2-degree
+bins and 2-bin smoothing is 10.62 Hz against 9.02 +/- 0.90. Over 32 binning, smoothing and speed
+filter choices the peak ranges from 4.58 to 13.92 Hz; 8 choices give both the mean vector length
+within 0.90 +/- 0.09 (0.897 to 0.910) and the peak within tolerance (8.29 to 9.72 Hz), and none
+gives a mean vector length within the head direction score's 0.81 +/- 0.081 together with a peak
+within tolerance. The 60-bin unsmoothed curve gives 0.912 (0.917 with the 5 cm/s speed filter),
+and the spikes' head directions without binning give 0.880 (0.902 with the speed filter), all
+outside 0.729 to 0.891 except the unbinned value without the filter.
+''')
+
+t=src(44)
+t=t.replace("| fig5c-example-cells | reproduced |", "| fig5c-example-cells | reproduced (assumed: day 17 laser epoch chosen per cell) |")
+t=t.replace("| figs3-stable-input-cell | partially reproduced (assumed: open-field rate over the tracked period) |",
+            "| figs3-stable-input-cell | reproduced (assumed: open field is the first 1800 s; the six units are one cell) |")
+t=t.replace("the open-field part is the\ntracked period;", "the open-field part is the\nfirst 1800 s of tracking;")
+t=t.replace("the day 17 laser epochs are taken one at a time;", "the day 17 laser epochs are taken one at a time, and the\nexample cells match with a different epoch each;")
+setsrc(44,t)
+assert "first 1800 s of tracking" in src(44) and "chosen per cell" in src(44)
+nb["cells"]=C
+json.dump(nb, open(p,"w"), indent=1, ensure_ascii=False); open(p,"a").write("\n")
+PYEOF
+python $TMPDIR/edit_nb3.py && echo ok
+```
+
+```
+ok
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'EOF'
+import json
+p="reproduce_jacobsen_2022.ipynb"; nb=json.load(open(p)); c=nb["cells"][37]; t="".join(c["source"])
+old='''The 60-bin unsmoothed curve gives 0.912 (0.917 with the 5 cm/s speed filter),
+and the spikes' head directions without binning give 0.880 (0.902 with the speed filter), all
+outside 0.729 to 0.891 except the unbinned value without the filter.
+'''
+new='''The 60-bin unsmoothed curve gives 0.912 (0.917 with the 5 cm/s speed filter).
+The mean vector length of the spikes' head directions without binning, a measure neither paper
+names, is 0.880, within 0.81 +/- 0.081 (0.902 with the speed filter, outside it). So the six
+values can all fall within tolerance only by mixing measures and binnings that neither paper nor
+the linked code gives; with the code's tuning curve the head direction score and the peak miss.
+'''
+assert old in t; c["source"]=t.replace(old,new).splitlines(keepends=True)
+json.dump(nb, open(p,"w"), indent=1, ensure_ascii=False); open(p,"a").write("\n")
+EOF
+python -c "
+import nbformat; nb=nbformat.read('reproduce_jacobsen_2022.ipynb',4); print(sum('id' in c for c in nb.cells), len(nb.cells))"
+```
+
+```
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+46 46
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'EOF'
+import json, uuid
+p="reproduce_jacobsen_2022.ipynb"; nb=json.load(open(p))
+print(nb.get("nbformat"), nb.get("nbformat_minor"), [("id" in c) for c in nb["cells"]][:5])
+for c in nb["cells"]:
+    if "id" not in c: c["id"]=uuid.uuid4().hex[:8]
+json.dump(nb, open(p,"w"), indent=1, ensure_ascii=False); open(p,"a").write("\n")
+EOF
+```
+
+```
+4 5 [True, True, True, True, True]
+```
+
+**Agent calls Bash**
+
+```bash
+cat README.md; date -u
+```
+
+```
+# Jacobsen, Nair, Obenhaus, Donato, Slettmoen, Moser & Moser (2022) from DANDI:000230 and EBRAINS:PH62-JRD
+
+Tests the findings of [Jacobsen et al. (2022)](https://doi.org/10.1016/j.crmeth.2022.100221) that
+can be tested on [DANDI:000230](https://dandiarchive.org/dandiset/000230/0.220506.1516) (version
+0.220506.1516, the one the paper cites) and [EBRAINS:PH62-JRD](https://doi.org/10.25493/PH62-JRD)
+(v1). The two deposits hold the same nine NWB files: tetrode recordings from two mice, each
+session an open-field part followed by laser stimulation, with seven curated cells, the cells of
+Figures 5C, S3 and S4. The histology (Figures 2 to 4, S1, S2) and the two-photon imaging (Figures 6
+and 7) are in neither.
+
+| Claim | Outcome |
+|---|---|
+| Grid, head direction and border cells are among the recorded MEC cells | Reproduced (assumed) |
+| A laser-responsive cell with a 2 to 4 ms latency is a grid cell | Reproduced |
+| Rates, latencies and fidelities of the three example cells of Figure 5C | Reproduced |
+| One input cell stays stable over six sessions (Figure S3B) | Partially reproduced (assumed) |
+| Three spatially tuned cells did not respond to the laser (Figure S4) | Partially reproduced |
+| Responsive cells with spatial firing at 19 days | Reproduced |
+| Input cells detected from about 2 weeks | Reproduced (assumed) |
+| Histology and imaging (20 claims) | Blocked: data missing |
+[... 19 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'EOF'
+p="README.md"; t=open(p).read()
+t=t.replace("| Rates, latencies and fidelities of the three example cells of Figure 5C | Reproduced |","| Rates, latencies and fidelities of the three example cells of Figure 5C | Reproduced (assumed) |")
+t=t.replace("| One input cell stays stable over six sessions (Figure S3B) | Partially reproduced (assumed) |","| One input cell stays stable over six sessions (Figure S3B) | Reproduced (assumed) |")
+t=t.replace("""spatial tuning of the grid, head direction and border cells against shuffled spike trains.""","""spatial tuning of the grid, head direction and border cells against shuffled spike trains, with
+the number of shuffles that had no score; the stored speed against the speed from the positions.""")
+t=t.replace("It takes about six minutes, four of them for the\n  shuffles of the cell classification.","It takes about eight minutes, seven of them for the\n  shuffles of the cell classification.")
+open(p,"w").write(t)
+p="entry.yaml"; t=open(p).read(); t=t.replace("runtime_minutes: 6","runtime_minutes: 8"); open(p,"w").write(t)
+EOF
+grep -n "Reproduced (assumed)\|eight\|runtime" README.md entry.yaml
+```
+
+```
+README.md:13:| Grid, head direction and border cells are among the recorded MEC cells | Reproduced (assumed) |
+README.md:15:| Rates, latencies and fidelities of the three example cells of Figure 5C | Reproduced (assumed) |
+README.md:16:| One input cell stays stable over six sessions (Figure S3B) | Reproduced (assumed) |
+README.md:19:| Input cells detected from about 2 weeks | Reproduced (assumed) |
+README.md:35:- `reproduce_jacobsen_2022.ipynb`: the analysis. It takes about eight minutes, seven of them for the
+entry.yaml:15:  runtime_minutes: 8
+```
+
+**Agent**
+
+Now the final run of the entry.
+
+**Agent calls Bash**
+
+```bash
+cd ../.. && python tools/entry.py all entries/jacobsen-2022 2>&1 | tail -5; date -u
+```
+
+```
+Installed kernelspec registry-jacobsen-2022 in executed/jacobsen-2022/.venv/share/jupyter/kernels/registry-jacobsen-2022
+0 error(s)
+pass  reproduce_jacobsen_2022.ipynb  (470 s)
+Thu Dec 17 03:00:00 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd executed/jacobsen-2022 && python -c "
+import json;nb=json.load(open('reproduce_jacobsen_2022.ipynb'))
+for i in (13,20,21,22,23,30,33,36,45):
+    c=nb['cells'][i]
+    print('=====',i)
+    for o in c.get('outputs',[]):
+        if 'text' in o: print(''.join(o['text'])[-2500:])
+" | grep -v "^ *[0-9]\+ \+[0-9]\+ \+[0-9]\+ \+[0-9.]\+ \+[0-9.]\+$" | head -150
+```
+
+```
+===== 13
+58313 day 17 s1: x extent 75.0 cm, y extent 74.0 cm; open-field arena in epochs: none; median stored speed 6.5 cm/s, stored speed against speed from the positions (median ratio, 2 to 50 cm/s) 0.932
+58313 day 18 s2: x extent 93.3 cm, y extent 94.7 cm; open-field arena in epochs: none; median stored speed 10.7 cm/s, stored speed against speed from the positions (median ratio, 2 to 50 cm/s) 0.933
+58313 day 19 s1: x extent 93.0 cm, y extent 92.9 cm; open-field arena in epochs: none; median stored speed 11.1 cm/s, stored speed against speed from the positions (median ratio, 2 to 50 cm/s) 0.929
+70375 day 14 s1: x extent 92.0 cm, y extent 93.6 cm; open-field arena in epochs: none; median stored speed 13.7 cm/s, stored speed against speed from the positions (median ratio, 2 to 50 cm/s) 0.948
+70375 day 14 s2: x extent 97.3 cm, y extent 93.4 cm; open-field arena in epochs: none; median stored speed 12.8 cm/s, stored speed against speed from the positions (median ratio, 2 to 50 cm/s) 0.947
+70375 day 15 s1: x extent 93.1 cm, y extent 92.3 cm; open-field arena in epochs: none; median stored speed 13.5 cm/s, stored speed against speed from the positions (median ratio, 2 to 50 cm/s) 0.954
+70375 day 15 s2: x extent 92.5 cm, y extent 92.6 cm; open-field arena in epochs: none; median stored speed 13.9 cm/s, stored speed against speed from the positions (median ratio, 2 to 50 cm/s) 0.954
+70375 day 16 s1: x extent 92.7 cm, y extent 93.8 cm; open-field arena in epochs: none; median stored speed 14.4 cm/s, stored speed against speed from the positions (median ratio, 2 to 50 cm/s) 0.951
+70375 day 16 s2: x extent 93.2 cm, y extent 93.3 cm; open-field arena in epochs: none; median stored speed 15.7 cm/s, stored speed against speed from the positions (median ratio, 2 to 50 cm/s) 0.961
+The stored speed agrees with the positions in the same ratio on day 17 as elsewhere, so it does not tell a smaller arena from a different scale.
+
+===== 20
+shuffles done in 400 s, peak memory 393 MB
+sub
+[... 130 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd ../.. && python -c "
+import yaml;a=yaml.safe_load(open('attempts/jacobsen-2022-02.yaml'));
+from collections import Counter;print(len(a['outcomes']),Counter(o['outcome'] for o in a['outcomes']))
+c=yaml.safe_load(open('claims/jacobsen-2022.yaml'));print(len(c['claims']))
+print([k for k in a])"; sed -n 30,75p attempts/jacobsen-2022-02.yaml | head -5
+```
+
+```
+29 Counter({'blocked': 22, 'reproduced': 5, 'partially_reproduced': 2})
+29
+['schema_version', 'id', 'datasets', 'paper', 'date', 'entry', 'provenance', 'inputs', 'outcomes', 'findings']
+    inter-trial stability of head direction cells and the shuffling criterion, from the Methods of
+    Rowland et al. (2018), which the STAR Methods cite for the analysis.
+  source: doi:10.7554/eLife.36664
+- what: Rate map bins, smoothing and speed filter, and the head direction tuning curve (180 bins,
+    smoothing of 2 bins), from the code Rowland et al. (2018) link, analysis_helpers/spatial_maps.py and
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "20 histology\|(20 claims)\|Twenty of\|20 claims" entries/jacobsen-2022/README.md entries/jacobsen-2022/reproduce_jacobsen_2022.ipynb attempts/jacobsen-2022-02.yaml
+```
+
+```
+entries/jacobsen-2022/README.md:20:| Histology and imaging (20 claims) | Blocked: data missing |
+entries/jacobsen-2022/reproduce_jacobsen_2022.ipynb:1028:    "| 20 histology and imaging claims | blocked, data_missing |\n",
+attempts/jacobsen-2022-02.yaml:307:    are not deposited elsewhere. Twenty of the 27 claims cannot be tested, and the population of
+```
+
+**Agent calls Bash**
+
+```bash
+sed -i 's/| Histology and imaging (20 claims) |/| Histology and imaging (22 claims) |/' entries/jacobsen-2022/README.md && sed -i 's/"| 20 histology and imaging claims | blocked, data_missing |\\n",/"| 22 histology and imaging claims | blocked, data_missing |\\n",/' entries/jacobsen-2022/reproduce_jacobsen_2022.ipynb && sed -i 's/Twenty of the 27 claims cannot be tested/Twenty-two of the 29 claims cannot be tested/' attempts/jacobsen-2022-02.yaml && grep -n "22 claims\|22 histology\|Twenty-two" entries/jacobsen-2022/README.md entries/jacobsen-2022/reproduce_jacobsen_2022.ipynb attempts/jacobsen-2022-02.yaml
+```
+
+```
+entries/jacobsen-2022/README.md:20:| Histology and imaging (22 claims) | Blocked: data missing |
+entries/jacobsen-2022/reproduce_jacobsen_2022.ipynb:1028:    "| 22 histology and imaging claims | blocked, data_missing |\n",
+attempts/jacobsen-2022-02.yaml:307:    are not deposited elsewhere. Twenty-two of the 29 claims cannot be tested, and the population of
+```
+
+**Agent calls Bash**
+
+```bash
+python tools/entry.py all entries/jacobsen-2022 2>&1 | tail -3; date -u
+```
+
+```
+Installed kernelspec registry-jacobsen-2022 in executed/jacobsen-2022/.venv/share/jupyter/kernels/registry-jacobsen-2022
+0 error(s)
+pass  reproduce_jacobsen_2022.ipynb  (467 s)
+Thu Dec 17 03:08:34 UTC 2026
+```
+
+**Agent**
+
+The entry passes. Now updating the attempt record.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "attempts/jacobsen-2022-02.yaml",
+ "offset": 36,
+ "limit": 60
+}
+```
+
+```
+36	  source: https://github.com/davidcrowland/archdata at commit 945226315bafe6ce68fcbd4c75a589fba0a8eca1
+37	outcomes:
+38	- claim: fig5c-functional-cell-types
+39	  outcome: reproduced
+40	  assumed: true
+41	  notebook: reproduce_jacobsen_2022.ipynb
+42	  output: claim:fig5c-functional-cell-types
+43	  notes: Twelve unit-sessions (six cells of mouse 58313, one cell of mouse 70375 in six sessions) were
+44	    scored. Under shuffle reading (b) there are grid cells (T1 C50 1.014 and T1 C89 0.881, day 19), head
+45	    direction cells (T4 C16, mean vector length 0.912, stability 0.972; the 70375 cell on day 15 session
+46	    2, 0.123 against a threshold of 0.080, stability 0.675) and a border cell (T4 C50, 0.482 against
+47	    0.223). Under reading (a) the grid and head direction cells pass but no border cell does (T4 C50
+48	    0.482 against 0.495). The classes are the same under all five seeds for both readings. Over the five
+49	    seeds the T4 C50 border threshold is 0.223 to 0.283 under (b) and 0.494 to 0.497 under (a); the
+50	    grid thresholds are 0.539 to 0.654 (T1 C50) and 0.526 to 0.567 (T1 C89) under (b), and the T4 C16
+51	    mean vector length threshold 0.204 to 0.225. The datasets hold only seven curated cells,
+52	    the examples of the figures, so the test shows that the three types are among them, not that
+53	    the network as a whole is unaffected, which the statement also says and the data cannot test.
+54	  deviations:
+55	  - Assumed, the shuffle's shift. Rowland et al. (2018), Methods, "Shuffling", shift the spike train
+[... 40 more lines not kept]
+```
+
+**Agent**
+
+I'll apply the record edits with a script that asserts each replaced passage exists.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/edit_rec.py <<'PYEOF'
+p="attempts/jacobsen-2022-02.yaml"; s=open(p).read()
+def rep(old,new):
+    global s
+    assert s.count(old)==1, old[:80]; s=s.replace(old,new)
+
+# fig5c-functional-cell-types
+rep('''    0.223). Under reading (a) the grid and head direction cells pass but no border cell does (T4 C50
+    0.482 against 0.495). The classes are the same under all five seeds for both readings. Over the five
+    seeds the T4 C50 border threshold is 0.223 to 0.283 under (b) and 0.494 to 0.497 under (a); the
+    grid thresholds are 0.539 to 0.654 (T1 C50) and 0.526 to 0.567 (T1 C89) under (b), and the T4 C16
+    mean vector length threshold 0.204 to 0.225. The datasets hold only seven curated cells,''',
+'''    0.221). Under reading (a) the grid and head direction cells pass but no border cell does (T4 C50
+    0.482 against 0.495). The classes are the same under all five seeds for both readings. Over the five
+    seeds the T4 C50 border threshold is 0.221 to 0.276 under (b) and 0.494 to 0.497 under (a); the
+    grid thresholds are 0.539 to 0.654 (T1 C50) and 0.526 to 0.567 (T1 C89) under (b), and the T4 C16
+    mean vector length threshold 0.204 to 0.225. No shuffle of T4 C50 had a NaN score under either
+    reading, and at most 2 of 200 shuffles of any unit were dropped, so the low border threshold under
+    (b) is not set by dropped shuffles. The two grid cells' autocorrelograms give r60 and r120 of 0.69
+    to 0.72 and r30, r90 and r150 of -0.34 to -0.16. The datasets hold only seven curated cells,''')
+rep('''    "by a random interval between ± 20 s". Taken literally (reading a) the shifts include values near
+    zero, which leave the spike train almost unchanged, so the shuffled distribution sits near the
+    cell's own score and cannot serve as chance. Reading (b), shifts of 20 s to the session length minus
+    20 s, is the usual practice of the Moser lab and gives a chance level; it is adopted. The outcome
+    under (a) would be not reproduced (no border cell).''',
+'''    "by a random interval between ± 20 s". Taken literally (reading a) the shifts include values near
+    zero, which leave the spike train close to its own, so the upper tail of the shuffled scores comes
+    largely from the smallest shifts. Under (a) the median shuffled mean vector length of T4 C16 is
+    0.470 for shifts under 5 s and 0.116 for 5 to 20 s (Spearman rho -0.94), and the median border
+    score of T4 C50 0.474 against 0.407 (rho -0.29). Reading (b), shifts of 20 s to the session length
+    minus 20 s, is the usual practice of the Moser lab (Sargolini et al. 2006, Solstad et al. 2008)
+    and gives a chance level; it is adopted. The linked archdata code has no shuffling routine that
+    could settle it. The outcome under (a) would be not reproduced (no border cell).''')
+rep('''  - Each session of the 70375 cell is classified on its own.
+- claim: fig5c-responsive-grid-cell''','''  - Each session of the 70375 cell is classified on its own, over the first 1800 s of tracking (as
+    for the open-field rate, figs3-stable-input-cell). Over the whole 2722 s of day 14 session 2 its
+    scores are grid 0.002, border 0.462 and mean vector length 0.047, against 0.231, 0.477 and 0.052
+    over 1800 s; it is of no type under either reading over 1800 s.
+  - Rate maps use 2.5 cm bins, from Rowland et al. (2018), Methods ("steps of 1 bin (2.5 cm)"); the
+    linked params_davidcr sets bin_size 2 and box_size_cm 80. The Methods text is followed, as the
+    order of sources in docs/protocol.md (reader, step 2) directs.
+- claim: fig5c-responsive-grid-cell''')
+
+# fig5c-example-cells
+rep('''- claim: fig5c-example-cells
+  outcome: reproduced
+  notebook''','''- claim: fig5c-example-cells
+  outcome: reproduced
+  assumed: true
+  notebook''')
+rep('''    and no cell matches all three values.
+  deviations:
+  - The claim's "each of the day's sessions is tried" is applied to the two laser epochs of the one day
+    17 session, and the paper used a different epoch for each of the two day 17 cells; the files do not
+    say how the epochs differ (both have the description N/A).''',
+'''    and no cell matches all three values. With one epoch for both day 17 cells, 7 of 9 values match
+    under epoch 0 (T1 C57 latency and fidelity miss) or epoch 1 (T1 C52 latency and fidelity miss),
+    and 8 of 9 with the epochs pooled (T1 C52 latency 2.36 ms against 2.385 to 2.915). Under every
+    choice the latencies lie within 1.8 to 4.4 ms, so the outcome would be at worst partially
+    reproduced.
+  deviations:
+  - Assumed, the laser epoch per cell. The claim's "each of the day's sessions is tried" is applied to
+    the two laser epochs of the one day 17 session, and each cell takes the epoch that matches, a
+    different one for each of the two day 17 cells; the criterion covers sessions, not epochs. The
+    exact matches to the printed precision make it likely that the paper did the same. The files do
+    not say how the epochs differ (both have the description N/A).''')
+
+# figs3
+rep('''- claim: figs3-stable-input-cell
   outcome: partially_reproduced
   assumed: true
   notebook: reproduce_jacobsen_2022.ipynb
@@ -166,1878 +1664,443 @@ Figure 5C uses. Each epoch and both together were run; the outcome takes the epo
   - 0.279
   - 1.613
   - 0.950
-  - 1.841
-  - 2.834
-  - 3.050
-  - 2.769
-  - 2.771
-  - 2.578
-  - 2.497
-[... 86 more lines not kept]
-```
+  - 1.841''','''- claim: figs3-stable-input-cell
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: claim:figs3-stable-input-cell
+  measured:
+  - 0.886
+  - 1.064
+  - 0.279
+  - 1.613
+  - 0.951
+  - 1.842''')
+rep('''  notes: The cell is found in all six sessions and is responsive in each under the onset reading,
+    with latencies of 2.50 to 3.05 ms. All six latencies and fidelities are within tolerance (day 14
+    session 2, 3.05 ms against 2.95 and 46.49% against 48.00; the other ten values are equal to the
+    printed ones). With the open-field rate over the tracked period, 17 of 18 values match; the day 14
+    session 2 rate is 0.899 Hz against 1.06 +/- 0.106, because that session's tracking runs 2722 s.
+    Over its first 1800 s the rate is 1.064 Hz and all 18 values match. Under the offset reading the
+    latencies are 1.44 to 1.99 ms, and 12 of 18 values match at most.
+  deviations:
+  - Assumed, the open-field duration. The claims file reads the rate as spikes over the session
+    duration, and the files do not mark the open-field part; it is taken as the tracked period (0 s to
+    the end of the position series), which is 1800 to 1801 s in eight sessions and 2722 s in day 14
+    session 2. The STAR Methods say the mouse explored the open field "for approximately 30 min"; a
+    30-min reading gives full reproduction. Asked of the paper's authors (findings).''',
+'''  notes: The cell is found in all six sessions and is responsive in each under the onset reading,
+    with latencies of 2.50 to 3.05 ms. With the open-field rate over the first 1800 s, all 18 values
+    are within tolerance (day 14 session 2, 1.064 Hz against 1.06, 3.05 ms against 2.95 and 46.49%
+    against 48.00; the other values are equal to the printed ones to their precision). Over the whole
+    tracked period the day 14 session 2 rate is 0.899 Hz against 1.06 +/- 0.106, because that
+    session's tracking runs 2722 s, and 17 of 18 values match, which would be partially reproduced.
+    Day 14 session 2 has 413 pulses; over the first 275 its latency and fidelity are 2.95 ms and
+    48.00% (132 of 275), the printed values. In day 15 session 1 the printed 68.71% is all 278 pulses
+    (the first 275 give 69.09%), so a fixed count of 275 does not explain every session. Under the
+    offset reading the latencies are 1.44 to 1.99 ms, and 12 of 18 values match at most.
+  deviations:
+  - Assumed, the open-field duration. The claims file reads the rate as spikes over the session
+    duration, and the files do not mark the open-field part. It is taken as the first 1800 s of the
+    position series. The STAR Methods ("In vivo electrophysiology") say the mouse explored the open
+    field "for approximately 30 min", and the position series lasts 1800 or 1801 s in eight sessions
+    and 2722 s in day 14 session 2, so 30 min is the open-field part that the text describes and
+    most files hold. The other reading, the whole tracked period, is shown and gives 17 of 18.
+    Asked of the paper's authors (findings). Changed after verifier round 1 from the tracked period.''')
+rep('''    to 0.998.
+  - Pulses as in fig5c-responsive-grid-cell.
+- claim: figs4-nonresponsive-cells''','''    to 0.998. This is an assumption, which the outcome also rests on.
+  - Pulses as in fig5c-responsive-grid-cell.
+- claim: figs4-nonresponsive-cells''')
 
-**Agent**
+# figs4
+rep('''    0.90. Over 32 binning, smoothing and speed filter choices the peak ranges from 4.58 to 13.92 Hz (8
+    within tolerance) and the mean vector length from 0.794 to 0.920; no choice gives a value within both
+    the 0.81 and the 0.90 tolerances together with a peak within tolerance (0 of 32). The mean vector
+    length of the spikes' head directions, without binning, is 0.880. So four of the six values and the
+    absence of a response hold under every reading.''',
+'''    0.90. Over 32 binning, smoothing and speed filter choices the peak ranges from 4.58 to 13.92 Hz and
+    the mean vector length from 0.794 to 0.920; 8 choices give both the mean vector length within 0.90
+    +/- 0.09 (0.897 to 0.910) and the peak within tolerance (8.29 to 9.72 Hz), and none gives a mean
+    vector length within the head direction score's 0.81 +/- 0.081 together with a peak within
+    tolerance. The 60-bin unsmoothed curve gives 0.912 (0.917 with a 5 cm/s speed filter). The mean
+    vector length of the spikes' head directions without binning, a measure neither paper names, is
+    0.880, within 0.81 +/- 0.081 (0.902 with the speed filter). So the six values can all fall within
+    tolerance only by mixing measures and binnings that neither paper nor the linked code gives; four
+    of the six values and the absence of a response hold under every reading.''')
+rep('''    Rowland et al. (2018), whose method the STAR Methods cite for both, define one as the other. The
+    paper's head direction score is not defined; asked of the paper's authors (findings).''',
+'''    Rowland et al. (2018), whose method the STAR Methods cite for both, define one as the other. The
+    paper's head direction score is not defined; asked of the paper's authors (findings), and asked of
+    a reader whether the claim can hold both values under the method its criterion names
+    (questions/jacobsen-2022.yaml).''')
 
-I've read the report, the protocol and the record. Next I'll read the claims file for the seven tested claims and the notebook.
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import yaml
-c=yaml.safe_load(open('claims/jacobsen-2022.yaml'))
-ids=['fig5c-functional-cell-types','fig5c-responsive-grid-cell','fig5c-example-cells','figs3-stable-input-cell','figs4-nonresponsive-cells','responsive-cells-at-19-days','mec-inputs-from-two-weeks']
-for cl in c['claims']:
-    if cl['id'] in ids:
-        print(yaml.safe_dump(cl,sort_keys=False,width=120))
-E
-```
-
-```
-id: fig5c-functional-cell-types
-statement: In mice with widespread RABV-ChR2-YFP expression, MEC recordings include grid, head direction and border cells,
-  so the network as a whole is not disrupted by the rabies expression.
-source: Results, The functional properties of input cells to birthdate-defined cell populations can be determined with optogenetics
-  in vivo, paragraph 3; Figures 5C and S4
-quote: We found several functional cell types, including grid, head direction, and border cells (Figures 5C and S4), indicating
-  that the network as a whole was not affected by the widespread rabies expression
-criterion: Open-field sessions of mice 58313 and 70375. Grid, head direction and border cells are classified with the scores
-  and thresholds of Rowland et al. (2018), which the STAR Methods cite for the analysis; this paper gives no score or threshold
-  of its own except that it shows a head direction score and mean vector length (Figure S4). Reproduced when at least one
-  unit of each of the three types is found. The example units named in the figures (grid cells T1 C89, 19 days, Figure 5C,
-  and T1 C50, 19 days, Figure S4; head direction cell T4 C16, 17 days; border cell T4 C50, 18 days; all mouse 58313) are reported
-  with their scores, when the dandiset's unit labels allow them to be found.
-
-id: fig5c-responsive-grid-cell
-statement: Among the cells that responded to laser stimulation with a 2 to 4 ms latency, a sign of direct ChR2 activation
-  and so of a monosynaptic projection to the hippocampus, were grid cells.
-source: Results, The functional properties of input cells to birthdate-defined cell populations can be determined with optogenetics
-  in vivo, paragraph 3; Figure 5C
-quote: Cells that responded robustly to laser stimulation with a 2- to 4-ms latency (demonstrating direct activation as opposed
-[... 201 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-head -c 6000 claims/jacobsen-2022.yaml; echo; cat entries/jacobsen-2022/mec_units.py | head -400; wc -l entries/jacobsen-2022/mec_units.py
-```
-
-```
-# Claims for Jacobsen, Nair, Obenhaus, Donato, Slettmoen, Moser & Moser (2022), "All-viral
-# tracing of monosynaptic inputs to single birthdate-defined neurons in the intact brain",
-# Cell Reports Methods 2, 100221, tested on DANDI:000230.
-#
-# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
-# 2026-11-15, protocol pilot-14 as stated in docs/protocol.md.
-#
-# Text read: the version of record (PDF supplied by a person, paper and supplement), as
-# paper/10.1016-j.crmeth.2022.100221.txt: main text, figure legends, STAR Methods, and the
-# supplement's Tables S1 and S2. The supplement's Figures S1 to S4 and their legends are images
-# in the PDF and do not appear in the text; they were read from PDF pages 23 to 26. Values read
-# from figures (pie charts of Figures 3 and 4, latency, fidelity and firing rates printed in
-# Figures 5C, S3 and S4) were read from the PDF and are marked as such. The quote checker cannot
-# find the p-values 0.0036 and 0.0317 (Figure S2A legend) because that legend is not in the
-# text; both were confirmed by reading PDF page 24.
-#
-# Code: the paper reports no original code ("This paper does not report original code"). The
-# STAR Methods say the electrophysiology was analysed "with custom Python code ... as reported
-# in Rowland et al. (2018)" (eLife 7, doi:10.7554/eLife.36664), and that head direction score and
-# mean vector length were calculated as described there. No repository is linked, so none was
-[... 460 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 400,422p entries/jacobsen-2022/mec_units.py; python - <<'E'
-import json
-nb=json.load(open('entries/jacobsen-2022/reproduce_jacobsen_2022.ipynb'))
-for i,c in enumerate(nb['cells']):
-    print(f"==== [{i}] {c['cell_type']} {c['metadata'].get('tags','')}")
-    print(''.join(c['source']))
-E
+# findings
+rep('''    arena or its positions are on a different scale; the files cannot tell which.''',
+'''    arena or its positions are on a different scale; the files cannot tell which. The stored speed
+    agrees with the speed from the positions in the same ratio on day 17 as on days 18 and 19 (0.93),
+    so it does not settle it.''')
+rep('''    Hz) and not the whole tracked period (0.899 Hz). Question for the authors, were open-field rates
+    computed over the first 30 min of each session?''',
+'''    Hz) and not the whole tracked period (0.899 Hz). The same session has 413 laser pulses, and its
+    printed latency and fidelity (2.95 ms, 48.00%) are those of the first 275 (3.05 ms and 46.49% over
+    all 413). Question for the authors, were open-field rates computed over the first 30 min of each
+    session, and the laser responses of that session over its first 275 pulses?''')
+open(p,"w").write(s)
+PYEOF
+python $TMPDIR/edit_rec.py && echo ok
 ```
 
 ```
-<persisted-output>
-Output too large (39.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/3ee524a1-2bdd-44f9-a835-1c673ba1dcd3/tool-results/blahz6qrz.txt
-
-Preview (first 2KB):
-        else:
-            shift = rng.uniform(SHUFFLE_MIN_S, T - SHUFFLE_MIN_S)
-        sh = np.sort((s + shift) % T) + t0
-        rows.append(scores(spike_samples(sh, of), of, occ_cache))
-    return pd.DataFrame(rows)
-
-
-def classify(spikes: np.ndarray, of: dict, rng_seed: int) -> dict:
-    """Scores, shuffle thresholds under both readings, and the classes of Rowland et al. (2018)."""
-    samples = spike_samples(spikes, of)
-    obs = scores(samples, of)
-    obs["hd_stability"] = hd_stability(samples, of)
-    out = dict(obs)
-    for k, reading in enumerate(("literal", "standard")):
-        sh = shuffled_scores(spikes, of, reading, np.random.default_rng(rng_seed + k))
-        thr = sh.quantile(SHUFFLE_PERCENTILE / 100.0)
-[... 21 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/3ee524a1-2bdd-44f9-a835-1c673ba1dcd3/tool-results/blahz6qrz.txt"
-}
-```
-
-```
-1	        else:
-2	            shift = rng.uniform(SHUFFLE_MIN_S, T - SHUFFLE_MIN_S)
-3	        sh = np.sort((s + shift) % T) + t0
-4	        rows.append(scores(spike_samples(sh, of), of, occ_cache))
-5	    return pd.DataFrame(rows)
-6	
-7	
-8	def classify(spikes: np.ndarray, of: dict, rng_seed: int) -> dict:
-9	    """Scores, shuffle thresholds under both readings, and the classes of Rowland et al. (2018)."""
-10	    samples = spike_samples(spikes, of)
-11	    obs = scores(samples, of)
-12	    obs["hd_stability"] = hd_stability(samples, of)
-13	    out = dict(obs)
-14	    for k, reading in enumerate(("literal", "standard")):
-15	        sh = shuffled_scores(spikes, of, reading, np.random.default_rng(rng_seed + k))
-16	        thr = sh.quantile(SHUFFLE_PERCENTILE / 100.0)
-17	        out[f"thr_grid_{reading}"] = thr["gridness"]
-18	        out[f"thr_mvl_{reading}"] = thr["mvl"]
-19	        out[f"thr_border_{reading}"] = thr["border"]
-20	        out[f"grid_{reading}"] = bool(obs["gridness"] > thr["gridness"])
-[... 581 more lines not kept]
+ok
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls paper/; grep -n -i -E "30 min|laser|pulse|mW|open field|head direction score|mean vector" paper/*.txt | head -80
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-sed -n 1215,1228p paper/*.txt; sed -n 1350,1364p paper/*.txt; grep -n -E "between ± 20|±20|20 s|archdata|Rowland" transcripts/jacobsen-2022/author.md | head -30
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/jacobsen-2022; grep -o -E ".{200}(between ± 20|± 20 s|head-direction score\)).{300}" author.md | head -8; grep -c "elifesciences\|WebFetch" author.md
+grep -h -A12 "^verifications:" attempts/*.yaml | head -30; grep -rn "reviewed:" attempts/*.yaml | head -3
 ```
 
 ```
-30°, 90° and 150°). The cell’s gridness score was defined as the highest minimum difference between group-1 and group-2 rotations in the entire set of successive circular samples. Mean vector length (head-direction score) ( Langston et al., 2010 ) Given the head-direction tuning map of a cell, if the bin i with orientation θ i expressed in radians is associated with a firing rate λ i , the mean vector length was computed as | ∑ λ i e i θ i ∑ λ i | where the sums were performed over all N directional bins and the mod
-or length as in Rowland et al.\n(2018); reproduced when the three units are not responsive (R-a) and the values are within\ntolerance. Rowland et al. (2018) define one quantity, \"Mean vector length (head-direction score)\";\nthe paper reports two different values. The mean vector length of the tuning map is computed as the\nhelper does (archdata code: 180 bins, sigma 2 bins, no speed filter), and other readings are shown:\nunsmoothed, speed-filtered, 6-degree bins, and the vector length of the head directions at sp
-2
-```
-
-**Agent calls Bash**
-
-```bash
-cd  curl -sL "https://elifesciences.org/articles/36664" -o $TMPDIR/rowland.html; ls -la $TMPDIR/rowland.html; python - <<'E'
-import re,html,os
-t=open(os.environ['TMPDIR']+'/rowland.html',encoding='utf8',errors='ignore').read()
-t=re.sub(r'<[^>]+>',' ',t); t=html.unescape(t); t=re.sub(r'\s+',' ',t)
-open(os.environ['TMPDIR']+'/rowland.txt','w').write(t)
-for kw in ['Shuffling','± 20','head-direction score','Border score','Gridness score','stability','Head-direction cells were','Border cells were','Grid cells were']:
-    for m in re.finditer(re.escape(kw),t):
-        print('##',kw,':',t[max(0,m.start()-200):m.start()+700]); print()
-E
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cat $TMPDIR/rowland.html | head -30; grep -o -E "https?://[a-zA-Z0-9./_?=&%-]*(36664|europepmc|ncbi)[a-zA-Z0-9./_?=&%-]*" transcripts/jacobsen-2022/author.md | sort | uniq -c | head
-```
-
-```
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self' data:; media-src 'self' data:; object-src 'none'; style-src 'self' 'sha256-o4vzfmmUENEg4chMjjRP9EuW9ucGnGIGVdbl8d0SHQQ='; script-src 'self' 'sha256-a9bHdQGvRzDwDVzx8m+Rzw+0FHZad8L0zjtBwkxOIz4=';"
-    />
-    <link
-      href="/_fs-ch-1T1wmsGaOgGaSxcX/assets/inter-var.woff2"
-      rel="preload"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link href="/_fs-ch-1T1wmsGaOgGaSxcX/assets/styles.css" rel="stylesheet" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Client Challenge</title>
-    <style>
-      #loading-error {
-        font-size: 16px;
+verifications:
+- date: '2026-12-03'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module tappy.py and the claims file, with the paper's full text. The verifier re-ran parts of
+    the analysis (evaluate and welch_anova on pure-noise features, a hand-written Welch ANOVA, synthetic
+    separable data) and checked the nqmitcsxpd file list. It had no attempt record. Its report is
+    transcripts/adams-2017/verifier-1-report.md.
+  results:
+  - claim: table3-all-participants
+    agrees: true
+    outcome: reproduced
+--
+verifications:
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The first executed notebook with the conclusion cells and the summary removed, the helper module and
+    the claims file, with the paper''s full text. The verifier checked the CRCNS bucket listing for the blocked
 [... 13 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-curl -sL "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6140717/fullTextXML" -o $TMPDIR/rowland.xml; ls -la $TMPDIR/rowland.xml; python - <<'E'
-import re,html,os
-t=open(os.environ['TMPDIR']+'/rowland.xml',encoding='utf8',errors='ignore').read()
-t=re.sub(r'<[^>]+>',' ',t); t=html.unescape(t); t=re.sub(r'\s+',' ',t)
-open(os.environ['TMPDIR']+'/rowland.txt','w').write(t)
-for kw in ['± 20','Mean vector length (head','Border score','Gridness score','first and second half','Head-direction cells were','Border cells were','Grid cells were','95th percentile']:
-    for m in re.finditer(re.escape(kw),t):
-        print('##',kw,':',t[max(0,m.start()-300):m.start()+600]); print()
-E
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && rm -rf archdata && git clone -q https://github.com/davidcrowland/archdata && cd archdata && git checkout -q 945226315bafe6ce68fcbd4c75a589fba0a8eca1 && grep -rn -i -E "shuffl|roll|random" --include=*.py . | head -30
-```
-
-```
-./analysis_helpers/tracking.py:162:    mov_angle_first = first_session['mov_angle'][first_session['speed']>20].values # filter at 20 cm/s speed (that's quite random)
-./analysis_helpers/stimulus.py:284:def rolling_sum(a, n) :
-./analysis_helpers/stimulus.py:290:def shuffle_timestamps(collected_spikes,iterations,ms_window,stim_length,cut_off_stimulus):
-./analysis_helpers/stimulus.py:291:    max_rolling_all= []
-./analysis_helpers/stimulus.py:292:    min_rolling_all= []
-./analysis_helpers/stimulus.py:293:    pbar_shuffle = tqdm(total=int(iterations))
-./analysis_helpers/stimulus.py:296:        pbar_shuffle.update(1)
-./analysis_helpers/stimulus.py:297:        pbar_shuffle.set_description('Shuffling')
-./analysis_helpers/stimulus.py:298:        shuffled = np.zeros((collected_spikes.shape[0],2*ms_window))
-./analysis_helpers/stimulus.py:300:            shuffled[row,:] = np.random.permutation(collected_spikes[row+1,collected_spikes.shape[1]/2-ms_window:collected_spikes.shape[1]/2+ms_window])
-./analysis_helpers/stimulus.py:301:        sum_shuffled = np.sum(shuffled,axis=0)
-./analysis_helpers/stimulus.py:302:        sum_roll_shuffled = rolling_sum(sum_shuffled,n=[3 if stim_length < cut_off_stimulus else 100][0]) # XX ms bins (adjacent)
-./analysis_helpers/stimulus.py:303:        idx_max= np.argmax(sum_roll_shuffled[ms_window:])
-./analysis_helpers/stimulus.py:304:        idx_min= np.argmin(sum_roll_shuffled[ms_window:])
-./analysis_helpers/stimulus.py:306:        max_roll = sum_roll_shuffled[ms_window+idx_max]
-./analysis_helpers/stimulus.py:307:        min_roll = sum_roll_shuffled[ms_window+idx_min]
-./analysis_helpers/stimulus.py:309:        max_rolling_all.append(max_roll)
-./analysis_helpers/stimulus.py:310:        min_rolling_all.append(min_roll)
-./analysis_helpers/stimulus.py:311:    pbar_shuffle.close()
-./analysis_helpers/stimulus.py:312:    ninetynine_max = np.percentile(max_rolling_all, 99.9)
-[... 11 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/archdata && grep -rn -i -E "def .*(hd|head|mvl|vector|tuning|border)|hd_score|mean_vector|peak_rate|bins_angular|sigma_hd" --include=*.py . | grep -v misshapen | head -40; ls analysis_helpers/parameters | head
-```
-
-```
-./analysis_helpers/spatial_maps.py:25:def hd_tuning_curve(tracking_session, spiket_tracking_session, speed_cutoff,timebase_pos):
-./analysis_helpers/spatial_maps.py:52:def tuning_curve_stats(bins_angle_center,hist_angle_smooth):
-./analysis_helpers/spatial_maps.py:58:def resultant_vector_length(alpha, w=None, d=None, axis=None,
-./analysis_helpers/lfp.py:171:def stats_phase_tuning(eeg_df_session,spiket_tracking_session,sample_rate_eeg,theta_range):
-./database_helpers/create_tables.py:301:def create_table_phase_tuning():
-./database_helpers/create_tables.py:440:def create_table_hd_tuning():
-./database_helpers/write2tables.py:248:def to_tracking_table(analysis_ts,session_name,n_drive_user,animal_id,session_ts, tracking_session, px_to_cm, head_offset, head_offset_var, speed_cutoff):
-./database_helpers/write2tables.py:320:def to_phase_tuning_table(cluster_no,analysis_ts,tetrode_no,session_name,filename,n_drive_user,animal_id,session_ts, bins_angle_center_phase, hist_angle_smooth_phase,  phase_stats, rayleigh_p, spike_trig_LFP,theta_range):
-./database_helpers/write2tables.py:437:def to_hd_tuning_table(cluster_no,analysis_ts,tetrode_no,session_name,filename,n_drive_user,animal_id,session_ts, bins_angle_center,hist_angle_smooth,tc_stats):
-./postgres_analysis_helpers/list_dicts.py:176:            'peak_rate_bnt':                    'peak_rate_bnt',
-./postgres_analysis_helpers/circstat_functions.py:5:def resultant_vector_length(alpha, w=None, d=None, axis=None,
-./postgres_analysis_helpers/general.py:71:def draw_path_spike_plots(df,column_names,number_plots,speed_cutoff=5.,offset=0,plot_hd=False, clr='r'):
-./postgres_analysis_helpers/general.py:144:        peakRate = np.around(df['peak_rate_bnt'].iloc[row],decimals = 1)
-./postgres_analysis_helpers/general.py:193:def draw_tuning_curves(df,column_names,number_plots,offset,zero_location,clr='k'):
-params_davidcr
-params_horsto
-params_ragnihiij
-params_valentno
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/archdata && sed -n 1,80p analysis_helpers/spatial_maps.py; grep -n -i -E "mvl|tc_stats|hd_score|bnt|mean_vector|vector" database_helpers/create_tables.py | head -30; sed -n 170,200p postgres_analysis_helpers/list_dicts.py
-```
-
-```
-# create spatial plots / maps
-
-import pandas as pd
-import numpy as np
-import math
-from scipy.signal import savgol_filter
-from scipy.stats import pearsonr
-
-from scipy.ndimage import filters
-from scipy.ndimage.filters import gaussian_filter,gaussian_filter1d
-
-from scipy.stats import circmean,circvar
-
-from matplotlib import pyplot as plt
-
-from skimage import measure
-from skimage.transform import rotate
-import cv2
-
-import sys
-[... 96 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 1352,1362p paper/*.txt | cut -c1-1200; grep -n -i "S3\b\|Figure S3" paper/*.txt | head
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-date -u; ls executed/jacobsen-2022/ 2>/dev/null; python - <<'E'
-import json
-nb=json.load(open('executed/jacobsen-2022/reproduce_jacobsen_2022.ipynb'))
-for i in [1,10,11,25,34]:
-    for o in nb['cells'][i].get('outputs',[]):
-        print(i, ''.join(o.get('text',''))[:3000])
-E
-```
-
-```
-Sun Nov 15 03:58:44 UTC 2026
-reproduce_jacobsen_2022.ipynb
-result.json
-1 loaded 9 files from dandiset 000230 version 0.220506.1516 in 11 s
-12 units
-
-10 classified 12 units in 54 s, 200 shuffles per unit and reading
-
-11 subject  day  session   unit  of_spikes  gridness  thr_grid_literal  thr_grid_standard   mvl  hd_stability  thr_mvl_literal  thr_mvl_standard  border  thr_border_literal  thr_border_standard
-  58313   17        1 T1 C52        546    -0.105             0.652              0.584 0.075         0.173            0.115             0.118   0.460               0.490                0.524
-  58313   17        1 T1 C57      22806    -0.168             0.460              0.555 0.063         0.022            0.093             0.086   0.466               0.493                0.503
-  58313   17        1 T4 C16       1885     0.282             0.905              0.570 0.912         0.972            0.762             0.225   0.429               0.527                0.577
-  58313   18        2 T4 C50       3047    -0.434            -0.004              0.601 0.343         0.418            0.452             0.212   0.656               0.663                0.555
-  58313   19        1 T1 C50       1397     0.996             0.821              0.724 0.073         0.225            0.084             0.107  -0.129               0.495                0.519
-  58313   19        1 T1 C89       1977     0.854             0.766              0.563 0.040         0.077            0.127             0.159  -1.000               0.526                0.561
-  70375   14        1 T3 C43       1594    -0.257             0.634              0.570 0.079         0.211            0.122             0.076   0.304               0.524                0.516
-  70375   14        2 T3 C20       2448     0.094             0.571              0.556 0.047        -0.070            0.078             0.060   0.474               0.501                0.502
-  70375   15        1 T3 C17        502    -0.012             
-[... 32 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/jacobsen-2022 && python - <<'E'
-import pickle, os, time, numpy as np
-import mec_units as mu
-t=time.time()
-ss=mu.load_all()
-pickle.dump(ss,open(os.environ['TMPDIR']+'/ss.pkl','wb'))
-print(time.time()-t)
-from dandi.dandiapi import DandiAPIClient
-with DandiAPIClient() as c:
-    for v in c.get_dandiset("000230").get_versions():
-        d=c.get_dandiset("000230",v.identifier)
-        paths=sorted(a.path for a in d.get_assets())
-        print(v.identifier, v.created, len(paths), sorted({p.split('/')[0] for p in paths}))
-E
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-ModuleNotFoundError: No module named 'numpy'
-```
-
-**Agent calls Bash**
-
-```bash
-ls -a; ls .venv* envs 2>/dev/null | head; grep -n "venv\|def run\|def check" tools/entry.py | head -30
-```
-
-```
-.
-..
-.bash_profile
-.bashrc
-.claude
-.env
-.env.development
-.env.development.local
-.env.local
-.env.production
-.env.production.local
-.env.test
-.env.test.local
-.git
-.gitconfig
-.github
-.gitignore
-.gitmodules
-.idea
-.mcp.json
-[... 45 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-ls -a executed/jacobsen-2022/; ls executed/jacobsen-2022/.venv/bin/python && cd entries/jacobsen-2022 && ../../executed/jacobsen-2022/.venv/bin/python - <<'E'
-import pickle, os, time, numpy as np
-import mec_units as mu
-t=time.time()
-ss=mu.load_all()
-pickle.dump(ss,open(os.environ['TMPDIR']+'/ss.pkl','wb'))
-print(time.time()-t)
-from dandi.dandiapi import DandiAPIClient
-with DandiAPIClient() as c:
-    for v in c.get_dandiset("000230").get_versions():
-        d=c.get_dandiset("000230",v.identifier)
-        paths=sorted(a.path for a in d.get_assets())
-        print(v.identifier, v.created, len(paths), sorted({p.split('/')[0] for p in paths}))
-E
-```
-
-```
-.
-..
-.clean-run.json
-.venv
-reproduce_jacobsen_2022.ipynb
-result.json
-executed/jacobsen-2022/.venv/bin/python
-17.342277765274048
-draft 2022-04-04 10:16:48.290790+00:00 9 ['sub-58313', 'sub-70375']
-0.220422.0713 2022-04-22 07:13:15.578833+00:00 9 ['sub-13f5788208822c35-0', 'sub-8931a088caf410cf-0']
-0.220426.0814 2022-04-26 08:14:01.799288+00:00 18 ['sub-13f5788208822c35-0', 'sub-58313', 'sub-70375', 'sub-8931a088caf410cf-0']
-0.220426.1130 2022-04-26 11:30:13.933775+00:00 9 ['sub-58313', 'sub-70375']
-0.220506.1516 2022-05-06 15:16:17.714944+00:00 9 ['sub-58313', 'sub-70375']
-```
-
-**Agent calls Bash**
-
-```bash
-../../executed/jacobsen-2022/.venv/bin/python - <<'E'
-import pickle, os, numpy as np, pandas as pd
-import mec_units as mu
-ss=pickle.load(open(os.environ['TMPDIR']+'/ss.pkl','rb'))
-s=[s for s in ss if s['subject']=='58313' and s['day']==17][0]
-print(s['epochs'].to_string())
-on,off=s['ttl_on'],s['ttl_off']
-for k,ep in s['epochs'].iterrows():
-    m=(on>=ep.start)&(on<=ep.stop)
-    d=(off-on)[m]*1000
-    print(k, m.sum(), 'first event ms',d[0].round(1), 'pulse ms median',np.median(d[1:]).round(4),'range',d[1:].min().round(4),d[1:].max().round(4), 'isi', np.unique(np.round(np.diff(on[m][1:]),3)))
-    for u in s['units']:
-        sp=u['spikes']; n=((sp>=ep.start)&(sp<=ep.stop)).sum()
-        print('   ',u['unit_id'], 'spikes in epoch',n, 'rate',round(n/(ep.stop-ep.start),2))
-print(s['description'])
-# other files pulse widths
-for t in ss:
-    on,off=t['ttl_on'],t['ttl_off']; d=(off-on); d=d[d<0.005]*1000
-    print(t['subject'],t['day'],t['session_no'],np.median(d).round(4), list(t['epochs'].task_desc))
-E
-```
-
-```
-start    stop       task task_desc        arena
-0  2245.0  2365.0  PhotoStim       N/A  holding_box
-1  2384.0  2505.0  PhotoStim       N/A  holding_box
-0 276 first event ms 809.6 pulse ms median 1.0625 range 1.0 1.125 isi [0.1   2.102]
-    1052 spikes in epoch 78 rate 0.65
-    1057 spikes in epoch 1527 rate 12.72
-    4016 spikes in epoch 278 rate 2.32
-1 276 first event ms 1523.6 pulse ms median 1.0625 range 1.0 1.0625 isi [0.1   2.102]
-    1052 spikes in epoch 56 rate 0.46
-    1057 spikes in epoch 1202 rate 9.93
-    4016 spikes in epoch 45 rate 0.37
-Day 17 after rabies injection, session 1
-Note: Only a curated subset of tasks and/or units are exported for this session in this NWB file. For a complete dataset, please reach out to the author(s).
-58313 17 1 1.0625 ['N/A', 'N/A']
-58313 18 2 1.0625 ['Mouse58313_20170321_02_10Hz20mW']
-58313 19 1 1.0625 ['Mouse58313_20170322_01_10Hz20mW']
-70375 14 1 1.0625 ['Mouse70375_20170316_01_10Hz20mW']
-70375 14 2 1.0625 ['Mouse70375_20170316_02_10Hz20mW']
-70375 15 1 1.0625 ['Mouse70375_20170317_01_10Hz20mW']
-70375 15 2 1.0625 ['Mouse70375_20170317_02_10Hz20mW']
-[... 2 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-../../executed/jacobsen-2022/.venv/bin/python - <<'E'
-import re
-p='mec_units.py'; t=open(p).read()
-t=t.replace('''def open_field(session: dict) -> dict:
-    """Smoothed positions and speed as in the archdata code (tracking.py), on the open-field span."""
-    xy = session["pos"]
-''','''def open_field(session: dict, max_s: float | None = None) -> dict:
-    """Smoothed positions and speed as in the archdata code (tracking.py), on the open-field span.
-    `max_s` keeps only the first `max_s` seconds of the position series (the reading of the open
-    field as the Methods' "approximately 30 min"); None keeps the whole series (the assumption)."""
-    xy, hd, t = session["pos"], session["hd"], session["t_pos"]
-    if max_s is not None:
-        n = int(round(max_s * session["pos_rate"]))
-        xy, hd, t = xy[:n], hd[:n], t[:n]
-''')
-t=t.replace('''    speed = ndimage.gaussian_filter1d(speed, SPEED_SIGMA_SAMPLES)
-    t = session["t_pos"]
-    return {"t": t, "x": xs, "y": ys, "hd": session["hd"] % (2 * np.pi), "speed": speed,''','''    speed = ndimage.gaussian_filter1d(speed, SPEED_SIGMA_SAMPLES)
-    return {"t": t, "x": xs, "y": ys, "hd": hd % (2 * np.pi), "speed": speed,''')
-t=t.replace('''def hd_tuning(samples: np.ndarray, of: dict, sel: np.ndarray | None = None, smooth: bool = True):
-    """Head-direction tuning (Hz) in 180 bins, smoothed circularly with sigma 2 bins (archdata
-    hd_tuning_curve; it applies no speed filter). `sel` restricts tracking samples (for halves)."""
-    hd = of["hd"]
-    if sel is None:
-        sel = np.ones(len(hd), bool)
-    edges = np.linspace(0, 2 * np.pi, HD_BINS + 1)''','''def hd_tuning(samples: np.ndarray, of: dict, sel: np.ndarray | None = None, smooth: bool = True,
-              n_bins: int = HD_BINS, sigma: float = HD_SIGMA_BINS):
-    """Head-direction tuning (Hz) in 180 bins, smoothed circularly with sigma 2 bins (archdata
-    hd_tuning_curve; it applies no speed filter). `sel` restricts tracking samples (for halves).
-    `n_bins` and `sigma` are changed only to show other readings of the tuning curve."""
-    hd = of["hd"]
-    if sel is None:
-        sel = np.ones(len(hd), bool)
-    edges = np.linspace(0, 2 * np.pi, n_bins + 1)''')
-t=t.replace('''    if smooth:
-        tc = ndimage.gaussian_filter1d(np.tile(tc, 3), HD_SIGMA_BINS, mode="nearest")[HD_BINS:2 * HD_BINS]
-    centers = edges[:-1] + np.pi / HD_BINS''','''    if smooth and sigma > 0:
-        tc = ndimage.gaussian_filter1d(np.tile(tc, 3), sigma, mode="nearest")[n_bins:2 * n_bins]
-    centers = edges[:-1] + np.pi / n_bins''')
-open(p,'w').write(t)
-E
-grep -n "max_s\|n_bins\|sigma > 0" mec_units.py
-```
-
-```
-203:def open_field(session: dict, max_s: float | None = None) -> dict:
-205:    `max_s` keeps only the first `max_s` seconds of the position series (the reading of the open
-208:    if max_s is not None:
-209:        n = int(round(max_s * session["pos_rate"]))
-322:              n_bins: int = HD_BINS, sigma: float = HD_SIGMA_BINS):
-325:    `n_bins` and `sigma` are changed only to show other readings of the tuning curve."""
-329:    edges = np.linspace(0, 2 * np.pi, n_bins + 1)
-336:    if smooth and sigma > 0:
-337:        tc = ndimage.gaussian_filter1d(np.tile(tc, 3), sigma, mode="nearest")[n_bins:2 * n_bins]
-338:    centers = edges[:-1] + np.pi / n_bins
-365:    min_bins = FIELD_MIN_AREA_CM2 / BIN_CM ** 2
-366:    fields = [k for k in range(1, n + 1) if (lab == k).sum() >= min_bins]
-```
-
-**Agent calls Bash**
-
-```bash
-../../executed/jacobsen-2022/.venv/bin/python - <<'E'
-import pickle, os, numpy as np, pandas as pd, time
-import mec_units as mu
-ss=pickle.load(open(os.environ['TMPDIR']+'/ss.pkl','rb'))
-s=[s for s in ss if s['subject']=='58313' and s['day']==17][0]
-of=mu.open_field(s); u=[u for u in s['units'] if u['unit_id']==4016][0]
-smp=mu.spike_samples(u['spikes'],of); fast=of['speed']>mu.SPEED_CUTOFF_CM_S
-rows=[]
-for deg in (2,3,6,10):
-    nb=360//deg
-    for sig_deg in (0,2,4,6,10,14,20):
-        sig=sig_deg/deg
-        for spd,sel in (('all',None),('>5',fast)):
-            c,tc=mu.hd_tuning(smp,of,sel=sel,n_bins=nb,sigma=sig)
-            rows.append(dict(bin_deg=deg,sigma_deg=sig_deg,speed=spd,mvl=round(mu.mean_vector_length(c,tc),3),peak=round(tc.max(),2)))
-d=pd.DataFrame(rows); print(d.pivot_table(index=['bin_deg','speed'],columns='sigma_deg',values='peak').to_string())
-print(d.pivot_table(index=['bin_deg','speed'],columns='sigma_deg',values='mvl').to_string())
-print('spike vector all', np.abs(np.mean(np.exp(1j*of['hd'][smp]))), 'speed>5', np.abs(np.mean(np.exp(1j*of['hd'][smp[fast[smp]]]))))
-t=time.time()
-for r,k in (('literal',0),('standard',1)):
-    sh=mu.shuffled_scores(u['spikes'],of,r,np.random.default_rng(1000+10*2+k))
-    print(r, sh.mvl.quantile([0.05,0.5,0.95,0.99]).round(3).tolist(), sh.mvl.max().round(3))
-print(time.time()-t)
-E
-```
-
-```
-entries/jacobsen-2022/mec_units.py:289: RuntimeWarning: Mean of empty slice
-  prof = np.array([np.nanmean(ac[(dist >= k) & (dist < k + 1)]) for k in range(max_r)])
-entries/jacobsen-2022/mec_units.py:289: RuntimeWarning: Mean of empty slice
-  prof = np.array([np.nanmean(ac[(dist >= k) & (dist < k + 1)]) for k in range(max_r)])
-sigma_deg         0      2      4      6      10    14    20
-bin_deg speed                                               
-2       >5     14.69  13.71  12.83  11.90  10.27  8.83  7.12
-        all    13.92  12.21  10.62   9.72   8.61  7.55  6.19
-3       >5     15.40  14.11  12.84  11.89  10.23  8.79  7.11
-        all    13.10  11.89  10.57   9.71   8.60  7.54  6.20
-6       >5     12.90  12.84  12.35  11.74  10.23  8.81  7.11
-        all    10.77  10.70   9.74   9.41   8.41  7.40  6.12
-10      >5     12.08  12.08  11.83  11.01   9.64  8.50  6.98
-        all    10.21  10.21   9.91   8.94   8.29  7.40  6.13
-sigma_deg         0      2      4      6      10     14     20
-bin_deg speed                                                 
-2       >5     0.931  0.931  0.929  0.926  0.917  0.904  0.876
-        all    0.914  0.913  0.912  0.909  0.900  0.887  0.860
-3       >5     0.930  0.929  0.927  0.925  0.916  0.902  0.875
-        all    0.915  0.914  0.913  0.910  0.901  0.888  0.861
-[... 8 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-../../executed/jacobsen-2022/.venv/bin/python - <<'E' 2>&1 | grep -v Warning | grep -v prof
-import pickle, os, numpy as np, pandas as pd, time
-import mec_units as mu
-ss=pickle.load(open(os.environ['TMPDIR']+'/ss.pkl','rb'))
-t=time.time(); rows=[]
-k=0
-for s in ss:
-    full=mu.open_field(s); cut=mu.open_field(s,1800)
-    for u in s['units']:
-        c=mu.classify(u['spikes'],cut,rng_seed=1000+10*k) if s['subject']=='70375' and s['day']==14 and s['session_no']==2 else {}
-        rows.append(dict(subj=s['subject'],day=s['day'],ses=s['session_no'],u=u['unit_id'],dur_full=full['duration'],dur_cut=cut['duration'],
-             rate_full=round(mu.open_field_rate(u['spikes'],full),3),rate_cut=round(mu.open_field_rate(u['spikes'],cut),3),**{kk:c[kk] for kk in c if kk.startswith(('grid','hd_','border','mvl','thr'))}))
-        k+=1
-print(pd.DataFrame(rows).round(3).to_string()); print(time.time()-t)
-E
-```
-
-```
-subj  day  ses     u  dur_full  dur_cut  rate_full  rate_cut  gridness    mvl  border  hd_stability  thr_grid_literal  thr_mvl_literal  thr_border_literal grid_literal hd_literal border_literal  thr_grid_standard  thr_mvl_standard  thr_border_standard grid_standard hd_standard border_standard
-0   58313   17    1  1052    1800.0   1800.0      0.303     0.303       NaN    NaN     NaN           NaN               NaN              NaN                 NaN          NaN        NaN            NaN                NaN               NaN                  NaN           NaN         NaN             NaN
-1   58313   17    1  1057    1800.0   1800.0     12.670    12.670       NaN    NaN     NaN           NaN               NaN              NaN                 NaN          NaN        NaN            NaN                NaN               NaN                  NaN           NaN         NaN             NaN
-2   58313   17    1  4016    1800.0   1800.0      1.047     1.047       NaN    NaN     NaN           NaN               NaN              NaN                 NaN          NaN        NaN            NaN                NaN               NaN                  NaN           NaN         NaN             NaN
-3   58313   18    2  4050    1801.0   1800.0      1.692     1.693       NaN    NaN     NaN           NaN               NaN              NaN                 NaN          NaN        NaN            NaN                NaN               NaN                  NaN           NaN         NaN             NaN
-4   58313   19    1  1050    1800.0   1800.0      0.776     0.776       NaN    NaN     NaN           NaN               NaN              NaN                 NaN          NaN        NaN            NaN                NaN               NaN                  NaN           NaN         NaN             NaN
-5   58313   19    1  1089    1800.0   1800.0      1.098     1.098       NaN    NaN     NaN           NaN               NaN              NaN                 NaN          NaN        NaN            NaN             
-[... 7 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-../../executed/jacobsen-2022/.venv/bin/python - <<'E'
-import json
-p='reproduce_jacobsen_2022.ipynb'
-nb=json.load(open(p))
-C=nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def setsrc(i,s): C[i]['source']=s.splitlines(keepends=True)
-def mk(kind,s,tags=None):
-    c={'cell_type':kind,'metadata':({'tags':tags} if tags else {}),'source':s.splitlines(keepends=True)}
-    if kind=='code': c.update(outputs=[],execution_count=None)
-    return c
-old="""published one, so it is pinned. Earlier versions (0.220422.0713, 0.220426.0814, 0.220426.1130) predate
-the paper's citation and are not used; the draft has the same 9 assets and total size."""
-assert old in src(0)
-setsrc(0,src(0).replace(old,"""published one, so it is pinned. The earlier versions are listed in the data check: 0.220422.0713 holds
-the 9 sessions under hashed subject ids, 0.220426.0814 holds 18 assets (the 9 sessions under the real
-subject ids and again under the hashed ones), and 0.220426.1130 and the draft hold the same 9 paths as
-the pinned version."""))
-# versions cell after cell 8
-ver=mk('code','''# Versions of the dandiset: number of assets and subject folders in each.
-from dandi.dandiapi import DandiAPIClient
-with DandiAPIClient() as client:
-    for v in client.get_dandiset(mu.DANDISET_ID).get_versions():
-        paths = sorted(a.path for a in client.get_dandiset(mu.DANDISET_ID, v.identifier).get_assets())
-        print(f"{v.identifier:14s} created {str(v.created)[:10]}: {len(paths)} assets, subject folders "
-              f"{sorted({p.split('/')[0] for p in paths})}")
-''',['sanity'])
-verm=mk('markdown','''Version 0.220426.0814 holds 18 assets: the nine sessions under the subject ids 58313 and 70375 and the
-same nine under the hashed ids of version 0.220422.0713. The pinned version, 0.220426.1130 and the
-draft hold the nine sessions once.''')
-# open-field markdown cell 6
-old6="""day 14 session 2 of 70375 (2722 s). The open field is taken as the span of the position series; in eight of nine files there are
-spikes after it and before the first laser epoch, so the recording continued between the two parts."""
-assert old6 in src(6)
-setsrc(6,src(6).replace(old6,"""day 14 session 2 of 70375 (2722 s). In eight of nine files there are spikes after the position series
-ends and before the first laser epoch, so the recording continued between the two parts.
-
-The files mark no open-field epoch, so where it starts and ends is a choice. It is taken as the whole
-position series, an assumption: that is the open-field recording the files hold, and the Methods give
-its length only as "approximately 30 min", ending when the animal "was satisfied and stopped eating".
-The other reading, the first 1800 s of each position series, is run for every session in the
-fig5c-functional-cell-types section; it differs from the whole series only in day 14 session 2 of
-70375."""))
-# Rowland shuffle quote cell 9
-old9="""least 20 s). Each unit has its own seeded generator."""
-assert old9 in src(9)
-setsrc(9,src(9).replace(old9,"""least 20 s). Each unit has its own seeded generator. The passage of Rowland et al. (2018), Materials
-and methods, "Classification of cells into functional classes", reads: "For each permutation, the
-entire sequence of spikes fired by the cell was time-shifted along the animal's path by a random
-interval between ± 20 s, with the end of the session wrapped to the beginning. Time shifts varied
-randomly between permutations and between cells. From the shuffled distribution, we calculated the
-95th percentile and used this value as a threshold". The analysis code it links (archdata, commit
-9452263) has no spatial shuffle, so it does not settle the interval. A shift of under 20 s leaves the
-spike train close to the observed one, so its 95th percentile sits near the observed score (for the
-head direction cell T4 C16, 0.762 against an observed 0.912, printed below); the standard shuffle,
-shifts of at least 20 s, is adopted as an assumption, and both are shown."""))
-of30=mk('code','''# The other reading of the open-field span: the first 1800 s of each position series ("approximately
-# 30 min", STAR Methods). Rates and classes of every unit under it, beside the whole series. Same seeds.
-t0 = time.time()
-rows30 = []
-for k, x in enumerate(units):
-    of30 = mu.open_field(x["s"], max_s=1800)
-    x["of30"] = of30
-    c = mu.classify(x["unit"]["spikes"], of30, rng_seed=1000 + 10 * k)
-    rows30.append({"subject": x["subject"], "day": x["day"], "session": x["session"], "unit": x["label"],
-                   "of_s_whole": x["s"]["of"]["duration"], "of_s_1800": of30["duration"],
-                   "rate_whole": round(mu.open_field_rate(x["unit"]["spikes"], x["s"]["of"]), 3),
-                   "rate_1800": round(mu.open_field_rate(x["unit"]["spikes"], of30), 3), **c})
-cls30 = pd.DataFrame(rows30)
-print(f"classified {len(cls30)} units on the first 1800 s in {time.time() - t0:.0f} s")
-print(cls30[["subject", "day", "session", "unit", "of_s_whole", "of_s_1800", "rate_whole", "rate_1800",
-             "gridness", "mvl", "hd_stability", "border", "thr_border_literal", "thr_border_standard"]].round(3).to_string(index=False))
-cmp = cls[["subject", "day", "session", "unit"]].copy()
-for reading in ("literal", "standard"):
-    for t in ("grid", "hd", "border"):
-        cmp[f"{t}_{reading}_whole"] = cls[f"{t}_{reading}"]
-        cmp[f"{t}_{reading}_1800"] = cls30[f"{t}_{reading}"]
-changed = [(r.subject, r.day, r.session, r.unit, c) for r in cmp.itertuples() for c in ("grid", "hd", "border")
-           for reading in ("literal", "standard") if getattr(r, f"{c}_{reading}_whole") != getattr(r, f"{c}_{reading}_1800")]
-print("Classes that differ between the whole series and the first 1800 s:", changed if changed else "none")
-for reading in ("literal", "standard"):
-    print(f"first 1800 s, {reading} shuffle: grid {int(cls30[f'grid_{reading}'].sum())}, head direction "
-          f"{int(cls30[f'hd_{reading}'].sum())}, border {int(cls30[f'border_{reading}'].sum())}")
-# Shuffle distribution of the mean vector length for T4 C16 (whole series), with the seeds classify used.
-k16 = [k for k, x in enumerate(units) if x["subject"] == "58313" and x["label"] == "T4 C16"][0]
-for j, reading in enumerate(("literal", "standard")):
-    sh = mu.shuffled_scores(units[k16]["unit"]["spikes"], units[k16]["s"]["of"], reading, np.random.default_rng(1000 + 10 * k16 + j))
-    q = sh.mvl.quantile([0.05, 0.5, 0.95, 0.99])
-    print(f"T4 C16 shuffled MVL, {reading}: 5th {q.iloc[0]:.3f}, median {q.iloc[1]:.3f}, 95th {q.iloc[2]:.3f}, "
-          f"99th {q.iloc[3]:.3f}, max {sh.mvl.max():.3f} (observed {cls.mvl.iloc[k16]:.3f})")
-''',['claim:fig5c-functional-cell-types'])
-# insert: of30 after cell 11; versions after cell 8. Do from the end.
-C.insert(12, of30)
-C.insert(9, verm); C.insert(9, ver)
-json.dump(nb,open(p,'w'),indent=1)
-for i,c in enumerate(C): print(i, c['cell_type'], c['metadata'].get('tags',''), ''.join(c['source'])[:60].replace('\n',' '))
-E
-```
-
-```
-0 markdown  # Reproducing Jacobsen et al. (2022) from dandiset 000230  *
-1 code  import hashlib import time import warnings  import matplotli
-2 markdown  ## Data check  Each check of the metadata against the values
-3 code ['sanity'] rows = [] for s in sessions:     dur = s["ttl_off"] - s["ttl
-4 markdown  The session descriptions give the day after the rabies injec
-5 code ['sanity'] rows = [] for s in sessions:     of = s["of"]     pos = s["p
-6 markdown  Positions are in cm (values within about -5 to 158 cm) and s
-7 code ['sanity'] # Clock check: spikes and laser TTLs. If the TTL times share
-8 markdown  For the units that respond, fidelity after the true pulses (
-9 code ['sanity'] # Versions of the dandiset: number of assets and subject fol
-10 markdown  Version 0.220426.0814 holds 18 assets: the nine sessions und
-11 markdown  ## fig5c-functional-cell-types  > In mice with widespread RA
-12 code  t0 = time.time() cls_rows = [] for k, x in enumerate(units):
-13 code ['claim:fig5c-functional-cell-types'] cols = ["subject", "day", "session", "unit", "of_spikes", "g
-14 code ['claim:fig5c-functional-cell-types'] # The other reading of the open-field span: the first 1800 s
-15 code ['claim:fig5c-functional-cell-types'] # Rate maps and head-direction tuning of the four named unit
-16 markdown  **Result: reproduced, resting on an assumption.** Under the 
-17 markdown  ## fig5c-responsive-grid-cell  > Among the cells that respon
-18 code ['claim:fig5c-responsive-grid-cell'] def laser_table(units_sel, lat_range):     rows = []     for
-19 markdown  **Result: reproduced.** Under reading (a), TTL onset, 9 unit
-[... 18 more lines not kept]
-```
-
-**Agent**
-
-Next: the day-17 epoch cell, the figs3 variant on all sessions, and the T4 C16 tuning grid.
-
-**Agent calls Bash**
-
-```bash
-../../executed/jacobsen-2022/.venv/bin/python - <<'E'
-import json
-p='reproduce_jacobsen_2022.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def setsrc(i,s): C[i]['source']=s.splitlines(keepends=True)
-def mk(kind,s,tags=None):
-    c={'cell_type':kind,'metadata':({'tags':tags} if tags else {}),'source':s.splitlines(keepends=True)}
-    if kind=='code': c.update(outputs=[],execution_count=None)
-    return c
-ep=mk('code','''# The two laser epochs of the day-17 file: what the file says about each, the TTL pulses, and the
-# spikes of each unit in each epoch. The dandiset description names set points of 20 and 40 mW.
-s17 = [s for s in sessions if s["subject"] == "58313" and s["day"] == 17][0]
-print(s17["epochs"].to_string())
-for k, e in s17["epochs"].iterrows():
-    m = (s17["ttl_on"] >= e.start) & (s17["ttl_on"] <= e.stop)
-    d = 1000 * (s17["ttl_off"] - s17["ttl_on"])[m]
-    on = s17["ttl_on"][m]
-    print(f"epoch {k + 1}: {e.stop - e.start:.0f} s, {m.sum()} TTL events, first event {d[0]:.1f} ms long, "
-          f"pulse width median {np.median(d[1:]):.4f} ms (range {d[1:].min():.4f} to {d[1:].max():.4f}), "
-          f"intervals {np.unique(np.round(np.diff(on[1:]), 3)).tolist()} s")
-    for u in s17["units"]:
-        n = int(((u["spikes"] >= e.start) & (u["spikes"] <= e.stop)).sum())
-        lf = mu.latency_fidelity(u["spikes"], mu.pulses(s17, "onset", k))
-        print(f"   T{u['tetrode']} C{u['cluster']}: {n} spikes ({n / (e.stop - e.start):.2f} Hz), "
-              f"latency {lf['latency_ms']:.3f} ms, fidelity {lf['fidelity_pct']:.3f}%")
-print("Pulse width median in the other eight files (ms):",
-      sorted({round(float(np.median(1000 * (s["ttl_off"] - s["ttl_on"])[(s["ttl_off"] - s["ttl_on"]) < mu.MAX_PULSE_S])), 4)
-              for s in sessions if s is not s17}))
-''',['claim:fig5c-example-cells'])
-C.insert(22, ep)
-# figs3 variant (cell 25)
-old=src(25)
-i=old.index("# Variants for day 14 session 2")
-new=old[:i]+'''# The other reading of the open-field span (first 1800 s, run for every unit in the
-# fig5c-functional-cell-types section) and the first 275 pulses of each session (the pulse count of a
-# 120 s epoch, which every file but day 14 session 2 has).
-rows = []
-for k, x in enumerate(s70):
-    r30 = cls30[(cls30.subject == "70375") & (cls30.day == x["day"]) & (cls30.session == x["session"])].iloc[0]
-    p = mu.pulses(x["s"], "onset")
-    lf275 = mu.latency_fidelity(x["unit"]["spikes"], p[:275])
-    rows.append({"day": x["day"], "session": x["session"], "pulses": len(p), "rate_1800": r30.rate_1800, "exp_rate": exp_rate[k],
-                 "rate_ok": abs(r30.rate_1800 - exp_rate[k]) <= 0.1 * exp_rate[k] + 1e-9,
-                 "latency_275_ms": round(lf275["latency_ms"], 3), "lat_ok": abs(lf275["latency_ms"] - exp_lat[k]) <= 0.1 * exp_lat[k] + 1e-9,
-                 "fidelity_275_pct": round(lf275["fidelity_pct"], 2), "fid_ok": abs(lf275["fidelity_pct"] - exp_fid[k]) <= 0.1 * exp_fid[k] + 1e-9,
-                 "responsive_2_4": mu.responsive(lf275, (2.0, 4.0))})
-v = pd.DataFrame(rows)
-print("\\nFirst 1800 s of open field and first 275 pulses, reading (a):")
-print(v.to_string(index=False))
-print(f"{int(v.rate_ok.sum() + v.lat_ok.sum() + v.fid_ok.sum())} of 18 values within tolerance; responsive in {int(v.responsive_2_4.sum())} of 6 sessions")
-x = s70[1]
-spk, of = x["unit"]["spikes"], x["s"]["of"]
-print(f"Day 14 session 2: open field {of['duration']:.0f} s; rate over the last 1800 s "
-      f"{np.sum((spk >= of['duration'] - 1800) & (spk < of['duration'])) / 1800:.3f} Hz")
-print("Classes of the 70375 unit per session, whole series (literal / standard shuffle):",
-      cls[cls.subject == "70375"][["day", "session", "grid_literal", "hd_literal", "border_literal", "grid_standard", "hd_standard", "border_standard"]].values.tolist())
-'''
-setsrc(25,new)
-# figs4 HD cell (now 29)
-old=src(29)
-i=old.index("hd_rows = []")
-j=old.index('print(f"T4 C16 tuning stability')
-new=old[:i]+'''hd_rows = []
-for bin_deg in (2, 3, 6, 10):
-    for sigma_deg in (0, 4, 6, 10, 14, 20):
-        for speed, sel in (("all", None), ("> 5 cm/s", fast)):
-            c, tc = mu.hd_tuning(smp, of, sel=sel, n_bins=360 // bin_deg, sigma=sigma_deg / bin_deg)
-            hd_rows.append({"bin_deg": bin_deg, "sigma_deg": sigma_deg, "samples": speed,
-                            "mvl": round(mu.mean_vector_length(c, tc), 3), "peak_hz": round(float(tc.max()), 2)})
-hd = pd.DataFrame(hd_rows)
-print("\\nT4 C16 tuning-map mean vector length and peak rate by bin width, smoothing sigma (degrees) and speed filter.")
-print("The helper's reading (archdata hd_tuning_curve) is 2 degree bins, sigma 4 degrees (2 bins), all samples.")
-print("Peak rate (Hz), expected 9.02 +/- 0.90:")
-print(hd.pivot_table(index=["bin_deg", "samples"], columns="sigma_deg", values="peak_hz").to_string())
-print("Mean vector length, expected 0.90 +/- 0.09 (head direction score 0.81 +/- 0.081):")
-print(hd.pivot_table(index=["bin_deg", "samples"], columns="sigma_deg", values="mvl").to_string())
-pk = hd[(hd.peak_hz - 9.02).abs() <= 0.902]
-print(f"Settings with the peak within tolerance: {len(pk)} of {len(hd)}, sigma {sorted(pk.sigma_deg.unique().tolist())} degrees; "
-      f"their MVL {pk.mvl.min():.3f} to {pk.mvl.max():.3f}")
-print(f"MVL over all settings {hd.mvl.min():.3f} to {hd.mvl.max():.3f}; within 0.81 +/- 0.081 in {int(((hd.mvl - 0.81).abs() <= 0.081).sum())} settings")
-spk_all = float(np.abs(np.mean(np.exp(1j * of["hd"][smp]))))
-spk_fast = float(np.abs(np.mean(np.exp(1j * of["hd"][smp[fast[smp]]]))))
-print(f"Vector length of the head directions at spikes: all spikes {spk_all:.3f}; spikes at speed > 5 cm/s {spk_fast:.3f} "
-      "(the measure of a commented-out line in archdata spatial_maps.py)")
-arch = hd[(hd.bin_deg == 2) & (hd.sigma_deg == 4) & (hd.samples == "all")].iloc[0]
-print(f"Helper's reading: MVL {arch.mvl:.3f}, peak {arch.peak_hz:.2f} Hz")
-'''+old[j:]
-setsrc(29,new)
-json.dump(nb,open(p,'w'),indent=1)
-E
-grep -n "hd_rows\|of = x\|smp =" reproduce_jacobsen_2022.ipynb | head
-```
-
-```
-Traceback (most recent call last):
-  File "<stdin>", line 33, in <module>
-ValueError: substring not found
-696:    "of = x[\"s\"][\"of\"]\n",
-772:    "of = x[\"s\"][\"of\"]\n",
-773:    "smp = mu.spike_samples(x[\"unit\"][\"spikes\"], of)\n",
-775:    "hd_rows = []\n",
-788:    "    hd_rows.append({\"reading\": name, \"mvl\": round(mu.mean_vector_length(c, tc), 3), \"peak_hz\": round(float(tc.max()), 2)})\n",
-789:    "hd_rows.append({\"reading\": \"vector length of head directions at spikes\", \"mvl\": round(float(np.abs(np.mean(np.exp(1j * of[\"hd\"][smp])))), 3), \"peak_hz\": np.nan})\n",
-790:    "hd = pd.DataFrame(hd_rows)\n",
-```
-
-**Agent**
-
-The cell indices shifted after the insert, so nothing was written. Retrying with cells found by content.
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/ed2.py <<'E'
-import json,sys
-p='reproduce_jacobsen_2022.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def setsrc(i,s): C[i]['source']=s.splitlines(keepends=True)
-def find(s): 
-    r=[i for i in range(len(C)) if s in src(i)]; assert len(r)==1,(s,r); return r[0]
-def mk(kind,s,tags=None):
-    c={'cell_type':kind,'metadata':({'tags':tags} if tags else {}),'source':s.splitlines(keepends=True)}
-    if kind=='code': c.update(outputs=[],execution_count=None)
-    return c
-E
-sed -n '/^ep=mk/,/^C.insert(22, ep)/p' /dev/null; echo ok
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cat $TMPDIR/ed2.py - > $TMPDIR/ed3.py <<'E'
-ep=mk('code','''# The two laser epochs of the day-17 file: what the file says about each, the TTL pulses, and the
-# spikes of each unit in each epoch. The dandiset description names set points of 20 and 40 mW.
-s17 = [s for s in sessions if s["subject"] == "58313" and s["day"] == 17][0]
-print(s17["epochs"].to_string())
-for k, e in s17["epochs"].iterrows():
-    m = (s17["ttl_on"] >= e.start) & (s17["ttl_on"] <= e.stop)
-    d = 1000 * (s17["ttl_off"] - s17["ttl_on"])[m]
-    on = s17["ttl_on"][m]
-    print(f"epoch {k + 1}: {e.stop - e.start:.0f} s, {m.sum()} TTL events, first event {d[0]:.1f} ms long, "
-          f"pulse width median {np.median(d[1:]):.4f} ms (range {d[1:].min():.4f} to {d[1:].max():.4f}), "
-          f"intervals {np.unique(np.round(np.diff(on[1:]), 3)).tolist()} s")
-    for u in s17["units"]:
-        n = int(((u["spikes"] >= e.start) & (u["spikes"] <= e.stop)).sum())
-        lf = mu.latency_fidelity(u["spikes"], mu.pulses(s17, "onset", k))
-        print(f"   T{u['tetrode']} C{u['cluster']}: {n} spikes ({n / (e.stop - e.start):.2f} Hz), "
-              f"latency {lf['latency_ms']:.3f} ms, fidelity {lf['fidelity_pct']:.3f}%")
-print("Pulse width median in the other eight files (ms):",
-      sorted({round(float(np.median(1000 * (s["ttl_off"] - s["ttl_on"])[(s["ttl_off"] - s["ttl_on"]) < mu.MAX_PULSE_S])), 4)
-              for s in sessions if s is not s17}))
-''',['claim:fig5c-example-cells'])
-C.insert(find('expected = {"T1 C89": (19')+1, ep)
-k=find("# Variants for day 14 session 2")
-old=src(k); i=old.index("# Variants for day 14 session 2")
-setsrc(k, old[:i]+'''# The other reading of the open-field span (first 1800 s, run for every unit in the
-# fig5c-functional-cell-types section) and the first 275 pulses of each session (the pulse count of a
-# 120 s epoch, which every file but day 14 session 2 has).
-rows = []
-for k, x in enumerate(s70):
-    r30 = cls30[(cls30.subject == "70375") & (cls30.day == x["day"]) & (cls30.session == x["session"])].iloc[0]
-    p = mu.pulses(x["s"], "onset")
-    lf275 = mu.latency_fidelity(x["unit"]["spikes"], p[:275])
-    rows.append({"day": x["day"], "session": x["session"], "pulses": len(p), "rate_1800": r30.rate_1800, "exp_rate": exp_rate[k],
-                 "rate_ok": abs(r30.rate_1800 - exp_rate[k]) <= 0.1 * exp_rate[k] + 1e-9,
-                 "latency_275_ms": round(lf275["latency_ms"], 3), "lat_ok": abs(lf275["latency_ms"] - exp_lat[k]) <= 0.1 * exp_lat[k] + 1e-9,
-                 "fidelity_275_pct": round(lf275["fidelity_pct"], 2), "fid_ok": abs(lf275["fidelity_pct"] - exp_fid[k]) <= 0.1 * exp_fid[k] + 1e-9,
-                 "responsive_2_4": mu.responsive(lf275, (2.0, 4.0))})
-v = pd.DataFrame(rows)
-print("\\nFirst 1800 s of open field and first 275 pulses, reading (a):")
-print(v.to_string(index=False))
-print(f"{int(v.rate_ok.sum() + v.lat_ok.sum() + v.fid_ok.sum())} of 18 values within tolerance; responsive in {int(v.responsive_2_4.sum())} of 6 sessions")
-x = s70[1]
-spk, of = x["unit"]["spikes"], x["s"]["of"]
-print(f"Day 14 session 2: open field {of['duration']:.0f} s; rate over the last 1800 s "
-      f"{np.sum((spk >= of['duration'] - 1800) & (spk < of['duration'])) / 1800:.3f} Hz")
-print("Classes of the 70375 unit per session, whole series (literal / standard shuffle):",
-      cls[cls.subject == "70375"][["day", "session", "grid_literal", "hd_literal", "border_literal", "grid_standard", "hd_standard", "border_standard"]].values.tolist())
-''')
-k=find("hd_rows = []")
-old=src(k); i=old.index("hd_rows = []"); j=old.index('print(f"T4 C16 tuning stability')
-setsrc(k, old[:i]+'''hd_rows = []
-for bin_deg in (2, 3, 6, 10):
-    for sigma_deg in (0, 4, 6, 10, 14, 20):
-        for speed, sel in (("all", None), ("> 5 cm/s", fast)):
-            c, tc = mu.hd_tuning(smp, of, sel=sel, n_bins=360 // bin_deg, sigma=sigma_deg / bin_deg)
-            hd_rows.append({"bin_deg": bin_deg, "sigma_deg": sigma_deg, "samples": speed,
-                            "mvl": round(mu.mean_vector_length(c, tc), 3), "peak_hz": round(float(tc.max()), 2)})
-hd = pd.DataFrame(hd_rows)
-print("\\nT4 C16 tuning-map mean vector length and peak rate by bin width, smoothing sigma (degrees) and speed filter.")
-print("The helper's reading (archdata hd_tuning_curve) is 2 degree bins, sigma 4 degrees (2 bins), all samples.")
-print("Peak rate (Hz), expected 9.02 +/- 0.90:")
-print(hd.pivot_table(index=["bin_deg", "samples"], columns="sigma_deg", values="peak_hz").to_string())
-print("Mean vector length, expected 0.90 +/- 0.09 (head direction score 0.81 +/- 0.081):")
-print(hd.pivot_table(index=["bin_deg", "samples"], columns="sigma_deg", values="mvl").to_string())
-pk = hd[(hd.peak_hz - 9.02).abs() <= 0.902]
-print(f"Settings with the peak within tolerance: {len(pk)} of {len(hd)}, sigma {sorted(pk.sigma_deg.unique().tolist())} degrees; "
-      f"their MVL {pk.mvl.min():.3f} to {pk.mvl.max():.3f}")
-print(f"MVL over all settings {hd.mvl.min():.3f} to {hd.mvl.max():.3f}; within 0.81 +/- 0.081 in {int(((hd.mvl - 0.81).abs() <= 0.081).sum())} settings")
-spk_all = float(np.abs(np.mean(np.exp(1j * of["hd"][smp]))))
-spk_fast = float(np.abs(np.mean(np.exp(1j * of["hd"][smp[fast[smp]]]))))
-print(f"Vector length of the head directions at spikes: all spikes {spk_all:.3f}; spikes at speed > 5 cm/s {spk_fast:.3f} "
-      "(the measure of a commented-out line in archdata spatial_maps.py)")
-arch = hd[(hd.bin_deg == 2) & (hd.sigma_deg == 4) & (hd.samples == "all")].iloc[0]
-print(f"Helper's reading: MVL {arch.mvl:.3f}, peak {arch.peak_hz:.2f} Hz")
-'''+old[j:])
-json.dump(nb,open(p,'w'),indent=1)
-print('done')
-E
-../../executed/jacobsen-2022/.venv/bin/python $TMPDIR/ed3.py
-```
-
-```
-done
-```
-
-**Agent calls Bash**
-
-```bash
-cd  && ../../executed 2>/dev/null; python - <<'E'
-p='entries/jacobsen-2022/mec_units.py'; t=open(p).read()
-old='''- Open-field firing rate: spikes in the open field over its duration (claims file, opening
-  comment). The open field is not an epoch in the files; it is taken as the span of the position
-  series, 0 s to its last sample.'''
-assert old in t
-t=t.replace(old,'''- Open-field firing rate: spikes in the open field over its duration (claims file, opening
-  comment). The open field is not an epoch in the files; it is taken as the span of the position
-  series, 0 s to its last sample, an assumption (it is the open-field recording the files hold; the
-  STAR Methods give its length only as "approximately 30 min"). `open_field(max_s=1800)` gives the
-  other reading, the first 30 min, which the notebook runs for every session.''')
-old2='''- Details Rowland et al. (2018) do not state in the text are taken from the analysis code it links,'''
-t=t.replace('''  the 95th percentile of 200 shuffles of the spike train along the path, with wrap-around.
-''','''  the 95th percentile of 200 shuffles of the spike train along the path, with wrap-around.
-  Rowland et al. call the mean vector length the "head-direction score"; the paper's Figure S4 gives
-  the two different values, so the notebook shows other readings of the tuning curve.
-''')
-old3='''- The shuffle interval: the text says "a random interval between +/- 20 s". Two readings are run:'''
-assert old3 in t
-t=t.replace(old3,'''- The shuffle interval: the text says the spike train "was time-shifted along the animal's path by
-  a random interval between ± 20 s, with the end of the session wrapped to the beginning"
-  (Materials and methods, classification into functional classes); the archdata code has no spatial
-  shuffle. Two readings are run:''')
-t=t.replace('''  2008). The notebook shows both.''','''  2008). The notebook shows both; `standard` is adopted as an assumption, as a shift of under 20 s
-  leaves the spike train close to the observed one.
-- The border score takes the walls as the edges of the tracked extent and leaves unvisited bins out;
-  a cell firing uniformly over the box scores above zero (about 0.5 on synthetic data), a baseline
-  the shuffle thresholds take in.''')
-open(p,'w').write(t)
-E
-date -u; time python tools/entry.py all entries/jacobsen-2022 2>&1 | tail -15
-```
-
-```
-Sun Nov 15 04:02:09 UTC 2026
-/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
-  _validate(nbdict, ref, version, version_minor, relax_add_props)
-Installed kernelspec registry-jacobsen-2022 in executed/jacobsen-2022/.venv/share/jupyter/kernels/registry-jacobsen-2022
-0 error(s)
-pass  reproduce_jacobsen_2022.ipynb  (202 s)
-
-real	3m32.898s
-user	3m11.349s
-sys	0m6.453s
-```
-
-**Agent**
-
-The entry runs and passes (202 s). Reading the new outputs:
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-nb=json.load(open('executed/jacobsen-2022/reproduce_jacobsen_2022.ipynb'))
-for i,c in enumerate(nb['cells']):
-    s=''.join(c['source'])
-    if c['cell_type']=='code' and any(k in s for k in ['Versions of','other reading of the open-field','two laser epochs','first 275 pulses of each','hd_rows = []']):
-        print('=====',i)
-        for o in c.get('outputs',[]):
-            print(''.join(o.get('text','')) if 'text' in o else o.get('ename',''), o.get('evalue',''))
-E
-```
-
-```
-===== 9
-draft          created 2022-04-04: 9 assets, subject folders ['sub-58313', 'sub-70375']
-0.220422.0713  created 2022-04-22: 9 assets, subject folders ['sub-13f5788208822c35-0', 'sub-8931a088caf410cf-0']
-0.220426.0814  created 2022-04-26: 18 assets, subject folders ['sub-13f5788208822c35-0', 'sub-58313', 'sub-70375', 'sub-8931a088caf410cf-0']
- 
-0.220426.1130  created 2022-04-26: 9 assets, subject folders ['sub-58313', 'sub-70375']
-0.220506.1516  created 2022-05-06: 9 assets, subject folders ['sub-58313', 'sub-70375']
- 
-===== 14
-classified 12 units on the first 1800 s in 84 s
-subject  day  session   unit  of_s_whole  of_s_1800  rate_whole  rate_1800  gridness   mvl  hd_stability  border  thr_border_literal  thr_border_standard
-  58313   17        1 T1 C52      1800.0     1800.0       0.303      0.303    -0.105 0.075         0.173   0.460               0.490                0.524
-  58313   17        1 T1 C57      1800.0     1800.0      12.670     12.670    -0.168 0.063         0.022   0.466               0.493                0.503
-  58313   17        1 T4 C16      1800.0     1800.0       1.047      1.047     0.282 0.912         0.972   0.429               0.527                0.577
-  58313   18        2 T4 C50      1801.0     1800.0       1.692      1.693    -0.434 0.343         0.418   0.656               0.663                0.536
-  58313   19        1 T1 C50      1800.0     1800.0       0.776      0.776     0.996 0.073         0.225  -0.129               0.495                0.519
-  58313   19        1 T1 C89      1800.0     1800.0       1.098      1.098     0.854 0.040         0.077  -1.000               0.526                0.561
-  70375   14        1 T3 C43      1801.0     1800.0       0.885      0.886    -0.257 0.078         0.205   0.304               0.523                0.518
-  70375   14        2 T3 C20      2722.0     1800.0       0.899      1.064     0.200 0.052         0.177   0.487               0.513                0.509
-  70375   15        1 T3 C
-[... 97 more lines not kept]
-```
-
-**Agent**
-
-The new outputs are in. In the T4 C16 grid, no single tuning setting matches both the 0.81 score and the 9.02 Hz peak. I'll print that check, add cell ids, and then rewrite the conclusions.
-
-**Agent calls Bash**
-
-```bash
-cat $TMPDIR/ed2.py - > $TMPDIR/ed4.py <<'E'
-import uuid
-k=find('print(f"Helper\'s reading: MVL')
-s=src(k)
-s=s.replace('''arch = hd[(hd.bin_deg == 2)''','''both = hd[((hd.peak_hz - 9.02).abs() <= 0.902) & ((hd.mvl - 0.81).abs() <= 0.081)]
-print(f"Settings with both the peak (9.02 +/- 0.90 Hz) and the MVL within 0.81 +/- 0.081: {len(both)}")
-arch = hd[(hd.bin_deg == 2)''')
-setsrc(k,s)
-k=find("Criterion: mouse 58313; the head direction score and mean vector length as in Rowland")
-s=src(k)
-old=s[s.index("tolerance. Rowland et al. (2018) define one quantity"):]
-setsrc(k, s.replace(old,'''tolerance. Rowland et al. (2018) define one quantity, "Mean vector length (head-direction score)",
-from the head-direction tuning map; the paper reports two different values. The helper computes it as
-the archdata code does (2 degree bins, Gaussian sigma of 2 bins, no speed filter). Neither paper states
-the bin width or smoothing, so the mean vector length and peak rate are also shown over bin widths of 2
-to 10 degrees, smoothing sigmas of 0 to 20 degrees, with and without the 5 cm/s speed filter, and the
-vector length of the head directions at spikes is shown too.
-'''))
-for c in C:
-    if 'id' not in c: c['id']=uuid.uuid4().hex[:8]
-json.dump(nb,open(p,'w'),indent=1)
-E
-cd entries/jacobsen-2022 && python $TMPDIR/ed4.py && grep -c '"id"' reproduce_jacobsen_2022.ipynb
-```
-
-```
-39
-```
-
-**Agent**
-
-Now the conclusion and summary cells.
-
-**Agent calls Bash**
-
-```bash
-cat $TMPDIR/ed2.py - > $TMPDIR/ed5.py <<'E'
-def rep(key, text):
-    k=find(key); setsrc(k, text)
-rep("**Result: reproduced, resting on an assumption.** Under the standard shuffle", """**Result: reproduced, resting on an assumption.** Under the standard shuffle (shifts of at least
-20 s) the 12 units include 2 grid cells (T1 C89 and T1 C50, gridness 0.854 and 0.996), 2 head
-direction cells (T4 C16, mean vector length 0.912 and stability 0.97; and the 70375 unit of day 15
-session 2, a weak one at 0.123 against a threshold of 0.082, stability 0.675) and 1 border cell (T4 C50,
-border score 0.656 against a threshold of 0.555). Under the literal reading of the shuffle (shifts
-within 20 s) T4 C50 falls just short (0.656 against 0.663), giving 2 grid, 1 head direction and 0
-border cells, so the outcome rests on adopting the standard shuffle. Rowland et al. (2018) write "a
-random interval between ± 20 s" and their code has no spatial shuffle; shifts within 20 s leave the
-spike train near its place, so that for T4 C16 the literal shuffle's 95th percentile is 0.762 and its
-largest value 0.912, the observed score, against 0.225 and 0.272 under the standard shuffle. The
-standard shuffle is lenient for the mean vector length of a weakly tuned cell (the day 15 session 2
-unit above). Under it, each of the four units the figures name is classed as the paper names it.
-Taking the open field as its first 1800 s changes no class (2 grid, 2 head direction, 1 border under
-the standard shuffle). All classified cells are from 58313 except the weak head direction cell. The
-dandiset holds only the 12 curated units shown in the figures, so finding one of each type partly
-reflects what was deposited, and the part of the statement about the network as a whole cannot be
-tested beyond these examples.
-""")
-rep("**Result: reproduced, resting on an assumption.** Under reading (a) all nine values", """**Result: reproduced, resting on an assumption.** Under reading (a) all nine values are within
-tolerance when T1 C57 is taken from the second laser epoch of day 17 (12.670 Hz, 3.895 ms, 35.636%)
-and T1 C52 from the first (0.303 Hz, 2.646 ms, 11.636%); T1 C89, whose session has one epoch, gives
-1.098 Hz, 2.752 ms and 40.727%. With the two day-17 epochs pooled, T1 C57 still matches (4.237 ms,
-32.545%) but T1 C52's latency (2.358 ms) falls 0.03 ms below its tolerance. No single epoch fits both
-day-17 cells: in epoch 1 T1 C57 gives 4.651 ms and 29.455%, and in epoch 2 T1 C52 gives 2.109 ms and
-13.455%. The file does not tell the epochs apart: both carry "N/A" for the power, last 120 and 121 s,
-and have the same pulses (median width 1.0625 ms, as in the other eight files, intervals of 0.1 and
-2.102 s). The criterion allows trying each of a day's sessions; taking a laser epoch per cell within one
-session goes beyond it and is an assumption, resting on the four-digit matches. Under reading (b) no
-row has all three values within tolerance.
-""")
-rep("**Result: partially reproduced, resting on an assumption.** Each 70375 file", """**Result: partially reproduced, resting on an assumption.** Each 70375 file holds one unit on
-tetrode 3, with a different cluster id in each session. Their mean waveforms, stored on one channel,
-correlate 0.918 to 0.998, but correlations with the units of 58313 reach 0.965, so the waveform does
-not identify the cell; it is taken as the same cell because each file holds this single curated unit
-and the Methods say the tetrodes were not turned down between these sessions, an assumption. With the
-open field taken as the whole position series (the assumption of the data check), reading (a) gives a
-responsive unit in all six sessions with latencies 2.50 to 3.05 ms, and 17 of 18 values within
-tolerance: the open-field rate of day 14 session 2 is 0.899 Hz against 1.06 +/- 0.106 Hz. That file
-holds 2722 s of open field and 413 pulses. With the open field taken as its first 1800 s, the other
-reading, and the first 275 pulses of each session, all 18 values are within tolerance (day 14 session
-2: 1.064 Hz, 2.951 ms, 48.00%); the last 1800 s give 0.780 Hz. The paper does not say part of a
-session was left out, and the 1800 s reading is supported by the paper only through "approximately 30
-min", so the outcome follows the whole series and the match under the other reading is recorded.
-Under reading (b) the latencies are 1.44 to 1.99 ms and 11 of 18 values are within tolerance.
-""")
-rep("**Result: partially reproduced, resting on an assumption.** None of the three units", """**Result: partially reproduced, resting on an assumption.** None of the three units is responsive
-under either reading or any epoch (fidelity 0.00 to 1.82%), and their open-field rates (1.047, 1.692
-and 0.776 Hz) match. For T4 C16 the mean vector length of the tuning map, which Rowland et al. (2018)
-call the head-direction score, is 0.912 under the helper's (archdata) reading: within tolerance of the
-mean vector length of 0.90, outside that of the head direction score of 0.81. Its peak rate there is
-10.62 Hz against 9.02 +/- 0.90 Hz. Over the 48 tuning settings shown, the mean vector length runs from
-0.857 to 0.931; the peak is within tolerance in 15 settings, all with smoothing sigmas of 4 to 14
-degrees (mean vector length 0.897 to 0.912), and no setting gives both the peak and a value within
-0.81 +/- 0.081. The vector length of the head directions at spikes is 0.880 over all spikes and 0.923
-over spikes above 5 cm/s; it lies within tolerance of both 0.81 and 0.90, so it does not identify the
-score. Under the method Rowland et al. (2018) and their code give, two of the six values miss (the head
-direction score and the peak rate); the peak can be matched with heavier smoothing than their code's,
-the score of 0.81 cannot be matched by a tuning-map measure that also gives the peak.
-""")
-rep("**Result: reproduced.** Under reading (a) the earliest session with a responsive unit is on day 14", """**Result: reproduced.** Under reading (a) the earliest session with a responsive unit is on day 14
-(70375, both sessions: 2.83 ms and 27.64%; 3.05 ms and 46.49%), within 12.6 to 15.4 days. Under
-reading (b), with the 2 to 4 ms window, it is day 17. The dandiset holds no session before day 14 and
-only the curated units the figures show, so the test cannot fail on the early side and cannot show that
-responsive cells were absent earlier; the result is consistent with the statement.
-""")
-k=find("## Summary")
-s=src(k)
-s=s.replace("| figs3-stable-input-cell | partially reproduced (assumed: same cell by waveform); one rate of 18 values misses |",
- "| figs3-stable-input-cell | partially reproduced (assumed: same cell, open field as the whole position series); one rate of 18 values misses, all 18 match on the first 1800 s |")
-s=s.replace("| figs4-nonresponsive-cells | partially reproduced (assumed: head direction score definition); HD score and peak rate miss |",
- "| figs4-nonresponsive-cells | partially reproduced (assumed: head direction score as the tuning-map mean vector length, archdata tuning parameters); HD score and peak rate miss |")
-s=s.replace("""second decimal. Pulses exclude the first TTL event of each epoch. The open field is the span of the
-position series, as the files have no open-field epoch.""","""second decimal. Pulses exclude the first TTL event of each epoch. The open field is taken as the whole
-position series, as the files have no open-field epoch; its first 1800 s, the other reading, changes
-only day 14 session 2 of 70375, where it matches the printed values. For the day-17 file the laser
-epoch was taken per cell. The tuning-curve bin width and smoothing were varied for T4 C16.""")
-s=s.replace("""open field and more pulses than the paper's printed values use.""","""open field and more pulses than the paper's printed values use. Version 0.220426.0814 holds every
-session twice, under real and hashed subject ids; the pinned version holds each once.""")
-setsrc(k,s)
-json.dump(nb,open(p,'w'),indent=1)
-print('ok')
-E
-python $TMPDIR/ed5.py
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-python -c "
-import json;nb=json.load(open('reproduce_jacobsen_2022.ipynb'))
-print(''.join([c for c in nb['cells'] if ''.join(c['source']).startswith('## Summary')][0]['source']))"; date -u
-```
-
-```
-## Summary
-
-| Claim | Outcome |
-|---|---|
-| fig5c-functional-cell-types | reproduced (assumed: standard shuffle) |
-| fig5c-responsive-grid-cell | reproduced |
-| fig5c-example-cells | reproduced (assumed: laser epoch per cell on day 17) |
-| figs3-stable-input-cell | partially reproduced (assumed: same cell, open field as the whole position series); one rate of 18 values misses, all 18 match on the first 1800 s |
-| figs4-nonresponsive-cells | partially reproduced (assumed: head direction score as the tuning-map mean vector length, archdata tuning parameters); HD score and peak rate miss |
-| responsive-cells-at-19-days | reproduced |
-| mec-inputs-from-two-weeks | reproduced |
-| 19 histology claims (Figures 2 to 4, S1, S2, Tables S1, S2, cytotoxicity, population labelling) | blocked, data missing |
-| fig6b-imaged-input-cells, fig7b-dual-labelled-input-cell | blocked, data missing |
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
-
-**How the analysis differs from the paper's.** The paper's own analysis code is not published. Cell
-classes follow the Methods of Rowland et al. (2018), with the details the text leaves open taken from
-that paper's linked code (archdata, commit 9452263); the shuffle interval was run under two readings.
-[... 16 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-p='reproduce_jacobsen_2022.ipynb'; nb=json.load(open(p))
-for c in nb['cells']:
-    s=''.join(c['source'])
-    if s.startswith('## Summary'):
-        s=s.replace("the onset reproduces the printed latencies to the\nsecond decimal.","the onset reproduces 11 of the 12 printed latencies\nof responsive cells within 0.01 ms.")
-        s=s.replace("its first 1800 s, the other reading, changes\nonly day 14 session 2 of 70375, where it matches the printed values.","its first 1800 s, the other reading, moves\nno rate by more than 0.001 Hz except in day 14 session 2 of 70375, where it matches the printed value.")
-        c['source']=s.splitlines(keepends=True); print(s[s.index('**How'):s.index('**What')])
-json.dump(nb,open(p,'w'),indent=1)
-E
-```
-
-```
-**How the analysis differs from the paper's.** The paper's own analysis code is not published. Cell
-classes follow the Methods of Rowland et al. (2018), with the details the text leaves open taken from
-that paper's linked code (archdata, commit 9452263); the shuffle interval was run under two readings.
-The pulse time was run as TTL onset and offset; the onset reproduces 11 of the 12 printed latencies
-of responsive cells within 0.01 ms. Pulses exclude the first TTL event of each epoch. The open field is taken as the whole
-position series, as the files have no open-field epoch; its first 1800 s, the other reading, moves
-no rate by more than 0.001 Hz except in day 14 session 2 of 70375, where it matches the printed value. For the day-17 file the laser
-epoch was taken per cell. The tuning-curve bin width and smoothing were varied for T4 C16.
-```
-
-**Agent calls Bash**
-
-```bash
-sed -i 's/the onset reproduces 11 of the 12 printed latencies/the onset reproduces 8 of the 9 printed latencies/; s/of responsive cells within 0.01 ms\./within 0.01 ms (day 17 taken per epoch)./' reproduce_jacobsen_2022.ipynb && grep -n "8 of the 9" -A1 reproduce_jacobsen_2022.ipynb; cd ../.. && date -u && python tools/entry.py all entries/jacobsen-2022 2>&1 | tail -3
-```
-
-```
-1004:    "The pulse time was run as TTL onset and offset; the onset reproduces 8 of the 9 printed latencies\n",
-1005-    "within 0.01 ms (day 17 taken per epoch). Pulses exclude the first TTL event of each epoch. The open field is taken as the whole\n",
-Sun Nov 15 04:06:53 UTC 2026
-Installed kernelspec registry-jacobsen-2022 in executed/jacobsen-2022/.venv/share/jupyter/kernels/registry-jacobsen-2022
-0 error(s)
-pass  reproduce_jacobsen_2022.ipynb  (201 s)
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-nb=json.load(open('executed/jacobsen-2022/reproduce_jacobsen_2022.ipynb'))
-for i,c in enumerate(nb['cells']):
-    s=''.join(c['source'])
-    if 'Settings with both' in s or 'other reading of the open-field' in s or 'notebook ran' in s:
-        for o in c.get('outputs',[]):
-            t=''.join(o.get('text',''))
-            print(i, t[-900:])
-E
-grep -n "verifications" -A3 attempts/*.yaml | head -40
-```
-
-```
-14     0.200 0.052         0.177   0.487               0.513                0.509
-  70375   15        1 T3 C17      1801.0     1800.0       0.279      0.279    -0.012 0.113        -0.399   0.386               0.610                0.538
-  70375   15        2 T3 C24      1800.0     1800.0       1.613      1.613    -0.232 0.123         0.675   0.476               0.507                0.508
-  70375   16        1  T3 C9      1801.0     1800.0       0.950      0.951    -0.163 0.154         0.559   0.459               0.505                0.502
-  70375   16        2 T3 C31      1801.0     1800.0       1.841      1.842    -0.125 0.064         0.326   0.434               0.537                0.521
-Classes that differ between the whole series and the first 1800 s: none
-first 1800 s, literal shuffle: grid 2, head direction 1, border 0
-first 1800 s, standard shuffle: grid 2, head direction 2, border 1
-
-14 T4 C16 shuffled MVL, literal: 5th 0.043, median 0.144, 95th 0.762, 99th 0.886, max 0.912 (observed 0.912)
-
-14 T4 C16 shuffled MVL, standard: 5th 0.024, median 0.098, 95th 0.225, 99th 0.270, max 0.272 (observed 0.912)
-
-26  True            True
-  15        2     275      1.613      1.61     True           2.771    True             64.36    True            True
-  16        1     275      0.951      0.95     True           2.578    True             76.73    True            True
-  16        2     275      1.842      1.84     True           2.497    True             81.82    True            True
-18 of 18 values within tolerance; responsive in 6 of 6 sessions
-Day 14 session 2: open field 2722 s; rate over the last 1800 s 0.780 Hz
-Classes of the 70375 unit per session, whole series (literal / standard shuffle): [[14, 1, False, False, False, False, False, False], [14, 2, False, False, False, False, False, False], [15, 1, False, False, False, False, False, False], [15, 2, False, False, False, False, True, False], [16, 1, False, False, False, False, False, False], [16, 2, False, False, F
-[... 57 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n '/^verifications:/,$p' attempts/bech-2026-01.yaml | head -60; grep -n "verification" -A40 schemas/*attempt* | grep -E "agrees|outcome|reason|response|reviewed|round|claims" | head -30
-```
-
-```
-verifications:
-- date: '2026-11-04'
-  kind: agent
-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: Round 1. The executed notebook of the first run with the conclusion cells and the summary removed, the helper
-    module and the claims file, with the paper; the verifier checked the archive for the blocked claims and tested opto_map
-    on synthetic data. Report in transcripts/001847/verifier-1-report.md.
-  results:
-  - claim: session-list-link
-    agrees: false
-    outcome: partially_reproduced
-    reason: 98.0% of listed sessions found. Every list used in a test matches in sessions and mice, but the pool list has
-      1451 sessions against the 1449 the claims file gives; 30 of them are not in the dandiset and 3 more have no readable
-      table.
-    response: 'Changed to partially reproduced: the pool list is used for the expert rule''s pool variant, so not every session
-      of every list used here matches. Added the check that the 30 suffixed entries are in the dandiset under the plain identifier,
-      and the names of the 3 sessions without a trial table.'
-  - claim: expert-sessions
+cat > $TMPDIR/ver.py <<'PYEOF'
+import yaml
+blk = {"fig2a-four-or-fewer-starters": "hist", "fig2a-starter-count-distribution": "hist", "fig2a-single-starter-rate": "hist", "no-starter-cells-in-mec": "hist",
+       "fig2b-rabies-cells-increase-with-time": "hist31", "fig2b-conclusive-more-than-control": "hist31", "figs2a-spread-increases-with-time": "hist31",
+       "figs2a-conclusive-spread-more-than-control": "hist31", "figs2b-mec-inputs-increase-with-time": "hist31", "fig2b-inconclusive-similar-trend": "hist31",
+       "controls-no-mec-spread": "ctrl", "figs1a-no-expression-without-tva": "ctrl", "figs1b-sparse-cre": "ctrl",
+       "fig3-inputs-reflect-starter-identity": "h", "fig4a-distant-granule-input": "h", "fig4b-granule-inputs-dominate": "h", "fig4-subgranular-inputs": "h",
+       "fig4c-dg-starter-local-and-mec-inputs": "h", "cytotoxicity-after-30-days": "h",
+       "population-targeting-mec-labelling": "pop", "fig6b-imaged-input-cells": "img", "fig7b-dual-labelled-input-cell": "img"}
+reasons = {
+ "hist": "Histology. The verifier checked the archive: DANDI 000230 at 0.220506.1516 has 9 NWB ecephys/behaviour files from subjects 58313 and 70375; the other versions hold the same sessions, and version 0.220426.0814's 18 files are re-exports. EBRAINS has the same 9 files plus a licence and a data descriptor. Neither holds histology.",
+ "hist31": "Histology of the 31 single-cell animals and the controls; not in either archive.",
+ "ctrl": "Histology of the control mice; not deposited.",
+ "h": "Histology; not deposited.",
+ "pop": "The criterion needs layer 2/3 MEC histology for 4 mice. The responsive units give indirect evidence of ChR2-positive MEC cells in 58313 and 70375 only, which does not meet the criterion.",
+ "img": "Two-photon imaging of mice 58253 and 60388; neither subject is in either archive.",
+}
+R = []
+R.append(dict(claim="fig5c-functional-cell-types", agrees=True, outcome="reproduced",
+  reason="Grid cells (1050, 1089) and a head direction cell (4016) pass under both shuffle readings, for all five seeds. The border cell (4050, T4 C50) passes only under shuffle reading (b), 0.482 against thresholds of 0.223 to 0.283; under the literal Rowland \"± 20 s\" reading (a) the threshold is 0.494 to 0.497 and it fails narrowly. Problem 1: reading (a) is the literal text, reading (b) matches the Moser lab's usual practice (Sargolini 2006, Solstad 2008), and the linked archdata code has no shuffling routine that could settle it; the verifier accepts reading (b), but the outcome depends on it. Problem 6: nanpercentile silently drops shuffles with no score, and the number dropped is not reported, which could matter for the unusually low border threshold of 4050 under (b). It could not inspect the rate maps, and asked for grid-score ring correlations or autocorrelograms of 1050 and 1089, and the shuffle distributions of 4050 under both readings with the count of NaN shuffles per unit.",
+  response="Outcome kept, resting on reading (b) as before. Added a cell printing the NaN shuffles per unit-session (0 for 4050 under both readings, at most 2 of 200 for any unit) and the shuffled percentiles of 4050, 1050, 1089, 4016 and 3024 under both readings, with the dependence of the reading (a) scores on the size of the shift (for 4016, median 0.470 under 5 s against 0.116 for 5 to 20 s), and a cell printing the rotation correlations and autocorrelograms of 1050 and 1089 (r60 and r120 0.69 to 0.72; r30, r90, r150 -0.34 to -0.16). The deviation now cites Sargolini 2006 and Solstad 2008 and says the archdata code has no shuffle. The open field is now the first 1800 s (see figs3-stable-input-cell); the 4050 border threshold under (b) is 0.221 (0.221 to 0.276 over the seeds), and no class changes."))
+R.append(dict(claim="fig5c-responsive-grid-cell", agrees=True, outcome="reproduced",
+  reason="1089 is classed as a grid cell under both readings. With pulse onset it is responsive (2.75 ms, 40.73%, pre-pulse 0%, and 0% with times shifted by 50 ms); it is not responsive with pulse offset (1.70 ms).",
+  response="No change needed."))
+R.append(dict(claim="fig5c-example-cells", agrees=True, outcome="reproduced",
+  reason="With pulse onset, all nine values match to 0.01. The match holds only if the day-17 laser epoch is chosen per unit (problem 2): under any single fixed epoch, or the pooled pulses, not all nine values match (pooled C52 latency is 2.36 against a lower bound of 2.385). The criterion only covers sessions, so the author filled this gap; the exact two-decimal matches make the per-unit choice very likely the paper's. Even so, the latencies fall within 1.8 to 4.4 ms under any choice, so the result is at worst partially_reproduced.",
+  response="Outcome kept and now marked assumed, with a deviation stating the per-cell epoch choice. Added a printed check of one epoch for both day 17 cells (7 of 9 values under epoch 0 or 1, 8 of 9 pooled), quoted in the notes and the conclusion."))
+R.append(dict(claim="figs3-stable-input-cell", agrees=False, outcome="reproduced",
+  reason="Reproduced (with caveat). With pulse onset, latencies 2.50 to 3.05 ms, responsive in all six sessions, 18 of 18 values in tolerance when the rate uses the first 1800 s; with the tracked-period rate it is 17 of 18 (day 14 session 2 gives 0.899 Hz against 1.06). The cell is identified by assuming one curated unit per session, not by the criterion's waveform match (problem 4), a reasonable assumption, but an assumption. Day 14 session 2 has 413 pulses, and 48.00% = 132/275; the paper probably used the first 275 pulses and the first 1800 s, which the notebook does not test. Problem 5: the 1800 s window is a second reading of \"open-field session\" (the Methods say \"approximately 30 min\"); it is stated, but it decides the 18-of-18 match.",
+  response="Outcome changed from partially_reproduced to reproduced, assumed. The open-field part is now taken as the first 1800 s of tracking, for the rates and the spatial scores alike, since the STAR Methods give approximately 30 min and eight of nine position series last 1800 or 1801 s; the whole tracked period is shown as the other reading (17 of 18). Added the first-275-pulse variant: day 14 session 2 gives 2.95 ms and 48.00% (132 of 275), the printed values, while day 15 session 1 matches with all 278 pulses. The deviation on the six units being one cell now says the outcome rests on it. The finding asking the authors about the open-field duration now also asks about the 275 pulses."))
+R.append(dict(claim="figs4-nonresponsive-cells", agrees=True, outcome="partially_reproduced",
+  reason="The three units are non-responsive under every reading, and their rates match (1.047, 1.692, 0.776 Hz). The MVL of T4 C16 is 0.912 against 0.90 ± 0.09. The head direction score of 0.81 has no reproducible definition: Rowland et al. call the MVL the head direction score. The peak rate is 10.62 Hz under the archdata defaults against 9.02 ± 0.90. Problem 3: the \"both\" check requires the MVL to fall in 0.81 to 0.891, which conflates the head direction score tolerance with the MVL tolerance; eight of 32 binning choices put the peak in 8.12 to 9.92, and their MVLs (0.857 to 0.915) all lie within 0.90 ± 0.09. The claims file never notices that Rowland defines head direction score = MVL, so the two separate printed values cannot both come from the method it names; this is a gap in the claims file. It asked whether an MVL with a speed filter, or from 60-bin unsmoothed curves, might reproduce 0.81.",
+  response="Outcome kept. The combined check now tests the MVL against 0.90 +/- 0.09 and the peak against 9.02 +/- 0.90 (8 of 32 choices, MVL 0.897 to 0.910), and separately the head direction score's tolerance with the peak (0 of 32). The 60-bin unsmoothed curve (0.912, 0.917 with a 5 cm/s speed filter) and the unbinned spike MVL with the speed filter (0.902) are printed; the unbinned MVL without the filter, 0.880, lies within 0.81 +/- 0.081, a measure neither paper names, and the notes say so. The gap in the claims file is asked of a reader in questions/jacobsen-2022.yaml."))
+R.append(dict(claim="responsive-cells-at-19-days", agrees=True, outcome="reproduced",
+  reason="On day 19, unit 1089 is a grid cell and is responsive (R-a, onset). Day 19 is the last recorded day, so \"at least 19\" is met at the boundary.",
+  response="No change needed."))
+R.append(dict(claim="mec-inputs-from-two-weeks", agrees=True, outcome="reproduced",
+  reason="With pulse onset, the earliest responsive session is day 14 (3043, 2.83 ms, 27.64%); with pulse offset it is day 17. The recordings start at day 14, so the data cannot show an earlier onset.",
+  response="No change needed."))
+for c, k in blk.items():
+    R.append(dict(claim=c, agrees=True, outcome="blocked", reason=reasons[k], response="No change needed."))
+v = [dict(date="2026-12-17", kind="agent",
+  by="Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)",
+  reviewed=("Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper module optotag.py and the claims file, "
+    "with the paper's full text and Rowland et al. (2018) from PMC6140717. The verifier tested the helpers on synthetic inputs (latency_fidelity, pre_pulse_fidelity, "
+    "grid_score 1.42 for a hexagonal map, 0.04 for noise and -0.93 for a square lattice, border_score, mvl, hd_stability; problem 9) and checked the DANDI and "
+    "EBRAINS file lists for the blocked claims. It had no attempt record. Its report is transcripts/jacobsen-2022/verifier-1-report.md. Other points of the report: "
+    "mouse 58313 on day 17 spans 75 cm against about 93 cm elsewhere, reported but not explained (problem 7; the finding cell now also compares the stored speed "
+    "with the speed from the positions, which agree in the same ratio, 0.93, on day 17 as on days 18 and 19, so the files still cannot tell a smaller arena from a "
+    "different scale); the 2.5 cm bin follows Rowland's text while params_davidcr sets bin_size 2 and box_size_cm 80 (problem 8; kept, as the Methods come before the "
+    "code, and now recorded as a deviation); the SHA-256 equality of the two deposits rests on the notebook's output (not changed). The revision also corrected the count "
+    "of blocked claims, 22 of 29, in the notebook summary, the README and the data_missing finding."),
+  results=R)]
+out = yaml.safe_dump({"verifications": v}, sort_keys=False, allow_unicode=True, width=100)
+p="attempts/jacobsen-2022-02.yaml"
+s=open(p).read()
+assert "verifications:" not in s
+open(p,"a").write(out)
+PYEOF
+python $TMPDIR/ver.py && tail -5 attempts/jacobsen-2022-02.yaml
+```
+
+```
+- claim: fig7b-dual-labelled-input-cell
     agrees: true
-    outcome: not_reproduced
-[... 54 more lines not kept]
+    outcome: blocked
+    reason: Two-photon imaging of mice 58253 and 60388; neither subject is in either archive.
+    response: No change needed.
 ```
-
-**Agent**
-
-The entry passes with the new outputs. Next I'll update the attempt record. First the schema for `verifications`:
 
 **Agent calls Bash**
 
 ```bash
-ls schemas; python - <<'E'
-import json,glob
-f=[g for g in glob.glob('schemas/*.json') if 'attempt' in g][0]
-s=json.load(open(f))
-v=s['properties']['verifications']
-print(json.dumps(v,indent=1)[:3500])
-E
+cat > questions/jacobsen-2022.yaml <<'EOF'
+# Questions from attempt jacobsen-2022-02 (author revision after verifier round 1, 2026-12-17) about
+# the claims file claims/jacobsen-2022.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: dandi:000230
+paper: doi:10.1016/j.crmeth.2022.100221
+questions:
+- claim: figs4-nonresponsive-cells
+  asked: 2026-12-17
+  question: The claim expects a head direction score of 0.81 and a mean vector length of 0.90 for T4
+    C16, and its criterion computes both "as in Rowland et al. (2018), as the STAR Methods state".
+    Rowland et al. (2018) define the head direction score as the mean vector length (their Methods
+    heading is "Mean vector length (head-direction score)"), so the method the criterion names gives
+    one value for both. Should the claim or its criterion say which measure the 0.81 is, or treat the
+    two printed values as coming from a method the paper does not define?
+  passage: Figure S4 and its legend (head direction score 0.81, mean vector length 0.90, peak rate
+    9.02 Hz for T4 C16); STAR Methods, Analysis of electrophysiology data, which cite Rowland et al.
+    (2018) for the head direction score and the mean vector length; Rowland et al. (2018), eLife 7,
+    e36664, Methods, "Mean vector length (head-direction score)".
+  why: Under the criterion's method one number must match both 0.81 +/- 0.081 and 0.90 +/- 0.09.
+    The tuning curve of the linked code gives 0.912, which matches the second and not the first, so
+    the claim cannot be reproduced in full whatever the data hold. In the notebook the mean vector
+    length of the unbinned spike head directions, a measure neither paper names, is 0.880 and would
+    match 0.81. The claim is partially reproduced as written.
+EOF
+python -c "import yaml;yaml.safe_load(open('questions/jacobsen-2022.yaml'))"; grep -n "dataset:" questions/adams-2017.yaml questions/aimon-2019.yaml | head
 ```
 
 ```
+questions/adams-2017.yaml:4:dataset: physionet:tappy
+```
+
+**Agent calls Bash**
+
+```bash
+head -8 questions/aimon-2019.yaml; ls schemas; grep -rn "questions" tools/*.py | head -5
+```
+
+```
+# Questions from attempt aimon-2019-01 (author-revise-1, 2026-12-15) about the claims file
+# claims/aimon-2019.yaml. Each is asked under docs/protocol.md, Author, step 1.6, and "Hand over for
+# verification": the round-1 verifier reported it, and the attempt tests the claims as the file
+# has them.
+paper: doi:10.1371/journal.pbio.2006732
+questions:
+- claim: fig5-v-precedes-lag
+  asked: 2026-12-15
 attempt.schema.json
 claims.schema.json
 entry.schema.json
 paper-match.schema.json
-{
- "type": "array",
- "items": {
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-   "date",
-   "kind",
-   "by",
-   "results"
-  ],
-  "properties": {
-   "date": {
-    "type": "string",
-    "format": "date"
-   },
-[... 53 more lines not kept]
+record.schema.json
+tools/agent_run.py:205:               "questions": paper_records.questions_file(key).relative_to(ROOT).as_posix(),
+tools/build_site.py:279:    """A kind of record (claims, questions) with the datasets each is about: a paper's own file,
+tools/build_site.py:572:    (papers/manifest.yaml), each claims file's last check, and each attempt's open questions."""
+tools/build_site.py:575:    checks, questions, items, paper_checks, paper_questions = {}, {}, {}, {}, {}
+tools/build_site.py:577:    paper_key = lambda path: path.stem if path.parent.name in ("claims", "questions") else path.parent.name
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 20,96p attempts/jacobsen-2022-01.yaml
+sed -i '/^dataset: dandi:000230$/d' questions/jacobsen-2022.yaml; ls tools | head -50; python tools/entry.py check entries/jacobsen-2022 2>&1 | tail -5
 ```
 
 ```
-runner:
-    platform: GitHub Actions
-    url: https://github.com/catalystneuro/encore/actions/runs/43670641390
-inputs:
-- what: Definitions of the gridness score, mean vector length (head-direction score), border score, the
-    head-direction stability criterion and the shuffle used to classify cells, from the Materials and
-    methods of Rowland et al. (2018), which the STAR Methods cite for all analysis of the
-    electrophysiology. Methods only, no data.
-  source: doi:10.7554/eLife.36664
-- what: Analysis details Rowland et al. (2018) leave out of their text (position and speed smoothing,
-    5 cm/s speed cutoff, rate map smoothing of 2 bins, head-direction tuning in 180 bins smoothed with
-    2 bins), from the analysis code that paper links, files analysis_helpers/tracking.py,
-    analysis_helpers/spatial_maps.py and analysis_helpers/parameters/params_ragnihiij. Parameters only,
-    no data.
-  source: https://github.com/davidcrowland/archdata at commit 945226315bafe6ce68fcbd4c75a589fba0a8eca1
-outcomes:
-- claim: fig5c-functional-cell-types
-  outcome: reproduced
-  assumed: true
-  notebook: reproduce_jacobsen_2022.ipynb
-[... 57 more lines not kept]
+__pycache__
+agent_run.py
+api_schemas
+archive_transcripts.sh
+archives
+author_notes.py
+authors.py
+backfill_summaries.py
+blind.sh
+build_dryad_targets.py
+build_ebrains_targets.py
+build_figshare_targets.py
+build_openneuro_targets.py
+build_osf_targets.py
+build_physionet_targets.py
+build_reuse_targets.py
+build_site.py
+build_sparc_targets.py
+build_targets.py
+build_zenodo_targets.py
+[... 31 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat > $TMPDIR/rec.py <<'PYEOF'
-p='attempts/jacobsen-2022-01.yaml'; t=open(p).read()
-def R(old,new):
-    global t
-    assert t.count(old)==1, old[:80]
-    t=t.replace(old,new)
-R("""    name is classed as the paper names it. The part of the statement about the network as a whole
-    cannot be tested, as the dandiset holds only the 12 curated units shown in the figures.
-""","""    name is classed as the paper names it. For T4 C16 the literal shuffle's 95th percentile of the mean
-    vector length is 0.762 and its largest value 0.912, the observed score, against 0.225 and 0.272
-    under the standard shuffle. The standard shuffle is lenient for a weakly tuned cell, as the day 15
-    session 2 unit of 70375 passes at 0.123 against 0.082. Taking the open field as its first 1800 s
-    changes no class. The part of the statement about the network as a whole cannot be tested, as the
-    dandiset holds only the 12 curated units shown in the figures, so finding one unit of each type
-    partly reflects what was deposited.
-""")
-R("""  - Rowland et al. (2018), Methods, Shuffling, shift spikes "by a random interval between ± 20 s, with
-    the end of the session wrapped to the beginning". Read literally""","""  - Rowland et al. (2018), Materials and methods, classification into functional classes, shift spikes
-    "by a random interval between ± 20 s, with the end of the session wrapped to the beginning"; the
-    archdata code has no spatial shuffle. Read literally""")
-R("""  - The open field is taken as the span of the position series, as the files have no open-field epoch.
-""","""  - The open field is taken as the whole position series, an assumption, as the files have no
-    open-field epoch and the Methods give its length only as "approximately 30 min". The other reading,
-    the first 1800 s, was run for all 12 units and changes no class.
-""")
-R("""    (4.237 ms, 32.545%) but T1 C52's latency (2.358 ms) falls 0.03 ms below its tolerance. Under reading
-    (b) no unit has all three values within tolerance.
-""","""    (4.237 ms, 32.545%) but T1 C52's latency (2.358 ms) falls 0.03 ms below its tolerance. In epoch 1
-    T1 C57 gives 4.651 ms and 29.455%, and in epoch 2 T1 C52 gives 2.109 ms and 13.455%, so no single
-    epoch fits both. The file does not tell the epochs apart, as both carry "N/A" for the power and have
-    the same pulses (median width 1.0625 ms, as in the other files). The criterion allows trying each of
-    a day's sessions; taking a laser epoch per cell within one session goes beyond it, and the outcome
-    rests on that choice. Under reading (b) no unit has all three values within tolerance.
-""")
-open(p,'w').write(t)
-PYEOF
-python $TMPDIR/rec.py && echo ok
+grep -ln "attempt.schema" tools/*.py tests/* 2>/dev/null; grep -n "def check\b\|attempts/" tools/entry.py | head
 ```
 
 ```
-ok
+tools/build_site.py
+tests/test_build_site.py
+tests/test_intake.py
+182:def check(entry_dir: Path) -> Report:
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "def validate\|def check_record\|def lint\|schema" tools/build_site.py | head -20
+```
+
+```
+32:    api/schemas/<kind>.schema.json  a JSON Schema for each kind of file (index, dataset, paper, attempt, author),
+33:                                  and common.schema.json, which they share; copied from tools/api_schemas/
+169:# What a finding is about when its record does not say (schemas/attempt.schema.json, `about`): the paper for these
+1517:    structured = {"@context": "https://schema.org", "@type": "Person", "name": name,
+2886:        "@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "alternateName": "The Encore registry",
+3016:RECORD_SCHEMA_URL = f"{PROTOCOL_REPO_URL}/blob/main/schemas/record.schema.json"
+3567:      (<a href="{RECORD_SCHEMA_URL}">its schema</a>). The record names:</p>
+3775:# The registry's data as JSON (page_api): the page at api/, the schemas the build publishes beside the files, and the
+3776:# meaning of every value the files use. The schemas are source files (tools/api_schemas/); the page's tables of
+3777:# fields are drawn from them, so the page, the schemas and the files that the tests validate cannot disagree.
+3778:API_SCHEMAS = Path(__file__).resolve().parent / "api_schemas"
+3781:API_SCHEMAS_URL = SITE_URL + "api/schemas/"
+3855:    """Every vocabulary of the API files, for the page: the definition in common.schema.json that lists its values,
+3857:    it has them, so a value the builder writes is one the page explains (the tests check both against the schemas)."""
+3893:def api_schema(name: str) -> dict:
+3894:    """One of the API's schemas (tools/api_schemas/<name>.schema.json): `common` or one of API_KINDS."""
+3896:        _API_SCHEMAS[name] = json.loads((API_SCHEMAS / f"{name}.schema.json").read_text())
+3901:    """What a `$ref` in the schema `home` names: the schema it is in, the definition's name and the definition."""
+3903:    name = file.removesuffix(".schema.json") or home
+3904:    return name, pointer, api_schema(name)["$defs"][pointer]
 ```
 
 **Agent**
 
-Now figs3, figs4, mec-inputs and the findings.
+Validate the record against the schema directly:
 
 **Agent calls Bash**
 
 ```bash
-cat > $TMPDIR/rec2.py <<'PYEOF'
-p='attempts/jacobsen-2022-01.yaml'; t=open(p).read()
-def R(old,new):
-    global t
-    assert t.count(old)==1, old[:80]
-    t=t.replace(old,new)
-R("""  notes: Each 70375 file holds one unit on tetrode 3 with a different cluster id per session (C43, C20,
-    C17, C24, C9, C31); their mean waveforms correlate 0.918 to 0.998, against -0.413 to 0.965 with the
-    units of 58313. Under reading (a) the unit is responsive in all six sessions, latencies 2.50 to
-    3.05 ms, and 17 of 18 values are within tolerance; the open-field rate of day 14 session 2 is 0.899
-    Hz against 1.06 ± 0.106. That file holds 2722 s of open field and 413 pulses; over its first 1800 s
-    the rate is 1.064 Hz and over its first 275 pulses latency and fidelity are 2.95 ms and 48.00%,
-    the paper's values. That variant is not the claims file's reading and does not decide. Under
-    reading (b) latencies are 1.44 to 1.99 ms and 11 of 18 values are within tolerance.
-  deviations:
-  - No cluster label is shared across sessions; the unit is taken as the same cell from its waveform
-    (one channel per unit in the files), as the criterion's assumption allows. Each file holds only that
-    unit, so no other candidate exists.
-""","""  notes: Each 70375 file holds one unit on tetrode 3 with a different cluster id per session (C43, C20,
-    C17, C24, C9, C31); their mean waveforms correlate 0.918 to 0.998, but correlations with the units
-    of 58313 reach 0.965, so the waveform does not identify the cell. With the open field as the whole
-    position series, under reading (a) the unit is responsive in all six sessions, latencies 2.50 to
-    3.05 ms, and 17 of 18 values are within tolerance; the open-field rate of day 14 session 2 is 0.899
-    Hz against 1.06 ± 0.106. That file holds 2722 s of open field and 413 pulses. Under the other
-    reading of the open field, its first 1800 s, run for every session, with the first 275 pulses of
-    each session, all 18 values are within tolerance (day 14 session 2 at 1.064 Hz, 2.951 ms and
-    48.00%; the last 1800 s give 0.780 Hz). The outcome follows the whole series, the stated
-    assumption, as the paper does not say part of a session was left out. Under reading (b) latencies
-    are 1.44 to 1.99 ms and 11 of 18 values are within tolerance.
-  deviations:
-  - No cluster label is shared across sessions. The unit is taken as the same cell because each file
-    holds this single curated unit on tetrode 3 and the Methods say the tetrodes were not turned down
-    between these sessions ("except when trying to record from the same cell across multiple sessions,
-    Figure S3"); the stored waveform (one channel) is consistent with this but does not separate it from
-    the units of the other mouse.
-  - The open field is taken as the whole position series, an assumption (see
-    fig5c-functional-cell-types). The first 1800 s, the reading of the Methods' "approximately 30 min",
-    was run for every session and changes the outcome to a match on all 18 values; it is not adopted,
-    because the cut is stated nowhere and was identified from the expected values.
-""")
-R("""  measured:
-  - 0.880
-  - 0.912
-  - 10.62
-""","""  measured:
-  - 0.912
-  - 0.912
-  - 10.62
-""")
-R("""  notes: None of T4 C16, T4 C50 and T1 C50 is responsive under either reading or any epoch (fidelity
-    0.00 to 1.82%), and their open-field rates match. For T4 C16 the mean vector length of the smoothed
-    tuning map is 0.912 (0.90 expected). The head direction score of 0.81 is matched only by the vector
-    length of the head directions at spikes (0.880, given as measured), which Rowland et al. (2018) do not
-    define; the peak rate of the tuning curve is 10.62 Hz with the archdata parameters and 10.77 to
-    13.92 Hz under the other readings shown, against 9.02 ± 0.90 Hz. Two of six values miss under the
-    cited method.
-""","""  notes: None of T4 C16, T4 C50 and T1 C50 is responsive under either reading or any epoch (fidelity
-    0.00 to 1.82%), and their open-field rates match. For T4 C16 the mean vector length of the smoothed
-    tuning map, which Rowland et al. (2018) call the head-direction score, is 0.912 with the archdata
-    parameters, within tolerance of the mean vector length of 0.90 and outside that of the head
-    direction score of 0.81; it is given as measured for both. The peak rate there is 10.62 Hz against
-    9.02 ± 0.90 Hz. Over 48 tuning settings (bins of 2 to 10 degrees, smoothing sigma 0 to 20 degrees,
-    with and without the speed filter) the mean vector length runs from 0.857 to 0.931; the peak is in
-    tolerance in 15 settings, all with sigma 4 to 14 degrees, and no setting puts both the peak and the
-    mean vector length within tolerance of 9.02 Hz and 0.81. The vector length of the head directions
-    at spikes (0.880 over all spikes, 0.923 above 5 cm/s) is within tolerance of both 0.81 and 0.90, so
-    it does not identify the score. Two of six values miss under the cited method.
-""")
-R("""    reported a head direction score and a mean vector length with different values. The mean vector
-    length is taken as that of the tuning map (Rowland et al.; archdata tuning curve), and the head
-    direction score is left open, with every reading shown. Asked of the paper's authors (findings).
-""","""    reported a head direction score and a mean vector length with different values. Both are taken as
-    the mean vector length of the tuning map, as Rowland et al. define it, with the archdata tuning curve
-    (2 degree bins, sigma 2 bins, no speed filter), an assumption; other bin widths, smoothing and speed
-    filtering are shown. Asked of the paper's authors (findings).
-""")
-R("""    with the 2 to 4 ms window, it is day 17. The dandiset holds no session before day 14, so it cannot
-    show that responsive cells were absent earlier; the result is consistent with the statement.
-""","""    with the 2 to 4 ms window, it is day 17. The dandiset holds no session before day 14 and only the
-    curated units the figures show, so the test cannot fail on the early side and cannot show that
-    responsive cells were absent earlier; the result is consistent with the statement.
-""")
-R("""    epoch Figure 5C uses cannot be told from the files.
-""","""    epoch Figure 5C uses cannot be told from the files, as both epochs have the same pulse widths and
-    intervals.
-""")
-R("""    computed, and what binning and smoothing give the tuning curve's peak rate of 9.02 Hz? Here the
-    tuning-map mean vector length is 0.912, and the peak rate 10.62 to 13.92 Hz under the readings run.
-""","""    computed, and what binning and smoothing give the tuning curve's peak rate of 9.02 Hz? Here the
-    tuning-map mean vector length is 0.912 and the peak rate 10.62 Hz with the archdata parameters; the
-    peak reaches 9.02 ± 0.90 Hz only with smoothing sigmas of 4 to 14 degrees, where the mean vector
-    length is 0.897 to 0.912.
-""")
-R("""- kind: other
-  statement: The positions of the day-17 session""","""- kind: other
-  statement: Version 0.220426.0814 of the dandiset holds 18 assets, the nine sessions under the subject
-    ids 58313 and 70375 and again under the hashed ids of version 0.220422.0713. The pinned version
-    0.220506.1516 holds each session once.
-- kind: other
-  statement: The positions of the day-17 session""")
-open(p,'w').write(t)
-PYEOF
-python $TMPDIR/rec2.py && echo ok
+python - <<'EOF'
+import json, yaml, jsonschema
+s=json.load(open("schemas/attempt.schema.json"))
+a=yaml.safe_load(open("attempts/jacobsen-2022-02.yaml"))
+v=jsonschema.Draft202012Validator(s) if "2020" in s.get("$schema","") else jsonschema.Draft7Validator(s)
+errs=list(v.iter_errors(a)); print(len(errs)); [print(e.message[:200], list(e.path)) for e in errs[:10]]
+c=yaml.safe_load(open("claims/jacobsen-2022.yaml"))
+ids=[x["id"] for x in c["claims"]]
+print(set(ids)==set(o["claim"] for o in a["outcomes"]), set(ids)==set(r["claim"] for r in a["verifications"][0]["results"]))
+EOF
+grep -n ": " attempts/jacobsen-2022-02.yaml | grep -v "^[0-9]*: *[-a-z_]*: \|^[0-9]*: *- [a-z_]*: " | head
 ```
 
 ```
-Exit code 1
-Traceback (most recent call last):
-  File "/tmp/claude-1001/rec2.py", line 68, in <module>
-    R("""    reported a head direction score and a mean vector length with different values. The mean vector
-    ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        length is taken as that of the tuning map (Rowland et al.; archdata tuning curve), and the head
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<4 lines>...
-        filtering are shown. Asked of the paper's authors (findings).
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    """)
-    ^^^^
-  File "/tmp/claude-1001/rec2.py", line 4, in R
-    assert t.count(old)==1, old[:80]
-           ^^^^^^^^^^^^^^^
-AssertionError:     reported a head direction score and a mean vector length with different valu
+0
+True True
+447:    of the report: mouse 58313 on day 17 spans 75 cm against about 93 cm elsewhere, reported but not explained
+462:      is 0.494 to 0.497 and it fails narrowly. Problem 1: reading (a) is the literal text, reading (b)
+465:      depends on it. Problem 6: nanpercentile silently drops shuffles with no score, and the number dropped
+489:      epoch is chosen per unit (problem 2): under any single fixed epoch, or the pooled pulses, not all
+505:      the first 275 pulses and the first 1800 s, which the notebook does not test. Problem 5: the 1800
+521:      no reproducible definition: Rowland et al. call the MVL the head direction score. The peak rate
+522:      is 10.62 Hz under the archdata defaults against 9.02 ± 0.90. Problem 3: the "both" check requires
 ```
 
 **Agent calls Bash**
 
 ```bash
-grep -n "define one quantity" -A4 attempts/jacobsen-2022-01.yaml
+sed -n 440,447p attempts/jacobsen-2022-02.yaml; sed -n 458,462p attempts/jacobsen-2022-02.yaml
 ```
 
 ```
-165:  - Rowland et al. (2018) define one quantity, "Mean vector length (head-direction score)"; the paper
-166-    reports a head direction score and a mean vector length with different values. The mean vector
-167-    length is taken as that of the tuning map (Rowland et al.; archdata tuning curve), and the head
-168-    direction score is left open, with every reading shown. Asked of the paper's authors (findings).
-169-- claim: responsive-cells-at-19-days
---
-314:    define one quantity, "Mean vector length (head-direction score)". How is the head direction score
-315-    computed, and what binning and smoothing give the tuning curve's peak rate of 9.02 Hz? Here the
-316-    tuning-map mean vector length is 0.912, and the peak rate 10.62 to 13.92 Hz under the readings run.
-317-- kind: methods_unavailable
-318-  statement: Question for the paper's authors. The day-17 session of mouse 58313 has two laser epochs.
+by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module optotag.py and the claims file, with the paper''s full text and Rowland et al. (2018)
+    from PMC6140717. The verifier tested the helpers on synthetic inputs (latency_fidelity, pre_pulse_fidelity,
+    grid_score 1.42 for a hexagonal map, 0.04 for noise and -0.93 for a square lattice, border_score,
+    mvl, hd_stability; problem 9) and checked the DANDI and EBRAINS file lists for the blocked claims.
+    It had no attempt record. Its report is transcripts/jacobsen-2022/verifier-1-report.md. Other points
+    of the report: mouse 58313 on day 17 spans 75 cm against about 93 cm elsewhere, reported but not explained
+    outcome: reproduced
+    reason: 'Grid cells (1050, 1089) and a head direction cell (4016) pass under both shuffle readings,
+      for all five seeds. The border cell (4050, T4 C50) passes only under shuffle reading (b), 0.482
+      against thresholds of 0.223 to 0.283; under the literal Rowland "± 20 s" reading (a) the threshold
+      is 0.494 to 0.497 and it fails narrowly. Problem 1: reading (a) is the literal text, reading (b)
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -i 's/^    reported a head direction score and a mean vector length with different values. The mean vector$/    reports a head direction score and a mean vector length with different values. The mean vector/; s/^    reported a head direction score and a mean vector length with different values. Both are taken as$/    reports a head direction score and a mean vector length with different values. Both are taken as/' $TMPDIR/rec2.py && python $TMPDIR/rec2.py && echo ok
+grep -n "—\|rather" attempts/jacobsen-2022-02.yaml questions/jacobsen-2022.yaml entries/jacobsen-2022/README.md entries/jacobsen-2022/optotag.py entries/jacobsen-2022/reproduce_jacobsen_2022.ipynb | head; python tools/entry.py check entries/jacobsen-2022 2>&1 | tail -2; ls executed/jacobsen-2022; date -u
 ```
 
 ```
-Exit code 1
-Traceback (most recent call last):
-  File "/tmp/claude-1001/rec2.py", line 68, in <module>
-    R("""    reported a head direction score and a mean vector length with different values. The mean vector
-    ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        length is taken as that of the tuning map (Rowland et al.; archdata tuning curve), and the head
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<4 lines>...
-        filtering are shown. Asked of the paper's authors (findings).
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    """)
-    ^^^^
-  File "/tmp/claude-1001/rec2.py", line 4, in R
-    assert t.count(old)==1, old[:80]
-           ^^^^^^^^^^^^^^^
-AssertionError:     reported a head direction score and a mean vector length with different valu
-```
-
-**Agent**
-
-The first line of that string starts after `R("""`, so the anchored sed missed it. Fixing directly:
-
-**Agent calls Bash**
-
-```bash
-sed -i 's/R("""    reported a head direction score/R("""    reports a head direction score/; s/^    reported a head direction score and a mean vector length with different values. Both/    reports a head direction score and a mean vector length with different values. Both/' $TMPDIR/rec2.py && python $TMPDIR/rec2.py && echo ok
-```
-
-```
-ok
-```
-
-**Agent**
-
-All seven tested outcomes match the verifier's, so nothing changes. Now the `verifications` block.
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/ver.py <<'PYEOF'
-import yaml
-p='attempts/jacobsen-2022-01.yaml'
-hist=['fig2a-four-or-fewer-starters','fig2a-starter-count-distribution','fig2a-single-starter-rate','no-starter-cells-in-mec','fig2b-rabies-cells-increase-with-time','fig2b-conclusive-more-than-control','figs2a-spread-increases-with-time','figs2a-conclusive-spread-more-than-control','figs2b-mec-inputs-increase-with-time','controls-no-mec-spread','figs1a-no-expression-without-tva','figs1b-sparse-cre','fig3-inputs-reflect-starter-identity','fig4a-distant-granule-input','fig4b-granule-inputs-dominate','fig4-subgranular-inputs','fig4c-dg-starter-local-and-mec-inputs','cytotoxicity-after-30-days','population-targeting-mec-labelling']
-res=[
-dict(claim='fig5c-functional-cell-types',agrees=True,outcome='reproduced',
- reason='Cell 11, standard shuffle: grid cells T1 C89 and T1 C50, a head direction cell T4 C16 (MVL 0.912, stability 0.97) and a border cell T4 C50 (0.656 against a threshold of 0.555). Under the literal ±20 s shuffle, T4 C50 narrowly fails (0.656 against 0.663), so no border cell is found under that reading. The literal reading includes near-zero shifts that leave tuning intact, which inflates thresholds; it is not field practice, and the verifier treats standard as the operative reading. The standard shuffle is lenient for MVL (the 70375 unit is a head direction cell in one of six sessions with MVL 0.123 against 0.082), which does not change the outcome. The curated deposit means "at least one of each type" partly reflects what was deposited (B2, B7).',
- response='Outcome kept. Quoted the shuffle sentence of Rowland et al. (2018) in the notebook and helper and noted that the archdata code has no spatial shuffle. Added the shuffled MVL distribution of T4 C16 under both readings (literal 95th percentile 0.762, maximum 0.912; standard 0.225 and 0.272), the leniency of the standard shuffle for the 70375 unit, and the curated deposit to the conclusion and notes. Ran the classification for all 12 units on the first 1800 s of the open field; no class changes.'),
-dict(claim='fig5c-responsive-grid-cell',agrees=True,outcome='reproduced',
- reason='Cell 14, onset reading: T1 C89 has latency 2.75 ms and fidelity 40.73%, and is a grid cell under both shuffles. Under onset, 9 unit-sessions are responsive; 6 of them are the single unit of 70375.',
- response='No change needed.'),
-dict(claim='fig5c-example-cells',agrees=True,outcome='reproduced',
- reason='Cell 16, onset: all nine values are within tolerance. C57 matches on laser epoch 2 and C52 on epoch 1; no single epoch choice fits both. With both epochs pooled, C52\'s latency is 2.358 ms against a floor of 2.385, which would make this partial. The criterion allows trying each of a day\'s sessions, not each laser epoch within one session; the verifier accepts the per-epoch choice given the exact matches, but the outcome depends on it (B3).',
- response='Outcome kept, marked as resting on the per-epoch choice. Added a cell listing what the file holds for each day-17 epoch (power "N/A" in both, the same pulse widths and intervals as each other and the other files), the spikes of each unit per epoch, and the latency and fidelity of each unit in each epoch; nothing in the file tells the epochs apart. The conclusion and notes now say the per-epoch choice goes beyond the criterion.'),
-dict(claim='figs3-stable-input-cell',agrees=True,outcome='partially_reproduced',
- reason='Cell 19, onset: 17 of 18 values match and the unit is responsive in 6 of 6 sessions. The miss is the day 14 session 2 rate, 0.899 Hz against 1.06 ± 0.106. Over the first 1800 s it is 1.064 Hz, and the first 275 pulses give 2.95 ms and 48.00% exactly, but that variant was not a declared reading. The open field as the full span of the position series is the author\'s choice and not stated as an assumption (B4). The waveform test does not identify the cell, as correlations with the other mouse reach 0.965, above the within-cell minimum of 0.918 (B6).',
- response='Outcome kept. The open field as the whole position series is now stated as an assumption in the notebook, helper and record, and the first 1800 s reading is run for every unit (rates and classes) with the first 275 pulses of each session; under it all 18 values match, and it moves no other rate by more than 0.001 Hz and changes no class. It is not adopted, as the paper states no cut and the reading was found from the expected values. The conclusion now says the waveform does not identify the cell and that the identity rests on the single curated unit per file and the Methods\' statement that the tetrodes were not turned down.'),
-dict(claim='figs4-nonresponsive-cells',agrees=True,outcome='partially_reproduced',
- reason='Cell 21: none of the three units is responsive in any reading or epoch. All three open-field rates match and the MVL matches (0.912). The peak rate of 9.02 Hz misses in all four tuning readings (10.62 to 13.92). No computed quantity can be identified as the "head direction score" of 0.81; the vector length at spikes (0.880) falls within tolerance of both 0.81 and 0.90, so it does not identify the score. Bin and smoothing variants that lower the peak were not run, so the miss may come from the tuning parameters (B5).',
- response='Outcome kept. Added mean vector length and peak rate over 48 tuning settings (bins of 2 to 10 degrees, smoothing sigma 0 to 20 degrees, with and without the speed filter) and the speed-filtered vector length at spikes from a commented-out line of the archdata code. The peak is in tolerance in 15 settings, all with sigma 4 to 14 degrees (MVL 0.897 to 0.912); no setting gives both the peak and a value within 0.81 ± 0.081. The measured head direction score is now the tuning-map MVL (0.912), as Rowland et al. define it, in place of the vector length at spikes; the question to the paper\'s authors is updated.'),
-dict(claim='responsive-cells-at-19-days',agrees=True,outcome='reproduced',
- reason='Cell 23: T1 C89 at day 19, onset, 2.75 ms and 40.73%, grid under both shuffles. Under the offset reading its latency is 1.70 ms, below the 2 to 4 ms range.',
- response='No change needed.'),
-dict(claim='mec-inputs-from-two-weeks',agrees=True,outcome='reproduced',
- reason='Cell 25, onset: the earliest day with a responsive unit is 14 (70375, T3 C43 at 2.83 ms and 27.64%), inside 12.6 to 15.4. Under offset it is day 17, outside the range. The test cannot fail on the early side, because day 14 is the earliest session deposited, and the deposit is curated (B7).',
- response='Outcome kept. The conclusion and notes now say the test cannot fail on the early side and that the deposit holds only the curated units.'),
-]
-for c in hist:
-    res.append(dict(claim=c,agrees=True,outcome='blocked',reason='Confirmed against the archive API. Version 0.220506.1516 has 9 NWB files, all optrode ecephys/behavior of subjects 58313 and 70375, and the paper\'s Data availability section deposits only "Electrophysiology data"; a DANDI search finds no other Jacobsen dandiset. No part can be tested; recomputing statistics from the Table S1 counts printed in the supplement would not use deposited data.',response='No change needed.'))
-for c in ['fig6b-imaged-input-cells','fig7b-dual-labelled-input-cell']:
-    res.append(dict(claim=c,agrees=True,outcome='blocked',reason='No imaging files exist in any version. Version 0.220426.0814 has 18 assets, but these are the same 9 ephys sessions duplicated under hashed subject IDs.',response='No change needed.'))
-v=[dict(date='2026-11-15',kind='agent',by='Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)',
- reviewed='Round 1. The executed notebook of the first run with the conclusion cells and the summary removed, the helper module and the claims file, with the paper; the verifier checked the archive for the blocked claims and tested the helper functions on synthetic data. Report in transcripts/jacobsen-2022/verifier-1-report.md. Points without a claim of their own, with the response. B1 (cell 0 said earlier versions hold the same 9 assets; 0.220426.0814 holds 18), the header is corrected and a cell lists the assets of every version. B8 (border score walls are the edges of the tracked extent; a uniformly firing cell scores 0.48), stated in the helper docstring; the shuffle thresholds take in that baseline, so no change to the method. B9 (latency_fidelity uses side="right", immaterial at a 48 kHz spike clock), no change.',
- results=res)]
-txt=yaml.safe_dump({'verifications':v},sort_keys=False,width=110,allow_unicode=True)
-t=open(p).read()
-assert 'verifications:' not in t
-open(p,'w').write(t.rstrip('\n')+'\n'+txt)
-PYEOF
-python $TMPDIR/ver.py && tail -5 attempts/jacobsen-2022-01.yaml && python tools/entry.py check entries/jacobsen-2022 2>&1 | tail -5
-```
-
-```
-agrees: true
-    outcome: blocked
-    reason: No imaging files exist in any version. Version 0.220426.0814 has 18 assets, but these are the same 9
-      ephys sessions duplicated under hashed subject IDs.
-    response: No change needed.
 0 error(s)
+reproduce_jacobsen_2022.ipynb
+result.json
+Thu Dec 17 03:10:53 UTC 2026
 ```
 
 **Agent calls Bash**
 
 ```bash
-python -c "
-import yaml,json,jsonschema
-d=yaml.safe_load(open('attempts/jacobsen-2022-01.yaml'))
-jsonschema.validate(d,json.load(open('schemas/attempt.schema.json')));print('valid', len(d['outcomes']), len(d['verifications'][0]['results']))
-"; grep -n -i "—\|rather" attempts/jacobsen-2022-01.yaml entries/jacobsen-2022/reproduce_jacobsen_2022.ipynb entries/jacobsen-2022/mec_units.py | head; ls tools | grep -i -E "valid|check|lint"
+python tools/entry.py all entries/jacobsen-2022 2>&1 | tail -3
 ```
 
 ```
-Traceback (most recent call last):
-  File "<string>", line 4, in <module>
-    jsonschema.validate(d,json.load(open('schemas/attempt.schema.json')));print('valid', len(d['outcomes']), len(d['verifications'][0]['results']))
-    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/jsonschema/validators.py", line 1332, in validate
-    raise error
-jsonschema.exceptions.ValidationError: datetime.date(2026, 11, 15) is not of type 'string'
-
-Failed validating 'type' in schema['properties']['date']:
-    {'type': 'string', 'format': 'date'}
-
-On instance['date']:
-    datetime.date(2026, 11, 15)
-claims_check.py
-```
-
-**Agent calls Bash**
-
-```bash
-python -c "
-import yaml,json,jsonschema
-class L(yaml.SafeLoader): pass
-L.yaml_implicit_resolvers={k:[r for r in v if r[0]!='tag:yaml.org,2002:timestamp'] for k,v in yaml.SafeLoader.yaml_implicit_resolvers.items()}
-d=yaml.load(open('attempts/jacobsen-2022-01.yaml'),Loader=L)
-jsonschema.validate(d,json.load(open('schemas/attempt.schema.json')));print('valid', len(d['outcomes']), len(d['verifications'][0]['results']))
-"; grep -rn "attempt.schema" tools/*.py | head -3
-```
-
-```
-valid 28 28
-tools/build_site.py:131:# What a finding is about when its record does not say (schemas/attempt.schema.json, `about`): the paper for these
-```
-
-**Agent**
-
-The record validates against the schema (28 outcomes, 28 verification results). Checking the entry README:
-
-**Agent calls Bash**
-
-```bash
-cat entries/jacobsen-2022/README.md; git status --short | grep -v tools/; date -u
-```
-
-```
-# Jacobsen, Nair, Obenhaus, Donato, Slettmoen, Moser & Moser (2022) from dandiset 000230
-
-Tests the findings of [Jacobsen et al. (2022)](https://doi.org/10.1016/j.crmeth.2022.100221) that can
-be tested on [DANDI:000230](https://dandiarchive.org/dandiset/000230/0.220506.1516), the version the
-paper cites. It holds nine optrode sessions in the MEC of two mice, with only the 12 curated units shown
-in Figures 5C, S3 and S4. The histology of the single-cell tracing and the two-photon imaging are not in
-it.
-
-| Claim | Outcome |
-|---|---|
-| Grid, head direction and border cells are found in the MEC recordings | Reproduced (resting on an assumption) |
-| Laser-responsive cells (2 to 4 ms latency) include grid cells | Reproduced |
-| Rates, latencies and fidelities of the three example cells of Figure 5C | Reproduced (resting on an assumption) |
-| One input cell stays stable and responsive over six sessions (Figure S3) | Partially reproduced |
-| Non-responsive head direction, border and grid cells (Figure S4) | Partially reproduced |
-| Responsive cells with spatial firing at 19 days | Reproduced |
-| Input cells detected in the MEC from about 2 weeks | Reproduced |
-| Histology of single-cell tracing, controls and population labelling (19 claims) | Blocked: data missing |
-| Two-photon imaging (2 claims) | Blocked: data missing |
-
-[... 27 more lines not kept]
-```
-
-**Agent**
-
-The notebook now takes about 3.5 minutes, so I'll update the runtime in the README and entry.yaml.
-
-**Agent calls Bash**
-
-```bash
-sed -i 's/It takes under two minutes, most of it the shuffles./It takes about four minutes, most of it the shuffles./' entries/jacobsen-2022/README.md && sed -i 's/  runtime_minutes: 2$/  runtime_minutes: 4/' entries/jacobsen-2022/entry.yaml && grep -n runtime entries/jacobsen-2022/entry.yaml && python tools/entry.py check entries/jacobsen-2022 2>&1 | tail -2; git diff --stat -- entries attempts
-```
-
-```
-14:  runtime_minutes: 4
 0 error(s)
- attempts/jacobsen-2022-01.yaml                     | 346 +++++++++++++++++++--
- entries/jacobsen-2022/README.md                    |   2 +-
- entries/jacobsen-2022/entry.yaml                   |   2 +-
- entries/jacobsen-2022/mec_units.py                 |  45 ++-
- .../jacobsen-2022/reproduce_jacobsen_2022.ipynb    | 319 ++++++++++++++-----
- 5 files changed, 591 insertions(+), 123 deletions(-)
+pass  reproduce_jacobsen_2022.ipynb  (467 s, reused)
+reused the executed copies of 2026-12-17 03:08 UTC: nothing the run reads has changed since (hash 1fbb99497900). Nothing was executed and no environment was built; --fresh runs it again.
 ```
 
 **Agent**
 
-No outcome changed. The verifier agreed with all 28 (7 tested, 21 blocked as data missing), and the new outputs did not move any of them. The entry re-ran cleanly with `python tools/entry.py all entries/jacobsen-2022` (201 s) and `tools/entry.py check` reports 0 errors. Round 1 is recorded under `verifications` for all 28 claims, quoting the verifier's reasons, with my reply under `response`. Nothing is committed.
+I've revised the attempt for round 1. One outcome changed, and the entry re-runs cleanly: `python tools/entry.py all entries/jacobsen-2022` gives 0 errors and the notebook passes in about 7.8 min. Nothing is committed.
 
-**What I changed, by report point:**
-- **B1, dandiset versions:** the header said the earlier versions hold the same 9 files. It now says version 0.220426.0814 holds 18 (the 9 sessions twice, under real and hashed subject ids), and a new data-check cell lists the files in every version. I also added this as a finding.
-- **B2, shuffle:** I quoted Rowland et al.'s "random interval between ± 20 s" sentence in the notebook and helper. The analysis code that paper links has no spatial shuffle, so it does not settle the question. I printed the shuffled score distribution for the head direction cell T4 C16: the literal reading's 95th percentile is 0.762 and its largest value equals the observed 0.912. The standard shuffle stays the stated assumption. The conclusion now also says the standard shuffle is lenient for weakly tuned cells.
-- **B3, the two laser epochs of day 17:** a new cell shows that the file cannot tell them apart. Both have power "N/A" and the same pulse widths (1.0625 ms) and intervals. It also lists each unit's spikes, latency and fidelity per epoch. The text now says that choosing an epoch per cell goes beyond the criterion, which only allows trying each session.
-- **B4, open-field span:** using the whole position series is now a stated assumption. The first-1800 s reading (the Methods' "approximately 30 min") is run for all 12 units, with rates and classes:
-  - no class changes;
-  - no other rate moves by more than 0.001 Hz;
-  - for figs3-stable-input-cell, all 18 values match under that reading (1.064 Hz, 2.951 ms, 48.00%).
+**Outcome change**
+- **figs3-stable-input-cell**: changed from partially_reproduced to reproduced, marked as resting on assumptions. This follows the verifier's "reproduced (with caveat)". The open field is now the first 1800 s of tracking. The paper says the open field lasted "approximately 30 min", and eight of the nine position series last 1800 or 1801 s. On that reading all 18 values match. Over the whole tracked period 17 of 18 match, and the notebook still shows that. The other assumption is that the six units are one cell, and the record now says the outcome rests on it.
+- The 1800 s window now applies to the spatial scores too. No cell's class changes. The border cell's threshold under shuffle reading (b) moves from 0.223 to 0.221.
+- **fig5c-example-cells**: still reproduced, now marked as resting on an assumption: the day 17 laser epoch is chosen separately for each cell. The notebook now shows that with one epoch for both cells, 7 of 9 values match (8 of 9 with the epochs pooled).
 
-  I kept that claim at partially reproduced. The paper states no cut, and the 1800 s reading was found by matching the expected values. Both results are shown, and the verifier gave partially reproduced too.
-- **B5, the T4 C16 head direction values:** I ran 48 tuning settings (bins of 2 to 10°, smoothing 0 to 20°, with and without the speed filter). The 9.02 Hz peak is matched only with smoothing of 4 to 14°, against 10.62 Hz with the setting from the Rowland code. No setting matches both the peak and a 0.81 score.
-  - The measured head direction score in the record is now 0.912, the tuning-curve vector length that Rowland et al. call the head direction score. It replaces 0.880, which the verifier showed does not identify the score.
-  - I updated the question to the paper's authors.
-- **B6:** the conclusion now says the waveform does not identify the cell. The identity rests on each file holding one curated unit and on the Methods saying the tetrodes were not moved between these sessions.
-- **B7:** the notes say the deposit is curated and that the mec-inputs test cannot fail on the early side.
-- **B8:** the border-score baseline is now described in the helper; the method is unchanged.
+**Outputs added for the verifier's points**
+- **Dropped shuffles:** at most 2 of 200 shuffles per unit had no score, and none for the border cell T4 C50. So its low threshold under reading (b) does not come from dropped shuffles.
+- **Shuffle distributions:** printed under both readings for five units. Under the literal ±20 s reading, the high shuffled scores come mostly from the smallest shifts. For the head direction cell T4 C16, the correlation with shift size is −0.94.
+- **Grid cells:** the rotation correlations and autocorrelograms of units 1050 and 1089 are now printed (r60 and r120 between 0.69 and 0.72).
+- **First 275 pulses:** day 14 session 2 gives exactly the paper's 2.95 ms and 48.00%, which confirms the verifier's guess. Day 15 session 1 matches only with all 278 pulses, so a fixed count of 275 does not explain every session. The question to the paper's authors now covers this.
+- **figs4 check corrected:** the combined check no longer mixes up the two tolerances. 8 of 32 binning choices match both the mean vector length and the peak rate. None matches the head direction score together with the peak rate.
+- **Head direction score:** I printed the variants the verifier named. The mean vector length of the unbinned spike directions, a measure neither paper defines, is 0.880, which falls within 0.81 ± 0.081. It is reported but does not change the outcome, which stays partially_reproduced.
+- **Day 17 positions:** the recorded speed and the speed computed from the positions agree in the same ratio on day 17 as on other days. So the files still cannot tell a smaller arena from positions on a different scale.
 
-**Not done:**
-- B9 needed no change. A spike exactly at the pulse time is not counted, which the verifier called immaterial at the 48 kHz spike clock.
-- I added no questions to `questions/jacobsen-2022.yaml`, because the report found no place where the claims file misreads the paper.
-- The verifier could not see the rate-map images. I did not add more, since the grid and border judgements rest on the printed scores.
+**Corrections**
+- The count of blocked claims was wrong in the notebook summary, the entry README and one finding. It is 22 of 29, not 20 (or 20 of 27).
+- The 2.5 cm bin size, which differs from the linked code's 2 cm, is now recorded as a deviation.
+- The record's round-1 `verifications` covers all 29 claims. The verifier agreed on every claim except figs3, the one changed above.
 
-I also changed the runtime in `entry.yaml` and the README from 2 to 4 minutes.
+**Question for a reader:** I added one to `questions/jacobsen-2022.yaml`. The verifier noted that Rowland et al. define the head direction score as the mean vector length, yet figs4 expects two different values from that one method. The claim itself is unchanged.
+
+**Not done**
+- The literal ±20 s shuffle reading is still not adopted. The verifier accepted reading (b), and the border cell's outcome still depends on that choice.
+- The bin size stays at 2.5 cm, because the paper's methods text takes precedence over its code.
+- I did not re-check that the DANDI and EBRAINS files have identical checksums. The verifier raised this only as something it could not check, and the existing notebook output already compares them.
 
 ## End of run
 
-54 turns, 16 minutes, $3.32 at API prices, result: success.
+61 turns, 37 minutes, $3.64 at API prices, result: success.
