@@ -1,0 +1,516 @@
+schema_version: 3
+id: cserpan-2021-01
+datasets:
+- archive: openneuro
+  id: ds003555
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds003555.v1.0.1
+  relation: primary
+paper: doi:10.1093/braincomms/fcab052
+date: 2026-12-30
+entry: cserpan-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52731248709
+inputs:
+- what: Table 1 of the paper, read from its XML in PubMed Central (PMC8042248). Epilepsy classification,
+    aetiology, CSWS and seizures per month per patient; the number of data intervals, HFO events and channel
+    used, to find the paper's intervals; and its printed measures, as reference values.
+  source: doi:10.1093/braincomms/fcab052
+- what: The 80 to 250 Hz filter coefficients of the paper's detector (+Demo/Spec/Scalp/Parameters/RSpecScalpPara.mat).
+    Its getTestReTest.m was read for the reliability.
+  source: https://github.com/ZurichNCH/Automatic-High-Frequency-Oscillation-Detector at commit 4632ee5ac01b9ae9799659ee459a8c86230d6bd0
+outcomes:
+- claim: table1-patient-link
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:table1-patient-link
+  notes: Matched by number. Age and sex agree for 30 of 30, and the accepted events in Table 1's channel
+    equal its HFO events for 29 of 30. Patient 22 has 21 against 13, because the dataset has 11 runs for
+    it and Table 1 has 5 intervals. The pathology texts differ in detail for patients 10, 15 and 28.
+- claim: rate-median-all
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:rate-median-all
+  measured:
+  - 0.775
+  - 2.58
+  assumed: true
+  notes: 'Reading (a), Table 1''s intervals, median 0.775 and iqr 2.580 HFO/min. With all deposited runs
+    the median is 0.775 and the iqr 2.268, out of tolerance, which would be partially reproduced. Reading
+    (b), all channels added, gives medians of 9.69 and 9.41. Question for the paper''s authors: which
+    intervals were used.'
+  deviations:
+  - Assumption. Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper
+    211 (Results, Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out.
+    The runs are inferred by matching each patient's number of intervals and HFO events in Table 1, and
+    for patient 22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and
+    26 to 30) the first is used. It is adopted because the paper describes its data by these intervals.
+    With all deposited runs the outcome would differ (see the notes).
+  - The patient's rate is that of the channel with the most HFOs, reading (a). The accepted events in
+    the channel Table 1 names equal its HFO events for 29 of 30 patients.
+- claim: fig1b-rate-younger-higher
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:fig1b-rate-younger-higher
+  measured:
+  - 2.392
+  - 3.788
+  - 0.64
+  - 0.533
+  notes: Younger 2.392 (iqr 3.788), older 0.640 (iqr 0.533) HFO/min, P = 0.0222. With all deposited runs
+    2.320 (3.542), 0.640 (0.525), P = 0.0168, also within tolerance. The split age matters. Of 4, 5, 6,
+    7, 8, 9 and 12 years only 6 (P = 0.025) and 7 give P below 0.05, and the correlation of rate with
+    age is r = -0.319 (P = 0.086). Without the CSWS patients P = 0.038.
+  deviations:
+  - Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper 211 (Results,
+    Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out. The runs are
+    inferred by matching each patient's number of intervals and HFO events in Table 1, and for patient
+    22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and 26 to 30) the
+    first is used.
+  - The patient's rate is that of the channel with the most HFOs, reading (a). The accepted events in
+    the channel Table 1 names equal its HFO events for 29 of 30 patients.
+- claim: rate-focal-generalized
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:rate-focal-generalized
+  notes: Focal 0.68 (iqr 2.43, n 21), generalized 1.00 (iqr 3.08, n 9), P = 0.526. With all runs P = 0.556,
+    and with all channels added P = 0.892.
+  deviations:
+  - Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper 211 (Results,
+    Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out. The runs are
+    inferred by matching each patient's number of intervals and HFO events in Table 1, and for patient
+    22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and 26 to 30) the
+    first is used.
+  - The patient's rate is that of the channel with the most HFOs, reading (a). The accepted events in
+    the channel Table 1 names equal its HFO events for 29 of 30 patients.
+  - The clinical variables are not in the dataset and come from Table 1.
+- claim: rate-structural-genetic
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:rate-structural-genetic
+  notes: Structural 0.80 (iqr 2.81, n 19), genetic 3.08 (iqr 5.13, n 5), P = 0.227. With all runs P =
+    0.255, and with all channels added P = 0.477. With five genetic cases the test has little power.
+  deviations:
+  - Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper 211 (Results,
+    Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out. The runs are
+    inferred by matching each patient's number of intervals and HFO events in Table 1, and for patient
+    22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and 26 to 30) the
+    first is used.
+  - The patient's rate is that of the channel with the most HFOs, reading (a). The accepted events in
+    the channel Table 1 names equal its HFO events for 29 of 30 patients.
+  - The clinical variables are not in the dataset and come from Table 1.
+- claim: rate-csws-highest
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:rate-csws-highest
+  measured:
+  - 6.073
+  - 4.656
+  notes: CSWS median 6.073 (iqr 4.656) HFO/min, above focal 0.68, generalized 1.00, structural 0.80, genetic
+    3.08 and all without CSWS 0.70. With all runs 5.894 (4.478), also within tolerance. The structural
+    cases have 13.23, 6.41 and 4.60, the genetic one 5.73. One patient without CSWS (patient 2, 6.85)
+    is above three of the four.
+  deviations:
+  - Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper 211 (Results,
+    Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out. The runs are
+    inferred by matching each patient's number of intervals and HFO events in Table 1, and for patient
+    22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and 26 to 30) the
+    first is used.
+  - The patient's rate is that of the channel with the most HFOs, reading (a). The accepted events in
+    the channel Table 1 names equal its HFO events for 29 of 30 patients.
+  - The clinical variables are not in the dataset and come from Table 1.
+- claim: rate-seizure-frequency
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:rate-seizure-frequency
+  notes: All patients r = -0.152, P = 0.422 (n 30). Subgroup without the hemispheric cases r = 0.201,
+    P = 0.554 (n 11), with them r = 0.044, P = 0.871 (n 16). All runs and all channels added give the
+    same outcome, the smallest P being 0.297. Which patients had a hemispherotomy is not stated; both
+    readings agree.
+  deviations:
+  - Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper 211 (Results,
+    Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out. The runs are
+    inferred by matching each patient's number of intervals and HFO events in Table 1, and for patient
+    22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and 26 to 30) the
+    first is used.
+  - The patient's rate is that of the channel with the most HFOs, reading (a). The accepted events in
+    the channel Table 1 names equal its HFO events for 29 of 30 patients.
+  - The clinical variables are not in the dataset and come from Table 1.
+- claim: table2-csws-age
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:table2-csws-age
+  measured:
+  - 6.561
+  - -1.438
+  assumed: true
+  notes: 'CSWS 6.561 (95% CI 4.306 to 8.816, P = 2.9e-06), older -1.438 (-2.842 to -0.035, P = 0.0450).
+    RBA read as (b) gives older -1.40, P = 0.0481. SPSS trimming at 3 standard deviations changes nothing
+    here. With all deposited runs CSWS is 6.53 and older -1.37 with P = 0.0504 (0.0498 trimmed; RBA (b)
+    0.0570 and 0.0547), so the age effect is at the threshold and the claim would be partially reproduced
+    without trimming. Question for the paper''s authors: which intervals were used.'
+  deviations:
+  - Assumption. Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper
+    211 (Results, Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out.
+    The runs are inferred by matching each patient's number of intervals and HFO events in Table 1, and
+    for patient 22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and
+    26 to 30) the first is used. It is adopted because the paper describes its data by these intervals.
+    With all deposited runs the outcome would differ (see the notes).
+  - The patient's rate is that of the channel with the most HFOs, reading (a). The accepted events in
+    the channel Table 1 names equal its HFO events for 29 of 30 patients.
+  - The clinical variables are not in the dataset and come from Table 1.
+  - SPSS automatic linear modelling is replaced by ordinary least squares. Its automatic data preparation,
+    trimming continuous predictors at 3 standard deviations from the mean, is taken from the IBM SPSS
+    Statistics Base 26 manual (Linear models, Basics, Outlier handling) and run as reading (b).
+- claim: table2-seizure-frequency-rba
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:table2-seizure-frequency-rba
+  notes: Log10 seizure frequency 0.33 (-0.08 to 0.73), P = 0.112; RBA -0.22 (-2.48 to 2.04), P = 0.844.
+    The natural logarithm gives 0.14 (-0.04 to 0.32). Not significant with all runs either (P 0.109 to
+    0.116 and 0.628 to 0.811). With all channels added, reading (b) of the rate, seizure frequency would
+    be significant (P 0.024 to 0.037); Table 1's HFO counts rule that reading out.
+  deviations:
+  - Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper 211 (Results,
+    Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out. The runs are
+    inferred by matching each patient's number of intervals and HFO events in Table 1, and for patient
+    22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and 26 to 30) the
+    first is used.
+  - The patient's rate is that of the channel with the most HFOs, reading (a). The accepted events in
+    the channel Table 1 names equal its HFO events for 29 of 30 patients.
+  - The clinical variables are not in the dataset and come from Table 1.
+  - Ordinary least squares in place of SPSS automatic linear modelling.
+- claim: fig2a-reliability-10min
+  outcome: partially_reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:fig2a-reliability-10min
+  measured:
+  - 93.33
+  - 50.0
+  - 50.0
+  assumed: true
+  notes: 'All runs, pooled products, 26 patients, median 93.3%, iqr 50.0, 13 of 26 at 100% (50.0%, out
+    of tolerance). Per pair, 100%, 33.3 (out), 57.7%. No combination has all three with all runs. With
+    Table 1''s intervals both poolings do (100, 50, 53.8% and 100, 50, 61.5%). Over five seeds, all runs
+    and pooled, the median is 93.3, the iqr 50.0 to 57.1 and the share 50.0. The variant the criterion
+    sets aside, dropping an odd last interval, gives 100%, 50 and 15 of 26 under all five seeds with all
+    runs and pooled products, and Table 1''s value for 24 of 26 patients. The claims file rejects it from
+    Table 1''s interval counts, which the deposited runs do not share. This is asked of a reader (questions/cserpan-2021.yaml).
+    Questions for the paper''s authors: which intervals entered the reliability, whether an odd last one
+    was dropped, and whether the percentile was pooled.'
+  deviations:
+  - Assumption. The reliability uses all 227 deposited runs, not Table 1's 211 intervals. The paper has
+    26 patients with enough data for 10-min intervals (Results, Reliability of HFO detection, paragraph
+    2), which is true of the deposited runs (26 with 20 min or more, the same patients as have a value
+    in Table 1) and not of Table 1's intervals (24).
+  - The 97.5th percentile is taken over the random products of all pairs of a patient, as in the usage
+    example at the top of the authors' getTestReTest.m; the percentile for each pair is shown beside it.
+  - An odd last 5-min interval is kept as a 10-min segment, as the criterion says.
+- claim: fig2b-reliability-10min-age
+  outcome: not_reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:fig2b-reliability-10min-age
+  assumed: true
+  seed_sensitive: true
+  notes: With the readings adopted in fig2a (all runs, pooled, odd interval kept) younger 100% (iqr 17),
+    older 67% (iqr 92), P = 0.045. Under five seeds P is 0.045, 0.039, 0.045, 0.039 and 0.058, so the
+    fifth would be reproduced. Per pair P = 0.198, and with Table 1's intervals P = 0.123 (pooled) and
+    0.394 (per pair), all reproduced. With an odd last interval dropped the paper's values come out, younger
+    100% (17), older 80% (92), P = 0.208 under the claim's seed and all four others. The outcome follows
+    from keeping the odd interval, which is asked of a reader, and is not evidence against the paper.
+  deviations:
+  - Assumption. The reliability uses all 227 deposited runs, not Table 1's 211 intervals. The paper has
+    26 patients with enough data for 10-min intervals (Results, Reliability of HFO detection, paragraph
+    2), which is true of the deposited runs (26 with 20 min or more, the same patients as have a value
+    in Table 1) and not of Table 1's intervals (24).
+  - The 97.5th percentile is taken over the random products of all pairs of a patient, as in the usage
+    example at the top of the authors' getTestReTest.m; the percentile for each pair is shown beside it.
+  - An odd last 5-min interval is kept, as in fig2a-reliability-10min.
+- claim: fig2c-reliability-rate
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:fig2c-reliability-rate
+  measured: 0.743
+  notes: r = 0.743, P = 1.4e-05, n = 26 (all runs, pooled, rate of the busiest channel); 0.743 to 0.753
+    over five seeds. Per pair 0.746, with Table 1's intervals 0.708 and 0.710, all within tolerance. All
+    channels added gives 0.677 with all runs. With an odd last interval dropped r = 0.725.
+  deviations:
+  - The reliability uses all 227 deposited runs, as in fig2a-reliability-10min; Table 1's intervals give
+    the same outcome.
+  - The 97.5th percentile is taken over the random products of all pairs of a patient, as in the usage
+    example at the top of the authors' getTestReTest.m; the percentile for each pair is shown beside it.
+  - The patient's rate is that of the channel with the most HFOs, reading (a). The accepted events in
+    the channel Table 1 names equal its HFO events for 29 of 30 patients.
+- claim: reliability-5min-age
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:reliability-5min-age
+  measured:
+  - 90.0
+  - 63.7
+  - 33.3
+  - 46.7
+  assumed: true
+  seed_sensitive: true
+  notes: All runs, percentile per pair, younger 90.0% (iqr 63.7), older 33.3% (iqr 46.7), P = 0.0451,
+    all within tolerance. The outcome depends on the permutations. Under the seeds +1000 to +4000 the
+    same reading gives P of 0.0802, 0.0508, 0.0891 and 0.0234, and younger medians of 89.9 to 99.7 (iqr
+    53.8 to 70.1). The pooled reading gives P = 0.0800 under four seeds and 0.0234 under one, with 92.9
+    (59.1) and 33.3 (46.7), the paper's numbers. With Table 1's intervals the older median is 50 to 55%
+    and the claim would not be reproduced under this seed (P 0.0683 and 0.0999). The younger median is
+    higher in every run. Questions for the paper's authors as in fig2a.
+  deviations:
+  - Assumption. The reliability uses all 227 deposited runs, not Table 1's 211 intervals. The paper has
+    26 patients with enough data for 10-min intervals (Results, Reliability of HFO detection, paragraph
+    2), which is true of the deposited runs (26 with 20 min or more, the same patients as have a value
+    in Table 1) and not of Table 1's intervals (24).
+  - Of the two poolings the criterion allows, the percentile per pair meets it under the claim's seed
+    and the pooled one does not.
+- claim: reliability-5min-worse-than-10min
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:reliability-5min-worse-than-10min
+  measured: 9
+  notes: All runs, pooled, lower with 5 min in 16 of 26 patients, higher in 1, signed rank P = 0.0036,
+    and 9 patients at 100%. Over five seeds P is 0.0031 to 0.0036 and the count 9 or 10. Per pair under
+    the claim's seed the count is 8 (P = 0.0025). With Table 1's intervals P = 0.0045 to 0.0187 and the
+    count 9 to 11.
+  deviations:
+  - The reliability uses all 227 deposited runs, as in fig2a-reliability-10min; Table 1's intervals give
+    the same outcome.
+  - The 97.5th percentile is taken over the random products of all pairs of a patient, as in the usage
+    example at the top of the authors' getTestReTest.m; the percentile for each pair is shown beside it.
+  - The paper gives no n for the test; the 26 patients with a 10-min value are used, as the criterion
+    says.
+- claim: hfo-characteristics-medians
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:hfo-characteristics-medians
+  measured:
+  - 112.63
+  - 22.76
+  - 43.45
+  - 14.08
+  - 20.52
+  - 11.34
+  assumed: true
+  notes: '29 patients. Frequency 112.63 Hz (iqr 22.76), duration 43.45 ms (14.08), amplitude 20.52 uV
+    (11.34). With all deposited runs the medians are 116.00, 43.45 and 20.52, and the iqr of the frequency
+    is 17.81, out of tolerance, which would be partially reproduced. Crest spacing gives 117.44 (25.08),
+    within tolerance; fmax_FR gives 128.62. Question for the paper''s authors: which intervals were used.'
+  deviations:
+  - Assumption. Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper
+    211 (Results, Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out.
+    The runs are inferred by matching each patient's number of intervals and HFO events in Table 1, and
+    for patient 22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and
+    26 to 30) the first is used. It is adopted because the paper describes its data by these intervals.
+    With all deposited runs the outcome would differ (see the notes).
+  - Frequency is the mean of the stored fmax_FR and Ftrough over events that have a trough. The Methods
+    (HFO characterization) define it as "the frequency of the crest and trough waves of the HFO", and
+    this gives Table 1's value within 0.5 Hz for all 30 patients. The readings (a) crest spacing and (b)
+    fmax_FR are shown beside it.
+  - Amplitude is the stored Amplpp, which is peak to peak; half of it is Table 1's value for 29 patients.
+    EventPeak2Peak gives 19.56 (iqr 8.92).
+- claim: fig3a-frequency-age
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:fig3a-frequency-age
+  measured: -0.562
+  assumed: true
+  notes: 'r = -0.562, P = 0.0015, n = 29. With all deposited runs r = -0.493, P = 0.0065, just out of
+    tolerance, which would be partially reproduced. The frequency from crest spacing gives r = 0.039 and
+    fmax_FR alone r = -0.260 (P = 0.174), so the finding holds for the paper''s measure and not for a
+    frequency measured on the filtered signal. Question for the paper''s authors: which intervals were
+    used.'
+  deviations:
+  - Assumption. Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper
+    211 (Results, Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out.
+    The runs are inferred by matching each patient's number of intervals and HFO events in Table 1, and
+    for patient 22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and
+    26 to 30) the first is used. It is adopted because the paper describes its data by these intervals.
+    With all deposited runs the outcome would differ (see the notes).
+  - Frequency is the mean of the stored fmax_FR and Ftrough over events that have a trough. The Methods
+    (HFO characterization) define it as "the frequency of the crest and trough waves of the HFO", and
+    this gives Table 1's value within 0.5 Hz for all 30 patients. The readings (a) crest spacing and (b)
+    fmax_FR are shown beside it.
+- claim: fig3bc-duration-amplitude-age
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:fig3bc-duration-amplitude-age
+  notes: Duration r = 0.089, P = 0.647; amplitude r = 0.148, P = 0.443; n = 29. With all runs r = 0.072
+    (P = 0.711) and 0.126 (P = 0.514).
+  deviations:
+  - Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper 211 (Results,
+    Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out. The runs are
+    inferred by matching each patient's number of intervals and HFO events in Table 1, and for patient
+    22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and 26 to 30) the
+    first is used.
+- claim: snr-rba-medians
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:snr-rba-medians
+  measured:
+  - 9.406
+  - 5.521
+  - 1.404
+  - 0.437
+  assumed: true
+  notes: 'Patients with more than 3 HFOs, RBA reading (a), SNR 9.406 (iqr 5.521), RBA 1.404 uV (iqr 0.437),
+    the RBA near both limits. RBA (b) has an iqr of 0.568, out. All 30 patients give an RBA of 1.470,
+    out. With all deposited runs the SNR is 9.406 (6.596) and the RBA 1.536 (0.474), which would be not
+    reproduced. The RBA is above Table 1''s in every patient, by 0.02 to 0.22 uV (median 0.09), so the
+    paper''s formula differs a little. Question for the paper''s authors: which intervals were used.'
+  deviations:
+  - Assumption. Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper
+    211 (Results, Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out.
+    The runs are inferred by matching each patient's number of intervals and HFO events in Table 1, and
+    for patient 22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and
+    26 to 30) the first is used. It is adopted because the paper describes its data by these intervals.
+    With all deposited runs the outcome would differ (see the notes).
+  - RBA is the root mean square per 5-min interval averaged over intervals, with the filter of the authors'
+    detector (RSpecScalpPara.mat). Patient 10, with one artefact interval, supports averaging (1.54 against
+    2.26 for the whole data; Table 1 has 1.5).
+- claim: fig3d-snr-age
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:fig3d-snr-age
+  measured: 0.376
+  assumed: true
+  notes: 'r = 0.376, P = 0.0443, n = 29. With all deposited runs r = 0.367 and P = 0.0503, so the coefficient
+    holds and the test does not. With patient 30 (2 HFOs) included r = 0.267, P = 0.154. Question for
+    the paper''s authors: which intervals were used.'
+  deviations:
+  - Assumption. Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper
+    211 (Results, Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out.
+    The runs are inferred by matching each patient's number of intervals and HFO events in Table 1, and
+    for patient 22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and
+    26 to 30) the first is used. It is adopted because the paper describes its data by these intervals.
+    With all deposited runs the outcome would differ (see the notes).
+- claim: fig3e-rba-age
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:fig3e-rba-age
+  measured: -0.448
+  notes: RBA (a), r = -0.448, P = 0.0148, n = 29; with all deposited runs r = -0.424, P = 0.0218, also
+    within tolerance. RBA (b) gives r = -0.405 (P = 0.029), out. With all 30 patients r = -0.344 (P =
+    0.063).
+  deviations:
+  - Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper 211 (Results,
+    Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out. The runs are
+    inferred by matching each patient's number of intervals and HFO events in Table 1, and for patient
+    22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and 26 to 30) the
+    first is used.
+- claim: fig3f-snr-rba
+  outcome: reproduced
+  notebook: reproduce_cserpan_2021.ipynb
+  output: claim:fig3f-snr-rba
+  measured: -0.442
+  assumed: true
+  notes: 'RBA (a), r = -0.442, P = 0.0164, n = 29. With all deposited runs r = -0.334, P = 0.0766, which
+    would be not reproduced. RBA (b) gives r = -0.342 (P = 0.069). With all 30 patients r = -0.495. Question
+    for the paper''s authors: which intervals were used.'
+  deviations:
+  - Assumption. Uses the intervals and channel of Table 1. The dataset has 227 intervals and the paper
+    211 (Results, Patients' characteristics, 1055 min), with nothing marking the 16 the paper left out.
+    The runs are inferred by matching each patient's number of intervals and HFO events in Table 1, and
+    for patient 22 also the mean duration, amplitude and SNR; where several sets fit (patients 24 and
+    26 to 30) the first is used. It is adopted because the paper describes its data by these intervals.
+    With all deposited runs the outcome would differ (see the notes).
+findings:
+- kind: selection_undocumented
+  about: data
+  severity: major
+  notebook: reproduce_cserpan_2021.ipynb
+  output: finding-extra-runs
+  statement: The dataset has 227 N3 intervals (1135 min) and the paper describes 211 (1055 min). Eleven
+    subjects have more runs than Table 1 has intervals (sub-03, 06, 08, 14, 22, 24, 26, 27, 28, 29, 30),
+    and nothing marks the ones the paper left out. The largest difference is sub-22, with 11 runs against
+    5; its runs 1 and 2 have a ripple band RMS of 13.73 and 5.31 uV on Fp1-F3 where the others have 1.33
+    to 1.77. Ten of the paper's findings change outcome with the runs used.
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  notebook: reproduce_cserpan_2021.ipynb
+  output: finding-event-columns
+  statement: In the events files fmax_FR is exactly 300 Hz in all 6719 events (of 89121) where Ftrough
+    is missing, which looks like a code for no value and is not explained in events_description.json.
+    A mean of fmax_FR that includes these is above Table 1's frequency by a median of 17 Hz. Amplpp and
+    EventPeak2Peak have the same description and differ in 31% of accepted events, and no column has a
+    unit. Indices count samples at 2000 Hz from 1, which is not stated.
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_cserpan_2021.ipynb
+  output: finding-clinical-variables
+  statement: Seizures per month, focal or generalized epilepsy, CSWS and the aetiology class are not in
+    participants.tsv. Six of the paper's findings need them, and they are only in Table 1 of the paper.
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: reproduce_cserpan_2021.ipynb
+  output: finding-clinical-variables
+  statement: The pathology of three subjects is less specific than, or differs from, Table 1. sub-15 is
+    of unknown aetiology against tuberous sclerosis, sub-10 suspected FCD against FCD 2a, sub-28 suspected
+    low grade tumor against pilocytic astrocytoma.
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: reproduce_cserpan_2021.ipynb
+  output: finding-sampling-rate
+  statement: task-hfo_eeg.json gives a sampling rate of 1024 Hz for all raw recordings, and those of sub-07
+    and sub-30 are at 2048 Hz by their EDF headers. The unit field of the EDF headers of the bipolar runs
+    is empty; the values are in microvolts, as channels.tsv says.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_cserpan_2021.ipynb
+  output: finding-homologous-overlap
+  statement: 534 of 18839 accepted events in channels with a homologue (2.8%) overlap in time with an
+    accepted event in the homologous channel. The paper (Methods, Automated HFO detection) says that all
+    such events were rejected.
+- kind: identifier_missing
+  about: data
+  severity: minor
+  statement: dataset_description.json does not name the paper. ReferencesAndLinks is TBD and HowToAcknowledge
+    says the citation is to be filled in.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Which of the 227 deposited intervals are the 211 of Table 1, and
+    why were the others left out? The attempt inferred them from Table 1's counts, and several sets fit
+    for patients 24 and 26 to 30.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. The paper cites the test-retest reliability and does not describe
+    it. Was it computed on all deposited intervals, was an odd last 5-min interval dropped when 10-min
+    intervals were formed, and was the 97.5th percentile taken over all pairs of a patient together? These
+    three choices give the printed values (100%, iqr 50, 15 of 26; older children 80%, iqr 92, P = 0.208),
+    and other choices do not.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Over which windows was the root mean square of the ripple band
+    activity taken, and with which filter? With the detector's filter and 5-min windows the values are
+    above Table 1's in every patient, by a median of 0.09 uV.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. The HFO frequency has no formula. Is it the mean of fmax_FR and
+    Ftrough of the events files, over events with a trough? This gives Table 1's values, and a frequency
+    measured from the spacing of crests and troughs shows no relation to age (r = 0.039).
+- kind: paper_inconsistency
+  about: paper
+  statement: Table 1's interval counts and the reliability in the text describe different data. The text
+    has 26 patients with more than 20 min, and Table 1 has 24 with 20 min or more; the deposited intervals
+    give 26. Table 1 also has 100% for patient 22, where the deposited intervals give 60% to 67% and its
+    five intervals 100%, which is why Table 1 has 16 patients at 100% and the text 15.
+- kind: paper_inconsistency
+  about: paper
+  statement: Table 1's amplitudes are half the peak-to-peak amplitude for patients 1 to 29, and the full
+    one for patient 30 (21.0 uV). The text gives peak-to-peak values.
