@@ -35,17 +35,17 @@ outcomes:
   output: claim:table1-trial-counts
   measured:
   - 11
-  - 236
+  - 246
+  - 248
   - 243
-  - 227
-  - 249
-  notes: With a threshold of 80 the 11 matched subjects keep 236, 243, 227 and 249 stimuli, all four within
-    10% of the paper's 242, 239, 221 and 247, and 101 of 1056 stimuli are removed. In the sweep over the
-    whole head every threshold from 60 to 95 puts all four totals within tolerance. The threshold adopted
-    for the other claims (100) keeps 248, 249, 245 and 256 and misses one of the four, noxious stimuli
-    in placebo visits, by 1.9 stimuli. The HOMER default by region (251, 248, 244, 259) misses the same
-    one, and the default by channel, the default over the whole head and the marks alone fail too. Cell
-    by cell, threshold 100 agrees with Table 1 in 138 of 176 scan counts and is off by one in 30 more.
+  - 254
+  notes: With the adopted threshold of 95 the 11 matched subjects keep 246, 248, 243 and 254 stimuli,
+    all four within 10% of the paper's 242, 239, 221 and 247, and 65 of 1056 stimuli are removed. The
+    total for noxious stimuli in placebo visits is just inside its limit of 243.1. In the sweep over the
+    whole head every threshold from 60 to 95 puts all four totals within tolerance, and those from 100
+    on miss that one. The totals alone fit best at 75 and 80, the counts per scan at 95. The three readings
+    the claims file lists, the HOMER default by region and by channel and the marks alone, all fail. Cell
+    by cell, threshold 95 agrees with Table 1 in 139 of 176 scan counts and is off by one in 29 more.
     This is a weak test. The threshold is a free parameter, and Table 1 was also used to choose it and
     to match the subjects. The seeds bear only on the check of the subject order, which gives p = 0.0020
     under all five. Question for the paper's authors. Which artifact thresholds were used, and which stimuli
@@ -56,25 +56,30 @@ outcomes:
     the notebook's Table 1 section gives the evidence, and variants swap in sub-011 and sub-017 or use
     all 14).
   - The artifact thresholds are not in the paper. The criterion asks for one reading that fits, and the
-    totals fit for thresholds of 60 to 95 (assumption that such a threshold was used). The HOMER defaults
-    do not fit.
+    totals fit for thresholds of 60 to 95. The one adopted, 95, has the smallest cell by cell difference
+    from Table 1 (assumption). The readings the claims file lists do not fit.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
     found. The manual review of artifacts (Methods, Data Pre-processing) cannot be repeated.
+  - In sub-010's scan 30 min after morphine one noxious stimulus is stored at 36 s. It is taken to have
+    been given at 360 s (assumption). The Methods (Experimental Design) say each stimulus was "applied
+    for 5 s and was followed by a 25 s resting period", which 36 s breaks, and every other recording has
+    a stimulus at 360 s. The stored time and leaving the stimulus out are shown as variants.
   assumed: true
 - claim: fig3a-noxious-ba10-decrease
   outcome: partially_reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig3a-noxious-ba10-decrease
   notes: With the nadir magnitude taken as the 7 to 10 s mean, C14 (p = 0.0014), C15 (p = 0.0001) and
-    C16 (p = 0.024) are below zero and C10 is just short (p = 0.054), so three of the four channels pass.
+    C16 (p = 0.016) are below zero and C10 is just short (p = 0.051), so three of the four channels pass.
     None of C9, C11, C12 and C13 passes, as in the paper. At the time of the group nadir (reading c) all
-    four pass, and so does C13 (p = 0.040). Reading (b), each subject's own minimum, is below zero in
-    all eight channels by construction. C10 also passes under reading (a) with a threshold of 80, with
-    the default by region and over the whole head (both runs fitted together), and with all 14 subjects.
-    In no other reading but (c) is a fifth channel found. Question for the paper's authors. How was the
-    nadir magnitude of Figure 3A measured, and how were the two pre-scans combined?
+    four pass, and so does C13 (p = 0.049). Reading (b), each subject's own minimum, is below zero in
+    all eight channels by construction. All four channels also pass under reading (a) with thresholds
+    of 50 to 80 over the whole head and with the default by region (both runs fitted together), with sub-011
+    in place of sub-012, and with all 14 subjects. In no other reading but (c) is a fifth channel found.
+    Question for the paper's authors. How was the nadir magnitude of Figure 3A measured, and how were
+    the two pre-scans combined?
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -83,10 +88,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -102,9 +109,9 @@ outcomes:
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig3a-innocuous-weaker
   notes: The noxious response is more negative than the innocuous one in 7 of 8 channels, including C10,
-    C14, C15 and C16, and seven channels have a negative innocuous response (largest -0.066 uM, against
-    -0.223 uM for noxious stimuli, both in C15). Across subjects the difference is significant in the
-    four highlighted channels (one-tailed paired p = 0.035, 0.011, 0.003 and 0.012). Every reading gives
+    C14, C15 and C16, and six channels have a negative innocuous response (largest -0.070 uM, against
+    -0.224 uM for noxious stimuli, both in C15). Across subjects the difference is significant in the
+    four highlighted channels (one-tailed paired p = 0.020, 0.011, 0.003 and 0.006). Every reading gives
     the same outcome.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
@@ -114,10 +121,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -126,16 +135,18 @@ outcomes:
     HRFs is shown as a variant.
   assumed: true
 - claim: fig3b-lateral-pfc-no-response
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig3b-lateral-pfc-no-response
-  notes: By the paper's one-tailed test no channel is significant for noxious stimuli (smallest p = 0.081,
-    C2), but C5 is for innocuous stimuli (p = 0.028, -0.095 uM), so the criterion is not met. The evidence
-    for a response is weak. Sixteen tests at 0.05 without correction give 0.8 false positives on average,
-    no channel passes the two-tailed test under the adopted reading, and with thresholds of 80 and of
-    50 over the whole head no channel passes for the 11 subjects when the runs are fitted together. The
-    largest noxious response is -0.106 uM (C2), about half of that in C15. Question for the paper's authors.
-    Which test and window were used for the lateral PFC?
+  notes: By the paper's one-tailed test no channel is significant, for noxious (smallest p = 0.068, C2)
+    or for innocuous stimuli (smallest p = 0.061, C5), and none is in a two-tailed test. The largest responses
+    are -0.110 uM (C2, noxious), about half of that in C15, and -0.079 uM (C5, innocuous). The outcome
+    turns on the artifact threshold. At 100, one step from the adopted 95, C5 has p = 0.028 for innocuous
+    stimuli, and the three readings the claims file lists (a, b and c) give 0.045, 0.012 and 0.013, all
+    of which would make the claim not reproduced. So would a threshold of 60, sub-011 in place of sub-012,
+    and all 14 subjects. Sixteen tests at 0.05 without correction give 0.8 false positives on average,
+    so neither result is strong. Question for the paper's authors. Which test and window were used for
+    the lateral PFC?
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -144,10 +155,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -160,15 +173,16 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig4c-morphine-60min-attenuation
-  notes: The normalized response is -0.49 before morphine and -0.20 at 60 min, a difference of 0.296 (SD
-    0.516) in 8 of 11 subjects, one-tailed paired p = 0.043 (paper 0.006). The effect is smaller than
+  notes: The normalized response is -0.50 before morphine and -0.19 at 60 min, a difference of 0.310 (SD
+    0.541) in 8 of 11 subjects, one-tailed paired p = 0.044 (paper 0.006). The effect is smaller than
     in the paper (-0.72 and -0.16 read off Figure 4C) and depends on choices. It holds under every artifact
-    reading when the window mean and the larger extreme are used (p = 0.008 to 0.043). It fails with the
-    pre-scan nadir as divisor (p = 0.17 to 0.65), in all but one artifact reading when the nadir replaces
-    the window mean, with sub-017 in place of sub-018 (p = 0.25), with the extra run-00 as the pre-scan
-    of sub-018 (p = 0.084) and with all 14 subjects (p = 0.35). The nadir divisor is unstable here, because
-    it is near zero in some channels (smallest value printed above). Question for the paper's authors.
-    How was it decided whether a channel's pre-scan showed an increase or a decrease?
+    reading when the window mean and the larger extreme are used (p = 0.008 to 0.044). It fails with the
+    pre-scan nadir as divisor (p = 0.17 to 0.74), in all but one artifact reading when the nadir replaces
+    the window mean, with sub-017 in place of sub-018 (p = 0.24), with the extra run-00 as the pre-scan
+    of sub-018 (p = 0.082) and with all 14 subjects (p = 0.34). The nadir divisor is unstable here, because
+    it is near zero in some channels (smallest value 0.0040 uM), and its rows carry little information.
+    Question for the paper's authors. How was it decided whether a channel's pre-scan showed an increase
+    or a decrease?
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -177,10 +191,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -194,9 +210,9 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig4a-inverted-u
-  notes: The response is weaker than in the pre-scan by 0.081 at 30 min, 0.296 at 60 min and 0.107 at
+  notes: The response is weaker than in the pre-scan by 0.136 at 30 min, 0.310 at 60 min and 0.127 at
     90 min, so the attenuation is positive throughout and largest at 60 min. The shape is that of the
-    group means only. The largest attenuation falls at 30, 60 and 90 min in 2, 4 and 5 subjects. Every
+    group means only. The largest attenuation falls at 30, 60 and 90 min in 3, 4 and 4 subjects. Every
     artifact reading agrees with the larger extreme as divisor. The nadir divisor gives partial or no
     agreement, and with all 14 subjects or sub-017 for sub-018 the largest value is at 90 min.
   deviations:
@@ -207,10 +223,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -219,17 +237,21 @@ outcomes:
     the magnitude of its pre-scan extreme from 2 to 15 s, taken as the extreme with the larger absolute
     value, as the Methods do not say how an increase or a decrease is decided (assumption). The nadir
     as magnitude and as divisor are shown as variants.
+  - In sub-010's scan 30 min after morphine one noxious stimulus is stored at 36 s. It is taken to have
+    been given at 360 s (assumption). The Methods (Experimental Design) say each stimulus was "applied
+    for 5 s and was followed by a 25 s resting period", which 36 s breaks, and every other recording has
+    a stimulus at 360 s. The stored time and leaving the stimulus out are shown as variants.
   assumed: true
 - claim: fig4b-placebo-decreases
   outcome: reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig4b-placebo-decreases
   notes: In placebo visits the mean is -0.26, -0.54, -0.58 and -0.47 over the four scans, each below zero
-    (one-tailed p = 0.010, 0.0009, 0.0007 and 0.012), in 8 to 10 of 11 subjects. It also holds with all
-    14 subjects and with either subject swap. With the pre-scan nadir as divisor the pre-scan mean is
-    not negative under most artifact readings, because the divisor is near zero in some channels. With
-    the default threshold over the whole head sub-016 keeps no noxious stimulus at 90 min, so that scan
-    is not tested.
+    (one-tailed p = 0.010, 0.0009, 0.0007 and 0.011), in 8 to 10 of 11 subjects. It also holds with all
+    14 subjects and with either subject swap. With the pre-scan nadir as divisor the window mean of the
+    pre-scan is not negative under any artifact reading, because the divisor is near zero in some channels.
+    With the default threshold over the whole head sub-016 keeps no noxious stimulus at 90 min, so the
+    claim cannot be computed under that reading.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -238,10 +260,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -255,9 +279,9 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig4c-placebo-no-change
-  notes: No post-scan is attenuated against the pre-scan (one-tailed p = 0.912, 0.981 and 0.875), under
-    any reading with data for all scans. The differences are -0.275, -0.315 and -0.210, so the decrease
-    tends to grow after placebo. At 60 min that growth reaches p = 0.037 in a two-tailed test, which the
+  notes: No post-scan is attenuated against the pre-scan (one-tailed p = 0.912, 0.984 and 0.875), under
+    any reading with data for all scans. The differences are -0.275, -0.323 and -0.211, so the decrease
+    tends to grow after placebo. At 60 min that growth reaches p = 0.032 in a two-tailed test, which the
     paper does not use here. The paper's own bars hardly change (-0.58, -0.63, -0.67 and -0.45). The criterion
     is met, but a change in the other direction is not excluded.
   deviations:
@@ -268,10 +292,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -282,17 +308,18 @@ outcomes:
     as magnitude and as divisor are shown as variants.
   assumed: true
 - claim: fig4c-morphine-vs-placebo-60min
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig4c-morphine-vs-placebo-60min
-  notes: At 60 min the response is -0.20 after morphine and -0.58 after placebo, weaker after morphine
-    in 9 of 11 subjects, difference 0.380 (SD 0.699), one-tailed paired p = 0.0506 (paper 0.03). It misses
-    the threshold by 0.0006. Direction and size are close to the paper's (-0.16 and -0.67 read off Figure
-    4C). With the HOMER default by region, by channel, and with the marks alone p is 0.039 to 0.042, which
-    would reproduce the claim; with thresholds of 80 and of 50 over the whole head it is 0.106 and 0.072.
-    No reading passes a two-tailed test. The result neither confirms nor contradicts the paper's p of
-    0.03 with any force. Question for the paper's authors. Which test, with how many tails, gave p = 0.03
-    between the visits at 60 min?
+  notes: At 60 min the response is -0.19 after morphine and -0.58 after placebo, weaker after morphine
+    in 9 of 11 subjects, difference 0.390 (SD 0.699), one-tailed paired p = 0.047 (paper 0.03). Direction
+    and size are close to the paper's (-0.16 and -0.67 read off Figure 4C). The result is at the limit
+    and turns on the artifact threshold. The three readings the claims file lists agree (p = 0.040, 0.039
+    and 0.042 for a, b and c), but a threshold of 100, one step away, gives 0.051, and thresholds of 50
+    to 80 over the whole head give 0.072 to 0.138, which would make the claim not reproduced. It also
+    fails without the targeted PCA (0.051), with sub-017 in place of sub-018 (0.20) and with all 14 subjects
+    (0.26). No reading passes a two-tailed test (0.094 here). Question for the paper's authors. Which
+    test, with how many tails, gave p = 0.03 between the visits at 60 min?
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -301,10 +328,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -315,18 +344,15 @@ outcomes:
     as magnitude and as divisor are shown as variants.
   - The between-visit test is not named. A one-tailed paired t-test is adopted, which the claims file
     finds better supported (assumption); the two-tailed test is shown.
-  - The criterion names no outcome for a difference in the right direction that is not significant. It
-    is recorded as not reproduced, as the criterion of the within-visit comparison (fig4c-morphine-60min-attenuation)
-    says for the same case. The direction alone is tested in fig4c-weaker-at-all-post-scans.
   assumed: true
 - claim: fig4c-weaker-at-all-post-scans
   outcome: reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig4c-weaker-at-all-post-scans
-  notes: The morphine mean is less negative than the placebo mean by 0.125, 0.380 and 0.087 at 30, 60
-    and 90 min. The 30 and 90 min differences are small against their spread (one-tailed p = 0.274 and
-    0.380), and at 90 min the sign turns under a threshold of 80 (-0.014), the default by region (-0.002)
-    and without the targeted PCA (-0.019), which gives partial agreement.
+  notes: The morphine mean is less negative than the placebo mean by 0.169, 0.390 and 0.096 at 30, 60
+    and 90 min. The 30 and 90 min differences are small against their spread (one-tailed p = 0.211 and
+    0.368), and at 90 min the sign turns under thresholds of 80 (-0.014) and 70 (-0.002), the default
+    by region (-0.002) and without the targeted PCA (-0.009), which gives partial agreement.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -335,10 +361,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -347,16 +375,20 @@ outcomes:
     the magnitude of its pre-scan extreme from 2 to 15 s, taken as the extreme with the larger absolute
     value, as the Methods do not say how an increase or a decrease is decided (assumption). The nadir
     as magnitude and as divisor are shown as variants.
+  - In sub-010's scan 30 min after morphine one noxious stimulus is stored at 36 s. It is taken to have
+    been given at 360 s (assumption). The Methods (Experimental Design) say each stimulus was "applied
+    for 5 s and was followed by a 25 s resting period", which 36 s breaks, and every other recording has
+    a stimulus at 360 s. The stored time and leaving the stimulus out are shown as variants.
   assumed: true
 - claim: fig4c-pre-scans-equal
   outcome: reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig4c-pre-scans-equal
-  notes: The pre-scans give -0.49 in morphine and -0.26 in placebo visits, two-tailed paired p = 0.106,
-    and no reading finds a difference. Not normalized the values are -0.200 and -0.107 uM (p = 0.195).
-    The equality is not close. The response before morphine is nearly twice that before placebo, and a
-    one-tailed test for that direction gives p = 0.053. A larger pre-scan response in the morphine visits
-    makes the fall at 60 min easier to find.
+  notes: The pre-scans give -0.50 in morphine and -0.26 in placebo visits, two-tailed paired p = 0.089,
+    and no reading finds a difference. Not normalized the values are -0.205 and -0.107 uM (p = 0.165).
+    The equality is not close, and this is weak evidence for it. The response before morphine is nearly
+    twice that before placebo, and a one-tailed test for that direction, which does not decide here, gives
+    p = 0.045. A larger pre-scan response in the morphine visits makes the fall at 60 min easier to find.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -365,10 +397,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -384,12 +418,14 @@ outcomes:
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig4-post-hoc-power
   measured:
-  - 55.0
-  - 51.5
-  notes: One-tailed power is 55.0% within the morphine visits (paper 89%) and 51.5% between the visits
-    (paper 62%), both outside tolerance; two-tailed it is 40.5% and 37.2%. Power restates the p-values,
-    which are larger here (0.043 and 0.051 against 0.006 and 0.03). Some readings bring one of the two
-    within tolerance (85.3% within visits with the default over the whole head), none both.
+  - 54.8
+  - 53.1
+  notes: One-tailed power is 54.8% within the morphine visits (paper 89%) and 53.1% between the visits
+    (paper 62%), both outside tolerance; two-tailed it is 40.3% and 38.7%. Power restates the p-values,
+    which are larger here (0.044 and 0.047 against 0.006 and 0.03). The three readings the claims file
+    lists bring the power between the visits within tolerance (56.6, 57.4 and 55.8%), which would make
+    the claim partially reproduced, and the default over the whole head does so for the power within visits
+    (85.3%). No reading brings both.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -398,10 +434,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -417,14 +455,16 @@ outcomes:
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig5a-morphine-maps
   notes: In the morphine visits the medial BA 10 area has a deactivation cluster before the drug (minimum
-    t -6.1, 1088 mm2), a weaker one at 30 min (-5.2, 552 mm2), none at 60 min (-2.6, no peak survives
-    the FDR) and one again at 90 min (-4.0, 572 mm2). All four parts of the criterion hold. The 60 min
-    part is fragile. Under the HOMER default threshold, the marks alone and a threshold of 80 a cluster
-    of 4 to 368 mm2 is found at 60 min, which gives partial agreement, and so do ordinary degrees of freedom.
-    In every reading 60 min has the least negative minimum t. The channel-level variant finds significant
-    decreases in every scan but the one at 60 min. Question for the paper's authors. How are the medial
-    BA 10 and S1 areas bounded, which interpolation kernel, peak-FDR formula and degrees of freedom were
-    used, and can the nirs10 code be shared?
+    t -6.3, 1116 mm2), a weaker one at 30 min (-5.1, 528 mm2), none at 60 min (-2.6, no peak survives
+    the FDR) and one again at 90 min (-4.4, 668 mm2). All four parts of the criterion hold, with either
+    form of the peak FDR. The 60 min part is fragile. A cluster is found there, which gives partial agreement,
+    under the three readings the claims file lists and thresholds of 50 and 80 (4 to 316 mm2), with a
+    long padding of the high-pass filter (628 mm2), with the first and last 30 s left out of the fit (44
+    mm2), with sub-011 in place of sub-012, and with ordinary degrees of freedom. With all 14 subjects
+    the claim would not be reproduced. In every artifact reading 60 min has the least negative minimum
+    t. The channel-level variant finds significant decreases in every scan but the one at 60 min. Question
+    for the paper's authors. How are the medial BA 10 and S1 areas bounded, which interpolation kernel,
+    peak-FDR formula and degrees of freedom were used, and can the nirs10 code be shared?
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -433,10 +473,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -447,16 +489,24 @@ outcomes:
     maximum, and the degrees of freedom are the effective ones of the precoloring (Ye et al., 2009, which
     the Methods cite) (assumptions). A random-field peak p and ordinary degrees of freedom are shown as
     variants.
+  - The paper does not describe the edges of the GLM's high-pass filter. The default padding of the filter
+    routine is used (assumption). A padding of 100 s and leaving out the first and last 30 s are shown
+    as variants, and change some map outcomes.
+  - In sub-010's scan 30 min after morphine one noxious stimulus is stored at 36 s. It is taken to have
+    been given at 360 s (assumption). The Methods (Experimental Design) say each stimulus was "applied
+    for 5 s and was followed by a 25 s resting period", which 36 s breaks, and every other recording has
+    a stimulus at 360 s. The stored time and leaving the stimulus out are shown as variants.
   assumed: true
 - claim: fig5b-placebo-maps
   outcome: partially_reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig5b-placebo-maps
-  notes: In the placebo visits clusters are found at 30, 60 and 90 min (minimum t -2.8, -5.4 and -2.7;
-    120, 588 and 92 mm2) but not in the pre-scan (minimum t -2.6 against a threshold of 2.90), so three
-    of four scans agree. The pre-scan is at the threshold. The default threshold by channel, sub-017 in
-    place of sub-018, all 14 subjects, and ordinary degrees of freedom find a cluster in all four scans,
-    while the random-field peak p finds one at 60 min only.
+  notes: In the placebo visits clusters are found at 30, 60 and 90 min (minimum t -2.8, -5.3 and -2.7;
+    4, 604 and 92 mm2) but not in the pre-scan (minimum t -2.6 against a threshold of 2.90), so three
+    of four scans agree. The cluster at 30 min is a single pixel. Sub-017 in place of sub-018, all 14
+    subjects, and ordinary degrees of freedom find a cluster in all four scans. The random-field peak
+    p finds one at 60 min only, and a long padding of the filter, the marks alone and thresholds of 50
+    and 60 find two or fewer, which would make the claim not reproduced.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -465,10 +515,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -479,15 +531,20 @@ outcomes:
     maximum, and the degrees of freedom are the effective ones of the precoloring (Ye et al., 2009, which
     the Methods cite) (assumptions). A random-field peak p and ordinary degrees of freedom are shown as
     variants.
+  - The paper does not describe the edges of the GLM's high-pass filter. The default padding of the filter
+    routine is used (assumption). A padding of 100 s and leaving out the first and last 30 s are shown
+    as variants, and change some map outcomes.
   assumed: true
 - claim: fig5c-min-t-within-morphine
   outcome: partially_reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig5c-min-t-within-morphine
-  notes: The mean minimum t is -2.81 before morphine and -1.70 at 60 min (one-tailed Wilcoxon p = 0.021,
-    paper 0.03), and -2.16 at 90 min (p = 0.139, paper 0.02). One of the two comparisons passes. The 90
-    min one passes in the area of the four selected channels under several artifact readings, and in every
-    area with the default threshold over the whole head, and not otherwise with the area adopted here.
+  notes: The mean minimum t is -2.82 before morphine and -1.70 at 60 min (one-tailed Wilcoxon p = 0.021,
+    paper 0.03), and -2.17 at 90 min (p = 0.139, paper 0.02). One of the two comparisons passes. The area
+    is a choice that matters. Over the eight channels themselves or the four selected ones (readings b
+    and c of the area) both comparisons pass (90 min p = 0.034 and 0.027), as they do with the first and
+    last 30 s left out of the fit (0.042) and with the default threshold over the whole head (0.027).
+    With either subject swap neither passes.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -496,10 +553,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -510,15 +569,21 @@ outcomes:
     maximum, and the degrees of freedom are the effective ones of the precoloring (Ye et al., 2009, which
     the Methods cite) (assumptions). A random-field peak p and ordinary degrees of freedom are shown as
     variants.
+  - The paper does not describe the edges of the GLM's high-pass filter. The default padding of the filter
+    routine is used (assumption). A padding of 100 s and leaving out the first and last 30 s are shown
+    as variants, and change some map outcomes.
+  - The area is a choice between the readings of the claims file. The pixels among the eight channels
+    are adopted, as the paper speaks of the minimum t-scores of the medial BA 10 deactivations on its
+    maps (assumption). The eight channels and the four selected ones are shown as variants.
   - The Wilcoxon test is named for 60 min and taken to be the same for 90 min, as the criterion sets.
   assumed: true
 - claim: fig5c-min-t-morphine-vs-placebo
   outcome: not_reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig5c-min-t-morphine-vs-placebo
-  notes: At 60 min the mean minimum t is -1.70 after morphine and -2.70 after placebo, the direction of
-    the paper (-1.9 and -3.3 read off Figure 5C), but the Wilcoxon signed rank test gives p = 0.183 one-tailed
-    and 0.365 two-tailed. Only the default threshold over the whole head comes to 0.05 after rounding
+  notes: At 60 min the mean minimum t is -1.70 after morphine and -2.71 after placebo, the direction of
+    the paper (-1.9 and -3.3 read off Figure 5C), but the Wilcoxon signed rank test gives p = 0.207 one-tailed
+    and 0.413 two-tailed. Only the default threshold over the whole head comes to 0.05 after rounding
     (one-tailed p = 0.051).
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
@@ -528,10 +593,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -542,20 +609,27 @@ outcomes:
     maximum, and the degrees of freedom are the effective ones of the precoloring (Ye et al., 2009, which
     the Methods cite) (assumptions). A random-field peak p and ordinary degrees of freedom are shown as
     variants.
+  - The paper does not describe the edges of the GLM's high-pass filter. The default padding of the filter
+    routine is used (assumption). A padding of 100 s and leaving out the first and last 30 s are shown
+    as variants, and change some map outcomes.
+  - The area is a choice between the readings of the claims file. The pixels among the eight channels
+    are adopted, as the paper speaks of the minimum t-scores of the medial BA 10 deactivations on its
+    maps (assumption). The eight channels and the four selected ones are shown as variants.
   - The criterion names no outcome for the right direction without significance. It is recorded as not
-    reproduced, as for fig4c-morphine-vs-placebo-60min.
+    reproduced, as the criterion of fig4c-morphine-60min-attenuation says for the same case.
   assumed: true
 - claim: fig6-innocuous-no-modulation
   outcome: not_reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig6-innocuous-no-modulation
   notes: Of the 16 pairs one is significant in a two-tailed test, 30 against 90 min in the morphine visits
-    (difference 0.270, p = 0.049), so the criterion is not met. This is thin evidence of a modulation.
+    (difference 0.333, p = 0.039), so the criterion is not met. This is thin evidence of a modulation.
     Sixteen uncorrected tests give 0.8 false positives on average, and no post-scan differs from its pre-scan
-    (smallest p = 0.185). The pair is absent with the default threshold by region and by channel and with
-    the marks alone, and present with a threshold of 80 (p = 0.021) and the default over the whole head
-    (p = 0.030). Question for the paper's authors. Which test and which pairs stand behind the statement
-    that no pair of scans differed?
+    (smallest p = 0.180). Under the three readings the claims file lists no pair is significant (smallest
+    p = 0.082 to 0.093), which would make the claim reproduced. The pair is significant with every threshold
+    run over the whole head (p = 0.016 to 0.040), and also with the irregular stimulus of sub-010 at its
+    stored time (p = 0.046) or left out (0.039). Question for the paper's authors. Which test and which
+    pairs stand behind the statement that no pair of scans differed?
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -564,10 +638,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -578,14 +654,18 @@ outcomes:
     as magnitude and as divisor are shown as variants.
   - The test is not named for this figure; two-tailed paired t-tests over the 16 pairs, uncorrected, as
     the criterion sets.
+  - In sub-010's scan 30 min after morphine one noxious stimulus is stored at 36 s. It is taken to have
+    been given at 360 s (assumption). The Methods (Experimental Design) say each stimulus was "applied
+    for 5 s and was followed by a 25 s resting period", which 36 s breaks, and every other recording has
+    a stimulus at 360 s. The stored time and leaving the stimulus out are shown as variants.
   assumed: true
 - claim: fig6-innocuous-larger-at-30min
   outcome: reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig6-innocuous-larger-at-30min
   notes: The response to innocuous stimuli is more negative at 30 min than in the pre-scan in both visits,
-    by 0.297 after morphine (-0.19 to -0.49) and 0.413 after placebo (-0.09 to -0.51). Neither is significant
-    (one-tailed p = 0.121 and 0.093), and the paper reports no test. Every reading gives the same outcome.
+    by 0.425 after morphine (-0.18 to -0.60) and 0.419 after placebo (-0.09 to -0.51). Neither is significant
+    (one-tailed p = 0.095 and 0.090), and the paper reports no test. Every reading gives the same outcome.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -594,10 +674,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -606,6 +688,10 @@ outcomes:
     the magnitude of its pre-scan extreme from 2 to 15 s, taken as the extreme with the larger absolute
     value, as the Methods do not say how an increase or a decrease is decided (assumption). The nadir
     as magnitude and as divisor are shown as variants.
+  - In sub-010's scan 30 min after morphine one noxious stimulus is stored at 36 s. It is taken to have
+    been given at 360 s (assumption). The Methods (Experimental Design) say each stimulus was "applied
+    for 5 s and was followed by a 25 s resting period", which 36 s breaks, and every other recording has
+    a stimulus at 360 s. The stored time and leaving the stimulus out are shown as variants.
   assumed: true
 - claim: s1-responders
   outcome: partially_reproduced
@@ -616,12 +702,12 @@ outcomes:
   - 95
   - 100
   notes: In the paper's five subjects 95 and 100 noxious stimuli are kept with the default threshold over
-    the whole head, within tolerance of 93 and 91; the other readings keep 108 to 120. No reading of a
-    clear increase gives five subjects. A positive cluster in both pre-scans gives 3 (paper subjects 9,
-    10 and 11), in at least one 8, and a positive mean over C18 and C19 gives 8 (2, 3, 4, 5, 6, 7, 9 and
-    11), which includes all five the paper names. Ranked by that mean, the five are among the first six,
-    with subject 9 fourth. Question for the paper's authors. What made an S1 increase clear, and why do
-    Table 1 and Supplementary Table 1 differ for the same scans?
+    the whole head, within tolerance of 93 and 91; the other readings keep 102 to 120 and miss at least
+    one total. No reading of a clear increase gives five subjects. A positive cluster in both pre-scans
+    gives 3 (paper subjects 9, 10 and 11), in at least one 8, and a positive mean over C18 and C19 gives
+    8 (2, 3, 4, 5, 6, 7, 9 and 11), which includes all five the paper names. Ranked by that mean, the
+    five are among the first six, with subject 9 fourth. Question for the paper's authors. What made an
+    S1 increase clear, and why do Table 1 and Supplementary Table 1 differ for the same scans?
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -631,14 +717,19 @@ outcomes:
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - Supplementary Table 1 and Table 1 give different counts for the same scans, so the S1 analysis used
     another artifact list. The S1 claims use the HOMER default threshold (50) over the whole head, the
-    reading closest to Supplementary Table 1 (assumption, a rule fixed before the S1 results were used).
-    All other readings are shown.
+    reading closest to Supplementary Table 1 among those run and on the same grid of 40 to 150 (assumption,
+    a rule fixed before the S1 results were used). The fit is loose, with a difference of 31 stimuli over
+    40 scans. All other readings are shown.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
     found. The manual review of artifacts (Methods, Data Pre-processing) cannot be repeated.
   - The paper does not define a clear increase. The three readings of the criterion are shown, and the
     count recorded is that of (b), as (a) gives no single count (assumption).
+  - In sub-010's scan 30 min after morphine one noxious stimulus is stored at 36 s. It is taken to have
+    been given at 360 s (assumption). The Methods (Experimental Design) say each stimulus was "applied
+    for 5 s and was followed by a 25 s resting period", which 36 s breaks, and every other recording has
+    a stimulus at 360 s. The stored time and leaving the stimulus out are shown as variants.
   assumed: true
 - claim: fig7-s1-channels
   outcome: reproduced
@@ -646,7 +737,7 @@ outcomes:
   output: claim:fig7-s1-channels
   notes: In the five subjects C19 (0.30 uM) and C18 (0.27 uM) have the largest mean HbO response from
     5 to 7 s of the eight S1 channels; the next is 0.14 uM. They rank first and second under every measure
-    and normalization with the adopted artifact reading and with a threshold of 100, and in all but one
+    and normalization with thresholds of 50, 60, 70, 95 and 100 over the whole head, and in all but one
     combination of the other readings run, where C17 comes between them.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
@@ -657,8 +748,9 @@ outcomes:
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - Supplementary Table 1 and Table 1 give different counts for the same scans, so the S1 analysis used
     another artifact list. The S1 claims use the HOMER default threshold (50) over the whole head, the
-    reading closest to Supplementary Table 1 (assumption, a rule fixed before the S1 results were used).
-    All other readings are shown.
+    reading closest to Supplementary Table 1 among those run and on the same grid of 40 to 150 (assumption,
+    a rule fixed before the S1 results were used). The fit is loose, with a difference of 31 stimuli over
+    40 scans. All other readings are shown.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -667,15 +759,18 @@ outcomes:
     HRFs is shown as a variant.
   assumed: true
 - claim: fig8c-s1-morphine-attenuation
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig8c-s1-morphine-attenuation
-  notes: The normalized S1 response falls from 0.48 before morphine to 0.11 at 30 min (one-tailed paired
-    p = 0.034, paper 0.02) and 0.18 at 60 min (p = 0.074, paper 0.02), and is 0.51 at 90 min. The pattern
-    is close to the paper's (0.64, 0.20, 0.21 and 0.49), and one of the two comparisons passes. With a
-    threshold of 100, the default by region or by channel, or the marks alone, both pass (p = 0.006 to
-    0.017), which would reproduce the claim. With a threshold of 80 the 60 min value is 0.054. The result
-    rests on five subjects, one of whom (sub-009) has a negative response before morphine.
+  notes: The normalized S1 response falls from 0.48 before morphine to 0.16 at 30 min (one-tailed paired
+    p = 0.066, paper 0.02) and 0.18 at 60 min (p = 0.074, paper 0.02), and is 0.51 at 90 min. The means
+    are close to the paper's (0.64, 0.20, 0.21 and 0.49), but neither comparison passes. The outcome rests
+    on two choices. With the irregular stimulus of sub-010 at its stored time of 36 s the 30 min comparison
+    passes (p = 0.034), which would make the claim partially reproduced; with that stimulus left out it
+    does not (0.062). With thresholds of 95 and 100 and the three readings the claims file lists both
+    comparisons pass (p = 0.013 to 0.040), which would reproduce the claim; with 60, 70 and 80 neither
+    does (0.054 to 0.073). The result rests on five subjects, one of whom (sub-009) has a negative response
+    before morphine. With sub-011 as paper subject 4, or the subjects s1-responders selects, neither passes.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -685,8 +780,9 @@ outcomes:
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - Supplementary Table 1 and Table 1 give different counts for the same scans, so the S1 analysis used
     another artifact list. The S1 claims use the HOMER default threshold (50) over the whole head, the
-    reading closest to Supplementary Table 1 (assumption, a rule fixed before the S1 results were used).
-    All other readings are shown.
+    reading closest to Supplementary Table 1 among those run and on the same grid of 40 to 150 (assumption,
+    a rule fixed before the S1 results were used). The fit is loose, with a difference of 31 stimuli over
+    40 scans. All other readings are shown.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -695,6 +791,10 @@ outcomes:
     the magnitude of its pre-scan extreme from 2 to 15 s, taken as the extreme with the larger absolute
     value (assumption).
   - The paired t-test is named for 30 min and taken to be the same for 60 min, as the criterion sets.
+  - In sub-010's scan 30 min after morphine one noxious stimulus is stored at 36 s. It is taken to have
+    been given at 360 s (assumption). The Methods (Experimental Design) say each stimulus was "applied
+    for 5 s and was followed by a 25 s resting period", which 36 s breaks, and every other recording has
+    a stimulus at 360 s. The stored time and leaving the stimulus out are shown as variants.
   assumed: true
 - claim: fig8c-s1-placebo-no-change
   outcome: reproduced
@@ -702,8 +802,9 @@ outcomes:
   output: claim:fig8c-s1-placebo-no-change
   notes: In the placebo visits no post-scan is significantly smaller than the pre-scan (one-tailed p =
     0.247, 0.072 and 0.174), under any reading, and no pair of post-scans differs. This is not evidence
-    of no change. The response falls by 0.20 to 0.32, about as much as at 60 min after morphine (0.30),
-    and with five subjects the test would need a true fall of 0.83 at 30 min to find it with 80% power.
+    of no change. The response falls by 0.20 to 0.32, about as much as after morphine (0.32 at 30 min
+    and 0.30 at 60 min), and with five subjects the test would need a true fall of 0.83 at 30 min to find
+    it with 80% power.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -713,8 +814,9 @@ outcomes:
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - Supplementary Table 1 and Table 1 give different counts for the same scans, so the S1 analysis used
     another artifact list. The S1 claims use the HOMER default threshold (50) over the whole head, the
-    reading closest to Supplementary Table 1 (assumption, a rule fixed before the S1 results were used).
-    All other readings are shown.
+    reading closest to Supplementary Table 1 among those run and on the same grid of 40 to 150 (assumption,
+    a rule fixed before the S1 results were used). The fit is loose, with a difference of 31 stimuli over
+    40 scans. All other readings are shown.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -728,10 +830,13 @@ outcomes:
   notebook: reproduce_peng_2018.ipynb
   output: claim:fig9-s1-maps
   notes: Right S1 has a positive cluster before morphine (maximum t 5.26). At 60 min there is none and
-    the maximum t is 1.06, but at 30 min it is 5.41, no lower than before the drug, so one of the two
-    scans agrees. At 90 min it is 4.83. All four placebo scans have a cluster, as in Figure 9B. With thresholds
-    of 80 and 100, the default by channel and the marks alone, the 30 min maximum is lower than the pre-scan's
-    and the claim would be reproduced.
+    the maximum t is 1.06, but at 30 min it is 5.48, no lower than before the drug, so one of the two
+    scans agrees. At 90 min it is 4.83. All four placebo scans have a cluster, as in Figure 9B. The 30
+    min comparison is close and depends on choices. Its maximum is lower than the pre-scan's, and the
+    claim would be reproduced, with thresholds of 60 to 100, the default by channel, the marks alone,
+    a long padding of the filter (5.28 against 5.48), the first and last 30 s left out (4.70 against 4.95),
+    and sub-011 as paper subject 4. The time of the irregular stimulus of sub-010 does not matter (5.41
+    as stored, 5.43 left out), and the subjects s1-responders selects give partial agreement too.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -741,8 +846,9 @@ outcomes:
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - Supplementary Table 1 and Table 1 give different counts for the same scans, so the S1 analysis used
     another artifact list. The S1 claims use the HOMER default threshold (50) over the whole head, the
-    reading closest to Supplementary Table 1 (assumption, a rule fixed before the S1 results were used).
-    All other readings are shown.
+    reading closest to Supplementary Table 1 among those run and on the same grid of 40 to 150 (assumption,
+    a rule fixed before the S1 results were used). The fit is loose, with a difference of 31 stimuli over
+    40 scans. All other readings are shown.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -753,17 +859,25 @@ outcomes:
     maximum, and the degrees of freedom are the effective ones of the precoloring (Ye et al., 2009, which
     the Methods cite) (assumptions). A random-field peak p and ordinary degrees of freedom are shown as
     variants.
+  - The paper does not describe the edges of the GLM's high-pass filter. The default padding of the filter
+    routine is used (assumption). A padding of 100 s and leaving out the first and last 30 s are shown
+    as variants, and change some map outcomes.
   - Where no peak survives the FDR, |t| > 3 is used, as the Figure 9 legend says.
+  - In sub-010's scan 30 min after morphine one noxious stimulus is stored at 36 s. It is taken to have
+    been given at 360 s (assumption). The Methods (Experimental Design) say each stimulus was "applied
+    for 5 s and was followed by a 25 s resting period", which 36 s breaks, and every other recording has
+    a stimulus at 360 s. The stored time and leaving the stimulus out are shown as variants.
   assumed: true
 - claim: recovery-90min
   outcome: reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:recovery-90min
-  notes: From 60 to 90 min after morphine the BA 10 response goes from -0.197 to -0.385 and the S1 response
+  notes: From 60 to 90 min after morphine the BA 10 response goes from -0.194 to -0.377 and the S1 response
     from 0.178 to 0.510, so both are larger at 90 min. The paper gives no test; paired one-tailed tests
-    here give p = 0.204 for BA 10 and 0.069 for S1, so the recovery is seen in the means only. The group
-    maps agree (BA 10 minimum t -2.6 to -4.0, S1 maximum t 1.1 to 4.8). Every artifact reading agrees
-    with the larger extreme as divisor.
+    here give p = 0.219 for BA 10 and 0.069 for S1, so the recovery is seen in the means only. The group
+    maps agree (BA 10 minimum t -2.6 to -4.4, S1 maximum t 1.1 to 4.8). Every artifact reading agrees
+    with the larger extreme as divisor, and so does every set of S1 subjects run. With sub-017 in place
+    of sub-018 or all 14 subjects only S1 recovers.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -772,10 +886,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -786,8 +902,9 @@ outcomes:
     as magnitude and as divisor are shown as variants.
   - Supplementary Table 1 and Table 1 give different counts for the same scans, so the S1 analysis used
     another artifact list. The S1 claims use the HOMER default threshold (50) over the whole head, the
-    reading closest to Supplementary Table 1 (assumption, a rule fixed before the S1 results were used).
-    All other readings are shown.
+    reading closest to Supplementary Table 1 among those run and on the same grid of 40 to 150 (assumption,
+    a rule fixed before the S1 results were used). The fit is loose, with a difference of 31 stimuli over
+    40 scans. All other readings are shown.
   - Magnitude is the mean from 5 to 7 s over C18 and C19 (Figure 8 legend). Each channel is divided by
     the magnitude of its pre-scan extreme from 2 to 15 s, taken as the extreme with the larger absolute
     value (assumption).
@@ -817,8 +934,8 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:figs3-s5-hbt-ba10
-  notes: The HbT response after morphine is -0.49, -0.39, -0.22 and -0.36, least negative at 60 min, and
-    all four placebo means are negative (-0.29, -0.60, -0.69 and -0.54). The group maps differ from Supplementary
+  notes: The HbT response after morphine is -0.49, -0.36, -0.21 and -0.37, least negative at 60 min, and
+    all four placebo means are negative (-0.29, -0.60, -0.70 and -0.54). The group maps differ from Supplementary
     Figure 5 in one scan, with a deactivation cluster in seven of eight and none in the placebo pre-scan.
     With the pre-scan nadir as divisor the agreement is partial or absent, and it is partial with all
     14 subjects or with sub-017 for sub-018.
@@ -830,10 +947,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -848,17 +967,26 @@ outcomes:
     maximum, and the degrees of freedom are the effective ones of the precoloring (Ye et al., 2009, which
     the Methods cite) (assumptions). A random-field peak p and ordinary degrees of freedom are shown as
     variants.
+  - The paper does not describe the edges of the GLM's high-pass filter. The default padding of the filter
+    routine is used (assumption). A padding of 100 s and leaving out the first and last 30 s are shown
+    as variants, and change some map outcomes.
   - The HbT and HbR maps and curves are read from supplementary figures; no sentence of the paper states
     the result.
+  - In sub-010's scan 30 min after morphine one noxious stimulus is stored at 36 s. It is taken to have
+    been given at 360 s (assumption). The Methods (Experimental Design) say each stimulus was "applied
+    for 5 s and was followed by a 25 s resting period", which 36 s breaks, and every other recording has
+    a stimulus at 360 s. The stored time and leaving the stimulus out are shown as variants.
   assumed: true
 - claim: figs4-hbr-ba10
   outcome: partially_reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:figs4-hbr-ba10
   notes: Six of the eight scans agree with Supplementary Figure 4. This says little. A positive HbR cluster
-    is found in one of the three circled scans, the placebo pre-scan (12 mm2), and in no other scan; five
+    is found in one of the three circled scans, the placebo pre-scan (8 mm2), and in no other scan; five
     of the six agreements are scans without a cluster in either. At 30 min after placebo the maximum t
-    is 2.82 without a surviving peak. The best reading agrees in seven scans, and none in eight.
+    is 2.87 without a surviving peak. The best readings agree in seven scans, and none in eight. With
+    the random-field peak p no cluster is found and five scans agree, which would make the claim not reproduced,
+    as would thresholds of 50 and 60.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -867,10 +995,12 @@ outcomes:
   - The files have no channel numbers. C1 to C24 are assigned by detector and then source, which gives
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - The artifact thresholds are not in the paper. A stimulus is dropped when an artifact (HOMER rule,
-    STDEVthresh 100, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
-    marks it -1 (assumption). The threshold was chosen for its agreement with Table 1 before any response
-    was computed. The HOMER default (50) by region, by channel and over the whole head, the marks alone,
-    and a threshold of 80 are shown beside it.
+    STDEVthresh 95, any of the 66 measurements) falls from 5 s before to 20 s after it, or when the file
+    marks it -1 (assumption). On a grid of 40 to 150 in steps of 5 this threshold gives the smallest cell
+    by cell difference from Table 1, by a margin of one stimulus over 100, which was used before the first
+    verification round. The rule was fixed before any response at 95 was seen. Thresholds of 50, 60, 70,
+    80 and 100, and the claims file's readings, the HOMER default (50) by region (a) and by channel (b)
+    and the marks alone (c), which fit Table 1 less well, are shown beside it.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -881,16 +1011,26 @@ outcomes:
     maximum, and the degrees of freedom are the effective ones of the precoloring (Ye et al., 2009, which
     the Methods cite) (assumptions). A random-field peak p and ordinary degrees of freedom are shown as
     variants.
+  - The paper does not describe the edges of the GLM's high-pass filter. The default padding of the filter
+    routine is used (assumption). A padding of 100 s and leaving out the first and last 30 s are shown
+    as variants, and change some map outcomes.
   - The HbT and HbR maps and curves are read from supplementary figures; no sentence of the paper states
     the result.
+  - In sub-010's scan 30 min after morphine one noxious stimulus is stored at 36 s. It is taken to have
+    been given at 360 s (assumption). The Methods (Experimental Design) say each stimulus was "applied
+    for 5 s and was followed by a 25 s resting period", which 36 s breaks, and every other recording has
+    a stimulus at 360 s. The stored time and leaving the stimulus out are shown as variants.
   assumed: true
 - claim: figs10-hbr-s1
   outcome: partially_reproduced
   notebook: reproduce_peng_2018.ipynb
   output: claim:figs10-hbr-s1
   notes: HbR in right S1 falls before morphine (880 mm2, minimum t -3.65), but at 60 min a cluster is
-    still there, only slightly smaller and weaker (736 mm2, -3.62). The paper's figure has none. No reading
-    finds the cluster absent at 60 min. In the placebo visits three of four scans have a cluster.
+    still there, only slightly smaller and weaker (736 mm2, -3.62). That margin is negligible. The paper's
+    figure has none. No reading finds the cluster absent at 60 min. In the placebo visits three of four
+    scans have a cluster. With the random-field peak p, with sub-011 as paper subject 4, or with the eight
+    subjects of reading (b) of s1-responders, the 60 min cluster is not both smaller and weaker, which
+    would make the claim not reproduced.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -900,8 +1040,9 @@ outcomes:
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - Supplementary Table 1 and Table 1 give different counts for the same scans, so the S1 analysis used
     another artifact list. The S1 claims use the HOMER default threshold (50) over the whole head, the
-    reading closest to Supplementary Table 1 (assumption, a rule fixed before the S1 results were used).
-    All other readings are shown.
+    reading closest to Supplementary Table 1 among those run and on the same grid of 40 to 150 (assumption,
+    a rule fixed before the S1 results were used). The fit is loose, with a difference of 31 stimuli over
+    40 scans. All other readings are shown.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -912,9 +1053,16 @@ outcomes:
     maximum, and the degrees of freedom are the effective ones of the precoloring (Ye et al., 2009, which
     the Methods cite) (assumptions). A random-field peak p and ordinary degrees of freedom are shown as
     variants.
+  - The paper does not describe the edges of the GLM's high-pass filter. The default padding of the filter
+    routine is used (assumption). A padding of 100 s and leaving out the first and last 30 s are shown
+    as variants, and change some map outcomes.
   - Where no peak survives the FDR, |t| > 3 is used, as the legend says.
   - The HbT and HbR maps and curves are read from supplementary figures; no sentence of the paper states
     the result.
+  - In sub-010's scan 30 min after morphine one noxious stimulus is stored at 36 s. It is taken to have
+    been given at 360 s (assumption). The Methods (Experimental Design) say each stimulus was "applied
+    for 5 s and was followed by a 25 s resting period", which 36 s breaks, and every other recording has
+    a stimulus at 360 s. The stored time and leaving the stimulus out are shown as variants.
   assumed: true
 - claim: figs11-hbt-s1
   outcome: partially_reproduced
@@ -922,8 +1070,10 @@ outcomes:
   output: claim:figs11-hbt-s1
   notes: Six of the eight scans agree with Supplementary Figure 11. HbT clusters are found in all four
     placebo scans and at 90 min after morphine, and none at 60 min, as in the figure. Before morphine
-    and at 30 min clusters are found (320 and 280 mm2) where the figure has none. With thresholds of 100,
-    the default by region or channel, and the marks alone, only five scans agree.
+    and at 30 min clusters are found (320 and 332 mm2) where the figure has none. The agreement is at
+    the lower limit. With thresholds of 60, 70 and 100, the three readings the claims file lists, the
+    first and last 30 s left out of the fit, or sub-011 as paper subject 4 only five scans agree, and
+    with the random-field peak p four, all of which would make the claim not reproduced.
   deviations:
   - The paper does not say which 3 of the 14 subjects were discarded. Subjects are matched to the paper's
     numbers through the counts in Table 1, which leaves out sub-002, sub-011 and sub-017 (assumption;
@@ -933,8 +1083,9 @@ outcomes:
     the rows of Figure 2 (assumption); the other orientation is shown as a variant.
   - Supplementary Table 1 and Table 1 give different counts for the same scans, so the S1 analysis used
     another artifact list. The S1 claims use the HOMER default threshold (50) over the whole head, the
-    reading closest to Supplementary Table 1 (assumption, a rule fixed before the S1 results were used).
-    All other readings are shown.
+    reading closest to Supplementary Table 1 among those run and on the same grid of 40 to 150 (assumption,
+    a rule fixed before the S1 results were used). The fit is loose, with a difference of 31 stimuli over
+    40 scans. All other readings are shown.
   - HRF details the paper leaves to HOMER2 (window of -2 to 20 s, baseline of 2 s, samples inside artifacts
     left out of the fit, short channel chosen on the same chromophore, path length factors of 6) follow
     the toolbox defaults, a standard choice. They were read in Homer3, as no pinned HOMER2 source was
@@ -945,9 +1096,16 @@ outcomes:
     maximum, and the degrees of freedom are the effective ones of the precoloring (Ye et al., 2009, which
     the Methods cite) (assumptions). A random-field peak p and ordinary degrees of freedom are shown as
     variants.
+  - The paper does not describe the edges of the GLM's high-pass filter. The default padding of the filter
+    routine is used (assumption). A padding of 100 s and leaving out the first and last 30 s are shown
+    as variants, and change some map outcomes.
   - Where no peak survives the FDR, |t| > 3 is used, as the legend says.
   - The HbT and HbR maps and curves are read from supplementary figures; no sentence of the paper states
     the result.
+  - In sub-010's scan 30 min after morphine one noxious stimulus is stored at 36 s. It is taken to have
+    been given at 360 s (assumption). The Methods (Experimental Design) say each stimulus was "applied
+    for 5 s and was followed by a 25 s resting period", which 36 s breaks, and every other recording has
+    a stimulus at 360 s. The stored time and leaving the stimulus out are shown as variants.
   assumed: true
 findings:
 - kind: data_missing
@@ -997,7 +1155,7 @@ findings:
   severity: major
   statement: sub-018 has a fifth recording, run-00, in session 2 (the morphine visit), with no description.
     It is not said whether it or run-01 is the pre-scan the paper used. With run-00 as the pre-scan the
-    paper's main within-visit comparison goes from p = 0.043 to 0.084.
+    paper's main within-visit comparison goes from p = 0.044 to 0.082.
   notebook: reproduce_peng_2018.ipynb
   output: finding-extra-run
   versions:
@@ -1024,12 +1182,14 @@ findings:
   versions:
   - 1.0.0
   - 1.0.1
-- kind: other
-  about: data
+- kind: metadata_error
   severity: minor
-  statement: In sub-010 session 1 run-02 (30 min after morphine) a noxious stimulus is at 36 s, 6 s after
-    the one before it, and none is at 360 s. The other 112 recordings have stimuli at 30, 60, up to 360
-    s. The files do not say whether the stimulus was given then or its time is wrong.
+  statement: In sub-010 session 1 run-02 (30 min after morphine) a noxious stimulus is stored at 36 s,
+    most likely 360 s with a digit lost. 36 s is 6 s after the start of the stimulus before it, against
+    the paper's 5 s of stimulus and 25 s of rest, and the recording has no stimulus at 360 s. The other
+    112 recordings have stimuli at 30, 60, up to 360 s. The SNIRF file and the events table carry the
+    same value. Taken as stored it changes that scan's BA 10 response from -0.103 to -0.264 uM and one
+    S1 comparison from p = 0.066 to 0.034.
   notebook: reproduce_peng_2018.ipynb
   output: finding-onset
   versions:
@@ -1065,3 +1225,241 @@ findings:
     to 248. The Figure 6 legend places the responses over S1, while its title and the Results place them
     in medial BA 10. The panels of Supplementary Figure 15 are titled Morphine and Placebo, while its
     legend says they are the rated and unrated groups.
+verifications:
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1: the executed notebook with the conclusion cells and the summary removed, the helper
+    module, the claims file and the paper. The verifier ran helper functions on synthetic input and queried
+    the archive''s file list, and did not re-run the notebook. Its outcome was the attempt''s own for
+    all 31 claims. Its points on single claims are answered under each. On the others: the stimulus of
+    sub-010 stored at 36 s is now taken as 360 s, with the stored time and the stimulus left out as variants
+    (problem 1); the artifact threshold is now 95, the value the stated rule selects, and that rule is
+    run on a grid of 40 to 150 for Table 1 and for Supplementary Table 1 (problems 2 and 5); outcomes
+    that differ under readings a, b and c say so (problem 3); the evidence for the subjects is unchanged,
+    and the swaps are now run for the S1 claims too (problem 4); both forms of the peak FDR stay, with
+    the outcomes that turn on them named (problem 6); the residual variance per scan and the maps with
+    a long padding and with trimmed edges are shown (problem 7), and contrary to the verifier''s expectation
+    they do bear on fig5a-morphine-maps, fig5b-placebo-maps, fig5c-min-t-within-morphine, fig9-s1-maps
+    and figs11-hbt-s1; missing data read "no data" (problem 8); channels fitted apart now have their residual
+    covariances, which moves the pre-scan minimum t of reading b from -7.8 to -6.0 (problem 9); the notes
+    call the nadir divisor uninformative (problem 10); the channel numbering and the clock stay as stated
+    (problems 11 and 12). A new table gives every outcome under every choice. The verifier could not check
+    the main figures or the HOMER3 defaults, and nothing was added for these. It found no misreading of
+    the paper in the claims file, so no question went to a reader. The cell numbers in the reasons are
+    those of the notebook handed over in this round, which had no conclusion cells, so they do not match
+    the present notebook.'
+  results:
+  - claim: table1-trial-counts
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (tuned). T80 gives 236, 243, 227 and 249, all within 10%. In the cell 19 sweep,
+      all four totals pass at every step from 60 to 95. T1 (100) fails only on placebo noxious (245 against
+      a limit of 243.1). The threshold and the 11 subjects were both fitted to Table 1, so this is weak
+      evidence.
+    response: No change of outcome. The adopted threshold is now 95, which the stated rule selects (problem
+      2), so the claim passes with the same reading the other claims use. The measured counts are those
+      at 95. The notes say that the test is weak, that the fourth total is just inside its limit, and
+      that readings a, b and c fail. The table gives the cell by cell difference for every reading, and
+      the sweep runs from 40 to 150 in steps of 5.
+  - claim: fig3a-noxious-ba10-decrease
+    agrees: true
+    outcome: partially_reproduced
+    reason: With T1 and the 7 to 10 s mean, C14, C15 and C16 pass and C10 has p = 0.054. All four pass
+      at the group nadir (reading c), and also under T80 with the pre-scans fitted together.
+    response: No change of outcome. At the threshold of 95 C10 has p = 0.051. The notes list every reading
+      under which all four channels pass.
+  - claim: fig3a-innocuous-weaker
+    agrees: true
+    outcome: reproduced
+    reason: The noxious response is more negative in 7 of 8 channels, including all four highlighted ones.
+      Every reading in cell 27 agrees.
+    response: No change of outcome. The numbers are updated to the threshold of 95.
+  - claim: fig3b-lateral-pfc-no-response
+    agrees: true
+    outcome: not_reproduced
+    reason: 'C5 innocuous has one-tailed p = 0.028 under T1. This is fragile: 16 uncorrected tests, nothing
+      significant two-tailed under T1, and p = 0.056 under T80.'
+    response: Outcome changed to reproduced. The threshold moved from 100 to 95 in answer to problem 2,
+      by a rule that looks at stimulus counts only, and at 95 no channel is significant (smallest p =
+      0.061, C5 innocuous). The notes say that the outcome turns on this one step, and that readings a,
+      b and c and thresholds of 60 and 100 would make it not reproduced.
+  - claim: fig4c-morphine-60min-attenuation
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (fragile). Means are -0.49 and -0.20, p = 0.043 (paper 0.006). It holds for every
+      O1 reading with the window mean and larger-extreme divisor. It fails with most nadir readings, all
+      14 subjects (0.354), sub-017 as paper 9 (0.253) and run-00 (0.084).
+    response: No change of outcome. At 95 p = 0.044, and the same variants fail. The notes say that the
+      rows with the nadir divisor carry little information (problem 10).
+  - claim: fig4a-inverted-u
+    agrees: true
+    outcome: reproduced
+    reason: Attenuation is 0.081, 0.296 and 0.107. It fails with all 14 subjects and with sub-017.
+    response: No change of outcome. With the threshold of 95 and the corrected onset it is 0.136, 0.310
+      and 0.127.
+  - claim: fig4b-placebo-decreases
+    agrees: true
+    outcome: reproduced
+    reason: All four means are negative, with p at or below 0.0115.
+    response: No change of outcome. The rows of head50 now read "no data", as sub-016 has no noxious stimulus
+      left in one scan (problem 8).
+  - claim: fig4c-placebo-no-change
+    agrees: true
+    outcome: reproduced
+    reason: One-tailed p for attenuation is 0.912, 0.981 and 0.875. The response grew at 60 min (two-tailed
+      p = 0.037), which the deciding test cannot see.
+    response: No change of outcome. The notes keep the two-tailed result (0.032 at 95) and say that a
+      change in the other direction is not excluded.
+  - claim: fig4c-morphine-vs-placebo-60min
+    agrees: true
+    outcome: not_reproduced
+    reason: Not reproduced (borderline). The direction is right, but one-tailed p = 0.0506 under T1 and
+      0.106 under T80. The claims file's own readings a, b and c give 0.039 to 0.042.
+    response: Outcome changed to reproduced. The threshold moved from 100 to 95 in answer to problem 2,
+      by a rule that looks at stimulus counts only, and at 95 p = 0.047. Readings a, b and c agree, which
+      the notes now state (problem 3). They also say that the result is at the limit and fails at 100
+      and at 50 to 80.
+  - claim: fig4c-weaker-at-all-post-scans
+    agrees: true
+    outcome: reproduced
+    reason: Differences are +0.125, +0.380 and +0.087. The 90 min sign flips slightly under T80 (-0.014)
+      and reading a (-0.002).
+    response: No change of outcome. The differences are now 0.169, 0.390 and 0.096. The sign also flips
+      at 70 (-0.002).
+  - claim: fig4c-pre-scans-equal
+    agrees: true
+    outcome: reproduced
+    reason: Two-tailed p = 0.106 normalized and 0.195 not normalized. The morphine pre-scan is nearly
+      twice the placebo one, so this is weak evidence of equality.
+    response: No change of outcome. The two-tailed p is now 0.089 and 0.165. The notes call the evidence
+      weak and add that a one-tailed test for a stronger response before morphine gives p = 0.045.
+  - claim: fig4-post-hoc-power
+    agrees: true
+    outcome: not_reproduced
+    reason: One-tailed power is 55.0% and 51.5%, against 89% and 62%. Both are out of tolerance.
+    response: No change of outcome (54.8% and 53.1% at 95). The notes now say that readings a, b and c
+      would make it partially reproduced (problem 3).
+  - claim: fig5a-morphine-maps
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (fragile). All four parts hold under T1 with both FDR forms. With the uncorrected-p
+      FDR, T80, a, b, c and head50 leave a cluster at 60 min and give partial.
+    response: No change of outcome. The variants asked for under problem 7 show that it is more fragile
+      than reported. A long padding of the high-pass filter or leaving out the first and last 30 s also
+      leaves a cluster at 60 min and gives partial. The notes say so.
+  - claim: fig5b-placebo-maps
+    agrees: true
+    outcome: partially_reproduced
+    reason: Three of four scans have a cluster; the pre-scan has none (minimum t -2.57, threshold 2.90).
+      Topological FDR leaves one of four.
+    response: No change of outcome. The notes say that the random-field form would make it not reproduced
+      (problem 6), and that the cluster at 30 min is now a single pixel.
+  - claim: fig5c-min-t-within-morphine
+    agrees: true
+    outcome: partially_reproduced
+    reason: p = 0.021 at 60 min and 0.139 at 90 min.
+    response: No change of outcome. The p-values are the same at 95. The notes now say that both comparisons
+      pass over the eight channels or the four selected ones, and with the edges left out, and that neither
+      passes with a subject swap (problem 4).
+  - claim: fig5c-min-t-morphine-vs-placebo
+    agrees: true
+    outcome: not_reproduced
+    reason: -1.70 against -2.70, one-tailed p = 0.183. Only head50 with area a passes (0.051, rounded).
+    response: No change of outcome. At 95 one-tailed p = 0.207.
+  - claim: fig6-innocuous-no-modulation
+    agrees: true
+    outcome: not_reproduced
+    reason: Not reproduced (borderline). Morphine 30 against 90 min has two-tailed p = 0.049, one of 16
+      uncorrected pairs. No pair passes under a, b or c with the window mean. See B1.
+    response: No change of outcome. With the onset at 360 s and the threshold of 95 p = 0.039, with the
+      onset as stored 0.046, and with the stimulus left out 0.039, so the outcome does not rest on the
+      onset. The notes say that readings a, b and c would make it reproduced (problem 3).
+  - claim: fig6-innocuous-larger-at-30min
+    agrees: true
+    outcome: reproduced
+    reason: -0.297 for morphine and -0.413 for placebo. All readings agree.
+    response: No change of outcome. The differences are now -0.425 and -0.419.
+  - claim: s1-responders
+    agrees: true
+    outcome: partially_reproduced
+    reason: No reading gives five subjects (a1 gives 2 to 3, a2 gives 8 to 9, b gives 7 to 8). The totals
+      for the paper's five match under head50 (95 and 100).
+    response: No change of outcome. Thresholds of 60 and 70 were added, as asked. The totals do not match
+      there and no reading gives five subjects.
+  - claim: fig7-s1-channels
+    agrees: true
+    outcome: reproduced
+    reason: C19 and C18 rank first and second in all but one combination in cell 67.
+    response: No change of outcome. Thresholds of 60, 70 and 95 were added and agree. The notebook says
+      that the channel numbering was partly checked with this result (problem 11).
+  - claim: fig8c-s1-morphine-attenuation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under head50, p = 0.034 at 30 min and 0.074 at 60 min. T1, a, b and c reproduce both.
+    response: Outcome changed to not reproduced, in answer to problem 1. With the irregular stimulus of
+      sub-010 (paper subject 3) at 360 s p is 0.066 at 30 min and 0.074 at 60 min. The result with the
+      stored time (0.034) and with the stimulus left out (0.062) is shown. The notes say that thresholds
+      of 95 and 100 and readings a, b and c would reproduce the claim.
+  - claim: fig8c-s1-placebo-no-change
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.247, 0.072 and 0.174. With n = 5 the power is very low.
+    response: No change. The notes already give the fall that five subjects could detect.
+  - claim: fig9-s1-maps
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under head50 the pre-scan has a cluster. Maximum t is 5.26 before, 5.41 at 30 min and 1.06
+      at 60 min. T1, T80, b and c reproduce.
+    response: No change of outcome. With the onset at 360 s the maximum at 30 min is 5.48, so the correction
+      does not turn it. Thresholds of 60 and 70, both edge variants and the sub-011 swap would reproduce
+      the claim, and the subjects s1-responders selects give partial. All are now shown and named in the
+      notes.
+  - claim: recovery-90min
+    agrees: true
+    outcome: reproduced
+    reason: BA 10 goes from -0.197 to -0.385 and S1 from 0.178 to 0.510. Neither change is significant
+      (0.204 and 0.069).
+    response: No change of outcome. The other sets of S1 subjects asked for were added and all agree.
+  - claim: figs1-vas-lower-after-morphine
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The archive has no ratings.
+    response: No change.
+  - claim: figs1-vas-not-significant
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Same as figs1-vas-lower-after-morphine, the archive has no ratings.
+    response: No change.
+  - claim: figs15-rating-no-effect
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The rated subjects are not identified. Only the split-count in cell
+      86 is possible, and it does not test the claim.
+    response: No change. The count of splits is unchanged at 436 of 462.
+  - claim: figs3-s5-hbt-ba10
+    agrees: true
+    outcome: reproduced
+    reason: 'Morphine is least negative at 60 min (-0.22), and all placebo means are negative. The t-maps
+      agree less well: the placebo pre-scan has no cluster.'
+    response: No change of outcome. The rows of head50 now read "no data" (problem 8).
+  - claim: figs4-hbr-ba10
+    agrees: true
+    outcome: partially_reproduced
+    reason: 6 of 8 scans agree, but five of those are correctly empty scans. Only one of the three circled
+      clusters appears, at 12 mm2.
+    response: No change of outcome. The cluster is now 8 mm2. The notes add that the random-field form
+      would make the claim not reproduced (problem 6).
+  - claim: figs10-hbr-s1
+    agrees: true
+    outcome: partially_reproduced
+    reason: The 60 min cluster is smaller (736 against 880 mm2), with minimum t -3.62 against -3.65. That
+      margin is negligible.
+    response: No change of outcome. The notes now call the margin negligible, and say that the random-field
+      form, the sub-011 swap and one of the selected sets of subjects would make the claim not reproduced.
+  - claim: figs11-hbt-s1
+    agrees: true
+    outcome: partially_reproduced
+    reason: 6 of 8 under head50. T1, a, b and c give 5 of 8, which is not reproduced.
+    response: No change of outcome. Thresholds of 60 and 70, the trimmed edges and the sub-011 swap also
+      give 5 of 8, and the notes say so.

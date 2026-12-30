@@ -10,12 +10,12 @@ morphine or placebo.
 | table1-trial-counts | Reproduced |
 | fig3a-noxious-ba10-decrease | Partially reproduced |
 | fig3a-innocuous-weaker | Reproduced |
-| fig3b-lateral-pfc-no-response | Not reproduced |
+| fig3b-lateral-pfc-no-response | Reproduced |
 | fig4c-morphine-60min-attenuation | Reproduced |
 | fig4a-inverted-u | Reproduced |
 | fig4b-placebo-decreases | Reproduced |
 | fig4c-placebo-no-change | Reproduced |
-| fig4c-morphine-vs-placebo-60min | Not reproduced |
+| fig4c-morphine-vs-placebo-60min | Reproduced |
 | fig4c-weaker-at-all-post-scans | Reproduced |
 | fig4c-pre-scans-equal | Reproduced |
 | fig4-post-hoc-power | Not reproduced |
@@ -27,7 +27,7 @@ morphine or placebo.
 | fig6-innocuous-larger-at-30min | Reproduced |
 | s1-responders | Partially reproduced |
 | fig7-s1-channels | Reproduced |
-| fig8c-s1-morphine-attenuation | Partially reproduced |
+| fig8c-s1-morphine-attenuation | Not reproduced |
 | fig8c-s1-placebo-no-change | Reproduced |
 | fig9-s1-maps | Partially reproduced |
 | recovery-90min | Reproduced |
@@ -42,7 +42,8 @@ morphine or placebo.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The paper does not give its artifact thresholds, the subjects it left out, the channel numbers of
-the files, or how responses were normalized in detail. Each is an assumption here, and the notebook shows the
+the files, or how responses were normalized in detail, and one
+stimulus of sub-010 has a time that is most likely mistyped (36 s for 360 s). Each is an assumption here, and the notebook shows the
 results under the other readings. The attempt record, with the reasons and the differences from the paper's
 method, is [`attempts/peng-2018-01.yaml`](../../attempts/peng-2018-01.yaml).
 

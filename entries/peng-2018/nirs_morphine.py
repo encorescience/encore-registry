@@ -28,8 +28,14 @@ Assumptions (not in the paper):
   numbers. Figure 2 shows C1-4, C9-12 and C17-20 as one row of the layout and the others as the second
   row; numbering by detector and then source gives exactly that, with y pointing to the nose.
   `flip_rows` gives the other orientation as a variant.
-- The adopted exclusion reading "T1": STDEVthresh 100 over all 66 measurements, chosen for its
-  agreement with the paper's Table 1 before any response was computed.
+- The adopted exclusion reading "T95": STDEVthresh 95 over all 66 measurements. On a grid of 40 to 150 in
+  steps of 5 it gives the smallest cell by cell difference from the paper's Table 1. The S1 claims use
+  "head50", the reading closest to Supplementary Table 1 on the same grid. No response enters either rule.
+- ONSET_FIX. One stimulus stored at 36 s is taken to have been given at 360 s. The Methods (Experimental
+  Design) give each stimulus 5 s and then 25 s of rest, which 36 s breaks, and all other recordings have
+  stimuli at 30, 60, ..., 360 s. The stored time and leaving the stimulus out are variants.
+- The high-pass of the GLM runs forwards and backwards with the filter routine's default padding, as the
+  paper does not describe its edges. `glm` offers a long padding and trimmed edges as variants.
 - PAPER_TO_DATA, the match of the paper's subject numbers to the dataset's, from Table 1.
 """
 import io
@@ -80,13 +86,21 @@ PCA_SCANS = (5, "placebo")  # "the placebo visit of subject 1" had targeted PCA 
 
 # Readings of the artifact rule (claims file O1): (STDEVthresh, scope, use the -1 marks)
 READINGS = {
-    "T1": (100.0, "head", True),      # adopted
+    "T95": (95.0, "head", True),      # adopted: closest to Table 1, cell by cell
+    "T1": (100.0, "head", True),      # variant: adopted before the first verification round
     "a": (50.0, "region", False),     # HOMER default, any channel of the region
     "b": (50.0, "channel", False),    # HOMER default, channel by channel
     "c": (None, "none", True),        # only the exclusion marks found in the files
     "T80": (80.0, "head", True),      # variant: the threshold whose totals are closest to Table 1
-    "head50": (50.0, "head", False),  # HOMER default, any of the 66 measurements
+    "head70": (70.0, "head", False),
+    "head60": (60.0, "head", False),
+    "head50": (50.0, "head", False),  # HOMER default, any of the 66 measurements; adopted for S1
 }
+SWEEP = range(40, 155, 5)
+EDGES = {"T95": ("pad", "trim"), "head50": ("pad", "trim")}  # readings whose GLM is also run with other edges
+
+# (subject, visit, scan): (stored onset, onset used), in s. See the docstring.
+ONSET_FIX = {(10, "morphine", "30 min"): (36.0, 360.0)}
 
 
 # ---------------------------------------------------------------- files
@@ -274,8 +288,15 @@ def lowpass_matrix(n):
 SOS_HP = butter(4, 0.01 / (FS / STEP / 2), "high", output="sos")
 
 
-def glm(y, onsets):
-    """y (time, series). Betas for the two conditions, residual covariance, variance factors, dof."""
+EDGE_S = 30  # the first and last 30 s of a scan hold no stimulus onset but the one at 30 s
+
+
+def glm(y, onsets, edge="default"):
+    """y (time, series). Betas for the two conditions, residuals, variance factors, traces and dof.
+
+    edge: "default" padding of the high-pass (3 s), "pad" (100 s, one period of the cutoff), or "trim"
+    (default padding, then the first and last 30 s are left out of the fit).
+    """
     n = len(y)
     K, V, tr_v, tr_vv = lowpass_matrix(n)
     box = np.zeros((n, 2))
@@ -285,8 +306,13 @@ def glm(y, onsets):
     h = canonical_hrf()
     X = np.column_stack([np.convolve(box[:, c], h)[:n] for c in (0, 1)])
     use = [c for c in (0, 1) if box[:, c].any()]
-    X = np.column_stack([K @ sosfiltfilt(SOS_HP, X[:, use], axis=0), np.ones(n)])
-    Y = K @ sosfiltfilt(SOS_HP, y, axis=0)
+    pad = dict(padlen=min(round(100 / DT), n - 1)) if edge == "pad" else {}
+    X = np.column_stack([K @ sosfiltfilt(SOS_HP, X[:, use], axis=0, **pad), np.ones(n)])
+    Y = K @ sosfiltfilt(SOS_HP, y, axis=0, **pad)
+    if edge == "trim":
+        k = slice(round(EDGE_S / DT), n - round(EDGE_S / DT))
+        X, Y, V = X[k], Y[k], V[k, k]
+        n, tr_v, tr_vv = len(X), np.trace(V), np.sum(V * V)
     P = np.linalg.pinv(X)
     b = P @ Y
     res = Y - X @ b
@@ -295,21 +321,47 @@ def glm(y, onsets):
     PVX = PV @ X
     tr_rv = tr_v - np.trace(PVX)
     tr_rvrv = tr_vv - 2 * np.trace(PV @ (V @ X)) + np.trace(PVX @ PVX)
-    cov = res.T @ res / tr_rv
     c_eff = np.diag(PV @ P.T)
-    cov_ols = res.T @ res / (n - X.shape[1])
     c_ols = np.diag(P @ P.T)
     beta, ce, co = np.full((2, y.shape[1]), np.nan), np.full(2, np.nan), np.full(2, np.nan)
     for i, c in enumerate(use):
         beta[c], ce[c], co[c] = b[i], c_eff[i], c_ols[i]
-    return beta, cov, ce, tr_rv ** 2 / tr_rvrv, cov_ols * 1.0, co, n - X.shape[1]
+    return beta, res, tr_rv, ce, tr_rv ** 2 / tr_rvrv, co, n - X.shape[1]
+
+
+def glm_groups(cl3, fits, edge="default"):
+    """The GLM of one recording (time, channel, HbO/HbR/HbT), fitted per group of channels.
+
+    Channels fitted apart (their stimuli differ) still share noise, so the residual covariance is taken
+    over all channels, each pair divided by the geometric mean of the two fits' traces.
+    """
+    q = dict(beta=np.full((2, 24, 3), np.nan), c=np.full((2, 24), np.nan), c_ols=np.full((2, 24), np.nan))
+    tr, df0, dof, R = np.zeros(24), np.zeros(24), [], None
+    for ch, on in fits:
+        b, res, tr_rv, c, d, c0, d0 = glm(cl3[:, ch].reshape(len(cl3), -1), on, edge)
+        R = np.zeros((len(res), 24, 3)) if R is None else R
+        R[:, ch] = res.reshape(len(res), len(ch), 3)
+        q["beta"][:, ch] = b.reshape(2, len(ch), 3)
+        q["c"][:, ch], q["c_ols"][:, ch] = c[:, None], c0[:, None]
+        tr[ch], df0[ch] = tr_rv, d0
+        dof.append((d, d0))
+    q["dof"], q["dof_ols"] = np.min(dof, axis=0)
+    RR = np.stack([R[:, :, hb].T @ R[:, :, hb] for hb in range(3)])
+    q["cov"], q["cov_ols"] = RR / np.sqrt(np.outer(tr, tr)), RR / np.sqrt(np.outer(df0, df0))
+    e = round(EDGE_S / DT)
+    mid = R[e:-e, :, 0].var(0)  # residual variance (HbO) in the first and last 30 s over that between
+    q["edge_ratio"] = np.array([R[:e, :, 0].var(0) / mid, R[-e:, :, 0].var(0) / mid])
+    return q
 
 
 # ---------------------------------------------------------------- one recording
 
 def process(job):
-    """Everything the notebook needs from one recording, under every reading of the artifact rule."""
-    f, row, readings = job
+    """Everything the notebook needs from one recording, under every reading of the artifact rule.
+
+    onset: "fixed" uses ONSET_FIX, "stored" the time in the file, "dropped" leaves that stimulus out.
+    """
+    f, row, readings, onset = job
     r = read_snirf(fetch(f))
     x, ml = r["d"], r["ml"]
     od = -np.log(np.abs(x) / np.abs(x).mean(0))
@@ -322,6 +374,17 @@ def process(job):
                 values={c: r["stim"][c][:, 2].tolist() for c in CONDS},
                 median_ba10_690=float(np.median(x[:, [ml.index((*CHANNELS[i], 1)) for i in BA10]])),
                 cv=float(100 * np.median(od.std(0))))
+    used = {c: list(info["onsets"][c]) for c in CONDS}
+    marks = {c: list(info["marks"][c]) for c in CONDS}
+    fix = ONSET_FIX.get((row["sub"], row["visit"], row["scan"]))
+    if fix and onset != "stored":
+        for c in CONDS:
+            if fix[0] in used[c]:
+                i = used[c].index(fix[0])
+                if onset == "fixed":
+                    used[c][i] = fix[1]
+                else:
+                    del used[c][i], marks[c][i]
     versions = {"": od}
     if (row["sub"], row["visit"]) == PCA_SCANS:
         versions["pca"] = targeted_pca(od)
@@ -333,10 +396,11 @@ def process(job):
     prof = {k: motion_profile(v) for k, v in versions.items()}
     conc = {k: concentrations(v, ml, r["pos"], r["wl"]) for k, v in versions.items()}
     best = "pca" if "pca" in versions else ""
-    for S in (50, 60, 70, 80, 90, 95, 100, 105, 110, 120, 150):
+    for S in SWEEP:  # stimuli kept without and with the -1 marks
         bad = np.flatnonzero(artifact_samples(prof[""], S).any(1)) / FS
-        out["sweep"][S] = {c: [bool(((bad >= o - 5) & (bad <= o + 20)).any() or m)
-                               for o, m in zip(info["onsets"][c], info["marks"][c])] for c in CONDS}
+        hit = {c: [bool(((bad >= o - 5) & (bad <= o + 20)).any()) for o in used[c]] for c in CONDS}
+        out["sweep"][S] = {c: (sum(not h for h in hit[c]), sum(not (h or m) for h, m in zip(hit[c], marks[c])))
+                           for c in CONDS}
     iw = {i: [ml.index((*CHANNELS[i], w)) for w in (1, 2)] for i in range(24)}
     for name in readings:
         thr, scope, use_marks = READINGS[name.split("+")[0]]
@@ -357,16 +421,14 @@ def process(job):
         else:
             groups = [(np.arange(24), np.zeros(len(o), bool))]
         q = dict(kept=np.zeros((24, 2), int), G=np.zeros((24, 2, 42, 42)), g=np.zeros((24, 2, 42)),
-                 hrf=np.full((len(T_HRF), 24, 3, 2), np.nan), beta=np.full((2, 24, 3), np.nan),
-                 cov=np.full((3, 24, 24), np.nan), c=np.full((2, 24), np.nan), dof=np.nan,
-                 cov_ols=np.full((3, 24, 24), np.nan), c_ols=np.full((2, 24), np.nan), dof_ols=np.nan,
+                 hrf=np.full((len(T_HRF), 24, 3, 2), np.nan),
                  lost=float(np.mean([a.mean() for _, a in groups])))
         clean = np.zeros((nt, 24, 2))
         drift = np.column_stack([np.linspace(0, 1, nt) ** k for k in range(4)])
         kept_on = []
         for ch, bad in groups:
             tb = np.flatnonzero(bad) / FS
-            on = [[s for s, m in zip(info["onsets"][c], info["marks"][c])
+            on = [[s for s, m in zip(used[c], marks[c])
                    if not ((tb >= s - 5) & (tb <= s + 20)).any() and not (use_marks and m)] for c in CONDS]
             q["kept"][ch] = [len(v) for v in on]
             kept_on.append(on)
@@ -394,24 +456,17 @@ def process(job):
             fits = [(np.arange(24), kept_on[0])]
         else:
             fits = [(ch, on) for (ch, _), on in zip(groups, kept_on)]
-        for ch, on in fits:
-            b, cov, c, dof, cov0, c0, dof0 = glm(cl3[:, ch].reshape(nt, -1), on)
-            b = b.reshape(2, len(ch), 3)
-            q["beta"][:, ch] = b
-            for hb in range(3):
-                k = np.arange(len(ch)) * 3 + hb
-                q["cov"][hb][np.ix_(ch, ch)] = cov[np.ix_(k, k)]
-                q["cov_ols"][hb][np.ix_(ch, ch)] = cov0[np.ix_(k, k)]
-            q["c"][:, ch], q["c_ols"][:, ch] = c[:, None], c0[:, None]
-            q["dof"], q["dof_ols"] = np.nanmin([q["dof"], dof]), np.nanmin([q["dof_ols"], dof0])
+        q.update(glm_groups(cl3, fits))
+        for edge in EDGES.get(name, ()):
+            out["res"][f"{name}+{edge}"] = {**q, **glm_groups(cl3, fits, edge)}
         out["res"][name] = q
     # responses with the stimulus times shifted, for the clock check (default handling, adopted reading)
     out["shift"] = {}
     y = conc[best]
-    art = artifact_samples(prof[best], 100.0).any(1)[::STEP][:len(y)]
+    art = artifact_samples(prof[best], READINGS["T95"][0]).any(1)[::STEP][:len(y)]
     glob = y[:, 0, 24:].mean(1)
     for sh in (-12, -9, -6, -3, 0, 3, 6, 9, 12):
-        on = [[s + sh for s, m in zip(info["onsets"][c], info["marks"][c]) if 5 < s + sh < len(y) * DT - 21]
+        on = [[s + sh for s, m in zip(used[c], marks[c]) if 5 < s + sh < len(y) * DT - 21]
               for c in CONDS]
         A = basis_design(on, len(y))
         N = np.column_stack([np.linspace(0, 1, len(y)) ** k for k in range(4)])[~art]
@@ -421,9 +476,9 @@ def process(job):
     return out
 
 
-def process_all(files, table, readings, workers=4):
+def process_all(files, table, readings, workers=4, onset="fixed"):
     order = sorted(table.index, key=lambda i: files[table.file[i]]["size"])  # equal lengths together
-    jobs = [(files[table.file[i]], table.loc[i].to_dict(), readings) for i in order]
+    jobs = [(files[table.file[i]], table.loc[i].to_dict(), readings, onset) for i in order]
     with ProcessPoolExecutor(workers) as ex:
         return list(ex.map(process, jobs, chunksize=4))
 
@@ -457,8 +512,8 @@ def gpower_paired(diff, tails, alpha=0.05):
 class Study:
     """The processed recordings by (dataset subject, visit, scan)."""
 
-    def __init__(self, processed, pre_run00=False):
-        self.d = {(o["info"]["sub"], o["info"]["visit"], o["info"]["scan"]): o for o in processed}
+    def __init__(self, processed, pre_run00=False, replace=()):
+        self.d = {(o["info"]["sub"], o["info"]["visit"], o["info"]["scan"]): o for o in [*processed, *replace]}
         if pre_run00:  # sub-018 has an extra run-00 in its morphine visit
             self.d[18, "morphine", "pre"] = self.d[18, "morphine", "run-00"]
 
@@ -534,7 +589,7 @@ class View:
         """Interpolated beta, its variance and the degrees of freedom of one scan."""
         cov = q["cov_ols" if ols else "cov"][hb][np.ix_(self.ch, self.ch)]
         c = q["c_ols" if ols else "c"][cond][self.ch]
-        cov = np.nan_to_num(cov) * np.sqrt(np.outer(c, c))
+        cov = cov * np.sqrt(np.outer(c, c))
         return self.W @ q["beta"][cond][self.ch, hb], np.einsum("ij,jk,ik->i", self.W, cov, self.W), \
             q["dof_ols" if ols else "dof"]
 
