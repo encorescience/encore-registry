@@ -4,7 +4,7 @@
 #
 # Text read: the version of record as served by PubMed Central (PMC8448772, open access JATS), main
 # text with Methods and Tables 1 to 3, and the Supplemental Material (MOESM1, a .docx), with its
-# Figures S2 to S4. The main text's figures were not at hand (no PDF); their legends were read. The
+# Figures S1 to S4. The main text's figures were not at hand (no PDF); their legends were read. The
 # quotes of the claims whose source begins with "Supplement" are in the .docx, so tools/claims_check.py
 # finds them only when it is also given the text extracted from that file.
 #
@@ -26,7 +26,9 @@
 #     of the easy (100 ms) and hard (10 ms, then a 90 ms mask) conditions; EEG n = 55 (26 M, 29 F).
 # Mice: 12 male and 12 female C57BL/6J, dura leads over medial prefrontal (AP +2.80, ML 0.00) and
 #   posterior parietal cortex (AP -1.46, ML +1.00), 1000 Hz, the same three tasks on a touchscreen;
-#   EEG n = 20 (PRBT), 13 (PLT reward), 11 (5C-CPT). A second cohort of 12 mice did a 100/50 PLT.
+#   EEG n = 20 (PRBT), 13 (PLT reward), 14 (PLT punishment), 11 (5C-CPT). The mouse PLT had three
+#   blocks of 20 trials, at 90/10, 80/20 and 70/30, over 1 to 10 sessions. A second cohort of 12 mice
+#   did a 100/50 PLT.
 # The archive lists ds003638 as EEG of 57 subjects, which is the number of humans recruited. Claims on
 # mice are kept here all the same; whether their data are deposited is the author's to find.
 #
@@ -54,8 +56,9 @@
 #      same trial, or (b) -300 to -200 ms before the event the epoch is locked to.
 #   E3 baseline average. (a) each condition's own trials, (b) all the conditions' trials together.
 #      For the PRBT the Figure 2 legend says the baseline was spread across all trials, which is (b).
-#   E4 edges of the tf-ROI. The band edges are not on the frequency grid. (a) the grid frequencies
-#      inside the band, (b) from the grid frequency nearest the lower edge to the one nearest the upper.
+#   E4 edges of the tf-ROI. The band edges, other than 1 Hz, are not on the frequency grid. (a) the
+#      grid frequencies inside the band, (b) from the grid frequency nearest the lower edge to the one
+#      nearest the upper.
 #   E5 growth of the wavelet width from 3 to 10 cycles, (a) in logarithmic steps, (b) in linear steps.
 #   E6 sums of squares. The sex groups are unequal and the type is not given. (a) type III, (b) type II.
 #
@@ -68,8 +71,15 @@
 #   - The mouse PLT accuracy test has 13 df (14 mice), while 13 mice are in the EEG analysis.
 #   - The mouse PRBT correlation is printed as rho(22), while 20 mice are in the EEG analysis.
 #   - Table 2 is titled 2 (sex) * 2 (condition), but the PLT had three probability blocks.
-#   - Figure S3G and S3H label the taller human bar high probability, against the text, Table S2 and
-#     the low minus high map of S3E. The claims follow the text.
+#   - Figure S3G labels the taller human bar high probability, against the text, Table S2 and the low
+#     minus high map of S3E. In mice, S3H likewise puts high above low, against the map of S3F. The
+#     claims follow the text.
+#   - The mouse punishment analysis has 14 mice (text; F(1,12) in Table S1), while its paired t test in
+#     Table S2 has 12 df, which is 13 mice.
+#   - The mouse 5C-CPT response effect is printed as F(1,9) = 19.03, p < 0.001; that F gives p = 0.002.
+#   - The pre-training ANOVAs have 24 and 120 error df, which with two sexes is 26 mice; the Methods
+#     give 24.
+#   - The second mouse PLT cohort was tested "over g days", a misprint, so the number is unknown.
 schema_version: 2
 paper: doi:10.1038/s41398-021-01562-w
 claims:
@@ -289,7 +299,8 @@ claims:
     n: 20 mice
   criterion: >-
     Two-tailed t test between mice with a breakpoint of four and of seven on the alpha difference (last
-    minus first). Reproduced when the mean is higher at four and p is 0.05 or more; partially
+    minus first). The text says "alpha power"; the difference is taken because the paragraph is about
+    it. Reproduced when the mean is higher at four and p is 0.05 or more; partially
     reproduced when p is 0.05 or more with the mean not higher at four; not reproduced when p < 0.05.
   depends_on:
   - prbt-mouse-alpha-late-early
@@ -357,9 +368,12 @@ claims:
     statistic: t(13) = 2.26, d = 0.60
     p: 0.04
   criterion: >-
-    A two-tailed one-sample t test of accuracy against 50% over the mice with at least 30 epochs of both
-    high and low probability rewards (Methods, Statistical analysis). Reproduced when the mean is above
-    50% with p < 0.05. A t test between the sexes is reported as well.
+    A two-tailed one-sample t test of accuracy against 50% over the mice kept for the EEG analysis, which
+    needs at least 30 epochs of each type (Methods, Statistical analysis). The 13 df are those of 14
+    mice, while the reward analysis kept 13 and the punishment analysis 14 (Supplement, Punishment Theta
+    Power). The readings are the mice with at least 30 epochs of both high and low probability
+    (a) rewards, (b) punishments. Reproduced when, under either reading, the mean is above 50% with
+    p < 0.05. A t test between the sexes is reported as well.
 - id: plt-human-delta-low-high
   statement: In humans, frontal delta power after rewards was greater for low probability than for high
     probability rewards.
@@ -472,7 +486,7 @@ claims:
   - plt-mouse-delta-low-high
 - id: plt-mouse-cohort2-accuracy
   statement: A second cohort of 12 mice, trained on one stimulus pair rewarded at 100% and 50%, chose
-    the better option about 80% of the time, well above chance.
+    the better option about 80% of the time, above chance.
   source: Results, Outcomes PLT, paragraph 2; Figure 3I
   quote: All mice performed at around 80% accuracy
   statistics:
@@ -672,6 +686,56 @@ claims:
     < 0.05 for hit RT, with faster times in hard, and p of 0.05 or more for the other four measures;
     partially reproduced when the hit RT effect holds but another measure changes too; not reproduced
     otherwise.
+- id: cpt-mouse-behavior-no-sex-effect
+  statement: In mice, sex had no main effect on 5C-CPT performance and did not interact with difficulty.
+  source: Results, Outcomes 5C-CPT; Table 2
+  quote: In mice, the difficulty manipulation (stimulus duration), induced faster RTs but no changes to
+    performance measures. There were no main or interactive effects with sex (Table 2 ).
+  statistics:
+  - about: hit rate, main effect of sex
+    test: ANOVA
+    statistic: F(1,13) = 0.02
+    p: 0.89
+  - about: hit rate, difficulty by sex
+    test: ANOVA
+    statistic: F(1,13) = 3.08
+    p: 0.10
+  - about: false alarm rate, main effect of sex
+    test: ANOVA
+    statistic: F(1,13) = 2.32
+    p: 0.15
+  - about: false alarm rate, difficulty by sex
+    test: ANOVA
+    statistic: F(1,13) = 0.11
+    p: 0.75
+  - about: d prime, main effect of sex
+    test: ANOVA
+    statistic: F(1,13) = 0.53
+    p: 0.48
+  - about: d prime, difficulty by sex
+    test: ANOVA
+    statistic: F(1,13) = 0.13
+    p: 0.72
+  - about: bias, main effect of sex
+    test: ANOVA
+    statistic: F(1,13) = 3.52
+    p: 0.08
+  - about: bias, difficulty by sex
+    test: ANOVA
+    statistic: F(1,13) = 1.98
+    p: 0.18
+  - about: hit RT, main effect of sex
+    test: ANOVA
+    statistic: F(1,13) = 1.18
+    p: 0.30
+  - about: hit RT, difficulty by sex
+    test: ANOVA
+    statistic: F(1,13) = 1.45
+    p: 0.25
+  criterion: >-
+    A claim of absence, judged on the paper's test, the sex by difficulty ANOVAs of Table 2 at p < 0.05,
+    on the five measures and trials of cpt-mouse-behavior-difficulty. Reproduced when none of the ten
+    effects of sex is significant, not reproduced when any is. Give each F and p.
 - id: cpt-human-theta-target-nontarget
   statement: In humans, frontal theta power before the response was greater on target than on nontarget
     trials.
@@ -953,9 +1017,30 @@ claims:
     statistic: F(5,120) = 3.54
     p: 0.01
   criterion: >-
-    A sex by stimulus duration ANOVA of the hit rate, repeated over the stages with durations of 20, 10, 8,
-    4 and 2 s (Supplement). The printed df (5,120) imply six stages; the sixth can be the last stage of the
-    supplement's Methods, 2 s with a variable ITI of 3 to 7 s. The readings are five stages and six.
-    Reproduced when the main effect of duration has p < 0.05 with the hit rate falling as duration
-    decreases, the main effect of sex has p of 0.05 or more, and the interaction has p < 0.05; partially
-    reproduced when the duration effect holds but one of the other two does not; not reproduced otherwise.
+    A sex by stimulus duration ANOVA of the hit rate, repeated over six stages, with durations of 20, 10,
+    8, 4 and 2 s and then 2 s with a variable ITI of 3 to 7 s (Supplement, Mouse 5C-CPT; Figure S1 plots
+    these six, and the printed df (5,120) agree). Reproduced when the main effect of duration has p < 0.05
+    with the hit rate lower in both 2 s stages than at 20 s, the main effect of sex has p of 0.05 or more,
+    and the interaction has p < 0.05; partially reproduced when the duration effect holds but one or both
+    of the other two do not; not reproduced otherwise. A fall at every step is not asked for, as Figure S1
+    shows similar rates from 20 to 8 s.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Quotes. The checker does not find five quotes in the main text alone; all are found when the text of the supplement (.docx) is given too.
+  - cpt-mouse-behavior-no-sex-effect, added. The Results state this finding for mice, with ten tests in Table 2, and no claim covered it.
+  - srt-mouse-hit-rate-duration, criterion. The reading with five stages is removed, because Figure S1 plots six (20, 10, 8, 4, 2 s fixed, 2 s variable).
+  - srt-mouse-hit-rate-duration, criterion. The direction is now 2 s below 20 s, because Figure S1 shows no fall from 20 to 8 s. The case where neither effect of sex holds is now named.
+  - plt-mouse-eeg-cohort-above-chance, criterion. The 13 df mean 14 mice, the number in the punishment analysis and not the 13 of the reward analysis, so both cohorts are named as readings.
+  - plt-mouse-cohort2-accuracy, statement. "well above chance" is now "above chance", as the paper does not say "well".
+  - prbt-mouse-alpha-breakpoint-groups, criterion. It now says that taking the alpha difference for "alpha power" is a reading of the text.
+  - Opening comment. Figure S1 is listed as read, the design of the mouse PLT and the 14 mice of the punishment analysis are added, and E4 excepts 1 Hz, which is on the frequency grid.
+  - Opening comment, inconsistencies. The note on Figure S3 now treats S3G (human) and S3H (mouse) apart, and four are added (df of the mouse punishment t test, p of F(1,9) = 19.03, df of the pre-training ANOVAs, "g days").
+  - Not settled. The main text's figures were not at hand, so what the claims cite from Figures 2 to 4 was checked against the legends and text only.
+  - Not settled. The Matlab code is deposited with the data and was not read. It may settle E1 to E6, the bias formula, the d prime correction and the lock of nontarget trials.
+  - Not settled. The paper does not say which two probability conditions, or which test against chance, give the PLT accuracy F values of Table 2.
+  - Not settled. The paper never names the correlation behind "rho"; Spearman's is the usual meaning of the symbol.
+  - Not claimed. The supplement's other pre-training measures (sessions to criterion, latencies, premature responses, omissions) are not main findings and have no claim.
