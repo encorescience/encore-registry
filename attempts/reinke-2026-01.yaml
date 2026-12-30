@@ -1,0 +1,1962 @@
+schema_version: 3
+id: reinke-2026-01
+datasets:
+- archive: openneuro
+  id: ds007172
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds007172.v1.0.0
+  relation: primary
+paper: doi:10.3389/fpsyg.2026.1879495
+date: '2026-12-30'
+entry: reinke-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52753644494
+inputs:
+- what: The authors' table of participants and amplitudes, 01_Data/Final_DF.xlsx (version 1, SHA-256 299cf4fc59efa8568fd0e22cdaddde25d3ba5470789294e7b4fa33ecffd0434d).
+    Its EHI scores (LQ) form the handedness groups. Its amplitudes per electrode are used for the link
+    claim and for comparison, and decide no outcome. It lacks sub-099, who is taken as the participant
+    the paper excluded for bad data quality.
+  source: https://osf.io/g74vq (OSF project of the paper's authors), file https://osf.io/download/67c0501a8ab6918545bd6443/?version=1
+- what: Details of the preprocessing (section 2.5, EEG Processing), from the accepted preprint of the
+    study the paper refers to for them, Reinke, Deneke and Ocklenburg, doi:10.1080/1357650X.2025.2591660.
+  source: doi:10.31234/osf.io/mvpwj_v4
+outcomes:
+- claim: task-compliance
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_reinke_2026.ipynb
+  output: finding-no-responses
+  notes: Errors are missed or false presses of the space bar. The events and marker files of all 300 recordings
+    of the three tasks hold stimulus codes only, and the authors' OSF table has no error counts or responses.
+- claim: fig1-typical-most-common
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig1-typical-most-common
+  measured:
+  - 56.12
+  - 60.2
+  - 73.47
+  notes: '3 of 3 values are within tolerance. In percent, typical lateralization, emotional faces task
+    56.12 (paper 55.1); typical lateralization, faces task 60.2 (paper 63.3); typical lateralization,
+    words task 73.47 (paper 74.5). The further condition of the criterion holds. The shares per group
+    are printed in the overview figure''s cell. They run from 30.0 to 90.5%. All 16 readings of the open
+    details give this outcome. All five seeds agree (ranges 56.1 to 59.2, 59.2 to 60.2, 73.5 to 75.5).
+    On the authors'' own amplitudes it is reproduced. Open question for the paper''s authors: which ICA
+    components were removed by hand, how peaks were corrected, and which trials entered the ERP (see the
+    methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: fig1-no-group-difference
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig1-no-group-difference
+  notes: 'Emotions X2=5.68 p_adj=0.648 V=0.08; faces X2=7.13 p_adj=0.648 V=0.15; words X2=7.01 p_adj=0.648
+    V=0.14. All 16 readings of the open details give this outcome. All five seeds agree. With the paper''s
+    group sizes (EHI scores of 60 and -60 not mixed) it is reproduced, emotions X2=6.73 p_adj=0.718 V=0.13;
+    faces X2=4.40 p_adj=0.718 V=0.00; words X2=6.82 p_adj=0.718 V=0.13. On the authors'' own amplitudes
+    it is reproduced with the paper''s group sizes and reproduced by the claims file''s rule. Open question
+    for the paper''s authors: which ICA components were removed by hand, how peaks were corrected, and
+    which trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig1-emotional-faces-female-residuals
+  outcome: not_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig1-emotional-faces-female-residuals
+  measured:
+  - 42.86
+  - 63.64
+  notes: '0 of 2 values are within tolerance. In percent, typical, emotional faces, left-handed females
+    42.86 (paper 28.6, outside); typical, emotional faces, mixed-handed females 63.64 (paper 76.2, outside).
+    Residuals FL -1.08, FM 0.81. 0 of the 2 further conditions of the criterion hold. The two shares go
+    in the direction of the paper (fewer typical in left- than in mixed-handed females) but both are nearer
+    to the overall share. Of the 16 readings of the open details, it is not reproduced under 14, partially
+    reproduced under 2, and the main reading decides. By seed the outcome is not reproduced, partially
+    reproduced, partially reproduced, not reproduced, not reproduced (ranges 42.9 to 42.9, 63.6 to 72.7).
+    With the paper''s group sizes (EHI scores of 60 and -60 not mixed) it is not reproduced. On the authors''
+    own amplitudes it is reproduced with the paper''s group sizes and partially reproduced by the claims
+    file''s rule. So the difference comes from the preprocessing or the group boundary, and not from the
+    later steps. Open question for the paper''s authors: which ICA components were removed by hand, how
+    peaks were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig1-faces-mixed-male-residual
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig1-faces-mixed-male-residual
+  measured:
+  - 25.0
+  notes: '1 of 1 values are within tolerance. In percent, typical, faces, mixed-handed males 25 (paper
+    30). Residuals FL 0.34, FM 0.37, FR 0.42, ML 0.49, MM -2.66, MR 0.68. 2 of the 2 further conditions
+    of the criterion hold. All 16 readings of the open details give this outcome. By seed the outcome
+    is reproduced, reproduced, reproduced, partially reproduced, reproduced (ranges 25.0 to 33.3). With
+    the paper''s group sizes (EHI scores of 60 and -60 not mixed) it is reproduced. On the authors'' own
+    amplitudes it is reproduced with the paper''s group sizes and reproduced by the claims file''s rule.
+    Open question for the paper''s authors: which ICA components were removed by hand, how peaks were
+    corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig1-words-no-residual
+  outcome: not_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig1-words-no-residual
+  notes: 'Residuals FL -0.84, FM 2.10, FR -0.90, ML -1.27, MM -0.57, MR 0.88. The one residual beyond
+    2 is that of mixed-handed females, 2.10, and with the paper''s group sizes it is 1.99. The outcome
+    turns on one participant with an EHI score of exactly 60 (sub-066). All 16 readings of the open details
+    give this outcome. By seed the outcome is not reproduced, not reproduced, not reproduced, not reproduced,
+    reproduced. With the paper''s group sizes (EHI scores of 60 and -60 not mixed) it is reproduced, residuals
+    FL -0.84, FM 1.99, FR -0.72, ML -1.05, MM -1.02, MR 1.01. On the authors'' own amplitudes it is reproduced
+    with the paper''s group sizes and not reproduced by the claims file''s rule. So the difference comes
+    from the assignment of three participants to handedness groups, and not from the tests. Open question
+    for the paper''s authors: which ICA components were removed by hand, how peaks were corrected, and
+    which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig1-words-typical-two-groups
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig1-words-typical-two-groups
+  measured:
+  - 90.91
+  - 80.95
+  notes: '2 of 2 values are within tolerance. In percent, typical, words, mixed-handed females 90.91 (paper
+    90.5); typical, words, right-handed males 80.95 (paper 86.4). P_adj FM 0.0022, MR 0.1224. 1 of the
+    2 further conditions of the criterion hold. Mixed-handed females are above chance. Right-handed males
+    have the share the paper gives, within tolerance, but it is somewhat lower than in the authors'' amplitudes,
+    and the corrected p is above 0.05. All 16 readings of the open details give this outcome. By seed
+    the outcome is partially reproduced, partially reproduced, partially reproduced, reproduced, reproduced
+    (ranges 86.4 to 90.9, 81.0 to 85.7). With the paper''s group sizes (EHI scores of 60 and -60 not mixed)
+    it is partially reproduced. On the authors'' own amplitudes it is reproduced with the paper''s group
+    sizes and reproduced by the claims file''s rule. So the difference comes from the preprocessing or
+    the group boundary, and not from the later steps. Open question for the paper''s authors: which ICA
+    components were removed by hand, how peaks were corrected, and which trials entered the ERP (see the
+    methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig1-no-other-group-above-chance
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig1-no-other-group-above-chance
+  notes: 'Smallest p_adj 1.000 at words FL; shares 25.0 to 66.7%. All 16 readings of the open details
+    give this outcome. All five seeds agree. With the paper''s group sizes (EHI scores of 60 and -60 not
+    mixed) it is reproduced, smallest p_adj 1.000 at words FL; shares 30.0 to 68.2%. On the authors''
+    own amplitudes it is reproduced with the paper''s group sizes and reproduced by the claims file''s
+    rule. Open question for the paper''s authors: which ICA components were removed by hand, how peaks
+    were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: disc-atypical-majority-groups
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:disc-atypical-majority-groups
+  measured:
+  - 75.0
+  - 66.67
+  - 57.14
+  - 50.0
+  notes: '3 of 4 values are within tolerance. In percent, atypical, faces, mixed-handed males 75 (paper
+    70); atypical, emotional faces, mixed-handed males 66.67 (paper 70); atypical, emotional faces, left-handed
+    females 57.14 (paper 71.4, outside); atypical, emotional faces, left-handed males 50 (paper 53.8).
+    3 of the 4 further conditions of the criterion hold. All 16 readings of the open details give this
+    outcome. All five seeds agree (ranges 66.7 to 75.0, 66.7 to 75.0, 57.1 to 57.1, 41.7 to 50.0). With
+    the paper''s group sizes (EHI scores of 60 and -60 not mixed) it is partially reproduced. On the authors''
+    own amplitudes it is reproduced with the paper''s group sizes and partially reproduced by the claims
+    file''s rule. So the difference comes from the preprocessing or the group boundary, and not from the
+    later steps. Open question for the paper''s authors: which ICA components were removed by hand, how
+    peaks were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig2-tfs-most-common
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig2-tfs-most-common
+  measured:
+  - 34.69
+  notes: '1 of 1 values are within tolerance. In percent, participants with TFS 34.69 (paper 36.7). The
+    further condition of the criterion holds. Of the 16 readings of the open details, it is reproduced
+    under 10, partially reproduced under 6, and the main reading decides. All five seeds agree (ranges
+    34.7 to 37.8). On the authors'' own amplitudes it is reproduced. Open question for the paper''s authors:
+    which ICA components were removed by hand, how peaks were corrected, and which trials entered the
+    ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: fig2-pattern-distribution
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig2-pattern-distribution
+  measured:
+  - 25.51
+  - 13.27
+  - 9.18
+  - 6.12
+  - 3.06
+  - 4.08
+  - 4.08
+  notes: '5 of 7 values are within tolerance. In percent, faces and emotional faces reversed (all left)
+    25.51 (paper 26.5); language reversed (all right) 13.27 (paper 14.3); emotional faces reversed 9.18
+    (paper 9.2); rTFS 6.12 (paper 6.1); language and emotional faces reversed 3.06 (paper 3.1); faces
+    and language reversed 4.08 (paper 2, outside); faces reversed 4.08 (paper 2, outside). 8 patterns
+    occur. The two values outside are the rarest patterns, 4 participants each against the paper''s 2.
+    Of the 16 readings of the open details, it is partially reproduced under 11, not reproduced under
+    5, and the main reading decides. By seed the outcome is partially reproduced, partially reproduced,
+    partially reproduced, partially reproduced, not reproduced (ranges 24.5 to 26.5, 12.2 to 14.3, 7.1
+    to 9.2, 5.1 to 7.1, 1.0 to 3.1, 4.1 to 4.1, 4.1 to 5.1). On the authors'' own amplitudes it is reproduced.
+    So the difference comes from the preprocessing, and not from the later steps. Open question for the
+    paper''s authors: which ICA components were removed by hand, how peaks were corrected, and which trials
+    entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: fig2-crowding-common
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig2-crowding-common
+  notes: 'All left 25.5% rank 2, all right 13.3% rank 3 (ties to 2, 3). All 16 readings of the open details
+    give this outcome. All five seeds agree. On the authors'' own amplitudes it is reproduced. Open question
+    for the paper''s authors: which ICA components were removed by hand, how peaks were corrected, and
+    which trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: fig2-rtfs-not-rarest
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig2-rtfs-not-rarest
+  measured:
+  - 6.12
+  notes: '1 of 1 values are within tolerance. In percent, participants with rTFS 6.12 (paper 6.1). Faces+language
+    4.1%, emotional+language 3.1%. 2 of the 2 further conditions of the criterion hold. Of the 16 readings
+    of the open details, it is reproduced under 14, partially reproduced under 2, and the main reading
+    decides. All five seeds agree (ranges 5.1 to 7.1). On the authors'' own amplitudes it is reproduced.
+    Open question for the paper''s authors: which ICA components were removed by hand, how peaks were
+    corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: fig2-two-reversals-not-rarer
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig2-two-reversals-not-rarer
+  measured:
+  - 26.53
+  - 32.65
+  notes: '2 of 2 values are within tolerance. In percent, participants with 1rFS 26.53 (paper 25.5); participants
+    with 2rFS 32.65 (paper 31.6). 2 of the 2 further conditions of the criterion hold. Of the 16 readings
+    of the open details, it is reproduced under 9, partially reproduced under 7, and the main reading
+    decides. All five seeds agree (ranges 24.5 to 26.5, 30.6 to 32.7). On the authors'' own amplitudes
+    it is reproduced. Open question for the paper''s authors: which ICA components were removed by hand,
+    how peaks were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: disc-language-faces-same-hemisphere
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:disc-language-faces-same-hemisphere
+  measured:
+  - 45.92
+  notes: '1 of 1 values are within tolerance. In percent, language and faces in the same hemisphere 45.92
+    (paper 45.9). Of the 16 readings of the open details, it is reproduced under 12, not reproduced under
+    4, and the main reading decides. All five seeds agree (ranges 42.9 to 46.9). On the authors'' own
+    amplitudes it is reproduced. Open question for the paper''s authors: which ICA components were removed
+    by hand, how peaks were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: disc-faces-emotional-faces-same-hemisphere
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:disc-faces-emotional-faces-same-hemisphere
+  measured:
+  - 79.59
+  - 20.41
+  notes: '1 of 2 values are within tolerance. In percent, faces and emotional faces in the same hemisphere
+    79.59 (paper 83.6); faces and emotional faces in different hemispheres 20.41 (paper 16.3, outside).
+    The two values are complements. The tolerance on the smaller one admits one participant, and four
+    more participants split here. Of the 16 readings of the open details, it is partially reproduced under
+    12, reproduced under 4, and the main reading decides. By seed the outcome is partially reproduced,
+    partially reproduced, reproduced, partially reproduced, reproduced (ranges 79.6 to 82.7, 17.3 to 20.4).
+    On the authors'' own amplitudes it is reproduced. So the difference comes from the preprocessing,
+    and not from the later steps. Open question for the paper''s authors: which ICA components were removed
+    by hand, how peaks were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: disc-emotional-faces-left
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:disc-emotional-faces-left
+  measured:
+  - 43.88
+  notes: '1 of 1 values are within tolerance. In percent, emotional faces lateralized to the left 43.88
+    (paper 44.9). All 16 readings of the open details give this outcome. All five seeds agree (ranges
+    40.8 to 43.9). On the authors'' own amplitudes it is reproduced. Open question for the paper''s authors:
+    which ICA components were removed by hand, how peaks were corrected, and which trials entered the
+    ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: fig3-two-handedness-no-difference
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig3-two-handedness-no-difference
+  notes: 'X2=4.31 p=0.2379 V=0.12; largest absolute residual 1.95. Of the 16 readings of the open details,
+    it is reproduced under 15, partially reproduced under 1, and the main reading decides. By seed the
+    outcome is reproduced, reproduced, reproduced, reproduced, partially reproduced. On the authors''
+    own amplitudes it is reproduced. Open question for the paper''s authors: which ICA components were
+    removed by hand, how peaks were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+- claim: fig3-tfs-share-two-handedness
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig3-tfs-share-two-handedness
+  measured:
+  - 38.89
+  - 29.55
+  notes: '2 of 2 values are within tolerance. In percent, TFS, right-handers (EHI above 0) 38.89 (paper
+    42.6); TFS, left-handers (EHI 0 or below) 29.55 (paper 29.5). The further condition of the criterion
+    holds. Of the 16 readings of the open details, it is reproduced under 10, partially reproduced under
+    6, and the main reading decides. All five seeds agree (ranges 38.9 to 44.4, 27.3 to 29.5). On the
+    authors'' own amplitudes it is reproduced. Open question for the paper''s authors: which ICA components
+    were removed by hand, how peaks were corrected, and which trials entered the ERP (see the methods
+    finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+- claim: table1-left-no-pattern-difference
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:table1-left-no-pattern-difference
+  notes: 'Counts TFS 13, 1rFS 11, 2rFS 15, rTFS 5 X2=5.09 p=0.1635. The main reading has the paper''s
+    four counts exactly. Most other readings give a p below 0.05, so this absence is not robust. Of the
+    16 readings of the open details, it is not reproduced under 11, reproduced under 5, and the main reading
+    decides. All five seeds agree. On the authors'' own amplitudes it is reproduced. Open question for
+    the paper''s authors: which ICA components were removed by hand, how peaks were corrected, and which
+    trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+- claim: table1-right-rtfs-rarer
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:table1-right-rtfs-rarer
+  notes: 'Counts TFS 21, 1rFS 15, 2rFS 17, rTFS 1 X2=16.81 p=0.0008; p_adj TFS/1rFS 1.000, TFS/2rFS 1.000,
+    TFS/rTFS 0.001, 1rFS/2rFS 1.000, 1rFS/rTFS 0.002, 2rFS/rTFS 0.001. Of the 16 readings of the open
+    details, it is reproduced under 13, partially reproduced under 3, and the main reading decides. All
+    five seeds agree. On the authors'' own amplitudes it is reproduced. Open question for the paper''s
+    authors: which ICA components were removed by hand, how peaks were corrected, and which trials entered
+    the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+- claim: fig4-three-handedness-no-difference
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig4-three-handedness-no-difference
+  notes: 'X2=4.65 p=0.6101 V=0.00; largest absolute residual 1.45. All 16 readings of the open details
+    give this outcome. All five seeds agree. With the paper''s group sizes (EHI scores of 60 and -60 not
+    mixed) it is reproduced, X2=5.50 p=0.5031 V=0.00; largest absolute residual 1.60. On the authors''
+    own amplitudes it is reproduced with the paper''s group sizes and reproduced by the claims file''s
+    rule. Open question for the paper''s authors: which ICA components were removed by hand, how peaks
+    were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig4-tfs-share-three-handedness
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig4-tfs-share-three-handedness
+  measured:
+  - 39.47
+  - 38.24
+  - 23.08
+  notes: '1 of 3 values are within tolerance. In percent, TFS, right-handers 39.47 (paper 40); TFS, mixed-handers
+    38.24 (paper 48.4, outside); TFS, left-handers 23.08 (paper 18.5, outside). Residual of TFS in left-handers
+    -1.45. The further condition of the criterion does not hold. Of the 16 readings of the open details,
+    it is partially reproduced under 8, not reproduced under 8, and the main reading decides. By seed
+    the outcome is partially reproduced, not reproduced, not reproduced, partially reproduced, not reproduced
+    (ranges 39.5 to 47.4, 35.3 to 38.2, 23.1 to 26.9). With the paper''s group sizes (EHI scores of 60
+    and -60 not mixed) it is partially reproduced. On the authors'' own amplitudes it is reproduced with
+    the paper''s group sizes and reproduced by the claims file''s rule. So the difference comes from the
+    preprocessing or the group boundary, and not from the later steps. Open question for the paper''s
+    authors: which ICA components were removed by hand, how peaks were corrected, and which trials entered
+    the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig4-rtfs-least-common
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig4-rtfs-least-common
+  measured:
+  - 2.63
+  - 34.62
+  notes: '1 of 2 values are within tolerance. In percent, rTFS, right-handers 2.63 (paper 2.5); 2rFS,
+    left-handers 34.62 (paper 40.7, outside). 3 of the 3 further conditions of the criterion hold. Of
+    the 16 readings of the open details, it is partially reproduced under 15, reproduced under 1, and
+    the main reading decides. By seed the outcome is partially reproduced, partially reproduced, partially
+    reproduced, reproduced, partially reproduced (ranges 2.6 to 5.3, 30.8 to 38.5). With the paper''s
+    group sizes (EHI scores of 60 and -60 not mixed) it is reproduced. On the authors'' own amplitudes
+    it is reproduced with the paper''s group sizes and reproduced by the claims file''s rule. So the difference
+    comes from the assignment of three participants to handedness groups, and not from the tests. Open
+    question for the paper''s authors: which ICA components were removed by hand, how peaks were corrected,
+    and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: table2-left-no-pattern-difference
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:table2-left-no-pattern-difference
+  notes: 'Counts TFS 6, 1rFS 9, 2rFS 9, rTFS 2 X2=5.08 p=0.1816. Of the 16 readings of the open details,
+    it is reproduced under 14, not reproduced under 2, and the main reading decides. All five seeds agree.
+    With the paper''s group sizes (EHI scores of 60 and -60 not mixed) it is reproduced, counts TFS 6,
+    1rFS 9, 2rFS 10, rTFS 2 X2=5.74 p=0.1325. On the authors'' own amplitudes it is reproduced with the
+    paper''s group sizes and reproduced by the claims file''s rule. Open question for the paper''s authors:
+    which ICA components were removed by hand, how peaks were corrected, and which trials entered the
+    ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: table2-right-rtfs-rarer
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:table2-right-rtfs-rarer
+  notes: 'Counts TFS 15, 1rFS 11, 2rFS 11, rTFS 1 X2=11.26 p=0.0114; p_adj TFS/1rFS 1.000, TFS/2rFS 1.000,
+    TFS/rTFS 0.004, 1rFS/2rFS 1.000, 1rFS/rTFS 0.025, 2rFS/rTFS 0.031. Of the 16 readings of the open
+    details, it is partially reproduced under 10, reproduced under 6, and the main reading decides. By
+    seed the outcome is reproduced, partially reproduced, partially reproduced, reproduced, partially
+    reproduced. With the paper''s group sizes (EHI scores of 60 and -60 not mixed) it is reproduced, counts
+    TFS 15, 1rFS 12, 2rFS 12, rTFS 1 X2=11.40 p=0.0113; p_adj TFS/1rFS 1.000, TFS/2rFS 1.000, TFS/rTFS
+    0.004, 1rFS/2rFS 1.000, 1rFS/rTFS 0.011, 2rFS/rTFS 0.018. On the authors'' own amplitudes it is reproduced
+    with the paper''s group sizes and partially reproduced by the claims file''s rule. Open question for
+    the paper''s authors: which ICA components were removed by hand, how peaks were corrected, and which
+    trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: table2-mixed-tfs-over-rtfs
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:table2-mixed-tfs-over-rtfs
+  notes: 'Counts TFS 13, 1rFS 6, 2rFS 12, rTFS 3 X2=8.12 p=0.0480; p_adj TFS/1rFS 0.683, TFS/2rFS 1.000,
+    TFS/rTFS 0.136, 1rFS/2rFS 0.709, 1rFS/rTFS 1.000, 2rFS/rTFS 0.185. Of the 16 readings of the open
+    details, it is partially reproduced under 14, not reproduced under 2, and the main reading decides.
+    By seed the outcome is partially reproduced, not reproduced, reproduced, not reproduced, not reproduced.
+    With the paper''s group sizes (EHI scores of 60 and -60 not mixed) it is partially reproduced, counts
+    TFS 13, 1rFS 5, 2rFS 10, rTFS 3 X2=8.10 p=0.0497; p_adj TFS/1rFS 0.461, TFS/2rFS 1.000, TFS/rTFS 0.136,
+    1rFS/2rFS 0.908, 1rFS/rTFS 1.000, 2rFS/rTFS 0.461. On the authors'' own amplitudes it is reproduced
+    with the paper''s group sizes and reproduced by the claims file''s rule. So the difference comes from
+    the preprocessing or the group boundary, and not from the later steps. Open question for the paper''s
+    authors: which ICA components were removed by hand, how peaks were corrected, and which trials entered
+    the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: disc-right-handers-model-order
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:disc-right-handers-model-order
+  measured:
+  - 39.47
+  - 28.95
+  - 28.95
+  - 2.63
+  notes: '4 of 4 values are within tolerance. In percent, TFS, right-handers 39.47 (paper 40); 1rFS, right-handers
+    28.95 (paper 30); 2rFS, right-handers 28.95 (paper 27.5); rTFS, right-handers 2.63 (paper 2.5). Whole
+    sample TFS 34.7%, 1rFS 26.5%, 2rFS 32.7%, rTFS 6.1%. 1 of the 2 further conditions of the criterion
+    hold. Every share is within tolerance, but 1rFS and 2rFS are tied in right-handers, and the paper''s
+    order rests on one participant. Of the 16 readings of the open details, it is partially reproduced
+    under 12, reproduced under 4, and the main reading decides. All five seeds agree (ranges 39.5 to 47.4,
+    21.1 to 28.9, 26.3 to 28.9, 2.6 to 5.3). With the paper''s group sizes (EHI scores of 60 and -60 not
+    mixed) it is partially reproduced. On the authors'' own amplitudes it is reproduced with the paper''s
+    group sizes and partially reproduced by the claims file''s rule. So the difference comes from the
+    preprocessing or the group boundary, and not from the later steps. Open question for the paper''s
+    authors: which ICA components were removed by hand, how peaks were corrected, and which trials entered
+    the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig5-sex-no-difference
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig5-sex-no-difference
+  notes: 'X2=1.24 p=0.7631 V=0.00; largest absolute residual 1.11. All 16 readings of the open details
+    give this outcome. All five seeds agree. On the authors'' own amplitudes it is reproduced. Open question
+    for the paper''s authors: which ICA components were removed by hand, how peaks were corrected, and
+    which trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: fig5-shares-by-sex
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig5-shares-by-sex
+  measured:
+  - 39.62
+  - 28.89
+  - 5.66
+  - 6.67
+  notes: '4 of 4 values are within tolerance. In percent, TFS, females 39.62 (paper 41.5); TFS, males
+    28.89 (paper 31.1); rTFS, females 5.66 (paper 5.7); rTFS, males 6.67 (paper 6.7). 3 of the 3 further
+    conditions of the criterion hold. Of the 16 readings of the open details, it is partially reproduced
+    under 12, reproduced under 4, and the main reading decides. By seed the outcome is reproduced, partially
+    reproduced, reproduced, partially reproduced, partially reproduced (ranges 35.8 to 39.6, 28.9 to 35.6,
+    5.7 to 7.5, 4.4 to 6.7). On the authors'' own amplitudes it is reproduced. Open question for the paper''s
+    authors: which ICA components were removed by hand, how peaks were corrected, and which trials entered
+    the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: table3-females-pattern-difference
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:table3-females-pattern-difference
+  notes: 'Counts TFS 21, 1rFS 13, 2rFS 16, rTFS 3 X2=13.04 p=0.0040; p_adj TFS/1rFS 0.701, TFS/2rFS 1.000,
+    TFS/rTFS 0.004, 1rFS/2rFS 1.000, 1rFS/rTFS 0.092, 2rFS/rTFS 0.031. All 16 readings of the open details
+    give this outcome. By seed the outcome is reproduced, partially reproduced, reproduced, reproduced,
+    partially reproduced. On the authors'' own amplitudes it is reproduced. Open question for the paper''s
+    authors: which ICA components were removed by hand, how peaks were corrected, and which trials entered
+    the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: table3-males-pattern-difference
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:table3-males-pattern-difference
+  notes: 'Counts TFS 13, 1rFS 13, 2rFS 16, rTFS 3 X2=8.60 p=0.0327; p_adj TFS/1rFS 1.000, TFS/2rFS 1.000,
+    TFS/rTFS 0.094, 1rFS/2rFS 1.000, 1rFS/rTFS 0.094, 2rFS/rTFS 0.026. Of the 16 readings of the open
+    details, it is partially reproduced under 10, reproduced under 4, not reproduced under 2, and the
+    main reading decides. By seed the outcome is reproduced, partially reproduced, partially reproduced,
+    partially reproduced, partially reproduced. On the authors'' own amplitudes it is reproduced. Open
+    question for the paper''s authors: which ICA components were removed by hand, how peaks were corrected,
+    and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: fig6-males-handedness-no-difference
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig6-males-handedness-no-difference
+  notes: 'X2=10.21 p=0.1148 V=0.22; largest absolute residual 2.59. Of the 16 readings of the open details,
+    it is reproduced under 12, not reproduced under 4, and the main reading decides. By seed the outcome
+    is reproduced, reproduced, reproduced, reproduced, not reproduced. With the paper''s group sizes (EHI
+    scores of 60 and -60 not mixed) it is reproduced, X2=10.55 p=0.1006 V=0.23; largest absolute residual
+    2.40. On the authors'' own amplitudes it is reproduced with the paper''s group sizes and not reproduced
+    by the claims file''s rule. Open question for the paper''s authors: which ICA components were removed
+    by hand, how peaks were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig6-females-handedness-difference
+  outcome: not_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig6-females-handedness-difference
+  notes: 'X2=7.15 p=0.3180 V=0.10; largest absolute residual 1.87. The effect of handedness among females
+    is absent under every reading and seed. In the paper it has p = 0.036, and by the claims file''s handedness
+    rule it is absent even from the authors'' own amplitudes. All 16 readings of the open details give
+    this outcome. All five seeds agree. With the paper''s group sizes (EHI scores of 60 and -60 not mixed)
+    it is not reproduced, X2=7.89 p=0.2535 V=0.13; largest absolute residual 2.11. On the authors'' own
+    amplitudes it is reproduced with the paper''s group sizes and not reproduced by the claims file''s
+    rule. So the difference comes from the preprocessing or the group boundary, and not from the later
+    steps. Open question for the paper''s authors: which ICA components were removed by hand, how peaks
+    were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig6-mixed-females-tfs
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig6-mixed-females-tfs
+  measured:
+  - 54.55
+  - 13.64
+  notes: '1 of 2 values are within tolerance. In percent, TFS, mixed-handed females 54.55 (paper 66.7,
+    outside); 1rFS, mixed-handed females 13.64 (paper 9.5). Residuals TFS 1.87, 1rFS -1.55. 0 of the 2
+    further conditions of the criterion hold. Of the 16 readings of the open details, it is partially
+    reproduced under 10, not reproduced under 6, and the main reading decides. By seed the outcome is
+    partially reproduced, not reproduced, not reproduced, not reproduced, not reproduced (ranges 50.0
+    to 54.5, 13.6 to 27.3). With the paper''s group sizes (EHI scores of 60 and -60 not mixed) it is partially
+    reproduced. On the authors'' own amplitudes it is reproduced with the paper''s group sizes and reproduced
+    by the claims file''s rule. So the difference comes from the preprocessing or the group boundary,
+    and not from the later steps. Open question for the paper''s authors: which ICA components were removed
+    by hand, how peaks were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig6-males-tfs-by-handedness
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig6-males-tfs-by-handedness
+  measured:
+  - 47.62
+  - 16.67
+  - 8.33
+  notes: '3 of 3 values are within tolerance. In percent, TFS, right-handed males 47.62 (paper 50); TFS,
+    left-handed males 16.67 (paper 15.4); TFS, mixed-handed males 8.33 (paper 10). Residual of TFS in
+    right-handers 2.59. The further condition of the criterion holds. Of the 16 readings of the open details,
+    it is reproduced under 8, partially reproduced under 8, and the main reading decides. By seed the
+    outcome is reproduced, partially reproduced, partially reproduced, partially reproduced, partially
+    reproduced (ranges 47.6 to 57.1, 16.7 to 25.0, 8.3 to 8.3). With the paper''s group sizes (EHI scores
+    of 60 and -60 not mixed) it is reproduced. On the authors'' own amplitudes it is reproduced with the
+    paper''s group sizes and reproduced by the claims file''s rule. Open question for the paper''s authors:
+    which ICA components were removed by hand, how peaks were corrected, and which trials entered the
+    ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig6-males-2rfs-most-common
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig6-males-2rfs-most-common
+  measured:
+  - 41.67
+  - 50.0
+  notes: '2 of 2 values are within tolerance. In percent, 2rFS, left-handed males 41.67 (paper 46.2);
+    2rFS, mixed-handed males 50 (paper 50). 1 of the 2 further conditions of the criterion hold. In left-handed
+    males 2rFS is tied with 1rFS. With the paper''s group sizes it is the most common in both groups.
+    Of the 16 readings of the open details, it is partially reproduced under 14, reproduced under 2, and
+    the main reading decides. By seed the outcome is partially reproduced, reproduced, partially reproduced,
+    reproduced, reproduced (ranges 41.7 to 50.0, 50.0 to 66.7). With the paper''s group sizes (EHI scores
+    of 60 and -60 not mixed) it is reproduced. On the authors'' own amplitudes it is reproduced with the
+    paper''s group sizes and partially reproduced by the claims file''s rule. So the difference comes
+    from the assignment of three participants to handedness groups, and not from the tests. Open question
+    for the paper''s authors: which ICA components were removed by hand, how peaks were corrected, and
+    which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: table4-right-males-tfs-over-rtfs
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:table4-right-males-tfs-over-rtfs
+  notes: 'Counts TFS 10, 1rFS 5, 2rFS 5, rTFS 1 X2=7.76 p=0.0497; p_adj TFS/1rFS 1.000, TFS/2rFS 1.000,
+    TFS/rTFS 0.080, 1rFS/2rFS 1.000, 1rFS/rTFS 1.000, 2rFS/rTFS 1.000. Of the 16 readings of the open
+    details, it is partially reproduced under 9, reproduced under 5, not reproduced under 2, and the main
+    reading decides. By seed the outcome is partially reproduced, partially reproduced, reproduced, reproduced,
+    reproduced. With the paper''s group sizes (EHI scores of 60 and -60 not mixed) it is not reproduced,
+    counts TFS 10, 1rFS 6, 2rFS 5, rTFS 1 X2=7.45 p=0.0697; p_adj TFS/1rFS 0.921, TFS/2rFS 0.892, TFS/rTFS
+    0.080, 1rFS/2rFS 1.000, 1rFS/rTFS 0.640, 2rFS/rTFS 0.856. On the authors'' own amplitudes it is reproduced
+    with the paper''s group sizes and reproduced by the claims file''s rule. So the difference comes from
+    the preprocessing or the group boundary, and not from the later steps. Open question for the paper''s
+    authors: which ICA components were removed by hand, how peaks were corrected, and which trials entered
+    the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: table4-mixed-females-tfs-over-rtfs
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:table4-mixed-females-tfs-over-rtfs
+  notes: 'Counts TFS 12, 1rFS 3, 2rFS 6, rTFS 1 X2=12.55 p=0.0043; p_adj TFS/1rFS 0.186, TFS/2rFS 0.713,
+    TFS/rTFS 0.016, 1rFS/2rFS 1.000, 1rFS/rTFS 1.000, 2rFS/rTFS 0.497. Of the 16 readings of the open
+    details, it is reproduced under 15, not reproduced under 1, and the main reading decides. By seed
+    the outcome is reproduced, reproduced, reproduced, reproduced, partially reproduced. With the paper''s
+    group sizes (EHI scores of 60 and -60 not mixed) it is reproduced, counts TFS 12, 1rFS 3, 2rFS 5,
+    rTFS 1 X2=13.10 p=0.0035; p_adj TFS/1rFS 0.186, TFS/2rFS 0.563, TFS/rTFS 0.016, 1rFS/2rFS 1.000, 1rFS/rTFS
+    1.000, 2rFS/rTFS 0.640. On the authors'' own amplitudes it is reproduced with the paper''s group sizes
+    and reproduced by the claims file''s rule. Open question for the paper''s authors: which ICA components
+    were removed by hand, how peaks were corrected, and which trials entered the ERP (see the methods
+    finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: table4-other-groups-no-pattern-difference
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:table4-other-groups-no-pattern-difference
+  notes: 'ML [2, 5, 5, 0] X2=6.00 p=0.128; MM [1, 3, 6, 2] X2=4.67 p=0.267; FR [5, 6, 6, 0] X2=5.82 p=0.129;
+    FL [4, 4, 4, 2] X2=0.86 p=0.901. No left-handed male shows rTFS, as the paper says. Of the 16 readings
+    of the open details, it is reproduced under 11, not reproduced under 5, and the main reading decides.
+    By seed the outcome is reproduced, not reproduced, not reproduced, reproduced, reproduced. With the
+    paper''s group sizes (EHI scores of 60 and -60 not mixed) it is reproduced, ML [2, 5, 6, 0] X2=7.00
+    p=0.065; MM [1, 2, 5, 2] X2=3.60 p=0.436; FR [5, 6, 7, 0] X2=6.44 p=0.106; FL [4, 4, 4, 2] X2=0.86
+    p=0.901. On the authors'' own amplitudes it is reproduced with the paper''s group sizes and reproduced
+    by the claims file''s rule. Open question for the paper''s authors: which ICA components were removed
+    by hand, how peaks were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig7-males-2rfs-left-crowding
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig7-males-2rfs-left-crowding
+  measured:
+  - 25.0
+  - 8.33
+  - 8.33
+  notes: '3 of 3 values are within tolerance. In percent, faces and emotional faces reversed, left-handed
+    males 25 (paper 30.8); language and faces reversed, left-handed males 8.33 (paper 7.7); emotional
+    faces and language reversed, left-handed males 8.33 (paper 7.7). Other two 2rFS patterns in right-
+    and mixed-handed males 1. 1 of the 2 further conditions of the criterion hold. One right- or mixed-handed
+    male shows another 2rFS pattern, where the paper has none. Of the 16 readings of the open details,
+    it is partially reproduced under 15, reproduced under 1, and the main reading decides. All five seeds
+    agree (ranges 25.0 to 33.3, 8.3 to 8.3, 8.3 to 8.3). With the paper''s group sizes (EHI scores of
+    60 and -60 not mixed) it is partially reproduced. On the authors'' own amplitudes it is reproduced
+    with the paper''s group sizes and reproduced by the claims file''s rule. So the difference comes from
+    the preprocessing or the group boundary, and not from the later steps. Open question for the paper''s
+    authors: which ICA components were removed by hand, how peaks were corrected, and which trials entered
+    the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig7-females-2rfs-left-crowding
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig7-females-2rfs-left-crowding
+  measured:
+  - 11.76
+  - 7.14
+  notes: '1 of 2 values are within tolerance. In percent, faces and language reversed, right-handed females
+    11.76 (paper 5.6, outside); emotional faces and language reversed, left-handed females 7.14 (paper
+    14.3). Counts L/M/R faces+emotional [3, 5, 4], faces+language [0, 0, 2], emotional+language [1, 1,
+    0]. 3 of the 4 further conditions of the criterion hold. The rare patterns rest on one or two participants.
+    Emotional faces and language reversed also occurs once in mixed-handed females. All 16 readings of
+    the open details give this outcome. All five seeds agree (ranges 11.8 to 11.8, 0.0 to 7.1). With the
+    paper''s group sizes (EHI scores of 60 and -60 not mixed) it is partially reproduced. On the authors''
+    own amplitudes it is reproduced with the paper''s group sizes and reproduced by the claims file''s
+    rule. So the difference comes from the preprocessing or the group boundary, and not from the later
+    steps. Open question for the paper''s authors: which ICA components were removed by hand, how peaks
+    were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig7-language-reversal-most-common-1rfs
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig7-language-reversal-most-common-1rfs
+  measured:
+  - 9.52
+  - 16.67
+  - 25.0
+  - 23.53
+  - 0.0
+  - 14.29
+  notes: '6 of 6 values are within tolerance. In percent, language reversed, right-handed males 9.52 (paper
+    9.1); language reversed, mixed-handed males 16.67 (paper 20); language reversed, left-handed males
+    25 (paper 23.1); language reversed, right-handed females 23.53 (paper 27); language reversed, mixed-handed
+    females 0 (paper 4.8); language reversed, left-handed females 14.29 (paper 7.1). M language 7, faces
+    2, emotional 4; F language 6, faces 2, emotional 5. 2 of the 2 further conditions of the criterion
+    hold. Of the 16 readings of the open details, it is partially reproduced under 11, reproduced under
+    5, and the main reading decides. By seed the outcome is reproduced, reproduced, partially reproduced,
+    partially reproduced, partially reproduced (ranges 4.8 to 9.5, 16.7 to 16.7, 25.0 to 25.0, 17.6 to
+    23.5, 0.0 to 4.5, 14.3 to 21.4). With the paper''s group sizes (EHI scores of 60 and -60 not mixed)
+    it is reproduced. On the authors'' own amplitudes it is reproduced with the paper''s group sizes and
+    reproduced by the claims file''s rule. Open question for the paper''s authors: which ICA components
+    were removed by hand, how peaks were corrected, and which trials entered the ERP (see the methods
+    finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig7-males-eight-patterns-no-difference
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig7-males-eight-patterns-no-difference
+  notes: 'X2=17.98 p=0.1884 V=0.21; largest absolute residual 2.59; residual of TFS in right-handers 2.59.
+    Of the 16 readings of the open details, it is reproduced under 12, not reproduced under 4, and the
+    main reading decides. All five seeds agree. With the paper''s group sizes (EHI scores of 60 and -60
+    not mixed) it is reproduced, X2=18.26 p=0.1766 V=0.21; largest absolute residual 2.40; residual of
+    TFS in right-handers 2.40. On the authors'' own amplitudes it is reproduced with the paper''s group
+    sizes and not reproduced by the claims file''s rule. Open question for the paper''s authors: which
+    ICA components were removed by hand, how peaks were corrected, and which trials entered the ERP (see
+    the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig7-females-eight-patterns-difference
+  outcome: not_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig7-females-eight-patterns-difference
+  notes: 'X2=18.97 p=0.1492 V=0.21; largest absolute residual 2.19; residual of TFS in right-handers -1.04.
+    The test passes the threshold under some readings of the open details and not under the main one.
+    Of the 16 readings of the open details, it is not reproduced under 9, reproduced under 7, and the
+    main reading decides. All five seeds agree. With the paper''s group sizes (EHI scores of 60 and -60
+    not mixed) it is not reproduced, X2=19.28 p=0.1388 V=0.22; largest absolute residual 2.11; residual
+    of TFS in right-handers -1.26. On the authors'' own amplitudes it is reproduced with the paper''s
+    group sizes and reproduced by the claims file''s rule. So the difference comes from the preprocessing
+    or the group boundary, and not from the later steps. Open question for the paper''s authors: which
+    ICA components were removed by hand, how peaks were corrected, and which trials entered the ERP (see
+    the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: fig7-females-eight-patterns-residuals
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:fig7-females-eight-patterns-residuals
+  measured:
+  - 7.14
+  - 54.55
+  - 23.53
+  notes: '2 of 3 values are within tolerance. In percent, emotional faces and language reversed, left-handed
+    females 7.14 (paper 14.3); TFS, mixed-handed females 54.55 (paper 66.7, outside); language reversed,
+    right-handed females 23.53 (paper 27.8). Residuals 0.77, 1.87, 1.93. 0 of the 3 further conditions
+    of the criterion hold. All 16 readings of the open details give this outcome. By seed the outcome
+    is partially reproduced, partially reproduced, partially reproduced, partially reproduced, not reproduced
+    (ranges 0.0 to 7.1, 50.0 to 54.5, 17.6 to 23.5). With the paper''s group sizes (EHI scores of 60 and
+    -60 not mixed) it is partially reproduced. On the authors'' own amplitudes it is reproduced with the
+    paper''s group sizes and reproduced by the claims file''s rule. So the difference comes from the preprocessing
+    or the group boundary, and not from the later steps. Open question for the paper''s authors: which
+    ICA components were removed by hand, how peaks were corrected, and which trials entered the ERP (see
+    the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: supa-p1-right-handers-right
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:supa-p1-right-handers-right
+  measured:
+  - 82.35
+  - 82.35
+  - 58.82
+  - 71.43
+  - 80.95
+  - 57.14
+  notes: '5 of 6 values are within tolerance. In percent, right-lateralized P1, emotional faces, right-handed
+    females 82.35 (paper 83.3); right-lateralized P1, faces, right-handed females 82.35 (paper 83.3);
+    right-lateralized P1, words, right-handed females 58.82 (paper 66.7, outside); right-lateralized P1,
+    emotional faces, right-handed males 71.43 (paper 77.3); right-lateralized P1, faces, right-handed
+    males 80.95 (paper 81.8); right-lateralized P1, words, right-handed males 57.14 (paper 59.1). 3 of
+    the 3 further conditions of the criterion hold. All 16 readings of the open details give this outcome.
+    By seed the outcome is partially reproduced, partially reproduced, partially reproduced, partially
+    reproduced, reproduced (ranges 82.4 to 88.2, 82.4 to 82.4, 58.8 to 64.7, 66.7 to 71.4, 76.2 to 81.0,
+    57.1 to 57.1). With the paper''s group sizes (EHI scores of 60 and -60 not mixed) it is reproduced.
+    On the authors'' own amplitudes it is reproduced with the paper''s group sizes and reproduced by the
+    claims file''s rule. So the difference comes from the assignment of three participants to handedness
+    groups, and not from the tests. Open question for the paper''s authors: which ICA components were
+    removed by hand, how peaks were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: supa-p1-mixed-females-emotional-faces
+  outcome: not_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:supa-p1-mixed-females-emotional-faces
+  measured:
+  - 77.27
+  notes: '1 of 1 values are within tolerance. In percent, right-lateralized P1, emotional faces, mixed-handed
+    females 77.27 (paper 85.7). P_adj 0.2535; 0 other tests below 0.05, smallest 0.130 at faces MR. The
+    share is within tolerance, but the corrected p is above 0.05 in the main reading and under every seed.
+    Of the 16 readings of the open details, it is not reproduced under 14, partially reproduced under
+    2, and the main reading decides. All five seeds agree (ranges 77.3 to 81.8). With the paper''s group
+    sizes (EHI scores of 60 and -60 not mixed) it is not reproduced. On the authors'' own amplitudes it
+    is reproduced with the paper''s group sizes and reproduced by the claims file''s rule. So the difference
+    comes from the preprocessing or the group boundary, and not from the later steps. Open question for
+    the paper''s authors: which ICA components were removed by hand, how peaks were corrected, and which
+    trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: supa-p1-pattern-distribution
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:supa-p1-pattern-distribution
+  measured:
+  - 38.78
+  - 22.45
+  - 14.29
+  - 9.18
+  - 4.08
+  - 5.1
+  - 5.1
+  - 1.02
+  notes: '6 of 8 values are within tolerance. In percent, P1, all right 38.78 (paper 39.8); P1, words
+    left, faces and emotional faces right 22.45 (paper 23.5); P1, all left 14.29 (paper 12.2, outside);
+    P1, words right, faces and emotional faces left 9.18 (paper 10.2); P1, words and faces left, emotional
+    faces right 4.08 (paper 5.1); P1, words and emotional faces left, faces right 5.1 (paper 5.1); P1,
+    words and faces right, emotional faces left 5.1 (paper 3.1, outside); P1, words and emotional faces
+    right, faces left 1.02 (paper 1). Most common language 38.8%. All 16 readings of the open details
+    give this outcome. By seed the outcome is partially reproduced, partially reproduced, reproduced,
+    partially reproduced, partially reproduced (ranges 35.7 to 38.8, 22.4 to 24.5, 12.2 to 15.3, 9.2 to
+    11.2, 3.1 to 6.1, 4.1 to 5.1, 3.1 to 5.1, 1.0 to 3.1). On the authors'' own amplitudes it is reproduced.
+    So the difference comes from the preprocessing, and not from the later steps. Open question for the
+    paper''s authors: which ICA components were removed by hand, how peaks were corrected, and which trials
+    entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: supa-p1-handedness-no-difference
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:supa-p1-handedness-no-difference
+  notes: 'M X2=12.06 p=0.6676 V=0.00; largest absolute residual 1.87; F X2=9.10 p=0.7692 V=0.00; largest
+    absolute residual 1.98. All 16 readings of the open details give this outcome. All five seeds agree.
+    With the paper''s group sizes (EHI scores of 60 and -60 not mixed) it is reproduced, M X2=13.26 p=0.5454
+    V=0.00; largest absolute residual 2.03; F X2=8.85 p=0.7936 V=0.00; largest absolute residual 1.98.
+    On the authors'' own amplitudes it is reproduced with the paper''s group sizes and reproduced by the
+    claims file''s rule. Open question for the paper''s authors: which ICA components were removed by
+    hand, how peaks were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: supa-p1-males-all-right
+  outcome: not_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:supa-p1-males-all-right
+  measured:
+  - 25.0
+  - 42.86
+  - 16.67
+  notes: '0 of 3 values are within tolerance. In percent, P1 all left, mixed-handed males 25 (paper 40,
+    outside); P1 all right, right-handed males 42.86 (paper 50, outside); P1 all right, left-handed males
+    16.67 (paper 7.7, outside). Residuals 1.05, 1.59, -1.26. 0 of the 3 further conditions of the criterion
+    hold. All 16 readings of the open details give this outcome. All five seeds agree (ranges 25.0 to
+    25.0, 42.9 to 42.9, 16.7 to 16.7). With the paper''s group sizes (EHI scores of 60 and -60 not mixed)
+    it is partially reproduced. On the authors'' own amplitudes it is reproduced with the paper''s group
+    sizes and partially reproduced by the claims file''s rule. So the difference comes from the preprocessing
+    or the group boundary, and not from the later steps. Open question for the paper''s authors: which
+    ICA components were removed by hand, how peaks were corrected, and which trials entered the ERP (see
+    the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: supb-p2p-words-no-lateralization
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:supb-p2p-words-no-lateralization
+  measured:
+  - 52.38
+  - 64.29
+  notes: '2 of 2 values are within tolerance. In percent, typical, words, peak-to-peak, right-handed males
+    52.38 (paper 50); typical, words, peak-to-peak, left-handed females 64.29 (paper 71.4). Smallest binomial
+    p_adj 1.000; X2=1.59 p_adj=0.915 V=0.00. 2 of the 2 further conditions of the criterion hold. Of the
+    16 readings of the open details, it is reproduced under 8, partially reproduced under 8, and the main
+    reading decides. By seed the outcome is reproduced, reproduced, partially reproduced, reproduced,
+    reproduced (ranges 42.9 to 52.4, 64.3 to 71.4). With the paper''s group sizes (EHI scores of 60 and
+    -60 not mixed) it is reproduced. On the authors'' own amplitudes it is reproduced with the paper''s
+    group sizes and reproduced by the claims file''s rule. Open question for the paper''s authors: which
+    ICA components were removed by hand, how peaks were corrected, and which trials entered the ERP (see
+    the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: supb-p2p-pattern-distribution
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:supb-p2p-pattern-distribution
+  measured:
+  - 27.55
+  - 21.43
+  - 20.41
+  - 10.2
+  - 6.12
+  - 2.04
+  - 2.04
+  notes: '6 of 7 values are within tolerance. In percent, language reversed 27.55 (paper 29.6); faces
+    and emotional faces reversed 21.43 (paper 22.4); TFS 20.41 (paper 21.4); rTFS 10.2 (paper 10.2); faces
+    and language reversed 6.12 (paper 1, outside); faces reversed 2.04 (paper 3.1); emotional faces and
+    language reversed 2.04 (paper 3.1). Most common language 27.6%. Of the 16 readings of the open details,
+    it is partially reproduced under 12, not reproduced under 4, and the main reading decides. All five
+    seeds agree (ranges 27.6 to 29.6, 19.4 to 22.4, 20.4 to 22.4, 10.2 to 12.2, 4.1 to 6.1, 2.0 to 4.1,
+    1.0 to 2.0). On the authors'' own amplitudes it is reproduced. So the difference comes from the preprocessing,
+    and not from the later steps. Open question for the paper''s authors: which ICA components were removed
+    by hand, how peaks were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: supb-mean-faces-reversal
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:supb-mean-faces-reversal
+  measured:
+  - 66.67
+  - 66.67
+  - 33.33
+  - 38.1
+  notes: '4 of 4 values are within tolerance. In percent, typical, emotional faces, main measure, right-handed
+    males 66.67 (paper 63.6); typical, faces, main measure, right-handed males 66.67 (paper 68.2); typical,
+    emotional faces, mean amplitude, right-handed males 33.33 (paper 31.8); typical, faces, mean amplitude,
+    right-handed males 38.1 (paper 32.8). MR, FR, FM (emotional/faces) main 67/67/65/65/64/64%, mean 33/38/35/29/23/23%.
+    2 of the 2 further conditions of the criterion hold. Of the 16 readings of the open details, it is
+    partially reproduced under 11, reproduced under 5, and the main reading decides. By seed the outcome
+    is reproduced, partially reproduced, partially reproduced, reproduced, partially reproduced (ranges
+    66.7 to 71.4, 66.7 to 66.7, 33.3 to 33.3, 33.3 to 38.1). With the paper''s group sizes (EHI scores
+    of 60 and -60 not mixed) it is reproduced. On the authors'' own amplitudes it is reproduced with the
+    paper''s group sizes and reproduced by the claims file''s rule. Open question for the paper''s authors:
+    which ICA components were removed by hand, how peaks were corrected, and which trials entered the
+    ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: supb-mean-mixed-males-unchanged
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:supb-mean-mixed-males-unchanged
+  measured:
+  - 66.67
+  - 75.0
+  - 83.33
+  - 75.0
+  - 50.0
+  - 33.33
+  - 58.33
+  - 41.67
+  notes: '8 of 8 values are within tolerance. In percent, atypical, emotional faces, main measure, mixed-handed
+    males 66.67 (paper 70); atypical, faces, main measure, mixed-handed males 75 (paper 70); atypical,
+    emotional faces, mean amplitude, mixed-handed males 83.33 (paper 80); atypical, faces, mean amplitude,
+    mixed-handed males 75 (paper 70); atypical, emotional faces, main measure, left-handed males 50 (paper
+    53.8); atypical, faces, main measure, left-handed males 33.33 (paper 38.5); atypical, emotional faces,
+    mean amplitude, left-handed males 58.33 (paper 61.5); atypical, faces, mean amplitude, left-handed
+    males 41.67 (paper 38.5). Change in participants, mean minus main MM emotions 2, MM faces 0, ML emotions
+    1, ML faces 1. Of the 16 readings of the open details, it is partially reproduced under 13, reproduced
+    under 3, and the main reading decides. By seed the outcome is reproduced, partially reproduced, partially
+    reproduced, partially reproduced, partially reproduced (ranges 66.7 to 75.0, 66.7 to 75.0, 75.0 to
+    83.3, 75.0 to 75.0, 41.7 to 50.0, 33.3 to 41.7, 50.0 to 58.3, 33.3 to 41.7). With the paper''s group
+    sizes (EHI scores of 60 and -60 not mixed) it is reproduced. On the authors'' own amplitudes it is
+    reproduced with the paper''s group sizes and reproduced by the claims file''s rule. Open question
+    for the paper''s authors: which ICA components were removed by hand, how peaks were corrected, and
+    which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: supb-mean-pattern-distribution
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:supb-mean-pattern-distribution
+  measured:
+  - 50.0
+  - 13.27
+  - 13.27
+  - 9.18
+  - 3.06
+  - 5.1
+  - 1.02
+  notes: '5 of 7 values are within tolerance. In percent, faces and emotional faces reversed 50 (paper
+    51); TFS 13.27 (paper 14.3); language reversed 13.27 (paper 11.2, outside); rTFS 9.18 (paper 8.2);
+    emotional faces and language reversed 3.06 (paper 5.1, outside); faces reversed 5.1 (paper 5.1); faces
+    and language reversed 1.02 (paper 1). Most common faces+emotional 50.0%. All 16 readings of the open
+    details give this outcome. By seed the outcome is partially reproduced, reproduced, partially reproduced,
+    reproduced, partially reproduced (ranges 48.0 to 51.0, 13.3 to 15.3, 11.2 to 13.3, 8.2 to 9.2, 3.1
+    to 5.1, 5.1 to 6.1, 1.0 to 1.0). On the authors'' own amplitudes it is reproduced. So the difference
+    comes from the preprocessing, and not from the later steps. Open question for the paper''s authors:
+    which ICA components were removed by hand, how peaks were corrected, and which trials entered the
+    ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+- claim: supb-tfs-reduced-by-group
+  outcome: partially_reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:supb-tfs-reduced-by-group
+  notes: 'P2p TFS -14.3 points, lower in 5 and higher in 1 of 6 groups, largest gain language +14.3; mean
+    TFS -21.4 points, lower in 5 and higher in 0 of 6 groups, largest gain faces+emotional +24.5. With
+    peak-to-peak TFS is more frequent than in the main analysis in one group, which is why the criterion
+    does not hold in full. All 16 readings of the open details give this outcome. By seed the outcome
+    is partially reproduced, partially reproduced, partially reproduced, partially reproduced, reproduced.
+    With the paper''s group sizes (EHI scores of 60 and -60 not mixed) it is partially reproduced, p2p
+    TFS -14.3 points, lower in 5 and higher in 1 of 6 groups, largest gain language +14.3; mean TFS -21.4
+    points, lower in 5 and higher in 0 of 6 groups, largest gain faces+emotional +24.5. On the authors''
+    own amplitudes it is reproduced with the paper''s group sizes and reproduced by the claims file''s
+    rule. So the difference comes from the preprocessing or the group boundary, and not from the later
+    steps. Open question for the paper''s authors: which ICA components were removed by hand, how peaks
+    were corrected, and which trials entered the ERP (see the methods finding).'
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Assumption. The cited study removed ICA components "semiautomatically" and detected peaks "semi-automatically
+    using custom Python scripts" (doi:10.31234/osf.io/mvpwj_v4, 2.5), and the manual part of neither is
+    described. Only the automatic part is run, with Fp1 and Fp2 as EOG channels as there, the defaults
+    of MNE-BIDS-Pipeline 1.10.1, and the extreme sample of each window as the peak. Of the readings run,
+    this one is nearest to the authors' own amplitudes.
+  - Epochs are repaired and rejected by autoreject local with at most four interpolated channels (same
+    passage, "maximally four"). The text says that epochs with more than four bad channels were rejected,
+    while the pipeline cross-validates that number. The pipeline's way is the main reading, and the literal
+    one is run beside it.
+  - The paper does not say whether target trials enter the ERP or how the emotional faces are averaged.
+    All valid epochs, pooled, are the main reading (the first the claims file lists), and the others are
+    run.
+  - The EHI scores come from the authors' OSF table, because the dataset has none.
+  - Scores of exactly 60 and -60 (three participants) are in the mixed group by the claims file's rule.
+    The paper's group sizes need them in the right and left groups. A reader is asked, and both results
+    are given.
+- claim: link-osf-participants
+  outcome: reproduced
+  notebook: reproduce_reinke_2026.ipynb
+  output: claim:link-osf-participants
+  notes: All 98 analysed participants agree with the row of the same identifier on sex and self-reported
+    hand. For 94 of 98 (95.9%, against the 95% asked for) that row is also the best match of the 18 amplitudes.
+    The four others are sub-012, sub-015, sub-043 and sub-060. The median correlation with the own row
+    is 0.992, against -0.011 with other rows. The margin over the criterion is one participant.
+  deviations:
+  - The raw amplitudes used for the match rest on this attempt's preprocessing.
+findings:
+- kind: metadata_error
+  severity: critical
+  statement: The README swaps the sex of the open-mouth happy faces in the emotions task. It gives codes
+    113 and 213 as male and 123 and 223 as female. With these labels 35% of the faces are female, where
+    the paper and the README's design have 20% female targets. The response to targets shows the labels
+    are the wrong way round. At Pz, CP1 and CP2, 350 to 650 ms, code 13 evokes 3.98 uV, like the three
+    other female codes (4.30 to 4.75), and code 23 evokes 0.53 uV, like the male ones (0.32 to 0.92),
+    in 33 participants. An analysis of targets, or of the sex of the faces, by the README's labels is
+    wrong.
+  notebook: reproduce_reinke_2026.ipynb
+  output: finding-swapped-codes
+- kind: data_missing
+  severity: major
+  statement: Key presses are not in the dataset. The events and marker files of the 300 recordings of
+    the words, faces and emotions tasks hold stimulus codes only, although participants answered targets
+    with the space bar. Errors, response times and the exclusion of error trials cannot be derived.
+  notebook: reproduce_reinke_2026.ipynb
+  output: finding-no-responses
+- kind: metadata_insufficient
+  severity: major
+  statement: The dataset has no EHI scores and no mixed-handed group, only a label R or L (self-report),
+    so the three handedness groups of the paper cannot be formed from it. Age, weight and height are n/a
+    for all 100 participants. The EHI scores and ages are in the authors' OSF table (osf.io/g74vq, 01_Data/Final_DF.xlsx),
+    which the dataset does not mention.
+  notebook: reproduce_reinke_2026.ipynb
+  output: finding-no-ehi
+- kind: format_error
+  severity: minor
+  statement: sub-044 has the same emotions recording twice, as task-emotions and as task-emotios. The
+    two .eeg files have the same checksum. The misspelled name and the shared participant make it evident,
+    but software that lists tasks finds an extra one.
+  notebook: reproduce_reinke_2026.ipynb
+  output: finding-duplicate-recording
+- kind: metadata_insufficient
+  severity: minor
+  statement: sub-099 was recorded with 29 channels at 1000 Hz (no Fp1, FT9, FT10, TP9 or TP10), against
+    32 at 500 Hz in the 99 others, and has no electrodes file. The authors' OSF table leaves this participant
+    out, probably as the one excluded for bad data quality. Nothing in the dataset says so.
+  notebook: reproduce_reinke_2026.ipynb
+  output: finding-sub-099
+- kind: data_missing
+  severity: minor
+  statement: The faces recording of sub-071 holds 144 of the 160 stimuli. All other recordings of the
+    three tasks have 160.
+  notebook: reproduce_reinke_2026.ipynb
+  output: finding-events
+- kind: format_error
+  severity: minor
+  statement: Every event is listed twice at the same sample, once with duration 0 and once with 0.002
+    s (320 rows for 160 stimuli in sub-001, words). Counts of trials are doubled unless the copies are
+    dropped.
+  notebook: reproduce_reinke_2026.ipynb
+  output: finding-events
+- kind: metadata_insufficient
+  severity: minor
+  statement: The recordings deposited as raw are already filtered. In the recording checked there is almost
+    no power above 40 Hz, as the cutoffs of 0.1 and 40 Hz in channels.tsv say, while eeg.json gives SoftwareFilters
+    as n/a. The reference and ground electrodes are n/a too.
+  notebook: reproduce_reinke_2026.ipynb
+  output: finding-already-filtered
+- kind: paper_inconsistency
+  statement: The Methods class EHI scores above 60 as right-handed, below -60 as left-handed and those
+    between as mixed, and do not say where scores of exactly 60 and -60 go. The printed group sizes (females
+    14, 21, 18 and males 13, 10, 22) need the three participants with such scores (sub-042, sub-061, sub-066)
+    in the left and right groups, as the authors' label EHI_group has them. With these three counted as
+    mixed, 10 of the 56 tested claims come out differently on the authors' own amplitudes, the difference
+    among females included (p above 0.05).
+  notebook: reproduce_reinke_2026.ipynb
+  output: finding-ehi-boundary
+- kind: methods_unavailable
+  statement: Questions for the paper's authors. (1) Which ICA components were removed by hand, and by
+    what rule? (2) How were the P1 and N1 peaks corrected in the semi-automatic detection? (3) Were target
+    trials part of the ERPs, and were the emotional faces averaged over all epochs? (4) Were epochs with
+    more than four bad channels rejected, or was the number cross-validated by autoreject? The paper refers
+    to Reinke et al. (2026), whose section 2.5 leaves (1) and (2) open and does not mention (3). The amplitudes
+    nearest to the authors' come from all epochs, pooled, with the cross-validated rule and extreme samples
+    as peaks. The choice of (1) and (2) moves participants whose sides hardly differ, 1 to 7 of 98 per
+    task.
+  notebook: reproduce_reinke_2026.ipynb
+  output: sanity
