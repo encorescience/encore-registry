@@ -96,7 +96,7 @@ def template():
 
 # ---- first level -----------------------------------------------------------------------------------------------
 def hrf(dt):
-    """SPM's canonical response: gamma densities peaking at 6 and 16 s, ratio 6, 32 s long, unit sum."""
+    """SPM's canonical response: gamma densities of shape 6 and 16 (peaks at 5 and 15 s), ratio 6, 32 s long, unit sum."""
     t = np.arange(0, 32 + dt / 2, dt)
     h = stats.gamma.pdf(t, 6) - stats.gamma.pdf(t, 16) / 6
     return h / h.sum()
@@ -156,23 +156,28 @@ def spm_global(v):
 FLIP = np.diag([-1.0, 1, 1, 1])
 
 
-def anatomy(files, s, T, AT, readings=("spm", "affine")):
-    """Overlay and high resolution T1 of a subject, and the two normalizations (template mm to T1 mm)."""
+def anatomy(files, s, T, AT):
+    """Overlay and high resolution T1 of a subject, and the normalizations (template mm to T1 mm): the affine
+    (M) and its cosine warps (C), and a variant of the affine with FLIRT's default cost (R)."""
     hi, Ah = image(files, f"sub-{s:02d}/anat/sub-{s:02d}_acq-highres_T1w.nii")
     ov, Ao = image(files, f"sub-{s:02d}/anat/sub-{s:02d}_T1w.nii")
     out = dict(hi=hi, Ah=Ah, ov=ov, Ao=Ao)
     out["M"] = P.affine_fit(T, AT, hi, Ah, np.eye(4))
     out["C"] = P.warp_fit(T, AT, hi, Ah, out["M"])
+    out["R"] = P.affine_cr(T, AT, hi, Ah, out["M"])
     out["ov2hi"], _ = P.coreg(ov, Ao, hi, Ah)
     return out
 
 
 def subject(files, s, runs, T, AT, limit_mm=3.0, limit_deg=2.0):
     """Preprocess and model one subject. Returns condition images and masks on the 3 mm grid under each
-    normalization, motion, and the checks of orientation and timing."""
+    normalization, motion, and the checks of orientation, timing, normalization and coverage."""
     an = anatomy(files, s, T, AT)
-    out = dict(subject=s, motion={}, step={}, rho={}, nmi={}, shift={}, con={}, strict={}, runs=[])
-    pts = {"affine": P.apply(an["M"], GRID_MM), "spm": P.apply(an["M"], P.warp_points(GRID_MM, AT, T.shape, an["C"]))}
+    out = dict(subject=s, motion={}, step={}, rho={}, nmi={}, shift={}, con={}, strict={}, runs=[], t1={}, fov={}, signal={})
+    pts = {"affine": P.apply(an["M"], GRID_MM), "spm": P.apply(an["M"], P.warp_points(GRID_MM, AT, T.shape, an["C"])),
+           "affine_cr": P.apply(an["R"], GRID_MM)}
+    for name, y in pts.items():                           # the T1 on the 3 mm grid, for the checks of the fit
+        out["t1"][name] = P.sample(P.smooth(an["hi"], 3, P.voxsize(an["Ah"])), an["Ah"], y)
     # fit of the subject's own left-right asymmetry to the template's
     x = P.apply(AT, np.indices(T.shape).reshape(3, -1).astype(float))
     v = P.smooth(P.sample(an["hi"], an["Ah"], P.apply(an["M"], x)).reshape(T.shape), 6, (2, 2, 2))
@@ -226,6 +231,10 @@ def subject(files, s, runs, T, AT, limit_mm=3.0, limit_deg=2.0):
             full = np.full((2, y.shape[1]), np.nan, np.float32)
             full[:, loose] = (np.linalg.pinv(W @ X) @ (W @ Z[:, loose]))[:2]
             out["strict"][name] = out["strict"].get(name, True) & m
+            # coverage: inside the field of view in every volume, and the lowest smoothed signal over the
+            # volumes as a share of the global mean (a voxel is in the mask when this is above 0.8)
+            out["fov"][name] = out["fov"].get(name, True) & inside
+            out["signal"][name] = np.minimum(out["signal"].get(name, np.inf), (Y / g[:, None]).min(0))
             beta.setdefault(name, []).append(full)
             out["rho"][r, name] = rho
             if name == "spm":

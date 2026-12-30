@@ -11,7 +11,8 @@ names are written here after the published algorithms. Sources of the choices:
 - normalization (a), SPM8's Normalise (Ashburner & Friston 1999): a 12-parameter affine fit and discrete
   cosine warps with a 25 mm cutoff, 16 iterations, bending energy, regularization 1, images smoothed 8 mm,
   which are the defaults in toolbox/OldNorm of SPM12, whose spm_normalise.m this follows;
-- normalization (b), an affine registration with 12 parameters, as FSL's FLIRT does by default;
+- normalization (b), an affine registration with 12 parameters, as FSL's FLIRT does by default, fitted by least
+  squares; FLIRT's default cost, the correlation ratio (Jenkinson & Smith 2001), is a variant (`affine_cr`);
 - trilinear interpolation, the default of SPM8's Normalise (Write), applied once to the composed transform.
 """
 import numpy as np
@@ -197,6 +198,33 @@ def affine_fit(T, AT, V, AV, start, step=4, dof=12, n=60, fwhm=8.0, start_smooth
                 break
             last = e
     return M
+
+
+def corr_ratio(tb, f, bins):
+    """1 - correlation ratio: the variance of f left within the intensity bins tb of the template."""
+    n = np.bincount(tb, minlength=bins); m = np.bincount(tb, f, bins); q = np.bincount(tb, f * f, bins)
+    return (q - m ** 2 / np.maximum(n, 1)).sum() / max(len(f) * f.var(), 1e-12)
+
+
+def affine_cr(T, AT, V, AV, start, scales=((8.0, 8), (4.0, 4)), bins=64):
+    """Affine from template mm to image mm with FLIRT's default cost, the correlation ratio, refined from the
+    least squares fit `start` by Powell's method at 8 and 4 mm. FLIRT's search over large angles is not needed."""
+    unit = np.array([1, 1, 1] + [.02] * 9); p = np.zeros(12); iA = np.linalg.inv(AV); lim = np.array(V.shape)[:, None] - 1
+
+    def moved(q):
+        D = np.eye(4); q = q * unit; D[:3, 3] = q[:3]; D[:3, :3] += q[3:].reshape(3, 3)
+        return start @ D
+    for fw, sep in scales:
+        t, v = smooth(T, fw, voxsize(AT)), smooth(V, fw, voxsize(AV))
+        s = np.maximum(np.round(sep / voxsize(AT)), 1).astype(int)
+        ijk = np.stack([q.ravel() for q in np.meshgrid(*[np.arange(0, k, i) for k, i in zip(T.shape, s)], indexing="ij")])
+        x = apply(AT, ijk.astype(float)); tb = np.round(_bins(t, 0, 100, bins - 1)[tuple(ijk)]).astype(int)
+
+        def cost(q):
+            c = apply(iA @ moved(q), x); ok = ((c >= 0) & (c <= lim)).all(0)
+            return corr_ratio(tb[ok], ndi.map_coordinates(v, c[:, ok], order=1, output=np.float64), bins) if ok.sum() > .3 * ok.size else 1.0
+        p = minimize(cost, p, method="Powell", options=dict(xtol=0.01, ftol=1e-5, maxiter=6)).x
+    return moved(p)
 
 
 def dct(n, k, at=None):

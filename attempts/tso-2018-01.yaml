@@ -24,8 +24,8 @@ inputs:
 - what: The NeuroSynth database (study terms, foci), release 0.6 of July 2015, from which the map of the term "social"
     is computed; releases 0.5 and 0.7 for comparison
   source: https://github.com/neurosynth/neurosynth-data at commit 209c33cd009d0b069398a802198b41b9c488b9b7
-- what: The method of the NeuroSynth meta-analysis code (analysis/meta.py) and its MNI152 2 mm brain template, also
-    used for normalization
+- what: The method of the NeuroSynth meta-analysis code (analysis/meta.py) and its MNI152 2 mm brain template, also used
+    for normalization
   source: https://github.com/neurosynth/neurosynth at commit c1a1571b7caea957938547a5bfe6565bbcc6b741
 - what: S1 Table of the paper, the IAPS picture numbers per condition, used to check the condition of each picture
   source: https://doi.org/10.1371/journal.pone.0196503.s001
@@ -33,14 +33,13 @@ outcomes:
 - claim: fig1a-ratings-matched
   outcome: blocked
   blocked_by: data_missing
-  notes: The valence and arousal ratings are not in the dataset. There is no participants file, no phenotype or
-    beh file, and the events files have only onset, duration, Run, Trial and image. The paper names no other place
-    for them.
+  notes: The valence and arousal ratings are not in the dataset. There is no participants file, no phenotype or beh file,
+    and the events files have only onset, duration, Run, Trial and image. The paper names no other place for them.
 - claim: fig1b-appraisal-time
   outcome: blocked
   blocked_by: data_missing
-  notes: The button presses and appraisal times are not in the dataset. The duration column is the time an image
-    was on screen, about 5 s for every image, not the time to the press.
+  notes: The button presses and appraisal times are not in the dataset. The duration column is the time an image was
+    on screen, about 5 s for every image, not the time to the press.
 - claim: neurosynth-eleven-clusters
   outcome: reproduced
   notebook: reproduce_tso_2018.ipynb
@@ -48,13 +47,13 @@ outcomes:
   measured:
   - 135
   - 11
-  notes: Release 0.6 has 1,000 of 11,406 studies with the term, the paper's number. With 26 neighbours the map has
-    135 clusters, 11 of at least 100 voxels, and all 11 regions of Table 1 are present; 108 clusters have fewer
-    than 10 voxels. With 6 or 18 neighbours there are 308 or 158 clusters, 11 of them large. Releases 0.5 and 0.7
-    (906 and 1,302 studies) give 122 and 171 clusters.
+  notes: Release 0.6 has 1,000 of 11,406 studies with the term, the paper's number. With 26 neighbours the map has 135
+    clusters, 11 of at least 100 voxels, and all 11 regions of Table 1 are present; 108 clusters have fewer than 10 voxels.
+    With 6 or 18 neighbours there are 308 or 158 clusters, 11 of them large. Releases 0.5 and 0.7 (906 and 1,302 studies)
+    give 122 and 171 clusters.
   deviations:
-  - The website that served the map is offline (503 on 2026-12-30). The map is computed from the database with the
-    method and defaults of the NeuroSynth code, not downloaded.
+  - The website that served the map is offline (503 on 2026-12-30). The map is computed from the database with the method
+    and defaults of the NeuroSynth code, not downloaded.
   - The database release is not given in the paper. It was identified by the 1,000 studies the paper reports (Automated
     meta-analysis).
 - claim: table1-neurosynth-values
@@ -85,147 +84,165 @@ outcomes:
   - 74
   - 6.12
   - 69
-  notes: In the adopted reading all 11 sizes equal the paper's, all peaks are within 0.015 and the centres of mass
-    weighted by z agree. The 2 mm clusters carried to 3 mm have 8 of 11 clusters within tolerance (nearest neighbour,
-    ties to the lower index; partial) or 5 (ties to the higher; not reproduced), and linear interpolation has 0
-    (not reproduced). Questions for the paper's authors. How was the map downsampled, and were the clusters formed
-    again at 3 mm?
+  notes: In the adopted reading all 11 sizes equal the paper's, all peaks are within 0.015 and the centres of mass weighted
+    by z agree. The 2 mm clusters carried to 3 mm have 8 of 11 clusters within tolerance (nearest neighbour, ties to
+    the lower index; partial) or 5 (ties to the higher; not reproduced), and linear interpolation has 0 (not reproduced).
+    Of nine combinations of resampling and connectivity at 3 mm, the adopted one gives all 11 sizes exactly and no other
+    gives more than 2. Questions for the paper's authors. How was the map downsampled, and were the clusters formed again
+    at 3 mm?
   deviations:
-  - Assumption on the downsampling. The paper says only that the results "were downsampled from a voxel size of
-    2 x 2 x 2 mm3 to 3 x 3 x 3 mm3" (Automated meta-analysis). Adopted is nearest neighbour onto SPM's default 3
-    mm grid, ties to the lower voxel index, with clusters formed again by shared faces, because the criterion prefers
-    the reading closest to the sizes of Table 1 and this one has no error. The reading was found by comparing variants
-    with Table 1.
+  - Assumption on the downsampling. The paper says only that the results "were downsampled from a voxel size of 2 x 2
+    x 2 mm3 to 3 x 3 x 3 mm3" (Automated meta-analysis). Adopted is nearest neighbour onto SPM's default 3 mm grid, ties
+    to the lower voxel index, with clusters formed again by shared faces, because the criterion prefers the reading closest
+    to the sizes of Table 1 and this one has no error. The reading was found by comparing variants with Table 1. It is
+    an addition of this attempt, not one of the readings the claims file names, and it joins 6 neighbours at 3 mm where
+    the count of 135 clusters needs 26 at 2 mm.
 - claim: table2-social-regions
   outcome: partially_reproduced
   notebook: reproduce_tso_2018.ipynb
   output: claim:table2-social-regions
   assumed: true
   notes: SPM8 style normalization, 5 of 9 regions found (mPFC, PCC, R OTJ, L OTJ, R fusiform); affine, 4 of 9 (without
-    R fusiform), which alone is not reproduced. In the adopted reading R superior parietal (z 4.19, 49 voxels) has
-    FDR p .071, L superior/middle frontal (z 4.10, 39 voxels) p .123, R amygdala z 2.77 and L amygdala z 2.23 within
-    6 mm; a left cluster at -24, -7, -14 (z 3.93) has p .071. As deposited with 14, 6 of 9 and 4 of 9. A further
-    significant cluster lies at -51, -16, -14, and 3 clusters are significant for non-social over social. The left
-    cluster extends to the fusiform gyrus. Questions for the paper's authors. Which normalization was used?
+    R fusiform), which alone is not reproduced. In the adopted reading R superior parietal (z 4.19, 49 voxels) has FDR
+    p .071, L superior/middle frontal (z 4.10, 39 voxels) p .123, R amygdala z 2.77 and L amygdala z 2.23 within 6 mm;
+    a left cluster at -24, -7, -14 (z 3.93) has p .071. The grade is on its boundary. Right fusiform has no cluster of
+    its own; 7 of the 33 voxels within 6 mm of its peak are in the R OTJ cluster (largest z 3.12). With one of the 13
+    participants left out, 5 regions are found in 3 cases and 4 in 10. A mask threshold of 0.2 gives 6 of 9, with R superior
+    parietal. An affine fit with FLIRT's default cost gives the 4 of the least squares one. With 13 participants the
+    power is lower than the paper's, so the shortfall is not clean evidence against it. The 14 as deposited give 6 of
+    9 and 4 of 9, but count one brain twice and are no support. A further significant cluster lies at -51, -16, -14,
+    and 3 clusters are significant for non-social over social. The left cluster extends to the fusiform gyrus. Questions
+    for the paper's authors. Which normalization was used?
   deviations:
-  - Assumption on the normalization, which the paper does not name ("spatially normalized to the MNI152 brain",
-    fMRI acquisition and processing, paragraph 2). Two were run, SPM8 style (affine and cosine warps) and FSL FLIRT
-    style (affine). The first is adopted because all ten peaks of Table 2 lie on SPM's default 3 mm grid and none
-    on FSL's.
-  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is
-    left out. The 14 as deposited are a variant.
-  - The functional images are mirrored left to right against their headers, as the T1 images require (second finding).
-  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the
-    published algorithms (prep.py, tso.py), with one interpolation in place of one per step.
-  - Standard choices for what the paper leaves out, by SPM12's defaults. The reference slice is the middle of the
-    TR, the mask threshold 0.8 of the global mean, serial correlations a pooled AR(1) model, and cluster connectivity
-    18 neighbours. A mask threshold of 0.2 is a variant.
-  - One run (sub-03, run 5, 3.16 degrees) is discarded by the paper's movement limit, measured against the 10th
-    volume. The paper discarded 1 run of 1 subject.
+  - Assumption on the normalization, which the paper does not name ("spatially normalized to the MNI152 brain", fMRI
+    acquisition and processing, paragraph 2). Two were run, SPM8 style (affine and cosine warps) and FSL FLIRT style
+    (affine, fitted by least squares; a variant uses FLIRT's default cost, the correlation ratio). The first is adopted
+    because all ten peaks of Table 2 lie on SPM's default 3 mm grid and none on FSL's.
+  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is left
+    out. The 14 as deposited are a variant.
+  - The functional images are mirrored left to right against their headers, because they fit the T1 images better that
+    way in all 13 participants (second finding). That the T1 headers are the right ones is an inference.
+  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the published
+    algorithms (prep.py, tso.py), with one interpolation in place of one per step.
+  - Standard choices for what the paper leaves out, by SPM12's defaults. The reference slice is the middle of the TR,
+    the mask threshold 0.8 of the global mean, serial correlations a pooled AR(1) model, and cluster connectivity 18
+    neighbours. A mask threshold of 0.2 is a variant.
+  - One run (sub-03, run 5, 3.16 degrees) is discarded by the paper's movement limit, measured against the 10th volume.
+    The paper discarded 1 run of 1 subject.
 - claim: table2-cluster-values
   outcome: not_reproduced
   notebook: reproduce_tso_2018.ipynb
   output: claim:table2-cluster-values
-  notes: 2 of 17 values are within 10% with the SPM8 style normalization (peak z of both OTJ clusters) and 4 of
-    17 with the affine one. Sizes in the first are L OTJ 706, PCC 528, R OTJ 445 and mPFC 278 voxels, against 1006,
-    704, 695 and 210. The three largest clusters are the paper's three. R fusiform is part of the R OTJ cluster.
-    Four regions have no significant cluster and so no value. As deposited with 14, 2 of 17 in both. The missing
-    participant and the software differ from the paper's, and cluster sizes depend on both.
+  notes: 2 of 17 values are within 10% with the SPM8 style normalization (peak z of both OTJ clusters) and 4 of 17 with
+    the affine one. Sizes in the first are L OTJ 706, PCC 528, R OTJ 445 and mPFC 278 voxels, against 1006, 704, 695
+    and 210. The three largest clusters are the paper's three. R fusiform is part of the R OTJ cluster. Four regions
+    have no significant cluster and so no value. As deposited with 14, 2 of 17 in both. The missing participant and the
+    software differ from the paper's, and cluster sizes depend on both.
   deviations:
   - Normalization open in the paper; both were run and give the same outcome.
-  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is
-    left out. The 14 as deposited are a variant.
-  - The functional images are mirrored left to right against their headers, as the T1 images require (second finding).
-  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the
-    published algorithms (prep.py, tso.py), with one interpolation in place of one per step.
-  - Standard choices for what the paper leaves out, by SPM12's defaults. The reference slice is the middle of the
-    TR, the mask threshold 0.8 of the global mean, serial correlations a pooled AR(1) model, and cluster connectivity
-    18 neighbours. A mask threshold of 0.2 is a variant.
+  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is left
+    out. The 14 as deposited are a variant.
+  - The functional images are mirrored left to right against their headers, because they fit the T1 images better that
+    way in all 13 participants (second finding). That the T1 headers are the right ones is an inference.
+  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the published
+    algorithms (prep.py, tso.py), with one interpolation in place of one per step.
+  - Standard choices for what the paper leaves out, by SPM12's defaults. The reference slice is the middle of the TR,
+    the mask threshold 0.8 of the global mean, serial correlations a pooled AR(1) model, and cluster connectivity 18
+    neighbours. A mask threshold of 0.2 is a variant.
 - claim: fig2-map-overlap
   outcome: partially_reproduced
   notebook: reproduce_tso_2018.ipynb
   output: claim:fig2-map-overlap
   assumed: true
-  notes: Clusters of the SPM8 style map, 6 of 9 regions overlap (mPFC 140 voxels, PCC 137, R fusiform 18, L OTJ
-    111, R OTJ 168, L temporal pole 4), and R IFG has none. All voxels at p < .005 give 9 of 9 and none in R IFG
-    under both normalizations, which alone is reproduced. Clusters of the affine map give 4 of 9, which alone is
-    not reproduced. As deposited with 14, 7 of 9 and 5 of 9 with clusters. The form of the masks changes no count.
-    Questions for the paper's authors. Was the study's map in Figure 2 limited to significant clusters, or to voxels
-    at p < .005?
+  notes: Clusters of the SPM8 style map, 6 of 9 regions overlap (mPFC 140 voxels, PCC 137, R fusiform 18, L OTJ 111,
+    R OTJ 168, L temporal pole 4), and R IFG has none. All voxels at p < .005 give 9 of 9 and none in R IFG under both
+    normalizations, which alone is reproduced. Clusters of the affine map give 4 of 9, which alone is not reproduced.
+    So the threshold and, with clusters, the normalization decide the grade. The 14 as deposited give 7 of 9 and 5 of
+    9 with clusters, but count one brain twice and are no support. The form of the masks changes no count. Questions
+    for the paper's authors. Was the study's map in Figure 2 limited to significant clusters, or to voxels at p < .005?
   deviations:
-  - Assumption on the threshold of the study's map. Significant clusters are used, since the legend of Figure 2
-    says "Regions significant in both our data and the NeuroSynth results".
-  - Assumption on the normalization, which the paper does not name ("spatially normalized to the MNI152 brain",
-    fMRI acquisition and processing, paragraph 2). Two were run, SPM8 style (affine and cosine warps) and FSL FLIRT
-    style (affine). The first is adopted because all ten peaks of Table 2 lie on SPM's default 3 mm grid and none
-    on FSL's.
-  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is
-    left out. The 14 as deposited are a variant.
-  - The functional images are mirrored left to right against their headers, as the T1 images require (second finding).
-  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the
-    published algorithms (prep.py, tso.py), with one interpolation in place of one per step.
+  - Assumption on the threshold of the study's map. Significant clusters are used, since the legend of Figure 2 says
+    "Regions significant in both our data and the NeuroSynth results".
+  - Assumption on the normalization, which the paper does not name ("spatially normalized to the MNI152 brain", fMRI
+    acquisition and processing, paragraph 2). Two were run, SPM8 style (affine and cosine warps) and FSL FLIRT style
+    (affine). The first is adopted because all ten peaks of Table 2 lie on SPM's default 3 mm grid and none on FSL's.
+  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is left
+    out. The 14 as deposited are a variant.
+  - The functional images are mirrored left to right against their headers, because they fit the T1 images better that
+    way in all 13 participants (second finding). That the T1 headers are the right ones is an inference.
+  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the published
+    algorithms (prep.py, tso.py), with one interpolation in place of one per step.
 - claim: fig3-social-higher-all-rois
   outcome: reproduced
   notebook: reproduce_tso_2018.ipynb
   output: claim:fig3-social-higher-all-rois
   measured:
   - 11
-  notes: All 11 ROIs have a higher mean for social in each of the 16 combinations (two normalizations, four forms
-    of the masks, two eigenvariates), and for the plain ROI mean. In the adopted reading the difference is 0.059
-    (R IFG) to 0.530 (PCC). Part of some ROIs is outside the analysis mask; 51 of 103 voxels remain in R amygdala,
-    49 of 74 in L amygdala and 95 of 195 in L temporal pole.
+  notes: All 11 ROIs have a higher mean for social in each of the 16 combinations (two normalizations, four forms of
+    the masks, two eigenvariates), and for the plain ROI mean. In the adopted reading the difference is 0.059 (R IFG)
+    to 0.530 (PCC). Part of some ROIs is outside the analysis mask; 51 of 103 voxels remain in R amygdala, 49 of 74 in
+    L amygdala, 95 of 195 in L temporal pole and 141 of 209 in R temporal pole. None of the missing voxels is outside
+    the field of view; the functional signal is low there.
   deviations:
   - The paper does not say over which images "the first eigenvector of beta estimates" was taken (Statistical analyses,
-    paragraph 4). Both readings of the criterion were run.
+    paragraph 4). Both readings of the criterion were run. The joint eigenvariate is adopted where one number is given,
+    because it is the first reading of the criterion and gives both conditions the same voxel weights.
   - Normalization and masks open in the paper; every combination gives the same outcome.
-  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is
-    left out. The 14 as deposited are a variant.
-  - The functional images are mirrored left to right against their headers, as the T1 images require (second finding).
-  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the
-    published algorithms (prep.py, tso.py), with one interpolation in place of one per step.
+  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is left
+    out. The 14 as deposited are a variant.
+  - The functional images are mirrored left to right against their headers, because they fit the T1 images better that
+    way in all 13 participants (second finding). That the T1 headers are the right ones is an inference.
+  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the published
+    algorithms (prep.py, tso.py), with one interpolation in place of one per step.
 - claim: fig3-bf-nine-of-eleven
   outcome: partially_reproduced
   notebook: reproduce_tso_2018.ipynb
   output: claim:fig3-bf-nine-of-eleven
-  notes: The Bayes factor is above 3, with social higher, in 7 of 9 ROIs in every combination. R temporal pole has
-    1.75 (1.19 to 1.84 over the combinations) and R amygdala 1.58 (0.38 to 2.35). All nine are above 1 with the
-    SPM8 style normalization and eight with the affine one. As deposited with 14, also 7 above 3.
+  notes: The Bayes factor is above 3, with social higher, in 7 of 9 ROIs in every combination. R temporal pole has 1.75
+    (1.19 to 1.84 over the combinations) and R amygdala 1.58 (0.38 to 2.35). All nine are above 1 with the SPM8 style
+    normalization and eight with the affine one. R amygdala and R temporal pole are covered only in part (51 of 103 and
+    141 of 209 voxels). With a mask threshold of 0.2 both are complete and have 0.39 and 1.42, again 7 of 9 above 3 and
+    8 above 1. The 14 as deposited also give 7 above 3, but count one brain twice.
   deviations:
   - The paper does not say over which images "the first eigenvector of beta estimates" was taken (Statistical analyses,
-    paragraph 4). Both readings of the criterion were run.
+    paragraph 4). Both readings of the criterion were run. The joint eigenvariate is adopted where one number is given,
+    because it is the first reading of the criterion and gives both conditions the same voxel weights.
   - Normalization and masks open in the paper; every combination gives the same outcome.
   - Bayes factors are computed by numerical integration of the model of anovaBF (Rouder et al. 2012) with its default
     prior scales, not with the R package, so no seed is needed.
-  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is
-    left out. The 14 as deposited are a variant.
-  - The functional images are mirrored left to right against their headers, as the T1 images require (second finding).
-  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the
-    published algorithms (prep.py, tso.py), with one interpolation in place of one per step.
+  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is left
+    out. The 14 as deposited are a variant.
+  - The functional images are mirrored left to right against their headers, because they fit the T1 images better that
+    way in all 13 participants (second finding). That the T1 headers are the right ones is an inference.
+  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the published
+    algorithms (prep.py, tso.py), with one interpolation in place of one per step.
 - claim: fig3-no-credible-effect-ifg-ltp
   outcome: partially_reproduced
   notebook: reproduce_tso_2018.ipynb
   output: claim:fig3-no-credible-effect-ifg-ltp
   assumed: true
-  notes: R IFG has 0.54 (at most 0.74 over 16 combinations; paper 0.61). L temporal pole has 1.79 (paper 0.91),
-    above 1 in 14 of 16 combinations; affine normalization with linear interpolation gives 0.86 and 0.78, which
-    alone is reproduced. The differences in beta are 0.059 and 0.134. 1.79 is in the paper's weakest band, so it
-    is little evidence for an effect. Questions for the paper's authors. Which normalization was used, and over
-    which images was the eigenvector taken?
+  notes: R IFG has 0.54 (at most 0.74 over 16 combinations; paper 0.61). L temporal pole has 1.79 (paper 0.91), above
+    1 in 14 of 16 combinations; affine normalization with linear interpolation gives 0.86 and 0.78, which alone is reproduced.
+    The differences in beta are 0.059 and 0.134. 1.79 is in the paper's weakest band, so it is little evidence for an
+    effect. The analysis mask keeps 95 of the 195 voxels of L temporal pole; with all of them (mask threshold 0.2) it
+    has 1.80. Questions for the paper's authors. Which normalization was used, and over which images was the eigenvector
+    taken?
   deviations:
-  - Assumption on the normalization, which the paper does not name ("spatially normalized to the MNI152 brain",
-    fMRI acquisition and processing, paragraph 2). Two were run, SPM8 style (affine and cosine warps) and FSL FLIRT
-    style (affine). The first is adopted because all ten peaks of Table 2 lie on SPM's default 3 mm grid and none
-    on FSL's.
-  - Assumption on the ROI masks. The paper does not say how the map was downsampled (Automated meta-analysis). The
-    masks adopted are those that give the sizes of Table 1 exactly. Three other forms were run.
+  - Assumption on the normalization, which the paper does not name ("spatially normalized to the MNI152 brain", fMRI
+    acquisition and processing, paragraph 2). Two were run, SPM8 style (affine and cosine warps) and FSL FLIRT style
+    (affine). The first is adopted because all ten peaks of Table 2 lie on SPM's default 3 mm grid and none on FSL's.
+  - Assumption on the ROI masks. The paper does not say how the map was downsampled (Automated meta-analysis). The masks
+    adopted are those that give the sizes of Table 1 exactly. Three other forms were run.
   - The paper does not say over which images "the first eigenvector of beta estimates" was taken (Statistical analyses,
-    paragraph 4). Both readings of the criterion were run.
+    paragraph 4). Both readings of the criterion were run. The joint eigenvariate is adopted where one number is given,
+    because it is the first reading of the criterion and gives both conditions the same voxel weights.
   - Bayes factors by numerical integration, not the R package.
-  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is
-    left out. The 14 as deposited are a variant.
-  - The functional images are mirrored left to right against their headers, as the T1 images require (second finding).
-  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the
-    published algorithms (prep.py, tso.py), with one interpolation in place of one per step.
+  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is left
+    out. The 14 as deposited are a variant.
+  - The functional images are mirrored left to right against their headers, because they fit the T1 images better that
+    way in all 13 participants (second finding). That the T1 headers are the right ones is an inference.
+  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the published
+    algorithms (prep.py, tso.py), with one interpolation in place of one per step.
 - claim: fig3-bayes-factor-values
   outcome: not_reproduced
   notebook: reproduce_tso_2018.ipynb
@@ -242,26 +259,30 @@ outcomes:
   - 1.75
   - 26.54
   - 1.58
-  notes: At most 2 of 11 values are within 10% and at most 7 in the paper's evidence band, over 16 combinations;
-    in the adopted reading 0 and 5 (dmPFC, R IFG, PCC, both OTJ). The log values correlate with the paper's at 0.91
-    to 0.97. L OTJ is the largest in all; one eigenvariate per condition gives 1.7e+05, closer to the paper's 583402
-    than the joint one's 8.7e+03.
+  notes: At most 2 of 11 values are within 10% and at most 7 in the paper's evidence band, over 16 combinations; in the
+    adopted reading 0 and 5 (dmPFC, R IFG, PCC, both OTJ). The log values correlate with the paper's at 0.91 to 0.97.
+    L OTJ is the largest in all; one eigenvariate per condition gives 1.7e+05, closer to the paper's 583402 than the
+    joint one's 8.7e+03.
   deviations:
   - The paper does not say over which images "the first eigenvector of beta estimates" was taken (Statistical analyses,
-    paragraph 4). Both readings of the criterion were run.
+    paragraph 4). Both readings of the criterion were run. The joint eigenvariate is adopted where one number is given,
+    because it is the first reading of the criterion and gives both conditions the same voxel weights.
   - Normalization and masks open in the paper; every combination gives the same outcome.
   - Bayes factors by numerical integration, not the R package.
-  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is
-    left out. The 14 as deposited are a variant.
-  - The functional images are mirrored left to right against their headers, as the T1 images require (second finding).
-  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the
-    published algorithms (prep.py, tso.py), with one interpolation in place of one per step.
+  - 13 participants, where the paper has 14. The images deposited as sub-04 are copies of sub-14's, so sub-04 is left
+    out. The 14 as deposited are a variant.
+  - The functional images are mirrored left to right against their headers, because they fit the T1 images better that
+    way in all 13 participants (second finding). That the T1 headers are the right ones is an inference.
+  - SPM8, SPM12 and FSL cannot be pinned in the entry's environment. Their steps are written in Python after the published
+    algorithms (prep.py, tso.py), with one interpolation in place of one per step.
 - claim: discussion-tpj-absent
   outcome: blocked
   blocked_by: methods_underspecified
-  notes: The paper gives no coordinates, atlas or mask for the TPJ, and does not say how it is told apart from its
-    occipito-temporal clusters, whose centres (52, -51, 13 and -53, -60, 19) lie where the TPJ is often placed.
-    Any definition chosen here would be arbitrary and would decide the outcome, so no reading was run. Questions
+  notes: The paper gives no coordinates, atlas or mask for the TPJ, and does not say how it is told apart from its occipito-temporal
+    clusters, whose centres (52, -51, 13 and -53, -60, 19) lie where the TPJ is often placed. Any definition chosen here
+    would be arbitrary and would decide the outcome, so no reading was run. For description only, the notebook counts
+    the significant voxels within 10 mm of the strongest voxel of the NeuroSynth maps of "tpj", "temporoparietal junction"
+    and "temporo parietal". There are 58 to 106 in the "social" clusters and 32 to 126 in the study's clusters. Questions
     for the paper's authors. Where is the TPJ, for this statement?
 findings:
 - kind: identifier_missing
@@ -273,11 +294,11 @@ findings:
   - '00001'
   - '00002'
   - '00003'
-  statement: The images of sub-04 are those of sub-14. Both T1 images and functional runs 1 to 3 have identical
-    voxels, and in snapshot 00003 the files have the same checksums. The events files differ. sub-14 has five runs
-    and sub-04 only these three, so the images are taken to be sub-14's, and one participant's images are missing.
-    The dataset holds 13 distinct participants, not 14. An analysis of all 14 counts one twice. sub-04 has an events
-    file for run 4 with no images, and an empty one for run 5 (in 00003).
+  statement: The images of sub-04 are those of sub-14. Both T1 images and functional runs 1 to 3 have identical voxels,
+    and in snapshot 00003 the files have the same checksums. The events files differ. sub-14 has five runs and sub-04
+    only these three, so the images are taken to be sub-14's, which nothing in the files proves. Either way one participant's
+    images are missing. The dataset holds 13 distinct participants, not 14. An analysis of all 14 counts one twice. sub-04
+    has an events file for run 4 with no images, and an empty one for run 5 (in 00003).
 - kind: metadata_error
   about: data
   severity: critical
@@ -287,29 +308,29 @@ findings:
   - '00001'
   - '00002'
   - '00003'
-  statement: Left and right are reversed in the headers of the functional images, compared with the T1 images. Both
-    store the image in the same voxel order, but the functional header has a positive x axis and the T1 header a
-    negative one. In all 13 distinct participants the functional image fits the T1 better when mirrored, and the
-    T1 images have the asymmetry of the MNI152 brain, which supports their headers. An analysis that follows the
-    headers exchanges the hemispheres. The origin is also a corner voxel, so the headers do not place the images
-    relative to the T1. In 00001 and 00002 this was seen in the header of one run, whose qform is the same.
+  statement: Left and right are reversed in the headers of the functional images, compared with the T1 images. Both store
+    the image in the same voxel order, but the functional header has a positive x axis and the T1 header a negative one.
+    In all 13 distinct participants the functional image fits the T1 better when mirrored (normalized mutual information
+    higher by 0.002 to 0.011). That the T1 header is the right one is an inference. The T1 images have the asymmetry
+    of the MNI152 brain, weakly (correlation 0.07 to 0.25) but in all 13, and the lateral peaks of the paper's Table
+    2 fit better with the functional images mirrored. An analysis that follows the headers exchanges the hemispheres.
+    The origin is also a corner voxel, so the headers do not place the images relative to the T1. In 00001 and 00002
+    this was seen in the header of one run, whose qform is the same.
 - kind: data_missing
   about: data
   severity: major
   notebook: reproduce_tso_2018.ipynb
   output: finding-behaviour-missing
-  statement: The behaviour is not in the dataset. The paper reports valence and arousal ratings of every picture
-    and the time to a button press; the files have neither. There is also no participants file (age, sex) and no
-    README.
+  statement: The behaviour is not in the dataset. The paper reports valence and arousal ratings of every picture and
+    the time to a button press; the files have neither. There is also no participants file (age, sex) and no README.
 - kind: metadata_insufficient
   about: data
   severity: minor
   notebook: reproduce_tso_2018.ipynb
   output: finding-condition-codes
-  statement: The condition codes in the image column of the events files (SAV, SNA, SPS, NSAV, NSNA, NSPS) are not
-    described. S1 Table of the paper identifies them as social or non-social with negative, neutral or positive
-    valence. One picture differs from the table. The events files show 3030 among the social negative pictures,
-    where the table lists 3053.
+  statement: The condition codes in the image column of the events files (SAV, SNA, SPS, NSAV, NSNA, NSPS) are not described.
+    S1 Table of the paper identifies them as social or non-social with negative, neutral or positive valence. One picture
+    differs from the table. The events files show 3030 among the social negative pictures, where the table lists 3053.
 - kind: metadata_insufficient
   about: data
   severity: minor
@@ -326,25 +347,135 @@ findings:
     outside the notebook on 2026-12-30). The paper gives 10.5281/zenodo.1210217.
 - kind: methods_unavailable
   about: paper
-  statement: Question for the authors. Which algorithm normalized the images to the MNI152 brain? The paper names
-    SPM8 and FSL and not the method. The coordinates of Table 2 fit SPM's default grid. The choice decides table2-social-regions,
+  statement: Question for the authors. Which algorithm normalized the images to the MNI152 brain? The paper names SPM8
+    and FSL and not the method. The coordinates of Table 2 fit SPM's default grid. The choice decides table2-social-regions,
     fig2-map-overlap and, with the masks, fig3-no-credible-effect-ifg-ltp.
 - kind: methods_unavailable
   about: paper
-  statement: Question for the authors. How was the NeuroSynth map taken from 2 to 3 mm, and from which release?
-    Release 0.6, nearest neighbour resampling and clusters formed again by shared faces give every size in Table
-    1 exactly. Can they confirm this?
+  statement: Question for the authors. How was the NeuroSynth map taken from 2 to 3 mm, and from which release? Release
+    0.6, nearest neighbour resampling and clusters formed again by shared faces give every size in Table 1 exactly. Can
+    they confirm this?
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors. Was the study's map in the conjunction of Figure 2 limited to clusters significant
-    at FDR p < .05, or did it hold all voxels at p < .005? With all voxels every labelled region overlaps here;
-    with clusters 6 of 9 do.
+    at FDR p < .05, or did it hold all voxels at p < .005? With all voxels every labelled region overlaps here; with
+    clusters 6 of 9 do.
 - kind: methods_unavailable
   about: paper
-  statement: Question for the authors. Was the first eigenvector of the beta estimates taken over the images of
-    both conditions together, or for each condition? The paper does not say. The outcomes here are the same, but
-    the Bayes factor of the left occipito-temporal junction differs about twentyfold.
+  statement: Question for the authors. Was the first eigenvector of the beta estimates taken over the images of both
+    conditions together, or for each condition? The paper does not say. The outcomes here are the same, but the Bayes
+    factor of the left occipito-temporal junction differs about twentyfold.
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors. Which region is meant by the TPJ that did not show up in either map (Discussion,
     paragraph 3)? No coordinates, atlas or mask are given, so the statement cannot be tested.
+verifications:
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1, the executed notebook with the conclusion cells and the summary removed, the helper modules, the
+    claims file and the paper. The verifier queried the archive's file list, tested helper functions on synthetic input
+    and compared the Bayes factor with its own Monte Carlo version. It gave the same outcome as the attempt for all 12
+    claims and found no misreading of the paper's text in the claims file. It listed 11 problems. Those on single claims
+    are answered under each. On the others, the notebook now says that a shortfall with 13 participants is not clean
+    evidence against the paper (1), shows the fit of every normalized T1 to the template (3), says that the 14 as deposited
+    count one brain twice and are no support (7), says that the images of sub-04 being sub-14's is an inference, with
+    the difference of the two events files (8), and gives the small margins of the left-right check and calls its direction
+    an inference (9). The docstring of hrf is corrected (11). Of what it could not check, the notebook now shows the
+    normalization per participant, a coverage map with the ROIs and their voxel counts at a threshold of 0.2, and the
+    forms of the Table 1 match. No lost ROI voxel is outside the field of view and most lie where the T1 has brain, so
+    the loss is of functional signal; a part played by the alignment of the functional images to the T1 is not excluded.
+    FLIRT and the R package BayesFactor cannot be pinned in the entry and were run outside the notebook. The Bayes factors
+    agreed closely. FLIRT placed the brain near the affine fits here on average, less so in one participant (sub-07).
+    No outcome or number in this record rests on them. SPM was not run. The cell numbers in the reasons are those of
+    the notebook handed over in this round.
+  results:
+  - claim: fig1a-ratings-matched
+    agrees: true
+    outcome: blocked
+    reason: Its query of snapshot 00003 (172 files) shows only T1, bold and events files plus top-level metadata, with
+      no ratings. No part can be tested.
+    response: No change.
+  - claim: fig1b-appraisal-time
+    agrees: true
+    outcome: blocked
+    reason: Events columns are onset, duration, Run, Trial and image (cell 11; it also read two events files). `duration`
+      is on-screen time (about 5 s), not time to a button press. No part can be tested.
+    response: No change.
+  - claim: neurosynth-eleven-clusters
+    agrees: true
+    outcome: reproduced
+    reason: Release 0.6 has exactly 1,000 studies with the term. With 26 neighbours there are 135 clusters, 11 of at
+      least 100 voxels, and all 11 regions are present (cell 21).
+    response: No change.
+  - claim: table1-neurosynth-values
+    agrees: true
+    outcome: reproduced
+    reason: Assumption, downsampling and reclustering. "Nearest, ties down, reclustered" matches all 11 sizes exactly,
+      with peaks within 0.015 and z-weighted centres equal to one decimal (cell 23). The other forms pass 8, 5 and 0
+      of 11. M4 prefers the form closest to Table 1. Problem 6 adds that the reclustering reading is the notebook's addition,
+      is not in M4 and was judged on the table it was matched to, and that the exact match on 11 sizes makes chance implausible.
+    response: No change of outcome. The notebook now prints every combination of three resamplings with 6, 18 and 26
+      neighbours at 3 mm. The adopted one gives 11 sizes exactly and no other more than 2. The notebook and the deviation
+      say that the reading is this attempt's addition.
+  - claim: table2-social-regions
+    agrees: true
+    outcome: partially_reproduced
+    reason: Assumption, SPM-style normalization. SPM style finds 5 of 9 regions (partial); FLIRT style finds 4 of 9 (not
+      reproduced) (cell 25). It adopts SPM style, since SPM8 is named and all 10 Table 2 peaks lie on SPM's default grid
+      against 0 on FSL's (cell 23). The result sits on the 5-region boundary. Problem 5 adds that R fusiform is a weak
+      hit, counted only because the R OTJ cluster reaches within 6 mm of the peak (z 3.12), and that the partial grade
+      depends on it.
+    response: No change of outcome. The conclusion and notes now say that the grade is on its boundary, that the normalization
+      and the right fusiform decide it, and that 13 participants give less power. Added are the voxels behind the right
+      fusiform hit, the regions found with each participant left out (4 in 10 of 13 cases), the regions at a mask threshold
+      of 0.2, a variant with FLIRT's default cost (4 of 9), and the fit of each participant's T1 to the template with
+      a figure.
+  - claim: table2-cluster-values
+    agrees: true
+    outcome: not_reproduced
+    reason: 2 of 17 values (SPM) and 4 of 17 (FLIRT) are within 10%, and partial needs 9 (cell 28). The three largest
+      clusters are still L OTJ, PCC and R OTJ.
+    response: No change.
+  - claim: fig2-map-overlap
+    agrees: true
+    outcome: partially_reproduced
+    reason: Assumption, significant clusters and SPM style. Significant clusters overlap in 6 of 9 regions (SPM) or 4
+      of 9 (FLIRT); both amygdalae and R temporal pole are missing. At uncorrected p < .005 all 9 overlap. R IFG is 0
+      throughout (cell 30). The legend favours the cluster reading.
+    response: No change of outcome. The conclusion and notes now say that the threshold and, with clusters, the normalization
+      decide the grade.
+  - claim: fig3-social-higher-all-rois
+    agrees: true
+    outcome: reproduced
+    reason: Social is higher in 11 of 11 ROIs under every combination (cell 32).
+    response: No change of outcome. A table and a figure of ROI coverage were added before this claim, and the reason
+      for adopting the joint eigenvariate is stated (problems 4 and 10).
+  - claim: fig3-bf-nine-of-eleven
+    agrees: true
+    outcome: partially_reproduced
+    reason: In all 16 judged combinations, 7 of 9 ROIs have BF > 3 and 8 or 9 have BF > 1 (cell 34). R temporal pole
+      (1.19 to 1.84) and R amygdala (0.38 to 2.35) never exceed 3.
+    response: No change of outcome. The conclusion now says that these two ROIs are covered only in part, and that with
+      a mask threshold of 0.2, where they are complete, the count is still 7 of 9.
+  - claim: fig3-no-credible-effect-ifg-ltp
+    agrees: true
+    outcome: partially_reproduced
+    reason: Assumption, downsampling and normalization. R IFG is at or below 1 in 16 of 16 combinations. L temporal pole
+      is in only 2 of 16, both FLIRT with linear downsampling, the least supported masks. The adopted value is 1.79 (cells
+      36, 38).
+    response: No change of outcome. The conclusion now gives the coverage of the left temporal pole and its value with
+      all voxels (1.80).
+  - claim: fig3-bayes-factor-values
+    agrees: true
+    outcome: not_reproduced
+    reason: At most 2 of 11 values are within 10%, and at most 7 of 11 fall in the paper's band, in any judged combination
+      (cell 38). Partial needs all 11 in band.
+    response: No change.
+  - claim: discussion-tpj-absent
+    agrees: true
+    outcome: blocked
+    reason: Neither the paper nor the archive defines a TPJ region or how it differs from OTJ. Significant voxels near
+      it could be listed, but not judged.
+    response: No change of outcome. The list was added, for description only. It uses the strongest voxels of the NeuroSynth
+      maps of three terms for the region as the usual place, and gives the extent of the occipito-temporal clusters.
