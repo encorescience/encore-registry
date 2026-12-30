@@ -193,6 +193,11 @@ def zscore(y, how):
     return float(m.mean() / m.std())
 
 
+# (C) Samples over which d' is taken. The Methods say "over time" and no more; the code uses the whole epoch. The two other
+# windows are readings of "over time" added after the first verification round.
+DWIN = {"": slice(None), "_on": slice(ON, None), "_533": slice(ON, 374)}
+
+
 def dprime(y, cats, how, scrambled_in_other, ncat=6):
     """(C) Equation 1 for each category. y: duration trials (trial, sample). a: means and SDs over the samples of
     the mean time courses; b: over the time-averaged responses of single trials (code)."""
@@ -492,7 +497,8 @@ def summarize(sub):
                 r["z_" + h] = zscore(t, h)
             for h in "ab":
                 for k in (0, 1):
-                    r[f"d_{h}{k}"] = dprime(t, cats, h, k)
+                    for w, part in DWIN.items():
+                        r[f"d_{h}{k}{w}"] = dprime(t[:, part], cats, h, k)
             least = t[cats == CATS[int(np.argmin(r["d_b1"]))]]            # the code's rule: onset and z-score on the
             o = onset(np.nanmean(least, 0), "code")                       # least preferred category
             q = np.nanmean(least, 0) / np.nanstd(least, 0, ddof=1)

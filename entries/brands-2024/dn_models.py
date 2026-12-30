@@ -9,6 +9,9 @@ Residual, two readings of the claims file:
             (linear interpolation between samples).
   "sum"     the code's: the summed squared error as one residual, and the shift truncated to whole samples, so its
             gradient is zero and it keeps its start value.
+A variant, to separate the two things "sum" changes: "fixed", the errors at all samples with the shift held at its start
+value of 30 samples. It minimizes the same summed error under the same constraint as "sum", and converges within 500
+evaluations in most electrodes.
 least_squares only uses the residual r and Jacobian J through r'r, J'r and J'J. For "vector" these are summed in
 compiled code and handed over as an equivalent small system (`compress`), which gives the same steps as the
 59,000-element residual (checked in the notebook) in a fraction of the time. Derivatives are analytic, and by
@@ -332,7 +335,7 @@ def compress(M):
     return a[:, -1], a[:, :-1]
 
 
-def fit(model, data, use=None, scaling=True, residual="vector", variant=False):
+def fit(model, data, use=None, scaling=True, residual="vector", variant=False, max_nfev=500):
     """Fit one electrode. data: (category, condition, sample). Returns the parameters and evaluations used."""
     spec = MODELS[model]
     k = len(spec["names"])
@@ -345,21 +348,23 @@ def fit(model, data, use=None, scaling=True, residual="vector", variant=False):
 
     def at(x):
         if memo.get("x") is None or not np.array_equal(memo["x"], x):
-            y = np.r_[int(x[0]), x[1:]] if residual == "sum" else x
+            y = np.r_[int(x[0]), x[1:]] if residual in ("sum", "fixed") else x
             M = evaluate(model, y, data, use, 1 if residual == "sum" else 2, variant=variant)[0][np.ix_(keep, keep)]
             if residual == "sum":
                 g = 2 * M[:-1, -1]
                 g[0] = 0
                 memo["r"] = np.array([M[-1, -1]]), g[None]
             else:
+                if residual == "fixed":                     # no gradient for the shift
+                    M[0], M[:, 0] = 0, 0
                 memo["r"] = compress(M)
             memo["x"] = x.copy()
         return memo["r"]
 
     with threadpool_limits(1):
-        res = least_squares(lambda x: at(x)[0], x0, jac=lambda x: at(x)[1], bounds=(lb, ub), max_nfev=500)
+        res = least_squares(lambda x: at(x)[0], x0, jac=lambda x: at(x)[1], bounds=(lb, ub), max_nfev=max_nfev)
     x = res.x.copy()
-    if residual == "sum":
+    if residual in ("sum", "fixed"):
         x[0] = int(x[0])
     return x, res.nfev
 
@@ -376,16 +381,22 @@ def folds(rng):
 
 
 def cross_validate(model, data, fold, scaling=True, residual="vector", variant=False):
-    """Mean R2 over the held-out time courses."""
-    out = []
+    """Mean R2 over the held-out time courses, the number of folds whose fit stopped at 500 evaluations, and for each
+    parameter of the model the number of folds in which it ended on a bound (within 1e-6 of the range)."""
+    out, stop = [], 0
+    k0 = len(MODELS[model]["names"])
+    lb, ub = np.array(MODELS[model]["lb"], float), np.array(MODELS[model]["ub"], float)
+    hit = np.zeros(k0, int)
     for f in fold:
         use = np.ones((6, 12), bool)
         use[np.arange(6), f] = False
-        x, _ = fit(model, data, use, scaling, residual, variant)
+        x, nfev = fit(model, data, use, scaling, residual, variant)
+        stop += nfev >= 500
+        hit += np.minimum(x[:k0] - lb, ub - x[:k0]) <= 1e-6 * (ub - lb)
         pred = evaluate(model, x, variant=variant)[1]
         k = np.arange(6)
         out.append(r2(data[k, f], pred[k, f]))
-    return float(np.mean(out))
+    return float(np.mean(out)), int(stop), hit
 
 
 # ---------------------------------------------------------------- predictions as electrode time courses
@@ -413,8 +424,8 @@ def drive_and_pool(params, cond, cats=None):
 
 # ---------------------------------------------------------------- jobs for a process pool
 def fit_job(a):
-    key, model, data, scaling, residual, variant = a
-    x, n = fit(model, data, None, scaling, residual, variant)
+    key, model, data, scaling, residual, variant, *most = a
+    x, n = fit(model, data, None, scaling, residual, variant, *most)
     sse = evaluate(model, x, data, variant=variant)[0][-1, -1]
     return key, x, n, float(sse / ((data - data.mean(-1, keepdims=True)) ** 2).sum())
 
