@@ -27,6 +27,7 @@ import numpy as np
 import pandas as pd
 import requests
 from scipy import ndimage, special, stats
+from scipy.spatial import cKDTree
 
 DATASET, SNAPSHOT = "ds000107", "00001"
 TR = 3.0                    # s; task-onebacktask_bold.json and the paper (Methods, Functional imaging)
@@ -496,7 +497,8 @@ def register_direct(mean, affine, mask, template):
 
 
 def warp_atlas(anat, template):
-    """Harvard-Oxford labels at the ROI voxels after a nonlinear fit of the template to the subject's scan.
+    """Harvard-Oxford labels at the ROI voxels after a nonlinear fit of the template to the subject's scan, and
+    the template coordinates (mm) that the fit gives each of these voxels, for the surface atlases.
 
     An automatic gyral labelling of the subject's own scan in standard space, in place of FreeSurfer's.
     """
@@ -512,10 +514,12 @@ def warp_atlas(anat, template):
     ref = _to_ants(np.zeros(ROI_SHAPE), ref_aff)
     lab = ants.apply_transforms(ref, _to_ants(template.atlas, template.atlas_affine), r["fwdtransforms"],
                                 interpolator="nearestNeighbor").numpy()
+    there = [ants.apply_transforms(ref, _to_ants(at[:, i].reshape(tb.shape), aff), r["fwdtransforms"]).numpy().reshape(-1)
+             for i in range(3)]
     for q in set(r["fwdtransforms"] + r["invtransforms"]):
         if os.path.exists(q):
             os.remove(q)
-    return lab.reshape(-1).astype(np.int16)
+    return lab.reshape(-1).astype(np.int16), np.stack(there, 1).astype(np.float32)
 
 
 class Template:
@@ -535,6 +539,36 @@ class Template:
                                  indexing="ij"), -1)
         inside = sample(self.mask, self.affine, g.reshape(-1, 3)).reshape(g.shape[:3]) > 0.5
         self.grid2, self.brain2 = g, inside
+
+
+# FreeSurfer's average surface and its two labellings of it, from TemplateFlow's versioned bucket.
+FSAVERAGE = "https://templateflow.s3.amazonaws.com/tpl-fsaverage/tpl-fsaverage_hemi-L_den-164k_"
+FSAVERAGE_FILES = {"white": ("white.surf.gii", "AA_medONXBi0Hdml4a6rvtCcbwgkO5p1"),
+                   "pial": ("pial.surf.gii", "MypxH_gR5jc8Wxr0Ird.LfegEiTWP207"),
+                   "destrieux": ("atlas-Destrieux2009_dseg.label.gii", "EtkuI3BUzlhTtYD7QgvLEEU66BSAUexm"),
+                   "desikan": ("atlas-Desikan2006_seg-aparc_desc-original_dseg.label.gii", "2imFnYak.24iOxhT3.MIDo2USOv9aXKK")}
+# FreeSurfer's published matrix from fsaverage (MNI-305) to MNI-152 coordinates (its wiki, CoordinateSystems)
+MNI305_TO_152 = np.array([[0.9975, -0.0073, 0.0176, -0.0429], [0.0146, 1.0009, -0.0024, 1.5496],
+                          [-0.0130, -0.0093, 0.9971, 1.1840], [0, 0, 0, 1]])
+
+
+class Surface:
+    """Left hemisphere of fsaverage, midway between its white and pial surfaces, in MNI-152 mm, with FreeSurfer's
+    sulcal and gyral labels (Destrieux et al. 2010) and its gyral ones (Desikan et al. 2006)."""
+
+    def __init__(self):
+        g = {k: nib.GiftiImage.from_bytes(_get(f"{FSAVERAGE}{name}?versionId={v}")) for k, (name, v) in FSAVERAGE_FILES.items()}
+        self.xyz = nib.affines.apply_affine(MNI305_TO_152, (g["white"].darrays[0].data + g["pial"].darrays[0].data) / 2)
+        self.labels = {}
+        for k in ("destrieux", "desikan"):
+            names = {q.key: q.label for q in g[k].labeltable.labels}
+            self.labels[k] = np.array([names.get(q, "none") for q in g[k].darrays[0].data])
+
+    def nearest(self, xyz, atlas, among=None):
+        """Label of the surface point nearest each coordinate, among all labels or a few; and its distance."""
+        keep = np.ones(len(self.xyz), bool) if among is None else np.isin(self.labels[atlas], among)
+        d, i = cKDTree(self.xyz[keep]).query(xyz)
+        return self.labels[atlas][keep][i], d
 
 
 # The box that holds both masks, in 1 mm voxels at whole coordinates. The voxel centres of the 2 mm
@@ -566,29 +600,38 @@ def template_events(files):
 def repair_events(events, model):
     """Return (events to analyse, what was done).
 
-    sub-43's files hold two overlapping passes of the list; the pass that starts at onset 0 is taken out
-    by following the list's known order of conditions. sub-41's run 2 stops after 339 trials; the later
+    sub-43's files hold two overlapping passes of the list. The pass that starts at onset 0 is found by following
+    the list's known order of conditions; the rows left over are the other pass, whose onsets are counted
+    from its own first trial. The other pass is used, as it fits the images of both runs better (the
+    notebook's cell finding-broken-events shows both). sub-41's run 2 stops after 339 trials; the later
     ones are added with the list's conditions and sub-01's onsets.
     """
     if len(events) > 384:
-        keep, last, on = [], None, events.onset.values
-        cond = events.condition.values
-        for k, c in enumerate(model.condition):
-            gap = 0 if last is None else model.onset.iloc[k] - model.onset.iloc[k - 1]
-            target = 0 if last is None else last + gap
-            ok = np.where((cond == c) & (np.abs(on - target) < (0.05 if last is None else 1.8 if gap > 5 else 0.6))
-                          & ~np.isin(np.arange(len(on)), keep))[0]
-            if len(ok) == 0:
-                return events.iloc[keep], f"chain broke after {len(keep)} trials"
-            keep.append(ok[np.argmin(np.abs(on[ok] - target))])
-            last = on[keep[-1]]
-        return events.iloc[keep], f"{len(events)} rows, the pass from onset 0 kept"
+        first, other = split_passes(events, model)
+        return other, f"{len(events)} rows, {len(other)} kept: the pass that does not start at 0, set to its own start"
     if len(events) < 384:
         rest = model.iloc[len(events):].copy()
         rest["onset"] += events.onset.iloc[-1] - model.onset.iloc[len(events) - 1]
         rest["rt"] = np.nan
         return pd.concat([events, rest]), f"{len(events)} rows, {len(rest)} added from the list"
     return events, "as deposited"
+
+
+def split_passes(events, model):
+    """The two passes in an events file of sub-43: the one from onset 0, and the rest from its own start."""
+    keep, last, on = [], None, events.onset.values
+    cond = events.condition.values
+    for k, c in enumerate(model.condition):
+        gap = 0 if last is None else model.onset.iloc[k] - model.onset.iloc[k - 1]
+        target = 0 if last is None else last + gap
+        ok = np.where((cond == c) & (np.abs(on - target) < (0.05 if last is None else 1.8 if gap > 5 else 0.6))
+                      & ~np.isin(np.arange(len(on)), keep))[0]
+        assert len(ok), f"no trial fits the list after {len(keep)} trials"
+        keep.append(ok[np.argmin(np.abs(on[ok] - target))])
+        last = on[keep[-1]]
+    other = events.drop(events.index[keep]).copy()
+    other["onset"] -= other.onset.min()
+    return events.iloc[keep], other
 
 
 def clock_profile(Y, events, n_vols, extra, shifts):
@@ -612,6 +655,9 @@ def clock_profile(Y, events, n_vols, extra, shifts):
 
 
 SHIFTS = np.arange(-12, 13, 1.5)
+# Two planes of standard space through the regions, for looking at the alignment: z = -16 and x = -42, 2 mm
+PLANES = [np.stack(np.meshgrid(np.arange(-90, 91, 2.0), np.arange(-126, 91, 2.0), [-16.0], indexing="ij"), -1)[:, :, 0],
+          np.stack(np.meshgrid([-42.0], np.arange(-126, 91, 2.0), np.arange(-72, 109, 2.0), indexing="ij"), -1)[0]]
 
 
 def process_run(files, sub, run, anat, template, model, own_t1=None):
@@ -644,7 +690,8 @@ def process_run(files, sub, run, anat, template, model, own_t1=None):
     clocks = [clock_profile(Y, e, n_vols, motion, SHIFTS) for e, _ in both]
     swapped = clocks[1].max() > clocks[0].max()
     events, note = both[int(swapped)]
-    out = {"sides": sides, "own_t1": own_t1, "repaired": bad, "crc_ok": crc_ok, "n_vols": n_vols, "first": first, "dice": dice, "events": note, "motion": motion, "to_epi": to_epi,
+    planes = [sample(mean, im.affine, nib.affines.apply_affine(to_epi, p.reshape(-1, 3))).reshape(p.shape[:2]) for p in PLANES]
+    out = {"planes": planes, "sides": sides, "own_t1": own_t1, "repaired": bad, "crc_ok": crc_ok, "n_vols": n_vols, "first": first, "dice": dice, "events": note, "motion": motion, "to_epi": to_epi,
            "clock": clocks[0], "clock_other": clocks[1], "swapped": bool(swapped),
            "full": (mean, im.affine, mask), "mean": mean[::2, ::2, ::2].astype(np.float32), "global": Y.mean(0),
            "n_mask": int(mask.sum())}
@@ -683,7 +730,11 @@ def process_subject(args):
     gm = segment(anat["T1"], anat["brain"], anat["affine"])
     pts = nib.affines.apply_affine(anat["to_t1"], ROI_XYZ)
     out["gm"] = sample(gm, anat["affine"], pts)
-    out["atlas"] = warp_atlas(anat, template)
+    if one["own_t1"]:
+        out["atlas"], out["template_xyz"] = warp_atlas(anat, template)
+    else:                                   # no scan of the subject's own: the template's labels, not fitted
+        out["atlas"] = sample(template.atlas, template.atlas_affine, ROI_XYZ, order=0).astype(np.int16)
+        out["template_xyz"] = ROI_XYZ.astype(np.float32)
     out["t1_roi"] = sample(anat["T1"], anat["affine"], pts)
     out["gm_share"] = float((gm > 0.5).sum() / anat["brain"].sum())
     out["scale"] = float(np.linalg.det(anat["to_t1"][:3, :3]))
@@ -760,6 +811,9 @@ def ols_group(cope):
 # without threshold, so that the sulci between them are included).
 NAMED = {"ventral": (15, 16, 38, 39, 40),      # inferior temporal (posterior, temporooccipital), fusiform
          "lateral": (16, 23, 39, 40)}          # the same without the anterior parts, lateral occipital inferior
+# Outline "gyri+23" adds the inferior lateral occipital region to the ventral mask. The lateral mask always has it. The
+# atlas ends the inferior temporal gyrus where this region starts, so the outline above leaves out the hindmost part
+# of the ventral box on its lateral side. Raised by the verifier; run as a variant, outside the 24 readings.
 GM_LEVEL = 0.2                                 # M4: at least a 20% chance of being grey matter
 
 
@@ -768,8 +822,9 @@ def region(name, outline, voxel, template):
     m = np.all([(ROI_XYZ[:, i] >= lo) & (ROI_XYZ[:, i] <= hi) for i, (lo, hi) in enumerate(BOXES[name])], 0)
     if voxel == 2:
         m &= np.all(ROI_XYZ % 2 == 0, 1)
-    if outline == "gyri":
-        m &= np.isin(sample(template.atlas, template.atlas_affine, ROI_XYZ, order=0), NAMED[name])
+    if outline != "box":
+        codes = NAMED[name] + ((23,) if outline == "gyri+23" else ())
+        m &= np.isin(sample(template.atlas, template.atlas_affine, ROI_XYZ, order=0), codes)
     return m
 
 
@@ -814,6 +869,7 @@ def contiguous(z, mask, threshold, order, voxel, neighbours, within, radius=9.0)
 
 READINGS = [(f, v, o, g) for f in ("hp100", "none") for v in (1, 2) for o in ("gyri", "box")
             for g in ("template", "mean", "own")]
+OUTLINE_VARIANT = [(f, v, "gyri+23", g) for f in ("hp100", "none") for v in (1, 2) for g in ("template", "mean", "own")]
 REGION_CONTRAST = {"ventral": "words", "lateral": "objects"}
 
 
@@ -832,14 +888,30 @@ class Study:
         self.gm["mean"] = np.mean([r["gm"] for r in results if r["own_t1"]], 0)
         # a subject without a scan of their own takes the average
         self.gm["own"] = np.where(own_t1[:, None], [r["gm"] for r in results], self.gm["mean"])
+        self.levels()
+
+    def levels(self):
+        """Z of each run and the fixed effects of each subject, from the maps."""
         self.run_z, self.fe, self.fe_z = {}, {}, {}
-        for f in FILTERS:
+        for f in self.maps:
             c, v = self.maps[f][:, :, 0], self.maps[f][:, :, 1]
             with np.errstate(all="ignore"):
                 self.run_z[f] = t_to_z(c / np.sqrt(v), self.dof[f][:, :, None, None])
                 fc, fv, _ = fixed_effects(np.moveaxis(c, 1, 0), np.moveaxis(v, 1, 0), 0)
                 self.fe[f] = (fc, fv)
                 self.fe_z[f] = t_to_z(fc / np.sqrt(fv), self.dof[f].sum(1)[:, None, None])
+
+    def rescaled(self, f, factor=1.0, dof_lost=0.0):
+        """A copy with one filter's maps, whose first level standard errors are multiplied by `factor` (one per
+        contrast) and whose degrees of freedom are lowered by `dof_lost`, as if the filter had used them up."""
+        import copy
+        new = copy.copy(self)
+        dof = self.dof[f] - dof_lost
+        maps = self.maps[f].copy()
+        maps[:, :, 1] *= np.atleast_1d(np.square(factor))[:, None] * (self.dof[f] / dof)[:, :, None, None]
+        new.maps, new.dof = {f: maps}, {f: dof}
+        new.levels()
+        return new
 
     def masks(self, name, reading):
         """Subjects x voxels: the mask of each subject (the same for all unless the grey matter is their own)."""
@@ -1126,3 +1198,47 @@ def score(study, jobs, workers=4):
     _STUDY = study                  # the forked workers share it without a copy
     with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork")) as pool:
         return list(pool.map(_score, jobs))
+
+
+def leave_four_out(m):
+    """{claim: share of all choices of 45 of the 49 subjects that would reproduce it}, for one result of measure().
+
+    Every one of the 211,876 choices is taken, so nothing is drawn at random. Only claims about individuals are covered;
+    the group peak is that of all 49 subjects. The rules are those of judge(), M6 reading (a).
+    """
+    from itertools import combinations
+    V, L, n = m["ventral"], m["lateral"], m["n"]
+    out4 = np.array(list(combinations(range(n), n - 45)))
+    total = lambda x: np.nansum(x) - np.nansum(np.asarray(x, float)[out4], 1)
+    mean = lambda x: total(x) / total(np.isfinite(x))
+    near = lambda x, e, t: np.abs(x - e) <= t + 1e-9
+    sd = lambda x: np.sqrt((total((x - x.mean()) ** 2) - total(x - x.mean()) ** 2 / 45) / 44)
+    res = {}
+    s = [sd(V["peak_xyz"][:, i]) for i in range(3)]
+    res["inter-words-rostrocaudal-spread"] = near(s[0], 5, .5) & near(s[1], 7, .7) & near(s[2], 5, .5) & (s[1] > s[0]) & (s[1] > s[2])
+    w, o = [mean(V[k]) for k in ("to_group", "to_printed")], [mean(L[k]) for k in ("to_group", "to_printed")]
+    res["inter-words-distance-to-group"] = near(w[0], 15.2, 1.5) | near(w[1], 15.2, 1.5)
+    res["inter-objects-distance-to-group"] = (near(o[0], 9.2, 1) & (o[0] < w[0])) | (near(o[1], 9.2, 1) & (o[1] < w[1]))
+    res["intra-peak-distance"] = near(mean(V["run_distance"]), 7.4, .74) & near(mean(L["run_distance"]), 8.3, .83)
+    res["intra-peaks-same-place"] = np.any([near(total(V[k] <= 3), 17, 1.7) & near(total(L[k] <= 3), 11, 1.1) for k in ("run_distance", "run_offset")], 0)
+    res["intra-peaks-far-apart"] = near(total(V["run_distance"] > 12), 12, 1.2) & near(total(L["run_distance"] > 12), 12, 1.2)
+    rv, rl, cv, cl = ([mean(q[k][:, t]) for t in range(5)] for q, k in ((V, "R"), (L, "R"), (V, "C"), (L, "C")))
+    top = lambda r: np.all([r[0] > x for x in r[1:]], 0)
+    res["fig3a-overlap-lowest-threshold"] = near(rv[0], .64, .059) & near(rl[0], .60, .078) & top(rv) & top(rl)
+    res["fig3a-overlap-falls-with-threshold"] = np.all([np.diff(r, axis=0) < 0 for r in (rv, rl)], (0, 1))
+    three = [[(a + b) / 2 for a, b in zip(rv, rl)], rv, rl]
+    res["fig3a-overlap-highest-thresholds"] = np.any([near(r[3], .30, .098) & near(r[4], .21, .098) for r in three], 0)
+    none = lambda q, how: ~getattr(q["V"][:, :, 4] > 0, how)(1)
+    res["froi-missing-at-highest-threshold"] = np.any([near(total(none(V, h)), 8, .8) & near(total(none(L, h)), 18, 1.8) for h in ("any", "all")], 0)
+    res["fig3b-contiguous-lowest-threshold"] = near(cv[0], .50, .098) & near(cl[0], .45, .098) & top(cv) & top(cl)
+    res["fig3b-contiguous-highest-threshold"] = near(cv[4], .27, .098) & near(cl[4], .21, .118) & (cv[4] < cv[0]) & (cl[4] < cl[0])
+    return {k: float(np.mean(v)) for k, v in res.items()}
+
+
+def read_header(record):
+    """The NIfTI header at the start of a .nii.gz file, from its first 64 kB."""
+    content = _get(record["urls"][0], {"Range": "bytes=0-65535"})
+    start = 10
+    if content[3] & 8:
+        start = content.index(b"\0", start) + 1
+    return nib.Nifti1Header(zlib.decompressobj(-15).decompress(content[start:])[:348], check=False)

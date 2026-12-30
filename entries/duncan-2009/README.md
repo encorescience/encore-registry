@@ -21,11 +21,11 @@ one-back localiser with words, consonant strings, objects and scrambled objects,
 | inter-words-all-have-peak | Reproduced |
 | inter-words-rostrocaudal-spread | Partially reproduced (assumption) |
 | inter-words-peak-anatomy | Blocked, not runnable |
-| inter-words-distance-to-group | Not reproduced (assumption) |
-| inter-objects-all-have-peak | Reproduced (assumption) |
+| inter-words-distance-to-group | Reproduced |
+| inter-objects-all-have-peak | Reproduced |
 | inter-objects-peak-anatomy | Partially reproduced (assumption) |
 | inter-objects-distance-to-group | Partially reproduced (assumption) |
-| intra-peak-distance | Partially reproduced (assumption) |
+| intra-peak-distance | Not reproduced (assumption) |
 | intra-peaks-same-place | Partially reproduced (assumption) |
 | intra-peaks-far-apart | Partially reproduced (assumption) |
 | fig3a-overlap-lowest-threshold | Partially reproduced |
@@ -43,11 +43,11 @@ one-back localiser with words, consonant strings, objects and scrambled objects,
 
 Checks made on the data: trial and target counts, block timing, the events' clock against the images, each
 run against the other run's events, left and right, duplicate recordings, file checksums, alignment of the two
-runs, and the first level on simulated noise. The problems found are in the attempt record,
+runs (with images of four subjects), the image headers for acquisition times, and the first level on simulated noise. The problems found are in the attempt record,
 [`attempts/duncan-2009-01.yaml`](../../attempts/duncan-2009-01.yaml), with the reasons and the differences from the
 paper's method. Anyone who uses this dataset should know that the `trial_type` labels are wrong for three of the four conditions.
 
-- `reproduce_duncan_2009.ipynb`: the analysis. It takes about 36 minutes on four cores, most of it the
+- `reproduce_duncan_2009.ipynb`: the analysis. It takes 30 to 45 minutes on four cores, most of it the
   preprocessing of 98 runs, and about 9 GB of memory.
 - `localiser.py`: reading the snapshot, the preprocessing and statistics that replace FSL 4.0, the masks, the
   overlap measures, and the claims' criteria as code.
