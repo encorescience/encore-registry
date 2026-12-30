@@ -65,7 +65,9 @@
 #   state 0 (classification.ipynb; the Methods are silent). The code departs from the Methods in
 #   two places, shown as variants: RF with the entropy criterion, and LinearSVC in place of the rbf
 #   SVM. Accuracy is the percentage of sessions classified correctly, over all sessions and within
-#   each genotype. The RF result is also shown for other random states.
+#   each genotype. The RF result is also shown for other random states. The Methods name the scheme
+#   "leave-one-subject-out" but define a fold as one recording session; leaving out all sessions of
+#   a rat together is shown as a variant, here and in (E).
 #
 # (D) Spike trains. Band-pass 300 to 4900 Hz and common average reference, then Tridesclous through
 #   SpikeInterface, detection threshold 4 MAD, no manual curation (Methods, Spike sorting and unit
@@ -75,7 +77,8 @@
 #   360000 spikes (Methods and code). Variants from Spike_sorting.ipynb: 14 channels, high-pass at
 #   300 Hz only before the sorter, and the sorter's default parameters (the notebook sets a
 #   threshold of 4 but does not pass it to the sorter). The sorter's version and other settings
-#   are not given.
+#   are not given. VRD.ipynb and ISI.ipynb read spikes exported from Tridesclous project folders,
+#   not the output of Spike_sorting.ipynb, so the run behind the paper's units is not in the code.
 #
 # (E) HFS features and classifiers. For each genotype apart, the matrix of distances between all
 #   its units, pooled over sessions, is reduced by PCA to three components, so that a unit's
@@ -95,6 +98,12 @@
 #   unit; (b) 10 s, what VRD.ipynb computes, since it gives spike times in seconds the label ms and
 #   sets tau to 10 ms; (c) 10 ms, the value VRD.ipynb writes.
 #   Every claim that uses VR-d names these as "the three readings of tau".
+#   The code departs from Data S2 in two distances, shown as variants under the protocol's rule that
+#   the Methods come first. VR-d: Data S2 prints the integral of the squared difference over tau with
+#   no square root; VRD.ipynb calls elephant's van_rossum_distance, which returns the square root.
+#   ES-d: Data S2 prints 1 - (c(m|n) + c(n|m)) / sqrt(N_m N_n), a distance; ISI.ipynb uses PySpike's
+#   spike_sync_matrix, a similarity with its own normalization, and sets missing values to 0 (the
+#   Methods text also says that ES-d "measures similarity instead of dissimilarity").
 #
 # Other details left open, with the readings in the criteria: how "substantial separation",
 # "similar", "comparable" and "close to chance" are judged; the stretch of recording for the
@@ -105,10 +114,14 @@
 # and 91.70% in Table 1. The Methods give the unit counts of WT and TG the wrong way round against
 # Table S1. The MI effect is p < 0.001 in the Results and p < 0.01 in the Figure 3 legend. The
 # spread of theta power in TG is printed as 1.2, where statistics.ipynb has 0.18. LFS accuracy in TG
-# is printed as 90.09, where 10 of 11 sessions is 90.91.
+# is printed as 90.09, where 10 of 11 sessions is 90.91. The HFS total in Table 1 (91.70) is higher
+# than both genotype accuracies beside it (87.90 and 85.71), which no average of the two can be. The
+# Methods give the spreads as SEM; the Figure 3 legend calls those of its plots standard deviations.
 #
-# Tolerances are 10% of the reported value. The printed SEMs are spreads between sessions, not the
-# uncertainty of recomputing the same sessions, so they are not used as tolerances.
+# Tolerances. For a mean printed with a spread (band powers, modulation indices), that spread, as the
+# protocol asks. The one exception is theta power in TG, whose printed spread of 1.2 repeats the mean
+# and is taken as a misprint; 0.18 is used, the SEM saved in statistics.ipynb. Every other
+# tolerance is 10% of the reported value, since the paper gives no uncertainty for it.
 #
 # Left out: Figure 2B (time-frequency plots, no finding stated apart from Figure 2A and 2C); the
 # detection of high-voltage spindles (a method with no result reported); Figure S3 (example
@@ -121,16 +134,19 @@ claims:
     are substantially separated between TG and WT rats, while those of delta and theta power
     overlap to a high degree.
   source: Results, Low-frequency signal (LFS) analysis, paragraph 1; Figure 1
-  quote: when the slow and fast gamma oscillations were considered, it was immediately apparent that
+  quote: no apparent difference among TG and WT rats when the delta and theta frequency bands were
+    considered with the samples of the two groups close to each other and a high degree of overlap
+    between the distributions ... when the slow and fast gamma oscillations were considered, it was immediately apparent that
     the separation between the distributions of PSD values across the two groups was substantial
   criterion: >-
     Session band powers as in (A). The paper judges the overlap by eye on the univariate
     distributions of Figure 1, which figure.ipynb draws as kernel densities with the defaults of
     seaborn's pairplot. The measure of overlap is open. Here it is the area shared by the two
     groups' kernel densities, read (a) with each density of area 1, or (b) with the densities
-    scaled by group size, as pairplot draws them. Reproduced when, under both readings, slow gamma
-    and fast gamma each have a smaller overlap than delta and than theta; partially reproduced
-    when only one gamma band does; not reproduced when neither does.
+    scaled by group size, as pairplot draws them. For a reading, reproduced when slow gamma and
+    fast gamma each have a smaller overlap than delta and than theta, partially reproduced when
+    only one gamma band does, not reproduced when neither does. The outcome is the one both
+    readings give; if they differ, the author adopts one as an assumption.
 - id: fig2-broadband-trend
   statement: TG animals show a general trend of reduced normalized power across the spectrum.
   source: Results, Low-frequency signal (LFS) analysis, paragraph 2; Figure 2A and 2C
@@ -154,10 +170,10 @@ claims:
   expected:
   - quantity: mean normalized delta power, WT
     value: 1.29
-    tolerance: 0.129
+    tolerance: 0.03
   - quantity: mean normalized delta power, TG
     value: 1.09
-    tolerance: 0.109
+    tolerance: 0.08
   criterion: >-
     Session delta power as in (A), tested as in (B) at 0.05 (the paper calls 0.069 not
     significant). A claim of absence, judged on that test. Not reproduced when p < 0.05. When p is
@@ -176,10 +192,10 @@ claims:
   expected:
   - quantity: mean normalized theta power, WT
     value: 1.39
-    tolerance: 0.139
+    tolerance: 0.19
   - quantity: mean normalized theta power, TG
     value: 1.2
-    tolerance: 0.12
+    tolerance: 0.18
   criterion: >-
     Session theta power as in (A), tested as in (B) at 0.05. A claim of absence, judged on that
     test. Not reproduced when p < 0.05. When p is 0.05 or more, reproduced if both means are
@@ -199,10 +215,10 @@ claims:
   expected:
   - quantity: mean normalized slow gamma power, WT
     value: 0.13
-    tolerance: 0.013
+    tolerance: 0.008
   - quantity: mean normalized slow gamma power, TG
     value: 0.075
-    tolerance: 0.0075
+    tolerance: 0.008
   criterion: >-
     Session slow gamma power as in (A), tested as in (B). Reproduced when TG is lower with
     p < 0.05 and both means are within tolerance; partially reproduced when TG is significantly
@@ -222,10 +238,10 @@ claims:
   expected:
   - quantity: mean normalized fast gamma power, WT
     value: 0.048
-    tolerance: 0.0048
+    tolerance: 0.0024
   - quantity: mean normalized fast gamma power, TG
     value: 0.023
-    tolerance: 0.0023
+    tolerance: 0.0026
   criterion: >-
     Session fast gamma power as in (A), tested as in (B). Reproduced when TG is lower with
     p < 0.05 and both means are within tolerance; partially reproduced when TG is significantly
@@ -245,10 +261,10 @@ claims:
   expected:
   - quantity: mean normalized modulation index, theta to fast gamma, WT
     value: 11.173
-    tolerance: 1.1173
+    tolerance: 0.7218
   - quantity: mean normalized modulation index, theta to fast gamma, TG
     value: 6.1287
-    tolerance: 0.61287
+    tolerance: 0.7508
   criterion: >-
     LFP preprocessed as in (A), without the spectral normalization. Per channel, the method of
     Canolty et al. as in the Methods (Time-frequency analysis of power and frequency coupling) and
@@ -256,7 +272,9 @@ claims:
     Hilbert angle of the 4 to 12 Hz signal, both filtered with EEGLAB's eegfilt at its defaults.
     The raw index is the length of the mean of amplitude times exp(i phase). It is z-scored by the
     mean and SD of 200 surrogates, in which the amplitude is rotated by a random lag of at least 1 s
-    and at most the length less 1 s. The session's value is the mean over the 11 channels
+    and at most the length less 1 s (MI_index.m). MI_index.m saves the absolute value of the z-score,
+    so a channel below its surrogates counts as positive; the Methods' formula is signed. The
+    signed value is used and the absolute one is shown as a variant. The session's value is the mean over the 11 channels
     (Methods, "averaging across all other channels"). The random seed is a standard choice. The
     stretch of recording is open, and the z-score grows with its length. Readings: (a) the whole
     recording less its first and last 60 s (Methods, "computed for all data from each rat";
@@ -285,17 +303,17 @@ claims:
   expected:
   - quantity: mean normalized modulation index, theta to slow gamma, WT
     value: 9.3609
-    tolerance: 0.93609
+    tolerance: 1.0717
   - quantity: mean normalized modulation index, theta to slow gamma, TG
     value: 4.2137
-    tolerance: 0.42137
+    tolerance: 0.5085
   criterion: >-
     As fig3c-fast-gamma-mi-reduced, with the amplitude taken from the 30 to 50 Hz signal (Methods;
     Figure 3C legend), the same two readings of the stretch of recording and the same rule for the
     outcome.
 - id: fig3b-gamma-phase
   statement: In WT rats large slow and fast gamma oscillations occur from the peak to the falling
-    phase of theta, and this gamma is attenuated in TG rats.
+    phase of theta, and slow and fast gamma seem to be attenuated in TG rats.
   source: Results, Low-frequency signal (LFS) analysis, paragraph 3; Figure 3B
   quote: large amplitude slow and fast gamma oscillations occur in the peak to falling phase of theta
     oscillations in WT; however, slow and fast gamma oscillations seem to be attenuated in TG
@@ -313,7 +331,8 @@ claims:
     than in WT; partially reproduced when that holds for one gamma band; not reproduced otherwise.
     Open is whether channels are averaged, since theta phase shifts with depth; the readings are
     (a) the circular mean over channels and (b) the channel with the largest normalized index in
-    each session. The recording's polarity is taken as stored, and the number of WT sessions in
+    each session. The outcome is the one both readings give; if they differ, the author adopts one
+    as an assumption. The recording's polarity is taken as stored, and the number of WT sessions in
     the half cycle is reported.
 - id: figs2-channel-mi-higher-in-wt
   statement: Over all channels of all animals the normalized modulation index is higher in WT than in
@@ -741,5 +760,27 @@ claims:
     high-frequency model when P2 is on the right side of 0.5), and a straight line separates the
     genotypes in the plane of P1 and P2. It holds in part when the total is within tolerance and
     another part fails. Reproduced when it holds under one reading; partially reproduced when it
-    holds only in part; not reproduced otherwise. Level-one predictions from models trained on the
+    holds only in part; not reproduced otherwise. Table 1 also prints 100 for the stacked model's
+    precision and recall, which follow from the accuracies and are reported. Level-one predictions from models trained on the
     same session are shown as a variant only.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, tolerances, and the six claims on band power and modulation index (fig2-delta-no-difference, fig2-theta-no-difference, fig2-slow-gamma-reduced, fig2-fast-gamma-reduced, fig3c-fast-gamma-mi-reduced, fig3c-slow-gamma-mi-reduced). The file used 10% and set the printed spreads aside; the protocol asks for the paper's stated spread where there is one. The twelve tolerances are now the printed spreads. For theta in TG the printed 1.2 repeats the mean, so 0.18 is used, the SEM saved in statistics.ipynb.
+  - Header (C). Added that the Methods call the scheme leave-one-subject-out while defining a fold as one recording session; leaving out a whole rat is now a named variant.
+  - Header (D). Added that VRD.ipynb and ISI.ipynb read spikes exported from Tridesclous folders, not the output of Spike_sorting.ipynb.
+  - Header (E). Added two departures of the code from Data S2 that the file did not mention, as variants. elephant's van_rossum_distance returns a square root that Data S2 does not print, and PySpike's spike_sync_matrix is a similarity with its own normalization where Data S2 defines a distance.
+  - Header, disagreements in the paper. Added that the HFS total of 91.70 in Table 1 is above both genotype accuracies, and that the Figure 3 legend says standard deviation where the Methods say SEM.
+  - fig1-gamma-separates-groups. The quote covered only gamma; added the sentence on delta and theta, which the statement also reports. The criterion gave no outcome for the case where the two readings of overlap disagree; it now does.
+  - fig3c-fast-gamma-mi-reduced (and the slow gamma claim, which uses its method). Added that MI_index.m saves the absolute value of the z-score while the Methods' formula is signed; signed is the main result, absolute a variant.
+  - fig3b-gamma-phase. The statement said gamma is attenuated in TG; the paper says it seems to be. Reworded. The criterion now says what happens when its two readings disagree.
+  - table1-stacked-perfect. Added that Table 1 also prints precision and recall of 100, which follow from the accuracies.
+  - Open. The time constant of the van Rossum distance has no unit in Data S2 and another value in the code; three readings are kept.
+  - Open. The sorter's version and settings are not given and the spike trains are not deposited with the code, so every spike-train claim rests on a new sorting.
+  - Open. The paper gives two HFS totals, 80.23 in the Results and 91.70 in Table 1; nothing in it settles which is right, and either may be matched.
+  - Open. How the stacked model was tested, and which session per rat and which k gave Figure S5, are in neither the paper nor the code; the readings are in the criteria.
+  - Open. The margins for "close to chance", "similar" and "comparable" (10 percentage points) and the measures for findings judged by eye (Figures 1, 5 and 6) are the file's assumptions, named as such; the paper gives none.
+  - Open. The PDF of the main article was not supplied, so Figures 1 to 8 were not checked by eye.
