@@ -1,0 +1,352 @@
+schema_version: 3
+id: mishra-2022-01
+datasets:
+- archive: openneuro
+  id: ds003751
+  version: 1.0.6
+  doi: 10.18112/openneuro.ds003751.v1.0.6
+  relation: primary
+paper: doi:10.3390/brainsci12060702
+date: 2026-12-30
+entry: mishra-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52703324693
+outcomes:
+- claim: trials-with-clicks
+  outcome: partially_reproduced
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:trials-with-clicks
+  measured:
+  - 264
+  - 40
+  notes: Under reading (a), all emotional trials with a click, the events files hold 264 trials from 40
+    participants (3 to 9 per participant). The participants match; the trials are 12% above 235
+    and just over the accepted 258.5. Reading (b), trials left after artefact rejection and the
+    ECG deletions, cannot be counted, as 31 of 40 signal files are incomplete and neither the
+    rejection sheet nor the three deleted ECG recordings are given. Its bounds are shown.
+    Leaving out any three participants' ECG gives 237 to 255 trials and 37 participants, inside
+    both tolerances, with room for artefact rejection to remove 25 to 43 more; leaving out three
+    trials gives 261. So 235 is compatible with the data, but the paper also counts all 40
+    participants, which the first option does not. Trials with ratings are 226 from 34
+    participants; participants with an EEG file in snapshot 1.0.3, which the paper cites, give
+    254 trials from 38.
+  deviations:
+  - Snapshot 1.0.6 is used, not the 1.0.3 the paper cites. The events and ratings files are
+    identical in the two.
+  - A click counts for a video when it falls between that video's start and the next video's start
+    in the events file. The paper does not say how clicks were assigned; the ratings files list
+    the same clicks, apart from one of sub-mit108.
+  - Reading (b) is bounded, not counted.
+- claim: stimulus-variance-zero
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:stimulus-variance-zero
+  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
+    left. The claim has no test of its own in the paper, and rests on the same models. In what
+    is left the stimulus variance is zero in 1 of the 4 models of Figure 4 and in 11 of 30
+    models, and small in the other three of Figure 4 (stimulus SD 0.012 to 0.153 against
+    residual SD 0.111 to 0.852). With a true stimulus SD of 0.3 residual SDs this design gives a
+    zero estimate in 27% of simulated data sets under the claim's seed (20% to 38% over the five
+    seeds), so an estimate of zero would say little.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+- claim: ecg-main-effect-right-po-alpha
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:ecg-main-effect-right-po-alpha
+  notes: Blocked under a rule fixed before any EEG power was modelled. A claim that rests on the paper's
+    235 observations is blocked when the trials left would detect the paper's own effect less
+    than half of the time. A click segment and ratings are both present for 85 trials of 24
+    participants (84 once flat ECG segments are left out), as 31 of 40 .fdt files are incomplete
+    and six participants have no ratings. The power for the paper's effect (F = 4.91) is 0.27.
+    In what is left the ECG coefficient is not significant under any reading (smallest p 0.196).
+    In the main reading with power standardized it is 0.441 with the interaction, 0.073 with
+    familiarity only and 0.088 alone, positive where the paper's is negative.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+- claim: fig4a-left-pf-gamma-interaction
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:fig4a-left-pf-gamma-interaction
+  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
+    left. The power for the paper's effect is 0.21. In what is left the interaction is 0.139
+    with power standardized (F = 1.74, p = 0.192), the paper's sign, and p is 0.192 to 0.964
+    over all readings.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+- claim: fig4b-right-fc-lower-beta-interaction
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:fig4b-right-fc-lower-beta-interaction
+  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
+    left. The power for the paper's effect is 0.22. In what is left the interaction is -0.026
+    with power standardized (F = 0.76, p = 0.388), the paper's sign under every reading, with p
+    0.388 to 0.463. The ECG slope at familiarity 5 is 0.107, where the paper's is negative.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+- claim: fig4d-left-po-lower-beta-interaction
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:fig4d-left-po-lower-beta-interaction
+  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
+    left. The power for the paper's effect is 0.26. In what is left the interaction is -0.011
+    with power standardized (F = 0.41, p = 0.525), the paper's sign, and p is 0.502 to 1.000
+    over all readings.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+- claim: fig4c-right-po-alpha-interaction
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:fig4c-right-po-alpha-interaction
+  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
+    left. The power for the paper's effect is 0.31. In what is left the interaction is -0.094
+    with power standardized (F = 1.74, p = 0.192), the paper's sign under every reading, with p
+    0.192 to 0.253.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+- claim: fig4-coupling-stronger-with-familiarity
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:fig4-coupling-stronger-with-familiarity
+  notes: Depends on four blocked claims. In the 84 observations left, no pair in the main reading has a
+    larger ECG slope at high than at low familiarity, and at most two of the four do under any
+    reading. None of the interactions is significant there.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+- claim: arousal-right-pf-gamma-three-way
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:arousal-right-pf-gamma-three-way
+  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
+    left. The power for the paper's effect (z = 3.078) is 0.46, and only 22 of the 84
+    observations are of low arousal, for a model with eight coefficients. In what is left the
+    coefficient is 0.17 with power standardized (SE 0.46, p = 0.710), the paper's sign under
+    every reading, with p 0.314 to 0.710.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+- claim: fig5-arousal-pattern-by-familiarity
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:fig5-arousal-pattern-by-familiarity
+  notes: Depends on a blocked claim. In the 84 observations left, part 1 of the criterion holds together
+    with another part in 45 of 64 combinations of readings, part 3 in none, and all six parts in
+    none.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+- claim: fig6-arousal-right-fc-lower-beta-by-familiarity
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:fig6-arousal-right-fc-lower-beta-by-familiarity
+  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
+    left. The power for the paper's effect is 0.23. In what is left the EEG by familiarity
+    coefficient, with power standardized, is -0.059 (p = 0.808) in the full model and 0.064 (p =
+    0.748) in the smaller one, and it is not significant under any reading.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+- claim: arousal-left-fc-alpha
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:arousal-left-fc-alpha
+  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
+    left. The power for the paper's effect is 0.24. In what is left the coefficient, with power
+    standardized, is 0.33 in the full model, 0.26 without interactions and 0.22 alone (p =
+    0.745, 0.428 and 0.492), the paper's sign under every reading and never significant.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+- claim: arousal-left-po-lower-beta
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:arousal-left-po-lower-beta
+  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
+    left. The power for the paper's effect is 0.24. In what is left the coefficient, with power
+    standardized, is 1.12 in the full model (p = 0.458), -0.17 without interactions (p = 0.455)
+    and -0.24 alone (p = 0.314). The last two have the opposite sign to the paper's. None is
+    significant under any reading.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+- claim: arousal-left-po-no-familiarity-interaction
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:arousal-left-po-no-familiarity-interaction
+  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
+    left. A claim of absence. An effect as large as the paper's prefrontal one (z = 3.078) would
+    be found 46% of the time, so finding none would not support the claim. In what is left
+    neither the EEG by familiarity term (p = 0.334) nor the three-way term (p = 0.641) is
+    significant for lower beta, with power standardized. Of the other bands, shown as variants,
+    gamma has an EEG by familiarity term with p = 0.033.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+- claim: arousal-po-no-three-way
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:arousal-po-no-three-way
+  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
+    left. A claim of absence, with the same power as arousal-left-po-no-familiarity-interaction.
+    In what is left one of the ten tests is significant, theta in right PO (b = -0.85, p =
+    0.042; 0.041 to 0.117 over the readings). By the criterion alone that would count against
+    the claim. With ten uncorrected tests on about a third of the observations it is weak
+    evidence, and the outcome is not based on it.
+  deviations:
+  - The paper's analysis was run on the 84 observations left, for information only, with the
+    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
+    outcome.
+findings:
+- kind: data_missing
+  statement: 31 of the 40 signal files (.fdt) hold fewer samples than their .set headers and sidecars
+    describe. Seven hold under 3% of the recording (sub-mit054, 067, 072, 111, 113, 114, 116),
+    and overall half of the bytes are there. The files stop part of the way through; what they
+    hold is the start of the recording, with the channels in order. Of 264 emotional trials with
+    a click, 114 have a whole click segment in the files. The files have the same checksums in
+    every snapshot that has them, so the full recordings have to be uploaded again.
+  severity: major
+  notebook: reproduce_mishra_2022.ipynb
+  output: finding-truncated-signals
+  versions:
+  - '1.0.0'
+  - '1.0.1'
+  - '1.0.2'
+  - '1.0.3'
+  - '1.0.4'
+  - '1.0.5'
+  - '1.0.6'
+- kind: data_missing
+  statement: Six participants (sub-mit074, 079, 080, 104, 106 and 107) have no ratings file, so the arousal
+    and familiarity ratings of their 36 emotional trials with a click are not available.
+  severity: major
+  notebook: reproduce_mishra_2022.ipynb
+  output: finding-no-ratings
+  versions:
+  - '1.0.0'
+  - '1.0.1'
+  - '1.0.2'
+  - '1.0.3'
+  - '1.0.4'
+  - '1.0.5'
+  - '1.0.6'
+- kind: data_missing
+  statement: Snapshots 1.0.0 to 1.0.3 have no EEG recording for sub-mit081 and sub-mit108. The paper cites
+    1.0.3. Snapshot 1.0.4 added the two (that of sub-mit081 is incomplete).
+  severity: major
+  notebook: reproduce_mishra_2022.ipynb
+  output: finding-versions
+  versions:
+  - '1.0.0'
+  - '1.0.1'
+  - '1.0.2'
+  - '1.0.3'
+  fixed_in: '1.0.4'
+- kind: data_missing
+  statement: The README describes a stimuli directory, a feedback sheet (participant_details.xlsx) and a code
+    directory with the preprocessing script, and the paper says its manual rejection sheet is in
+    the dataset (Methods 2.5.1, reference 47). None of them is in any snapshot, so the paper's
+    preprocessing cannot be repeated as it was done.
+  severity: major
+  notebook: reproduce_mishra_2022.ipynb
+  output: finding-described-files-missing
+  versions:
+  - '1.0.0'
+  - '1.0.1'
+  - '1.0.2'
+  - '1.0.3'
+  - '1.0.4'
+  - '1.0.5'
+  - '1.0.6'
+- kind: metadata_error
+  statement: The onset column of the events files is in samples at 250 Hz, not in seconds as BIDS requires,
+    and no events sidecar says so. The baseline lasts 19998 units for 80 s, and click times
+    match the ratings files only when onsets are divided by 250.
+  severity: minor
+  notebook: reproduce_mishra_2022.ipynb
+  output: finding-onset-in-samples
+- kind: metadata_error
+  statement: The tables do not match the recordings in small ways. participants.tsv has 55 rows for 40
+    participants with data, with 14 people who have no folder and sub-mit081 twice, and codes
+    sex as M and F where its description says m and f. Five events files have seven or eight
+    emotional videos in place of nine. The ratings of two videos are missing for sub-mit072, one
+    click of sub-mit108 is in the ratings file only, and the five clicks of one trial of
+    sub-mit072 are 2.04 s later in the ratings file.
+  severity: minor
+  notebook: reproduce_mishra_2022.ipynb
+  output: finding-tables
+- kind: other
+  about: data
+  statement: The dataset holds 264 emotional trials with a click from the 40 participants, where the paper
+    reports 235 observations from 40 subjects. The paper does not say which trials were left
+    out.
+  severity: minor
+  notebook: reproduce_mishra_2022.ipynb
+  output: claim:trials-with-clicks
+- kind: methods_unavailable
+  statement: Questions for the authors on the observations. Which 235 trials were analysed, and were trials
+    left out in preprocessing? Which three ECG recordings were deleted, and were they whole
+    participants or single segments? If participants, how do 40 subjects remain? (Methods 2.5.2
+    and 2.8.)
+- kind: methods_unavailable
+  statement: Questions for the authors on the EEG cleaning (Methods 2.5.1). Which electrodes and samples were
+    removed by hand? How was a first-pass component called an eye blink? Which method and
+    threshold did the automatic channel rejection use, and were removed channels interpolated?
+    For the exploratory run this attempt assumed 500 microvolts peak to peak in more than 20% of
+    1 s windows, an ICLabel eye probability above 0.8, and EEGLAB's default (kurtosis, 5
+    standard deviations), and ran removed electrodes left out and interpolated.
+- kind: methods_unavailable
+  statement: Questions for the authors on the models (Methods 2.7 and 2.8, Results). Were power and
+    familiarity standardized? Methods 2.8 say coefficients are unstandardized, while the legends
+    of Figures 4 to 6 show standardized power. What are the units of power? Was power averaged
+    over the electrodes of a region, or taken from their mean signal? Which fixed effects are in
+    the models behind the ECG main effect, the left frontocentral alpha result and the left
+    parietooccipital lower beta result?
+- kind: paper_inconsistency
+  statement: F(1, 162.41) = 3.58 and F(1, 231.07) = 3.82 (Results 3.2) correspond to p of about 0.060 and
+    0.052, not the printed 0.043 and 0.045. None of the odds printed in Results 3.3 equals the
+    exponential of its coefficient, and two are below 1 with a positive coefficient. Methods 2.8
+    name REML for the logistic models, which lme4 does not offer for them. These are noted in
+    the header of the claims file.
