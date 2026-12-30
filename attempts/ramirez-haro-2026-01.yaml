@@ -46,6 +46,7 @@ outcomes:
   notes: *nobehav
 - claim: fig3-alignment-decodable
   outcome: reproduced
+  assumed: true
   notebook: reproduce_ramirez_haro_2026.ipynb
   output: claim:fig3-alignment-decodable
   measured: 148.9
@@ -54,11 +55,14 @@ outcomes:
     factor 86.5 (159 ms); from 150 to 250 ms 19 of 27 participants are above 0.5. Leaving out one participant at a time gives onsets
     of 144.9 to 149.9 ms. No run passes before stimulus onset. Without sub-12 the onset is 146.9 ms (T1) and 149.9 ms (T2), with an
     earlier run at 1 to 10 ms. Two choices from the authors' code matter. Partial images alone give 176.9 ms (T1) and 178.9 ms (T2), which would
-    make the claim partially reproduced, and 139.9 ms on the curve. Unsmoothed accuracies have no run of 9 samples under T1 or T2.
+    make the claim partially reproduced, and 139.9 ms on the curve. Unsmoothed accuracies have no run of 9 samples under T1 or T2,
+    which would make it not reproduced. The question for the paper's authors is whether Figure 3 pools partial and full images and shows smoothed
+    accuracies.
   deviations:
   - The paper does not say whether partial and full images are decoded together, or that accuracies are smoothed. Both follow the authors' code
-    (eeg/data/functions.py, lines 233 and 245, and eeg/data/steps.ipynb, cell 15), as the claims file says. Partial images alone and
-    unsmoothed accuracies are variants.
+    (eeg/data/functions.py, lines 233 and 245, and eeg/data/steps.ipynb, cell 15), as the claims file says. This is an assumption,
+    since the paper's text is silent and the other readings give other outcomes. Partial images alone and unsmoothed accuracies are variants. The code's folds for
+    this decoding are the sequences (lines 260 to 268), as in the Methods.
   - &n27 27 participants, where the paper has 29 (sub-06 and sub-23 are not in the dataset).
   - &s12 sub-12's recording is cut short, so its 19 complete sequences of 24 are used, with 19 folds. Results without sub-12 are
     shown.
@@ -74,7 +78,9 @@ outcomes:
   notes: Above chance in both conditions, but no reading puts both onsets, or either, within 90 to 110 ms. (a) T1 557.9 ms (aligned) and
     189.9 ms (misaligned), given as measured; (b) T2 no run (aligned) and 220.9 ms (misaligned); (c) curve 112.9 and 114.9 ms. The code's 12
     folds give 150.9 and 222.9 ms (T1), near the 149 and 219 ms the paper's notebook prints. Without sub-12 T1 gives 150.9 and
-    188.9 ms, so the aligned onset is unstable. The curve onsets are the same with the sample standard deviation. The largest accuracies are 0.5086 and 0.5113.
+    188.9 ms, so the aligned onset is unstable. The curve onsets are the same with the sample standard deviation. With the
+    narrower bands of the paper's notebook, a variant, they are 105.9 ms (aligned, within tolerance) and 113.9 ms (misaligned, not), which would still be
+    partial. The largest accuracies are 0.5086 and 0.5113.
   deviations: &common
   - *n27
   - *s12
@@ -88,8 +94,8 @@ outcomes:
   - 85.9
   notes: Above chance in both conditions (largest Bayes factors 1.5e4 and 2.7e8), earlier than the tolerance of 90 to 110 ms. (a) T1 76.9 ms
     (aligned) and 85.9 ms (misaligned), given as measured; (b) T2 77.9 and 88.9 ms; (c) curve 71.9 and 76.9 ms. The code's 12 folds
-    give 83.9 and 84.9 ms (T1), and the paper's notebook prints 83 and 85 ms, so the result agrees with the paper's computation and
-    differs from its rounded "approximately 100 ms". The curve onsets are the same with the sample standard deviation. A T1 run at 49 to
+    give 83.9 and 84.9 ms (T1), and the paper's notebook prints 83 and 85 ms, so with those folds the result agrees with the
+    paper's computation. The main aligned onset, with 24 folds, is 6 ms earlier than the one printed. All differ from the paper's rounded "approximately 100 ms". The curve onsets are the same with the sample standard deviation. A T1 run at 49 to
     59 ms (misaligned) starts about 1 ms before the 50 ms limit and is left out. Before
     stimulus onset the misaligned condition has one run of 9 samples above 2 (Bayes factor up to 11.6), so isolated short runs carry
     little weight.
@@ -163,7 +169,7 @@ outcomes:
   output: claim:fig4c-object-brief-misaligned-advantage
   notes: Both windows hold under every reading. From 90 to 121 ms the largest Bayes factor is 902 at 105 ms (misaligned higher by 0.0050), and after 200 ms it is
     492 at 222 ms (by 0.0036), whether the window ends at 300 or 800 ms. Before stimulus onset the largest is 11.9. The same holds without
-    sub-12 and with 12 folds.
+    sub-12, with 12 folds and without smoothing (631 at 105 ms and 120 at 223 ms).
   deviations: *common
 - claim: objects-decoded-before-illusion
   outcome: reproduced
@@ -185,19 +191,26 @@ outcomes:
   - 27 participants, where the paper has 29, and 19 of 24 sequences for sub-12.
 - claim: object-category-peak-after-illusion
   outcome: partially_reproduced
+  assumed: true
   notebook: reproduce_ramirez_haro_2026.ipynb
   output: claim:object-category-peak-after-illusion
   notes: Against the illusion's onset (148.9 ms), category peaks later (562 ms aligned, 234 ms misaligned, 234 ms for their mean) and object does not (299
     ms aligned, 107 ms misaligned, 94 ms for their mean). Against the peak of alignment decoding (437 ms) neither does. No combination
     of readings has both later. The curves are flat and their peaks unstable; without sub-12 the alignment peak is at 206 ms, and
-    category is then later under every combination. Decoding the illusion from partial images alone (onset 176.9 ms, peak 439 ms) gives the same answers
-    in the main set.
-  deviations: *common
+    category is then later under every combination when the illusion is decoded from all images. Decoding the illusion from partial images alone (onset 176.9 ms, peak 439 ms) gives the same answers
+    in the main set. On unsmoothed curves the alignment peak is at 154 ms and the means of the two conditions peak at 284 ms (object) and 300 ms (category), so the
+    claim would be reproduced under that one combination. The question for the paper's authors is which curves and times the remark compares.
+  deviations:
+  - The paper does not say that the curves are smoothed. Smoothing over 10 samples follows the authors' code (eeg/data/steps.ipynb, cells 15 and 26) and is an
+    assumption, since unsmoothed curves give another outcome under one combination of readings.
+  - *n27
+  - *s12
+  - *fast
 verifications:
 - date: '2026-12-30'
   kind: agent
   by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: 'Round 1. The executed notebook with the conclusion cells and the summary removed, the helper module and the claims file, with the paper''s text. The verifier listed the archive''s files and tested the helper functions on synthetic data. Its report is transcripts/ramirez-haro-2026/verifier-1-report.md. It agreed with every outcome and found no misreading of the paper in the claims file, so no question was added. Points that belong to no single claim were answered as follows. The check of object names (Problem 7), whose pattern was wrong, is corrected and shows one name for each of the 30 codes in all participants, artificial or biological by the first digit. The comparison with MNE and scikit-learn now covers sub-01, sub-12 and sub-26, three channels, eight samples and five analyses, and agrees. The lines of the authors'' code that the notebook relies on, and the runs their notebook prints, are now read from the repository and shown. Noisy channels (Problem 8) are kept, since the paper describes no rejection. The smaller sample (Problem 6) cannot be changed. The published figures were not available to the author either, so the curves are not compared with them.'
+  reviewed: 'Round 1. The executed notebook with the conclusion cells and the summary removed, the helper module and the claims file, with the paper''s text. The verifier listed the archive''s files and tested the helper functions on synthetic data. Its report is transcripts/ramirez-haro-2026/verifier-1-report.md. It agreed with every outcome and found no misreading of the paper in the claims file, so no question was added. Points that belong to no single claim were answered as follows. The check of object names (Problem 7), whose pattern was wrong, is corrected and shows one name for each of the 30 codes in all participants, artificial or biological by the first digit. The comparison with MNE and scikit-learn now covers sub-01, sub-12 and sub-26, three channels, eight samples and five analyses, and agrees. The lines of the authors'' code that the notebook relies on, and the runs their notebook prints, are now read from the repository and shown. Noisy channels (Problem 8) are kept, since the paper describes no rejection. The smaller sample (Problem 6) cannot be changed. The published figures were not available to the author either, so the curves are not compared with them. The cell numbers in the reasons are those of the notebook as reviewed then. Round-1 cells 22, 25, 27 and 31 to 37 are now cells 24, 28, 31, 36, 38, 40, 42, 44, 46 and 48.'
   results:
   - claim: fig2a-exp1-accuracy
     agrees: true
@@ -262,13 +275,88 @@ verifications:
   - claim: objects-decoded-before-illusion
     agrees: true
     outcome: reproduced
-    reason: 'Alignment onset minus object onset (aligned/misaligned) is 72/63 ms (T1) and 72/61 ms (T2), all within 25-75 (cell 36). The curve reading reverses the order in the main set. (Problem 4) With the sample SD it is 138.9 ms, which would remove the reversed order. (Problem 3) Cell 36 does not carry the partial-only variant. From the printed onsets, the differences would be 90-101 ms under T1 and T2 (out of tolerance) and 68/63 ms under the curve reading (within).'
+    reason: 'Alignment onset minus object onset (aligned/misaligned) is 72/63 ms (T1) and 72/61 ms (T2), all within 25-75 (cell 36). The curve reading reverses the order in the main set. (Problem 4) With the sample SD [the alignment curve onset] is 138.9 ms, which would remove the reversed order. (Problem 3) Cell 36 does not carry the partial-only variant. From the printed onsets, the differences would be 90-101 ms under T1 and T2 (out of tolerance) and 68/63 ms under the curve reading (within).'
     response: 'Outcome unchanged. Added the partial-only illusion, with and without sub-12, and the sample standard deviation to the table. The partial-only differences are those the verifier worked out, so the claim would then hold on the curve reading only. With the sample standard deviation the differences are 67 and 62 ms and the order is not reversed. The conclusion and notes say both.'
   - claim: object-category-peak-after-illusion
     agrees: true
     outcome: partially_reproduced
     reason: 'Category peaks at 562 and 234 ms, after the 149 ms alignment onset. Object peaks at 107 ms for misaligned and 94 ms for the mean of the conditions, so it fails under all four combinations (cell 37). Adding the partial-only variant to cells 36 and 37, including its peak time, would show whether the peak claim depends on pooling.'
     response: 'Outcome unchanged. Added the partial-only illusion (onset 177 ms, peak 439 ms). The answers are the same in the main set and with 12 folds, so the claim does not depend on pooling.'
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebook with the conclusions and the summary, the README, the attempt record, the helper module and the claims file, with the paper''s text. Its report is transcripts/ramirez-haro-2026/verifier-2-report.md. It agreed with every outcome, found no misreading of the paper in the claims file and found the assumptions stated and reasonable. No finding is rated critical, and it would raise none to it. Cell numbers are 0-indexed and still hold after this revision. Points that belong to no single claim were answered as follows. The Summary''s sentence on time_stimon and time_stimoff (item 2) now says another clock, consistent with that of the stimulus computer, and cell 18 prints time_stimoff. The README''s sentence on partial against full images (item 3) now separates the group result from the check in each participant, and cell 6 prints the group''s Bayes factors before onset. The running time (item 4) is corrected to about 20 minutes. Cells 15 and 19 print what findings 1 and 6 state about the README and participants.json. The round-1 record has the mapping of old to new cell numbers. The contents of the OSF project and GitHub repository could not be checked from the verifier''s materials and stand as recorded. The smaller sample, the thresholds the paper does not state and the published figures not compared cannot be changed.'
+  results:
+  - claim: fig2a-exp1-accuracy
+    agrees: true
+    outcome: blocked
+    reason: 'No behavioral file in the archive (cell 15).'
+    response: 'No change to the outcome. The cell now prints the README''s sentence on the two behavioral experiments.'
+  - claim: fig2a-exp1-rt
+    agrees: true
+    outcome: blocked
+    reason: 'No behavioral file in the archive (cell 15).'
+    response: 'No change needed.'
+  - claim: fig2b-exp2-accuracy
+    agrees: true
+    outcome: blocked
+    reason: 'No behavioral file in the archive (cell 15).'
+    response: 'No change needed.'
+  - claim: fig2b-exp2-rt
+    agrees: true
+    outcome: blocked
+    reason: 'No behavioral file in the archive (cell 15).'
+    response: 'No change needed.'
+  - claim: fig3-alignment-decodable
+    agrees: true
+    outcome: reproduced
+    reason: '148.9 ms (T1) and 149.9 ms (T2) (cell 24). fig3-alignment-decodable is not marked `assumed`, though it depends on two choices the paper does not state: pooling and smoothing. Both are disclosed under `deviations`. The author should apply one policy or say why these differ. (Item 1) A Bayes factor of 86.5 is not low evidence. (Item 6) Without smoothing, fig3 "has no run on the Bayes factors". Under the criterion that means not reproduced. The Summary, cell 26 and the record''s notes should say so. Cell 11 does not show which `groups` line applies to alignment. The main outcome follows the Methods'' 24 folds either way.'
+    response: 'Outcome unchanged, now marked `assumed`. One policy is applied and stated in the Summary and README. An outcome is marked when another plausible reading of what the paper''s text leaves open would change it, even if the choice comes from the authors'' code, or when the claims file supplied the measure. The conclusion no longer calls the evidence low and gives the length of the runs above 6. The conclusion, Summary, README and notes say that without smoothing the claim would be not reproduced. Cell 11 prints lines 260 to 268 of functions.py, which show that the alignment decoding uses the 24 sequences. A finding asks the paper''s authors about pooling and smoothing.'
+  - claim: fig4a-category-above-chance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'T1 557.9 and 189.9 ms; curve 112.9 and 114.9 ms (cell 28). (Item 7) The claims file''s narrower-band variant does put the aligned onset in tolerance, at 105.9 ms (misaligned 113.9; cell 28). This is not mentioned. The outcome stays partial.'
+    response: 'Outcome unchanged. The conclusion and notes now give the narrower-band onsets and say that the outcome would still be partial.'
+  - claim: fig4a-object-above-chance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'T1 76.9 and 85.9 ms (cell 31). (Item 5) "so the result agrees with the paper''s computation" holds for the 12-fold variant (84 and 85 ms against 83 and 85). The main aligned onset is 77 ms. Cell 32 has the same wording.'
+    response: 'Outcome unchanged. The conclusion and notes now limit the agreement to the 12-fold variant and say that the main aligned onset is 6 ms earlier than the printed one.'
+  - claim: fig4a-category-time-course
+    agrees: true
+    outcome: reproduced
+    reason: 'Holds under (a) and (b) (cell 36). The measures are the claims file''s own, and the record says so.'
+    response: 'No change needed.'
+  - claim: fig4a-object-time-course
+    agrees: true
+    outcome: reproduced
+    reason: 'Holds under (a) with T2, and under (b) (cell 38). The measures are the claims file''s own, and the record says so.'
+    response: 'No change needed.'
+  - claim: fig4c-category-no-alignment-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'No qualifying run with 24 folds (cell 40). The rule of BF ≥ 3 for 9 samples comes from the authors'' notebook (cell 11).'
+    response: 'No change needed.'
+  - claim: fig4c-object-no-sustained-effect
+    agrees: true
+    outcome: not_reproduced
+    reason: '13-sample run at 99–111 ms (cell 42). The rule of BF ≥ 3 for 9 samples comes from the authors'' notebook (cell 11). For the object claim the rule decides the outcome, and this is stated. The reader''s answer on the 9-sample limit cannot be checked from my materials. The questions file was not supplied.'
+    response: 'No change needed. The reader''s answer is in questions/ramirez-haro-2026.yaml, which the record names.'
+  - claim: fig4c-object-brief-misaligned-advantage
+    agrees: true
+    outcome: reproduced
+    reason: 'Both windows hold under every reading (cell 44).'
+    response: 'Outcome unchanged. Added the unsmoothed accuracies to the cell, to apply the policy on assumptions. Both windows hold there too.'
+  - claim: objects-decoded-before-illusion
+    agrees: true
+    outcome: reproduced
+    reason: '72/63 ms (T1) and 72/61 ms (T2) (cell 46). The outcome rests on taking onsets from the Bayes factors, and this is stated. In the round-1 reason, "With the sample SD it is 138.9 ms" has lost its subject, the alignment curve onset.'
+    response: 'Outcome unchanged. The subject is restored in brackets in the round-1 reason.'
+  - claim: object-category-peak-after-illusion
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Category only (cell 48).'
+    response: 'Outcome unchanged, now marked `assumed`. To apply the policy on assumptions, unsmoothed curves were added to the cell. They put both peaks after the alignment peak under one combination of readings, which the verifier has not seen. The criterion asks for smoothed curves, so no change of outcome is proposed. The conclusion, Summary, README and notes say it.'
 findings:
 - kind: data_missing
   severity: major
@@ -329,3 +417,8 @@ findings:
   about: paper
   statement: The paper gives 23 women and 1 nonbinary among 29 participants after one exclusion. participants.tsv has 23 women and 1 nonbinary among all 30, and
     22 women without sub-22, the participant the code names as excluded, so the counts seem to include that participant.
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say whether the alignment decoding of Figure 3 pools partial and full images, or that accuracies are smoothed. The authors' code
+    does both, with a rolling mean of 10 samples. Partial images alone move the onset from 149 to 177 ms, and without smoothing the Bayes factors
+    show no run of 9 samples above 2. Question for the authors, are the published Figures 3 and 4 made from pooled images and smoothed accuracies, as in the code?
