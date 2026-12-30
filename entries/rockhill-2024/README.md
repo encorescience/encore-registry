@@ -60,6 +60,7 @@ rejection threshold.
 
 - `reproduce_rockhill_2024.ipynb`: the analysis. It takes about 50 minutes, most of it the
   classification of every contact.
+  On another processor, counts of significant contacts can differ by one or two, through rounding.
 - `numbers_seeg.py`: streaming the files, correcting the event times, spectrograms, the
   classifier, cluster tests and contact labels. Other notebooks on this dataset can import it.
 - `claim_tests.py`: the criterion of each claim under each reading and seed.
