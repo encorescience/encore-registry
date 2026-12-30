@@ -8,7 +8,7 @@ structural and effective networks the authors made.
 
 | Claim | Outcome |
 |---|---|
-| Structural networks are less dense than effective ones (0.20 and 0.23) | Reproduced |
+| Structural networks are less dense than effective ones (0.20 and 0.23) | Reproduced, with medians only |
 | Median Jaccard index 0.25 (0.20 to 0.29) | Reproduced |
 | Index above chance in all 13 patients | Reproduced |
 | More effective-only connections in all eight sEEG patients | Reproduced |
@@ -26,23 +26,28 @@ structural and effective networks the authors made.
 | Node proximity and effective degree, 12 of 13 negative | Reproduced |
 | Most contact areas are 48 to 64 mm3 | Reproduced |
 | Area volume and structural degree, 11 of 13 uncorrelated | Reproduced |
-| Median 18% of nodes in the seizure onset zone | Reproduced |
+| Median 18% of nodes in the seizure onset zone | Reproduced, counting the two undetermined patients as none |
 | Onset zone nodes often have a low node proximity | Reproduced |
 
 The claims are tested on the authors' deposited networks. The structural ones cannot be rebuilt, as
-the diffusion and anatomical images are not in the dataset, so these outcomes speak for the analysis
-from the networks on.
+the diffusion and anatomical images are not in the dataset. "Reproduced" therefore means that the
+paper's statistics follow from the authors' networks, not that the tractography was repeated.
+
+The effective networks hold the evoked responses a rater kept in a visual check that the Methods do
+not mention. On all the responses the detector finds, the degrees correlate in 6 of 13 patients and
+the effective degree no longer predicts the structural degree (0.050, p = 0.19).
 
 Checks made: electrode and onset zone counts against the paper's Table 1; the inclusion rule and
 coordinates against the electrode and channel tables; the effective networks against the deposited
-evoked responses (no difference); the amplitudes of those responses against the raw recordings, one
-stimulated pair in each of the 18 runs; the node order of the structural networks against the
-distances between electrodes; the multilevel model against the authors' deposited t-values; and
+evoked responses (no difference); the authors' detector run again on every stimulated pair of the raw
+recordings (all 8733 responses come back, two of them one sample away); the node order of the
+structural networks against the distances between electrodes and the correlations printed in Figure
+S1; the multilevel model against the authors' deposited t-values; and
 duplicated recordings (none).
 
 The attempt record, with the differences from the paper's method and the problems found, is
 [`attempts/jelsma-2025-01.yaml`](../../attempts/jelsma-2025-01.yaml).
 
-- `reproduce_jelsma_2025.ipynb`: the analysis. It takes about two minutes.
+- `reproduce_jelsma_2025.ipynb`: the analysis. It takes about five minutes.
 - `streef.py`: loading of the snapshot's files, networks and recordings, the network measures, the
-  Jaccard test and the random-intercept model. Other notebooks on this dataset can import it.
+  Jaccard test, the detector of evoked responses and the random-intercept model. Other notebooks on this dataset can import it.
