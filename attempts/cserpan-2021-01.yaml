@@ -320,47 +320,38 @@ outcomes:
     paragraph 2), which is true of the deposited runs (26 with 20 min or more, the same patients as have
     a value in Table 1) and not of Table 1's intervals (24).
   - Assumption. Of the two poolings the criterion allows, the percentile per pair meets it under the claim's
-    seed and the pooled one does not. The other reliability claims use the pooled one.
+    seed and the pooled one does not. reliability-5min-worse-than-10min uses it too for its 5-min values.
+    The 10-min values are pooled.
 - claim: reliability-5min-worse-than-10min
-  outcome: reproduced
-  proposed:
-    outcome: partially_reproduced
-    reason: The criterion says that the readings adopted in the two claims it depends on are used. For
-      5 min that is the percentile per pair, on which reliability-5min-age rests, and for 10 min the pooled
-      one. Under the claim's seed, which decides the outcome, that combination gives P = 0.0062 and 8
-      patients at 100% where 9 to 11 are within tolerance, so only the test holds, which the criterion
-      calls partially reproduced. reliability-5min-age is decided by its claim's seed, and the same rule
-      should apply here. The result would stay seed sensitive, as the four other seeds and the limit of
-      many permutations give 9 patients. The analysis is in the cells tagged claim:reliability-5min-worse-than-10min.
-      The verifier of round 2 knew of this count and accepted reproduced because of the other seeds and
-      the limit.
+  outcome: partially_reproduced
   notebook: reproduce_cserpan_2021.ipynb
   output: claim:reliability-5min-worse-than-10min
-  measured: 9
+  measured: 8
   assumed: true
   seed_sensitive: true
-  notes: 'Re-run because it uses the 10-min readings of fig2a-reliability-10min, which a reader''s answer
-    changed (questions/cserpan-2021.yaml). The odd last interval is now dropped. The outcome is the same;
-    P was 0.0036 and is 0.0039. All runs, pooled for both lengths, lower with 5 min in 15 of 26 patients,
-    higher in 2, signed rank P = 0.0039, and 9 patients at 100%. Over five seeds P is 0.0039 and the count
-    9 or 10. The criterion''s wording (the readings adopted in the two claims this depends on) points
-    to the percentile per pair for 5 min, on which reliability-5min-age rests, and the pooled one for
-    10 min. Under that reading the claim is seed sensitive, and it is marked so. The claim''s seed gives
-    P = 0.0062 and 8 patients at 100%, out of tolerance, which would be partially reproduced; the seeds
-    +1000 to +4000 give 9 patients each, with P of 0.0096, 0.0075, 0.0089 and 0.0056, reproduced; and
-    the limit of many permutations gives 9 patients and P = 0.0056. With 10 min per pair as well the count
-    is 8 and P = 0.0038 under the claim''s seed. The pooled reading for both lengths gives reproduced
-    under all five seeds. A change to partially reproduced is proposed. With Table 1''s intervals P =
-    0.0061 (pooled) and the count is 10. Question for the paper''s authors: whether the percentile was
-    pooled.'
+  notes: 'Changed from reproduced after the third verification round. The criterion asks for the readings
+    adopted in the two claims this depends on, which are the percentile per pair for 5 min, on which reliability-5min-age
+    rests, and the pooled one for 10 min. With all runs, the odd interval dropped and the claim''s seed,
+    the reliability is lower with 5 min in 16 of 26 patients and higher in 3, signed rank P = 0.0062,
+    and 8 patients are at 100% where 9 to 11 are within tolerance. Only the test holds, which the criterion
+    calls partially reproduced. This is not a stable failure. The seeds +1000 to +4000 give 9 patients
+    each, with P of 0.0096, 0.0075, 0.0089 and 0.0056, and the limit of many permutations gives 9 patients
+    and P = 0.0056, all of which would be reproduced. Patient 12 is at 96.4% under the claim''s seed and
+    at 100% under three of the others, and patient 13 is at 0% under four seeds and 100% under one. With
+    10 min per pair as well the count is 8 and P = 0.0038 under the claim''s seed. Pooled products for
+    both lengths, on which the outcome rested before, give 9 patients and P = 0.0039 (9 or 10 patients
+    over the five seeds), which would be reproduced. With Table 1''s intervals the adopted readings give
+    11 patients and P = 0.0068, and 10 or 11 patients with P of 0.0067 to 0.0140 over the five seeds,
+    which would be reproduced. Question for the paper''s authors: whether the percentile was pooled.'
   deviations:
-  - The reliability uses all 227 deposited runs, as in fig2a-reliability-10min; Table 1's intervals give
-    the same outcome.
+  - Assumption. The reliability uses all 227 deposited runs, as in fig2a-reliability-10min. With Table
+    1's intervals the outcome would be reproduced (see the notes).
   - An odd last 5-min interval is dropped when 10-min intervals are formed, as in fig2a-reliability-10min.
-    With it kept the outcome is the same.
-  - Assumption. The 97.5th percentile is taken over the random products of all pairs of a patient, for
-    both interval lengths, as in the usage example at the top of the authors' getTestReTest.m. The percentile
-    for each pair is shown beside it and gives a count of 8 under the claim's seed.
+    With it kept the outcome is the same (8 patients, P = 0.0038).
+  - Assumption. The 97.5th percentile of the random products is taken per pair of intervals for 5 min,
+    as in reliability-5min-age, and over all pairs of a patient for 10 min, as in fig2a-reliability-10min
+    and in the usage example at the top of the authors' getTestReTest.m. The criterion asks for the readings
+    of those two claims. Pooled for both lengths, the outcome would be reproduced.
   - The paper gives no n for the test; the 26 patients with a 10-min value are used, as the criterion
     says.
 - claim: hfo-characteristics-medians
@@ -932,6 +923,37 @@ verifications:
       of 29 sets covers n = 29 only.
     response: Corrected in the conclusion, the summary, the notes and the round-1 response. With all 30
       patients counted, all 29 sets for patient 22 meet the criterion.
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The one proposed change of outcome, reliability-5min-worse-than-10min from reproduced
+    to partially_reproduced, with the analysis behind it in the executed notebook, the claims file and
+    the paper. The verifier did not re-run the notebook or download the dataset, and did not have docs/protocol.md.
+    Cell numbers in the reason are those of the notebook it read. Its report is transcripts/cserpan-2021/verifier-3-report.md.
+  results:
+  - claim: reliability-5min-worse-than-10min
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Yes, with seed_sensitive and assumed kept. The criterion uses "the readings adopted in the
+      two claims this depends on". These are per pair for 5 min (cells 51, 54) and pooled for 10 min (cells
+      42, 43). Under the claim''s seed they give P = 0.0062 but 8 patients at 100%, where 9 to 11 are
+      within tolerance (cells 56, 57). Only the test holds, which the criterion calls partially reproduced.
+      This changes my round-2 view. I accepted reproduced then because of the other seeds and the limit,
+      while noting that the basis was inconsistent. The argument against the change is that the claim''s
+      seed is not typical. The other four seeds give 9 patients, and so does the limit of many permutations.
+      I still agree with the change. The attempt lets the claim''s seed decide reliability-5min-age, where
+      that seed is the favourable one. The same rule must hold where the seed is unfavourable. The notes
+      should keep the other seeds and the limit visible, so that "partially reproduced" is not read as
+      a stable failure. My agreement depends on the rule that the claim''s seed decides the outcome. If
+      the protocol lets the limit of many permutations decide instead, this claim would be reproduced.'
+    response: The outcome is changed to partially reproduced and the proposal removed. The protocol has
+      the rule the agreement depends on (step 3, the outcome is the one under the claim's own seed). The
+      measured count is 8, and the notes, the conclusion, the summary and the README give the other seeds
+      and the limit beside it. As the report asks, the deviations now say that the outcome would be reproduced
+      with Table 1's intervals and that the percentile is per pair for 5 min and pooled for 10 min. The
+      outcomes that change with the runs on Table 1's channel are seven, not six (finding 1 and the summary),
+      three of them on the reliability, and the notebook prints the outcome of this claim under both selections
+      of runs. The deviation of reliability-5min-age on the poolings is corrected too.
 findings:
 - kind: selection_undocumented
   about: data
@@ -942,7 +964,7 @@ findings:
     subjects have more runs than Table 1 has intervals (sub-03, 06, 08, 14, 22, 24, 26, 27, 28, 29, 30),
     and nothing marks the ones the paper left out. The largest difference is sub-22, with 11 runs against
     5; its runs 1 and 2 have a ripple band RMS of 13.73 and 5.31 uV on Fp1-F3 where the others have 1.33
-    to 1.77. Six of the paper's findings change outcome with the runs used when the channel stays that
+    to 1.77. Seven of the paper's findings change outcome with the runs used when the channel stays that
     of Table 1, and four more when the busiest channel of all runs goes with them.
 - kind: metadata_insufficient
   about: data

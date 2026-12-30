@@ -20,7 +20,7 @@ oscillations (HFOs).
 | 10-min reliability does not differ with age | Reproduced (assumption) |
 | Reliability increases with the rate | Reproduced (assumption) |
 | 5-min reliability is higher in younger children | Reproduced (assumption, at the threshold, depends on the seed) |
-| 5-min reliability is lower than 10-min reliability | Reproduced (assumption); a change to partially reproduced is proposed |
+| 5-min reliability is lower than 10-min reliability | Partially reproduced (assumption, depends on the seed) |
 | Median frequency, duration and amplitude | Reproduced (assumption) |
 | Frequency decreases with age | Reproduced (assumption) |
 | Duration and amplitude do not change with age | Reproduced |
@@ -45,10 +45,14 @@ when 10-min intervals are formed. A reader amended the claims file to let this d
 deposited runs and pooled products, they would be partially reproduced and not reproduced. With it kept and Table 1's intervals,
 the first meets all three values and the second shows no significant difference, so both would be reproduced.
 
-The comparison of 5-min with 10-min reliability rests on pooling the random products over a patient's pairs. Its criterion
-asks for the readings of the two claims before it, which for 5 min is the percentile per pair. Under the claim's seed 8 patients then
-reach 100% where 9 to 11 are within tolerance, so partially reproduced is proposed, for a third round to settle. Four other
-seeds and the limit of many permutations give 9.
+The 5-min reliability is lower than the 10-min one (P = 0.0062), and 8 patients reach 100% with 5-min intervals where 9
+to 11 are within tolerance, so that claim is partially reproduced. Its criterion asks for the readings of the two claims
+before it, which are the percentile per pair for 5 min and the pooled one for 10 min. Of the five seeds
+run, only the claim's own gives a short count. The four others and the limit of many permutations give 9, which would be reproduced, and so would Table 1's
+intervals (11) and pooled products for both lengths (9). The outcome was changed from reproduced after a third verification round.
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+reasoning and the differences from the paper's method.
 
 Checks made, which found no problem: ages and sexes against Table 1, the units, index base and filter
 (the stored RMS of the events is recovered from the EEG), the first 10 s of the first run against the raw recording
