@@ -1,13 +1,14 @@
 """The tests of claims/isbell-2024.yaml, applied to the per-trial measures of oddball.process.
 
-A `reading` is a dict: pipeline, tones ('a1' or 'a2'), channels ('b1' all scalp or 'b2' the cluster), sample
-('S1' or 'S2'), and bad ('rule' or 'code4'). `table` gives one row per participant; the functions below it give
+A `reading` is a dict: pipeline, tones ('a1' or 'a2'), channels ('b1' all scalp, 'b2' the cluster, or 'b3' the 19
+channels that the paper's .erp files record), sample ('S1' or 'S2'), and bad ('rule', 'code4', or 'not visual', which
+leaves the rule out of the visual task). `table` gives one row per participant; the functions below it give
 the numbers and outcome of each claim, by the criterion's own rule."""
 import numpy as np
 import pandas as pd
 from scipy import stats
 
-from oddball import CLUSTER, CODE_BAD, SCALP, seed
+from oddball import CLUSTER, CODE_BAD, SCALP, TESTED, UNSHIFTED, seed
 
 ADOPTED = dict(pipeline="main", tones="a1", channels="b1", sample="S1", bad="rule")
 DPRIME = dict(low=0.005, missing="error", late="as given")
@@ -17,18 +18,19 @@ def trial_mask(r, reading):
     """Accepted trials of one recording, and the cluster channels used (criterion, steps 6 to 8)."""
     m, t, task = r["runs"][reading["pipeline"]], r["trials"], r["task"]
     cl = [SCALP.index(c) for c in CLUSTER[task]]
-    test = list(range(len(SCALP))) if reading["channels"] == "b1" else cl
+    test = {"b1": list(range(len(SCALP))), "b2": cl, "b3": [SCALP.index(c) for c in TESTED]}[reading["channels"]]
     rare = t["rare"].to_numpy()
     use = np.ones(len(t), bool) & m["inside"]
     if task == "auditory":
         if reading["tones"] == "a1":
             use &= rare | ~t["after_rare"].to_numpy()
     else:                                                    # correct, 200 to 1000 ms after the shifted code
-        use &= ((t["response"] == "S201") & (t["rt"] >= 200) & (t["rt"] <= 1000)).to_numpy()
+        rt = t["rt"] + (20 if reading["pipeline"] in UNSHIFTED.values() else 0)
+        use &= ((t["response"] == "S201") & (rt >= 200) & (rt <= 1000)).to_numpy()
     bad = []
     # share of frequent trials beyond +/-200 uV per channel, z over the tested channels (IDEA_MMN_08_1)
     loss = (m["absmax"][use & ~rare][:, test] > 200).mean(0) * 100
-    if loss.std() > 0:
+    if loss.std() > 0 and not (reading["bad"] == "not visual" and task == "visual"):
         z = (loss - loss.mean()) / loss.std(ddof=1)
         bad = [test[i] for i in np.flatnonzero((loss > 10) & (z >= 3.29))]
     if reading["bad"] == "code4" and task == "auditory":     # within the cluster, the code's four instead
@@ -36,6 +38,22 @@ def trial_mask(r, reading):
     keep = [c for c in test if c not in bad]
     ok = use & (m["absmax"][:, keep].max(1) <= 200) & (m["p2p"][:, keep].max(1) <= 125) & ~m["eog"]
     return ok, rare, [c for c in cl if c not in bad], [SCALP[c] for c in bad]
+
+
+def rejections(r, reading):
+    """Trials of one recording rejected by each criterion (a trial can fail several), and the channels at fault."""
+    m = r["runs"][reading["pipeline"]]
+    none = {**r, "runs": {reading["pipeline"]: {**m, "absmax": m["absmax"] * 0, "p2p": m["p2p"] * 0,
+                                                "eog": m["eog"] & False}}}
+    use = trial_mask(none, reading)[0]                              # the trials that are candidates
+    ok, _, _, bad = trial_mask(r, reading)
+    test = {"b1": SCALP, "b2": CLUSTER[r["task"]], "b3": TESTED}[reading["channels"]]
+    keep = [SCALP.index(c) for c in test if c not in bad]
+    over = ((m["absmax"][:, keep] > 200) | (m["p2p"][:, keep] > 125))[use]
+    by = {SCALP[c]: int(n) for c, n in zip(keep, over.sum(0)) if n}
+    return dict(candidates=int(use.sum()), accepted=int((ok & use).sum()), scalp=int(over.any(1).sum()),
+                **{k: int(v[use].sum()) for k, v in m["eye"].items()},
+                channels=" ".join(f"{k}:{v}" for k, v in sorted(by.items(), key=lambda t: -t[1])[:5]))
 
 
 def bsme(a, b, rng, n=10000):
@@ -57,7 +75,9 @@ def scores(r, reading, boot_seed=None):
     d.update(freq=f.mean(), rare=q.mean(), diff=q.mean() - f.mean())
     for name, x in (("freq", f), ("rare", q)):
         d[f"asme_{name}"] = x.mean(1).std(ddof=1) / np.sqrt(len(x))
-        d[f"asme_{name}_single"] = (x.std(0, ddof=1) / np.sqrt(len(x))).mean()
+        one = x.std(0, ddof=1) / np.sqrt(len(x))
+        d[f"asme_{name}_single"] = one.mean()
+        d.update({f"asme_{name}_{SCALP[c]}": v for c, v in zip(cl, one)})
     if boot_seed is not None:
         b = bsme(np.c_[q.mean(1), q], np.c_[f.mean(1), f], np.random.default_rng(boot_seed))
         d["bsme"], d["bsme_single"] = b[0], b[1:].mean()
@@ -96,12 +116,19 @@ def table(R, Q, reading=ADOPTED, boot_offset=0, boot=True, dp=DPRIME):
             if k == "p3b":
                 rows[sub]["dprime"], rows[sub]["hit"], rows[sub]["fa"] = dprime(r["trials"], **dp)
         d = pd.DataFrame.from_dict(rows, orient="index")
-        if reading["sample"] == "S2":                         # rules the paper states, see the notebook
-            if k == "p3b":
-                d = d[d.hit > 0.5]                            # performance at or below chance
+        if reading["sample"] == "S2":
+            # Assumptions, not rules the paper states in this form. The paper leaves out participants for
+            # "participant performance" (Methods, Participants) without a threshold; its OSF table says "Accuracy at
+            # or below chance", taken here as at most half of the rare stimuli correct. It leaves out aSME outliers
+            # that also show no discernible evoked potential; nobody looks at plots here, so every aSME outlier goes.
+            # reading["s2_rules"] turns either off.
+            rules = reading.get("s2_rules", ("hit", "asme"))
+            if k == "p3b" and "hit" in rules:
+                d = d[d.hit > 0.5]
             d = d.dropna(subset=["diff"])
-            z = lambda c: np.abs((d[c] - d[c].mean()) / d[c].std())
-            d = d[(z("asme_freq") <= 3.29) & (z("asme_rare") <= 3.29)]
+            if "asme" in rules:
+                z = lambda c: np.abs((d[c] - d[c].mean()) / d[c].std())
+                d = d[(z("asme_freq") <= 3.29) & (z("asme_rare") <= 3.29)]
         out = out.join(d.rename(columns=lambda c: c if c == "dprime" else f"{k}_{c}"))
     has = out[["mmn_diff", "p3b_diff"]].notna()
     out["n_tasks"] = has.sum(1)
@@ -178,6 +205,11 @@ def evaluate(T, edu="parent_edu"):
             k = sum(near(a, b, c) for a, b, c in zip(v, (1.16, 1.72, 0.61, 1.02, 0.87, 1.75),
                                                      (0.12, 0.17, 0.06, 0.10, 0.09, 0.18)))
             out[name] = (REP if k == 6 else PART if k >= 3 else NOT, v)
+            if not tag and "p3b_asme_freq_Pz" in T:           # diagnosis: the paper's visual aSME column is Pz
+                w = v[:4] + [T["p3b_asme_freq_Pz"].mean(), T["p3b_asme_rare_Pz"].mean()]
+                j = sum(near(a, b, c) for a, b, c in zip(w, (1.16, 1.72, 0.61, 1.02, 0.87, 1.75),
+                                                         (0.12, 0.17, 0.06, 0.10, 0.09, 0.18)))
+                out["erp-data-quality (visual aSME at Pz)"] = (REP if j == 6 else PART if j >= 3 else NOT, w)
             c = corr(T["mmn_bsme" + tag], T["p3b_bsme" + tag])
             out["mmn-p3b-data-quality-correlation" + (" (single channels)" if tag else "")] = (
                 three(c["r"], 0.31, 0.031, c["p"], 1), [c["r"], c["p"], c["n"]])
@@ -228,6 +260,7 @@ def outlier_effects(T, edu="parent_edu"):
 
 
 def outlier(T, edu="parent_edu"):
+    """Outcome, then the lowest z of d', the number below -3.29, and whether the effects hold without the lowest."""
     V = T[T["p3b_diff"].notna()]
     z = (V.dprime - V.dprime.mean()) / V.dprime.std()
     n = int((z < -3.29).sum())

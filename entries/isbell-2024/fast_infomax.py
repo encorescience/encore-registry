@@ -1,9 +1,11 @@
 """Extended infomax ICA, compiled. The algorithm of EEGLAB's runica(extended) and of its port
 mne.preprocessing.infomax: the same updates, sign estimation, annealing, stopping and restart rules, written as
 one numba loop because the Python one takes minutes on recordings whose component signs keep changing. The
-learning rate and its annealing step are mne's (0.01 / log(p^2), 0.9); the limit on weight changes (1e9, factor
-0.8) is runica's, and mne's extra stop after 20 small angles, which runica lacks, is left out. The notebook
-compares it with mne's version on recordings of the dataset."""
+learning rate and its annealing step default to mne's (0.01 / log(p^2), 0.9), not runica's (0.00065 /
+log(channels), 0.98 for extended ICA), which the caller can pass (oddball.fit_ica, settings="runica"). The limit
+on weight changes (1e9, factor 0.8) is runica's, and mne's extra stop after 20 small angles, which runica lacks,
+is left out. The main notebook compares it with mne's version on four recordings, and the seeds notebook compares
+the two settings on 21. It was not compared with EEGLAB's own program, which needs MATLAB."""
 import math
 
 import numba as nb

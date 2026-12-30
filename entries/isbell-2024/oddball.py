@@ -3,6 +3,7 @@
 Everything is read from the pinned snapshot 2.0.0 into memory. Where a parameter comes from:
 
 - "criterion": the claim's criterion in claims/isbell-2024.yaml, which cites the Methods and the OSF scripts.
+- "erp files": the paper's averaged .erp files on OSF, whose history records the calls that made them.
 - "code": the paper's scripts on OSF (https://osf.io/43h75/), read for a detail the criterion names but
   does not spell out. The script is named beside the parameter.
 - "assumption" / "standard choice": said where it is made.
@@ -42,6 +43,9 @@ SCALP = [c for c in CHANNELS if c not in EYE + MASTOID]          # 26 recorded s
 PRE_ICA = [c for c in SCALP if c not in ("Fp1", "Fp2")]          # criterion, step 3
 CLUSTER = {"auditory": ["Fz", "F3", "F4", "FC1", "FC2", "C3", "C4"], "visual": ["Pz", "P3", "P4"]}
 WINDOW = {"auditory": (125, 225), "visual": (300, 600)}          # ms, criterion
+# The 19 channels the paper tested for artifacts, as the processing history in its .erp files on OSF records them
+# (pop_artextval and pop_artmwppth, 'Channel', [2 3 6:8 11:14 16:19 22:24 27:29]); see read_erpsets.
+TESTED = "Fz F3 FC5 FC1 C3 CP5 CP1 Pz P3 O1 Oz O2 P4 CP6 CP2 C4 FC6 FC2 F4".split()
 CODE_BAD = {"COCOA_033": "C3", "COCOA_052": "C4", "COCOA_076": "Fz", "COCOA_079": "FC1"}  # IDEA_MMN_08_6
 TIMES = np.arange(-100, 400) * 1000 / FS                         # 500 samples, -200 to 798 ms
 IX = {c: i for i, c in enumerate(CHANNELS)}
@@ -88,6 +92,60 @@ def read_osf_table():
     digest = hashlib.sha256(b).hexdigest()
     assert digest.startswith(OSF_SHA256_START), digest
     return pd.read_csv(io.BytesIO(b), encoding="utf-8-sig"), digest
+
+
+def read_erpsets():
+    """The paper's averaged .erp files on OSF, one per participant and task, read for what they record of the
+    paper's own processing: the bins, the channels tested for artifacts, and the trials accepted. Their
+    amplitudes and errors are set beside the ones computed here and enter no outcome. Returns a table with one
+    row per file and the sha256 over all files in the order of their names."""
+    import hashlib
+    import re
+    from concurrent.futures import ThreadPoolExecutor
+    from scipy.io import loadmat
+    api = "https://api.osf.io/v2/nodes/43h75/files/osfstorage/"
+
+    def ls(url):
+        while url:
+            j = json.loads(_get(url))
+            yield from j["data"]
+            url = j["links"].get("next")
+
+    def walk(url):
+        for d in ls(url):
+            if d["attributes"]["kind"] == "folder":
+                yield from walk(d["relationships"]["files"]["links"]["related"]["href"])
+            elif d["attributes"]["name"].endswith(".erp"):
+                yield d["attributes"]["name"], d["links"]["download"]
+
+    names = sorted(walk(api))
+    with ThreadPoolExecutor(8) as ex:
+        blobs = list(ex.map(lambda f: _get(f[1]), names))
+    rows = []
+    for (name, _), b in zip(names, blobs):
+        E = loadmat(io.BytesIO(b), squeeze_me=True, struct_as_record=False)["ERP"]
+        text = "\n".join(str(h) for h in E.history)
+        spec = re.search(r"pop_artextval\( EEG , 'Channel', \[([^\]]*)\]", text).group(1)
+        ch = [i for p in spec.split() for i in (range(int(p.split(":")[0]), int(p.split(":")[-1]) + 1))]
+        task = "auditory" if "TONE" in name else "visual"
+        rare, freq = (0, 1) if task == "auditory" else (2, 3)      # visual: the bins of correct trials
+        a, b2 = WINDOW[task]
+        w = (np.asarray(E.times) >= a) & (np.asarray(E.times) <= b2)
+        labels = [str(c.labels) for c in E.chanlocs]
+        row = dict(ID=name.rsplit("_", 1)[0], task=task, bins=" | ".join(str(s).strip() for s in E.bindescr),
+                   tested=" ".join(labels[i - 1] for i in ch), n_freq=int(E.ntrials.accepted[freq]),
+                   n_rare=int(E.ntrials.accepted[rare]))
+        dq = E.dataquality[2]                                      # ERPLAB's aSME in windows of 100 ms
+        k = [i for i, (s, e) in enumerate(np.atleast_2d(dq.times)) if s >= a - 25 and e <= b2 + 25 and s < b2]
+        for c in (*CLUSTER[task], "Cluster"):
+            for lab, bin_ in (("freq", freq), ("rare", rare)):
+                i = labels.index(c)
+                row[f"amp_{lab}_{c}"] = float(E.bindata[i, w, bin_].mean())
+                row[f"sem_{lab}_{c}"] = float(E.binerror[i, w, bin_].mean())
+                row[f"asme100_{lab}_{c}"] = float(dq.data[i][k][:, bin_].mean())
+        row["wave"] = np.stack([E.bindata[labels.index("Cluster"), ::5, b] for b in (freq, rare)])
+        rows.append(row)
+    return pd.DataFrame(rows), hashlib.sha256(b"".join(blobs)).hexdigest()
 
 
 # ---------------------------------------------------------------- questionnaire
@@ -232,20 +290,28 @@ def block_size(n):
     return int(np.ceil(min(5 * np.log(n), 0.3 * n)))        # runica's default
 
 
-def fit_ica(y, rank, rng_seed):
-    """Extended infomax ICA, as pop_runica(EEG, 'extended', 1) (IDEA_MMN_04, IDEA_P3b_04): runica's block size,
-    and its stop at a weight change of 1e-6 (up to 32 channels) or 512 steps. See fast_infomax.py. Returns the
-    unmixing (components x channels) and mixing matrices and the log of the fit. The random draws are the order
-    of the samples and those of the kurtosis estimate."""
+def fit_ica(y, rank, rng_seed, settings="mne"):
+    """Extended infomax ICA, the algorithm of pop_runica(EEG, 'extended', 1) (IDEA_MMN_04, IDEA_P3b_04), with
+    runica's block size and its stop at a weight change of 1e-6 (up to 32 channels) or 512 steps. See
+    fast_infomax.py. It is not runica in every setting:
+    - settings="mne" (the main version) takes the learning rate and annealing step of mne's port, 0.01 / log(p^2)
+      and 0.9, on data whitened to unit variance;
+    - settings="runica" (variant `runica`) takes those of runica.m for extended ICA, 0.00065 / log(channels) and
+      0.98, on data sphered to twice unit variance, as runica.m does after its own PCA step.
+    Returns the unmixing (components x channels) and mixing matrices and the log of the fit. The random draws are
+    the order of the samples and those of the kurtosis estimate."""
     from fast_infomax import infomax
     y = y - y.mean(1, keepdims=True)
     white = whiten(y, rank)
-    W, steps, restarts, ok = infomax((white @ y).T, block_size(y.shape[1]), seed=rng_seed)
+    how = {}
+    if settings == "runica":
+        white, how = 2 * white, dict(l_rate=0.00065 / np.log(len(y)), anneal_step=0.98)
+    W, steps, restarts, ok = infomax((white @ y).T, block_size(y.shape[1]), seed=rng_seed, **how)
     unmix = W @ white
     return unmix, np.linalg.pinv(unmix), dict(steps=steps, restarts=restarts, converged=ok)
 
 
-def fit_mne(y, rank, rng_seed):
+def fit_mne(y, rank, rng_seed, settings="mne"):
     """The same fit by mne.preprocessing.infomax, to check fast_infomax."""
     from mne.preprocessing import infomax
     y = y - y.mean(1, keepdims=True)
@@ -329,9 +395,9 @@ def _step_flag(e, thr, win, step, span=(-200, 800)):
     return out
 
 
-def measure(x, unmix, mixing, act, ica_ix, drop, tr, task, waves):
+def measure(x, unmix, mixing, act, ica_ix, drop, tr, task, waves, shift=10):
     """Remove components, epoch, and return per-trial measures (criterion, steps 5 to 8)."""
-    st = tr["sample"].to_numpy() + 10                       # codes shifted 20 ms later
+    st = tr["sample"].to_numpy() + shift                    # codes shifted 20 ms (10 samples) later
     ok = (st - 100 >= 0) & (st + 400 <= x.shape[1])
     st = np.where(ok, st, 200)
     e = _epochs(x, st)                                      # channels x trials x time
@@ -341,26 +407,34 @@ def measure(x, unmix, mixing, act, ica_ix, drop, tr, task, waves):
         e[ica_ix] -= np.einsum("ck,knt->cnt", mixing[:, drop], _epochs(act[drop], st))
     veog, heog = e[IX["VER"]] - e[IX["Fp2"]], e[IX["HER"]] - e[IX["HEL"]]
     scalp = e[[IX[c] for c in SCALP]]
-    out = dict(inside=ok, absmax=np.abs(scalp).max(-1).T.astype("f4"), p2p=np.ptp(scalp, axis=-1).T.astype("f4"),
-               eog=_p2p_flag(veog, 150, 200, 50) | _step_flag(heog, 64, 100, 10))
+    out = dict(inside=ok, absmax=np.abs(scalp).max(-1).T.astype("f4"), p2p=np.ptp(scalp, axis=-1).T.astype("f4"))
+    eye = {"blink, corrected": _p2p_flag(veog, 150, 200, 50), "saccade, corrected": _step_flag(heog, 64, 100, 10)}
     if task == "visual":
-        out["eog"] |= _p2p_flag(veog0, 150, 175, 10, (-25, 225)) | _step_flag(heog0, 32, 100, 10, (-50, 250))
+        eye["blink at onset, uncorrected"] = _p2p_flag(veog0, 150, 175, 10, (-25, 225))
+        eye["saccade at onset, uncorrected"] = _step_flag(heog0, 32, 100, 10, (-50, 250))
+    out["eye"], out["eog"] = eye, np.any(list(eye.values()), axis=0)
     a, b = WINDOW[task]
     w = slice(int(np.floor((a + 200) / 2 + 0.5)), int(np.floor((b + 200) / 2 + 0.5)) + 1)
     out["score"] = scalp[..., w].mean(-1).T.astype("f4")    # trials x 26 scalp channels
-    if waves:                                               # cluster channels at 100 Hz, for plots only
+    if waves:                                               # cluster channels, every fifth sample, for plots
         c = scalp[[SCALP.index(k) for k in CLUSTER[task]]]
-        out["wave"] = c.reshape(*c.shape[:2], 100, 5).mean(-1).transpose(1, 0, 2).astype("f4")
+        out["wave"] = c[..., ::5].transpose(1, 0, 2).astype("f4")
     return out
 
 
-PIPELINES = {  # name: (filter, ICA channels, component rule, seed offset)
+PIPELINES = {  # name: (filter, ICA channels, component rule, seed offset); `runica` differs in the ICA's settings
     "main": ("methods", "all", "methods", 0),
     "filter": ("code", "all", "methods", 0),
     "ica29": ("methods", "nomast", "methods", 0),
     "code": ("code", "nomast", "code", 0),
+    "runica": ("methods", "all", "methods", 0),
     "seed1000": ("methods", "all", "methods", 1000), "seed2000": ("methods", "all", "methods", 2000),
     "seed3000": ("methods", "all", "methods", 3000), "seed4000": ("methods", "all", "methods", 4000)}
+
+
+# Variants without the 20 ms shift of the visual codes: pipeline -> name of the variant. The auditory codes are shifted
+# in both. The paper's .erp files show that its visual epochs were not shifted (the notebook compares the waveforms).
+UNSHIFTED = {"main": "noshift", "code": "as run"}
 
 
 def process(files, sub, task, pipelines=("main",), fitter=fit_ica):
@@ -385,11 +459,16 @@ def process(files, sub, task, pipelines=("main",), fitter=fit_ica):
             _, chans, rule, off = PIPELINES[p]
             use = [c for c in CHANNELS if chans == "all" or c not in MASTOID]
             ix = [IX[c] for c in use]
-            unmix, mixing, fit = fitter(x[ix][:, keep], len(use) - (chans == "all"), seed(claim, off))
+            unmix, mixing, fit = fitter(x[ix][:, keep], len(use) - (chans == "all"), seed(claim, off),
+                                       "runica" if p == "runica" else "mne")
             act = unmix @ x[ix]
             prob = iclabel(act, mixing, use)
             drop = eye_components(prob, rule)
-            res["runs"][p] = measure(x, unmix, mixing, act, ix, drop, tr, task, p == "main")
+            res["runs"][p] = measure(x, unmix, mixing, act, ix, drop, tr, task, p in UNSHIFTED)
+            if p in UNSHIFTED:                              # the same data with the visual codes left where they are
+                q = UNSHIFTED[p]
+                res["runs"][q] = (res["runs"][p] if task == "auditory" else
+                                  measure(x, unmix, mixing, act, ix, drop, tr, task, True, shift=0))
             res["log"][p] = dict(kept=float(keep.mean()), bad_pre=bad, dropped=len(drop), **fit)
             if p == "main":                                 # same decomposition, other component rules
                 d2 = eye_components(prob, "code")
