@@ -113,6 +113,11 @@ def _l2(G, Gv, c, cv, ev0, n_x, n_l, delta, h):
     last_j, last_d = -1, 0.0
     n_active = n_x
     d2 = delta * delta
+    low = np.empty(n_x)            # the lowest value of the diagonal for each predictor
+    for p in range(n_x):
+        low[p] = G[p * n_l, p * n_l]
+        for i in range(p * n_l, (p + 1) * n_l):
+            low[p] = min(low[p], G[i, i])
     for it in range(100000):
         if ev < best:
             best = ev
@@ -133,12 +138,15 @@ def _l2(G, Gv, c, cv, ev0, n_x, n_l, delta, h):
         bj, bv = -1, np.float64(BIG)
         for p in range(n_x):
             if active[p]:
-                m, mj = np.float32(-1.0), 0
+                m, mj = np.float32(0), p * n_l
+                gp = g[p * n_l:(p + 1) * n_l]
                 # the diagonal is close to constant within a predictor, so the largest |g| gives the step
-                for i in range(p * n_l, (p + 1) * n_l):
-                    a = abs(g[i])
-                    if a > m:
-                        m, mj = a, i
+                for i in range(n_l):
+                    m = max(m, abs(gp[i]))
+                if -2 * delta * m + d2 * low[p] >= bv:      # not better than the best so far, wherever its lag
+                    continue
+                while abs(g[mj]) != m:
+                    mj += 1
                 val = -2 * delta * m + d2 * G[mj, mj]
                 if val < bv:
                     bv, bj = val, mj
@@ -488,18 +496,31 @@ def _evaluate(H, Y, x, ranges, n_l, lag0, out):
     for k in range(ranges.shape[0]):
         n_t = max(n_t, ranges[k, 1] - ranges[k, 0])
     for s in prange(H.shape[0]):
-        q = np.empty(n_t, np.float32)
+        q, used = np.empty(n_t, np.float32), np.flatnonzero(H[s])
         for k in range(ranges.shape[0]):
             a, b = ranges[k]
             n = b - a
             q[:] = 0
-            for c in range(H.shape[1]):
-                w = H[s, c]
-                if w != 0:
-                    lag = c % n_l + lag0
-                    xx = x[c // n_l, a - lag:b - lag]
-                    for i in range(n):
-                        q[i] += w * xx[i]
+            for i0 in range(0, n, 2048):         # in blocks that stay in the fast memory, four weights at a time
+                qq, j = q[i0:min(i0 + 2048, n)], 0
+                m = len(qq)
+                while j + 4 <= len(used):
+                    c0, c1, c2, c3 = used[j], used[j + 1], used[j + 2], used[j + 3]
+                    w0, w1, w2, w3 = H[s, c0], H[s, c1], H[s, c2], H[s, c3]
+                    o0, o1, o2, o3 = (a + i0 - c0 % n_l - lag0, a + i0 - c1 % n_l - lag0,
+                                      a + i0 - c2 % n_l - lag0, a + i0 - c3 % n_l - lag0)
+                    x0, x1 = x[c0 // n_l, o0:o0 + m], x[c1 // n_l, o1:o1 + m]
+                    x2, x3 = x[c2 // n_l, o2:o2 + m], x[c3 // n_l, o3:o3 + m]
+                    for i in range(m):
+                        qq[i] += w0 * x0[i] + w1 * x1[i] + w2 * x2[i] + w3 * x3[i]
+                    j += 4
+                while j < len(used):
+                    c0 = used[j]
+                    w0, o0 = H[s, c0], a + i0 - c0 % n_l - lag0
+                    x0 = x[c0 // n_l, o0:o0 + m]
+                    for i in range(m):
+                        qq[i] += w0 * x0[i]
+                    j += 1
             y = Y[s, a:b]
             s0 = s1 = s2 = s3 = s4 = s5 = s6 = s7 = np.float32(0)
             for i in range(n):

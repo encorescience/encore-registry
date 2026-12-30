@@ -13,7 +13,7 @@ audiobook recordings of Brodbeck et al. (2022), read from
 | Variance explained by the full model (2.9%, r = 0.25) | Partially reproduced |
 | The first phoneme needs no predictors of its own | Reproduced |
 | Phoneme surprisal improves the model in single words | Reproduced |
-| The surprisal effect lies in the superior temporal gyrus | Partially reproduced |
+| The surprisal effect lies in the superior temporal gyrus | Partially reproduced (a change to reproduced is proposed) |
 | Cohort entropy does not improve the model in single words | Reproduced |
 | Surprisal explains more than entropy in single words | Reproduced |
 | The outcomes do not depend on the exclusions | Blocked: data missing |
@@ -51,14 +51,21 @@ from the paper's method, is [`attempts/gaston-2023-01.yaml`](../../attempts/gast
 
 The paper fits its models on the l1 error at every source. For computing time the maps and the deciding
 values here use the squared error, and the l1 error is used beside it at a coarser grid of sources, in
-the region of interest and for the response to surprisal. The maps were not run on the l1 error.
+the region of interest and for the response to surprisal. The maps were not run on the l1 error. Five
+outcomes in the region of interest depend on which error decides: the effect size of surprisal and the
+ratio in single words, the effect sizes in continuous speech with all data and with the matched amount
+of data, and the ratio with the matched amount of data. The mean ratio of entropy to surprisal is unstable, because participants with a small surprisal
+value dominate it.
 
 - `region_of_interest.ipynb`: effect sizes, hemispheres and ratios in the region of interest, for the
-  single words and the audiobook. It takes about 45 minutes.
-- `single_words.ipynb`: behaviour, maps and response functions for the single words. It takes about 58
-  minutes.
-- `continuous_speech.ipynb`: the predictors, timing and maps of the audiobook. It takes about 30 minutes
-  (an estimate).
+  single words and the audiobook. It took 73 minutes.
+- `single_words.ipynb`: behaviour, maps and response functions for the single words. It took 66 minutes.
+- `single_words_variants.ipynb`: short and long words, and the region of interest without ICA and with
+  another edge detector. It took 42 minutes.
+- `continuous_speech.ipynb`: the predictors, timing and maps of the audiobook. It took 40 minutes, in the
+  run before the last revision.
+- `arithmetic.py`: fixes the instruction set and the number of threads, so that runs on
+  different x86 processors with AVX2 should give the same numbers.
 - `meg.py`: reads KIT recordings in FIF from OpenNeuro as a stream, cleans them (temporal signal space
   separation, filter, ICA) and builds the source space and inverse operator on the FreeSurfer average
   brain.

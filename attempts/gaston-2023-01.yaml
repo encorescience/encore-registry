@@ -58,12 +58,12 @@ outcomes:
   notebook: single_words.ipynb
   output: claim:methods-full-model-performance
   measured:
-  - 3.7
+  - 3.71
   - 0.249
-  notes: The correlation at the best source is 0.249. The explained variability there is 3.70% of the
+  notes: The correlation at the best source is 0.249. The explained variability there is 3.71% of the
     l1 norm (D5 a) and 6.78% of the squares (D5 b), both above 2.9 +/- 0.29. With the 0.6 power scale
     the values are 3.74%, 6.84% and 0.251. With the l1 error, at the coarser grid in the region where
-    surprisal matters, they are 3.67%, 6.71% and 0.248.
+    surprisal matters, they are 3.68%, 6.72% and 0.248.
   deviations:
   - Whole-area maps come from boosting on the squared error; the paper's l1 error at all 3,317 sources
     would take many hours and was not run.
@@ -77,15 +77,15 @@ outcomes:
     are assumptions, and can move the maxima of maps. The midline regions left out were listed here, as
     the paper names them only in part.
   - The noise covariance comes from the empty-room recording without temporal signal space separation,
-    which the paper does not describe. With it, the source time courses of the region correlate at 0.99
-    or more in the median and 0.94 at the lowest.
+    which the paper does not describe. With it, the source time courses of the region of interest correlate
+    at 0.996 or more in the median and 0.945 at the lowest.
 - claim: methods-first-phoneme-not-separate
   outcome: reproduced
   notebook: single_words.ipynb
   output: claim:methods-first-phoneme-not-separate
-  notes: One-tailed p for the split model being better is at least 0.999 under all five seeds (l1-norm
-    metric) and 0.994 with squares. The split model is worse, two-tailed p at most 0.0004 (l1 norm) and
-    0.0015 (squares).
+  notes: One-tailed p for the split model being better is 1.000 under all five seeds (l1-norm metric)
+    and 0.996 with squares. The split model is worse, two-tailed p at most 0.0003 (l1 norm) and 0.0006
+    (squares).
   seed_sensitive: false
   deviations:
   - Whole-area maps come from boosting on the squared error; the paper's l1 error at all 3,317 sources
@@ -103,9 +103,9 @@ outcomes:
   outcome: reproduced
   notebook: single_words.ipynb
   output: claim:fig3a-surprisal-improves-model
-  notes: p = 0.0001 one-tailed and 0.0002 two-tailed, largest t = 6.35, and at most 0.0004 in all readings
-    of D3 to D6 and all seeds (printed bound 0.001). In the region of interest the gain is positive in
-    18 of 18 participants, t(17) = 6.25, and without ICA too.
+  notes: p = 0.0001 one-tailed and 0.0002 two-tailed, largest t = 5.71, and at most 0.0008 in all readings
+    of D3 to D6 and all seeds. In the region of interest the gain is positive in 18 of 18 participants,
+    t(17) = 6.13, and without ICA in 18 of 18, t(17) = 5.91 (single_words_variants.ipynb).
   seed_sensitive: false
   deviations:
   - Whole-area maps come from boosting on the squared error; the paper's l1 error at all 3,317 sources
@@ -123,12 +123,14 @@ outcomes:
   outcome: partially_reproduced
   notebook: single_words.ipynb
   output: claim:fig3a-surprisal-in-stg
-  notes: Main reading, 56 of 110 left and 71 of 108 right sources of the superior temporal gyrus are significant
-    (reading a), and the peak of the map lies in the right precentral gyrus, 34 mm from the superior temporal
-    and Heschl's gyri, so reading b fails. Reading a holds in every variant. The peak lies in Heschl's
-    gyrus only with vowel stress kept (D3 b), which would be reproduced. In the first run the peak of
-    the main reading lay in Heschl's gyrus, so its place is a near tie. The outcome was changed from reproduced
-    in round 1.
+  notes: Main reading, 55 of 110 left and 71 of 108 right sources of the superior temporal gyrus are significant
+    (reading a), and the peak of the map, t = 5.71, lies in Heschl's gyrus on the right (reading b), so
+    both hold. Reading a holds in every variant. Reading b holds in four of six; it fails for the 0.6
+    power scale with the l1 norm (precentral, 26 mm away) and for stress kept with squares (middle temporal,
+    11 mm away). The place is a near tie, with a largest t of 5.46 outside these gyri, and it stays in
+    them in 14 of 18 maps made without one participant. The run behind the round 1 revision had the peak
+    in precentral cortex, which is why the outcome was changed to partially reproduced then. That outcome
+    is kept here because no outcome may change in round 2, and the change to reproduced is proposed.
   assumed: true
   deviations:
   - Vowel stress stripped (D3 a), linear spectrograms (D4 a) and the l1-norm metric (D5 a) are assumed
@@ -145,20 +147,30 @@ outcomes:
   - The forward model has one layer and the inverse depth weighting 0.8. These are the software's defaults,
     are assumptions, and can move the maxima of maps. The midline regions left out were listed here, as
     the paper names them only in part.
-  - The ICA solution varies slightly between runs, which moves results in the second decimal and can move
-    the place of a near-tied maximum.
+  - The ICA stops at a slightly different solution on processors with other instruction sets, and a few
+    of the fits on the squared error change with rounding, which can move the place of a near-tied maximum.
+    The module arithmetic.py now fixes the instruction set and the number of threads.
+  proposed:
+    outcome: reproduced
+    reason: In the main reading (stress stripped, linear scale, l1 norm) both parts of the criterion hold.
+      Significant sources lie in the superior temporal gyrus of both hemispheres, and the peak of the
+      map lies in Heschl's gyrus. The outputs reviewed in round 2 and the new run, on fixed arithmetic,
+      agree on this, and the verifier would give reproduced, resting on an assumption. The outcome would
+      rest on the main reading, since the peak lies elsewhere in two of the six readings, and the cell
+      claim:fig3a-surprisal-in-stg shows how near the tie is.
 - claim: fig3a-entropy-no-improvement
   outcome: reproduced
   notebook: single_words.ipynb
   output: claim:fig3a-entropy-no-improvement
-  notes: p = 0.213 one-tailed (0.205 to 0.213 over seeds; paper 0.260), and 0.08 to 0.32 in four other
-    readings. The 0.6 power scale with squares gives 0.017, at three sources, which would be not reproduced.
-    The two-tailed p on the l1-norm metric is 0.008 because entropy lowers the prediction at some sources
-    (lowest t = -5.67). In the region of interest alone the gain is above 0, d = 0.55, p = 0.032.
+  notes: p = 0.177 one-tailed (0.177 to 0.181 over seeds; paper 0.260), and 0.054 to 0.237 in the five
+    other readings, so no reading gives an improvement. The closest is the 0.6 power scale with squares,
+    0.0543. The two-tailed p on the l1-norm metric is 0.004 because entropy lowers the prediction at some
+    sources (lowest t = -5.69). In the region of interest alone the gain is above 0, d = 0.53, p = 0.037.
   seed_sensitive: false
   deviations:
-  - Linear spectrograms (D4 a) and the l1-norm metric (D5 a) are assumed. With the 0.6 power scale and
-    the squared metric together entropy improves the model.
+  - Linear spectrograms (D4 a) and the l1-norm metric (D5 a) are assumed. No reading reverses the outcome
+    in the present run, but the 0.6 power scale and the squared metric together give p = 0.0543, near
+    the threshold.
   - Whole-area maps come from boosting on the squared error; the paper's l1 error at all 3,317 sources
     would take many hours and was not run.
   - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
@@ -175,14 +187,15 @@ outcomes:
   outcome: reproduced
   notebook: single_words.ipynb
   output: claim:fig3-surprisal-greater-than-entropy
-  notes: p = 0.017 one-tailed (0.015 to 0.018 over seeds) and 0.035 two-tailed (paper 0.007). Every reading
-    is below 0.05 except the 0.6 power scale with squares, two-tailed, p = 0.079.
+  notes: p = 0.0185 one-tailed (0.0173 to 0.0201 over seeds) and 0.0369 two-tailed (paper 0.007). Every
+    one-tailed test is below 0.05. Two two-tailed tests are not, both with the 0.6 power scale, 0.0597
+    (l1 norm) and 0.0869 (squares).
   assumed: true
   seed_sensitive: false
   deviations:
   - Linear spectrograms (D4 a) are assumed, since this paper states no transform, and the one-tailed test
-    on the l1-norm metric is the claims file's deciding reading. One combination of the other readings
-    is not significant.
+    on the l1-norm metric is the claims file's deciding reading. With the 0.6 power scale the two-tailed
+    test is not significant.
   - Whole-area maps come from boosting on the squared error; the paper's l1 error at all 3,317 sources
     would take many hours and was not run.
   - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
@@ -214,12 +227,12 @@ outcomes:
   output: claim:results-predictor-correlation-continuous
   measured: 0.476
   notes: r = 0.476 with stress stripped and 0.474 with stress kept over 27,810 phonemes, against 0.41
-    +/- 0.041. In development, words listed in SUBTLEX only gave 0.509 and 0.505, and each distinct word
-    once 0.431 and 0.435 (within tolerance, but not the claim's phonemes). 195 of 7,129 spoken words are
-    not in SUBTLEX. The same code gives the printed value for the single words, and the phoneme counts
-    match the paper, so the difference lies in the lexicon or its handling of words, which the paper does
-    not describe. These numbers are from the first executed run (round 1). The second run was stopped
-    during this notebook for lack of time.
+    +/- 0.041. Words listed in SUBTLEX only give 0.509 and 0.505, and each distinct word once 0.431 and
+    0.435 (within tolerance, but not the claim's phonemes). 195 of 7,129 spoken words are not in SUBTLEX.
+    The same code gives the printed value for the single words, and the phoneme counts match the paper,
+    so the difference lies in the lexicon or its handling of words, which the paper does not describe.
+    The numbers are those of the complete run reviewed in round 2. This notebook was not executed again
+    after the last changes to the helper modules, for time.
   deviations:
   - The audiobook data were read from OpenNeuro ds007870, snapshot 1.3.4, in place of Dryad doi:10.5061/dryad.nvx0k6dv0,
     whose files need an account. The phoneme counts equal the printed ones.
@@ -229,11 +242,18 @@ outcomes:
   outcome: reproduced
   notebook: region_of_interest.ipynb
   output: claim:fig3b-effect-size-surprisal-single
-  measured: 1.49
-  notes: d = 1.49 (STG label, l1 norm), 1.54 (squares), 1.45 and 1.52 (with Heschl's gyrus). The l1 error
-    at the coarser grid gives 1.51, 1.51, 1.43 and 1.41. With vowel stress kept d is 1.47 to 1.57 (l1
-    error 1.29 to 1.38), and with the 0.6 power scale 1.34 to 1.40, below the tolerance.
+  measured: 1.51
+  notes: d = 1.506 with squares (STG label) and 1.502 (with Heschl's gyrus), within 1.62 +/- 0.162. On
+    the l1-norm metric d is 1.456 and 1.429, just below the tolerance, which starts at 1.458. The criterion
+    asks for one reading. The l1 error at the coarser grid gives 1.359 to 1.434 and the 0.6 power scale
+    1.337 to 1.390, all below the tolerance, which would be partially reproduced. With vowel stress kept
+    d is 1.441 to 1.559 (l1 error 1.239 to 1.342).
   deviations:
+  - Boosting on the squared error decides here, where the paper uses the l1 error. This is an assumption,
+    made because the squared error could be fitted at all sources of the region, as the average of the
+    paper needs. All four readings on the l1 error are below the tolerance.
+  - Linear spectrograms (D4 a) are assumed, since this paper states no transform. All four readings with
+    the 0.6 power scale are below the tolerance.
   - Boosting on the squared error at all sources of the region decides. The paper's l1 error was used
     at the 46 of its 184 sources that lie on a coarser grid (ico-3), for computing time, and is reported
     beside it.
@@ -246,14 +266,16 @@ outcomes:
   - The forward model has one layer and the inverse depth weighting 0.8. These are the software's defaults,
     are assumptions, and can move the maxima of maps. The midline regions left out were listed here, as
     the paper names them only in part.
+  assumed: true
 - claim: fig3b-effect-size-entropy-single
   outcome: partially_reproduced
   notebook: region_of_interest.ipynb
   output: claim:fig3b-effect-size-entropy-single
-  measured: 0.56
-  notes: d = 0.56, 0.70, 0.56 and 0.70 in the readings of D7 and D5, and 0.52 to 0.61 on the l1 error,
-    outside 0.39 +/- 0.039 and below 0.8. With vowel stress kept, the squared error on the l1-norm metric
-    gives 0.40 and 0.38, within tolerance, which would be reproduced; the l1 error gives 0.50 to 0.59.
+  measured: 0.54
+  notes: d = 0.541, 0.683, 0.547 and 0.690 in the readings of D7 and D5, and 0.517 to 0.606 on the l1
+    error, outside 0.39 +/- 0.039 and below 0.8. With vowel stress kept, the squared error on the l1-norm
+    metric gives 0.426 and 0.403, within tolerance, which would be reproduced; the l1 error gives 0.526
+    to 0.597.
   deviations:
   - Vowel stress stripped (D3 a) is assumed, since it gives the printed correlation of the predictors.
     The outcome changes with stress kept on the squared error.
@@ -274,8 +296,8 @@ outcomes:
   outcome: reproduced
   notebook: region_of_interest.ipynb
   output: claim:fig3-roi-hemispheres-single
-  notes: Surprisal t(17) = -0.18, p = 0.857; entropy t(17) = 0.02, p = 0.988. The smallest p over all
-    readings and both errors is 0.106.
+  notes: Surprisal t(17) = -0.17, p = 0.866; entropy t(17) = 0.06, p = 0.954. The smallest p over all
+    readings and both errors is 0.175.
   deviations:
   - Boosting on the squared error at all sources of the region decides. The paper's l1 error was used
     at the 46 of its 184 sources that lie on a coarser grid (ico-3), for computing time, and is reported
@@ -293,8 +315,8 @@ outcomes:
   outcome: reproduced
   notebook: region_of_interest.ipynb
   output: claim:fig3-roi-hemispheres-continuous
-  notes: Surprisal t(11) = -1.68, p = 0.120; entropy t(11) = 0.41, p = 0.692. The smallest p over all
-    readings and both errors is 0.086.
+  notes: Surprisal t(11) = -1.68, p = 0.121; entropy t(11) = 0.41, p = 0.688. The smallest p over all
+    readings and both errors is 0.085.
   deviations:
   - Boosting on the squared error at all sources of the region decides. The paper's l1 error was used
     at the 46 of its 184 sources that lie on a coarser grid (ico-3), for computing time, and is reported
@@ -309,17 +331,20 @@ outcomes:
   notebook: region_of_interest.ipynb
   output: claim:fig3b-ratio-single-words
   measured:
-  - 0.29
-  - 0.61
-  notes: Mean 0.29, SD 0.61 (STG label, l1 norm); the other readings give means of 0.25 to 0.37 and SDs
-    of 0.58 to 0.60. The mean is outside 0.10 +/- 0.14 and the SD within tolerance. The l1 error gives
-    means of 0.22 to 0.40. With vowel stress kept the squared error gives means of -0.01, 0.19 and 0.15,
-    within tolerance, with SDs outside it, which would be partially reproduced. The l1 error with stress
-    kept (STG label, l1 norm) gives 0.24 and 0.63, at the edge of the tolerance; unrounded, 0.244 in development,
-    the mean is just outside. The ratio is unstable, with means from -0.69 to 1.82 over all variants.
+  - 0.31
+  - 0.65
+  notes: Mean 0.305, SD 0.648 (STG label, l1 norm); the other readings give means of 0.256 to 0.388 and
+    SDs of 0.593 to 0.640. The means are outside 0.10 +/- 0.14 and the SDs within tolerance. Other choices
+    bring the mean into tolerance with an SD outside it, which would be partially reproduced. These are
+    the l1 error with the label and metric of the paper (0.126, SD 1.246) or with Heschl's gyrus (0.017,
+    SD 1.627), stress kept on the squared error (-0.002, 0.201 and 0.151), and the 0.6 power scale with
+    the STG label and the l1 norm (0.104, SD 0.938). The mean is unstable, since small surprisal values
+    dominate it. On the l1 error with Heschl's gyrus and squares it is -49.826 here and was 61.39 in the
+    run reviewed in round 2.
   deviations:
-  - Vowel stress stripped (D3 a) is assumed, since it gives the printed correlation of the predictors.
-    With stress kept some means are within tolerance.
+  - Vowel stress stripped (D3 a), the linear scale (D4 a) and the squared error are assumed. Stress stripped
+    gives the printed correlation of the predictors, and the squared error could be fitted at all sources.
+    The l1 error, stress kept and the 0.6 power scale each bring some means within tolerance.
   - Boosting on the squared error at all sources of the region decides. The paper's l1 error was used
     at the 46 of its 184 sources that lie on a coarser grid (ico-3), for computing time, and is reported
     beside it.
@@ -335,11 +360,12 @@ outcomes:
   assumed: true
 - claim: results-syllables-surprisal-greater
   outcome: partially_reproduced
-  notebook: single_words.ipynb
+  notebook: single_words_variants.ipynb
   output: claim:results-syllables-surprisal-greater
-  notes: Multisyllabic words t(17) = 4.07, p = 0.0008; monosyllabic words t(17) = 1.31, p = 0.208, in
-    the same direction. On the l1 error, p = 0.0015 and 0.275. Both definitions of a monosyllabic word
-    (436 and 435 words; the paper counts 453), both labels and both metrics agree.
+  notes: Multisyllabic words t(17) = 4.20, p = 0.0006; monosyllabic words t(17) = 1.30, p = 0.209, in
+    the same direction. On the l1 error, p = 0.0008 and 0.127. Over all versions the multisyllabic p is
+    at most 0.0053 and the monosyllabic p 0.094 to 0.310. Both definitions of a monosyllabic word (436
+    and 435 words; the paper counts 453), both labels and both metrics agree.
   deviations:
   - The squared error is used at all sources of the region of interest in both syllable readings, and
     the paper's l1 error at the coarser grid for reading (a) only.
@@ -357,8 +383,9 @@ outcomes:
   notebook: continuous_speech.ipynb
   output: claim:fig3d-continuous-surprisal
   notes: p = 0.0002 one-tailed, largest t = 7.08, and at most 0.0015 in all readings. All 4,096 sign changes
-    of the 12 listeners are used, so no seed enters. These numbers are from the first executed run (round
-    1). The second run was stopped during this notebook for lack of time.
+    of the 12 listeners are used, so no seed enters. The numbers are those of the complete run reviewed
+    in round 2. This notebook was not executed again after the last changes to the helper modules, for
+    time. Listener 01 alone was run again outside the notebook and agreed with it.
   deviations:
   - Whole-area maps come from boosting on the squared error; the paper's l1 error at all 3,317 sources
     would take many hours and was not run.
@@ -371,9 +398,10 @@ outcomes:
   outcome: reproduced
   notebook: continuous_speech.ipynb
   output: claim:fig3d-continuous-entropy
-  notes: p = 0.0002 one-tailed, largest t = 9.54, and at most 0.0010 in all readings. All 4,096 sign changes
-    are used. These numbers are from the first executed run (round 1). The second run was stopped during
-    this notebook for lack of time.
+  notes: p = 0.0002 one-tailed, largest t = 9.59, and at most 0.0010 in all readings. All 4,096 sign changes
+    are used. The numbers are those of the complete run reviewed in round 2. This notebook was not executed
+    again after the last changes to the helper modules, for time. Listener 01 alone was run again outside
+    the notebook and agreed with it.
   deviations:
   - Whole-area maps come from boosting on the squared error; the paper's l1 error at all 3,317 sources
     would take many hours and was not run.
@@ -386,16 +414,18 @@ outcomes:
   outcome: not_reproduced
   notebook: continuous_speech.ipynb
   output: claim:fig3-continuous-surprisal-entropy-equal
-  notes: Two-tailed p = 0.027 (one-tailed 0.013) with surprisal larger at 68 right-hemisphere sources;
-    squares 0.022. With the 0.6 power scale p = 0.050 (0.0503) and 0.053, which would be reproduced, so
-    the scale decides the outcome. The paper prints 0.720. All 4,096 sign changes are used. In the region
-    of interest surprisal exceeds entropy with p of 0.002 to 0.004 under every reading, scale and error.
-    These numbers are from the first executed run (round 1). The second run was stopped during this notebook
-    for lack of time.
+  notes: Two-tailed p = 0.0278 (one-tailed 0.0139) with surprisal larger at 70 right-hemisphere sources;
+    squares 0.0215. With the 0.6 power scale p = 0.0493 on the l1 norm, just below the threshold, and
+    0.0527 on squares, which would be reproduced. The paper prints 0.720. All 4,096 sign changes are used.
+    In the region of interest surprisal exceeds entropy with p of 0.002 to 0.006 under every reading,
+    scale and error. The numbers are those of the complete run reviewed in round 2. This notebook was
+    not executed again after the last changes to the helper modules, for time. Listener 01 alone was run
+    again outside the notebook and agreed with it.
   assumed: true
   deviations:
   - Linear spectrograms (D4 a) are assumed, as this paper states no transform. The papers it builds on
-    use the power 0.6. The outcome changes with the 0.6 power scale.
+    use the power 0.6. With that scale the outcome depends on the metric, and only squares would give
+    reproduced.
   - Whole-area maps come from boosting on the squared error; the paper's l1 error at all 3,317 sources
     would take many hours and was not run.
   - The audiobook data were read from OpenNeuro ds007870, snapshot 1.3.4, in place of Dryad doi:10.5061/dryad.nvx0k6dv0,
@@ -410,10 +440,16 @@ outcomes:
   measured:
   - 2.02
   - 1.83
-  notes: d = 2.02 for surprisal and 1.83 for entropy (STG label, l1 norm); 1.98 and 1.79 with squares.
-    With Heschl's gyrus entropy is 1.96 and 1.93, outside its tolerance. On the l1 error at the coarser
-    grid surprisal is within tolerance (1.93 to 2.03) and entropy above it (1.96 to 2.13).
+  notes: d = 2.017 for surprisal and 1.829 for entropy (STG label, l1 norm); 1.982 and 1.792 with squares.
+    With Heschl's gyrus entropy is 1.953 and 1.930, outside its tolerance. On the l1 error at the coarser
+    grid surprisal is within tolerance (1.940 to 2.033) and entropy above it (1.960 to 2.132). With stress
+    kept surprisal is below it (1.817 to 1.888). Either would be partially reproduced.
   deviations:
+  - Boosting on the squared error decides here, where the paper uses the l1 error. This is an assumption,
+    made because the squared error could be fitted at all sources of the region, as the average of the
+    paper needs. On the l1 error entropy is above its tolerance.
+  - Vowel stress stripped (D3 a) is assumed, since it gives the printed correlation of the predictors
+    in the single words. With stress kept surprisal is below its tolerance.
   - Boosting on the squared error at all sources of the region decides. The paper's l1 error was used
     at the 46 of its 184 sources that lie on a coarser grid (ico-3), for computing time, and is reported
     beside it.
@@ -422,19 +458,20 @@ outcomes:
   - The ICA components removed are those stored with the audiobook data.
   - Recordings were reduced to 250 Hz before temporal signal space separation, with a correlation limit
     of 0.9 and a 10 s buffer; the paper gives no parameters beyond the method's name.
+  assumed: true
 - claim: fig3bc-ratio-higher-continuous
   outcome: not_reproduced
   notebook: region_of_interest.ipynb
   output: claim:fig3bc-ratio-higher-continuous
   measured: 0.44
-  notes: Mean 0.44 (SD 0.27) for continuous speech against 0.29 (SD 0.61) for single words, t(28) = 0.77,
-    p = 0.449. The other readings, with stress kept, the 0.6 power scale and the l1 error, give p of 0.096
-    or more. The direction is the paper's; neither the test nor the mean (0.68 +/- 0.13) holds. In development,
-    not shown in the notebook, the l1 error at the coarser grid with the 0.6 power scale gave p = 0.032
-    to 0.063 and means of up to 0.58, which would be reproduced.
+  notes: Mean 0.438 (SD 0.27) for continuous speech against 0.30 (SD 0.65) for single words, t(28) = 0.67,
+    p = 0.507. The other readings, with stress kept, the 0.6 power scale and the l1 error, give p of 0.101
+    or more and continuous means of at most 0.492. The direction is the paper's; neither the test nor
+    the mean (0.68 +/- 0.13) holds. The l1 error with the 0.6 power scale was not run in the notebook,
+    for time, so its result is not known.
   deviations:
-  - Linear spectrograms (D4 a) are assumed. The outcome may change with the 0.6 power scale on the l1
-    error.
+  - Linear spectrograms (D4 a) and the squared error are assumed. The 0.6 power scale was run on the squared
+    error only, so whether it changes the outcome on the l1 error is not known.
   - Boosting on the squared error at all sources of the region decides. The paper's l1 error was used
     at the 46 of its 184 sources that lie on a coarser grid (ico-3), for computing time, and is reported
     beside it.
@@ -455,12 +492,12 @@ outcomes:
   measured:
   - 1.31
   - 1.58
-  notes: d = 1.31 for surprisal (within tolerance) and 1.58 for entropy (outside 1.36 +/- 0.136), both
-    lower than with the full data (2.02 and 1.83). The coarser grid with Heschl's gyrus (l1 error, l1
-    norm, 1.32 and 1.43; squared error, 1.31 and 1.45) and vowel stress kept (1.34 and 1.48) have both
-    within tolerance, which would be reproduced. Without listeners 04, 05 and 06, whose segments 6 and
-    7 last up to 1.27 s longer by their triggers, the values are 1.43 and 1.71. In development the responses
-    showed that the extra time comes after the speech.
+  notes: d = 1.310 for surprisal (within tolerance) and 1.577 for entropy (outside 1.36 +/- 0.136), both
+    lower than with the full data (2.017 and 1.829). The coarser grid with Heschl's gyrus (l1 error 1.321
+    and 1.425, squared error 1.310 and 1.450, on the l1 norm) and vowel stress kept (1.338 and 1.476)
+    have both within tolerance, which would be reproduced. Without listeners 04, 05 and 06, whose segments
+    6 and 7 last up to 1.27 s longer by their triggers, the values are 1.429 and 1.717. The responses
+    show that the extra time comes after the speech (continuous_speech.ipynb, segment-timing).
   deviations:
   - Vowel stress stripped (D3 a) and the squared error at all sources are assumed to stand for the paper's
     analysis. The outcome changes with some of the other combinations.
@@ -478,11 +515,20 @@ outcomes:
   notebook: region_of_interest.ipynb
   output: claim:fig4-ratio-higher-matched
   measured: 1.11
-  notes: Mean 1.11 (SD 0.89) for segments 5 and 6 against 0.29 for single words, t(28) = 2.98, p = 0.006.
-    Every reading of D3, D4, D5 and D7 at all sources, and the l1 error, give p of 0.005 to 0.027. Without
-    listeners 04, 05 and 06, t(25) = 3.19, p = 0.004. The squared error at the coarser grid is not significant,
-    since one single-word participant has a ratio of 27.67 there.
+  notes: Mean 1.106 (SD 0.89) for segments 5 and 6 against 0.30 for single words, t(28) = 2.86, p = 0.008.
+    The other readings of D5 and D7 on the squared error give p of 0.005 to 0.023, and stress kept 0.009
+    to 0.012, with means within 1.01 +/- 0.21. Without listeners 04, 05 and 06, t(25) = 3.02, p = 0.006.
+    The 0.6 power scale is significant (p of 0.007 to 0.037) with means of 1.359 to 1.553, outside the
+    tolerance, which would be partially reproduced. On the l1 error p is 0.013 and 0.038 (l1 norm) and
+    0.196 and 0.417 (squares), so two of four readings are not significant. The squared error at the coarser
+    grid is not significant (p of 0.319 to 0.916), since one single-word participant has a ratio of 10.90
+    there.
   deviations:
+  - Boosting on the squared error decides here, where the paper uses the l1 error. This is an assumption,
+    made because the squared error could be fitted at all sources of the region, as the average of the
+    paper needs. On the l1 error two of four readings are not significant.
+  - Linear spectrograms (D4 a) are assumed, since this paper states no transform. With the 0.6 power scale
+    the mean ratio is above the tolerance.
   - Boosting on the squared error at all sources of the region decides. The paper's l1 error was used
     at the 46 of its 184 sources that lie on a coarser grid (ico-3), for computing time, and is reported
     beside it.
@@ -495,6 +541,7 @@ outcomes:
     by frontal weight and kurtosis), because the paper removed components by inspection and lists none
     (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
     and is an assumption.
+  assumed: true
 - claim: fig5a-two-peaks
   outcome: reproduced
   notebook: single_words.ipynb
@@ -503,12 +550,12 @@ outcomes:
   - 90
   - 360
   notes: Average of the hemispheres, maxima at 90 and 360 ms (reading a), midpoints at half height at
-    90 and 355 ms (reading b). Left 90 and 360 ms, right 150 and 320 ms. The l1 error and source units
+    110 and 355 ms (reading b). Left 90 and 360 ms, right 150 and 320 ms. The l1 error and source units
     give the same maxima in the average.
   deviations:
   - The response functions are those fitted on the squared error. The l1 error was used at the sources
     of the region on a coarser grid (ico-3); there the two correlate at 0.81 to 0.92 per participant and
-    0.965 in the average.
+    0.964 in the average.
   - The mirror-symmetric region was built with FreeSurfer's left-right registered spheres in place of
     the fsaverage_sym brain.
   - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
@@ -537,7 +584,7 @@ outcomes:
     file's measure).
   - The response functions are those fitted on the squared error. The l1 error was used at the sources
     of the region on a coarser grid (ico-3); there the two correlate at 0.81 to 0.92 per participant and
-    0.965 in the average.
+    0.964 in the average.
   - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
     by frontal weight and kurtosis), because the paper removed components by inspection and lists none
     (Methods, Data Preprocessing). The number of components (40 after PCA, picard) is not given either
@@ -547,19 +594,20 @@ outcomes:
   - The forward model has one layer and the inverse depth weighting 0.8. These are the software's defaults,
     are assumptions, and can move the maxima of maps. The midline regions left out were listed here, as
     the paper names them only in part.
-  - The ICA solution varies slightly between runs, which moves results in the second decimal and can move
-    the place of a near-tied maximum.
+  - The ICA stops at a slightly different solution on processors with other instruction sets, and a few
+    of the fits on the squared error change with rounding, which can move the place of a near-tied maximum.
+    The module arithmetic.py now fixes the instruction set and the number of threads.
 - claim: fig5c-current-directions
   outcome: reproduced
   notebook: single_words.ipynb
   output: claim:fig5c-current-directions
-  notes: Left +0.0158 at 90 ms and -0.0110 at 360 ms; right +0.0037 and -0.0059, with the same signs without
+  notes: Left +0.0160 at 90 ms and -0.0110 at 360 ms; right +0.0037 and -0.0060, with the same signs without
     centring (D8 b), on the l1 error and in source units. At the right hemisphere's own early maximum,
     150 ms, the current already points down.
   deviations:
   - The response functions are those fitted on the squared error. The l1 error was used at the sources
     of the region on a coarser grid (ico-3); there the two correlate at 0.81 to 0.92 per participant and
-    0.965 in the average.
+    0.964 in the average.
   - The mirror-symmetric region was built with FreeSurfer's left-right registered spheres in place of
     the fsaverage_sym brain.
   - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
@@ -575,14 +623,14 @@ outcomes:
   outcome: reproduced
   notebook: single_words.ipynb
   output: claim:fig5c-early-peak-not-significant-right
-  notes: Right hemisphere, 0 to 100 ms, smallest p = 0.082 at 60 ms (0.078 to 0.082 over seeds), 0.223
-    without centring. The l1 error gives 0.071 and source units 0.078. The squared error at the coarser
-    grid alone gives 0.036. Left hemisphere, smallest p = 0.0006 at 70 ms.
+  notes: Right hemisphere, 0 to 100 ms, smallest p = 0.077 at 60 ms (0.072 to 0.077 over seeds), 0.208
+    without centring. The l1 error gives 0.085 and source units 0.070. The squared error at the coarser
+    grid alone gives 0.042. Left hemisphere, smallest p = 0.0006 at 70 ms.
   seed_sensitive: false
   deviations:
   - The response functions are those fitted on the squared error. The l1 error was used at the sources
     of the region on a coarser grid (ico-3); there the two correlate at 0.81 to 0.92 per participant and
-    0.965 in the average.
+    0.964 in the average.
   - The mirror-symmetric region was built with FreeSurfer's left-right registered spheres in place of
     the fsaverage_sym brain.
   - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
@@ -598,14 +646,14 @@ outcomes:
   outcome: not_reproduced
   notebook: single_words.ipynb
   output: claim:fig5c-no-hemisphere-difference
-  notes: Smallest p = 0.022 at 110 ms (0.022 to 0.027 over seeds), 0.013 without centring; the paper prints
-    0.063 at 70 ms. The l1 error gives 0.016 and source units 0.020. The squared error at the coarser
-    grid gives 0.053 with centring and 0.034 without.
+  notes: Smallest p = 0.025 at 110 ms (0.025 to 0.029 over seeds), 0.016 without centring; the paper prints
+    0.063 at 70 ms. The l1 error gives 0.018 and source units 0.025. The squared error at the coarser
+    grid gives 0.064 with centring and 0.033 without.
   seed_sensitive: false
   deviations:
   - The response functions are those fitted on the squared error. The l1 error was used at the sources
     of the region on a coarser grid (ico-3); there the two correlate at 0.81 to 0.92 per participant and
-    0.965 in the average.
+    0.964 in the average.
   - The mirror-symmetric region was built with FreeSurfer's left-right registered spheres in place of
     the fsaverage_sym brain.
   - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
@@ -624,8 +672,8 @@ outcomes:
   notes: With both readings of D8 the largest weight lies in Heschl's gyrus on the right and in the supramarginal
     gyrus on the left, 11 mm from the superior temporal and Heschl's gyri, whose own largest weight is
     99% of it. On the l1 error it is superior temporal on the left and postcentral on the right. In source
-    units neither maximum lies in those labels, which would be not reproduced. Of the region, 25% (left)
-    and 23% (right) lies in those labels. The mean current points forward and up.
+    units neither maximum lies in those labels, which would be not reproduced. Of the region, 24% (left)
+    and 22% (right) lies in those labels. The mean current points forward and up.
   assumed: true
   deviations:
   - Normalized units are assumed for Figure 5D, whose units the paper does not give. The outcome changes
@@ -634,7 +682,7 @@ outcomes:
     (the claims file's measure).
   - The response functions are those fitted on the squared error. The l1 error was used at the sources
     of the region on a coarser grid (ico-3); there the two correlate at 0.81 to 0.92 per participant and
-    0.965 in the average.
+    0.964 in the average.
   - The mirror-symmetric region was built with FreeSurfer's left-right registered spheres in place of
     the fsaverage_sym brain.
   - Artifact components were chosen by a rule (cardiac by regular peaks at 45 to 110 per minute, ocular
@@ -646,8 +694,9 @@ outcomes:
   - The forward model has one layer and the inverse depth weighting 0.8. These are the software's defaults,
     are assumptions, and can move the maxima of maps. The midline regions left out were listed here, as
     the paper names them only in part.
-  - The ICA solution varies slightly between runs, which moves results in the second decimal and can move
-    the place of a near-tied maximum.
+  - The ICA stops at a slightly different solution on processors with other instruction sets, and a few
+    of the fits on the squared error change with rounding, which can move the place of a near-tied maximum.
+    The module arithmetic.py now fixes the instruction set and the number of threads.
 findings:
 - kind: data_missing
   severity: major
@@ -683,10 +732,10 @@ findings:
   fixed_in: 1.1.0
   notebook: single_words.ipynb
   output: finding-versions
-  statement: Snapshot 1.0.0, the version the paper cites, has no word, probe or response columns in its
-    event tables, so a trigger cannot be linked to the word that was played. Snapshot 1.1.0 adds them.
-    Its change log also says that corrupted MEG files were fixed, and all 18 word recordings differ between
-    the two; what was wrong with the earlier files was not examined.
+  statement: Snapshot 1.0.0, the version the paper cites, has no word, probe or response columns in the
+    event tables of all 18 participants, so a trigger cannot be linked to the word that was played. Snapshot
+    1.1.0 adds them. Its change log also says that corrupted MEG files were fixed, and all 18 word recordings
+    differ between the two; what was wrong with the earlier files was not examined.
 - kind: other
   about: data
   severity: minor
@@ -728,7 +777,7 @@ verifications:
       against a 2.61 to 3.19% range. The l1 fits already reach 3.21% inside the ROI, and a maximum over
       all sources cannot be lower (SW [20]).
     response: No change of outcome. The l1 error was run beyond the region of interest, where it gives
-      3.67% and r = 0.248. Problems 8 to 10, the removed components are tabled and drawn, the noise is
+      3.68% and r = 0.248. Problems 8 to 10, the removed components are tabled and drawn, the noise is
       compared with and without signal space separation and the wrong docstring corrected, and the depth
       weighting is listed as an assumption.
   - claim: methods-first-phoneme-not-separate
@@ -750,15 +799,15 @@ verifications:
     reason: 'STG sources are significant in every reading. The map''s peak lies in Heschl''s gyrus in
       3 of 6 readings, including the main one, and in precentral cortex in the other 3 (SW [27]). Borderline:
       the main reading alone gives "reproduced".'
-    response: Accepted, changed to partially_reproduced. In the new run the peak of the main reading itself
-      lies in precentral cortex, and only the readings with stress kept have it in Heschl's gyrus.
+    response: Accepted, changed to partially_reproduced. In the run made then the peak of the main reading
+      lay in precentral cortex. Later runs have it in Heschl's gyrus (see round 2).
   - claim: fig3a-entropy-no-improvement
     agrees: true
     outcome: reproduced
     reason: Deciding one-tailed test p = 0.22 (SW [29]). The closest reading (power scale, squares) gives
       p = 0.0502.
-    response: No change of outcome. In the new run the closest reading (power scale, squares) falls to
-      p = 0.017, so the outcome is now marked as resting on an assumption.
+    response: No change of outcome. In the run made then the closest reading (power scale, squares) fell
+      to p = 0.017 (0.054 in later runs), so the outcome is now marked as resting on an assumption.
   - claim: fig3-surprisal-greater-than-entropy
     agrees: true
     outcome: reproduced
@@ -790,14 +839,15 @@ verifications:
     response: Problem 3. The paper's l1 error is now fitted with an exact solver at a coarser grid of
       sources, beside the squared error. The author found that the earlier l1 solver was inexact, so the
       l1 numbers of round 1 are withdrawn. Stress kept was run with both errors, the power scale with
-      the squared error only. The outcome holds with d = 1.49.
+      the squared error only. The outcome holds with d = 1.51 on squares, and is below the tolerance on
+      the l1 error (see round 2).
   - claim: fig3b-effect-size-entropy-single
     agrees: true
     outcome: partially_reproduced
     reason: l1 fits give d = 0.58 to 0.65, outside 0.39 ± 0.039 but below 0.8. The stress-kept lexicon,
       fitted on l2 only, gives 0.41 and 0.38 (SW [37]).
-    response: Problem 1. Stress kept was run on the l1 error at the coarser grid and gives 0.50 to 0.59,
-      outside tolerance. The squared error still gives 0.40 and 0.38, so the outcome is kept and marked
+    response: Problem 1. Stress kept was run on the l1 error at the coarser grid and gives 0.53 to 0.60,
+      outside tolerance. The squared error still gives 0.43 and 0.40, so the outcome is kept and marked
       as resting on an assumption. Problem 3. The paper's l1 error is now fitted with an exact solver
       at a coarser grid of sources, beside the squared error. The author found that the earlier l1 solver
       was inexact, so the l1 numbers of round 1 are withdrawn.
@@ -816,7 +866,7 @@ verifications:
     outcome: not_reproduced
     reason: l1 fits give M = 0.31 to 0.38, outside 0.10 ± 0.14. The SD of 0.58 matches (SW [41]). Some
       l2 variants bring the mean into range, but none brings both.
-    response: Problem 1. Stress kept was run on the l1 error, with a mean of 0.24 at the edge of the tolerance.
+    response: Problem 1. Stress kept was run on the l1 error, with a mean of 0.35, outside the tolerance.
       The outcome is kept and marked as resting on an assumption. Problem 3. The paper's l1 error is now
       fitted with an exact solver at a coarser grid of sources, beside the squared error. The author found
       that the earlier l1 solver was inexact, so the l1 numbers of round 1 are withdrawn.
@@ -859,24 +909,25 @@ verifications:
     agrees: true
     outcome: not_reproduced
     reason: t(28) = 0.61 to 1.13, p ≥ 0.27. Continuous M = 0.51, against 0.68 ± 0.13 (CS [25]).
-    response: Problem 2. The test between experiments is now shown for stress kept (p of 0.096 or more)
-      and the power scale (0.38 or more) on the squared error, the same reading in both experiments. A
-      development fit of the power scale on the l1 error reached p = 0.032, which is stated, and the outcome
-      is marked as resting on an assumption.
+    response: Problem 2. The test between experiments is now shown for stress kept (p of 0.101 or more)
+      and the power scale (0.19 or more) on the squared error, the same reading in both experiments. The
+      power scale was not run on the l1 error in the notebook, and the outcome is marked as resting on
+      an assumption.
   - claim: fig4-effect-sizes-matched
     agrees: true
     outcome: partially_reproduced
     reason: 'l1 fits: surprisal d = 1.36 is within tolerance, entropy 1.64 is not. Both are below the
       full-data values of 2.03 and 1.86 (CS [27]).'
     response: Problem 5. A timing check of segments 5, 6 and 7 in every listener was added to the audiobook
-      notebook, and the results without listeners 04, 05 and 06 (1.43 and 1.71). Some other combinations
+      notebook, and the results without listeners 04, 05 and 06 (1.43 and 1.72). Some other combinations
       have both sizes within tolerance, so the outcome is marked as resting on an assumption.
   - claim: fig4-ratio-higher-matched
     agrees: true
     outcome: reproduced
     reason: M = 1.15, t(28) = 2.89, p = 0.007. All four D5/D7 readings hold (CS [29]).
-    response: Problem 5. The test holds without listeners 04, 05 and 06, p = 0.004. Problem 2. It holds
-      with stress kept and the power scale.
+    response: Problem 5. The test holds without listeners 04, 05 and 06, p = 0.006. Problem 2. The test
+      holds with stress kept and the power scale, though the mean is outside the tolerance with the power
+      scale.
   - claim: fig5a-two-peaks
     agrees: true
     outcome: reproduced
@@ -902,13 +953,13 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: Smallest p = 0.069 to 0.074. Left p = 0.0006 (SW [53]).
-    response: Problem 3. The l1 error gives p = 0.071 and source units 0.078. The outcome holds, with
+    response: Problem 3. The l1 error gives p = 0.085 and source units 0.070. The outcome holds, with
       a small margin that the notebook states.
   - claim: fig5c-no-hemisphere-difference
     agrees: true
     outcome: not_reproduced
     reason: p = 0.026 to 0.031 at 110 ms, significant from 100 to 120 ms in all five seeds (SW [55]).
-    response: Problem 3. The l1 error gives p = 0.016 and source units 0.020. The outcome holds.
+    response: Problem 3. The l1 error gives p = 0.018 and source units 0.025. The outcome holds.
   - claim: fig5d-dipole-auditory-cortex
     agrees: true
     outcome: partially_reproduced
@@ -917,3 +968,192 @@ verifications:
     response: Problem 6. In source units neither maximum lies in the labels, which would be not reproduced.
       The outcome is kept for normalized units, and the notes and the notebook state that it rests on
       them.
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The three executed notebooks with the conclusions (SW is single_words.ipynb, ROI
+    is region_of_interest.ipynb, CS is continuous_speech.ipynb, numbers in brackets are cell indices of
+    that round), the attempt record and the README. The verifier agreed with 29 outcomes and disagreed
+    with one. Its main point was that the conclusions and notes were not written from the printed outputs.
+    No finding is rated critical, so none was reviewed as such.
+  results:
+  - claim: behavior-probe-accuracy-all
+    agrees: true
+    outcome: blocked
+    reason: 18 participants archived (SW [12]).
+    response: No change.
+  - claim: behavior-probe-accuracy-included
+    agrees: true
+    outcome: reproduced
+    reason: 69.1%, 82.9% (SW [8]).
+    response: No change.
+  - claim: methods-full-model-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: r = 0.249; 3.71% and 6.78% (SW [25]).
+    response: Numbers rewritten from the new run. The noise comparison is now computed over the region
+      of interest for the median too, as the text said.
+  - claim: methods-first-phoneme-not-separate
+    agrees: true
+    outcome: reproduced
+    reason: p ≥ 0.996 one-tailed (SW [28]).
+    response: Numbers rewritten from the new run.
+  - claim: fig3a-surprisal-improves-model
+    agrees: true
+    outcome: reproduced
+    reason: p ≤ 0.0008 everywhere (SW [31]).
+    response: Numbers rewritten from the new run. The statement on the data without ICA is now backed
+      by single_words_variants.ipynb, where the gain is above 0 in 18 of 18 participants.
+  - claim: fig3a-surprisal-in-stg
+    agrees: false
+    outcome: reproduced
+    reason: The main reading peaks in Heschl's gyrus, 0 mm away, so both (a) and (b) hold (SW [35]). They
+      hold in 4 of 6 readings. They fail for power/l1 norm (precentral) and stress/squares (middle temporal).
+    response: Accepted. No outcome may change in round 2, so partially reproduced is kept and reproduced,
+      resting on an assumption, is written under proposed. The new run gives the same peak. The cell now
+      prints which part holds in each reading, the largest t inside and outside the two gyri, and the
+      place of the peak with each participant left out. The conclusion was rewritten.
+  - claim: fig3a-entropy-no-improvement
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.176 to 0.181; no reading ≤ 0.05, closest 0.054 (SW [38]). No printed reading reverses
+      it, so the stated reason for the assumption is gone.
+    response: The false statement is removed and the assumption reworded. The mark is kept because the
+      closest reading, p = 0.0543, is near the threshold.
+  - claim: fig3-surprisal-greater-than-entropy
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.0185 one-tailed, 0.037 two-tailed (SW [41]).
+    response: Numbers rewritten from the new run. The conclusion now names both two-tailed tests above
+      0.05.
+  - claim: results-exclusions-do-not-matter
+    agrees: true
+    outcome: blocked
+    reason: Excluded participants absent.
+    response: No change.
+  - claim: results-predictor-correlation-single-words
+    agrees: true
+    outcome: reproduced
+    reason: 0.389, 0.399 (SW [14]).
+    response: No change.
+  - claim: results-predictor-correlation-continuous
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.476, 0.474 (CS [7]).
+    response: The statement that the second run was stopped is removed.
+  - claim: fig3b-effect-size-surprisal-single
+    agrees: true
+    outcome: reproduced
+    reason: Rests on an unmarked assumption. The tolerance starts at 1.458 and the deciding value is at
+      or just below the edge, so the outcome rests on squares (1.51, 1.50). All four l1-error values (1.36
+      to 1.43) and all four power-scale values (1.34 to 1.39) are below tolerance, which would be partially
+      reproduced.
+    response: Accepted. The cell now prints three decimals, and the l1-norm value is 1.456, below the
+      edge. The measured value is now the one on squares, 1.51. The outcome is marked as resting on the
+      squared error and the linear scale.
+  - claim: fig3b-effect-size-entropy-single
+    agrees: true
+    outcome: partially_reproduced
+    reason: d = 0.54 to 0.69 (ROI [11]).
+    response: Numbers rewritten from the new run.
+  - claim: fig3-roi-hemispheres-single
+    agrees: true
+    outcome: reproduced
+    reason: Smallest p = 0.170 (ROI [14]).
+    response: Numbers rewritten from the new run. The smallest p is 0.175 there.
+  - claim: fig3-roi-hemispheres-continuous
+    agrees: true
+    outcome: reproduced
+    reason: Smallest p = 0.086 (ROI [17]).
+    response: Numbers rewritten from the new run. The smallest p is 0.085 there.
+  - claim: fig3b-ratio-single-words
+    agrees: true
+    outcome: not_reproduced
+    reason: Yes, on the squared error only. Marked as an assumption for vowel stress, but it also rests
+      on the squared error. The l1 error with the paper's own label and metric gives M = 0.12, SD = 1.24,
+      which would be partially reproduced.
+    response: Accepted. The assumption now names the squared error, and the linear scale too, since one
+      reading with the power scale has its mean within tolerance. The conclusion states that the mean
+      ratio is unstable and gives the ratios that dominate it.
+  - claim: results-syllables-surprisal-greater
+    agrees: true
+    outcome: partially_reproduced
+    reason: Multisyllabic p ≤ 0.0054; monosyllabic 0.095 to 0.309 (SW [47]).
+    response: Numbers rewritten from the new run. The claim moved to single_words_variants.ipynb, to shorten
+      single_words.ipynb.
+  - claim: fig3d-continuous-surprisal
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.0002 (CS [16]).
+    response: The statement that the run was stopped is removed.
+  - claim: fig3d-continuous-entropy
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.0002 (CS [19]).
+    response: The statement that the run was stopped is removed and the largest t corrected to 9.59.
+  - claim: fig3-continuous-surprisal-entropy-equal
+    agrees: true
+    outcome: not_reproduced
+    reason: Now firmer. p = 0.028 linear, 0.049 power, both l1 norm (CS [22]). The scale alone no longer
+      decides. Only power scale with squares (p = 0.0527) gives the other outcome.
+    response: Accepted. The conclusion, notes and assumption are reworded. The map test on the l1 error
+      was not run, for computing time, which is stated.
+  - claim: fig3c-effect-sizes-continuous
+    agrees: true
+    outcome: reproduced
+    reason: 2.02 and 1.83 (ROI [23]). Rests on an unmarked assumption. The l1 error puts entropy above
+      tolerance (1.96 to 2.13), and stress kept puts surprisal below it (1.82 to 1.89). Either would be
+      partially reproduced.
+    response: Accepted. Marked as resting on the squared error and on stress stripped, with both alternatives
+      stated.
+  - claim: fig3bc-ratio-higher-continuous
+    agrees: true
+    outcome: not_reproduced
+    reason: t(28) = 0.67, p = 0.51; smallest p 0.101 (ROI [26]).
+    response: Numbers rewritten from the new run. The development result for the l1 error with the power
+      scale is dropped from the text, since no output shows it. The test was not added, for computing
+      time.
+  - claim: fig4-effect-sizes-matched
+    agrees: true
+    outcome: partially_reproduced
+    reason: 1.31 and 1.58 (ROI [29]).
+    response: Numbers rewritten from the new run. The longer interval of three listeners is no longer
+      called unexplained.
+  - claim: fig4-ratio-higher-matched
+    agrees: true
+    outcome: reproduced
+    reason: M = 1.11, p = 0.008 (ROI [32]). Rests on an unmarked assumption. The power scale gives means
+      of 1.36 to 1.55, outside 1.01 ± 0.21, which would be partially reproduced. On the l1 error, two
+      of four readings are not significant.
+    response: Accepted. Marked as resting on the squared error and the linear scale. The false statement
+      that all other readings are significant is replaced.
+  - claim: fig5a-two-peaks
+    agrees: true
+    outcome: reproduced
+    reason: 90 and 360 ms (SW [52]).
+    response: The midpoints are corrected to 110 and 355 ms.
+  - claim: fig5b-peaks-in-stg
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 or 1 of 4 in every version (SW [55]).
+    response: No change.
+  - claim: fig5c-current-directions
+    agrees: true
+    outcome: reproduced
+    reason: +0.0160/−0.0110 left, +0.0037/−0.0060 right (SW [58]).
+    response: Numbers rewritten from the new run.
+  - claim: fig5c-early-peak-not-significant-right
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.077 (SW [61]).
+    response: Numbers rewritten from the new run.
+  - claim: fig5c-no-hemisphere-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: p = 0.025 (SW [64]).
+    response: Numbers rewritten from the new run.
+  - claim: fig5d-dipole-auditory-cortex
+    agrees: true
+    outcome: partially_reproduced
+    reason: Heschl's gyrus right, supramarginal left (SW [67]).
+    response: The shares of the region are corrected to 24% and 22%.

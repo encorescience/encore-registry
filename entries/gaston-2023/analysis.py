@@ -2,8 +2,10 @@
 
 `prepare_words` and `prepare_audiobook` take a recording from the archive to a source operator and cleaned sensor data
 (run in worker processes). The models (Methods, mTRF analysis) are fitted by `fit_words` and `fit_audiobook` (maps, squared
-error), `fit_response` (the TRF of surprisal, l1 error), and `words_roi` and `audiobook_roi` (region of interest, both errors).
+error), `fit_response` (the TRF of surprisal, l1 error), and `words_roi`, `words_variants` and `audiobook_roi` (region of
+interest, both errors).
 """
+import hashlib
 import json
 import multiprocessing
 import zlib
@@ -63,11 +65,17 @@ def _sensor(raw, noise_path, dataset, ica=None, exclude=()):
 
 def _noise_check(T, info, fwd, K, separated, x):
     """Correlation of the source time courses with those from noise that also had temporal signal space separation, over
-    100 s: median over all sources, and lowest in the region of interest."""
+    100 s: median and lowest over the sources of the region of interest."""
     a, b = K @ x[:, 2000:12000], T.operator(info, fwd, separated) @ x[:, 2000:12000]
     a, b = (v - v.mean(1, keepdims=True) for v in (a, b))
     r = (a * b).sum(1) / np.sqrt((a ** 2).sum(1) * (b ** 2).sum(1))
-    return float(np.median(r)), float(r[T.rois["stg+hg"]].min())
+    r = r[T.rois["stg+hg"]]
+    return float(np.median(r)), float(r.min())
+
+
+def _checksum(*arrays):
+    """Of the prepared data, to show that the notebooks, and two runs, fit the same numbers."""
+    return hashlib.md5(b"".join(np.ascontiguousarray(a).tobytes() for a in arrays)).hexdigest()[:8]
 
 
 def remove(raw, ica, exclude):
@@ -114,6 +122,7 @@ def prepare_words(s):
     for name, (d, e) in (("ica", cleaned), ("no ica", with_all)):
         out[name] = (T.operator(d.info, fwd, e), d.get_data(start=a, stop=a + n).astype(np.float32))
     out["noise"] = _noise_check(T, cleaned[0].info, fwd, *out["ica"][:1], separated, out["ica"][1])
+    out["checksum"] = _checksum(*out["ica"])
     out["components"] = dict(maps=ica.get_components()[:, ex], pos=pos, course=S)
     return out
 
@@ -142,7 +151,7 @@ def prepare_audiobook(s):
     names = [str(x).removesuffix(".0") for x in on.stimulus]
     return {"subject": s, "segments": names, "onsets": on.onset.values, "flat": flat, "excluded": ex, "scale": scale,
             "n_channels": len(cleaned[0].ch_names), "shared": len(set(ica.ch_names) & set(cleaned[0].ch_names)),
-            "K": K, "data": x, "room": room, "noise": _noise_check(T, cleaned[0].info, fwd, K, separated, x),
+            "K": K, "data": x, "checksum": _checksum(K, x), "room": room, "noise": _noise_check(T, cleaned[0].info, fwd, K, separated, x),
             "trace": cleaned[0]._data[0, 1000:61000].astype(np.float32)}
 
 
@@ -189,39 +198,26 @@ READINGS = {"main": FULL, "power": POWER + [W, P, S, H], "stress": LINEAR + [W, 
 MODELS = (("full", ()), ("-S", (S, S_STRESS)), ("-H", (H, H_STRESS)))
 
 
-def fit_words(p, X, unsaturated, T):
-    """Models of one participant at all sources, squared error. Keys: (reading, model, solver). In the region of interest
-    only: the models with separate predictors for short and long words (both errors), and, on the squared error, edge
-    detection without saturation (predictors `unsaturated`) and the data without ICA."""
+def fit_words(p, X, T):
+    """Models of one participant at all sources, squared error. Keys: (reading, model, solver)."""
     roi = np.flatnonzero(T.rois["stg+hg"])
-    coarse = roi[T.coarse[roi]]
-    D = trf.Design([X], 5)
     K, x = p["ica"]
-    Y, scale = D.place(K, [x])
-    F = trf.Fit(D, Y, coarse)
     out = {}
-    for r, rows in READINGS.items():
-        for name, drop in MODELS:
-            out[r, name, "l2"] = F.model(without(rows, *drop), keep_h=[S] if (r, name) == ("main", "full") else ())
-    out["main", "full", "l2"]["scale"] = scale
-    out["main", "first", "l2"] = F.model(LINEAR + [W, P] + FIRST)
-    names = ("full", "-S mono", "-S multi", "-H mono", "-H multi")
-    for k, extra in SYLL.items():
-        models = [without(LINEAR + [W, P] + extra, d) for d in [None] + extra]
-        for name, rows in zip(names, models):
-            out["syll " + k, name, "l2"] = F.model(rows, sources=roi) | {"src": roi}
-        if k == "a":
-            for name, o in zip(names, F.models_l1(models)):
-                out["syll a", name, "l1"] = o | {"src": coarse}
-    del F, Y
+    for keys, use in ((("main", "stress"), LINEAR + [W, P, S, H, S_STRESS, H_STRESS] + FIRST), (("power",), POWER + [W, P, S, H])):
+        D = trf.Design([X[use]], 5)
+        Y, scale = D.place(K, [x])
+        F = trf.Fit(D, Y)
+        at = lambda rows: [use.index(i) for i in rows]
+        for r in keys:
+            for name, drop in MODELS:
+                out[r, name, "l2"] = F.model(at(without(READINGS[r], *drop)), keep_h=at([S]) if (r, name) == ("main", "full") else ())
+        if "main" in keys:
+            out["main", "full", "l2"]["scale"] = scale
+            out["main", "first", "l2"] = F.model(at(LINEAR + [W, P] + FIRST))
+        del F, Y
     # the clock of the stimuli against that of the recording: the same model with the predictors moved by 60 s
     D = trf.Design([np.roll(X[:20], 6000, 1)], 5)
     out["moved", "full", "l2"] = trf.Fit(D, D.place(K[roi], [x])[0]).model(FULL)
-    for r, x20, (K, x) in (("C = 0", unsaturated, p["ica"]), ("no ica", X[:20], p["no ica"])):
-        D = trf.Design([x20], 5)
-        F = trf.Fit(D, D.place(K[roi], [x])[0])
-        for name, drop in MODELS:
-            out[r, name, "l2"] = F.model(without(FULL, *drop)) | {"src": roi}
     return out
 
 
@@ -256,6 +252,34 @@ def words_roi(p, X, T):
     """Models of one participant in the region of interest."""
     K, x = p["ica"]
     return _roi_models([X[:38]], 5, K, [x], T, ("main", "stress"))
+
+
+def words_variants(p, X, unsaturated, T):
+    """Further models in the region of interest. With separate predictors for monosyllabic and longer words: squared error
+    at all its sources for both readings of the syllable count, l1 error at the sources of the coarser grid for (a). On the
+    squared error, the models of the main reading, with edge detection without saturation (predictors `unsaturated`) and
+    with the data without ICA."""
+    roi = np.flatnonzero(T.rois["stg+hg"])
+    coarse = np.flatnonzero(T.coarse[roi])
+    use = LINEAR + [W, P] + SYLL["a"] + SYLL["b"]
+    K, x = p["ica"]
+    D = trf.Design([X[use]], 5)
+    F = trf.Fit(D, D.place(K[roi], [x])[0], coarse)
+    names = ("full", "-S mono", "-S multi", "-H mono", "-H multi")
+    out = {}
+    for k, extra in SYLL.items():
+        models = [[use.index(i) for i in without(LINEAR + [W, P] + extra, d)] for d in [None] + extra]
+        for name, rows in zip(names, models):
+            out["syll " + k, name, "l2"] = F.model(rows) | {"src": roi}
+        if k == "a":
+            for name, o in zip(names, F.models_l1(models)):
+                out["syll a", name, "l1"] = o | {"src": roi[coarse]}
+    for r, x20, (K, x) in (("main", X[:20], p["ica"]), ("C = 0", unsaturated, p["ica"]), ("no ica", X[:20], p["no ica"])):
+        D = trf.Design([x20], 5)
+        F = trf.Fit(D, D.place(K[roi], [x])[0])
+        for name, drop in MODELS:
+            out[r, name, "l2"] = F.model(without(FULL, *drop)) | {"src": roi}
+    return out
 
 
 def segment(p, k, n, extra=0):
