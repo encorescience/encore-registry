@@ -1,26 +1,23 @@
-No outcome changed. All 29 claims keep the outcomes the round-2 verifier agreed with, and nothing is written under `proposed`. I re-ran the entry with `python tools/entry.py all entries/xiao-2024` and it passed (44.7 min). `check` reports 0 errors, and the conclusions match the new numbers.
+I've answered the round-2 report point by point, re-run the entry, and recorded the round. All three notebooks pass and the entry check gives 0 errors.
 
-**Added in reply to the report**
-- **Re200908 and the clock checks.** A new data-check cell (tag `finding-clock-unestablished`) scans each session where a clock check failed. It shifts the rasters against the behaviour by −10 to +10 s and compares one normal session of each monkey as a reference.
-  - 7 of the 11 sessions without an established clock respond to image onsets.
-  - Bf210826, Re200908, Ve210413 and Ve210414, plus Re200911 and Re200923, show no clear response at any offset.
-  - The paper's code lists no visually selective unit in the three Re sessions.
-  - The files cannot show whether those arrays were unresponsive or the rasters run on another clock. I recorded this as new finding 7 (about the data, rated minor, added at the end).
-- **The same claims without the 11 sessions.** fig1g, fig3h, fig4a and fig4c now also run without the 11 sessions, as fig3b already did. All give the same outcomes.
-- **fig4c.** The notebook now prints the windows that fail reading (a): V1 at 150, 750 and 1,200 ms; V2 at 0 and 1,200 to 1,450 ms; AIT only in the window centred at image onset.
-- **Question for a reader.** The verifier found that the claims file measures fig4c's drop from the onset-centred first bin. I added this to the new `questions/xiao-2024.yaml` and left the claim unchanged.
+## Outcomes
+No outcome changed and none is proposed. The verifier agreed with all 29: 14 reproduced, 9 partially reproduced, 1 not reproduced and 5 blocked.
 
-**Corrected**
-- **fig4c unit counts.** 17,951 selective units, of which 12,526 have valid values, and 12,506 are judged in the five areas with at least 25 units. The verifier's 12,519 includes the 13 PIT units, which fall under that minimum.
-- **fig1g, V1.** Now reads "no significant rise" (0.793 to 0.811, paired CI −0.045 to 0.076).
-- **Unit counts.** The Summary and README no longer say units match the paper. They give 66,745 and 63,734 against 66,260 (0.7% above and 3.8% below).
-- **README.** The run time is now about 45 minutes, matching `runtime_minutes` in `entry.yaml`. The "most have few return pairs" sentence is replaced with the actual pair counts.
-- **ed2bc.** The notes now say the outcome is sensitive to the unit set in both directions (r from 0.25 to 0.68 across the readings run).
-- **Round-1 record.** The verifier's Problem 6 (presentation positions carry no unit) was missing from the round-1 reasons. I added it under fig4a, with its response.
-- **Round 2 in the record.** Recorded for all 29 claims, each with the verifier's reason and my response. No `findings` block, since no finding is rated critical.
+## Added
+- **Eye-tracker delay:** the comparison the verifier asked for shows the delay is still in the fixation times.
+  - In one array recorded with all four trackers, firing dips 65, 43, 28 and 16 ms after fixation for delays of 5, 24, 37 and 46 ms. With the delay subtracted, the dip is at 62 to 70 ms for all four.
+  - A second array is less regular.
+  - Across 11 arrays, latency falls by 1.25 ms per ms of delay. A small remainder of 0.25 is left after correction.
+- **Model costs:** `01_claims.ipynb` now times the network itself. It also prints the cost for the `fig6d` example neuron: 34,679 patches, about 3.2 h.
+- **Other checks:** `fig5f` now prints the results after onset for all five seeds. The check for area labels covers 39 files instead of one.
 
-**Not done**
-- Latency reading (a) is still not run (the verifier's Problem 3; it does not affect a conclusion).
-- The face, latency and fig5hi claims remain blocked for time.
+## Corrected
+- **An error of ours the verifier had not seen:** finding 2 said the files don't name the eye tracker. All 679 `_behavior` files do, so the finding is rewritten.
+- **Severity of finding 2:** raised from major to critical, the verifier's rating if the delay was shown. It is recorded as `agrees: false`, because the verifier has not seen the new evidence.
+- **Model cost figures:** the 208 h came from an earlier, slower run. The record now quotes this run, 102 h for all sessions. The verifier saw 42 h; the machine's speed varies between runs, and every figure is over the 5 h limit.
+- **Wording:** all the other points in the report are fixed in the notebooks, README and notes, including two round-1 responses.
 
-The working tree has files I did not create: changes to `tools/runner/chain.sh` (modified before this run started), and new untracked dotfiles (`.bashrc`, `.profile`, `.vscode` and others) plus a `scripts` directory in the repo root. I left them untouched; they should probably be kept out of the commit.
+## Not done
+- **`fig6d` RF extent:** not tested. It is over the 60-minute notebook limit, but a new attempt could try it on part of the images.
+- **Nonface-fixation rule:** the question for a reader was already in `questions/xiao-2024.yaml`, so I only noted there that round 2 raised it again. Under the Methods' rule, `fig2b-fsi-correlated` and `fig2e-face-adaptation` would miss their criteria.
+- **`fig5c` and `ed2bc` mismatches:** still unexplained, and reported that way.

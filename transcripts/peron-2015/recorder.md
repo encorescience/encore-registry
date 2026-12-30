@@ -1,316 +1,41 @@
-# peron-2015 · recorder · run 42713181164
+# peron-2015 · recorder · run 52618355680
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; ls transcripts/peron-2015/; python tools/readme_row.py peron-2015
-```
-
-```
-docs/pilot-notes/shi-2013-01.md
-docs/pilot-notes/crcns-fcx-2-johnson-2018-01.md
-docs/pilot-notes/crcns-fcx-3-johnson-2019-01.md
-docs/pilot-notes/crcns-apl-1-bruno-2017-01.md
-docs/pilot-notes/crcns-ssc-10-lemessurier-2019-01.md
-answer-report.md
-answer.md
-author-answers-report.md
-author-answers.md
-author-report.md
-author-revise-1-report.md
-author-revise-1.md
-author-revise-2-report.md
-author-revise-2.md
-author.md
-claims-check-report.md
-claims-check.md
-claims-report.md
-claims.md
-verifier-1-report.md
-[... 4 more lines not kept]
+for f in $(git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5) docs/pilot-notes/knierim-2000-02.md; do echo "== $f"; cat $f; done; python tools/readme_row.py peron-2015; ls transcripts/peron-2015 summaries docs/pilot-notes attempts | head -150; wc attempts/peron-2015* claims/peron-2015.yaml transcripts/peron-2015/*
 ```
 
 **Agent calls Bash**
 
 ```bash
-for f in shi-2013-01 crcns-fcx-2-johnson-2018-01 crcns-fcx-3-johnson-2019-01 crcns-apl-1-bruno-2017-01 crcns-ssc-10-lemessurier-2019-01; do echo "=== $f"; cat docs/pilot-notes/$f.md; done; head -30 docs/pilot-notes/knierim-2000-02.md; ls summaries | head; grep -n "column\|header\|print" tools/readme_row.py | head -30
+grep -n -i -B12 -A25 "ssc-1\|peron" targets/dandisets.json | cut -c1-1500 | head -150
 ```
 
 ```
-=== shi-2013-01
-# shi-2013, Shi et al. 2013
+Exit code 1
+== docs/pilot-notes/abramson-2023-01.md
+# abramson-2023, Abramson et al. 2023
 
-Seven claims reproduced, five partially, 13 not reproduced and three blocked,
-two for insufficient metadata and one for missing data; eleven outcomes rest on
-an assumption, among them `hold-vision-main-effect`, `cv2-larger-nv`,
-`fig6-decoding-nvnv` and `decoding-v-better-than-nv`. The first verification
-round agreed with 26 of the 28 outcomes and disagreed on `fig4-indx1-means` and
-`rate-variance-nv-higher`, both of which it held not reproduced, and the second
-agreed with all 28, withdrawing both disagreements; nothing was proposed after
-the second, so there was no third round. CRCNS does not version data sets, so
-the version is recorded as unversioned with the data set's DOI
-(10.6080/K0CZ353K). The paper, Shi, Apker and Buneo in the Journal of
-Neurophysiology (109:2097-2107), records single neurons in superficial area 5 of
-the superior parietal lobule in two rhesus monkeys (X and B) holding the arm at
-eight targets in a 3D virtual environment, with the hand cursor visible (V) or
-blanked (NV) during the hold, and reports that V and NV endpoints rarely differ,
-that 39% of neurons have a position effect in the hold and only 13% a vision
-effect, that vision mostly suppresses activity (INDX1 and INDX2), that rate
-variance, Fano factor and CV2 are larger in NV, and that a maximum-likelihood
-[... 139 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-ls -t docs/pilot-notes | head; git log --name-status --format=%h -5 -- docs/pilot-notes | head -30; sed -n 1,78p tools/readme_row.py | grep -n "cols\|reproduced\|blocked" | head
-```
-
-```
-zhuang-2025-01.md
-zhu-2022-01.md
-zhai-2025-01.md
-zheng-2022-01.md
-zaki-2024-01.md
-yuan-2025-01.md
-yu-2017-01.md
-yu-2016-03.md
-yu-2016-01.md
-yemini-2021-02.md
-3b2758062e
-
-A	docs/pilot-notes/shi-2013-01.md
-8b3aeba6f7
-
-R100	docs/pilot-notes/002013-amjad-2025-01.md	docs/pilot-notes/amjad-2025-01.md
-R100	docs/pilot-notes/001341-armstrong-2026-01.md	docs/pilot-notes/armstrong-2026-01.md
-R100	docs/pilot-notes/001708-ashworth-2025-01.md	docs/pilot-notes/ashworth-2025-01.md
-R100	docs/pilot-notes/000404-athalye-2023-01.md	docs/pilot-notes/athalye-2023-01.md
-R100	docs/pilot-notes/001038-azcorra-2023-01.md	docs/pilot-notes/azcorra-2023-01.md
-[... 21 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd docs/pilot-notes; for f in johnson-2018-01 johnson-2019-01 bruno-2017-01 lemessurier-2019-01; do echo "=== $f"; cat $f.md; done
-```
-
-```
-<persisted-output>
-Output too large (33.7KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/a1c6cf44-51c0-4814-87d7-42e4354f4e8c/tool-results/bxu48q6oi.txt
-
-Preview (first 2KB):
-=== johnson-2018-01
-# crcns-fcx-2, Johnson et al. 2018
-
-Five claims reproduced, none partially, seven not reproduced and nine blocked,
-all for methods underspecified; three outcomes rest on an assumption,
-`behavior-no-difficulty-difference`, `erp-no-condition-difference` and
-`psi-theta-shift`. The first verification round agreed with 19 of the 21
-outcomes and disagreed on behavior-no-difficulty-difference and psi-theta-shift,
-both of which it held partial, and the second agreed with all 21, though it
-questioned the label of the nine blocked claims; nothing was proposed after the
-second, so there was no third round. CRCNS does not version data sets, so the
-version is recorded as unversioned with the data set's DOI (10.6080/K0VX0DQD)
-and the MD5 sums in the notebook header. The paper, Johnson, Adams, Solbakk,
-Endestad, Larsson, Ivanovic, Meling, Lin and Knight in PLoS Biology (16,
-e2004274), records intracranial EEG from the medial temporal lobe (MTL), lateral
-prefrontal cortex (PFC) and orbitofrontal cortex (OFC) in ten adults with
-[... 14 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/a1c6cf44-51c0-4814-87d7-42e4354f4e8c/tool-results/bxu48q6oi.txt"
-}
-```
-
-```
-1	=== johnson-2018-01
-2	# crcns-fcx-2, Johnson et al. 2018
-3	
-4	Five claims reproduced, none partially, seven not reproduced and nine blocked,
-5	all for methods underspecified; three outcomes rest on an assumption,
-6	`behavior-no-difficulty-difference`, `erp-no-condition-difference` and
-7	`psi-theta-shift`. The first verification round agreed with 19 of the 21
-8	outcomes and disagreed on behavior-no-difficulty-difference and psi-theta-shift,
-9	both of which it held partial, and the second agreed with all 21, though it
-10	questioned the label of the nine blocked claims; nothing was proposed after the
-11	second, so there was no third round. CRCNS does not version data sets, so the
-12	version is recorded as unversioned with the data set's DOI (10.6080/K0VX0DQD)
-13	and the MD5 sums in the notebook header. The paper, Johnson, Adams, Solbakk,
-14	Endestad, Larsson, Ivanovic, Meling, Lin and Knight in PLoS Biology (16,
-15	e2004274), records intracranial EEG from the medial temporal lobe (MTL), lateral
-16	prefrontal cortex (PFC) and orbitofrontal cortex (OFC) in ten adults with
-17	epilepsy during a visuospatial working memory task of 120 trials split between
-18	identity, spatial and temporal conditions, and reports that accuracy and
-19	response time do not differ by condition, that ERPs do not either, that theta
-20	power is sustained over encoding and delay, that phase locking peaks in theta
-[... 456 more lines not kept]
-```
-
-**Agent**
-
-Now the sources.
-
-**Agent calls Bash**
-
-```bash
-cd  cat attempts/peron-2015-01.yaml; echo ====; cat claims/peron-2015.yaml | head -400; grep -n -B3 -A25 'ssc-1"' targets/dandisets.json | head -60
-```
-
-```
-<persisted-output>
-Output too large (91.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/a1c6cf44-51c0-4814-87d7-42e4354f4e8c/tool-results/br21iznmh.txt
-
-Preview (first 2KB):
-schema_version: 3
-id: peron-2015-01
-datasets:
-  - archive: crcns
-    id: ssc-1
-    version: unversioned
-    doi: 10.6080/K0TB14TN
-    relation: primary
-paper: doi:10.1016/j.neuron.2015.03.027
-date: '2026-11-09'
-entry: peron-2015
-provenance:
-  kind: agent
-  accountable:
-    name: CatalystNeuro
-  agent:
-[... 30 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  wc -l attempts/peron-2015-01.yaml claims/peron-2015.yaml transcripts/peron-2015/*-report.md; grep -n -A12 'ssc-1' targets/dandisets.json | head -40
-```
-
-```
-1051 attempts/peron-2015-01.yaml
-  1017 claims/peron-2015.yaml
-     9 transcripts/peron-2015/answer-report.md
-    22 transcripts/peron-2015/author-answers-report.md
-    45 transcripts/peron-2015/author-report.md
-    24 transcripts/peron-2015/author-revise-1-report.md
-    27 transcripts/peron-2015/author-revise-2-report.md
-    28 transcripts/peron-2015/claims-check-report.md
-    43 transcripts/peron-2015/claims-report.md
-    34 transcripts/peron-2015/verifier-1-report.md
-    50 transcripts/peron-2015/verifier-2-report.md
-  2350 total
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n 'ssc-1\b\|"ssc-1"\|ssc/ssc-1' targets/dandisets.json | head; cd transcripts/peron-2015; for f in author-report answer-report author-answers-report verifier-1-report author-revise-1-report verifier-2-report author-revise-2-report claims-report claims-check-report; do echo "=== $f"; cat $f.md; done
-```
-
-```
-<persisted-output>
-Output too large (33.7KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/a1c6cf44-51c0-4814-87d7-42e4354f4e8c/tool-results/b50d9y8wn.txt
-
-Preview (first 2KB):
-=== author-report
-Peron 2015 is done: 2 of the 43 claims were tested (1 reproduced, 1 not reproduced) and 41 are blocked. Most claims can't be tested because CRCNS ssc-1 holds only a small part of the paper's data and none of the labels the analyses need. The entry runs clean (`tools/entry.py all`: 0 errors, notebook passes in 29 s) and the handover is in `executed/peron-2015/handover/`.
-
-**1. Outcomes**
-
-| Claim | Outcome |
-|---|---|
-| results-trials-per-session | reproduced: 290.2 pooled, 272.5 as the mean of per-mouse means; the paper gives 245 ± 71 |
-| results-whisking-amplitude | not reproduced: 74.7°, 29.0° and 26.9° under the three readings; the paper gives 55.5 ± 13.3 |
-| table-s1-roi-counts, results-gaba-fraction, fig4d-gaba-reward-cue, fig2e, fig1e, fig1g, supp-trim, figs4 | blocked, `data_missing` |
-| fig2-core-counts and 17 claims comparing layers, cell classes or columns | blocked, `metadata_insufficient` (rule M6 of the claims file) |
-| 3 neuropil/L4 axon, 8 learning and 3 anesthetized claims | blocked, `data_missing` |
-| methods-event-detection (outside data) | blocked, `methods_underspecified` |
-
-**2. The dataset, assumptions and questions**
-- **What it holds:** 5 sessions from 3 of the paper's 8 mice (an197522, an229717, an229719). That is 26,761 ROIs, against 108,374 in Table S1; per mouse it is 20% to 72% of the Table S1 count. The spared whiskers match Table S1. The version is recorded as `unversioned` (CRCNS has no versions), and the MD5 of each file read matches `checksums.md5`.
-[... 3 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/a1c6cf44-51c0-4814-87d7-42e4354f4e8c/tool-results/b50d9y8wn.txt"
-}
-```
-
-```
-1	=== author-report
-2	Peron 2015 is done: 2 of the 43 claims were tested (1 reproduced, 1 not reproduced) and 41 are blocked. Most claims can't be tested because CRCNS ssc-1 holds only a small part of the paper's data and none of the labels the analyses need. The entry runs clean (`tools/entry.py all`: 0 errors, notebook passes in 29 s) and the handover is in `executed/peron-2015/handover/`.
-3	
-4	**1. Outcomes**
-5	
-6	| Claim | Outcome |
-7	|---|---|
-8	| results-trials-per-session | reproduced: 290.2 pooled, 272.5 as the mean of per-mouse means; the paper gives 245 ± 71 |
-9	| results-whisking-amplitude | not reproduced: 74.7°, 29.0° and 26.9° under the three readings; the paper gives 55.5 ± 13.3 |
-10	| table-s1-roi-counts, results-gaba-fraction, fig4d-gaba-reward-cue, fig2e, fig1e, fig1g, supp-trim, figs4 | blocked, `data_missing` |
-11	| fig2-core-counts and 17 claims comparing layers, cell classes or columns | blocked, `metadata_insufficient` (rule M6 of the claims file) |
-12	| 3 neuropil/L4 axon, 8 learning and 3 anesthetized claims | blocked, `data_missing` |
-13	| methods-event-detection (outside data) | blocked, `methods_underspecified` |
-14	
-15	**2. The dataset, assumptions and questions**
-16	- **What it holds:** 5 sessions from 3 of the paper's 8 mice (an197522, an229717, an229719). That is 26,761 ROIs, against 108,374 in Table S1; per mouse it is 20% to 72% of the Table S1 count. The spared whiskers match Table S1. The version is recorded as `unversioned` (CRCNS has no versions), and the MD5 of each file read matches `checksums.md5`.
-17	- **What the descriptor promises but isn't there:** no calcium events, no raw fluorescence, no `vol_xxx` multi-session files, and no layer, cell-class, column or plane-depth labels. There is also no learning, L4 axon, anesthetized, dendrite-soma, training or reference-stack data.
-18	- **Smaller descriptor errors:** one undescribed subvolume is a single plane at 29 Hz, and many subvolumes have ROIs on fewer than three planes. The
-[... 274 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 1,78p tools/readme_row.py; grep -n '"ssc-1"' -A15 targets/dandisets.json | head -40; grep -n 'ssc-1' targets/dandisets.json | head
-```
-
-```
-"""The README's table row for a paper, from its latest attempt.
-
-    python tools/readme_row.py PAPER              # print the row (a paper key, or a dataset listed for one)
-
-Counts are of the paper's findings on the dandiset, including those that name its codes from
-elsewhere (`with_labels`); findings that also use outside data (`with_inputs`) are shown in brackets;
-findings on data in other archives (`elsewhere`) and the registry's link checks (`kind: link`) are
-left out, as the README says. A deprecated attempt's row has no counts.
-"""
-
-from __future__ import annotations
-
-import argparse
-import re
-import sys
-from pathlib import Path
-
-import yaml
-
-ROOT = Path(__file__).resolve().parents[1]
-[... 58 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n 'ssc-1[^0-9]\|K0TB14TN' targets/dandisets.json | head; python - <<'E'
-import json
-d=json.load(open('targets/dandisets.json'))
-items = d if isinstance(d,list) else d.get('dandisets', d)
-if isinstance(items,dict): items=list(items.values()) if not all(isinstance(v,dict) for v in items.values()) else [dict(v,_k=k) for k,v in items.items()]
-for x in items:
-    s=json.dumps(x)
-    if 'ssc-1"' in s or 'K0TB14TN' in s or 'ssc-1/' in s: print(json.dumps(x,indent=1))
-E
+Ten claims reproduced on the dataset, three partially and three not
+reproduced; none is blocked. Seven outcomes rest on an assumption, the rule for
+keeping cells, which the paper leaves open: all 12 combinations of its readings
+were run, and where they differ the one whose counts are closest to the paper's
+444 and 235 cells (acb) decides, as the claims file directs. Both verification
+rounds agreed with all 16 outcomes and nothing was proposed after the second,
+so there was no third round. It pins version 288013. The paper, Abramson,
+Kraus, White, Hasselmo, Morris and Derdikman, "Flexible coding of time or
+distance in hippocampal cells" (eLife 12:e83930), re-analyses CA1 recordings of
+Kraus et al. (2013) from six rats running on a treadmill for a fixed time or a
+fixed distance, and reports that distance cells are the majority in
+fixed-distance sessions (67%) and time cells in fixed-time sessions (68%). The
+claims were written from the version of record and the authors' code, without
+the figure images, so counts printed only in figures are not held to a value.
+Every claim could be tested, but on 15 of the paper's 18 sessions, and rat
+BK49's own dependence on session type could not. Cell type depends on session
+[... 123 more lines not kept]
 ```
 
 ```
@@ -320,503 +45,624 @@ E
 **Agent calls Bash**
 
 ```bash
-cd  head -c 1500 targets/dandisets.json; echo; grep -n 'crcns\|ssc' targets/dandisets.json | head -20; grep -n 'peron' targets/dandisets.json | head
-```
-
-```
-{
- "schema_version": 1,
- "generated": "2026-11-05T14:39:45+00:00",
- "source": "https://api.dandiarchive.org/api",
- "counts": {
-  "public_dandisets": 672,
-  "with_a_paper": 295,
-  "with_a_published_version": 254,
-  "papers": 312,
-  "converted_by_catalystneuro": 51
- },
- "targets": [
-  {
-   "dandiset": "000003",
-   "name": "Physiological Properties and Behavioral Correlates of Hippocampal Granule Cells and Mossy Cells",
-   "published_version": "0.260218.2052",
-   "asset_count": 101,
-   "size_gb": 2448.74,
-   "data_standards": [
-    "Neurodata Without Borders (NWB)"
-[... 37 more lines not kept]
+python tools/readme_row.py peron-2015; ls transcripts/peron-2015 summaries; ls docs/pilot-notes | grep -E "peron|-02"; wc attempts/peron-2015* claims/peron-2015.yaml transcripts/peron-2015/*; grep -n -i "ssc-\|peron" targets/*.json | cut -c1-400; git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n 'neuron.2015.03.027' targets/*.json | head; ls targets/
-```
-
-```
-targets/crcns.json:1454:     "doi": "10.1016/j.neuron.2015.03.027",
-crcns.json
-dandisets.json
-description_papers.yaml
-dryad.json
-ebrains.json
-figshare.json
-openneuro.json
-pilot.yaml
-reuse.yaml
+cat docs/pilot-notes/knierim-2000-02.md; head -c 9000 docs/pilot-notes/aksenov-2026-01.md
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 1425,1475p targets/crcns.json
+head -c 28000 attempts/peron-2015-02.yaml
 ```
 
 ```
-"doi": "10.1016/j.neuron.2009.08.037",
-     "title": "Theta Oscillations Provide Temporal Windows for Local Circuit Computation in the Entorhinal-Hippocampal Loop",
-     "relation": "IsDescribedBy",
-     "resource_type": "JournalArticle",
-     "preprint": false
-    }
-   ],
-   "catalystneuro": []
-  },
-  {
-   "id": "ssc-1",
-   "name": "Calcium imaging data from vibrissal S1 neurons in adult mice performing a pole localization task.",
-   "url": "http://crcns.org/data-sets/ssc/ssc-1/about-ssc-1",
-   "doi": "10.6080/K000001D",
-   "published_version": null,
-   "asset_count": 144,
-   "size_gb": 164.86,
-   "data_standards": [
-    "MATLAB",
-    "compressed archives"
-[... 31 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "attempts/peron-2015-01.yaml",
- "limit": 420
-}
+| [CRCNS:ssc-1](http://crcns.org/data-sets/ssc/ssc-1/about-ssc-1), [CRCNS:ssc-2](http://crcns.org/data-sets/ssc/ssc-2) | [Peron et al. 2015](https://doi.org/10.1016/j.neuron.2015.03.027) | 10 | 3 | 4 | 33 | [`peron-2015`](entries/peron-2015) |
+summaries:
+README.md
+abramson-2023-01.md
+adams-2017-01.md
+agarwal-2018-01.md
+aimon-2019-01.md
+aksenov-2026-01.md
+alagapan-2016-01.md
+alasfour-2024-01.md
+ali-2023-01.md
+allen-2026-01.md
+alonso-2020-01.md
+alvarez-estevez-2022-01.md
+amjad-2025-01.md
+amjad-2025-02.md
+ammann-2025-01.md
+anderson-2025-01.md
+andreassen-2022-01.md
+andrews-2024-01.md
+[... 946 more lines not kept]
 ```
 
 ```
-1	schema_version: 3
-2	id: peron-2015-01
-3	datasets:
-4	  - archive: crcns
-5	    id: ssc-1
-6	    version: unversioned
-7	    doi: 10.6080/K0TB14TN
-8	    relation: primary
-9	paper: doi:10.1016/j.neuron.2015.03.027
-10	date: '2026-11-09'
-11	entry: peron-2015
-12	provenance:
-13	  kind: agent
-14	  accountable:
-15	    name: CatalystNeuro
-16	  agent:
-17	    harness: Claude Code
-18	    model: claude-opus-5-5
-19	    protocol: pilot-14
-20	  runner:
-[... 400 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n '^[a-z_]*:' attempts/peron-2015-01.yaml; grep -n 'agree\|round\|runtime\|peak\|duration\|minutes\|seconds' attempts/peron-2015-01.yaml | sed -n 1,80p
+schema_version: 3
+id: peron-2015-02
+datasets:
+- archive: crcns
+  id: ssc-1
+  version: unversioned
+  doi: 10.6080/K000001D
+  relation: primary
+- archive: crcns
+  id: ssc-2
+  version: unversioned
+  doi: 10.6080/K0TB14TN
+  relation: primary
+paper: doi:10.1016/j.neuron.2015.03.027
+date: 2026-12-28
+entry: peron-2015
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+[... 405 more lines not kept]
 ```
 
 ```
-1:schema_version: 3
-2:id: peron-2015-01
-3:datasets:
-9:paper: doi:10.1016/j.neuron.2015.03.027
-10:date: '2026-11-09'
-11:entry: peron-2015
-12:provenance:
-23:outcomes:
-379:findings:
-431:verifications:
-70:      may not represent the paper's imaging sessions; the agreement is weak evidence.
-80:      angle range over the trial, (b) 29.0 over the sample epoch and (c) 26.9 for the peak Hilbert amplitude
-91:      step and duration values (69.8 at 30 degrees and 25 samples), and 69.2 with the limit and spike masks
-94:      peaks, flagging samples in 79 of 764 trials of an197522, whose largest steps are 9.1 to 11.3 degrees
-100:      peak Hilbert amplitude from 20 to 22.0 (20.1 without the ends), changes reading (c) to 26.6, and
-103:      1st to 99th percentile range of angle per trial (49.2) and twice the peak Hilbert amplitude, a peak-to-peak
-127:        outcome; the 21-sample median, which also cuts real whisk peaks, does not (68.6, or 68.3 with every
-188:  - claim: fig3d-surround-whisking-dominates
-260:  - claim: fig7-touch-declines-surround
-396:      so the paper's comparisons between layers, classes and principal and surround columns cannot be
-[... 70 more lines not kept]
-```
+# 001754 again, on the fixed draft (2026-10-15)
 
-**Agent calls Read**
+The first repeat attempt, under the rules added for it (docs/agents/author-again.md).
+The conversion was redone (`mcnaughton2000-to-nwb` at commit `7346882`) and
+the draft re-uploaded on 2026-10-14, and the attempt pins `draft`. Three
+claims reproduced, one not reproduced and three blocked, against two, two
+and three before; both rounds agreed with every outcome and nothing was
+proposed, so there was no third round.
 
-```json
-{
- "file_path": "attempts/peron-2015-01.yaml",
- "offset": 420,
- "limit": 25
-}
-```
-
-```
-420	  - kind: methods_unavailable
-421	    statement: Question for the paper's authors. How was the whisker movement amplitude of 55.5 +/- 13.3
-422	      degrees (Results, paragraph 2) measured? On the three mice in the data set the per-trial angle range
-423	      is 74.7 degrees (69.2 without the tracking errors), its range over the sample epoch 29.0, and the peak
-424	      Hilbert amplitude 26.9 (6 to 30 Hz band, also not given), while twice the peak Hilbert amplitude
-425	      is 53.7. Which measure, epoch and band were used, and how were tracking errors handled?
-426	  - kind: methods_unavailable
-427	    statement: Question for the paper's authors. For the event detector's validation (54% of single action
-428	      potentials at 0.01 Hz false positives, n = 7), which recordings of Chen et al. (2013) were used,
-429	      how were they degraded to this study's dwell time and frame rate, and what were the Savitzky-Golay
-430	      window and the matching window?
-431	verifications:
-432	  - date: '2026-11-09'
-433	    kind: agent
-434	    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-435	    reviewed: Round 1. The executed notebook of the first run with the conclusion cells and the summary removed,
-436	      the helper module ssc1.py and the claims file, with the paper. The verifier queried the archive
-437	      listing (146 files, 165 GB) and tested whisking_amplitudes on synthetic inputs; it downloaded no
-438	      data. Its report gave its own outcome for each claim; 42 of 43 agree with the record. Problem 6 (the
-439	      sample epoch's length in the claims file's opening comment) is asked of a reader in
-[... 5 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "attempts/peron-2015-01.yaml",
- "offset": 780,
- "limit": 15
-}
-```
-
-```
-780	          data elsewhere claim as data_missing (author, step 4), and the notes say why the test cannot be
-781	          repeated as described.
-782	  - date: '2026-11-09'
-783	    kind: agent
-784	    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-785	    reviewed: Round 2. The full executed notebook of the first revision, the helper module ssc1.py, the claims
-786	      file and the attempt record, with the paper. Its report agrees with all 43 outcomes; it asked for
-787	      reading (a) without multi-sample tracking jumps and corrections to sentences the numbers did not
-788	      support. It found no misreading of the paper in the claims file (the degree values it calls garbled
-789	      are legible apart from the degree signs, which does not affect the criterion), so no question was
-790	      added. Report in transcripts/peron-2015/verifier-2-report.md.
-791	    results:
-792	      - claim: table-s1-roi-counts
-793	        agrees: true
-794	        outcome: blocked
+The one change of outcome, `fd4-abnormal-selectivity` from not reproduced to
+reproduced (one-sided p 0.024 against 0.055), comes from the data, not the
+analysis: the draft drops every copy of each group of identical rate maps,
+which removes three near-empty Rat2 maps the first attempt counted, and a
+notebook cell runs the same test on the earlier maps to show it. Dropping
+every copy instead of keeping one also removed six maps from the dandiset.
+`flight-spatial-code` stays not reproduced (Rat1 10 of 25 significant on
+flight day 9, Rat2 2 of 28); the rounds added tests of the shuffle null on
+real spike trains cut off from position, which give fewer false positives
+than the 0.05 the test assumes, and the record now calls a low fraction weak
+evidence against a spatial code, since the test's power is unmeasured.
+[... 137 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 1020,1051p attempts/peron-2015-01.yaml; head -80 claims/peron-2015.yaml; grep -n '  - id:\|^    statement:' claims/peron-2015.yaml | head -100; ls questions/peron-2015.yaml 2>&1
+tail -c +28000 attempts/peron-2015-02.yaml | head -c 28000
 ```
 
 ```
-agrees: true
-        outcome: blocked
-        reason: I agree with each of the blocked claims.
-        response: No change.
-      - claim: fig8i-no-anesthetized-topography
-        agrees: true
-        outcome: blocked
-        reason: I agree with each of the blocked claims.
-        response: No change.
-      - claim: fig8jk-neuropil-anesthetized
-        agrees: true
-        outcome: blocked
-        reason: I agree with each of the blocked claims.
-        response: No change.
-      - claim: figs3d-neuropil-correction
-        agrees: true
-        outcome: blocked
-        reason: I agree with each of the blocked claims. Cell 7 now shows that no identifier or description
-          field carries a layer, class or column label, so the M6 blocks stand.
-        response: No change.
-[... 93 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-import yaml
-d=yaml.safe_load(open('claims/peron-2015.yaml'))
-for c in d['claims']:
-    print(c['id'], '|', c.get('source',''), '|', str(c.get('statement',''))[:230])
-E
-```
-
-```
-table-s1-roi-counts | Table S1 | The eight volume-imaging mice have ROI counts (neurons and apical dendrites) of 11,031, 9,637, 13,788, 16,200, 8,288, 12,293, 19,012 and 18,125, with spared whiskers C2, D2, C2, D2, C3, C2, D3 and D2 (an171923, an194181, an194672,
-fig2-core-counts | Results, Imaging Large Neuronal Populations in Behaving Mice, paragraphs 6 and 9; Figure 3 | The core data set comprises 82,732 excitatory L2/3 neurons, 777 L1 neurons and 3,806 L2/3 GABAergic neurons from 8 mice, and 2,469 L5 apical dendrites imaged in deep L3.
-results-gaba-fraction | Results, Imaging Large Neuronal Populations in Behaving Mice, paragraph 6 | GABAergic neurons are 4.3% of the 86,538 L2/3 neurons recorded, about a third of those expected, so sampling of GABAergic neurons is incomplete.
-fig2e-fraction-imaged | Results, Imaging Large Neuronal Populations in Behaving Mice, paragraph 6; Figure 2E | In L2/3, 76% ± 6% of red nuclei counted in the high-resolution stacks had a corresponding ROI, and a barrel column holds 1,796 ± 299 L2/3 pyramidal neurons (n = 5 volumes).
-fig1e-days-to-criterion | Results, Imaging Large Neuronal Populations in Behaving Mice, paragraph 2; Figure 1E | Mice reached criterion performance (d-prime > 1.5) after 11 ± 4 days of training (mean ± SD, n = 8 mice).
-results-trials-per-session | Results, Imaging Large Neuronal Populations in Behaving Mice, paragraph 2 | Mice performed 245 ± 71 trials per session during imaging.
-results-whisking-amplitude | Results, Imaging Large Neuronal Populations in Behaving Mice, paragraph 2 | The task elicited larger amplitude whisker movements than similar two-position tasks, 55.5 ± 13.3 degrees (mean ± SD, n = 8 mice) against about 20 degrees.
-fig1g-early-stereotypy | Results, Imaging Large Neuronal Populations in Behaving Mice, paragraph 2; Figures 1E to 1G | Whisker movements became stereotyped early in training, while performance rose more gradually.
-supp-trim-all-chance | Supplemental Experimental Procedures, Behavi
-[... 34 more lines not kept]
+he folds of the claim's
+    own seed.
+  - The measured values are over all ROIs, where the claim is on L2/3 excitatory neurons. ROIs with a red nucleus
+    (index above 3, 64 to 74% of the neurons of a mouse) stand for these and are shown beside them. With all frames
+    they give 46% for touch from day 1, below the 51% needed, so they would not lead to the same outcome.
+  assumed: true
+- claim: fig7-touch-declines-surround
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The comparison is between the principal and surround columns for given layers and classes, and the files
+    give none of these.
+- claim: fig7-whisking-uniform
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The comparison is between the principal and surround columns for given layers and classes, and the files
+    give none of these.
+- claim: fig3d-touch-uniform-l5-gaba
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The comparison is between the principal and surround columns for given layers and classes, and the files
+[... 447 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python -c "
-import yaml,collections
-d=yaml.safe_load(open('attempts/peron-2015-01.yaml'))
-print(collections.Counter((o['outcome'],o.get('blocked_by')) for o in d['outcomes']))
-print([o['claim'] for o in d['outcomes'] if o.get('assumed')])"; cat questions/peron-2015.yaml | head -30
+tail -c +56000 attempts/peron-2015-02.yaml | head -c 29000
 ```
 
 ```
-Counter({('blocked', 'data_missing'): 22, ('blocked', 'metadata_insufficient'): 18, ('reproduced', None): 1, ('not_reproduced', None): 1, ('blocked', 'methods_underspecified'): 1})
-[]
-# Questions from attempt peron-2015-01 (author-revise-1, 2026-11-09) about the claims file
-# claims/peron-2015.yaml. Raised by the round-1 verifier (transcripts/peron-2015/verifier-1-report.md,
-# problem 6) and asked under docs/protocol.md, "Hand over for verification"; the claims are tested as
-# written.
-questions:
-- claim: results-whisking-amplitude
-  asked: 2026-11-09
-  question: >-
-    The claims file's opening comment describes the trials as having "a 1 s sample epoch (pole in
-    reach)", while the Figure 1C legend gives the sample epoch as 1 to 2 s. Should the opening
-    comment give both, or the legend's range? Reading (b) of this claim, and every criterion that
-    uses the sample epoch, relies on the description.
-  passage: >-
-    Figure 1C legend, "Individual trials consist of a sample epoch, during which the pole is within
-    reach of the whisker (1 to 2 s); a delay epoch (1 s)"; Supplemental Experimental Procedures,
-    Behavioral training, "The pole ascended into the whisker field (Festo), and remained in place
-    for the 1 s sample epoch."
-  why: >-
-[... 4 more lines not kept]
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "docs/pilot-notes/peron-2015-01.md",
- "content": "# peron-2015, Peron et al. 2015\n\nOne claim reproduced, none partially, one not reproduced and 40 blocked, 22\nfor missing data and 18 for insufficient metadata; the validation of the event\ndetector, which uses data from elsewhere, is also blocked, as methods\nunderspecified, and is left out of those counts, and no outcome rests on an\nassumption. The first verification round agreed with 42 of the 43 outcomes and\nheld `results-whisking-amplitude` partially reproduced, and the second agreed\nwith all 43, withdrawing that disagreement; nothing was proposed after the\nsecond, so there was no third round. CRCNS does not version data sets, so the\nversion is recorded as unversioned with the data set's DOI (10.6080/K0TB14TN),\nand the MD5 of each file read matches the data set's `checksums.md5`; the\nregistry's CRCNS target list gives the DOI as 10.6080/K000001D. The paper,\nPeron, Freeman, Iyer, Guo and Svoboda in Neuron (86:783-799), images L1 to L3\nof vibrissal S1 in subvolumes of three planes 15 um apart at 7 Hz in eight\nmice performing a pole localization task with one spared whisker, and reports\na core data set of 82,732 L2/3 excitatory neurons, 777 L1 neurons, 3,806 L2/3\nGABAergic neurons and 2,469 L5 apical dendrites, that about 40% of neurons are\ntask related, that in the principal column L2/3 neurons encode touch and\nwhisking about equally while whisking dominates in surround columns, that touch\nneurons are concentrated in the principal column while whisking neurons are\nspread uniformly and intermingled, that individual representations stabilize\nduring learning while ensemble discrimination stays flat, and that touch\nneurons are directionally tuned, with a map of direction along the row likely\ninherited from L4 and distinct neurons responding to passive deflection under\nanesthesia; the data set holds per-session MATLAB files with ROI masks, dF/F\nand whisker and trial variables, and archives of registered imaging TIFFs. The\nclaims were written from the version of record with its Supplemental\nInformation as PyMuPDF text, as the PDF could not be rendered, so numbers\nprinted only inside Figures 3, 6 and 8 were not read; the paper links no code,\nand the claims check corrected the third mouse's spared whisker in the opening\ncomment (C2), the cell count of `discussion-principal-exclusive-classes`\n(13,308, not the neuropil's 14,165) and the tolerance of\n`fig3d-population-encoding` (2.5 widened to 5 points), and named the gap\nbetween the core counts (89,784 ROIs) and Table S1 (108,374), for 43 claims.\nOnly two claims, both behavioural, could be tested. Reproduced is\n`results-trials-per-session` (290.2 pooled and 272.5 as the mean of per-mouse\nmeans, against 245 +/- 71), weak evidence as the five deposited sessions may\nnot represent the paper's imaging sessions. Not reproduced is\nresults-whisking-amplitude: the three readings the criterion lists give 74.7\ndegrees (per-trial range), 29.0 (range over the sample epoch) and 26.9 (peak\nHilbert amplitude) against 55.5 +/- 13.3 (42.2 to 68.8); removing only tracking\nerrors brings the range to 69.2, 0.4 above the bound, a 21-sample running\nmedian brings it inside (68.6) but also cuts real whisk peaks, measures the\ncriterion does not list fall inside (twice the peak Hilbert amplitude 53.7,\nthe 1st to 99th percentile range 49.2), and the untested part, movements larger\nthan about 20 degrees, holds. Blocked are the 18 comparisons between layers,\ncell classes and columns, as no ROI carries such a label (shared method M6 of\nthe claims file) and no calcium events are deposited, and, for missing data,\nTable S1's ROI counts (26,761 of 108,374 ROIs are in the data set), the\nGABAergic fraction, the learning claims of Figures 6 and S7, the anesthetized\nclaims of Figure 8, the L4 axon and neuropil claims, training, trimming and the\nL5 soma and dendrite pairs. The author's first run had the same outcomes. The\nauthor asked no questions of a reader, so the answer and author-answers runs\nchanged nothing. Round 1 held that reading (a) was inflated by tracking errors\nat +/-90 degrees and reading (c) by filter edge effects, that the label fields\nwere never printed, that the raw TIFFs offered a route for\n`figs3d-neuropil-correction`, that one session's clock was unconfirmed and that\nthe five sessions may not be representative; in reply error masks and an\nedge-trimmed Hilbert peak were added, which left the outcome as it was, the\nlabel fields and trial ids were printed, the caveats were written in, and a\nquestion on the length of the sample epoch (1 s in the claims file's opening\ncomment, 1 to 2 s in the Figure 1C legend) went to `questions/peron-2015.yaml`;\n`methods-event-detection` stayed methods underspecified where the verifier\nwould have put data missing, which round 2 accepted. Round 2 asked for reading\n(a) without tracking jumps of three samples or more and found sentences the\noutputs did not support, among them \"71.7 to 74.1\", which left out 70.3, and\n\"45 TIFFs and nothing else\"; in reply jump masks and running medians were run\n(69.2 to 70.1 for the cleanings that remove only errors) and the sentences\nwere corrected. The author's run took about 20 min; the notebook ran in 29 s\nat first, with peak memory 0.86 GB, 100 s after the author-answers run, 26 s\nafter round 1 and 33 s after round 2. One run failed, as a regex that stripped\nbold text also broke a `**` dict unpacking in a code cell, and was fixed.\n\nThe data set holds 5 imaging sessions from 3 of the paper's 8 volume-imaging\nmice (an197522, an229717, an229719), with 20% to 72% of their Table S1 ROIs\n(26,761 of 108,374 for all eight mice), although the paper says the data set\nincludes the imaging data of Table S1; the other five mice, among them the\nGad2 mouse with labelled GABAergic neurons, the imaging during learning, the L4\naxon mice, the anesthetized mice, the L5 soma and dendrite pairs, the training\nsessions and the high-resolution reference stacks are not in it. No ROI carries\na layer, cell-class or barrel-column label and no plane a depth or position\nrelative to the others: idStrs repeats the ROI id, idStrsDetailed is empty and\nthe ROI ids number planes, and the laminar boundaries the description says\nwere drawn in the reference stack are not deposited. The description lists raw\nfluorescence, extracted calcium events and multi-session vol_xxx files, but the\nsession files hold only dF/F (dffTSA) and whisker variables and no vol_xxx file\nexists. The whisker angle holds tracking errors the description does not\nmention: samples at the tracker's +/-90 degree limit for one or two samples,\njumps to a distant value for three samples or more (in an229717 a step over 30\ndegrees that returns within 25 samples in 116 of 183 trials, its 99.9th\npercentile step 34.5 degrees against 4.5 to 7.0 in the other sessions), and\nprotractions past 90 degrees that wrap to the other sign; the largest\nper-trial range, 179.8 degrees, spans these limits. In an197522 on 2013-03-10\nthe dF/F response to the first touch is not larger with the true touch times\nthan with times shifted by 3 s (3 of 9 subvolumes; median 0.0009 against\n0.0083 dF/F), so that session's imaging could not be shown to share the trial\nclock, while in the other four sessions the true alignment gives the largest\nresponse in 21 of 25 subvolumes; no tested claim uses dF/F. One subvolume\n(an197522, 2013-03-08, dffTSA 10) is a single plane at 29 Hz, not three planes\nat 7 Hz, and many 7 Hz subvolumes have ROIs on only one or two of their planes,\nneither described. The event series structure is named eventSeriesArrayHash,\nnot eventSeriesHash, one file is named an229717_2013_12_01_sesssion.mat, and\nthe description cites the paper with a placeholder. Questions are put to the\npaper's authors: which measure, epoch and band gave the whisking amplitude of\n55.5 +/- 13.3 degrees and how tracking errors were handled, and which Chen et\nal. (2013) recordings, degradation, Savitzky-Golay window and matching window\nthe event detector's validation used.\n\nThe author's points on the protocol: for a per-mouse count claim when most of\neach mouse's sessions are not deposited, neither testing what is there nor\n`data_missing` clearly fits, so `data_missing` was chosen with the counts in\nthe notes; the CRCNS imaging tarballs (165 GB) can be listed only by streaming\nthrough them, which the guide does not cover, so one was listed in full while\npreparing; `entry.py check` requires the string `unversioned` in the notebook\nor helper, which `docs/archives.md` does not say; and it is unclear where the\nnumbers of a blocked claim belong, so they went into an untagged data-check\ncell.\n"
-}
-```
-
-```
-File created successfully at: docs/pilot-notes/peron-2015-01.md (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "summaries/peron-2015-01.md",
- "content": "None of the paper's main findings could be tested in this data. The map of touch and whisking coding across layers, cell types and barrel columns, the concentration of touch neurons in the principal column, the stability of representations during learning and the map of directional tuning all need layer, cell-type or column labels that the data set does not carry. It also holds only a few sessions from three of the paper's eight mice, with no imaging during learning or under anesthesia. Of two minor behavioural details, the number of trials per session matched, while whisking amplitude came out narrowly above the paper's range, and the paper does not say how it was measured.\n"
-}
-```
-
-```
-File created successfully at: summaries/peron-2015-01.md (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "summaries/peron-2015-01.md",
- "old_string": "while whisking amplitude came out narrowly above the paper's range, and the paper does not say how it was measured.",
- "new_string": "while whisking amplitude fell outside the paper's range under every measure tested, a measure the paper does not define."
-}
-```
-
-```
-The file summaries/peron-2015-01.md has been updated successfully. (file state is current in your context — no need to Read it back)
+.8. The 55.0 comes from
+      a variant the claims file does not list. All values exceed 20 degrees.
+    response: The share of trials with extreme angles and the values without an171923_2012_06_16 are now shown.
+  - claim: fig6d-psychometric-improves
+    agrees: true
+    outcome: reproduced
+    reason: Response trials give 51.8% on day 2 and 67.2% on the final two days.
+    response: No change.
+  - claim: fig6b-touch-fraction-stable
+    agrees: false
+    outcome: reproduced
+    reason: Reproduced, borderline. Means 0.099, 0.102, 0.097; p = 0.529 and 0.834. The first mean is 0.0988 against
+      a lower bound of 0.10, so it passes only at the paper's two decimals.
+    response: Kept as partially reproduced. The criterion gives the bound as 0.10 and names no rounding, and the
+      first mean is below it. The other seeds on all neurons were started and did not finish.
+  - claim: fig6b-whisking-fraction-early
+    agrees: true
+    outcome: reproduced
+    reason: Means 0.141, 0.197, 0.206; p = 0.009 and 0.529.
+    response: No change of outcome. The other four seeds on all neurons, which the verifier asked for, were started
+[... 581 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  wc -w summaries/peron-2015-01.md docs/pilot-notes/peron-2015-01.md; grep -c '—\|rather\|\*\*[a-z]' summaries/peron-2015-01.md docs/pilot-notes/peron-2015-01.md; git status --short
+tail -c +85000 attempts/peron-2015-02.yaml; sed -n 1430,1465p targets/crcns.json; sed -n 3492,3525p targets/crcns.json; grep -n "| Reproduced\|| Not\|| Dataset\|| Dandiset" README.md; grep -rn "crcns.*catalystneuro\|catalystneuro.*crcns" targets README.md docs/*.md | cut -c1-300 | head; cat summaries/README.md summaries/peron-2015-01.md
 ```
 
 ```
-114 summaries/peron-2015-01.md
-1413 docs/pilot-notes/peron-2015-01.md
-1527 total
-summaries/peron-2015-01.md:0
-docs/pilot-notes/peron-2015-01.md:0
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? docs/pilot-notes/peron-2015-01.md
-?? scripts
-?? summaries/peron-2015-01.md
+.
+  - finding: 3
+    status: still_present
+    now: 4
+    note: Finding 4 reports that no ROI has a layer, cell class or barrel column. It adds that the NWB files of
+      ssc-2, which peron-2015-01 did not read, give a depth per plane, on a grid they call a place-holder.
+  - finding: 4
+    status: still_present
+    now: 20
+    note: Not reported as a finding by peron-2015-02, which counts the single-plane recordings in its table-s1-roi-counts
+      notes. In earlier_findings.ipynb (finding-earlier-4) the recording of an197522_2013_03_08 is unchanged at
+      29.4 Hz, ssc-2 has 15 of them in four mice, and 95 of 601 recordings at 7 Hz have ROIs on one or two planes
+      only.
+  - finding: 5
+    status: still_present
+    now: 21
+    note: Not reported by peron-2015-02. In earlier_findings.ipynb (finding-earlier-5) all 137 files use eventSeriesArrayHash,
+      the misspelt file name is there, and the PDF of the ssc-1 description still has the placeholder citation,
+      while its Word file and the description of ssc-2 cite the paper.
+  - finding: 6
+[... 223 more lines not kept]
 ```
 
-**Agent calls Edit**
+**Agent calls Bash**
 
-```json
-{
- "replace_all": false,
- "file_path": "summaries/peron-2015-01.md",
- "old_string": "under every measure tested,",
- "new_string": "under every measure the claim names,"
-}
+```bash
+cd transcripts/peron-2015; cat author-report.md claims-report.md claims-check-report.md author-revise-?-report.md reconcile-report.md
 ```
 
 ```
-The file summaries/peron-2015-01.md has been updated successfully. (file state is current in your context — no need to Read it back)
+I finished the repeat attempt on `peron-2015`: 16 of the 51 claims were tested and 35 are blocked. Of the 16, 9 reproduced, 4 partially reproduced and 3 did not. The entry's checks pass with 0 errors and the handover is written. I came across no earlier attempt's results, and I did not verify my own work.
+
+**The executed copies need care.** After the final run I corrected the text of five markdown cells and copied that text into the executed notebooks. The code cells are identical and the outputs untouched. The run stamp no longer matches, so the next `run` will execute everything again (about 72 minutes).
+
+## 1. Outcomes
+
+| Claim | Outcome | Main numbers |
+|---|---|---|
+| table-s1-roi-counts | reproduced | 108,374 ROIs; exact in all 8 mice |
+| results-trials-per-session | reproduced | 300 ± 86 (paper 245 ± 71) |
+| results-imaging-sampling | reproduced | 31.9 trials per visit, 4.1 sessions, 125 trials per neuron |
+| fig6d-psychometric-improves | reproduced | 51.8% to 67.2% |
+| fig1g-early-stereotypy | reproduced (assumed) | stereotypy at its final level by day 4; d-prime not within 13 days |
+| fig6b-whisking-fraction-early | reproduced (assumed, seed-sensitive) | 0.14, 0.20, 0.21; p = 0.009 |
+| fig6efg-rfit-vectors-stabilize | reproduced (assumed) | touch r 0.17 to 0.24; whisking 0.39 to 0.49 |
+| fig8b-direction-tuned | reproduced (assumed) | 64% tuned, 48% prefer protraction |
+| figs3d-neuropil-correction | reproduced (assumed) | touch fraction 0.18 without correction, 0.03 to 0.05 with it |
+| table-s1-learning-mice | partially | neuron counts exact; sessions 10, 13, 14, 17 against 7, 10, 13, 17 |
+| fig6b-touch-fraction-stable | partially (assumed, seed-sensitive) | constant, but the first mean is 0.099 and the limit is 0.10 |
+| fig6d-neurometric-flat | partially (assumed, seed-sensitive) | 72.5, 73.5, 72.98%; the last needed 73% |
+[... 284 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd transcripts/peron-2015; cat verifier-1-report.md verifier-2-report.md
+```
+
+```
+/bin/bash: line 1: cd: transcripts/peron-2015: No such file or directory
+**Verifier report, round 1: Peron et al. 2015 on CRCNS ssc-1 and ssc-2**
+
+M, L and N are the main, learning and neuropil notebooks; `[n]` is the cell index. The claims file has 51 claims. The notebooks test 16 and treat 35 as blocked. `docs/protocol.md` and `docs/archives/` were not among my materials, so I applied the claims file's criteria directly.
+
+## A. Outcomes
+
+**Claims the notebooks test**
+
+| Claim | My outcome | Reason |
+|---|---|---|
+| table-s1-roi-counts | reproduced | M[15]: all 8 mice match Table S1 exactly (total 108,374), and the spared whiskers match. |
+| table-s1-learning-mice | partially_reproduced | M[17]: neuron counts are exact (6,378). Session counts are 10, 13, 14, 17 against 7, 10, 13, 17, so three of four match. The 13 includes a session without imaging; counting imaged sessions only (10, 12, 14, 17), two match. |
+| results-trials-per-session | reproduced | M[19]: 300.0 pooled and 303.3 over mice, inside 245 ± 71. |
+| results-imaging-sampling | reproduced | M[21]: 31.9 trials per visit, 4.12 sessions and 124.8 trials per neuron, all within tolerance. |
+| discussion-neurons-per-subvolume | not_reproduced | M[23]: 815 or 740 against 1,200 ± 120. A somatic-only count could only be lower. |
+| fig1e-days-to-criterion | not_reproduced | M[25]: 17.3 to 19.5 days under the four readings, against 11 ± 4. Only 4 of 8 mice have training records. |
+| fig1g-early-stereotypy | reproduced | M[29]: both measures hold for both windows. In the sample-epoch window, (a) holds only for the mean and fails in each of the three mice. |
+| results-whisking-amplitude | not_reproduced | M[31]: 73.9, 36.9 and 31.3 degrees under readings a, b and c, all outside 42.2 to 68.8. The 55.0 comes from a variant the claims file does not list. All values exceed 20 degrees. |
+| fig6d-psychometric-improves | reproduced | M[27]: response trials give 51.8% on day 2 and 67.2% on the final two days. |
+[... 239 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat transcripts/peron-2015/verifier-3-report.md docs/pilot-notes/peron-2015-01.md; head -60 docs/pilot-notes/pasquereau-2013-02.md
+```
+
+```
+Exit code 1
+cat: transcripts/peron-2015/verifier-3-report.md: No such file or directory
+cat: docs/pilot-notes/peron-2015-01.md: No such file or directory
+head: cannot open 'docs/pilot-notes/pasquereau-2013-02.md' for reading: No such file or directory
+```
+
+**Agent calls Bash**
+
+```bash
+head -c 25000 claims/peron-2015.yaml
+```
+
+```
+Exit code 1
+head: cannot open 'claims/peron-2015.yaml' for reading: No such file or directory
+```
+
+**Agent calls Bash**
+
+```bash
+grep -nE "^- id:|^  - id:|figure:|statement:|location:" claims/peron-2015.yaml | cut -c1-260; ls entries/peron-2015; cat docs/pilot-notes/adams-2017-01.md
+```
+
+```
+Exit code 1
+grep: claims/peron-2015.yaml: No such file or directory
+ls: cannot access 'entries/peron-2015': No such file or directory
+cat: docs/pilot-notes/adams-2017-01.md: No such file or directory
+```
+
+**Agent calls Bash**
+
+```bash
+cd  && cat transcripts/peron-2015/verifier-3-report.md docs/pilot-notes/peron-2015-01.md; head -60 docs/pilot-notes/pasquereau-2013-02.md
+```
+
+```
+**Verifier report, round 3: Peron et al. 2015 on CRCNS ssc-1 and ssc-2**
+
+D and L are the detector and learning notebooks; `[n]` is the cell index. The attempt record contains one `proposed` entry, on fig6h-days-different, and I reviewed only that. `docs/protocol.md` was not among my materials. I read code and stored outputs and re-ran nothing.
+
+| Claim id | Proposed outcome | Agree? | My outcome if different | Reason |
+|---|---|---|---|---|
+| fig6h-days-different | reproduced (verified outcome: not_reproduced) | **Yes, with weak support** | – | The criterion asks for one reading in which all four values are within tolerance and both fall. Fitting all imaged frames, on all neurons, does this (D[10]): touch 61% to 10%, whisking 50% to 20%. The claims file lists both choices. It holds under all five split seeds. |
+
+## 1. Do the numbers derive from the data?
+
+Yes.
+- **Computation:** D[1] fits the model to each learning session. D[10] correlates the Rfit vectors between days and compares each later day with the 5th percentile of 25 split-half correlations of the reference day. The reference days are day 1 and f-5. This follows the paper and the criterion.
+- **Consistent treatment:** the full-day fits and the half-day fits both use all frames.
+- **Arithmetic:** the per-mouse values give the printed means.
+
+| All frames, all neurons (D[10]) | Per mouse, day 1 | Mean | Per mouse, f-5 | Mean | Tolerance, day 1 / f-5 |
+|---|---|---|---|---|---|
+| Touch | 44, 46, 81, 73 | 61 | 40, 0, 0, 0 | 10 | 51 to 103 / up to 50 |
+| Whisking | 0, 38, 69, 91 | 50 | 20, 60, 0, 0 | 20 | 17 to 103 / up to 69 |
+
+[... 224 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+head -c 12000 claims/peron-2015.yaml; grep -nE "id:|figure|statement:" claims/peron-2015.yaml | cut -c1-300
+```
+
+```
+# Claims for Peron, Freeman, Iyer, Guo & Svoboda (2015), "A Cellular Resolution Map of Barrel Cortex
+# Activity during Tactile Behavior", Neuron 86:783-799, doi:10.1016/j.neuron.2015.03.027, tested on
+# two datasets: CRCNS ssc-1 (folder crcns-ssc-1, doi:10.6080/K0TB14TN, the deposit the paper names)
+# and CRCNS ssc-2 (folder crcns-ssc-2, its extension).
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-28,
+# protocol as stated in docs/protocol.md (Reader). It updates the file of 2026-12-08 (first written
+# 2026-11-09), keeping ids where the finding is the same. What changed is listed at the end of this
+# comment.
+#
+# Text read. The version of record with its Supplemental Information, as supplied under paper/
+# (10.1016-j.neuron.2015.03.027.txt, PyMuPDF text of the journal PDF followed by the supplement):
+# Summary, Results, Discussion, Experimental Procedures, figure legends, and the supplement (legends
+# of Figures S1 to S7, Table S1, Supplemental Experimental Procedures). The main figures and Figures S3
+# to S7 were viewed on the PDF pages in this run, for the first time. Numbers taken from a figure alone
+# (Figures 6F, 8E, 8H to 8K) are not in the extracted text, so tools/claims_check.py cannot find the
+# p-values 0.003 (Figure 8E) and 0.358 (Figure 8I); both were confirmed by reading the figure. The data
+# descriptors of both datasets (paper/ssc-1.data-description.txt, version 0.8;
+# paper/ssc-2.data-description.txt, version 0.51) are for what the datasets are meant to hold, and no
+# claim comes from them.
+#
+[... 233 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat docs/pilot-notes/adams-2017-01.md docs/pilot-notes/agarwal-2018-01.md; grep -n "eproduced" README.md | head; ls entries/peron-2015; git status --short; cat questions/peron-2015.yaml
+```
+
+```
+# adams-2017, Adams et al. 2017
+
+Three claims reproduced on the dataset and seven not reproduced; the four
+claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+`with_inputs`) are counted apart, with one reproduced and three not
+reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+`table3-analysis-subset`, that a PD participant with an empty Impact field
+counts as Mild, and `individual-features-unreliable` and
+`under-400-words-sufficient`, on the readings and cleaning used where the
+criterion fixes only the evaluation scheme. The first verification round
+agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+the record had not reproduced; the author took it. The second round agreed
+with all 15, and nothing was proposed after it, so there was no third round.
+It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+detection of early Parkinson's Disease using multiple characteristics of
+finger movement while typing" (PLoS ONE 12(11):e0188226), computes 27 hold
+time and latency features from keystrokes that 217 people with and without
+PD logged at home with the Tappy app, passes them through LDA and an
+ensemble of eight scikit-learn classifiers, and reports 100% sensitivity,
+[... 214 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > docs/pilot-notes/peron-2015-02.md <<'EOF'
+# peron-2015, Peron et al. 2015, second attempt
+
+Ten claims reproduced, three partially, four not reproduced and 33 blocked, 21
+for insufficient metadata and 12 for missing data; `methods-event-detection`,
+which uses recordings from another study, is also blocked, as methods
+underspecified, and is left out of those counts. Nine outcomes rest on an
+assumption and two are marked seed sensitive. The author worked without seeing
+`peron-2015-01`, which read only the five sessions of ssc-1, had one claim
+reproduced and one not, and blocked the rest; this attempt also read ssc-2, to
+which the paper's DOI resolves and which holds all 137 sessions of the eight
+mice. Twelve claims changed outcome, all blocked before, ten because of the
+added data and two because neurons with a red nucleus were taken to stand for
+L2/3 excitatory neurons. The first verification round agreed with 45 of the 51
+outcomes; in reply `fig6h-days-different` and `figs7-direction-stable` became
+not reproduced, and the other four were kept. The second agreed with all 51,
+and a third reviewed one proposed change, `fig6h-days-different` to reproduced,
+and agreed, with weak support. CRCNS does not version its datasets, so both are
+recorded as unversioned. The paper, "A Cellular Resolution Map of Barrel Cortex
+Activity during Tactile Behavior" (Neuron 86:783-799), images L1 to L3 of
+barrel cortex in eight mice locating a pole with one spared whisker, and
+reports how touch and whisking are represented across layers, cell classes and
+barrel columns, how this changes during learning, and that touch neurons are
+tuned to direction. The learning, behavior and sampling claims could be tested,
+with direction tuning and the neuropil correction; the comparisons between
+layers, classes and columns could not, nor the claims on L4 axons, anesthetized
+mice and pairs of L5 somata and dendrites. The ROI counts match Table S1
+exactly in all eight mice (108,374). During learning the fraction of whisking
+neurons rises (0.141, 0.197 and 0.206, first against final p = 0.009) under all
+five seeds, and the Rfit vectors stabilize (mean r with later days 0.168 to
+0.236 for touch, 0.392 to 0.486 for whisking). Two partial outcomes are near
+misses: the touch fraction is constant (0.0987, 0.1017 and 0.0972), but its
+first mean is below the 0.10 allowed, which the four other seeds meet, and
+ensemble discrimination is flat (72.45%, 73.47% and 72.98%), but its final mean
+is 0.02 below the 73% needed, and permuted labels already give 66.4 to 69.0%.
+The third, `table-s1-learning-mice`, has exact neuron counts but one session
+count of 14 where the paper has 7. `fig6h-days-different` holds when all imaged
+frames are fitted (touch 61% to 10%, whisking 50% to 20%), a reading tried after
+the main one had failed; with the frames that have whisker video, touch from
+day 1 is 41%, below the 51% needed. Direction tuning reproduces weakly, as 64%
+of touch neurons with a red nucleus have |DI| above 0.5 but so do 86% of those
+that are not touch. Not reproduced are the days to criterion (18.25 against 11
+± 4, in the four mice with training records), the neurons per subvolume (815
+against about 1,200, where Table S1 itself gives 847), the whisking amplitude
+(73.9, 36.9 or 31.3 degrees by reading against 55.5 ± 13.3) and the stability of
+direction tuning, where one neuron passes the cutoff against 118 in the paper;
+the last may be a failure of the attempt, as the calcium events are not in the
+files and the detector was rebuilt without the paper's settings. Round 1 also
+found that the red channel and the NWB files had been missed and that the
+decoder had no chance level, and round 2 asked for the other seeds, the effect
+of the detector and the learning claims on neurons with a red nucleus, all
+added after it. The author's final run took 72 minutes. The full re-runs of the
+first two revisions did not finish, the first stopping at an 81-minute cap
+after about 2.5 hours had gone to a hung test script and a wrong thread
+setting; after round 3 all six notebooks were run in five parts and passed, the
+learning notebook in 58 minutes against the 60-minute limit.
+
+In three sessions of ssc-2 the imaging or the behavior is paired with the wrong
+trials (critical). an198503_2013_03_21 carries the trial table of the day
+before, identical in all 348 trials, and was left out of the behavioral claims.
+In an194672_2013_01_31 the imaging trials before 163 are labelled one too high,
+and moving them by one trial raises the share of whisking neurons from 7% to
+13%, over a fixed third of the neurons. In an171923_2012_06_04 they are one too
+high in the whole session, on weaker correlations; this finding came from a
+point of round 2, and no verifier reviewed it as written. No ROI has a layer,
+cell class or barrel column, and the depth in the NWB files is on a grid they
+call a place-holder, so 19 claims cannot be tested and two more depend on them
+(major). The MATLAB files hold dF/F only, without the raw fluorescence and
+calcium events that the descriptions announce, or neuropil signals (major). The
+L4 axon mice, the anesthetized mice, the pairs of L5 somata and dendrites and
+the high-resolution stacks are in neither dataset (major). All 137 files give
+the genotype Emx1-Cre x LSL-H2B-mCherry, where Table S1 gives no marker for
+an171923 and a GABAergic one for an194181; 78% of the ROIs of an194181 have a
+red nucleus, which fits the files (major). Whisker labels are wrong or
+contradictory in four sessions of an198503 (major), and the whisker angle holds
+tracking errors that the descriptions do not mention, with a step over 30
+degrees that returns within 50 ms in 2,277 of 41,606 trials (major). The minor
+findings are that 79 of 601 three-plane recordings list a plane of another
+subvolume, that curvature change is not zero outside touches, that one learning
+session has no imaging and two hold only part of the ROIs, that
+an171923_2012_06_16 looks like a session after all whiskers were trimmed but is
+not labelled so, that 15 recordings are an undescribed single plane at 29.4 Hz,
+that the event series structure and one file are misnamed, and that the DOI the
+paper gives is that of ssc-2, not ssc-1. Of the nine findings of
+`peron-2015-01`, eight are still present; the ninth, on the clock of an197522 on
+2013-03-10, was checked and is not a problem of the data. In the paper, the
+Discussion's 1,200 neurons at a time disagrees with Table S1. The questions to
+the paper's authors are on the penalty, tents and frames of the encoding model,
+the settings of the event detector, the decoder's input, how d-prime and
+whisking amplitude were computed, and which neurons, splits, fit and baseline
+were used for Figures 6F to 6H and 8B and the neuropil correction. One question
+went to a reader in `questions/peron-2015.yaml`, on which dataset the claims on
+the anesthetized and L5 mice belong to, as the claims file gives the DOI of
+ssc-2 to ssc-1.
+
+The author's points on the protocol: two Discussion claims depend on a blocked
+claim but could be computed over all ROIs, and were blocked with the numbers
+shown; it does not say how to treat a mean that misses tolerance by 0.001 or
+0.02, and the limits were applied literally; it does not say whether five seeds
+may be run on a subset when an analysis is slow; it is unclear when
+`seed_sensitive` applies if a smaller sample, not the seed, may cause the
+change; some criteria define no partial outcome, or one that does not fit, and
+the general definition was used; nothing says whether to repair a misalignment
+in the data, which was repaired with both versions shown; the claims file gives
+the paper's DOI to ssc-1 where DataCite registers it to ssc-2, and the DataCite
+DOIs were recorded; and any edit after a long run, even to prose, makes the run
+stale.
+EOF
+cat > summaries/peron-2015-02.md <<'EOF'
+The paper's central map of touch and whisking across layers, cell types and barrel columns could not be tested, because the data carry no labels for any of these. Its findings on learning largely held up: more neurons came to encode whisking, individual representations stabilized, and the share of touch neurons and the ensemble discrimination stayed flat, though both narrowly missed the paper's values. Touch neurons were tuned to whisker direction as reported, but this is weak support, since most other neurons passed the same test. Mice took about 18 days to learn the task against the paper's 11, possibly because only four of the eight have training records. Responses under anesthesia and in L4 axons could not be tested, as those mice are missing.
+EOF
+wc -w summaries/peron-2015-02.md docs/pilot-notes/peron-2015-02.md
+grep -nE "—|\brather\b|\*\*" summaries/peron-2015-02.md docs/pilot-notes/peron-2015-02.md; git status --short docs summaries
+grep -n -A22 "id: fig1e-days\|id: table-s1-learning\|id: fig6d-neuro" claims/peron-2015.yaml; grep -c "assumed: true" attempts/peron-2015-02.yaml
+```
+
+```
+125 summaries/peron-2015-02.md
+1334 docs/pilot-notes/peron-2015-02.md
+1459 total
+?? docs/pilot-notes/peron-2015-02.md
+?? summaries/peron-2015-02.md
+259:- id: fig1e-days-to-criterion
+260-  statement: Mice reached criterion performance (d-prime > 1.5) after 11 ± 4 days of training (mean ±
+261-    SD, n = 8 mice).
+262-  source: Results, Imaging Large Neuronal Populations in Behaving Mice, paragraph 2; Figure 1E
+263-  quote: Mice reached criterion level performance (d-prime > 1.5, or approximately 70% trials correct;
+264-    Figure 1E) after 11 ± 4 days (mean ± SD; n = 8 mice) of training
+265-  datasets:
+266-  - crcns-ssc-1
+267-  - crcns-ssc-2
+268-  expected:
+269-    quantity: training days to criterion
+270-    value: 11
+271-    tolerance: 4
+272-    unit: days
+273-  criterion: d-prime per training day. The paper does not define d-prime. It is read as the usual
+[... 57 more lines not kept]
 ```
 
 **Agent**
 
-# peron-2015, Peron et al. 2015
+The notes are drafted and the word check found nothing banned. The summary runs to 125 words, so I'm trimming it under 120 and fixing one ambiguous clause in the notes.
 
-One claim reproduced, none partially, one not reproduced and 40 blocked, 22
-for missing data and 18 for insufficient metadata; the validation of the event
-detector, which uses data from elsewhere, is also blocked, as methods
-underspecified, and is left out of those counts, and no outcome rests on an
-assumption. The first verification round agreed with 42 of the 43 outcomes and
-held `results-whisking-amplitude` partially reproduced, and the second agreed
-with all 43, withdrawing that disagreement; nothing was proposed after the
-second, so there was no third round. CRCNS does not version data sets, so the
-version is recorded as unversioned with the data set's DOI (10.6080/K0TB14TN),
-and the MD5 of each file read matches the data set's `checksums.md5`; the
-registry's CRCNS target list gives the DOI as 10.6080/K000001D. The paper,
-Peron, Freeman, Iyer, Guo and Svoboda in Neuron (86:783-799), images L1 to L3
-of vibrissal S1 in subvolumes of three planes 15 um apart at 7 Hz in eight
-mice performing a pole localization task with one spared whisker, and reports
-a core data set of 82,732 L2/3 excitatory neurons, 777 L1 neurons, 3,806 L2/3
-GABAergic neurons and 2,469 L5 apical dendrites, that about 40% of neurons are
-task related, that in the principal column L2/3 neurons encode touch and
-whisking about equally while whisking dominates in surround columns, that touch
-neurons are concentrated in the principal column while whisking neurons are
-spread uniformly and intermingled, that individual representations stabilize
-during learning while ensemble discrimination stays flat, and that touch
-neurons are directionally tuned, with a map of direction along the row likely
-inherited from L4 and distinct neurons responding to passive deflection under
-anesthesia; the data set holds per-session MATLAB files with ROI masks, dF/F
-and whisker and trial variables, and archives of registered imaging TIFFs. The
-claims were written from the version of record with its Supplemental
-Information as PyMuPDF text, as the PDF could not be rendered, so numbers
-printed only inside Figures 3, 6 and 8 were not read; the paper links no code,
-and the claims check corrected the third mouse's spared whisker in the opening
-comment (C2), the cell count of `discussion-principal-exclusive-classes`
-(13,308, not the neuropil's 14,165) and the tolerance of
-`fig3d-population-encoding` (2.5 widened to 5 points), and named the gap
-between the core counts (89,784 ROIs) and Table S1 (108,374), for 43 claims.
-Only two claims, both behavioural, could be tested. Reproduced is
-`results-trials-per-session` (290.2 pooled and 272.5 as the mean of per-mouse
-means, against 245 +/- 71), weak evidence as the five deposited sessions may
-not represent the paper's imaging sessions. Not reproduced is
-results-whisking-amplitude: the three readings the criterion lists give 74.7
-degrees (per-trial range), 29.0 (range over the sample epoch) and 26.9 (peak
-Hilbert amplitude) against 55.5 +/- 13.3 (42.2 to 68.8); removing only tracking
-errors brings the range to 69.2, 0.4 above the bound, a 21-sample running
-median brings it inside (68.6) but also cuts real whisk peaks, measures the
-criterion does not list fall inside (twice the peak Hilbert amplitude 53.7,
-the 1st to 99th percentile range 49.2), and the untested part, movements larger
-than about 20 degrees, holds. Blocked are the 18 comparisons between layers,
-cell classes and columns, as no ROI carries such a label (shared method M6 of
-the claims file) and no calcium events are deposited, and, for missing data,
-Table S1's ROI counts (26,761 of 108,374 ROIs are in the data set), the
-GABAergic fraction, the learning claims of Figures 6 and S7, the anesthetized
-claims of Figure 8, the L4 axon and neuropil claims, training, trimming and the
-L5 soma and dendrite pairs. The author's first run had the same outcomes. The
-author asked no questions of a reader, so the answer and author-answers runs
-changed nothing. Round 1 held that reading (a) was inflated by tracking errors
-at +/-90 degrees and reading (c) by filter edge effects, that the label fields
-were never printed, that the raw TIFFs offered a route for
-`figs3d-neuropil-correction`, that one session's clock was unconfirmed and that
-the five sessions may not be representative; in reply error masks and an
-edge-trimmed Hilbert peak were added, which left the outcome as it was, the
-label fields and trial ids were printed, the caveats were written in, and a
-question on the length of the sample epoch (1 s in the claims file's opening
-comment, 1 to 2 s in the Figure 1C legend) went to `questions/peron-2015.yaml`;
-`methods-event-detection` stayed methods underspecified where the verifier
-would have put data missing, which round 2 accepted. Round 2 asked for reading
-(a) without tracking jumps of three samples or more and found sentences the
-outputs did not support, among them "71.7 to 74.1", which left out 70.3, and
-"45 TIFFs and nothing else"; in reply jump masks and running medians were run
-(69.2 to 70.1 for the cleanings that remove only errors) and the sentences
-were corrected. The author's run took about 20 min; the notebook ran in 29 s
-at first, with peak memory 0.86 GB, 100 s after the author-answers run, 26 s
-after round 1 and 33 s after round 2. One run failed, as a regex that stripped
-bold text also broke a `**` dict unpacking in a code cell, and was fixed.
+**Agent calls Bash**
 
-The data set holds 5 imaging sessions from 3 of the paper's 8 volume-imaging
-mice (an197522, an229717, an229719), with 20% to 72% of their Table S1 ROIs
-(26,761 of 108,374 for all eight mice), although the paper says the data set
-includes the imaging data of Table S1; the other five mice, among them the
-Gad2 mouse with labelled GABAergic neurons, the imaging during learning, the L4
-axon mice, the anesthetized mice, the L5 soma and dendrite pairs, the training
-sessions and the high-resolution reference stacks are not in it. No ROI carries
-a layer, cell-class or barrel-column label and no plane a depth or position
-relative to the others: idStrs repeats the ROI id, idStrsDetailed is empty and
-the ROI ids number planes, and the laminar boundaries the description says
-were drawn in the reference stack are not deposited. The description lists raw
-fluorescence, extracted calcium events and multi-session vol_xxx files, but the
-session files hold only dF/F (dffTSA) and whisker variables and no vol_xxx file
-exists. The whisker angle holds tracking errors the description does not
-mention: samples at the tracker's +/-90 degree limit for one or two samples,
-jumps to a distant value for three samples or more (in an229717 a step over 30
-degrees that returns within 25 samples in 116 of 183 trials, its 99.9th
-percentile step 34.5 degrees against 4.5 to 7.0 in the other sessions), and
-protractions past 90 degrees that wrap to the other sign; the largest
-per-trial range, 179.8 degrees, spans these limits. In an197522 on 2013-03-10
-the dF/F response to the first touch is not larger with the true touch times
-than with times shifted by 3 s (3 of 9 subvolumes; median 0.0009 against
-0.0083 dF/F), so that session's imaging could not be shown to share the trial
-clock, while in the other four sessions the true alignment gives the largest
-response in 21 of 25 subvolumes; no tested claim uses dF/F. One subvolume
-(an197522, 2013-03-08, dffTSA 10) is a single plane at 29 Hz, not three planes
-at 7 Hz, and many 7 Hz subvolumes have ROIs on only one or two of their planes,
-neither described. The event series structure is named eventSeriesArrayHash,
-not eventSeriesHash, one file is named an229717_2013_12_01_sesssion.mat, and
-the description cites the paper with a placeholder. Questions are put to the
-paper's authors: which measure, epoch and band gave the whisking amplitude of
-55.5 +/- 13.3 degrees and how tracking errors were handled, and which Chen et
-al. (2013) recordings, degradation, Savitzky-Golay window and matching window
-the event detector's validation used.
+```bash
+python - <<'EOF'
+p='docs/pilot-notes/peron-2015-02.md'
+s=open(p).read()
+a="""first mean is below the 0.10 allowed, which the four other seeds meet, and
+ensemble"""
+assert a in s
+s=s.replace(a,"""first mean is below the 0.10 allowed, though the criterion is met under the four
+other seeds, and ensemble""")
+open(p,'w').write(s)
+EOF
+cat > summaries/peron-2015-02.md <<'EOF'
+The paper's central map of touch and whisking across layers, cell types and barrel columns could not be tested, because the data carry no labels for any of these. Its findings on learning largely held up: more neurons came to encode whisking, individual representations stabilized, and the share of touch neurons and ensemble discrimination stayed flat, though both narrowly missed the expected range. Touch neurons were tuned to direction as reported, but the support is weak, since most other neurons passed the same test. Mice took about 18 days to learn the task against the paper's 11, possibly because only four of the eight have training records. Responses under anesthesia and in L4 axons could not be tested, as those mice are missing.
+EOF
+wc -w summaries/peron-2015-02.md; cat docs/pilot-notes/peron-2015-02.md; git status --short docs summaries attempts claims entries
+```
 
-The author's points on the protocol: for a per-mouse count claim when most of
-each mouse's sessions are not deposited, neither testing what is there nor
-`data_missing` clearly fits, so `data_missing` was chosen with the counts in
-the notes; the CRCNS imaging tarballs (165 GB) can be listed only by streaming
-through them, which the guide does not cover, so one was listed in full while
-preparing; `entry.py check` requires the string `unversioned` in the notebook
-or helper, which `docs/archives.md` does not say; and it is unclear where the
-numbers of a blocked claim belong, so they went into an untagged data-check
-cell.
+```
+123 summaries/peron-2015-02.md
+# peron-2015, Peron et al. 2015, second attempt
 
----
+Ten claims reproduced, three partially, four not reproduced and 33 blocked, 21
+for insufficient metadata and 12 for missing data; `methods-event-detection`,
+which uses recordings from another study, is also blocked, as methods
+underspecified, and is left out of those counts. Nine outcomes rest on an
+assumption and two are marked seed sensitive. The author worked without seeing
+`peron-2015-01`, which read only the five sessions of ssc-1, had one claim
+reproduced and one not, and blocked the rest; this attempt also read ssc-2, to
+which the paper's DOI resolves and which holds all 137 sessions of the eight
+mice. Twelve claims changed outcome, all blocked before, ten because of the
+added data and two because neurons with a red nucleus were taken to stand for
+L2/3 excitatory neurons. The first verification round agreed with 45 of the 51
+outcomes; in reply `fig6h-days-different` and `figs7-direction-stable` became
+not reproduced, and the other four were kept. The second agreed with all 51,
+and a third reviewed one proposed change, `fig6h-days-different` to reproduced,
+and agreed, with weak support. CRCNS does not version its datasets, so both are
+recorded as unversioned. The paper, "A Cellular Resolution Map of Barrel Cortex
+Activity during Tactile Behavior" (Neuron 86:783-799), images L1 to L3 of
+[... 89 more lines not kept]
+```
 
-None of the paper's main findings could be tested in this data. The map of touch and whisking coding across layers, cell types and barrel columns, the concentration of touch neurons in the principal column, the stability of representations during learning and the map of directional tuning all need layer, cell-type or column labels that the data set does not carry. It also holds only a few sessions from three of the paper's eight mice, with no imaging during learning or under anesthesia. Of two minor behavioural details, the number of trials per session matched, while whisking amplitude fell outside the paper's range under every measure the claim names, a measure the paper does not define.
+**Agent**
+
+The summary is still 123 words, so one more trim, plus a rewrap of the edited lines in the notes.
+
+**Agent calls Bash**
+
+```bash
+python - <<'EOF'
+import textwrap
+p='docs/pilot-notes/peron-2015-02.md'
+b=open(p).read().strip().split("\n\n")
+b=[b[0]]+[textwrap.fill(" ".join(x.split()),79,break_long_words=False,break_on_hyphens=False) for x in b[1:]]
+open(p,'w').write("\n\n".join(b)+"\n")
+p='summaries/peron-2015-02.md'
+s=open(p).read()
+for a,c in [("because the data carry no labels for any of these","as the data label none of these"),("as reported, but the support is weak, since","as reported, but with weak support, since")]:
+    assert a in s; s=s.replace(a,c)
+open(p,'w').write(s)
+EOF
+wc -w summaries/peron-2015-02.md; cat summaries/peron-2015-02.md; head -45 docs/pilot-notes/peron-2015-02.md; grep -nE "—|\brather\b|\*\*" summaries/peron-2015-02.md docs/pilot-notes/peron-2015-02.md; git status --short docs summaries attempts claims entries
+```
+
+```
+119 summaries/peron-2015-02.md
+The paper's central map of touch and whisking across layers, cell types and barrel columns could not be tested, as the data label none of these. Its findings on learning largely held up: more neurons came to encode whisking, individual representations stabilized, and the share of touch neurons and ensemble discrimination stayed flat, though both narrowly missed the expected range. Touch neurons were tuned to direction as reported, but with weak support, since most other neurons passed the same test. Mice took about 18 days to learn the task against the paper's 11, possibly because only four of the eight have training records. Responses under anesthesia and in L4 axons could not be tested, as those mice are missing.
+# peron-2015, Peron et al. 2015, second attempt
+
+Ten claims reproduced, three partially, four not reproduced and 33 blocked, 21
+for insufficient metadata and 12 for missing data; `methods-event-detection`,
+which uses recordings from another study, is also blocked, as methods
+underspecified, and is left out of those counts. Nine outcomes rest on an
+assumption and two are marked seed sensitive. The author worked without seeing
+`peron-2015-01`, which read only the five sessions of ssc-1, had one claim
+reproduced and one not, and blocked the rest; this attempt also read ssc-2, to
+which the paper's DOI resolves and which holds all 137 sessions of the eight
+mice. Twelve claims changed outcome, all blocked before, ten because of the
+added data and two because neurons with a red nucleus were taken to stand for
+L2/3 excitatory neurons. The first verification round agreed with 45 of the 51
+outcomes; in reply `fig6h-days-different` and `figs7-direction-stable` became
+not reproduced, and the other four were kept. The second agreed with all 51,
+and a third reviewed one proposed change, `fig6h-days-different` to reproduced,
+and agreed, with weak support. CRCNS does not version its datasets, so both are
+recorded as unversioned. The paper, 
+[... 29 more lines not kept]
+```
+
+**Agent**
+
+Both files are written, and nothing else was changed. These datasets have no entry in `targets/dandisets.json`. I used their entries in `targets/crcns.json`, where `catalystneuro` is empty, so the notes have no conversion sentence.
+
+`docs/pilot-notes/peron-2015-02.md`:
+
+# peron-2015, Peron et al. 2015, second attempt
+
+Ten claims reproduced, three partially, four not reproduced and 33 blocked, 21 for insufficient metadata and 12 for missing data; `methods-event-detection`, which uses recordings from another study, is also blocked, as methods underspecified, and is left out of those counts. Nine outcomes rest on an assumption and two are marked seed sensitive. The author worked without seeing `peron-2015-01`, which read only the five sessions of ssc-1, had one claim reproduced and one not, and blocked the rest; this attempt also read ssc-2, to which the paper's DOI resolves and which holds all 137 sessions of the eight mice. Twelve claims changed outcome, all blocked before, ten because of the added data and two because neurons with a red nucleus were taken to stand for L2/3 excitatory neurons. The first verification round agreed with 45 of the 51 outcomes; in reply `fig6h-days-different` and `figs7-direction-stable` became not reproduced, and the other four were kept. The second agreed with all 51, and a third reviewed one proposed change, `fig6h-days-different` to reproduced, and agreed, with weak support. CRCNS does not version its datasets, so both are recorded as unversioned. The paper, "A Cellular Resolution Map of Barrel Cortex Activity during Tactile Behavior" (Neuron 86:783-799), images L1 to L3 of barrel cortex in eight mice locating a pole with one spared whisker, and reports how touch and whisking are represented across layers, cell classes and barrel columns, how this changes during learning, and that touch neurons are tuned to direction. The learning, behavior and sampling claims could be tested, with direction tuning and the neuropil correction; the comparisons between layers, classes and columns could not, nor the claims on L4 axons, anesthetized mice and pairs of L5 somata and dendrites. The ROI counts match Table S1 exactly in all eight mice (108,374). During learning the fraction of whisking neurons rises (0.141, 0.197 and 0.206, first against final p = 0.009) under all five seeds, and the Rfit vectors stabilize (mean r with later days 0.168 to 0.236 for touch, 0.392 to 0.486 for whisking). Two partial outcomes are near misses: the touch fraction is constant (0.0987, 0.1017 and 0.0972), but its first mean is below the 0.10 allowed, though the criterion is met under the four other seeds, and ensemble discrimination is flat (72.45%, 73.47% and 72.98%), but its final mean is 0.02 below the 73% needed, and permuted labels already give 66.4 to 69.0%. The third, `table-s1-learning-mice`, has exact neuron counts but one session count of 14 where the paper has 7. `fig6h-days-different` holds when all imaged frames are fitted (touch 61% to 10%, whisking 50% to 20%), a reading tried after the main one had failed; with the frames that have whisker video, touch from day 1 is 41%, below the 51% needed. Direction tuning reproduces weakly, as 64% of touch neurons with a red nucleus have |DI| above 0.5 but so do 86% of those that are not touch. Not reproduced are the days to criterion (18.25 against 11 ± 4, in the four mice with training records), the neurons per subvolume (815 against about 1,200, where Table S1 itself gives 847), the whisking amplitude (73.9, 36.9 or 31.3 degrees by reading against 55.5 ± 13.3) and the stability of direction tuning, where one neuron passes the cutoff against 118 in the paper; the last may be a failure of the attempt, as the calcium events are not in the files and the detector was rebuilt without the paper's settings. Round 1 also found that the red channel and the NWB files had been missed and that the decoder had no chance level, and round 2 asked for the other seeds, the effect of the detector and the learning claims on neurons with a red nucleus, all added after it. The author's final run took 72 minutes. The full re-runs of the first two revisions did not finish, the first stopping at an 81-minute cap after about 2.5 hours had gone to a hung test script and a wrong thread setting; after round 3 all six notebooks were run in five parts and passed, the learning notebook in 58 minutes against the 60-minute limit.
+
+In three sessions of ssc-2 the imaging or the behavior is paired with the wrong trials (critical). an198503_2013_03_21 carries the trial table of the day before, identical in all 348 trials, and was left out of the behavioral claims. In an194672_2013_01_31 the imaging trials before 163 are labelled one too high, and moving them by one trial raises the share of whisking neurons from 7% to 13%, over a fixed third of the neurons. In an171923_2012_06_04 they are one too high in the whole session, on weaker correlations; this finding came from a point of round 2, and no verifier reviewed it as written. No ROI has a layer, cell class or barrel column, and the depth in the NWB files is on a grid they call a place-holder, so 19 claims cannot be tested and two more depend on them (major). The MATLAB files hold dF/F only, without the raw fluorescence and calcium events that the descriptions announce, or neuropil signals (major). The L4 axon mice, the anesthetized mice, the pairs of L5 somata and dendrites and the high-resolution stacks are in neither dataset (major). All 137 files give the genotype Emx1-Cre x LSL-H2B-mCherry, where Table S1 gives no marker for an171923 and a GABAergic one for an194181; 78% of the ROIs of an194181 have a red nucleus, which fits the files (major). Whisker labels are wrong or contradictory in four sessions of an198503 (major), and the whisker angle holds tracking errors that the descriptions do not mention, with a step over 30 degrees that returns within 50 ms in 2,277 of 41,606 trials (major). The minor findings are that 79 of 601 three-plane recordings list a plane of another subvolume, that curvature change is not zero outside touches, that one learning session has no imaging and two hold only part of the ROIs, that an171923_2012_06_16 looks like a session after all whiskers were trimmed but is not labelled so, that 15 recordings are an undescribed single plane at 29.4 Hz, that the event series structure and one file are misnamed, and that the DOI the paper gives is that of ssc-2, not ssc-1. Of the nine findings of `peron-2015-01`, eight are still present; the ninth, on the clock of an197522 on 2013-03-10, was checked and is not a problem of the data. In the paper, the Discussion's 1,200 neurons at a time disagrees with Table S1. The questions to the paper's authors are on the penalty, tents and frames of the encoding model, the settings of the event detector, the decoder's input, how d-prime and whisking amplitude were computed, and which neurons, splits, fit and baseline were used for Figures 6F to 6H and 8B and the neuropil correction. One question went to a reader in `questions/peron-2015.yaml`, on which dataset the claims on the anesthetized and L5 mice belong to, as the claims file gives the DOI of ssc-2 to ssc-1.
+
+The author's points on the protocol: two Discussion claims depend on a blocked claim but could be computed over all ROIs, and were blocked with the numbers shown; it does not say how to treat a mean that misses tolerance by 0.001 or 0.02, and the limits were applied literally; it does not say whether five seeds may be run on a subset when an analysis is slow; it is unclear when `seed_sensitive` applies if a smaller sample, not the seed, may cause the change; some criteria define no partial outcome, or one that does not fit, and the general definition was used; nothing says whether to repair a misalignment in the data, which was repaired with both versions shown; the claims file gives the paper's DOI to ssc-1 where DataCite registers it to ssc-2, and the DataCite DOIs were recorded; and any edit after a long run, even to prose, makes the run stale.
+
+`summaries/peron-2015-02.md`:
+
+The paper's central map of touch and whisking across layers, cell types and barrel columns could not be tested, as the data label none of these. Its findings on learning largely held up: more neurons came to encode whisking, individual representations stabilized, and the share of touch neurons and ensemble discrimination stayed flat, though both narrowly missed the expected range. Touch neurons were tuned to direction as reported, but with weak support, since most other neurons passed the same test. Mice took about 18 days to learn the task against the paper's 11, possibly because only four of the eight have training records. Responses under anesthesia and in L4 axons could not be tested, as those mice are missing.
 
 ## End of run
 
-27 turns, 2 minutes, $1.22 at API prices, result: success.
+20 turns, 2 minutes, $1.30 at API prices, result: success.
