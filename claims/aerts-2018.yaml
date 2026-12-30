@@ -15,7 +15,8 @@
 #   0e720abef9d5f6e8d6b9e6e4d5bcfed0d1e623c7. TVBii_run.sh (simulation settings), PSE.m (model fit,
 #   optimal G, median J, region size correction, the four variants of Figure 2), GTA_SC.m (graph
 #   metrics), descriptives.R (group tests, covariates), regression_models.R (Figures 5 and 6),
-#   SanChecks_ModelFit.R (Figure 2). It holds no data, but comments in the scripts print a few
+#   SanChecks_ModelFit.R (Figure 2), SanChecks_Ji.R (group tests of J corrected for in-strength or for
+#   size; its comment gives the r of 0.80 without saying over what). It holds no data, but comments in the scripts print a few
 #   results (the Tukey table of Figure 2, some Kolmogorov-Smirnov tests, r values for Figure 6).
 # - github.com/BrainModes/The-Hybrid-Virtual-Brain, commit
 #   84c2b8441749a266ea3b522aa7def645aed7063e. C/TVBii.c and C/TVBii_update.c, the simulator.
@@ -42,7 +43,8 @@
 #
 # M1 Imaging (Methods, "MRI data preprocessing").
 # - Regions: 68 Desikan-Killiany cortical regions from FreeSurfer recon-all. Glioma T1s first have
-#   the lesion filled from the other hemisphere (BCBtoolkit, enantiomorphic).
+#   the tumor segmented (USwithLesion toolbox) and the lesion filled from the other hemisphere
+#   (BCBtoolkit, enantiomorphic).
 # - FC: FSL FEAT (MCFLIRT, slice timing, BET, grand-mean scaling, 100 s high-pass), regions brought to
 #   fMRI space by the inverse of epi_reg, mean time series per region, Pearson r, Fisher z. No
 #   smoothing, nuisance regression or scrubbing is described, so none is applied.
@@ -93,8 +95,10 @@
 # of a model parameter on the three graph metrics together, or on the four cognitive scores
 # together. Each t and p is that of one coefficient. eta squared is type 3 (lsr etaSquared). G uses
 # all subjects; J tumor and J non-tumor use the 25 patients, corrected by M4. Subjects lacking a
-# score drop out. The printed t and p agree with 32 (G), 21 (graph metrics, patients) and 18
-# (cognition, 23 patients) residual degrees of freedom.
+# score drop out (descriptives.R places the gaps at the 17th patient for all scores, PAT22, and the
+# 2nd for RVP, PAT02, in the order of Table 1). This leaves 32 (G), 21 (graph metrics, patients) and
+# 18 (cognition, 23 patients) residual degrees of freedom. The paper does not print them; the t and
+# p it gives for patients agree with 21 and 18, and for G it gives only p < 0.001.
 #
 # M8 Tests. Group tests are one-way over CON, MEN and GLI, by ANOVA, or Kruskal-Wallis where the
 # paper used it (it says the choice followed the normality of the residuals). Levene's test is
@@ -116,7 +120,8 @@
 #    regions of the 25 patients pooled, tumor against non-tumor; (b) all regions of the 36
 #    subjects pooled, with those of CON as non-tumor; (c) one mean per patient and kind of region.
 # O4 Average CON parameters (Figure 2A). Readings (a) mean G over the 11 CON and one J for all
-#    regions, the mean over CON of J brain, by analogy with O5; (b) mean G and, for each region, the
+#    regions, the mean over CON of J brain, by analogy with O5 (PSE.m reads one parameter set for
+#    all subjects, BOLD_param_set_CON, which fits a single J but does not prove it); (b) mean G and, for each region, the
 #    mean J_i over CON; (c) mean G with J_i tuned again on each SC.
 # O5 "Individually optimized model parameters" on the average SC (Figure 2B). A comment in PSE.m
 #    settles it as the subject's optimal G and the subject's median J for all regions. The
@@ -130,7 +135,8 @@
 # random seeds of tractography and community detection. Manual FreeSurfer edits (two MEN, two GLI)
 # and hand-drawn masks cannot be repeated from the text.
 #
-# Findings not given a claim, as the paper gives no number or method for them: J_i depends strongly
+# Findings not given a claim, as the paper gives no number or test for them: the J_i of a subject have
+# a skewed distribution; all SC networks stay fully connected after the threshold; J_i depends strongly
 # on a region's number of connections; TR had "a very limited impact" on the exploration of G in two
 # unnamed subjects; sustained attention's link with J tumor is "mainly driven by a few outlying
 # observations" (noted under fig6-sustained-attention-j-tumor).
@@ -148,7 +154,9 @@ claims:
   quote: We collected data from 11 glioma patients (mean age 47.5 y, SD = 11.3; 4 females), 14
     meningioma patients (mean age 60.4 y, SD = 12.3; 11 females), and 11 healthy partners (mean age
     58.6 y, SD = 10.3; 4 females)
-  criterion: Patients are matched by subject ID to Table 1 (PAT01 to PAT31), and histology in Table 1
+  criterion: A check of the dataset for the registry, not a finding of the paper. The numbers are the
+    paper's; the margins (1 year, three patients) are this file's.
+    Patients are matched by subject ID to Table 1 (PAT01 to PAT31), and histology in Table 1
     gives the group (meningioma is MEN, all other types are GLI). The link holds (reproduced) when
     the dataset has 25 patients and 11 controls, every patient ID of Table 1 is present, and sex and
     age, where the dataset gives them, agree with Table 1 (age within 1 year). Partially reproduced
@@ -509,8 +517,8 @@ claims:
     ANOVA on group for each (M8). Reproduced when both p values are 0.05 or more, not reproduced when
     either is below.
 - id: fig5-g-global-efficiency
-  statement: Subjects whose structural network has a higher global efficiency need a lower global
-    coupling (r = -0.67).
+  statement: Subjects whose structural network has a higher global efficiency have a lower optimal
+    global coupling (r = -0.67).
   source: Results, Modeling parameters are associated with structural network topology and cognitive
     performance, paragraph 1; Figure 5, left
   quote: global efficiency of the structural network was significantly associated with the global
@@ -556,7 +564,7 @@ claims:
 - id: j-tumor-not-related-to-efficiency
   statement: Global efficiency is not related to local inhibition in the regions directly affected by
     the tumor.
-  source: Discussion, Predictors of individual biophysical model parameters, paragraph 5
+  source: Discussion, Predictors of individual biophysical model parameters, paragraph 6
   quote: decreased global efficiency was found to be related to increased inhibition of excitatory
     neuronal populations in regions distant from the tumor, but not in those directly affected by the
     tumor
@@ -592,8 +600,8 @@ claims:
   criterion: Regression of size-corrected J tumor on the four corrected cognitive scores in patients
     (M7; M1 to M4, M6, simulator O1, size O2). Reproduced when the coefficient of reaction time is
     negative with p < 0.05. The n of 23 is read from the two patients the Methods say lack scores.
-    Figure 6 leaves out PAT31 as an outlier (comment in regression_models.R) while the regression
-    keeps it; the regression without PAT31 is shown as a variant. The Discussion says that patients
+    The reaction time panels of Figure 6 leave out PAT31 as an outlier (regression_models.R) while the
+    regression keeps it; the regression without PAT31 is shown as a variant. The Discussion says that patients
     who did worse had higher values, which for a slower reaction time would be the opposite sign; the
     Results and the code are followed.
 - id: fig6-sustained-attention-j-tumor
@@ -633,7 +641,9 @@ claims:
     n: 23 patients
   criterion: A claim of absence. Regression of size-corrected J non-tumor on the four corrected cognitive
     scores in patients (M7; M1 to M4, M6, simulator O1, size O2). Reproduced when both coefficients
-    have p of 0.05 or more, not reproduced when either is below.
+    have p of 0.05 or more, not reproduced when either is below. The reaction time panel leaves out
+    PAT31 (a comment in regression_models.R gives a plain r of 0.32 without that patient and -0.19
+    with them) while the regression keeps all 23; the regression without PAT31 is shown as a variant.
 - id: no-working-memory-association
   statement: No model parameter is associated with working memory capacity (spatial span length).
   source: Results, Modeling parameters are associated with structural network topology and cognitive
@@ -647,7 +657,7 @@ claims:
     twice, as span length is the working memory score; planning accuracy, the fourth score, may have
     been meant, and its coefficients are shown as a variant.
 - id: tr-simulated-fc-similar
-  statement: Simulating a subject's BOLD at the other of the two repetition times gives nearly the same
+  statement: Simulating a subject's BOLD at the other of the two repetition times gives highly similar
     functional connectivity (average r = 0.97).
   source: Methods, Accounting for Covariates of No Immediate Interest, paragraph 3
   quote: Results showed that the similarity between the upper triangular part of both simulated FC
@@ -661,7 +671,9 @@ claims:
     simulator O1), one with each TR, and the Pearson r between the upper triangles of the two FC
     matrices. Open, whether the simulated duration changed with TR. Readings (a) 420 s at 2.1 s and
     480 s at 2.4 s, as TVBii_run.sh ties them; (b) the subject's own duration for both. In each the
-    last 180 volumes are used, or all that remain after the first 20 when fewer. Reproduced when the
+    last 180 volumes are used (PSE.m). Under (b) 420 s at 2.4 s gives only 175 volumes; the paper and
+    code do not cover this case, and this file then drops the first 20, as many as PSE.m drops from
+    its 200. Reproduced when the
     mean is within tolerance under one reading.
 - id: modular-decomposition-stable
   statement: The modular decomposition of the structural networks is stable over repeated runs (average
@@ -680,3 +692,23 @@ claims:
     partition with the highest Q; (c) the share of runs in which a pair has its more frequent state,
     together or apart, averaged over all pairs. Reproduced when the mean over the 36 subjects is
     within tolerance under one reading.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - j-tumor-not-related-to-efficiency. The source said paragraph 5 of the Discussion section; the sentence is in paragraph 6 ("Despite a lack of large group differences").
+  - fig5-g-global-efficiency. The statement said subjects "need" a lower coupling; the Results report an association, so it now says they have a lower optimal coupling.
+  - tr-simulated-fc-similar. "Nearly the same" said more than the paper, which calls the similarity high; now "highly similar". The rule for runs with fewer than 180 volumes had no source; it is now marked as this file's, with the case it applies to.
+  - fig6-reaction-time-j-tumor. Said that only the reaction time panels of Figure 6 leave out PAT31; the code keeps that patient in the sustained attention panels.
+  - fig6-j-nontumor-no-cognition. Added the variant without PAT31, since the code leaves that patient out of this reaction time panel too and prints the r with and without them.
+  - link-participants. Said that it is a check for the registry and not a finding of the paper, and that its margins (1 year, three patients) are this file's.
+  - Header M1. Added the USwithLesion segmentation of glioma tumors, a step the Methods give before the filling.
+  - Header M7. The file said the printed t and p agree with 32 degrees of freedom for G; the paper prints only p < 0.001 there, so the agreement holds for the patient regressions alone. Named the two patients with missing scores, from the row positions in descriptives.R.
+  - Header O4. Added that PSE.m reads a single parameter set for all subjects, which favors reading (a) without settling it.
+  - Header, code read and findings without a claim. Listed SanChecks_Ji.R, which holds the r of 0.80, and two descriptive remarks of the paper that have no number (skewed J_i, networks fully connected).
+  - Open. The simulator binary is not public (O1), and region size (O2), the units of the tumor against non-tumor tests (O3), the average control parameters (O4), the TR on the average matrix (O6) and the motion measure (O7) are not settled by the paper or its code. The readings stand.
+  - Open. The Results and the Discussion disagree on the direction of the reaction time association (fig6-reaction-time-j-tumor). The Results are followed; only the authors can settle it.
+  - Open. The sentence behind no-working-memory-association names one measure twice; planning accuracy may have been meant and is kept as a variant.
+  - Open. No PDF was supplied, so the figures and Table 1-1 were not seen; the claims rest on the text, the legends and the code.
