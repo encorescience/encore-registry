@@ -1,0 +1,722 @@
+# Claims for Gaston, Brodbeck, Phillips & Lau (2023), Neurobiology of Language 4(1), 29-52,
+# "Auditory Word Comprehension Is Less Incremental in Isolated Words", doi:10.1162/nol_a_00084.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-29,
+# protocol as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The published article as served by PubMed Central (PMC10205071, JATS flattened to text):
+# main text, Methods and figure legends. The article cites no supplement. No PDF and no figure images
+# were available, so nothing here is read off a figure. The bioRxiv preprint (2021.09.09.459631) was
+# not read.
+#
+# Code read. The article points to https://osf.io/u56ea/ for its analysis code. That page holds the
+# stimulus table (item_data_from_MALD.txt), the probe list (probes.txt) and the two Presentation
+# scripts. Its wiki sends the reader for the analysis code to
+# https://github.com/christianbrodbeck/TRF-Tools, read at commit
+# 238081a43f05d333b723bca9d3f5373c3c1c8a0a (2022-06-17, the state of the default branch when the wiki
+# was last edited, 2022-09-23). TRF-Tools is a general toolbox. It holds no script of this study: no
+# experiment definition, no list of model names or parameters, no participant list, no ICA selection,
+# no cohort calculation and no stored result. Its defaults are cited below as "the code". Also read:
+# Eelbrain v0.34 (commit dc8b464d9a649abfc649860fd46dfdc31e35ef0e), the version the Methods name, and
+# the Methods of Brodbeck et al. (2022b, eLife 11:e72056, PMC8830882), to which this paper refers
+# for the continuous-speech data ("eLife 2022" below). github.com/christianbrodbeck/cohort-model
+# (commit d1d83dff43c5b2b5f32a3dd8298007ed030b49ce, 2025) is a later package by the same author that
+# this paper does not link. It is mentioned only as support for a reading.
+# The dataset's files were not looked at.
+#
+# Data the paper used, as it reports them.
+# Single words (the paper's own recordings, OpenNeuro ds004276 v1.0.0). MEG from 24 right-handed native
+# English speakers, 160-channel axial gradiometer system (KIT), 1000 Hz, online 60 Hz notch and 200 Hz
+# low-pass. One was excluded for fatigue and a lost earbud, three for low probe accuracy, two for
+# magnetic noise, leaving 18. One session of about 17 min each: 1,000 monomorphemic spoken words from the
+# MALD database (4,889 phonemes, 453 monosyllabic and 547 multisyllabic words by the paper's count),
+# 267 ms between trials, with 97 visual semantic relatedness probes answered by button (left hand No,
+# right hand Yes). Also needed: digitized head shapes and five marker coils before and after, 2 min
+# of empty room data, the trial order, the word onsets and the button presses.
+# Continuous speech (Brodbeck et al. 2022a, Dryad doi:10.5061/dryad.nvx0k6dv0, not in this dataset).
+# MEG from 12 participants, same scanner, 47 min of a nonfiction audiobook (27,810 phonemes). One
+# participant took part in both experiments.
+# Outside inputs of every predictor of the single-word models: MALD recordings and forced alignments
+# (Tucker et al. 2019), SUBTLEX-US word frequencies (Brysbaert & New 2009), the CMU Pronouncing
+# Dictionary (Weide 1994), and the FreeSurfer fsaverage brain. Claims that use them are with_inputs.
+#
+# Methods common to several claims, and details left open. The criteria refer to these by name.
+# D numbers are details that the paper and its code do not fix.
+#
+# PREP (Methods, Data Preprocessing). Head shape co-registered to fsaverage by fiducials, then ICP with
+#   rotation, translation and three-axis scaling. Flat channels removed; temporal signal space
+#   separation with a 10 s buffer; band-pass 1 to 40 Hz (mne-python defaults); extended infomax ICA,
+#   artifact components removed; low-pass 20 Hz; cropped from 1 s before the first word to 2 s after
+#   the last; 100 Hz. Noise covariance from 2 min of empty room data. Source space ico-4 on the white
+#   matter surface (2,562 per hemisphere), orientation fixed perpendicular, regularized minimum
+#   norm, lambda 1/6, signed currents. Sources limited to the temporal, frontal and parietal lobes
+#   (Introduction, last paragraph; Figure 2B).
+#   D1, which ICA components were removed. Chosen by hand from topography and time course, with no
+#     list. The components cannot be recovered. Use a documented selection of ocular and cardiac
+#     components, as an assumption, and show the result without ICA as a variant.
+#   D2, which recordings are the 18. The paper gives the rules and not the identifiers. The first and
+#     the two noise exclusions have no numeric rule. Readings: (a) the archive's own list of included
+#     participants, if it gives one; (b) the accuracy rule applied to whoever is archived.
+#   The parcels excluded are drawn in Figure 2B and not listed. eLife 2022 names them for the same
+#   lab's analysis: occipital lobe, insula and midline structures, by the aparc parcellation.
+#
+# PRED (Methods, Predictors for neural data). One time series at 100 Hz over the whole recording, probe
+#   trials as silence. (1) Gammatone spectrogram, 256 channels, 20 to 5000 Hz in ERB space, binned
+#   into 8 bands. (2) Onset spectrogram from the 256 channels by the edge detector of Brodbeck et al.
+#   (2020) (code: trftools/neural/_edge_detector.py), 8 bands. (3) Word onsets, unit impulses. (4)
+#   Phoneme onsets, unit impulses at all phonemes that are not word onsets. (5) Phoneme surprisal and
+#   (6) cohort entropy, impulses at every phoneme including the first, scaled by the value. Phoneme
+#   times from the MALD alignments. Surprisal is -log2 of the probability of the phoneme given the
+#   preceding phonemes of the word; entropy is the Shannon entropy in bits over the cohort after
+#   the current phoneme (Introduction, Phoneme Surprisal and Cohort Entropy). Cohorts from a
+#   dictionary of CMU pronunciations with SUBTLEX frequencies, plus missing stimulus pronunciations.
+#   D3, the lexicon. Not stated: whether vowel stress is kept, and how a word with several
+#     pronunciations or a stimulus without a SUBTLEX entry is counted. Readings: (a) stress stripped
+#     (as in the later cohort-model package); (b) stress kept, as CMU and the MALD table print it.
+#     In both, each word counts once in a cohort with its full frequency (standard choice).
+#   D4, the amplitude scale of the spectrograms. Readings: (a) as the gammatone filterbank returns
+#     them, since this paper states no transform; (b) raised to the power 0.6, as in eLife 2022,
+#     whose predictors were "generated as for the single-word data". Brodbeck et al. (2020,
+#     PLOS Biology 18:e3000883), which this paper cites for the edge detector, also scale by 0.6.
+#     The edge detector's saturation constant is not given here; that cited paper gives C = 30, which is
+#     used. The function in the code defaults to c = 0 (no saturation), a variant.
+#
+# TRF (Methods, mTRF analysis). Per participant and source dipole, boosting by coordinate descent on the
+#   l1 error, 50 ms Hamming basis centred at -100 to 1000 ms (end excluded), y and x centred and
+#   divided by the mean absolute value. Five contiguous test partitions; for each, four models, each
+#   of the other four partitions serving once as validation data, averaged; training of a predictor
+#   stops when it raises the validation error. Step size (delta) 0.005, constant: the default of the
+#   code and of Eelbrain 0.34, not stated in the paper. Predictors not filtered (default of the code,
+#   filter_x=False). Selective stopping after the first increase (value 1), which the Methods describe.
+#   FULL is the model with predictors 1 to 6.
+#   D5, the fit metric. "The proportion of the variability in the measured response that was explained"
+#     (Figure 2). Readings: (a) on the l1 norm, 1 minus the summed absolute residual over the summed
+#     absolute response, which is what Eelbrain's proportion_explained gives for models fitted with
+#     the l1 error and what the code calls "det"; (b) on squares, 1 minus residual over total sum of
+#     squares.
+#
+# MAPTEST (Methods, mTRF analysis, paragraph 3). Maps of the metric for two models, on fsaverage,
+#   smoothed (Gaussian, SD 5 mm), compared by a mass-univariate related measures t test with TFCE, null
+#   from 10,000 random permutations of the model labels, p from the maximum statistic over the
+#   analysed area. Significant at p <= 0.05 (Methods, mTRF analysis, paragraph 4). TFCE parameters are not
+#   stated; Eelbrain 0.34 has E = 0.5, H = 2 and a step of 0.1, which are used.
+#   D6, the tail. The Methods do not say. Readings: (a) one-tailed, full model better, the only form
+#     the code gives for testing a term's contribution (OmitComparison, tail 1); (b) two-tailed.
+#
+# ROI (Results, paragraph 4; Figure 3 legend). The mean over the posterior two thirds of the superior
+#   temporal gyrus of the explanatory power of a predictor (metric of FULL minus metric of FULL
+#   without it), averaged over the two hemispheres.
+#   D7, the label. Readings: (a) the superior temporal gyrus label of the aparc parcellation alone, as this
+#     paper words it; (b) that label joined with Heschl's gyrus, as eLife 2022 defines the ROI it
+#     calls posterior 2/3. The cut is made along the label's long axis (mne.split_label, which the
+#     software wraps; standard choice). Whether maps are smoothed before averaging is not stated; the
+#     Methods give smoothing for the map tests only, so unsmoothed is the main result.
+#
+# RATIO (Results, paragraph 4). ROI entropy value divided by ROI surprisal value, for each participant.
+#   Groups compared by a two-sample t test with pooled variance, two-tailed: the printed 28 degrees of
+#   freedom are 18 + 12 - 2, and the printed p-values are two-tailed. The participant common to
+#   both experiments is counted in each.
+#
+# TRFROI (Methods, mTRF analysis, paragraphs 4 to 6; Results, last paragraph). The surprisal TRF of FULL,
+#   mean of the five test-partition estimates per participant, in a mirror-symmetric region: sources
+#   where surprisal significantly improves the fit (p <= 0.05, MAPTEST) in at least one hemisphere,
+#   mapped to both. The code maps hemispheres through fsaverage_sym (xhemi).
+# PC1 (Methods, mTRF analysis, paragraphs 4 to 6). Per participant and hemisphere, first principal
+#   component of the surprisal TRF in TRFROI, sign set so that the average current vector points
+#   upward. Time course tested per hemisphere by a mass-univariate one-sample t test against 0 with
+#   TFCE, 10,000 random sign permutations, 0 to 1000 ms (Results, last paragraph), two-tailed since the
+#   null is "not different from 0".
+#   D8, centring before the decomposition. Readings: (a) each source centred over time (standard
+#     PCA); (b) not centred.
+schema_version: 2
+dataset:
+  archive: openneuro
+  id: ds004276
+paper: doi:10.1162/nol_a_00084
+claims:
+- id: behavior-probe-accuracy-all
+  statement: Before the accuracy exclusion, participants answered on average 73.6 of the 97 semantic
+    relatedness probes correctly (SD 18.4), and three fell more than one standard deviation below
+    the mean.
+  source: Materials and Methods, Analysis, Behavioral data
+  quote: The mean number of correct probe responses was 73.6 (out of 97) with a standard deviation of
+    18.4. The number of correct probe responses was lower than one standard deviation below the mean
+    for three participants
+  data: with_labels
+  expected:
+  - quantity: mean number of correct probe responses
+    value: 73.6
+    tolerance: 7.36
+    unit: probes of 97
+  - quantity: standard deviation of the number of correct probe responses
+    value: 18.4
+    tolerance: 1.84
+    unit: probes of 97
+  criterion: Over the 23 participants left after the a priori exclusion (Methods, Participants), the
+    number of probes answered correctly, left hand No and right hand Yes (Methods, Procedure), scored
+    against the match column of probes.txt on OSF. One participant answered 13 of 97 correctly and was
+    taken to have swapped hands. The paper does not say how that participant enters the mean and SD.
+    Readings are (a) with 13 correct; (b) with the answers reversed, 84 correct. Whether the SD divides
+    by n or n - 1 is not stated; n - 1 is used as the standard choice. Reproduced when both values are
+    within tolerance and three participants besides the one with swapped hands fall below the mean
+    minus one SD, under one reading. Partially reproduced when the values match and the count does not.
+- id: behavior-probe-accuracy-included
+  statement: The participants included in the analyses answered at least 69% of the relatedness probes
+    correctly, with a group mean of 82.9%.
+  source: Results, paragraph 1
+  quote: Subjects included in the analyses presented here responded accurately to at least 69% of
+    relatedness probes (group mean 82.9%).
+  data: with_labels
+  expected:
+  - quantity: lowest accuracy among included participants
+    value: 69
+    tolerance: 6.9
+    unit: percent
+  - quantity: group mean accuracy of included participants
+    value: 82.9
+    tolerance: 8.29
+    unit: percent
+  criterion: Accuracy over the 97 probes, scored as in behavior-probe-accuracy-all, for the 18 included
+    participants (D2). The participant with 13 correct answers was kept, so the stated minimum of 69%
+    can only hold with that participant's answers reversed or left out. Readings are (a) reversed;
+    (b) left out of the minimum and mean. Reproduced when both values are within tolerance under
+    one reading.
+- id: methods-full-model-performance
+  statement: At the best current dipole, the full model explained 2.9% of the variability of the
+    source-localized responses in held-out data, and the correlation of predicted with measured
+    responses reached 0.25.
+  source: Materials and Methods, Overall model performance
+  quote: The full model explained 2.9% of the variability of the source-localized MEG responses at the
+    best current dipole. A more common metric is the correlation between the predicted and the actual
+    MEG signal, which reached r = 0.25
+  data: with_inputs
+  expected:
+  - quantity: proportion of variability explained at the best dipole
+    value: 2.9
+    tolerance: 0.29
+    unit: percent
+  - quantity: correlation of predicted and measured response at the best dipole
+    value: 0.25
+    tolerance: 0.025
+  criterion: PREP, PRED and TRF, model FULL. Each metric is averaged across the 18 participants at each
+    source, then the maximum over sources is taken (same section). The explained variability is given
+    under both readings of D5. Maps are not smoothed, as smoothing is described for the model
+    comparisons only. Reproduced when both values are within tolerance, the first under one reading.
+    Partially reproduced when one is.
+- id: methods-first-phoneme-not-separate
+  statement: Modelling surprisal and entropy at the first phoneme separately from later phonemes does
+    not significantly improve the model.
+  source: Materials and Methods, Status of the first phoneme
+  quote: The more complex model, in which they were modeled separately, was not significantly better (
+    p = 0.341, multiple comparison correction in bilateral temporal lobe only).
+  statistics:
+  - test: mass-univariate related measures t test with TFCE
+    p: 0.341
+    corrected: TFCE, bilateral temporal lobe
+    n: 18 participants
+  data: with_inputs
+  criterion: A claim of absence, judged on the paper's test. PREP, PRED and TRF for FULL and for a model
+    where surprisal and entropy are each split into a word-initial and a non-initial predictor. MAPTEST
+    of the split model against FULL with correction over the bilateral temporal lobe only (same
+    section). The question asked is whether the split model is better, so the test is one-tailed, with
+    the two-tailed p shown. Reproduced when p > 0.05, not reproduced otherwise. The largest t and the
+    mean difference are reported. The temporal lobe labels are not listed here; eLife 2022 uses the
+    superior, middle and inferior temporal gyri, Heschl's gyrus and the superior temporal sulcus.
+- id: fig3a-surprisal-improves-model
+  statement: In single words, phoneme surprisal explains part of the brain response that acoustic
+    predictors, word and phoneme onsets and cohort entropy do not.
+  source: Results, paragraph 2; Figure 3A
+  quote: We found that the full model was significantly better than the model without phoneme surprisal
+    ( p < 0.001), indicating that phoneme surprisal explains a component of the brain responses that
+    none of the other included variables could explain.
+  statistics:
+  - test: mass-univariate related measures t test with TFCE
+    p: 0.001
+    p_relation: "<"
+    corrected: TFCE
+    n: 18 participants
+  data: with_inputs
+  criterion: PREP, PRED and TRF for FULL and for FULL without surprisal, compared by MAPTEST over the
+    temporal, frontal and parietal lobes. Reproduced when FULL is better at p < 0.05 corrected, under
+    the readings of D5 and D6. The p-value is reported against the printed bound of 0.001. The readings
+    of D3 and D4 are run as well. If the readings give different outcomes, the author's rule for an
+    open detail applies.
+- id: fig3a-surprisal-in-stg
+  statement: The effect of phoneme surprisal in single words lies along the superior temporal gyrus.
+  source: Discussion, paragraph 1; Figure 3A
+  quote: The spatial distribution of the effect along the superior temporal gyrus is also consistent with
+    previous work.
+  data: with_inputs
+  depends_on:
+  - fig3a-surprisal-improves-model
+  criterion: The paper shows this as a map (Figure 3A, p < 0.05 corrected) and gives no measure. The map
+    of fig3a-surprisal-improves-model is used. The sentence allows two readings, (a) the significant
+    region includes sources in the superior temporal gyrus (aparc label); (b) the peak t value of the
+    map lies in that label or in Heschl's gyrus, which it borders. Reproduced when both hold, partially
+    reproduced when one does. The paper does not say in which hemispheres; each is reported.
+- id: fig3a-entropy-no-improvement
+  statement: In single words, cohort entropy does not significantly improve the model.
+  source: Results, paragraph 2; Figure 3A and 3B
+  quote: However, comparison with the model lacking cohort entropy led to no significant difference ( p =
+    0.260, see Figure 3A and B ).
+  statistics:
+  - test: mass-univariate related measures t test with TFCE
+    p: 0.26
+    corrected: TFCE
+    n: 18 participants
+  data: with_inputs
+  criterion: A claim of absence, judged on the paper's test. PREP, PRED and TRF for FULL and for FULL
+    without entropy, compared by MAPTEST over the temporal, frontal and parietal lobes. Reproduced when
+    p > 0.05, not reproduced when FULL is better at p <= 0.05. The tail is open (D6); the one-tailed
+    test, which is the more likely to find an effect and is the code's form, decides, and the two-tailed
+    p is shown. The largest t and the ROI effect size are reported. Metric D5 (a) decides, as the
+    named software computes it, with (b) shown.
+- id: fig3-surprisal-greater-than-entropy
+  statement: In single words, the explanatory power of phoneme surprisal is significantly larger than
+    that of cohort entropy.
+  source: Results, paragraph 2
+  quote: "The model improvement due to surprisal (i.e., the explanatory power of surprisal) was
+    significantly larger than that due to entropy ( p = 0.007)."
+  statistics:
+  - test: mass-univariate related measures t test with TFCE
+    p: 0.007
+    corrected: TFCE
+    n: 18 participants
+  data: with_inputs
+  depends_on:
+  - fig3a-surprisal-improves-model
+  - fig3a-entropy-no-improvement
+  criterion: MAPTEST on the explanatory power maps of surprisal and entropy, which is the same as testing
+    FULL without entropy against FULL without surprisal. Reproduced when surprisal exceeds entropy at
+    p < 0.05 corrected. The tail is open (D6), as (a) one-tailed, surprisal larger; (b) two-tailed.
+    Metric as in D5.
+- id: results-exclusions-do-not-matter
+  statement: The statistical outcomes are the same when participants are not excluded for low probe
+    accuracy.
+  source: Results, paragraph 1
+  quote: note that statistical outcomes do not change when behavioral exclusions are not applied
+  data: with_inputs
+  depends_on:
+  - fig3a-surprisal-improves-model
+  - fig3a-entropy-no-improvement
+  - fig3-surprisal-greater-than-entropy
+  criterion: The three tests of Results, paragraph 2 are repeated with the three participants excluded for
+    accuracy put back, 21 in all (24 less one for fatigue and two for noise; Methods, Participants).
+    Reproduced when surprisal is significant, entropy is not, and surprisal exceeds entropy, each at
+    0.05 as in the claims this one depends on. Partially reproduced when two of the three hold. The
+    paper does not list which outcomes it checked. Readings are (a) these three; (b) these and the
+    comparison of ratios in fig3bc-ratio-higher-continuous.
+- id: results-predictor-correlation-single-words
+  statement: Over all phonemes of the single-word stimuli, phoneme surprisal and cohort entropy correlate
+    at r = 0.39.
+  source: Results, paragraph 3
+  quote: "The correlation between the surprisal and entropy values over all phonemes was similar in the two
+    data sets (single words: r = 0.39"
+  data: with_inputs
+  expected:
+    quantity: correlation of surprisal and entropy over phonemes, single words
+    value: 0.39
+    tolerance: 0.039
+  criterion: Surprisal and entropy computed as in PRED for the 4,889 phonemes of the 1,000 words, with
+    both readings of D3. The correlation is taken to be Pearson's, as the paper writes r and names no
+    other. Reproduced when the value is within tolerance under one reading. This needs the stimulus
+    list, SUBTLEX and the CMU dictionary, and no MEG data.
+- id: results-predictor-correlation-continuous
+  statement: Over all phonemes of the audiobook, phoneme surprisal and cohort entropy correlate at r =
+    0.41, similar to the single-word stimuli.
+  source: Results, paragraph 3
+  quote: "The correlation between the surprisal and entropy values over all phonemes was similar in the two
+    data sets (single words: r = 0.39; continuous speech: r = 0.41)."
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.nvx0k6dv0
+  expected:
+    quantity: correlation of surprisal and entropy over phonemes, continuous speech
+    value: 0.41
+    tolerance: 0.041
+  criterion: As results-predictor-correlation-single-words, for the 27,810 phonemes of the audiobook, with
+    predictors generated as for the single-word data (Methods, Comparison with connected speech). Word
+    frequencies are therefore from SUBTLEX. The predictors published with eLife 2022 take their
+    word prior from another corpus (COCA) and are a variant.
+- id: fig3b-effect-size-surprisal-single
+  statement: In the superior temporal region of interest, the predictive power of phoneme surprisal in
+    single words has a large effect size (d = 1.62).
+  source: Results, paragraph 4; Figure 3B
+  quote: "effect sizes for predictive power in the ROI were large for surprisal in both paradigms (single
+    words: d = 1.62"
+  data: with_inputs
+  expected:
+    quantity: Cohen's d of surprisal predictive power in the ROI, single words
+    value: 1.62
+    tolerance: 0.162
+  criterion: ROI value of surprisal for each of the 18 participants. The formula for d is not given. It is
+    taken as the mean over the standard deviation (n - 1) of the participants' values, the one-sample
+    form for a difference between two models. eLife 2022 (Table 1) uses this form for the same kind of
+    value, since its printed d equals its printed t divided by the square root of 12. Readings D5 and D7. Reproduced when
+    d is within tolerance under one reading. Partially reproduced when d is outside tolerance and at
+    least 0.8, the usual bound for "large", which the paper does not define.
+- id: fig3b-effect-size-entropy-single
+  statement: In the same region, the effect size of cohort entropy in single words is not large (d =
+    0.39).
+  source: Results, paragraph 4; Figure 3B
+  quote: "but for entropy only in connected speech ( d = 1.72) and not in single words ( d = 0.39)."
+  data: with_inputs
+  expected:
+    quantity: Cohen's d of entropy predictive power in the ROI, single words
+    value: 0.39
+    tolerance: 0.039
+  criterion: As fig3b-effect-size-surprisal-single, for entropy. Reproduced when d is within tolerance
+    under one reading of D5 and D7. Partially reproduced when it is outside tolerance and below 0.8,
+    the usual bound for "large", which the paper does not define.
+- id: fig3-roi-hemispheres-single
+  statement: In single words, the predictive power in the region of interest does not differ between the
+    left and right hemispheres, for surprisal or for entropy.
+  source: Results, paragraph 4
+  quote: This value did not differ between the left and right hemisphere ROIs in any of the four categories
+    (surprisal/entropy, single words/continuous speech; all t ≤ 1.74, p ≥ 0.110)
+  statistics:
+  - about: smallest p of four comparisons, two of them in single words
+    test: t test between hemispheres
+    statistic: t ≤ 1.74
+    p: 0.11
+  data: with_inputs
+  criterion: A claim of absence, judged on the paper's test, a t test at 0.05 between the left and the
+    right ROI value. It is taken as paired and two-tailed, since both values come from each
+    participant. The printed pair t = 1.74, p = 0.110 fits 11 degrees of freedom two-tailed, that is 12
+    paired values, so it belongs to continuous speech. For single words the paper gives only the
+    bounds (t at most 1.74, p at least 0.110). ROI as in Results, paragraph 4, before averaging hemispheres. Reproduced when neither
+    surprisal nor entropy differs (p > 0.05), not reproduced when either does. Label D7 (a), which is
+    the paper's wording, and metric D5 (a) decide, with the others shown.
+- id: fig3-roi-hemispheres-continuous
+  statement: In continuous speech, the predictive power in the region of interest does not differ between
+    the left and right hemispheres, for surprisal or for entropy.
+  source: Results, paragraph 4
+  quote: This value did not differ between the left and right hemisphere ROIs in any of the four categories
+    (surprisal/entropy, single words/continuous speech; all t ≤ 1.74, p ≥ 0.110)
+  statistics:
+  - about: smallest p of four comparisons, two of them in continuous speech
+    test: t test between hemispheres
+    statistic: t ≤ 1.74
+    p: 0.11
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.nvx0k6dv0
+  criterion: As fig3-roi-hemispheres-single, on the 12 participants of the continuous-speech data with four
+    partitions in TRF.
+- id: fig3d-continuous-surprisal
+  statement: In continuous speech, phoneme surprisal significantly improves the model.
+  source: Results, paragraph 3; Figure 3C and 3D
+  quote: for the continuous-speech data (see Figure 3C and D ), phoneme surprisal significantly improved the
+    model ( p < 0.001)
+  statistics:
+  - test: mass-univariate related measures t test with TFCE
+    p: 0.001
+    p_relation: "<"
+    corrected: TFCE
+    n: 12 participants
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.nvx0k6dv0
+  criterion: As fig3a-surprisal-improves-model, on all 47 min from the 12 participants, with four partitions
+    in place of five (Methods, Comparison with connected speech). Reproduced when FULL is better than
+    FULL without surprisal at p < 0.05 corrected.
+- id: fig3d-continuous-entropy
+  statement: In continuous speech, cohort entropy significantly improves the model, unlike in single words.
+  source: Results, paragraph 3; Figure 3C and 3D
+  quote: phoneme surprisal significantly improved the model ( p < 0.001) and cohort entropy did as well ( p <
+    0.001).
+  statistics:
+  - test: mass-univariate related measures t test with TFCE
+    p: 0.001
+    p_relation: "<"
+    corrected: TFCE
+    n: 12 participants
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.nvx0k6dv0
+  criterion: As fig3d-continuous-surprisal, for FULL against FULL without entropy. Reproduced when FULL is
+    better at p < 0.05 corrected.
+- id: fig3-continuous-surprisal-entropy-equal
+  statement: In continuous speech, the explanatory power of phoneme surprisal and that of cohort entropy do
+    not differ significantly.
+  source: Results, paragraph 3
+  quote: In the whole brain analysis, the explanatory power of phoneme surprisal and cohort entropy did not
+    differ significantly ( p = 0.720).
+  statistics:
+  - test: mass-univariate related measures t test with TFCE
+    p: 0.72
+    corrected: TFCE
+    n: 12 participants
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.nvx0k6dv0
+  depends_on:
+  - fig3d-continuous-surprisal
+  - fig3d-continuous-entropy
+  criterion: A claim of absence, judged on the paper's test, MAPTEST between the two explanatory power maps
+    as in fig3-surprisal-greater-than-entropy, on the continuous-speech data with four partitions. The
+    statement is of no difference in either direction, so the test is two-tailed, with the one-tailed p
+    shown. Reproduced when p > 0.05. "Whole brain" is taken as the same temporal, frontal and parietal
+    area, which the Introduction says holds unless noted.
+- id: fig3c-effect-sizes-continuous
+  statement: In continuous speech, the effect sizes in the region of interest are large for both phoneme
+    surprisal (d = 2.14) and cohort entropy (d = 1.72).
+  source: Results, paragraph 4; Figure 3C
+  quote: "effect sizes for predictive power in the ROI were large for surprisal in both paradigms (single
+    words: d = 1.62; connected speech: d = 2.14) but for entropy only in connected speech ( d = 1.72)"
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.nvx0k6dv0
+  expected:
+  - quantity: Cohen's d of surprisal predictive power in the ROI, continuous speech
+    value: 2.14
+    tolerance: 0.214
+  - quantity: Cohen's d of entropy predictive power in the ROI, continuous speech
+    value: 1.72
+    tolerance: 0.172
+  criterion: As fig3b-effect-size-surprisal-single, on the 12 participants of the continuous-speech data with
+    four partitions. Reproduced when both are within tolerance under one combination of readings.
+    Partially reproduced when both are at least 0.8 and not both within tolerance.
+- id: fig3b-ratio-single-words
+  statement: In single words, the ratio of the predictive power of entropy to that of surprisal is 0.10 on
+    average across participants (SD 0.59).
+  source: Results, paragraph 4
+  quote: "single words M = 0.10, SD = 0.59"
+  data: with_inputs
+  expected:
+  - quantity: mean entropy to surprisal ratio, single words
+    value: 0.10
+    tolerance: 0.14
+  - quantity: SD of the entropy to surprisal ratio, single words
+    value: 0.59
+    tolerance: 0.059
+  criterion: RATIO for the 18 participants, with readings D5 and D7. The tolerance on the mean is one standard
+    error from the paper's own spread, 0.59 / sqrt(18) = 0.14, since 10% of a mean near zero would be
+    0.01. The SD has the usual 10%. Reproduced when both are within tolerance under one reading,
+    partially reproduced when only the mean is. A participant whose surprisal value is near zero can
+    dominate the ratio; the paper names no rule for this, so none is applied and the values are shown.
+- id: fig3bc-ratio-higher-continuous
+  statement: The ratio of the predictive power of entropy to that of surprisal is significantly higher for
+    continuous speech than for single words, so the two measures contribute in different proportions in
+    the two experiments.
+  source: Results, paragraph 4; Figure 3B and 3C
+  quote: "This ratio was significantly higher for continuous speech than for single words (continuous speech M
+    = 0.68, SD = 0.45; single words M = 0.10, SD = 0.59; t 28 = 2.80, p = 0.009)."
+  statistics:
+  - test: t test between experiments
+    statistic: t(28) = 2.80
+    p: 0.009
+    n: 18 single-word and 12 continuous-speech participants
+  data: with_inputs
+  depends_on:
+  - fig3b-ratio-single-words
+  expected:
+  - quantity: mean entropy to surprisal ratio, continuous speech
+    value: 0.68
+    tolerance: 0.13
+  criterion: RATIO in both experiments, with the continuous-speech data from Dryad
+    doi:10.5061/dryad.nvx0k6dv0 as the outside input, analysed with four partitions (Methods, Comparison
+    with connected speech). Reproduced when the ratio is higher for continuous speech at p < 0.05 and
+    the continuous mean is within tolerance, one standard error from the paper's spread, 0.45 / sqrt(12)
+    = 0.13. Partially reproduced when the test holds and the mean is outside. Readings D5 and D7.
+- id: fig4-effect-sizes-matched
+  statement: With the continuous-speech data cut to the number of phonemes of the single-word experiment, the
+    effect sizes for continuous speech are reduced (surprisal d = 1.45, entropy d = 1.36).
+  source: Results, paragraph 5; Figure 4
+  quote: "this reduction in the amount of data led to a reduction in effect sizes for continuous speech
+    (surprisal: d = 1.45; entropy: d = 1.36)"
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.nvx0k6dv0
+  depends_on:
+  - fig3c-effect-sizes-continuous
+  expected:
+  - quantity: Cohen's d of surprisal predictive power in the ROI, segments 5 and 6
+    value: 1.45
+    tolerance: 0.145
+  - quantity: Cohen's d of entropy predictive power in the ROI, segments 5 and 6
+    value: 1.36
+    tolerance: 0.136
+  criterion: As fig3c-effect-sizes-continuous, using only audiobook segments 5 and 6 (4,964 phonemes) and five
+    partitions (Methods, Comparison with connected speech). Reproduced when both are within tolerance
+    under one combination of readings D5 and D7. Partially reproduced when both are lower than with
+    the full data and not both within tolerance.
+- id: fig4-ratio-higher-matched
+  statement: With the number of phonemes matched, the ratio of the predictive power of entropy to that of
+    surprisal is still higher in continuous speech than in single words.
+  source: Results, paragraph 5; Figure 4
+  quote: "The ratio between entropy and surprisal was still higher in the continuous-speech data than in single
+    words (continuous speech: M = 1.01, SD = 0.73; vs. single words: t 28 = 3.67, p = 0.001)."
+  statistics:
+  - test: t test between experiments
+    statistic: t(28) = 3.67
+    p: 0.001
+    n: 18 single-word and 12 continuous-speech participants
+  data: with_inputs
+  depends_on:
+  - fig3b-ratio-single-words
+  expected:
+  - quantity: mean entropy to surprisal ratio, continuous speech, segments 5 and 6
+    value: 1.01
+    tolerance: 0.21
+  criterion: As fig3bc-ratio-higher-continuous, using only audiobook segments 5 and 6 and five partitions
+    (Methods, Comparison with connected speech; Dryad doi:10.5061/dryad.nvx0k6dv0). Reproduced when the
+    ratio is higher for continuous speech at p < 0.05 and the mean is within one standard error from
+    the paper's spread, 0.73 / sqrt(12) = 0.21. Partially reproduced when the test holds and the mean
+    is outside.
+- id: results-syllables-surprisal-greater
+  statement: When mono- and multisyllabic words have separate predictors, surprisal has higher predictive
+    power than entropy in the region of interest for both kinds of word.
+  source: Results, paragraph 6
+  quote: "the overall pattern remained the same, with higher predictive power for surprisal than entropy
+    (average in the ROI, monosyllabic: t 28 = 2.42, p = 0.027; multisyllabic: t 28 = 5.06, p < 0.001)."
+  statistics:
+  - about: surprisal against entropy, monosyllabic words
+    test: t test
+    statistic: t(28) = 2.42
+    p: 0.027
+  - about: surprisal against entropy, multisyllabic words
+    test: t test
+    statistic: t(28) = 5.06
+    p: 0.001
+    p_relation: "<"
+  data: with_inputs
+  criterion: TRF with surprisal and entropy each split into a monosyllabic and a multisyllabic predictor (Results,
+    paragraph 6). The explanatory power of each of the four is the metric of this model minus that of
+    the model without it, averaged as in ROI. Surprisal is compared with entropy within each word type by
+    a paired two-tailed t test over the 18 participants. The printed 28 degrees of freedom do not fit a
+    comparison within 18 people. The printed p = 0.027 for t = 2.42 fits 17 degrees of freedom,
+    two-tailed, and not 28, so the paired test is what the numbers support. Reproduced when surprisal is higher at p <
+    0.05 for both word types, partially reproduced when it is for one. The paper counts 453 mono- and 547
+    multisyllabic words, while the stimulus table on OSF has 436 with NumSylls = 1. The definition used
+    is therefore open. Readings are (a) NumSylls in that table; (b) one vowel in the pronunciation the
+    CMU dictionary gives. The word and phoneme onset predictors are not said to be split and are not.
+    Readings D5 and D7.
+- id: fig5a-two-peaks
+  statement: The response to phoneme surprisal in single words has two broad peaks, at about 100 and 350 ms.
+  source: Results, last paragraph; Figure 5A
+  quote: The overall TRF amplitude exhibited two broad peaks, centered on approximately 100 and 350 ms latency
+    ( Figure 5A ).
+  data: with_inputs
+  depends_on:
+  - fig3a-surprisal-improves-model
+  expected:
+  - quantity: latency of the early peak
+    value: 100
+    tolerance: 25
+    unit: ms
+  - quantity: latency of the late peak
+    value: 350
+    tolerance: 35
+    unit: ms
+  criterion: TRFROI. The absolute TRF values are averaged over the region (Methods, mTRF analysis; the legend
+    says summed, which changes only the scale) and over participants, for each hemisphere. The
+    peaks are the largest local maxima below and above the trough between them, in 0 to 1000 ms.
+    How the paper read the centres is not stated. Readings are (a) the maximum of each peak; (b) the
+    midpoint of each peak at half its height above the trough. The early tolerance is half the 50 ms
+    basis window, since the latency is given as approximate and 10% would be a single sample. The late
+    one is 10%. Reproduced when both peaks are within tolerance in the average of the two hemispheres
+    under one reading, partially reproduced when one is.
+- id: fig5b-peaks-in-stg
+  statement: At both peaks, the estimated currents are consistent with primary sources in the superior temporal
+    gyrus of both hemispheres.
+  source: Results, last paragraph; Figure 5B
+  quote: The anatomical distribution of estimated currents in both peaks is consistent with primary sources in the
+    bilateral superior temporal gyrus ( Figure 5B ).
+  data: with_inputs
+  depends_on:
+  - fig5a-two-peaks
+  criterion: The absolute surprisal TRF averaged over a time window and participants, smoothed (Gaussian, SD 5 mm),
+    over the whole analysed area and not only the region of interest (Methods, mTRF analysis; Figure
+    5B legend). The windows are drawn as bars in Figure 5A and not given in numbers. Readings are (a)
+    each peak's latency plus and minus 50 ms; (b) each peak's width at half its height above the trough.
+    The paper judges the maps by eye. The measure here is the place of the largest value in each hemisphere.
+    Reproduced when, for both peaks and both hemispheres, it lies in the superior temporal gyrus or Heschl's
+    gyrus (aparc). Partially reproduced when that holds for at least two of the four. The outcome
+    rests on this measure as an assumption, and the maps are shown.
+- id: fig5c-current-directions
+  statement: The early peak of the surprisal response has an upward current direction and the second peak a downward
+    one.
+  source: Results, last paragraph; Figure 5C
+  quote: The corresponding time course, visualized in Figure 5C , indicates that the early peak had an upward
+    current direction, while the second peak was dominated by downward current.
+  data: with_inputs
+  depends_on:
+  - fig5a-two-peaks
+  criterion: PC1, with both readings of D8. The time course averaged over participants is positive at the early
+    peak and negative at the late peak, at the latencies of fig5a-two-peaks. Reproduced when this holds
+    in both hemispheres, partially reproduced when it holds in one. The significant times of the paper's
+    one-sample test are reported with it. "Upward" is taken as the positive superior axis of the average
+    current vector over the region (Methods, mTRF analysis).
+- id: fig5c-early-peak-not-significant-right
+  statement: The early peak of the time course does not reach significance in the right hemisphere.
+  source: Results, last paragraph; Figure 5C
+  quote: Even though activity in the early peak did not reach significance in the right hemisphere
+  data: with_inputs
+  depends_on:
+  - fig5c-current-directions
+  criterion: A claim of absence, judged on the paper's test, the one-sample test of PC1 in the right hemisphere,
+    corrected over 0 to 1000 ms at p <= 0.05. Reproduced when no time point of the early peak
+    (from 0 ms to the change of sign or trough after it) is significant. The sentence implies that
+    the left hemisphere is significant there, and that is reported. D8 (a) decides, with (b) shown.
+- id: fig5c-no-hemisphere-difference
+  statement: The time course of the surprisal response does not differ significantly between the hemispheres.
+  source: Results, last paragraph
+  quote: the difference between hemispheres was not significant ( p = 0.063, at 70 ms)
+  statistics:
+  - about: smallest p over time, at 70 ms
+    test: mass-univariate repeated measures t test with TFCE
+    p: 0.063
+    corrected: TFCE, 0 to 1000 ms
+    n: 18 participants
+  data: with_inputs
+  depends_on:
+  - fig5c-current-directions
+  criterion: A claim of absence, judged on the paper's test, a mass-univariate repeated measures t test between
+    the left and right time courses of PC1 with the parameters of the one-sample test (Methods, mTRF
+    analysis, last paragraph), two-tailed. Reproduced when no time point in 0 to 1000 ms has p <= 0.05. The
+    smallest p and its latency are reported against 0.063 at 70 ms. D8 (a) decides, with (b) shown.
+- id: fig5d-dipole-auditory-cortex
+  statement: The average anatomical distribution of the first principal component of the surprisal response is
+    consistent with a current dipole in auditory cortex in both hemispheres.
+  source: Results, last paragraph; Figure 5D
+  quote: The result in both hemispheres is consistent with a current dipole in auditory cortex, whose average
+    direction is indicated by the arrows in Figure 5D .
+  data: with_inputs
+  depends_on:
+  - fig3a-surprisal-improves-model
+  criterion: PC1, the spatial topography of the component with its sign aligned, averaged over the 18
+    participants (Figure 5D legend), with both readings of D8. The paper judges the map by eye and gives no
+    measure. The measure here is the place of the largest absolute value in each hemisphere. Reproduced
+    when it lies in Heschl's gyrus or the superior temporal gyrus (aparc) in both hemispheres, partially
+    reproduced when it does in one. The outcome rests on this measure as an assumption, and the
+    maps are shown with the average current direction. The component is computed only inside TRFROI, so
+    the share of TRFROI that lies in those two labels is reported, as a high share makes the test weak.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text. Details cited to the code were spot-checked in TRF-Tools and Eelbrain at the
+    commits named, in the OSF stimulus and probe tables, and in eLife 2022. The dataset was not looked at.
+  - Opening comment, ROI and RATIO, the source was given as Results paragraph 3; both are in paragraph 4.
+  - Opening comment, D4, the edge detector's saturation constant was left without a value; Brodbeck et al.
+    (2020), which the Methods cite, give C = 30. The code's default (none) is named as a variant, and
+    the exponent 0.6 in that paper is added as support for reading (b).
+  - Opening comment, MAPTEST, the TFCE parameters were not named as open; the defaults of the software the
+    Methods name are added.
+  - fig3b-effect-size-surprisal-single, the form of d was called a standard choice; Table 1 of eLife 2022
+    supports it (d equals t over the square root of 12), now cited.
+  - fig3-roi-hemispheres-single and fig3-roi-hemispheres-continuous, the printed bound on t was missing from
+    the statistics; added. The criterion for single words now says that the printed p fits the
+    continuous-speech data, so only the bounds apply to single words.
+  - fig3b-ratio-single-words, the statement said "close to zero", which the paper does not say; removed.
+  - fig4-effect-sizes-matched, the statement said the effect sizes "stay large", which the paper does not say
+    of the matched data; removed.
+  - fig5d-dipole-auditory-cortex, new claim; the Results state this finding and no claim covered it.
+  - Not settled, results-syllables-surprisal-greater, the printed 28 degrees of freedom do not fit 18
+    participants, while p = 0.027 fits 17. The statistic is recorded as printed.
+  - Not settled, results-syllables-surprisal-greater, the paper counts 453 monosyllabic words and the OSF table
+    436; the definition is open, with two readings.
+  - Not settled, behavior-probe-accuracy-all, the paper does not say how the participant with 13 correct
+    answers enters the mean and SD; two readings are given.
+  - Not settled, D1 and D2, the ICA components removed and the identifiers of the 18 participants are not
+    given by the paper or its code.
+  - Not settled, fig3a-surprisal-in-stg, fig5b-peaks-in-stg and fig5d-dipole-auditory-cortex, the paper judges
+    these maps by eye; the peak location measures are the readers' assumptions.
+  - Not settled, the Figure 3 legend says surprisal improves the fit in almost all participants and entropy
+    only in continuous speech. It gives no count, so it has no claim of its own; the effect size
+    claims cover the same panels.
