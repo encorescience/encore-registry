@@ -31,8 +31,15 @@
 # the database or map; it gives the number of studies, 1,000, which identifies the release to look for.
 #
 # Shared method details, used by the criteria below.
-# M1. Preprocessing (fMRI acquisition and processing, paragraph 2). SPM8 and FSL; slice timing by sinc
-#   interpolation; realignment to the 10th volume of each scan (mcflirt); runs with movement over 1
+# M0. Open details and grades. Where a criterion names several readings of a method the paper leaves
+#   open (normalization in M1, interpolation in M4, eigenvector in M5, the map in fig2-map-overlap),
+#   every combination is run and shown. The outcome is the one they all give. When they differ, the
+#   author adopts the reading the paper best supports, says why, and marks the outcome as resting on an
+#   assumption (docs/protocol.md, Reader, step 3). The grades "partially reproduced" in all criteria,
+#   and the distances used to match regions, are this file's rules, stated before any analysis; the
+#   paper gives none.
+# M1. Preprocessing (fMRI acquisition and processing, paragraph 2; the 3 mm voxel size is in paragraph
+#   1). SPM8 and FSL; slice timing by sinc interpolation with a Hanning kernel; realignment to the 10th volume of each scan (mcflirt); runs with movement over 1
 #   voxel or 2 degrees within a scan discarded (the paper lost 1 run of 1 subject); coregistration to
 #   the high resolution T1; normalization to MNI152 with 3 mm isotropic voxels; 6 mm isotropic Gaussian
 #   smoothing. Open, because the paper says only "spatially normalized to the MNI152 brain", is the
@@ -40,12 +47,15 @@
 #   volumes; (b) the FSL registration of the T1 to MNI152 applied to them. Both packages are named.
 #   The reference slice is also open; use a standard choice and say so. Whether movement is measured
 #   against the reference volume or between volumes is open; the reading that discards 1 run of 1
-#   subject, as reported, is the paper's.
+#   subject, as reported, is the paper's. "1 voxel" is open too, 3 mm (slice thickness and normalized
+#   voxel) or 3.125 mm (in plane, 20 cm over 64); the same rule settles it.
 # M2. First level (Statistical analyses, paragraph 1). SPM12; 128 s high pass filter; 2 regressors
 #   (social, non-social) convolved with the canonical hemodynamic response; 24 motion regressors (6
 #   parameters, their first derivatives, and the quadratic terms of both); BL blocks as implicit
-#   baseline. The regressors are the 20 s blocks of the design (Appraisal task, paragraph 1). Serial
-#   correlations and run constants are not mentioned; the SPM12 defaults are the standard choice.
+#   baseline. The regressors are read as the 20 s blocks of the design (Appraisal task, paragraph 1).
+#   The paper does not say outright that the 4 images of a block are of one condition; "2 regressors"
+#   and the counts (60 images per condition, 15 blocks of 4) fit that. If the presentation order shows
+#   mixed blocks, each image is modelled for its 5 s under its own condition. Serial correlations and run constants are not mentioned; the SPM12 defaults are the standard choice.
 # M3. Second level, whole brain (Statistical analyses, paragraph 3). The t map of the social minus
 #   non-social contrast over the 14 participants. The paper does not name the design; a one-sample t
 #   test on the contrast images and a paired t test on the two condition images are the same test.
@@ -67,8 +77,8 @@
 #   condition; (b) the 14 images of each condition separately. The SPM12 eigenvariate (its sign and
 #   scale convention) is the standard choice. The plain ROI mean is shown as a variant.
 # M6. Bayes factors (Statistical analyses, paragraph 4). anovaBF of the R package BayesFactor (reference
-#   31 gives version 0.9.12-2), a model with Socialness as fixed factor against a null model, with subject as a random factor in both. The
-#   prior scales are not given; the defaults of anovaBF are the standard choice. The random seed is
+#   31 gives version 0.9.12-2), a model with Socialness as fixed factor against a null model, with
+#   subject as a random factor in both. The prior scales are not given; the defaults of anovaBF are the standard choice. The random seed is
 #   not given and is also a standard choice. Bands are those of the paper, > 1 favours the Social
 #   effect model, 3 to 10 substantial, 10 to 30 strong, 30 to 100 very strong, > 100 decisive.
 schema_version: 2
@@ -186,8 +196,8 @@ claims:
     49.8, 28.7, -2.1; R amygdala 19.9, -2.0, -18.8; L amygdala -20.8, -4.7, -18.0; R fusiform 43.2,
     -44.5, -21.4, each with a tolerance of 3 mm per axis, one voxel, since 10% has no meaning for a
     coordinate. Whether the centre of mass is weighted by z is open; both readings are allowed.
-    Reproduced when, under one interpolation, all peaks, sizes and centres are within tolerance.
-    Partially reproduced when that holds for at least 6 of the 11 clusters.
+    Reproduced when all peaks, sizes and centres are within tolerance. Partially reproduced when that
+    holds for at least 6 of the 11 clusters. The two interpolations are combined as M0 says.
 - id: table2-social-regions
   statement: In the independent study, social images elicited significantly higher activation than
     non-social images in medial prefrontal cortex (ventral and dorsal), posterior cingulate cortex,
@@ -207,15 +217,18 @@ claims:
     corrected: FDR
     n: 14 participants
   criterion: As M1, M2 and M3 in the opening comment, under both normalizations of M1. A region is found
-    when a significant cluster contains the first peak of its row in Table 2 or a voxel within 6 mm of
-    it. The paper gives no matching rule; 6 mm is its smoothing kernel. The nine peaks are mPFC -6, 56,
+    when a significant cluster contains the peak given here from Table 2 or a voxel within 6 mm of it.
+    The paper gives no matching rule; 6 mm is its smoothing kernel. The nine regions and their peaks
+    are mPFC -6, 56,
     -14 and -6, 56, 16 (ventral and dorsal, counted as one region that needs both); L amygdala -36,
     -7, -20; R OTJ 48, -73, 4; L OTJ / fusiform -54, -73, 7; PCC -3, -46, 22; R amygdala /
     hippocampus / temporal pole 33, -1, -20; R superior parietal 30, -43, 67; R fusiform 42, -61, -20;
     L superior / middle frontal -18, 32, 40. Reproduced when all nine regions are found. Partially
     reproduced when five to eight are. Not reproduced otherwise. The paper sets no such grades; they
-    are a majority rule stated here before the analysis. Significant clusters outside these regions
-    are listed.
+    are a majority rule stated here before the analysis. The two normalizations are combined as M0
+    says. Significant clusters outside these regions are listed. The extension of the left cluster to
+    the fusiform gyrus (peak -36, -58, -17 in Table 2) and of the amygdala clusters to hippocampus and
+    temporal pole is reported and not judged.
 - id: table2-cluster-values
   statement: The social minus non-social clusters have the sizes (66 to 1006 voxels) and peak z values
     (3.75 to 5.14 for the first peak of each cluster) listed in Table 2, the largest being in left and
@@ -247,10 +260,11 @@ claims:
     table2-social-regions. The published table prints the peak at -36, -7, -20 (Z 4.64) as a further
     peak of the mPFC cluster of 210 voxels, with no name or size of its own. Readings (a) the row of
     a separate left amygdala cluster lost its name and size, which the Results support by naming the
-    amygdala bilaterally, and the higher Z than the first mPFC peak also suggests; (b) it is a peak of
-    the mPFC cluster, as printed. Only its Z is tested under either. Reproduced when all 17 values
-    are within tolerance under one normalization; partially reproduced when at least 9 are. The
-    further peaks of each cluster are shown and not judged.
+    amygdala bilaterally, and which also fits that its Z is higher than the first mPFC peak and that
+    every other cluster lists at most three peaks, in falling order of Z; (b) it is a peak of the mPFC
+    cluster, as printed, with the table's note a, "Peak voxel part of a single super-cluster". Only
+    its Z is tested under either. Reproduced when all 17 values are within tolerance; partially
+    reproduced when at least 9 are. The two normalizations are combined as M0 says. The further peaks of each cluster are shown and not judged.
 - id: fig2-map-overlap
   statement: The NeuroSynth "social" map and the social minus non-social map of the independent study
     overlap in medial prefrontal cortex, posterior cingulate cortex, bilateral amygdala, right fusiform
@@ -268,8 +282,9 @@ claims:
     thresholds (M3 and M4, at 3 mm) and the voxels above threshold in both kept. In Figure 2 the white
     labels are mPFC, PCC, L.Amyg, R.Amyg, R.Fusi, L.OTJ, R.OTJ, L.TempP and R.TempP, and the only yellow
     label is R.IFG. "Supra-threshold" for the study's map can be read as (a) voxels in clusters
-    significant at FDR-corrected p < .05, or (b) all voxels at uncorrected p < .005. Reproduced when,
-    under one reading, each of the nine white-labelled regions has at least one voxel in the
+    significant at FDR-corrected p < .05, or (b) all voxels at uncorrected p < .005. The legend speaks
+    of "regions significant in both", which favours (a). The readings are combined as M0 says.
+    Reproduced when each of the nine white-labelled regions has at least one voxel in the
     conjunction (mPFC through the dmPFC or the vmPFC cluster) and the R IFG cluster has none. Partially
     reproduced when at least five of the nine do. The paper gives no number for the "strong
     resemblance"; the overlapping voxels per region are reported and not judged.
@@ -288,7 +303,8 @@ claims:
   criterion: As M1, M2, M4 and M5 in the opening comment, comparing the mean over the 14 participants of
     the ROI value for social (vs. baseline) and non-social (vs. baseline), under both readings of M5
     and both normalizations of M1. The tolerance is 0 because the finding is that every ROI shows it.
-    Reproduced when all 11 do, partially reproduced when 6 to 10 do. The sizes of the bars are not
+    Reproduced when all 11 do, partially reproduced when 6 to 10 do, not reproduced otherwise. The
+    readings are combined as M0 says. The sizes of the bars are not
     printed and are not judged.
 - id: fig3-bf-nine-of-eleven
   statement: Bayesian evidence favoured a Social effect in 9 of the 11 NeuroSynth ROIs, and was
@@ -305,7 +321,7 @@ claims:
   criterion: As M1, M2, M4, M5 and M6 in the opening comment, under both readings of M5 and both
     normalizations of M1. Reproduced when the Bayes factor is above 3, with social higher, in each of
     the nine named ROIs. Partially reproduced when it is above 1, with social higher, in at least five
-    of the nine. Not reproduced otherwise. The other two ROIs are judged in
+    of the nine. Not reproduced otherwise. The readings are combined as M0 says. The other two ROIs are judged in
     fig3-no-credible-effect-ifg-ltp.
 - id: fig3-no-credible-effect-ifg-ltp
   statement: The right inferior frontal gyrus and the left temporal pole did not show a credible social
@@ -317,7 +333,7 @@ claims:
   depends_on:
   - neurosynth-eleven-clusters
   criterion: A claim of absence, judged on the paper's test, the Bayes factor of M6 on the ROI values of
-    M5, at the paper's threshold of 1. Reproduced when the Bayes factor is 1 or lower in both ROIs,
+    M5 (from M1, M2 and M4, readings combined as M0 says), at the paper's threshold of 1. Reproduced when the Bayes factor is 1 or lower in both ROIs,
     partially reproduced when it is in one, and not reproduced when it is above 1 in both. The paper's
     values, 0.61 and 0.91, lie above 0.33, so by its own bands they are not substantial support for the
     null model; the claim is only that a Social effect is not favoured. The difference in beta is
@@ -345,14 +361,14 @@ claims:
   - {quantity: Bayes factor L amygdala, value: 4.95, tolerance: 0.495}
   - {quantity: Bayes factor R amygdala, value: 3.59, tolerance: 0.359}
   criterion: As M1, M2, M4, M5 and M6, under both readings of M5 and both normalizations of M1.
-    Reproduced when all 11 values are within tolerance under one combination of readings. Partially
+    Reproduced when all 11 values are within tolerance. The readings are combined as M0 says. Partially
     reproduced when all 11 fall in the paper's evidence band of the printed value (below 1 for R IFG and
     L temporal pole; 3 to 10 for dmPFC, vmPFC, R temporal pole and both amygdalae; 10 to 30 for R
     fusiform; above 100 for PCC and both OTJ). Bayes factors change steeply with small changes in the
     data, so the values are shown on a log scale as well.
 - id: discussion-tpj-absent
-  statement: The temporo-parietal junction, often implicated in theory of mind, did not show up in the
-    NeuroSynth "social" map or in the social minus non-social map of the independent study.
+  statement: The temporo-parietal junction, a region often implicated in social cognitive processes such
+    as theory of mind, did not show up in the NeuroSynth "social" map or in the social minus non-social map of the independent study.
   source: Discussion, paragraph 3
   quote: some brain regions that are often implicated in social cognitive processes (e.g., TPJ as
     involved in theory of mind) did not show up in either the NeuroSynth map or our data
@@ -368,3 +384,24 @@ claims:
     usually placed. The only reading the text allows is that of the labels, by which no cluster of
     Table 1 or Table 2 is called TPJ, and that is not a test. Without a definition from the paper the
     claim cannot be decided from the data.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, S1 Table, and the publisher's article XML (Table 2, data availability) and images of Figures 1 to 3. All quotes, p-values, Table 1 and Table 2 values and the 11 Bayes factors agree with them.
+  - Opening comment, M0 added. Several criteria passed a claim when it held under any one reading of an open method, or did not say how readings combine. The protocol asks for the outcome all readings give, or the best supported one as an assumption. M0 also says that the partial grades and matching distances are not the paper's.
+  - table1-neurosynth-values, table2-social-regions, table2-cluster-values, fig2-map-overlap, fig3-social-higher-all-rois, fig3-bf-nine-of-eleven, fig3-no-credible-effect-ifg-ltp and fig3-bayes-factor-values, criterion. Now refer to M0 for combining readings, for the reason above.
+  - Opening comment, M1. The Hanning kernel was missing, the 3 mm voxel size is in paragraph 1 and not 2, and the size of "1 voxel" in the movement limit was not named as open.
+  - Opening comment, M2. The paper does not say outright that each block holds one condition. This is now named as a reading, with what to do if blocks are mixed.
+  - table2-social-regions, criterion. It spoke of nine peaks, each the first of its row, but lists ten peaks for nine regions, and two (dorsal mPFC and left amygdala) are not first in a printed cluster. Reworded; the peaks are unchanged. Parts of the statement it does not judge (left fusiform, hippocampus, temporal pole) are now named.
+  - table2-cluster-values, criterion. Added the table's note a, which supports reading (b), and the order and number of peaks per cluster, which support reading (a).
+  - fig2-map-overlap, criterion. Added that the legend's wording favours reading (a).
+  - fig3-social-higher-all-rois, criterion. The case of fewer than 6 ROIs was not graded; added.
+  - discussion-tpj-absent, statement. The paper says the TPJ is often implicated in social cognitive processes, with theory of mind as its example. Reworded to that.
+  - Not settled, fig1a-ratings-matched and fig1b-appraisal-time. The paper names no test. The paired test over participants is inferred from the bars and error bars of Figure 1 and stays an assumption.
+  - Not settled, table2-cluster-values. Whether the peak at -36, -7, -20 is a cluster of its own cannot be decided from the paper; only its Z is tested.
+  - Not settled, the NeuroSynth claims and all that use the map. The paper gives no database version, only the count of 1,000 studies.
+  - Not settled, normalization algorithm (M1) and the images over which the eigenvector is taken (M5). The paper is silent, and both can change values.
+  - Not settled, discussion-tpj-absent. The paper gives no definition of the TPJ, so the claim has no test the data can decide.
