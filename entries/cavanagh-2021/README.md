@@ -15,7 +15,7 @@ mice that did the same tasks.
 | Sex had no main effect on posterior alpha power in the progressive ratio task, and did not interact with time, in either species. | Reproduced, on an assumption |
 | In humans, the change in posterior alpha power (last minus first) correlated negatively with the breakpoint. | Not reproduced, on an assumption |
 | In humans, the time spent on the progressive ratio task did not correlate with the breakpoint. | Not reproduced |
-| In a stepwise regression, seconds on the task did not predict the human alpha difference, while adding the breakpoint significantly improved the model. | Partially reproduced, on an assumption |
+| In a stepwise regression, seconds on the task did not predict the human alpha difference, while adding the breakpoint significantly improved the model. | Reproduced, on an assumption |
 | In mice, alpha power was not related to the number of epochs completed. | Reproduced |
 | Mice with a breakpoint of four had a higher alpha power than mice with a breakpoint of seven, but not significantly so. | Blocked (too few or no units under the paper's rule) |
 | Human accuracy on the probabilistic learning task was greater than chance. | Reproduced |
@@ -40,8 +40,8 @@ mice that did the same tasks.
 | In humans, response and difficulty interacted, with preresponse theta highest for hard targets, then easy targets, then nontargets. | Reproduced, on an assumption |
 | In humans, preresponse frontal theta power on hits was greater for hard than for easy targets. | Reproduced, on an assumption |
 | In mice, frontal theta power before the response was greater on target than on nontarget trials. | Blocked (too few or no units under the paper's rule) |
-| In mice, preresponse frontal theta power on hits did not differ between hard and easy trials. | Blocked (too few or no units under the paper's rule) |
-| Sex had no main or interactive effect on preresponse frontal theta power in either species. | Blocked (too few or no units under the paper's rule) |
+| In mice, preresponse frontal theta power on hits did not differ between hard and easy trials. | Reproduced |
+| Sex had no main or interactive effect on preresponse frontal theta power in either species. | Reproduced in humans, on an assumption (mice not testable) |
 | In humans, frontal theta power after punishment was greater for low probability than for high probability punishments. | Reproduced, on an assumption |
 | In mice, frontal theta power after punishment was not modulated by the probability of the punishment. | Reproduced |
 | In mice, frontal theta power after punishment was greater in females than in males. | Reproduced |
@@ -58,10 +58,11 @@ The attempt record, with the reasons and the differences from the paper's method
 
 Checks made on the data: the event codes against the status channel of every recording; the reaction
 times and outcomes of the behaviour sheets against the triggers; the trial counts of each task; the
-breakpoints of the authors' sheet against the level displays; the reward rates of the mouse events
+breakpoints of the authors' sheet against the level displays; the removed blink components of the
+recordings where they are most in doubt; the reward rates of the mouse events
 against the design; repeated traces and traces at the amplifier limits in the mouse files.
 
-- `reproduce_cavanagh_2021.ipynb`: the analysis. It takes about 33 minutes, most of it streaming
+- `reproduce_cavanagh_2021.ipynb`: the analysis. It takes about 45 minutes, most of it streaming
   and cleaning the EEG, and about 9 GB of memory.
 - `uh2.py`: reading the snapshot, the events, the mouse files and the EEG, the cleaning of the
   authors' APPLE_UH2.m in Python, wavelet power and the ANOVAs. Other notebooks on this dataset can

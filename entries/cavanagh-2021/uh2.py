@@ -13,6 +13,8 @@ file names it as the source that may settle the details it calls open (E1 to E6)
   (for example frex1=18, frex2=27 for 4 to 8 Hz), which are the frequencies nearest the band edges.
 - Artifact handling (E1): APPLE_UH2.m, see `clean_epochs`. Which ICA components the authors removed is
   not deposited, so the rule for them is an assumption (`blinks`).
+- Baselines (E2, E3), PLT trials and the epoch rejection of the second mouse cohort: the code's, quoted
+  with their line numbers by `CODE_LINES`, which the notebook prints from the deposited files.
 Nothing here draws random numbers.
 """
 import io
@@ -76,6 +78,36 @@ def excel(path, sheet):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         return pd.read_excel(io.BytesIO(fetch(path)), sheet_name=sheet)
+
+
+# ---------------------------------------------------------------- the deposited code's own words
+# (what it settles, file in code/, line numbers): printed by the notebook from the snapshot's files
+CODE_LINES = [
+    ("Human baseline window (E2): the epoch is moved to the feedback or the response before the baseline is cut", "Step2_Process_UH2.m", [154, 155, 204, 206, 217, 219]),
+    ("Human baseline average (E3): all trials of the task, whatever the condition or the outcome", "Step2_Process_UH2.m", [233, 234, 241, 247]),
+    ("Human PLT trials: used only when at least two events follow the stimulus inside the epoch of -2 to 5 s", "Step1_Import_UH2.m", [49]),
+    ("", "Step2_Process_UH2.m", [92, 97, 100, 128]),
+    ("Human PLT: the 50/50 block is taken out of the conditions (column 8) and stays in the baseline (column 2 is 31)", "Do_PLT_BEH.m", [68, 70]),
+    ("Human PLT: minimum number of epochs and sample", "Step3_Aggregate_UH2_PST.m", [85, 87, 93]),
+    ("Human band rows (E4) and wavelets (E5)", "Step3_Aggregate_UH2_PST.m", [162, 163]),
+    ("", "Step2_Process_UH2.m", [166, 167]),
+    ("Human d prime and bias: rates of 1 and 0 replaced by .99 and .01, bias c", "Step3b_UH2_5CCPT_BEH.m", [52, 53, 54, 55]),
+    ("Mouse PLT baseline (E2, E3): before the feedback, each condition's own trials", "Mouse/UH2_PST_LEC1234.m", [240, 242]),
+    ("Mouse 5C-CPT baseline (E3): that of the first condition, hits in hard, for all four", "Mouse/UH2_5CCPT_LEC1234.m", [111, 167, 169, 172]),
+    ("Mouse 5C-CPT, 30 epochs: the step blanks one frequency row (fi), not the mouse", "Mouse/UH2_5CCPT_LEC1234.m", [197, 202, 205]),
+    ("Second mouse cohort: epochs with a value beyond 1 are dropped; accuracy without the unrewarded choices", "Mouse/UH3_PST_C2.m", [45, 46, 111, 112, 113, 182]),
+    ("Mouse breakpoint: number of stimuli matched to row 2 of Ratios, the cumulative touches", "Mouse/UH2_PRBP_LEC1234.m", [254, 255]),
+]
+
+
+def code_lines():
+    """Print the lines of CODE_LINES from the files of the snapshot."""
+    for what, f, n in CODE_LINES:
+        t = fetch("code/" + f).decode("latin1").splitlines()
+        if what:
+            print("\n" + what)
+        for i in n:
+            print("   %s:%d  %s" % (f.split("/")[-1], i, " ".join(t[i - 1].split())))
 
 
 # ---------------------------------------------------------------- statistics
@@ -302,12 +334,13 @@ def join(d, names, ch):
     return x - x.mean(0) if x.shape[1] else x
 
 
-def mouse_measure(d, conds, band, roi, pre, ch="FP01", zero=1000, before=None, reject=None, need=1):
+def mouse_measure(d, conds, band, roi, pre, ch="FP01", zero=1000, before=None, reject=None, need=1, ref=None):
     """{(width, rows, e2, e3, cond): dB} of one mouse. conds = {cond: event names}, roi and pre = the tf-ROI
     and the baseline (ms about the event), zero = the sample of the event. before = {cond: names of the same
     trials locked to the stimulus} adds E2 a, a baseline -300 to -200 ms before the stimulus. e3 'own' or
-    'pooled'. reject: drop epochs with a value beyond +-reject (mV). None when a condition has fewer than
-    `need` epochs. Also returns the epoch counts."""
+    'pooled', or 'ref', the baseline of the condition named by ref for all of them. reject: drop epochs with
+    a value beyond +-reject (mV). None when a condition has fewer than `need` epochs. Also returns the epoch
+    counts."""
     def get(names):
         x = np.concatenate([d["ev"][n][ch] for n in names if n in d["ev"]], 1)
         if reject is not None:
@@ -332,6 +365,8 @@ def mouse_measure(d, conds, band, roi, pre, ch="FP01", zero=1000, before=None, r
                     m = p[:, W(*roi)].mean(2)[k]
                     if c in b:
                         out[width, r, e2, "own", c] = db(m, b[c].mean(1)[k])
+                    if ref in b:
+                        out[width, r, e2, "ref", c] = db(m, b[ref].mean(1)[k])
                     out[width, r, e2, "pooled", c] = db(m, np.concatenate(list(b.values()), 1).mean(1)[k])
     return out, n
 
@@ -384,13 +419,15 @@ def cpt_trials(e):
 
 
 def plt_trials(e):
-    """One row per PLT stimulus pair (code 31): onset, fb ('R' for 32, 'P' for 39), lat (s to feedback)."""
+    """One row per PLT stimulus pair (code 31): onset, fb ('R' for 32, 'P' for 39), lat (s to feedback),
+    after (number of events of any kind after the stimulus and inside the code's epoch, which ends at 5 s)."""
     q = e[e.c.isin([31, 32, 39])]
     on, c = q.onset.values, q.c.values
     T = []
     for i in np.where(c == 31)[0]:
         ok = i + 1 < len(c) and c[i + 1] != 31
-        T.append(dict(onset=on[i], fb={32: "R", 39: "P"}[c[i + 1]] if ok else "", lat=on[i + 1] - on[i] if ok else np.nan))
+        T.append(dict(onset=on[i], fb={32: "R", 39: "P"}[c[i + 1]] if ok else "", lat=on[i + 1] - on[i] if ok else np.nan,
+                      after=int(((e.onset > on[i]) & (e.onset < on[i] + 5)).sum())))
     return pd.DataFrame(T)
 
 
@@ -549,22 +586,74 @@ def bad_epochs(E):
     return (np.abs(_z(np.c_[dev, E.var(1, ddof=1).mean(0), np.ptp(E, axis=1).mean(0)])) > 3).any(1)
 
 
-def ica(D, n_max=100000):
-    """Infomax ICA (logistic source model, as runica) solved with picard from the identity, on the
+def _infomax(B, W, single=True, max_iter=1000, tol=1e-5, m=7, lam=.01):
+    """Picard's infomax (its core_picard with the tanh density, not extended, not orthogonal, the same steps,
+    Hessian approximation and stopping rule), with the sums over samples taken over the blocks B, which fit in the
+    processor's cache, and in single precision. It takes a third of the time of picard.picard. (W, converged)."""
+    from picard._core_picard import _l_bfgs_direction, _regularize_hessian
+    N, one, eye = len(W), np.ones(len(W)), np.eye(len(W))
+    n = sum(b.shape[1] for b in B)
+    dt = np.float32 if single else np.float64
+
+    def at(W):
+        """Loss, relative gradient and Hessian moments at W."""
+        G, H, loss, w = np.zeros((N, N)), np.zeros((N, N)), 0., W.astype(dt)
+        for b in B:
+            Y = w @ b.astype(dt, copy=False)
+            a = np.abs(Y)
+            x = np.exp(-2 * a)
+            loss += float((a + np.log(1 + x)).sum(dtype=float))
+            s = np.copysign((1 - x) / (1 + x), Y)               # tanh(Y)
+            G += s @ Y.T
+            H += (1 - s * s) @ (Y * Y).T
+        return loss / n - np.linalg.slogdet(W)[1], G / n - eye, H / n
+
+    L, G, H = at(W)
+    S, Q, R, old = [], [], [], None
+    for _ in range(max_iter):
+        if np.abs(G).max() < tol:
+            return W, True
+        if old is not None:
+            y = G - old
+            sy = (d * y).sum()
+            if np.isfinite(sy) and sy > np.finfo(float).tiny:
+                S, Q, R = (S + [d])[-m:], (Q + [y])[-m:], (R + [1 / sy])[-m:]
+        old, h = G, _regularize_hessian(H, one, lam)
+        d = _l_bfgs_direction(G, h, one, S, Q, R, False)
+        for d in (d, -G):                                       # the gradient when the line search fails
+            for a in .5 ** np.arange(10):
+                new = (eye + a * d) @ W
+                got = at(new)
+                if np.isfinite(got[0]) and got[0] < L:
+                    break
+            else:
+                S, Q, R = [], [], []
+                continue
+            break
+        else:
+            return W, False
+        W, (L, G, H), d = new, got, a * d
+    return W, np.abs(G).max() < tol
+
+
+def ica(D, n_max=100000, block=2048):
+    """Infomax ICA (logistic source model, as runica) solved with Picard's algorithm from the identity, on the
     principal components up to the rank, as pop_runica does. (W, A, converged). Every k-th sample is
     used, k chosen so that 100000 to 200000 remain (the 25 C^2 samples APPLE_UH2.m asks for). There is
-    no random draw: runica's data shuffle is replaced by a full-batch solver of the same likelihood."""
-    from picard import picard
+    no random draw: runica's data shuffle is replaced by a full-batch solver of the same likelihood. It stops
+    when no element of the relative gradient exceeds 1e-5; at 1e-4 the choice of a component near |z| = 3 could
+    still depend on the solver."""
     X = D[:, ::max(1, D.shape[1] // n_max)].astype(np.float64)
     X = X - X.mean(1, keepdims=True)
     d, U = np.linalg.eigh(X @ X.T / X.shape[1])
     keep = d > d.max() * 1e-7
     K = (U[:, keep] / np.sqrt(d[keep])).T
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
-        _, W, _ = picard(K @ X, ortho=False, extended=False, fun="tanh", whiten=False, centering=False,
-                         w_init=np.eye(len(K)), max_iter=300, tol=1e-4)
-    return W @ K, (U[:, keep] * np.sqrt(d[keep])) @ np.linalg.inv(W), not any("converge" in str(x.message) for x in w)
+    Z = K @ X
+    cuts = range(0, Z.shape[1], block)
+    W, conv = _infomax([np.ascontiguousarray(Z[:, i:i + block], np.float32) for i in cuts], np.eye(len(K)))
+    if not conv:                                                # single precision stalled: go on in double precision
+        W, conv = _infomax([np.ascontiguousarray(Z[:, i:i + block]) for i in cuts], W, single=False)
+    return W @ K, (U[:, keep] * np.sqrt(d[keep])) @ np.linalg.inv(W), bool(conv)
 
 
 def blinks(D, W, A, veog):
@@ -602,10 +691,18 @@ def clean_epochs(E, uid, chan, both=False, flags=None):
     W, A, conv = ica(D)
     iv, it, r = blinks(D, W.astype(np.float32), A, veog)
     unit = np.eye(64)[chan]
+    fpz = [x.upper() for x in locs()["names"]].index("FPZ")
+    vc = veog - veog.mean()
+    slope = D @ vc / (vc @ vc)                                   # microvolts per microvolt of vertical EOG, by channel
+    back = lambda c: (A[c, iv] @ (W[iv] @ D)).astype(np.float32)
+    j = np.ptp(veog.reshape(n, -1), axis=0).argmax()             # the epoch with the largest vertical EOG
+    ep = lambda x: x.reshape(n, -1)[::4, j]
+    diag = dict(map=A[:, iv], slope=slope, slope_after=slope - A[:, iv] @ (W[iv] @ slope), veog=ep(veog),
+                fpz=ep(D[fpz]), fpz_after=ep(D[fpz] - back(fpz)), chan=ep(D[chan]), chan_after=ep(D[chan] - back(chan)))
     op = {q: (unit - A[chan, c] @ W[c]).astype(np.float32) for q, c in
           (("veog", iv), ("both", np.union1d(iv, it)), ("none", np.array([], int)))}
     return dict({q: (v @ D).reshape(n, -1) for q, v in op.items()}, good=~be, op=op, flags=(fa, ke), faster=np.where(fa)[0], kurt=np.where(ke)[0],
-                bad=np.where(bad)[0], ncomp=len(W), removed=iv, template=it, rmax=float(r.max()), converged=conv)
+                bad=np.where(bad)[0], ncomp=len(W), removed=iv, template=it, rmax=float(r.max()), converged=conv, diag=diag)
 
 
 # ---------------------------------------------------------------- humans: the measures
@@ -638,7 +735,18 @@ def _measure(band, P, all_idx, conds, lock, stim, roi, everyone):
     return out
 
 
-def human_eeg(sub, uid, e1b=True):
+def _plt_measures(add, lk, P, idx, G, among, base, lock, stim, q):
+    """Reward delta and punishment theta of the PLT for the trials `among`, with the baseline over `base`."""
+    cc = {(f, x): among & (G.fb == f).values & (G.choice == x).values for f in "RP" for x in (0, 1)}
+    for task, band, roi, c in (("reward", "delta", (.25, .55), dict(high=cc["R", 1], low=cc["R", 0])),
+                               ("punish", "ptheta", (.45, .75), dict(high=cc["P", 0], low=cc["P", 1]))):
+        if base.any():
+            add(task, lk, _measure(band, P, idx, c, lock, stim, roi, base))
+        if q is not None:
+            q.update({"n_%s_%s_%s" % (task, lk, k): int(m.sum()) for k, m in c.items()})
+
+
+def human_eeg(sub, uid, e1b=True, prbt=True):
     """All EEG measures of one subject: (list of records, dict of quality numbers)."""
     e = events(sub)
     C, Pl = cpt_trials(e), plt_trials(e)
@@ -661,6 +769,8 @@ def human_eeg(sub, uid, e1b=True):
         r = clean_epochs(E, uid, 46, e1 == "b", flags)
         flags = r["flags"]
         q.update({"cpt_%s_%s" % (k, e1): r[k] for k in ("bad", "ncomp", "removed", "template", "rmax", "converged")})
+        if e1 == "a":
+            q["cpt_diag"] = r["diag"]
         q["cpt_kurt"], q["cpt_good"], q["cpt_n"] = r["kurt"], int(r["good"].sum()), len(ok)
         G = T[r["good"]].reset_index(drop=True)
         cpt, hard = (G.task == "cpt").values, (G.hard == True).values
@@ -685,26 +795,40 @@ def human_eeg(sub, uid, e1b=True):
                         add("cpt", name, _measure("theta", P, idx, cond, lock, stim, (-.5, 0), cpt))
                         if (e1, blink, width) == ("a", "veog", "log"):
                             q.update({"n_%s_%s" % (name, c): int(m.sum()) for c, m in cond.items()})
-                fb = (G.task == "plt").values & (G.fb.fillna("") != "").values
-                q["late_feedback"] = int((fb & (G.lat > 4.2).values).sum())
-                fb = fb & (G.lat <= 4.2).values      # the tf-ROI after the feedback must end inside the 5 s epoch
-                lock = np.where(fb, sm(G.lat), stim)
-                main = fb & (G.prob != .5).values
-                cc = {(f, x): main & (G.fb == f).values & (G.choice == x).values for f in "RP" for x in (0, 1)}
-                rew = dict(high=cc["R", 1], low=cc["R", 0])
-                pun = dict(high=cc["P", 0], low=cc["P", 1])
-                add("reward", "fb", _measure("delta", P, idx, rew, lock, stim, (.25, .55), fb))
-                add("punish", "fb", _measure("ptheta", P, idx, pun, lock, stim, (.45, .75), fb))
-                if (e1, blink, width) == ("a", "veog", "log"):
-                    q.update({"n_reward_" + c: int(m.sum()) for c, m in rew.items()})
-                    q.update({"n_punish_" + c: int(m.sum()) for c, m in pun.items()})
+                # PLT. trials: 'code' (at least two events after the stimulus in the epoch), 'window' (feedback up to
+                # 4.2 s, so that the tf-ROI ends inside the epoch); with 'code', the 50/50 block also in the
+                # conditions ('with5050') or also out of the baseline ('no5050')
+                first_run = (e1, blink, width) == ("a", "veog", "log")
+                has = (G.task == "plt").values & (G.fb.fillna("") != "").values
+                code, window = has & (G.after >= 2).values, has & (G.lat <= 4.2).values
+                three = (G.prob != .5).values
+                q["late_feedback"], q["code_left_out"] = int((has & ~window).sum()), int((has & ~code).sum())
+                for lk, use, among, base in (("code", code, three, code), ("window", window, three, window), ("with5050", code, code, code), ("no5050", code, three, code & three)):
+                    if lk in ("with5050", "no5050") and not first_run:
+                        continue
+                    _plt_measures(add, lk, P, idx, G, use & among, base, np.where(use, sm(G.lat), stim), stim, q if first_run else None)
                 del P
+        if e1 == "a":      # every feedback, on epochs of -2 to 8 s cleaned with the same channels, components and bad epochs
+            H = T[r["good"] & (T.task == "plt").values & (T.fb.fillna("") != "").values].reset_index(drop=True)
+            if len(H):
+                L, inside = cut(X, fs, first, H.onset, -2, 8)
+                H = H[inside].reset_index(drop=True)
+                Y = interpolator(np.isin(np.arange(64), r["bad"])).astype(np.float32) @ L[:64].reshape(64, -1)
+                Y -= Y.mean(0)
+                y = (r["op"]["veog"] @ Y).reshape(L.shape[1], -1)
+                del L, Y
+                idx = np.union1d(allrows("delta"), allrows("ptheta"))
+                add = lambda task, lk, D: rec.extend(dict(sub=sub, task=task, e1="a", blink="veog", width="log", lock=lk, rows=k[0],
+                                                          e2=k[1], e3=k[2], cond=k[3], db=v) for k, v in D.items())
+                every = np.ones(len(H), bool)
+                _plt_measures(add, "long", power(y, fs, idx), idx, H, (H.prob != .5).values, every, np.round(H.lat.values * fs).astype(int) + 2 * fs,
+                              np.full(len(H), 2 * fs), q)
         del r
     del E
     # ---- PRBT: markers every second in the recording (code 116), and every second from the first to the last task event
     tick = e.onset[e.c == 116].values
     q["ticks"] = len(tick)
-    if len(tick) > 20:
+    if len(tick) > 20 and prbt:
         E, ok = cut(X, fs, first, tick, -2, 2)
         idx, w = allrows("alpha"), slice(2 * fs, 2 * fs + int(round(.2 * fs)) + 1)
 
@@ -727,6 +851,8 @@ def human_eeg(sub, uid, e1b=True):
             r = clean_epochs(E, uid, 29, e1 == "b", flags)
             flags = r["flags"]
             q.update({"prbt_%s_%s" % (k, e1): r[k] for k in ("bad", "ncomp", "removed", "template", "rmax", "converged")})
+            if e1 == "a":
+                q["prbt_diag"] = r["diag"]
             q["prbt_kurt"], q["prbt_good"], q["prbt_n"] = r["kurt"], int(r["good"].sum()), len(ok)
             for blink in ("veog", "both", "none") if e1 == "a" else ("veog",):
                 for width in ("log", "lin") if (e1, blink) == ("a", "veog") else ("log",):
