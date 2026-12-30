@@ -33,7 +33,7 @@
 #    counts each fits one missing block, not one per environment).
 #    OPEN: "normalized by" can be (a) count divided by presented deviants or (b) count minus
 #    presented deviants; the mean and SD are of all remaining counts pooled ("sample mean").
-# B2 Behavioural model (Data analysis, paragraphs 1, 2 and 4): lmer, count per Count block on number
+# B2 Behavioural model (Data analysis, paragraphs 1, 2 and 5): lmer, count per Count block on number
 #    of presented deviants plus environment, by-participant random intercept, sum-to-zero coding;
 #    Type II Wald chi-square tests (car); post-hoc contrasts by emmeans, Tukey over the three
 #    environment pairs.
@@ -66,12 +66,12 @@
 #    contrasts compare consecutive environments (Lab with Field, Field with Campus).
 #    OPEN (Tukey family): (a) all 12 cells of stimulus by task by environment, 66 pairs; or (b) the
 #    pairs of one factor within each cell of the other two. The printed numbers support (a). From
-#    Table 2 the P3 stimulus difference for Campus and Ignore is 0.16 uV (0.12 to 0.20 with
+#    Table 2 the P3 stimulus difference for Campus and Ignore is 0.16 uV (0.10 to 0.22 with
 #    rounding) with a standard error near 0.06. The printed p of 0.588 needs about 2.15 standard
 #    errors under (a), which fits; under (b) it needs 0.03 uV, which does not.
 #    OPEN (Sidak family): (a) all interaction contrasts of the one emmeans call; or (b) those within
 #    each level of a "by" factor.
-# E5 Grand averages (EEG acquisition and preprocessing, paragraph 3; Figure 3 legend): epochs of
+# E5 Grand averages (EEG acquisition and preprocessing, paragraph 4; Figure 3 legend): epochs of
 #    E1 and E2 averaged per participant, then across participants weighted by number of trials
 #    (pop_gaverager); difference wave is deviant minus standard; topographies are the mean
 #    difference in the MMN and P3 windows. These claims are described by eye in the paper; the
@@ -89,6 +89,8 @@
 #    OPEN: whether long intervals (stops, gaps between blocks) were removed before the mean and
 #    variability. Readings are (a) all intervals kept, as nothing is said of removing any; or (b)
 #    intervals that span a break between blocks left out, as those are not part of a block.
+#    OPEN: which 39 participants is not stated. Readings are (a) the 39 of B1, as the number is the
+#    same; or (b) every one of the 41 whose four segments yield step times.
 #    OPEN: the median average deviation can be (a) raw, or (b) scaled by 1.4826.
 # G2 Gait models (Data analysis, paragraphs 1, 4 and 5): lmer on task, environment and their
 #    interaction; by-participant random intercept, plus a random slope of environment for mean
@@ -202,7 +204,8 @@ claims:
     unit: ms
   criterion: Grand averages as in E5 for Field and Campus. The paper does not say where or in
     which task the peak was read; the readings are Cz (a plotted, central electrode) in (a) each
-    task, or (b) the mean of the two tasks. Reproduced when, at Cz, the difference wave has a
+    task, or (b) the mean of the two tasks. The window means are
+    compared under the same two readings. Reproduced when, at Cz, the difference wave has a
     negative mean in the MMN window and a positive mean in the P3 window for both conditions, both
     are smaller in magnitude than in the Lab, the P3-window mean is smaller in Campus than in
     Field, and the peak latency is within tolerance. Partially reproduced when the signs and the
@@ -476,8 +479,8 @@ claims:
   depends_on:
   - table1-p3-three-way-interaction
 - id: tables1-midline-topography
-  statement: Along the midline, the difference between standards and deviants was largest at Cz and
-    smallest at Oz in both the MMN and the P3 windows.
+  statement: Along the midline, the difference between standards and deviants, averaged over tasks and
+    environments, was largest at Cz and smallest at Oz in both the MMN and the P3 windows.
   source: Supplementary Table S1; Supplementary Figures S7 and S8
   inferred: Read from the stimulus by channel coefficients of Supplementary Table S1 (added to the
     stimulus coefficient; Pz is minus the sum of the other three). No sentence of the paper states it;
@@ -507,8 +510,9 @@ claims:
   criterion: Data as in E1 and E2, electrodes Fz, Cz, Pz and Oz. Models as in E3 with channel as a
     fixed effect in full interaction with stimulus, task and environment, and no random intercept for channel.
     By-participant random slopes, from the random effects of Table S1, are environment (MMN), and stimulus,
-    environment and channel (P3). Reproduced when, in both windows, the stimulus difference is
-    largest in magnitude at Cz and smallest at Oz, and the stimulus by Cz and stimulus by Oz
+    environment and channel (P3). Reproduced when, in both windows, the stimulus difference
+    averaged over the six task by environment cells (the stimulus coefficient plus the stimulus by
+    channel coefficient, sum-to-zero coding) is largest in magnitude at Cz and smallest at Oz, and the stimulus by Cz and stimulus by Oz
     coefficients have the signs of Table S1 at p < 0.05. Partially reproduced when this holds in one
     window.
 - id: table3-step-time-faster-campus
@@ -532,8 +536,9 @@ claims:
     unit: ms
   criterion: Measures as in G1, model as in G2. Reproduced when the environment term has p < 0.05 and
     the Field minus Campus difference is within tolerance; partially reproduced when the term is
-    significant with Campus shorter but the size is outside it. Open are the treatment of long
-    intervals and the scaling of the median average deviation (G1, two readings each).
+    significant with Campus shorter but the size is outside it. Open are the participants,
+    the treatment of long intervals and the scaling of the median average deviation (G1, two readings
+    each).
 - id: table3-step-time-variability-higher-campus
   statement: Step-time variability depended on environment, being greater in the Campus than in the
     Field condition.
@@ -546,8 +551,8 @@ claims:
     p: 0.007
     n: 39 participants, 156 observations
   criterion: Natural log of step-time variability as in G1, model as in G2. Reproduced when the environment term has
-    p < 0.05 with Campus above Field, not reproduced otherwise. Open are the measure of variability
-    (variance or SD, which give the same test), the treatment of long intervals, and the scaling of
+    p < 0.05 with Campus above Field, not reproduced otherwise. Open are the participants, the measure of
+    variability (variance or SD, which give the same test), the treatment of long intervals, and the scaling of
     the median average deviation (G1).
 - id: table3-no-task-effect-on-gait
   statement: Task instruction (Count or Ignore) had no significant effect on mean step-time or on
@@ -596,3 +601,35 @@ claims:
   depends_on:
   - table3-step-time-faster-campus
   - table3-step-time-variability-higher-campus
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Opening comment, B2. The Tukey, Wald and emmeans details are in Data analysis, paragraph 5, not 4
+    (paragraph 4 is the gait models); corrected.
+  - Opening comment, E5. The grand averages are in EEG acquisition and preprocessing, paragraph 4, not
+    3; corrected.
+  - Opening comment, E4. The rounding range of the P3 difference for Campus and Ignore was too narrow.
+    Six coefficients of Table 2, each rounded to 0.01 and doubled, give 0.10 to 0.22 uV, not 0.12 to
+    0.20. The argument for the 12-cell Tukey family stands (p of 0.588 needs 2.15 standard errors,
+    recomputed).
+  - Opening comment, G1, and the criteria of table3-step-time-faster-campus and
+    table3-step-time-variability-higher-campus. The paper gives 39 participants for the gait models
+    but not which; named as open, with two readings. The two absence claims on gait take it from
+    there.
+  - fig3-walking-erps-similar-but-reduced, criterion. The readings (each task, or the mean of the two)
+    were given for the peak only, and the comparisons of window means did not say which; they now
+    use the same readings.
+  - tables1-midline-topography, statement and criterion. The coefficients read are averages over tasks
+    and environments, and Figure S7 shows Pz above Cz for Lab and Count in the MMN window, so the
+    statement was too broad; the averaging is now stated in both.
+  - Not settled. The authors' code is inside the dataset and was not read, so the details called open
+    may be fixed there.
+  - Not settled. The images of Figures 1 to 4 were not supplied, so the claims on Figure 3 topographies
+    rest on the text and legend. The supplement's figures were seen and agree with the claims on
+    waveforms.
+  - Not settled. The paper names neither the electrodes of its "centro-parietal" and "frontal" regions
+    nor a threshold for its descriptions of Figure 3; the sets and numerical rules in those criteria
+    are the registry's readings.
