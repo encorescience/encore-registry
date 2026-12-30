@@ -1,538 +1,665 @@
-# gonzalez-2026 · verifier-2 · run 49364383224
+# gonzalez-2026 · verifier-2 · run 52465408469
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
-
-**Agent calls Bash**
-
-```bash
-cd  ls -la; ls paper docs 2>/dev/null; cat round-1-report.md
-```
-
-```
-total 424
-drwxr-xr-x 6 runner runner    4096 Dec 14 19:53 .
-drwxr-xr-x 8 runner runner    4096 Dec 14 19:53 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Dec 14 18:46 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Dec 14 18:46 .bashrc
-drwxr-xr-x 5 runner runner    4096 Dec 14 19:53 .claude
--rw-r--r-- 1 runner runner       0 Dec 14 19:53 .env
--rw-r--r-- 1 runner runner       0 Dec 14 19:53 .env.development
--rw-r--r-- 1 runner runner       0 Dec 14 19:53 .env.development.local
--rw-r--r-- 1 runner runner       0 Dec 14 19:53 .env.local
--rw-r--r-- 1 runner runner       0 Dec 14 19:53 .env.production
--rw-r--r-- 1 runner runner       0 Dec 14 19:53 .env.production.local
--rw-r--r-- 1 runner runner       0 Dec 14 19:53 .env.test
--rw-r--r-- 1 runner runner       0 Dec 14 19:53 .env.test.local
-drwx------ 2 runner runner    4096 Dec 14 19:53 .git
-crw-rw-rw- 1 nobody nogroup   1, 3 Dec 14 18:46 .gitconfig
-crw-rw-rw- 1 nobody nogroup   1, 3 Dec 14 18:46 .github
--rw-r--r-- 1 runner runner       0 Dec 14 19:53 .gitmodules
-crw-rw-rw- 1 nobody nogroup   1, 3 Dec 14 18:46 .idea
-crw-rw-rw- 1 nobody nogroup   1, 3 Dec 14 18:46 .mcp.json
-[... 80 more lines not kept]
-```
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  cat README.md; head -50 gonzalez-2026.yaml; echo ----; head -80 gonzalez-2026-01.yaml
+cd  ls -laR . | grep -v '^total' | head -80; wc -c *; cat round-1-report.md
 ```
 
 ```
+.:
+drwxr-xr-x 6 runner runner    4096 Dec 29 08:44 .
+drwxr-xr-x 8 runner runner    4096 Dec 29 08:44 ..
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 06:34 .bash_profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 06:34 .bashrc
+drwxr-xr-x 5 runner runner    4096 Dec 29 08:44 .claude
+-rw-r--r-- 1 runner runner       0 Dec 29 08:44 .env
+-rw-r--r-- 1 runner runner       0 Dec 29 08:44 .env.development
+-rw-r--r-- 1 runner runner       0 Dec 29 08:44 .env.development.local
+-rw-r--r-- 1 runner runner       0 Dec 29 08:44 .env.local
+-rw-r--r-- 1 runner runner       0 Dec 29 08:44 .env.production
+-rw-r--r-- 1 runner runner       0 Dec 29 08:44 .env.production.local
+-rw-r--r-- 1 runner runner       0 Dec 29 08:44 .env.test
+-rw-r--r-- 1 runner runner       0 Dec 29 08:44 .env.test.local
+drwx------ 2 runner runner    4096 Dec 29 08:44 .git
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 06:34 .gitconfig
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 06:34 .github
+-rw-r--r-- 1 runner runner       0 Dec 29 08:44 .gitmodules
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 06:34 .idea
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 29 06:34 .mcp.json
+[... 207 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat README.md; head -c 40000 gonzalez-2026-02.yaml
+```
+
+```
+<persisted-output>
+Output too large (44.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/0d6602fa-d5d6-4147-8be0-1e6cc0c8fb20/tool-results/bvs42v1m2.txt
+
+Preview (first 2KB):
 # Gonzalez, Voroslakos et al. (2026) from dandiset 001695
 
-Tests the findings of [Gonzalez, Voroslakos et al. (2026)](https://doi.org/10.1038/s41586-026-10481-z)
-on [DANDI:001695](https://dandiarchive.org/dandiset/001695/0.260319.2023), which holds Neuropixels 2.0
-recordings of CA3, CA1 and RSC in 12 novel-maze, 3 two-maze and 4 head-fixed odor sessions, and SiNAPS
-recordings of DG, CA3, CA2 and CA1 in 3 head-fixed sessions.
+Tests the claims of [Gonzalez, Voroslakos et al. (2026)](https://doi.org/10.1038/s41586-026-10481-z), "Subspace communication in the hippocampal-retrosplenial axis", on [DANDI:001695](https://dandiarchive.org/dandiset/001695/0.260319.2023), which holds 22 recordings of CA1, CA3 and retrosplenial cortex in mice.
 
 | Claim | Outcome |
 |---|---|
-| Cell counts per region and session group | Reproduced (RSC under the code's rule) |
-| Weight magnitudes correlate across subspaces (Fig. 1e) | Reproduced |
-| Gini coefficient falls from CA3 to CA1 to RSC (Fig. 1f) | Reproduced |
-| Across-subspace angles exceed within-subspace angles (Fig. 1g) | Reproduced (against the whole-session fit) |
-| The same with the smallest angle (ED Fig. 5a) | Reproduced |
-| The same for CA3 and RSC (ED Fig. 5b) | Not reproduced (assumption) |
-| CA1 rotates more than RSC with matched neurons (ED Fig. 5c) | Reproduced |
-| CCA gives comparable rotations; pCCA correlations are smaller (ED Fig. 6) | Partially reproduced |
-| First dimension explains more local variance (ED Fig. 11a) | Reproduced |
-| Weights correlate between two mazes, R = 0.46 (Fig. 2c) | Reproduced |
-| Cross-maze projections fall to MUA level (Fig. 2d) | Partially reproduced |
-[... 171 more lines not kept]
+| Numbers of pyramidal cells per region and session group | Reproduced |
+| Weight magnitudes of the same cells correlate across subspaces | Reproduced |
+| Gini coefficient decreases from CA3 to CA1 to RSC | Reproduced |
+| CA1 subspaces rotate more across partners than within | Partially reproduced, depends on the seed |
+| The same with the smallest principal angle | Reproduced |
+| CA3 and RSC subspaces rotate more across partners than within | Not reproduced |
+| With matched cell numbers, CA1 rotates more than RSC | Partially reproduced, depends on the seed |
+| CCA without conditioning gives comparable rotations and larger correlations | Partially reproduced, depends on the seed |
+| CA3 leads CA1 and both lead RSC | Partially reproduced |
+| An RNN learns by rotating its input and output subspaces | Partially reproduced, depends on the seed |
+[... 11 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 80,400p gonzalez-2026-01.yaml
+cd  tail -c +40001 gonzalez-2026-02.yaml; ls -la paper
 ```
 
 ```
-novel-maze; M01 20240312 and M02 20240312 have fewer than two CA1 subspaces with a significant dimension). Within against
-    across, medians (a) 79.7 against 74.2, within < across in 3/13, p = 0.021; (b) 61.8 against 74.2, 10/13, p = 0.040;
-    (c) 84.2 against 74.2, 4/13, p = 0.010. The criterion asks for p < 0.05 under a reading, which (b) gives; (a) and (c)
-    go the opposite way. With the first dimension only for both angles, within < across under all three readings (p = 0.010,
-    0.00024, 0.033); with min(k1, k2) dimensions for both, (b) p = 0.0012 and (a), (c) p = 0.54, 0.89. Median across angle
-    74.2 degrees (76.4 novel, 36.7 SiNAPS). The surrogate test was repeated under the five seeds on one session only (M01
-    20240312), where the number of significant dimensions changes between 0 and 1 (CA1-CA3) and 2 and 3 (CA1-RSC) by seed;
-    the outcomes were not recomputed under the other seeds.
-  deviations:
-  - The within angle is run under the three readings the criterion names; window fits keep the session's number of significant
-    dimensions (no surrogate test per window).
-  - SiNAPS pCCA conditions on all other hippocampal regions (reading (a)); reading (b) fits were made but the rotation uses
-    (a).
-- claim: ed5a-min-angle
-  outcome: reproduced
-  notebook: maze_subspaces.ipynb
-  output: claim:ed5a-min-angle
-  measured:
-  - 11.7
-  - 32.4
-[... 301 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 400,900p gonzalez-2026-01.yaml
-```
-
-```
-severity: major
-  notebook: maze_subspaces.ipynb
-  output: finding-position-scale
-  statement: Position in sub-M05 20240729 spans -0.53 to 0.61 along the track, where the other 14 maze sessions span about
-    4 to 117; the scale differs by about 100 between files under the same unit. It also holds 8 NaN values.
-- kind: metadata_error
-  about: data
-  severity: minor
-  notebook: maze_subspaces.ipynb
-  output: finding-position-scale
-  statement: Position is stored with unit 'centimeters' and conversion 0.01; the values (about 4 to 117 on a linear track)
-    are already centimetres, so applying the conversion gives a track about 1 cm long.
-- kind: other
-  about: data
-  severity: minor
-  notebook: maze_subspaces.ipynb
-  output: sanity
-  statement: In the two-maze sessions each maze lasts 14 to 29 minutes of position samples, where the paper describes 30
-    minutes per maze.
-- kind: data_missing
-[... 271 more lines not kept]
+ates (0.37 and 0.38, p < 1e-10), so some
+      of the map is kept. With raw rates the median is 0.93 and 0.88, because the cells' mean rates dominate,
+      and the claim would fail. All five seeds agree.
+    deviations:
+      - The threshold of 0.5 is the claims file's assumption, and peak normalisation is this attempt's; the
+        paper names neither.
+findings:
+  - kind: metadata_error
+    about: data
+    severity: critical
+    statement: In M05_ses-20240731 the position and speed run about 6 s behind the spikes and the LFP. Decoding
+      position from spikes gives a median error of 24.4 cm as deposited and 9.9 cm with the behaviour moved
+      by 6 s, with the same shift in each third of the maze, and the theta ratio follows speed only after that
+      shift (r = 0.20 against -0.04). The other 14 maze sessions are aligned. Nothing in the file shows it.
+    notebook: 1_subspaces.ipynb
+    output: finding-position-clock
+  - kind: metadata_insufficient
+    about: data
+    severity: major
+    statement: In the four odor sessions the stimulus table names every odor "Odor 1" and holds three identical
+[... 330 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat > $TMPDIR/dump.py <<'EOF'
+cd  cat gonzalez-2026.yaml
+```
+
+```
+<persisted-output>
+Output too large (61KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/0d6602fa-d5d6-4147-8be0-1e6cc0c8fb20/tool-results/bamrucg6i.txt
+
+Preview (first 2KB):
+# Claims for Gonzalez, Voroslakos et al. (2026), "Subspace communication in the
+# hippocampal-retrosplenial axis", Nature, doi:10.1038/s41586-026-10481-z, on dandiset 001695.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the accepted author manuscript in PubMed Central (PMC13317024, JATS flattened to
+# text): main text, Methods, the legends of Figures 1 to 5 and of Extended Data Figures 1 to
+# 20, and the statement of data and code availability. In this text the main figure legends
+# sit under "Supplementary Material". No PDF was supplied, so no figure image was read; the
+# values plotted in the figures (p-values printed on panels, medians, dimensionality) are not
+# available to this reader, and only the numbers the text prints are recorded. Supplementary
+# Table 1 (maze shapes, rooms and runs per mouse) is not in the text; no claim rests on it.
+#
+# Code read: https://github.com/joaqgonzar/pCCA-Hippocampus, commit ff57929 (2026-05-11),
+# linked under Code availability, and the package it installs, partial_CCA 0.1.0 (PyPI). The
+# repository holds four notebooks: two that load this dandiset (local and streamed), one that
+[... 11 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/0d6602fa-d5d6-4147-8be0-1e6cc0c8fb20/tool-results/bvs42v1m2.txt",
+ "allow_large": true
+}
+```
+
+```
+1	# Gonzalez, Voroslakos et al. (2026) from dandiset 001695
+2	
+3	Tests the claims of [Gonzalez, Voroslakos et al. (2026)](https://doi.org/10.1038/s41586-026-10481-z), "Subspace communication in the hippocampal-retrosplenial axis", on [DANDI:001695](https://dandiarchive.org/dandiset/001695/0.260319.2023), which holds 22 recordings of CA1, CA3 and retrosplenial cortex in mice.
+4	
+5	| Claim | Outcome |
+6	|---|---|
+7	| Numbers of pyramidal cells per region and session group | Reproduced |
+8	| Weight magnitudes of the same cells correlate across subspaces | Reproduced |
+9	| Gini coefficient decreases from CA3 to CA1 to RSC | Reproduced |
+10	| CA1 subspaces rotate more across partners than within | Partially reproduced, depends on the seed |
+11	| The same with the smallest principal angle | Reproduced |
+12	| CA3 and RSC subspaces rotate more across partners than within | Not reproduced |
+13	| With matched cell numbers, CA1 rotates more than RSC | Partially reproduced, depends on the seed |
+14	| CCA without conditioning gives comparable rotations and larger correlations | Partially reproduced, depends on the seed |
+15	| CA3 leads CA1 and both lead RSC | Partially reproduced |
+16	| An RNN learns by rotating its input and output subspaces | Partially reproduced, depends on the seed |
+17	| Weight magnitudes correlate between the two mazes (R = 0.46) | Reproduced, depends on the seed |
+18	| Subspace correlations drop to multiunit level across mazes | Reproduced |
+19	| Rates and mutual information stay the same across mazes | Partially reproduced |
+20	| Only a minority of dimensions carry spatial information | Reproduced |
+[... 645 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "gonzalez-2026.yaml",
+ "allow_large": true
+}
+```
+
+```
+1	# Claims for Gonzalez, Voroslakos et al. (2026), "Subspace communication in the
+2	# hippocampal-retrosplenial axis", Nature, doi:10.1038/s41586-026-10481-z, on dandiset 001695.
+3	# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+4	# protocol pilot-20 as stated in docs/protocol.md.
+5	#
+6	# Text read: the accepted author manuscript in PubMed Central (PMC13317024, JATS flattened to
+7	# text): main text, Methods, the legends of Figures 1 to 5 and of Extended Data Figures 1 to
+8	# 20, and the statement of data and code availability. In this text the main figure legends
+9	# sit under "Supplementary Material". No PDF was supplied, so no figure image was read; the
+10	# values plotted in the figures (p-values printed on panels, medians, dimensionality) are not
+11	# available to this reader, and only the numbers the text prints are recorded. Supplementary
+12	# Table 1 (maze shapes, rooms and runs per mouse) is not in the text; no claim rests on it.
+13	#
+14	# Code read: https://github.com/joaqgonzar/pCCA-Hippocampus, commit ff57929 (2026-05-11),
+15	# linked under Code availability, and the package it installs, partial_CCA 0.1.0 (PyPI). The
+16	# repository holds four notebooks: two that load this dandiset (local and streamed), one that
+17	# runs pCCA on the Poisson simulation, and pCCA_example_CA1-CA3-RSC.ipynb, which runs pCCA on
+18	# one novel-maze session (sub-M02), computes the angles between the CA1-CA3 and CA1-RSC
+19	# subspaces and the correlation of CA1 weight magnitudes, and projects the maze subspaces onto
+20	# the first post-maze NREM episode. The code for the other analyses (Gini, rotations within
+[... 873 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  mkdir -p $TMPDIR; cat > $TMPDIR/d.py <<'E'
 import json,sys
 nb=json.load(open(sys.argv[1]))
 for i,c in enumerate(nb['cells']):
-    src=''.join(c['source'])
-    print(f"=== [{i}] {c['cell_type']} id={c.get('id')} tags={c.get('metadata',{}).get('tags')}")
-    print(src)
+    s=''.join(c['source'])
+    print(f"\n##### [{i}] {c['cell_type']} ec={c.get('execution_count')} id={c.get('id')} meta={ {k:v for k,v in c.get('metadata',{}).items() if k!='execution'} }")
+    print(s)
     for o in c.get('outputs',[]):
-        if 'text' in o: print('--OUT--'); print(''.join(o['text']))
-        elif 'data' in o:
-            d=o['data']
-            if 'text/plain' in d: print('--OUT(data)--'); print(''.join(d['text/plain'])[:3000])
-        elif o.get('output_type')=='error': print('--ERR--', o.get('ename'), o.get('evalue'))
-EOF
-for n in maze_subspaces sleep_membership odor_sessions; do python3 $TMPDIR/dump.py $n.ipynb > $TMPDIR/$n.txt; wc -l $TMPDIR/$n.txt; done
+        if 'text' in o: print('--OUT--\n'+''.join(o['text']))
+        elif 'data' in o: print('--OUT data--',list(o['data']), ''.join(o['data'].get('text/plain','')))
+        else: print('--OUT--',str(o)[:1500])
+E
+for n in 1_subspaces 2_cells_and_sleep 3_manifolds 4_rnn; do python3 -I $TMPDIR/d.py $n.ipynb > $TMPDIR/$n.txt; wc $TMPDIR/$n.txt; done; echo $TMPDIR
 ```
 
 ```
-1700 /tmp/claude-1001/maze_subspaces.txt
-602 /tmp/claude-1001/sleep_membership.txt
-238 /tmp/claude-1001/odor_sessions.txt
+1316  14929 100893 /tmp/claude-1001/1_subspaces.txt
+  916 13711 95400 /tmp/claude-1001/2_cells_and_sleep.txt
+  329  4026 29719 /tmp/claude-1001/3_manifolds.txt
+  175  2249 16660 /tmp/claude-1001/4_rnn.txt
+/tmp/claude-1001
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/maze_subspaces.txt",
- "limit": 600
+ "file_path": "/tmp/claude-1001/1_subspaces.txt",
+ "allow_large": true
 }
 ```
 
 ```
-1	=== [0] markdown id=2ae8aeed tags=None
-2	# Gonzalez, Voroslakos et al. (2026): maze communication subspaces, on DANDI:001695
-3	
-4	Paper: "Subspace communication in the hippocampal–retrosplenial axis", Nature,
-5	doi:10.1038/s41586-026-10481-z. Claims: `claims/gonzalez-2026.yaml`, written from the accepted
-6	author manuscript in PubMed Central (PMC13317024): main text, Methods, the legends of Figures
-7	1 to 5 and Extended Data Figures 1 to 20.
+1	
+2	##### [0] markdown ec=None id=c000 meta={}
+3	# Gonzalez et al. (2026), part 1: subspaces, their rotation and the two-maze experiment
+4	
+5	Tests claims of [Gonzalez, Voroslakos et al. (2026), "Subspace communication in the hippocampal-retrosplenial axis"](https://doi.org/10.1038/s41586-026-10481-z)
+6	on [DANDI:001695](https://dandiarchive.org/dandiset/001695/0.260319.2023), version 0.260319.2023. The paper cites the dandiset without a version; this is the only
+7	published version, so it is the one pinned. The claims file was written from the accepted manuscript in PubMed Central (PMC13317024), and the
+8	method follows it, the paper's Methods and the paper's code (https://github.com/joaqgonzar/pCCA-Hippocampus at commit ff57929, with `partial_CCA` 0.1.0).
+9	
+10	The 39 claims are spread over four notebooks; three of them are blocked. All tables of outcomes are in the summary of each notebook and in the entry's README.
+11	
+12	| Notebook | Claims |
+13	|---|---|
+14	| 1, this one | methods-cell-counts, fig1e, fig1f, fig1g, ed5a, ed5b, ed5c, ed6, ed7, fig2c, fig2d, ed8de, ed8c, ed9, ed10, ed11a, ed3b, ed12 |
+15	| 2, cells and sleep | fig3b (two claims), fig3c, fig3d (space and odor), ed15, ed16, fig5b (two claims), ed17c, ed17d, fig5d, fig5e, fig5f, ed17g; ed10d is blocked |
+16	| 3, manifolds | fig4c, ed14c, fig4e |
+17	| 4, RNN | fig1i |
+18	| none (blocked, too large for the time of the run) | fig3d-visual-deep, ed13; they need the Allen Neuropixels data, public as DANDI:000022, tried on 3 of 26 sessions |
+19	
+20	Choices that hold throughout. Surrogate shifts are drawn once per session, from the seed of the first claim that uses them (`fig1e-weight-overlap`), and shared by every
+[... 1297 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/2_cells_and_sleep.txt",
+ "allow_large": true
+}
+```
+
+```
+1	
+2	##### [0] markdown ec=None id=c000 meta={}
+3	# Gonzalez et al. (2026), part 2: members and non-members, sleep reactivation and replay
+4	
+5	Tests claims of [Gonzalez, Voroslakos et al. (2026)](https://doi.org/10.1038/s41586-026-10481-z) on [DANDI:001695](https://dandiarchive.org/dandiset/001695/0.260319.2023),
+6	version 0.260319.2023, the only published one. The claims file was written from the accepted manuscript in PubMed Central (PMC13317024). Notebook 1 has the data check in full and the general method;
+7	its choices hold here (one set of surrogate shifts per session and seed, the clock correction of M05_ses-20240731).
 8	
-9	Dataset: DANDI:001695, version 0.260319.2023, streamed. This is the only published version,
-10	and the paper cites no version; the draft has the same 22 assets and size, so the published
-11	version is pinned.
+9	| Tested here | Blocked here |
+10	|---|---|
+11	| fig3b-members-fire-more, fig3b-members-burst-more, fig3c-members-deep, fig3d-deep-spatial-superficial-odor, ed15-sorting-quality, ed16-place-field-stability, fig5b-post-sleep-reactivation, fig5b-pre-sleep-near-zero, ed17c-weights-stable-ca1-rsc, ed17d-ca1-ca3-aligns-after-maze, fig5d-replay-and-subspace-correlation, fig5e-population-ccg, fig5f-member-ccg, ed17g-rsc-rates-stable | ed10d-odor-specificity |
 12	
-13	This notebook tests the claims on the maze subspaces: the cell counts, weight overlap and
-14	inequality, rotations within and across subspaces, CCA against pCCA, the first dimension's
-15	variance, and the two-maze claims. `sleep_membership.ipynb` tests the sleep, membership and
-16	odor claims. The attempt record
-17	(`attempts/gonzalez-2026-01.yaml`) lists every claim and its outcome; the claims tested here are:
-18	
-19	| Claim | Here |
-20	|---|---|
-[... 580 more lines not kept]
+13	##### [1] code ec=1 id=c001 meta={'tags': []}
+14	import time, warnings
+15	import numpy as np, pandas as pd, matplotlib.pyplot as plt
+16	from scipy import stats
+17	from subspace import *
+18	warnings.filterwarnings("ignore")
+19	pd.set_option("display.width", 200, "display.max_columns", 40, "display.max_rows", 200)
+20	T0 = time.time()
+[... 897 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/maze_subspaces.txt",
- "offset": 600,
- "limit": 560
+ "file_path": "/tmp/claude-1001/3_manifolds.txt",
+ "allow_large": true
 }
-```
-
-```
-600	        if xs:
-601	            x, y = np.concatenate(xs), np.concatenate(ys)
-602	            print(f"  {region} {p1}/{p2} {m}: n={len(x)}, r={stats.pearsonr(x, y)[0]:.3f}")
-603	--OUT--
-604	Main: largest |w| over significant dimensions; sessions without a significant dimension left out
-605	      rec region               pair  sessions  cells  r_pooled      p_pooled  sessions_pos_sig r_session_range
-606	0      NP    CA1  CA1-CA3 / CA1-RSC        10    952     0.488  3.622694e-58                10    0.22 to 0.82
-607	1      NP    CA3  CA1-CA3 / CA3-RSC        10    633     0.558  3.730570e-53                 9    0.04 to 0.93
-608	2      NP    RSC  CA1-RSC / CA3-RSC        10    585     0.587  1.992744e-55                 9    0.20 to 0.70
-609	3  SiNAPS    CA1   CA1-DG / CA1-CA3         2    157     0.517  4.087276e-12                 2    0.20 to 0.56
-610	4  SiNAPS    CA1   CA1-DG / CA1-CA2         2    157     0.447  4.525698e-09                 1   -0.02 to 0.61
-611	5  SiNAPS    CA1  CA1-CA3 / CA1-CA2         3    191     0.742  1.338142e-34                 3    0.62 to 0.73
-612	
-613	Variant: the code's |max signed weight|
-614	      rec region               pair  sessions  cells  r_pooled      p_pooled  sessions_pos_sig r_session_range
-615	0      NP    CA1  CA1-CA3 / CA1-RSC        10    952     0.434  5.502928e-45                 8    0.11 to 0.76
-616	1      NP    CA3  CA1-CA3 / CA3-RSC        10    633     0.519  4.864320e-45                 9   -0.03 to 0.92
-617	2      NP    RSC  CA1-RSC / CA3-RSC        10    585     0.443  1.791534e-29                 7    0.15 to 0.64
-618	3  SiNAPS    CA1   CA1-DG / CA1-CA3         2    157     0.461  1.270529e-09                 2    0.20 to 0.56
-619	4  SiNAPS    CA1   CA1-DG / CA1-CA2         2    157     0.313  6.706164e-05                 1   -0.02 to 0.47
-[... 540 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/maze_subspaces.txt",
- "offset": 1160,
- "limit": 545
+ "file_path": "/tmp/claude-1001/4_rnn.txt",
+ "allow_large": true
 }
 ```
 
 ```
-1160	1  matched_k1, sine median  CA3 > RSC  12      46.8      51.7                6  0.677246
-1161	2  matched_k1, sine median  CA3 > CA1  12      46.8      66.4                3  0.020996
-1162	
-1163	Seed sensitivity of the subsampling (claim seed and + 1000 to 4000), main, mean, CA1 > RSC:
-1164	
-1165	--OUT--
-1166	  seed + 0: n=10, CA1 70.0, RSC 51.2, CA1 > RSC in 8, p=0.01953
-1167	
-1168	--OUT--
-1169	  seed + 1000: n=10, CA1 70.1, RSC 50.1, CA1 > RSC in 8, p=0.01953
-1170	
-1171	--OUT--
-1172	  seed + 2000: n=10, CA1 71.4, RSC 51.1, CA1 > RSC in 8, p=0.01953
-1173	
-1174	--OUT--
-1175	  seed + 3000: n=10, CA1 72.0, RSC 51.0, CA1 > RSC in 8, p=0.01953
-1176	
-1177	--OUT--
-1178	  seed + 4000: n=10, CA1 72.1, RSC 51.3, CA1 > RSC in 8, p=0.01953
-1179	
-[... 522 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/sleep_membership.txt"
-}
-```
-
-```
-1	=== [0] markdown id=661643cd tags=None
-2	# Gonzalez, Voroslakos et al. (2026): sleep, membership and odor claims, on DANDI:001695
-3	
-4	Paper: "Subspace communication in the hippocampal–retrosplenial axis", Nature,
-5	doi:10.1038/s41586-026-10481-z. Claims: `claims/gonzalez-2026.yaml`, written from the accepted
-6	author manuscript in PubMed Central (PMC13317024).
+1	
+2	##### [0] markdown ec=None id=c000 meta={}
+3	# Gonzalez et al. (2026), part 3: manifolds and peer prediction of CA1 subspace members
+4	
+5	Tests claims of [Gonzalez, Voroslakos et al. (2026)](https://doi.org/10.1038/s41586-026-10481-z) on [DANDI:001695](https://dandiarchive.org/dandiset/001695/0.260319.2023),
+6	version 0.260319.2023, the only published one. The claims file was written from the accepted manuscript in PubMed Central (PMC13317024). Notebook 1 has the data check in full and the general method.
 7	
-8	Dataset: DANDI:001695, version 0.260319.2023, streamed; the only published version (the paper
-9	cites none, and the draft holds the same 22 assets).
-10	
-11	The maze fits are made as in `maze_subspaces.ipynb` (same helper, same seeds per file), then
-12	projected on sleep. Claims tested here:
-13	
-14	| Claim | Here |
-15	|---|---|
-16	| fig3b-members-fire-more | tested |
-17	| fig3b-members-burst-more | tested |
-18	| fig3c-members-deep | tested |
-19	| fig5b-post-sleep-reactivation | tested |
-20	| fig5b-pre-sleep-near-zero | tested |
-[... 583 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/odor_sessions.txt"
-}
+8	| Tested here | Blocked here |
+9	|---|---|
+10	| fig4c-members-preserve-manifold, ed14c-subsampled-members, fig4e-peer-prediction | none |
+11	
+12	UMAP is run on every fifth 40 ms bin (one point per 200 ms of running) with 200 epochs, so that five seeds and three subsampling levels fit the time limit. The activity is smoothed over 500 ms before that, and a check on all bins is shown for two sessions.
+13	UMAP settings are an assumption (n_neighbors 15, min_dist 0.1, the package's defaults), as the paper cites earlier work for them. The structure index uses 10 bins and 15 neighbours, and alignment is 1 minus the Procrustes disparity, standard choices.
+14	
+15	##### [1] code ec=1 id=c001 meta={'tags': []}
+16	import time, warnings
+17	import multiprocessing as mp
+18	from concurrent.futures import ProcessPoolExecutor
+19	import numpy as np, pandas as pd, matplotlib.pyplot as plt
+20	from scipy import stats
+[... 310 more lines not kept]
 ```
 
 ```
-1	=== [0] markdown id=ceff8e53 tags=None
-2	# Gonzalez, Voroslakos et al. (2026): odor-session claims, on DANDI:001695
-3	
-4	Paper: "Subspace communication in the hippocampal–retrosplenial axis", Nature,
-5	doi:10.1038/s41586-026-10481-z. Claims: `claims/gonzalez-2026.yaml`, written from the accepted
-6	author manuscript in PubMed Central (PMC13317024).
+1	
+2	##### [0] markdown ec=None id=c000 meta={}
+3	# Gonzalez et al. (2026), part 4: a recurrent network from CA3 to RSC subspace activity
+4	
+5	Tests claim fig1i-rnn-rotation of [Gonzalez, Voroslakos et al. (2026)](https://doi.org/10.1038/s41586-026-10481-z) on [DANDI:001695](https://dandiarchive.org/dandiset/001695/0.260319.2023),
+6	version 0.260319.2023, the only published one. The claims file was written from the accepted manuscript in PubMed Central (PMC13317024). Notebook 1 has the data check in full and the general method.
 7	
-8	Dataset: DANDI:001695, version 0.260319.2023, streamed; the only published version (the paper
-9	cites none, and the draft holds the same 22 assets).
-10	
-11	The head-fixed odor sessions are fitted here and compared with the novel-maze fits, which are
-12	made again as in `maze_subspaces.ipynb` (same helper, same seeds per file, so the same
-13	significant dimensions). These sessions were in `sleep_membership.ipynb` in round 1; with the
-14	larger RSC population that notebook would have run over an hour, so they have their own.
-15	Claims tested here:
-16	
-17	| Claim | Here |
-18	|---|---|
-19	| fig3d-deep-spatial-superficial-odor | tested |
-20	| ed10-odor-vs-maze | tested |
-[... 219 more lines not kept]
+8	| Tested here | Blocked here |
+9	|---|---|
+10	| fig1i-rnn-rotation | none |
+11	
+12	The network is the Methods' Keras model (SimpleRNN with 32 tanh units, linear readout, Adam, mean squared error), written in JAX so that the networks of a session train together.
+13	The Methods do not give the batch size, the sequence length, how much data was used, or the plateau rule. Here 400 training and 134 test windows of 100 bins (0.8 ms bins) are spread evenly over the first 75% and the last 25% of the running time, batches hold 100 windows (four updates per epoch), and the learning rate falls tenfold
+14	after 10 epochs without a gain of 0.0001 in the test loss (the defaults of Keras' ReduceLROnPlateau) from 0.01 to 0.00001. In the fixed networks the input and output kernels do not change; the recurrent kernel and the biases do.
+15	
+16	##### [1] code ec=1 id=c001 meta={'tags': []}
+17	import time, warnings
+18	import numpy as np, pandas as pd, matplotlib.pyplot as plt
+19	import jax, jax.numpy as jnp
+20	from scipy import stats
+[... 156 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n "^- id:\|^  id:\|^claims:" gonzalez-2026.yaml | head -60; grep -c "^- id:" gonzalez-2026.yaml; python3 -c "
+cd  cat > $TMPDIR/c.py <<'E'
+import re,sys
+rep=open('round-1-report.md').read()
+rows={}
+for l in rep.splitlines():
+    m=re.match(r'\| ([\w-]+) \| (.+?) \| (.+) \|$',l)
+    if m and '-' in m[1] and m[1]!='---': rows[m[1]]=(m[2],m[3])
 import yaml
-a=yaml.safe_load(open('gonzalez-2026-01.yaml'))
+y=yaml.safe_load(open('gonzalez-2026-02.yaml')); cl=yaml.safe_load(open('gonzalez-2026.yaml'))
+ids=[c['id'] for c in cl['claims']]; o={x['claim']:x for x in y['outcomes']}
 from collections import Counter
-print(len(a['outcomes']), Counter(o['outcome'] for o in a['outcomes']))
-print([ (o['claim'],o.get('blocked_by')) for o in a['outcomes'] if o['outcome']=='blocked'])
-print(len(a['findings']), [(i+1,f.get('severity')) for i,f in enumerate(a['findings'])])
-"
+print(len(ids),len(o),set(ids)^set(o),Counter(x['outcome'] for x in o.values()))
+print('assumed',[k for k,x in o.items() if x.get('assumed')]); print('seed',[k for k,x in o.items() if x.get('seed_sensitive')])
+v={r['claim']:r for r in y['verifications'][0]['results']}
+print(len(v),len(rows))
+for k in rows:
+    r=v[k]
+    if r['reason']!=rows[k][1]: print('REASON DIFF',k,'\n ',rows[k][1],'\n ',r['reason'])
+    if r['outcome']!=rows[k][0].split()[0]: print('OUT DIFF',k,rows[k][0],r['outcome'])
+    if o[k]['outcome']!=r['outcome']: print('NOW DIFF',k)
+# conclusion text vs notes
+import json
+norm=lambda s:re.sub(r'\s+',' ',s).strip()
+for n in ('1_subspaces','2_cells_and_sleep','3_manifolds','4_rnn'):
+    nb=json.load(open(n+'.ipynb')); cur=None
+    for i,c in enumerate(nb['cells']):
+        s=''.join(c['source']); 
+        for t in c.get('metadata',{}).get('tags',[]): 
+            if t.startswith('claim:'): cur=t[6:]
+        m=re.match(r'\*\*Result: (.*?)\.\*\* (.*)',s,re.S)
+        if m:
+            a,b=norm(m[2]),norm(o[cur]['notes'])
+            print(n,i,cur,m[1],o[cur]['outcome'],'same' if a==b else 'DIFF')
+            if a!=b: print('   NB',a,'\n   YA',b)
+rd=open('README.md').read(); print(Counter(re.sub(r'[,:].*','',x) for x in re.findall(r'^\| .* \| (.*) \|$',rd,re.M)))
+for x in y['findings']: print(x.get('severity'),x['kind'],x.get('output'),x.get('versions'),x.get('fixed_in'))
+print(o['ed8c-two-maze-remapping']['notes'])
+E
+python3 $TMPDIR/c.py; grep -n -i "question" gonzalez-2026-02.yaml README.md; which pdftotext; python3 -c "import fitz" ; python3 -c "import pypdf"
 ```
 
 ```
-110:claims:
-111:- id: methods-cell-counts
-156:- id: fig1e-weight-overlap
-177:- id: fig1f-gini-decrease
-198:- id: fig1g-rotation-within-vs-across
-224:- id: ed5a-min-angle
-235:- id: ed5b-ca3-rsc-rotation
-246:- id: ed5c-hippocampus-rotates-more
-269:- id: ed6-cca-same-rotation
-286:- id: ed7-feedforward-lags
-306:- id: fig1i-rnn-rotation
-334:- id: fig2c-weights-across-mazes
-352:- id: fig2d-cross-maze-generalization
-380:- id: ed8de-rates-and-information-stable
-397:- id: ed9-weights-not-spatial
-415:- id: ed10-odor-vs-maze
-429:- id: ed10d-odor-specificity
-444:- id: fig3b-members-fire-more
-455:- id: fig3b-members-burst-more
-470:- id: fig3c-members-deep
-[... 24 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 50,300p gonzalez-2026.yaml
-```
-
-```
-#   recorded data and has no claim here.
-#
-# Method fixed here for every claim unless the claim says otherwise.
-# - Cells (Methods, Preprocessing; code): putative pyramidal cells only. In RSC the code keeps
-#   every unit that is not a narrow interneuron.
-# - Spike trains (code; Results, Identifying input and output hippocampal subspaces, para 2):
-#   counts in 0.8 ms bins (1250 Hz), convolved with a Gaussian window of 200 ms (250 samples)
-#   with 2.5 ms standard deviation, scaled to rate, cells with zero variance dropped, z-scored
-#   per cell. The Methods (Preprocessing single unit spiking) give a 10 ms standard deviation
-#   instead; the Results and the code agree on 2.5 ms, so 2.5 ms is the main reading and 10 ms
-#   a variant. The paper states its major results hold at 0.8, 8 and 40 ms bins (Extended Data
-#   Fig. 20).
-# - Maze epoch (code): the span of the position timestamps of the maze, time bins with speed
-#   above 2.5 cm/s only (speed repeated from 25 Hz to 1250 Hz). The Methods do not say which
-#   maze bins enter pCCA; the code settles it.
-# - pCCA (Methods, Partial canonical correlation analysis; partial_CCA 0.1.0): X and Y are
-#   regressed on Z by least squares (pseudo-inverse), covariances of the residuals with a ridge
-#   of 1e-3 on the diagonal, eigenvectors of Sxx^-1 Sxy Syy^-1 Syx give the X weights (unit
-#   norm), Y weights from Syy^-1 Syx Wx (unit norm), dimensions ordered by canonical
-#   correlation. In the Neuropixels data the conditioning set Z is the third region (code:
-[... 231 more lines not kept]
+Exit code 1
+39 39 set() Counter({'reproduced': 19, 'partially_reproduced': 14, 'not_reproduced': 3, 'blocked': 3})
+assumed ['fig1i-rnn-rotation', 'ed8de-rates-and-information-stable', 'fig3c-members-deep', 'fig3d-deep-spatial-superficial-odor', 'fig4c-members-preserve-manifold', 'ed14c-subsampled-members', 'fig4e-peer-prediction', 'ed8c-two-maze-remapping']
+seed ['fig1g-rotation-within-vs-across', 'ed5c-hippocampus-rotates-more', 'ed6-cca-same-rotation', 'fig1i-rnn-rotation', 'fig2c-weights-across-mazes', 'ed11a-first-dimension-variance', 'ed17d-ca1-ca3-aligns-after-maze', 'fig5d-replay-and-subspace-correlation', 'ed12-subsampled-weights']
+39 39
+1_subspaces 14 methods-cell-counts reproduced reproduced same
+1_subspaces 21 fig1e-weight-overlap reproduced reproduced same
+1_subspaces 24 fig1f-gini-decrease reproduced reproduced same
+1_subspaces 27 fig1g-rotation-within-vs-across partially reproduced partially_reproduced same
+1_subspaces 30 ed5a-min-angle reproduced reproduced same
+1_subspaces 33 ed5b-ca3-rsc-rotation not reproduced not_reproduced same
+1_subspaces 36 ed5c-hippocampus-rotates-more partially reproduced partially_reproduced same
+1_subspaces 39 ed6-cca-same-rotation partially reproduced partially_reproduced same
+1_subspaces 42 ed7-feedforward-lags partially reproduced partially_reproduced same
+1_subspaces 45 fig2c-weights-across-mazes reproduced reproduced same
+1_subspaces 48 fig2d-cross-maze-generalization reproduced reproduced same
+1_subspaces 51 ed8de-rates-and-information-stable partially reproduced partially_reproduced same
+1_subspaces 54 ed8c-two-maze-remapping reproduced reproduced same
+1_subspaces 57 ed9-weights-not-spatial reproduced reproduced same
+1_subspaces 60 ed10-odor-vs-maze reproduced reproduced same
+[... 46 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 334,500p gonzalez-2026.yaml; sed -n 545,561p gonzalez-2026.yaml; sed -n 646,740p gonzalez-2026.yaml; sed -n 803,823p gonzalez-2026.yaml
+cd  cat subspace.py | head -150; grep -n -i "clock\|5.75" subspace.py; T=paper/*.txt; grep -n -i -o ".\{300\}peer prediction.\{900\}" $T | head -40; grep -n -i -o ".\{200\}depth.\{250\}" $T | head -20; grep -n -i -o ".\{200\}partially aligned.\{400\}" $T; grep -n -i -o ".\{500\}starting points.\{500\}" $T; grep -n -i -o ".\{300\}refractory.\{400\}" $T
 ```
 
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  T=$(ls paper/*.txt); grep -n -i "peer prediction\|linear regression\|least squares" $T | cut -c1-1500 | head; echo ----; grep -n -i "rotation between subspaces" -A6 $T | cut -c1-1800; echo ---; grep -n -i "within-subspace\|same subspace" $T | cut -c1-2500|head -5; echo; which pdftoppm mutool gs; python3 -c "import pdfplumber" ; python3 - <<'E'
+import re,zlib
+d=open('paper/10.1038-s41586-026-10481-z.supp-41586_2026_10481_MOESM1_ESM.pdf','rb').read()
+print(d.count(b'/Type /Page')+d.count(b'/Type/Page'), len(d))
+E
 ```
-- id: fig2c-weights-across-mazes
-  statement: In the two-maze sessions, single-cell subspace weight magnitudes in CA1, CA3 and RSC
-    are correlated between subspaces computed separately in maze 1 and maze 2 (Pearson R =
-    0.46).
-  source: Results, Subspace rotations support context-dependent communication, paragraph 2;
-    Figure 2c legend
-  quote: Single neuron maximum subspace weight magnitudes in CA1, CA3, and RSC were correlated
-    between the two mazes (Pearson correlation R=0.46)
-  expected:
-  - quantity: Pearson R of cell weight magnitudes, maze 1 against maze 2
-    value: 0.46
-    tolerance: 0.046
-  criterion: Two-maze sessions; pCCA fitted separately in maze 1 and maze 2 (speed above 2.5
-    cm/s), magnitudes over significant dimensions. The legend's "maximum" weight magnitude
-    allows readings (a) one value per cell and subspace (CA1 twice), pooled; (b) one value per
-    cell, the largest over all subspaces the cell belongs to. Pearson R over cells pooled across
-    regions and sessions. Reproduced when R is within tolerance and p < 0.05 under a reading;
-    partially reproduced when R is positive and significant but outside tolerance.
-- id: fig2d-cross-maze-generalization
-  statement: Subspace correlations projected from one maze to the other drop below the
-[... 280 more lines not kept]
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "paper/10.1038-s41586-026-10481-z.supp-41586_2026_10481_MOESM1_ESM.pdf",
+ "pages": "1-20"
+}
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 500,506p gonzalez-2026.yaml; grep -n "def matched_angles" -A45 subspace.py | head -70
+cd  sed -n 150,520p subspace.py
 ```
 
+Result: not kept, because it reads the paper's text.
+
 ```
-(Figure 3d legend, spatial and odor), novel-maze and odor sessions. CA1 cells deep or
-    superficial by their side of the CA1 midplane, with the direction fixed as in
-    fig3c-members-deep. Rank-sum of deep against superficial weight magnitudes, cells pooled per
-    condition. Reproduced when deep > superficial (p < 0.05) for navigation and superficial >
-    deep (p < 0.05) for odor.
-- id: fig3d-visual-deep
-  statement: In the Allen Institute visual coding data, CA1-CA3 subspaces recruit deep CA1 cells
-510:def matched_angles(C, lab, fits, rng, n_sub=100):
-511-    """Extended Data Fig. 5c: each region subsampled to the smallest region's count, pCCA refitted,
-512-    the largest angle between a region's two subspaces, with the full fits' k dimensions.
-513-
-514-    When a subspace has as many dimensions as the subsample has cells, it fills the whole
-515-    space and the angle is 0 whatever the data; such a comparison is left out (NaN)."""
-516-    idx = {a: np.where(lab == a)[0] for a in ("CA1", "CA3", "RSC")}
-517-    nmin = min(len(v) for v in idx.values())
-518-    two = {"CA1": ("CA1-CA3", "CA1-RSC"), "CA3": ("CA1-CA3", "CA3-RSC"), "RSC": ("CA1-RSC", "CA3-RSC")}
-519-    out = {r: [] for r in two}
-520-    out1 = {r: [] for r in two}          # variant: at least the first dimension when k is 0
-521-    for _ in range(n_sub):
-522-        sub = {a: np.sort(rng.choice(v, nmin, replace=False)) for a, v in idx.items()}
-[... 33 more lines not kept]
+def segments(s, epoch):
+    """The time spans of an epoch: list of (start, stop)."""
+    if epoch in ("maze", "maze1", "maze2"):
+        t = s["t"]
+        g = np.flatnonzero(np.diff(t) > 10)
+        cut = [(t[0], t[g[0]]), (t[g[0] + 1], t[-1])] if len(g) else [(t[0], t[-1])]
+        return cut if epoch == "maze" else [cut[int(epoch[-1]) - 1]]
+    if epoch in ("pre", "post"):
+        a, b, l = s["SleepStates"]
+        m = (l == "NREM") & ((b <= s["t"][0]) if epoch == "pre" else (a >= s["t"][-1]))
+        return list(zip(a[m], b[m]))
+    if epoch == "odor":
+        a, b, _ = s["Odor Stimulus"]
+        return [(a.min(), b.max())]
+    return [(0.0, s["last_spike"])]
+
+
+def matrix(s, cells, segs, fs=FS, k=KERNEL, vmin=None, spikes=None, dec=1):
+    """Smoothed activity (cells x kept bins) over segments; with vmin only bins whose frame speed exceeds it."""
+    sp = spikes if spikes is not None else s["spikes"]
+[... 349 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd paper; grep -n -i "half of the\|halves\|within-subspace\|Rotation between subspaces" 10.1038-s41586-026-10481-z.txt | head -20
+cd  cat > $TMPDIR/m.py <<'E'
+import json,re,zlib
+for n in ('1_subspaces','2_cells_and_sleep','3_manifolds','4_rnn'):
+    nb=json.load(open(n+'.ipynb')); print(n,{k:v for k,v in nb['metadata'].items()})
+    ex=[c['metadata']['execution'] for c in nb['cells'] if c['metadata'].get('execution')]
+    if ex: print(ex[0],ex[-1])
+d=open('paper/10.1038-s41586-026-10481-z.supp-41586_2026_10481_MOESM1_ESM.pdf','rb').read()
+cm={}
+txt=[]
+def lit(b):
+    return re.sub(rb'\\([()\\])',rb'\1',b).decode('latin1')
+for m in re.finditer(rb'stream\r?\n(.*?)endstream',d,re.S):
+    try: s=zlib.decompress(m[1])
+    except Exception:
+        continue
+    if b'BT' in s and (b'TJ' in s or b'Tj' in s):
+        out=[]
+        for t in re.finditer(rb'\[(.*?)\]\s*TJ|\(((?:\\.|[^\\)])*)\)\s*Tj|<([0-9A-Fa-f]+)>\s*Tj',s,re.S):
+            if t[1] is not None:
+                out.append(''.join(lit(x) for x in re.findall(rb'\(((?:\\.|[^\\)])*)\)',t[1])) or '<hex>')
+            elif t[2] is not None: out.append(lit(t[2]))
+            else: out.append('<hex>')
+        txt.append(' '.join(out))
+print(len(txt))
+for i,t in enumerate(txt): print('=====',i,len(t),t.count('<hex>'),t[:2500])
+E
+python3 -I $TMPDIR/m.py | cut -c1-3500
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+grep -n -A2 "^3_man\|^4_rnn" /home/runner/.claude/projects/-home-runner-work--temp-work/0d6602fa-d5d6-4147-8be0-1e6cc0c8fb20/tool-results/bzsdsnls6.txt | grep -o "^[0-9]*.[34]_[a-z]*\|execute_input': '[^']*\|execute_reply': '[^']*"
 ```
 
 ```
-33:As a control, we measured the maximum principal angle within the same subspace when computed from separate portions of the recording (for example, CA1–CA3 in the first versus the second half of the session; Fig. 1g , left). These within-subspace angles were consistently smaller than those measured between CA1 subspaces associated with different partners (DG, CA3, CA2, RSC), which approached orthogonality ( Fig. 1g , right). Similar results were obtained using the minimum principal angle ( Extended Data Fig. 5a ), and the same within- versus across-subspace distinction was observed for CA3 and RSC ( Extended Data Fig. 5b ). Comparing rotations across regions, while matching the number of neurons in each region, revealed a greater capacity of hippocampal regions, particularly CA1, to reconfigure overlapping neuron pools compared to RSC ( Extended Data Fig. 5C ). Importantly, subspace rotations were not driven by the conditioning strategy used to isolate inter-regional interactions. Comparable results were obtained using standard CCA without conditioning on a third area ( Extended Data Fig. 6 ). Moreover, pCCA time-lagged analysis confirmed that subspaces exhibited a feedforward organization along the CA3 → CA1 → RSC axis during maze behavior ( Extended Data Fig. 7 ). These results indicate that CA1 supports selective information transfer by reconfiguring coordinated activity patterns of shared neurons into distinct input–output mappings.
-41:Despite the expected remapping between mazes 25 , 26 ( Extended Data Fig. 8b , c ), firing rates and the total amount of information transferred through each maze communication subspace remained constant across both environments ( Extended Data Fig. 8d , e ). By conducting pCCA separately for each maze, we found that neurons across the three regions maintained highly correlated subspace weight magnitudes across contexts ( Fig. 2b , c ). However, subspace remapping emerged since the combinations employed in each subspace changed 
-[... 6 more lines not kept]
+5:3_manifolds
+execute_input': '2026-12-29T07:44:57.996244Z
+execute_reply': '2026-12-29T07:45:42.825555Z
+execute_input': '2026-12-29T08:05:15.390050Z
+execute_reply': '2026-12-29T08:07:21.512784Z
+7:4_rnn
+execute_input': '2026-12-29T08:07:25.548052Z
+execute_reply': '2026-12-29T08:07:46.064239Z
+execute_input': '2026-12-29T08:10:00.570766Z
+execute_reply': '2026-12-29T08:35:02.989243Z
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n '/^=====/,$p' /home/runner/.claude/projects/-home-runner-work--temp-work/0d6602fa-d5d6-4147-8be0-1e6cc0c8fb20/tool-results/bzsdsnls6.txt | cut -c1-1500 | head -c 24000
+```
+
+```
+Permission for this tool use was denied. It requires approval, and this session has no approval surface — nobody can answer a permission prompt here — so it was denied automatically. The action was NOT performed; do not claim it succeeded, and do not retry it: this action, and anything else that requires approval, will be denied the same way for the rest of this session. Tell the user what was blocked and why you needed it, then continue with the parts of the task that do not require approval. What required approval: This Bash command contains multiple operations. The following part requires approval: sed -n '/^=====/,$p' /home/runner/.claude/projects/-home-runner-work--temp-work/0d6602fa-d5d6-4147-8be0-1e6cc0c8fb20/tool-results/bzsdsnls6.txt
 ```
 
 **Agent**
 
-**Round 2 verification: Gonzalez, Voroslakos et al. (2026), DANDI:001695, attempt gonzalez-2026-01**
+# Verifier report, round 2
 
-Cell indices count from 0 (M = `maze_subspaces.ipynb`, S = `sleep_membership.ipynb`, O = `odor_sessions.ipynb`). The claims file holds 39 claims. The attempt record gives 14 reproduced, 6 partially reproduced, 3 not reproduced and 16 blocked.
+I read the materials only and re-ran nothing. The claims file and the attempt record both hold 39 claims: 19 reproduced, 14 partially reproduced, 3 not reproduced, 3 blocked. The README table and the notebook summaries give the same outcomes.
 
-**1. Outcomes**
+**Main problem:** the conclusions of notebooks 3 and 4 quote numbers from a different run than the outputs beside them. No outcome changes, but the text, one seed flag and a README paragraph are wrong.
 
-I disagree with one outcome:
+## 1. Outcomes and assumptions
 
-- **fig5b-pre-sleep-near-zero should be not_reproduced, not partially_reproduced (S20).**
-  - The claims file's reading (a) drops sessions for CA1-CA3 only. It keeps all 12 sessions for CA1-RSC, as the paper's S(11) implies.
-  - The notebook applies `k >= 1` to both pairs, which gives n = 11 for CA1-RSC. Cell S19 itself notes that "the claim names this for CA1-CA3".
-  - With all 12 CA1-RSC sessions, the CA1-RSC ripple test gives t = 2.09, p = 0.061. That is not significant, so the significance pattern fails, and with it the partial clause.
+I agree with all 36 tested outcomes. The five changed since round 1 (fig1g, ed5c, ed6, fig4e, ed17d) now match mine. Remarks on some:
 
-I agree with the other 22 tested outcomes, with these remarks:
+- **fig1i-rnn-rotation:** I agree with partially reproduced. `seed_sensitive: true` is wrong, because notebook 4 cell 4 prints "partial" for all five seeds.
+- **ed14c-subsampled-members:** partially reproduced follows the criterion. The failing part rests on a temporal index that both the author and I consider unsound. The two sound measures hold at every quantile.
+- **ed15-sorting-quality:** not reproduced follows the criterion. The note says the paper's own CA3 test (p = 0.005) also fails it, so this outcome is weak evidence against the paper.
+- **ed11a-first-dimension-variance:** I agree with reproduced. Reading (b) passes in all five seeds, so "depends on the seed" applies to reading (a) only.
+- **fig3d-visual-deep, ed13-allen-ca1-v1:** I agree they are untested. `too_large` is the wrong reason, since the notes themselves say the block is "one of time and not of access".
+- **ed10d-odor-specificity:** I agree with blocked.
 
-- **fig1g reproduced (M20).** This follows the criterion, but it rests on reading (b) alone, and (a) and (c) go significantly the other way (p = 0.021 and 0.010). See the claims-file misreading below.
-- **ed5a reproduced (M23).** It also holds under (a), p = 0.0039, so it does not depend on (b).
-- **ed5b not reproduced (`assumed: true`, M26).** The assumption is stated, and it is reasonable, because the criterion fixes the across angle over significant dimensions. The outcome is fragile: the matched-dimension and first-dimension variants reverse it.
-- **ed5c reproduced (M29).** The test uses n = 10 sessions where the paper has 12, and only the CA1 part holds.
-- **fig2c reproduced (M38).** This rests on reading (b), which has no scale null. Under (a), the null mean is 0.258 against an observed 0.395.
-- **fig3c partially reproduced (S14).** I accept this. My round-1 not_reproduced contradicted my own stated rule.
-- **fig5b-post reproduced (S17).** The CA1-RSC ripple "absence" part passes at p = 0.052, which is borderline.
-- **ed17d reproduced (`assumed: true`, S26).** The assumption is stated and reasonable. The p-values are 0.042 and 0.034.
-- **ed15 not reproduced (S32).** S33 says the result "rests on the low-contamination form of Hill's measure", which the paper does not give. The outcome should carry `assumed: true`. CA1 medians of 0.13 to 0.22 also suggest the measure is not on the paper's scale.
-- **The 16 blocked claims.** I agree, with one caveat: ed7 was run and then removed, so it was not simply "not attempted".
+**Assumptions.** Eight outcomes carry `assumed: true`: fig1i, ed8de, ed8c, fig3c, fig3d (space and odor), fig4c, ed14c and fig4e. Each is stated.
+- They are reasonable, with two cautions. The 10% limit in ed8de and the 0.5 limit in ed8c decide those outcomes and have no basis in the paper. ed8c also depends on peak normalisation.
+- Position as one regressor (fig4e) is a fair reading of the Methods.
+- fig1g calls its half-window dimension count "an assumption" but has no flag. ed5a and ed6 use the same fits and do not state it.
 
-**Claims-file misreading (reported, not corrected).** Reading (b) of fig1g compares a half-session fit with the whole-session fit, which contains that half. The Results (paper line 33) describe "the same subspace when computed from separate portions of the recording (for example … first versus the second half)". That supports (a) and (c) only. Under those readings the main analysis fails fig1g, and only the first-dimension variant holds (M20: p = 0.010 and 0.033).
+## 2. Sentences against the printed outputs
 
-**2. Text against the outputs**
+The conclusions in notebooks 1 and 2 match their outputs, apart from the smaller points below. All 36 conclusions are identical to the record's notes, so each error appears in both places.
 
-- **S12, and the record's note on fig3b-burst-more:** "CA1 and CA3 under all 8 readings (p = 6.6e-13 to 0.0010)". The smallest p in S11 is 1.5e-13 (CA1, reading b, 6 ms, per s).
-- **The record's fig5b-pre note:** "Signs and significance pattern match under (a)". This holds only under the misapplied reading (point 1). The same applies to "only the last within tolerance": under the claims file's reading, the CA1-RSC NREM value (1.94) is the one within tolerance.
-- **README:** "Time lags, RNN, … spatial weights (15 claims) | Blocked: not attempted". The record has 13 such claims (16 blocked, minus ed10d and the 2 Allen claims), and ed7 was attempted.
-- **README:** "sleep_membership.ipynb … About 17 minutes". S32 prints a total time of 554 s, about 9 minutes.
-- **README:** "odor_sessions.ipynb … About 37 minutes". O prints no total time; its last timestamp is 1211 s.
-- **README:** the checks list "against the odor table". The check was made, but M5 and O14 say it was inconclusive. The README also lists "the canonical correlations against circular-shift surrogates" as a check, and no sanity cell shows one.
-- **Finding 3:** "It also holds 8 NaN values" and "the other 14 … span about 4 to 117". M7 shows 4 NaN in x (M4 shows 8, presumably x and y), and the minimum is 2.40 (M03 20240623).
-- **M0:** "`sleep_membership.ipynb` tests the sleep, membership and odor claims". The odor claims are now in O.
+**Notebook 4, conclusion in cell 5, output in cell 4**
 
-Every other Result sentence, both Summary sections and the other record notes match the printed outputs.
+| Text | Printed |
+|---|---|
+| "test loss 8.2 against 0.96" | fixed 8.475 (a) and 9.296 (b) |
+| "Reading (a) has 2 of 10 and reading (b) 3 of 10" | 1/10 and 0/10 at 500 epochs; 2/10 and 2/10 at 200 |
+| "the median r is 0.45 and 0.08" | +0.37 and +0.30 at 500 epochs; +0.27 and +0.22 at 200 |
+| "from 85 to 68 deg" | 85 to 74 deg |
+| "Under the seed plus 4000 reading (b) reaches most sessions" | False for every reading and seed |
 
-**My round-1 reasons in the record.** They are my words. Some have a parenthetical summary of a problem appended, and these are fair paraphrases. Two small issues:
+"Depends on the seed" for this claim is therefore unsupported in notebook 4 cell 6 and in the README.
 
-- The fig1e reason now carries problem 5, but I had said fig1e was supported by the per-session results.
-- The fig2d reason drops my clause "the smallest p possible with n = 6".
+**Notebook 3**
+- **Cell 7 (output cell 4):** "alignment is 0.39 against 0.07" is printed as 0.442 against 0.067. "0.44 against 0.06" is printed as 0.432 against 0.053.
+- **Cell 10 (output cell 9):** "0.089 against 0.127, p = 0.0425" is printed as 0.088 against 0.133, p = 0.0342. "0.086 against 0.124" is printed as 0.084 against 0.121.
+- **Cell 10:** "random row order brought the index from about 0.4 to about 0.02" has no output in any notebook. The record says the trial was run outside the locked environment.
 
-**3. Round-1 points**
+**README**
+- "Notebooks 3 and 4 are unchanged in code since their earlier run there, and their executed copies come from that run; a run of all four together was stopped by a time limit."
+- The execution timestamps contradict this. The four notebooks ran back to back on 2026-12-29:
 
-Resolved:
+| Notebook | Start (UTC) | End (UTC) |
+|---|---|---|
+| 1 | 06:35 | 07:18 |
+| 2 | 07:18 | 07:44 |
+| 3 | 07:44 | 08:07 |
+| 4 | 08:07 | 08:35 |
 
-- 1 (RSC population)
-- 2 (`matched_angles` filling the subspace: fixed, and no comparison was affected)
-- 4 (MUA as summed rates, trials taken from position)
-- 5 for fig1e (shuffle null)
-- 7 (stated deviations)
-- From "could not check": the trials table (there is none), the clock check, ed5c without the cap, angles with matched dimensions, MUA from raw sums, and fig2c R per region and per session.
+- "About 3 GB" and "up to 8 GB of memory" are not printed anywhere.
 
-Remaining, bearing on a conclusion:
+**Attempt record**
+- **ed15 response:** "A question asks whether the criterion fits the paper's own CA3 result." No such question exists. The only two questions in the record concern the within angle and the analysis code.
+- **ed13 note:** "R = 0.523 against the expected 0.215, n = 290 cells" has no output in any notebook. The same holds for the 3-session trial cited in fig3d-visual-deep.
+- **fig1g and fig1i responses:** they mention trials on three and two sessions without giving the results or an output.
+- **fig5b-pre-sleep-near-zero:** the note leaves out a relevant result. With M05_ses-20240731 as deposited, CA1-RSC ripples give t = 2.07, p = 0.063 (notebook 2 cell 33). On the supplement's sessions the paper's significance pattern then no longer holds. Reading (a) was not run as deposited.
 
-- **fig5b-pre.** The reading is applied against the claims file (point 1).
-- **Clock offset in sub-M05 20240731 (finding 10).** This session's speed mask and trials are 6 s off, and it enters every novel-maze fit, so also the sleep and membership claims built on those fits. No outcome was recomputed without it or with the 6 s shift, and several outcomes are borderline: fig1g (b) p = 0.040, fig5b-post CA1-RSC ripples p = 0.052, ed17d p = 0.042 and 0.034.
-- **Problem 3.** ed5b's outcome turns on the dimensions the window fits keep. fig1g holds only under reading (b), which the Results text does not support.
-- **Problem 5 for fig2c.** Reading (b), the one accepted, has no scale null.
-- **ed15** rests on an unflagged assumption about the Hill form.
-- **Problem 6.** The surrogate seed check covers one session, in which k changes with the seed (M47). This is minor.
+**Smaller points**
+- Notebook 1 cell 70 omits the clock correction from "Differences from the paper's method". Several items there do not name their claim, for example "No surrogates are used".
+- Notebook 1 cell 2 says all 15 files carry the novel-maze description. Cell 9 prints it for four.
+- Notebook 2 cell 43 says "Of 1,777 events". That is the CA1-CA3 count; CA1-RSC has 1,889.
 
-**4. Findings rated critical**
+**My round-1 reasons:** all 39 are quoted word for word, with my outcomes correct.
 
-Only finding 10 (sub-M05 20240731: position and speed are about 6 s off the spike clock) is rated critical.
+**Claims file.** These points from round 1 stand:
+- It says the rule dropping two CA1-CA3 sessions is not stated, and does not use the supplement's sample sizes.
+- ed14c leaves out panel d's members over all significant subspaces.
+- The Allen claims are limited to functional connectivity sessions, which cannot supply the supplement's 44.
 
-- It names M8 (`finding-position-clock-offset`), and M8 shows what the finding states:
-  - Spatial information peaks at +6 s, 0.543 against 0.139 at zero shift.
-  - sub-M05 20240730 peaks at +1 s.
-  - The CA1 ripple ratio peaks at 0 in both sessions (4.96 and 5.57).
-- M4 agrees on the coarser grid: the peak is at +5 s, while the other 17 maze epochs peak between −0.25 and +1 s.
-- The finding gives no `versions` or `fixed_in`.
-- One point is not shown directly: that speed shares position's timestamps. It is plausible from the file layout (M6).
-- `critical` is the right rating: signals sit on different clocks, nothing in the file marks it, and speed thresholds or place-field analyses that take the timestamps as given come out wrong for that session.
+## 3. Round-1 points
+
+**Resolved**
+- B5: partner weights are shown over five seeds.
+- B9, B12 and B14.
+- B11: violation rate without the ceiling, and threshold shares.
+- B6 for fig3b, fig3c, ed15, fig5b and fig5f.
+- B7 for fig5b, fig5e and fig5f.
+- B10 in part: pooled percentiles were run.
+- B15 in part: the files' burst index was run.
+
+**Stated but not tested**
+- B1: the row-order bias.
+- B3: the overlap in reading (b).
+- B4: the limits of the RNN test.
+
+**Remaining, and bearing on a conclusion**
+1. The conclusions of notebooks 3 and 4, their notes, the fig1i seed flag and the README run statement must be redone from the current outputs.
+2. ed14c has no run on all sessions with shuffled rows or on all bins (B1, B2). Its temporal part is undecided.
+3. fig1g and ed6 part (1) have no full run with non-overlapping halves and dimensions tested per half (B3).
+4. fig1g and fig2d were not run with M05_ses-20240731 as deposited (B7).
+5. fig4c was not run on the supplement's 10 sessions (B6).
+6. fig1i shows no evidence that the networks learn. Test R², an aligned start and all windows are missing (B4).
+7. The Allen claims are untested (B13). My point that DANDI:000021 is probably also needed was not answered.
+8. The fig2d note does not say that alternate trials split by running direction (B8). A reader could take reading (b)'s failure as evidence against the claim.
+
+**Remaining, and not bearing on a conclusion as far as the outputs show:** SiNAPS fits conditioned on one region, and 10 ms smoothing outside ed3b (B10).
+
+## 4. Critical findings
+
+One finding is rated critical: **number 1**, the behaviour clock of M05_ses-20240731. It names notebook 1, `finding-position-clock`, which is cell 7.
+
+- **Shown in cell 7:** the decoding error is 24.4 cm as deposited and 9.9 cm at −6 s. The theta-speed correlation is 0.20 at −6 s and −0.04 unshifted.
+- **Loosely worded:** "the same shift in each third" is printed as −6.0, −6.0 and −6.5 s.
+- **Shown elsewhere:** "The other 14 maze sessions are aligned" rests on cell 5. Cell 7 shows only one control session.
+- **Not shown by any output:** "Nothing in the file shows it".
+- **Correction applied:** the analysis uses 5.75 s, while the finding says 6 s. No output derives 5.75 s, though cell 5 confirms that it works (9.5 cm).
+- **Rating:** `critical` is right. The signals are on different clocks and only decoding or theta reveals it. It also changes results: cell 18 gives 12 against 8 CA1-CA3 dimensions, and a first-dimension weight correlation of 0.62 between the two versions.
+- **Versions:** the finding gives no `versions` or `fixed_in`, so there is nothing to check.
+
+## Not checked
+
+- The supplement's figure values quoted in notebook 2 (Supplementary Figs. 6 and 9b,d). The PDF could not be rendered here, and a command to read my text extraction of it was denied.
+- The notebooks' plots.
+- `docs/protocol.md`, which was not in my materials.
 
 ## End of run
 
-16 turns, 4 minutes, $1.97 at API prices, result: success.
+20 turns, 10 minutes, $2.43 at API prices, result: success.
