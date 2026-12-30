@@ -1,0 +1,609 @@
+schema_version: 3
+id: isbell-2024-01
+datasets:
+  - archive: openneuro
+    id: ds005863
+    version: 2.0.0
+    doi: 10.18112/openneuro.ds005863.v2.0.0
+    relation: primary
+paper: doi:10.1371/journal.pone.0307406
+date: '2026-12-30'
+entry: isbell-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52692239074
+inputs:
+  - what: The paper's analysis table, for its participant IDs and exclusion flags, which define the paper's
+      sample. Its measured values are shown beside the ones computed here and enter no outcome.
+    source: https://osf.io/43h75/ (ChildhoodSESAdultERPs_FinalDataset.csv, https://osf.io/download/xkmzt/,
+      version 1, sha256 474912a73348e3664aadee80930cdb735dc624061dd40a5e417036c903aedc4e)
+  - what: The paper's MMN and P3b scripts, read for parameters the Methods leave open.
+    source: https://osf.io/43h75/ (OSF storage, files dated 2024-02-16, read 2026-12-30)
+outcomes:
+  - claim: osf-participants-link
+    outcome: partially_reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:osf-participants-link
+    notes: All 86 participants of the final sample are matched by IDEAID. Gender agrees for all, age within
+      0.42 years, own education for 96.5%, parent education for 97.7% and subjective SES for 98.8%. All
+      73 auditory recordings the flags call usable are present and 74 of 75 visual ones. The missing one
+      bears on the P3b claims by one participant, and on mmn-p3b-correlation through its p-value.
+    deviations:
+      - This claim and its thresholds were written by the attempt's author after the participant tables
+        had been read.
+  - claim: sample-characteristics
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:sample-characteristics
+    measured:
+      - 86
+      - 21.67
+      - 12.64
+      - 4.86
+    notes: SDs 2.73, 4.25 and 2.10 (paper 2.74, 4.26, 2.08); 54.7% female. With every listed adult counted,
+      parent education is 12.86. In S2, 122 participants with means 21.37, 13.18 and 4.81.
+    deviations:
+      - Parent education is coded from the dataset's answers by Appendix A of S1 Text. Siblings and cousins,
+        whom some participants listed, are left out, because the Methods (Objective childhood family SES)
+        count a parent or legal guardian; counting them gives the same outcome.
+      - The criterion itself names S1, so the outcome does not rest on an assumption.
+  - claim: one-task-vs-both-tasks
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:one-task-vs-both-tasks
+    notes: 24 with one task and 62 with both. Age t = -1.47, p = .145; own education t = -0.99, p = .325;
+      parent education t = 0.66, p = .513; subjective SES t = 0.96, p = .342. Share male .58 and .40 (not
+      judged). The paper prints a positive t for own education with an interval below zero; the sign here
+      is negative.
+    deviations:
+      - Groups follow the paper's flags, so the participant whose visual recording is missing counts as
+        having both.
+      - Parent education is coded from the dataset's answers by Appendix A of S1 Text. Siblings and cousins,
+        whom some participants listed, are left out, because the Methods (Objective childhood family SES)
+        count a parent or legal guardian; counting them gives the same outcome.
+  - claim: mmn-amplitude
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:mmn-amplitude
+    measured:
+      - -2.25
+    notes: n = 73, SD 1.49, t = -12.91, p = 2.0e-20, below 0 in 70 of 73. Readings -2.18 to -2.36 uV.
+      Variants filter -2.24, ica29 -2.26, code -2.26. The paper's own values per participant correlate
+      with these at r = .96. The rule for bad channels finds C4 in COCOA_052 and FC1 in COCOA_079, two
+      of the code's four, and O1 in COCOA_072. Over the five seeds (ICA and bootstrap), mean -2.266 to
+      -2.233, with the same outcome.
+    deviations:
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: mmn-condition-amplitudes
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:mmn-condition-amplitudes
+    measured:
+      - 0.7
+      - -1.55
+    assumed: true
+    notes: SDs 1.42 and 1.75 (paper 1.32, 1.69). In S2 the rare mean is -1.66, just outside the tolerance.
+      Over the five seeds (ICA and bootstrap), frequent 0.697 to 0.712, rare -1.555 to -1.535, with the
+      same outcome.
+    deviations:
+      - Adopts the paper's own sample (S1, by the exclusion flags of its OSF table), as the claims file
+        directs. In S2, everyone in the dataset who passes the stated rules, the outcome differs.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: p3b-amplitude
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:p3b-amplitude
+    measured:
+      - 5.92
+    notes: n = 74, SD 3.42, t = 14.91, p = 7.4e-24, above 0 in 72 of 74. Readings 5.92 to 6.00 uV. Variants
+      filter 5.88 (one participant is left with too few trials), ica29 5.81, code 5.92. Over the five
+      seeds (ICA and bootstrap), mean 5.884 to 5.946, with the same outcome.
+    deviations:
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: p3b-condition-amplitudes
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:p3b-condition-amplitudes
+    measured:
+      - 6.13
+      - 12.05
+    notes: SDs 2.91 and 5.13 (paper 2.96, 5.11). Within tolerance under every reading and variant. Over
+      the five seeds (ICA and bootstrap), frequent 6.103 to 6.135, rare 11.993 to 12.059, with the same
+      outcome.
+    deviations:
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: artifact-free-trial-counts
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:artifact-free-trial-counts
+    measured:
+      - 189.0
+      - 67.9
+      - 148.7
+      - 33.3
+    assumed: true
+    notes: With all frequent tones (a2) the auditory frequent mean is 256.8. Question for the authors,
+      which frequent tones does SAS_Tone_Binlist.txt put in the frequent bin? Over the five seeds (ICA
+      and bootstrap), auditory frequent 188.973 to 189.151, visual frequent 148.689 to 148.838, with the
+      same outcome.
+    deviations:
+      - Assumes that only frequent tones that do not follow a rare one are averaged. The bin file is not
+        deposited and the Methods do not say; Table C's maximum of 196 frequent trials fits this and not
+        all frequent tones.
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: erp-data-quality
+    outcome: partially_reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:erp-data-quality
+    measured:
+      - 1.18
+      - 1.56
+      - 0.61
+      - 1.02
+      - 0.71
+      - 1.41
+    notes: Four of six within tolerance; the visual aSME values are 19% below the paper's. By the mean
+      of single channels (reading b) they are 0.74 and 1.48, also partially reproduced. The variant with
+      the scripts' filter, ICA channels and component rule gives 0.78 and 1.54, and with single channels
+      all six are within tolerance. In the paper's table the P3b bSME is a median 0.88 of what its aSME
+      values imply (MMN 0.99; here 0.99 for both). Question for the authors, how were the visual cluster
+      aSME values scored? Over the five seeds (ICA and bootstrap), bSME MMN 1.181 to 1.184, bSME P3b 1.554
+      to 1.563, visual aSME frequent 0.7 to 0.705, rare 1.407 to 1.416, with the same outcome.
+    deviations:
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - The bootstrap resamples each condition's accepted trials and scores them directly, which equals
+        averaging and then scoring.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: dprime-performance
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:dprime-performance
+    measured:
+      - 3.41
+    notes: SD .72, range 1.89 to 5.15 (paper .70, 1.89 to 5.15). The eight readings of rates of 0, missing
+      and late responses give 3.41 to 3.67. With missing responses as errors and times as given, the accuracies
+      equal those of the paper's table for 71 of 74 participants. No random draws.
+    deviations:
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - For (b) and (c), which the paper leaves open, missing responses are counted as errors and responses
+        as given; every reading gives the same outcome.
+  - claim: ses-measures-correlated
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:ses-measures-correlated
+    measured:
+      - 0.385
+    notes: p = .00025, n = 86. All listed adults .394; S2 .385 (n = 122); the paper's own columns .407.
+      No random draws.
+    deviations:
+      - Parent education is coded from the dataset's answers by Appendix A of S1 Text. Siblings and cousins,
+        whom some participants listed, are left out, because the Methods (Objective childhood family SES)
+        count a parent or legal guardian; counting them gives the same outcome.
+  - claim: p3b-parent-education-correlation
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:p3b-parent-education-correlation
+    measured:
+      - 0.25
+    assumed: true
+    notes: p = .032, n = 74. In S2 r = .18, p = .095, n = 86, not reproduced. The variants with the scripts'
+      filter give r = .31, p = .008, above the tolerance. Over the five seeds (ICA and bootstrap), r 0.246
+      to 0.265, p 0.022 to 0.034, with the same outcome.
+    deviations:
+      - Adopts the paper's own sample (S1, by the exclusion flags of its OSF table), as the claims file
+        directs. In S2, everyone in the dataset who passes the stated rules, the outcome differs.
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Parent education is coded from the dataset's answers by Appendix A of S1 Text. Siblings and cousins,
+        whom some participants listed, are left out, because the Methods (Objective childhood family SES)
+        count a parent or legal guardian; counting them gives the same outcome.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: p3b-parent-education-step1
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:p3b-parent-education-step1
+    measured:
+      - 0.21
+      - 0.062
+    assumed: true
+    notes: SE 0.096, p = .032, beta .25, n = 74. Beta equals the correlation, so Table 3's .87 cannot
+      be right. R2 is .062, 12% below .07; it does not decide. In S2 B = 0.15, p = .095, partially reproduced.
+      Over the five seeds (ICA and bootstrap), B 0.204 to 0.22, p 0.022 to 0.034, with the same outcome.
+    deviations:
+      - Adopts the paper's own sample (S1, by the exclusion flags of its OSF table), as the claims file
+        directs. In S2, everyone in the dataset who passes the stated rules, the outcome differs.
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Parent education is coded from the dataset's answers by Appendix A of S1 Text. Siblings and cousins,
+        whom some participants listed, are left out, because the Methods (Objective childhood family SES)
+        count a parent or legal guardian; counting them gives the same outcome.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: p3b-parent-education-step2
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:p3b-parent-education-step2
+    measured:
+      - 0.25
+    assumed: true
+    notes: SE 0.106, p = .022, beta .30, R2 .072 (paper .09). In S2 B = 0.17, p = .107, not reproduced.
+      Over the five seeds (ICA and bootstrap), B 0.241 to 0.264, p 0.015 to 0.025, with the same outcome.
+    deviations:
+      - Adopts the paper's own sample (S1, by the exclusion flags of its OSF table), as the claims file
+        directs. In S2, everyone in the dataset who passes the stated rules, the outcome differs.
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Parent education is coded from the dataset's answers by Appendix A of S1 Text. Siblings and cousins,
+        whom some participants listed, are left out, because the Methods (Objective childhood family SES)
+        count a parent or legal guardian; counting them gives the same outcome.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: p3b-subjective-ses-null
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:p3b-subjective-ses-null
+    notes: B = -0.18, SE 0.21, p = .39, beta -.11, R2 change .010. Same under every reading and variant.
+      Over the five seeds (ICA and bootstrap), p 0.324 to 0.425, with the same outcome.
+    deviations:
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Parent education is coded from the dataset's answers by Appendix A of S1 Text. Siblings and cousins,
+        whom some participants listed, are left out, because the Methods (Objective childhood family SES)
+        count a parent or legal guardian; counting them gives the same outcome.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: mmn-parent-education-null
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:mmn-parent-education-null
+    notes: Step 1 B = -0.04, SE 0.04, p = .34; Step 2 B = -0.06, SE 0.05, p = .18; r = -.11. Same under
+      every reading and variant. Over the five seeds (ICA and bootstrap), p in Step 1 0.306 to 0.357,
+      in Step 2 0.146 to 0.189, with the same outcome.
+    deviations:
+      - Parent education is coded from the dataset's answers by Appendix A of S1 Text. Siblings and cousins,
+        whom some participants listed, are left out, because the Methods (Objective childhood family SES)
+        count a parent or legal guardian; counting them gives the same outcome.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: mmn-subjective-ses-null
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:mmn-subjective-ses-null
+    notes: B = 0.10, SE 0.09, p = .28, R2 change .017. Same under every reading and variant. Over the
+      five seeds (ICA and bootstrap), p 0.234 to 0.278, with the same outcome.
+    deviations:
+      - Parent education is coded from the dataset's answers by Appendix A of S1 Text. Siblings and cousins,
+        whom some participants listed, are left out, because the Methods (Objective childhood family SES)
+        count a parent or legal guardian; counting them gives the same outcome.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: subjective-ses-erp-zero-order-null
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:subjective-ses-erp-zero-order-null
+    notes: MMN r = .06, p = .60; P3b r = .02, p = .88. Same under every reading and variant. Over the
+      five seeds (ICA and bootstrap), r MMN 0.062 to 0.07, r P3b 0.01 to 0.025, with the same outcome.
+    deviations:
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: mmn-p3b-correlation
+    outcome: not_reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:mmn-p3b-correlation
+    measured:
+      - -0.229
+    notes: p = .075, n = 61, 95% CI -.45 to .02. The value is outside the tolerance of .026 by .005 and
+      no reading is significant (p .055 to .137). The size and direction are close to the paper's. The
+      paper's own amplitudes give p = .045 for its 62 participants and p = .0505 without COCOA_085, whose
+      visual recording the dataset lacks. With the filter, ICA channels and component rule of the paper's
+      scripts together (variant code) r = -.255, p = .047, which would meet the criterion. The outcome
+      says little against the finding. Over the five seeds (ICA and bootstrap), r -0.237 to -0.217, p
+      0.066 to 0.093, with the same outcome.
+    deviations:
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: mmn-p3b-data-quality-correlation
+    outcome: partially_reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:mmn-p3b-data-quality-correlation
+    measured:
+      - 0.345
+    assumed: true
+    notes: p = .006, n = 61. Just outside the tolerance of .031. Single-channel reading .395. The variants
+      filter, ica29, code and topo give .32, .31, .29 and .29, within tolerance. With the ICA of the main
+      notebook and only the bootstrap seed changed, .345 to .370. Over the five seeds (ICA and bootstrap),
+      r 0.345 to 0.391, with the same outcome.
+    deviations:
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) r is .29, within tolerance, so this outcome rests on the
+        assumed positions.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: ses-data-quality-null
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:ses-data-quality-null
+    notes: MMN bSME with parent education r = .13, p = .27, and with subjective SES r = .10, p = .42;
+      P3b bSME r = .10, p = .41, and r = -.03, p = .80. Same under every reading, the single-channel scores
+      included. Over the five seeds (ICA and bootstrap), smallest p 0.255 to 0.287, with the same outcome.
+    deviations:
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Parent education is coded from the dataset's answers by Appendix A of S1 Text. Siblings and cousins,
+        whom some participants listed, are left out, because the Methods (Objective childhood family SES)
+        count a parent or legal guardian; counting them gives the same outcome.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: age-gender-null
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:age-gender-null
+    assumed: true
+    notes: Age with MMN r = .04, p = .75; gender with MMN r = -.12, p = .31; age with P3b r = -.22, p
+      = .059; gender with P3b r = .05, p = .67. In S2 age with P3b is significant (r = -.235, p = .029),
+      partially reproduced. Of the variants outside the criterion, d' is related to neither, and MMN bSME
+      to gender (r = -.26, p = .025). Over the five seeds (ICA and bootstrap), p of age with P3b 0.059
+      to 0.066, with the same outcome.
+    deviations:
+      - Adopts the paper's own sample (S1, by the exclusion flags of its OSF table), as the claims file
+        directs. In S2, everyone in the dataset who passes the stated rules, the outcome differs.
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Ages are the dataset's, up to 0.42 years below the paper's table.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: participant-education-null
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:participant-education-null
+    notes: MMN r = .00, p = .97; P3b r = -.15, p = .21. Same under every reading and variant. Over the
+      five seeds (ICA and bootstrap), p of P3b 0.211 to 0.249, with the same outcome.
+    deviations:
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: p3b-dprime-null
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:p3b-dprime-null
+    notes: r = -.02, p = .87, n = 74. Same under every reading and variant. Over the five seeds (ICA and
+      bootstrap), r -0.025 to -0.013, with the same outcome.
+    deviations:
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+  - claim: ses-dprime-null
+    outcome: reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:ses-dprime-null
+    notes: Parent education r = -.13, p = .27; subjective SES r = .04, p = .72. No random draws.
+    deviations:
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Parent education is coded from the dataset's answers by Appendix A of S1 Text. Siblings and cousins,
+        whom some participants listed, are left out, because the Methods (Objective childhood family SES)
+        count a parent or legal guardian; counting them gives the same outcome.
+  - claim: robust-to-dprime-outlier
+    outcome: partially_reproduced
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:robust-to-dprime-outlier
+    notes: No d' has z below -3.29. The lowest is -2.11 (sub-061, d' 1.89), and -1.88 to -2.38 over the
+      readings of d'. Without that participant every coefficient and correlation stays on the same side
+      of p = .05 (parent education B = 0.213, p = .030 in Step 1 and 0.265, p = .016 in Step 2). In the
+      variant code it does not hold, as the correlation of MMN with P3b is at the threshold there. Over
+      the five seeds (ICA and bootstrap), lowest z -2.105 to -2.105, with the same outcome.
+    deviations:
+      - 74 of the paper's 75 visual recordings; that of COCOA_085 (sub-072) is not in the dataset.
+      - Parent education is coded from the dataset's answers by Appendix A of S1 Text. Siblings and cousins,
+        whom some participants listed, are left out, because the Methods (Objective childhood family SES)
+        count a parent or legal guardian; counting them gives the same outcome.
+      - Python in place of EEGLAB and ERPLAB. The ICA is a compiled port of runica with mne's learning
+        rate, checked against mne's version on four recordings; ICLabel's network runs through mne-icalabel.
+      - The electrode position file is not deposited. For ICLabel the mastoids are put at TP9 and TP10,
+        the lateral eye electrodes at AF9 and AF10 and the lower one below the right eye; with maps from
+        the scalp channels alone (variant topo) the outcome is the same.
+      - Artifact channels are the 26 recorded scalp channels (reading b1, the better supported by the
+        claims file); the cluster only (b2) gives the same outcome.
+findings:
+  - kind: data_missing
+    severity: minor
+    statement: The visual oddball recording of sub-072 (COCOA_085) is not in the dataset, though participants.tsv
+      lists the task as completed and the paper's table counts it as usable. It is 1 of the paper's 75
+      P3b participants.
+    versions:
+      - 1.0.0
+      - 2.0.0
+    notebook: reproduce_isbell_2024.ipynb
+    output: finding-missing-visual
+  - kind: format_error
+    severity: minor
+    statement: The BrainVision headers of all 212 oddball recordings still name their data file as it
+      was before the BIDS renaming (DataFile=COCOA_024_TONE.eeg beside sub-012_task-auditoryoddball_eeg.eeg),
+      so a reader that follows the header does not find the data. The header of sub-084 names EP_PILA_TONE_001
+      where participants.tsv gives COCOA_098.
+    notebook: reproduce_isbell_2024.ipynb
+    output: finding-header-names
+  - kind: metadata_error
+    severity: major
+    statement: Highest_Adult_Edu is described as the highest level of the parents or legal guardians,
+      but counts siblings. For 5 participants, 2 of them in the paper's sample, it is above the level
+      of every parent or guardian listed.
+    versions:
+      - 1.0.0
+      - 2.0.0
+    notebook: reproduce_isbell_2024.ipynb
+    output: finding-parent-education
+  - kind: other
+    about: data
+    severity: minor
+    statement: The questionnaire values of the paper's 86 participants differ in places from the paper's
+      analysis table. Age is lower for 85 of them, by up to 0.42 years (mean 21.67 against 21.85), own
+      education differs for 3, and subjective SES for sub-121 (2 against 5). The files do not say which
+      is right.
+    versions:
+      - 1.0.0
+      - 2.0.0
+    notebook: reproduce_isbell_2024.ipynb
+    output: finding-questionnaire-values
+  - kind: metadata_insufficient
+    severity: minor
+    statement: 86 of the 98 visual oddball recordings begin with 10 practice trials that carry the same
+      codes as the task trials, and 12 do not. Neither the event tables nor their JSON files say so. Two
+      recordings (sub-055, sub-127) have 177 and 182 task trials in place of 200, with a buffer overflow
+      marked.
+    notebook: reproduce_isbell_2024.ipynb
+    output: finding-practice-trials
+  - kind: metadata_insufficient
+    severity: minor
+    statement: There is no channels.tsv or electrodes.tsv, so nothing says that HEL, HER and VER are eye
+      electrodes and LM and RM mastoids. The sidecars count 27 EEG channels, and the files hold 26 scalp
+      channels, since Cz was the online reference.
+    notebook: reproduce_isbell_2024.ipynb
+    output: finding-channel-description
+  - kind: identifier_missing
+    severity: minor
+    statement: Nothing in the dataset says which of the 127 participants are the 86 of the paper, or which
+      recordings it left out and why. They can be told only from the exclusion flags of the paper's table
+      on OSF, through the IDEAID column.
+    notebook: reproduce_isbell_2024.ipynb
+    output: claim:osf-participants-link
+  - kind: methods_unavailable
+    statement: Question for the authors. Which frequent tones are averaged for the MMN? The bin file SAS_Tone_Binlist.txt
+      is not on OSF. This attempt averages those that do not follow a rare tone, which gives the paper's
+      trial counts (189 against 191); all of them would give 257.
+  - kind: methods_unavailable
+    statement: Question for the authors. How were the cluster aSME values of the visual task scored? Here
+      they are 0.71 and 1.41 uV against 0.87 and 1.75, while the bSME of the same data agrees, and in
+      the paper's table the P3b bSME is a median 0.88 of what its aSME values imply. The deposited script
+      scores single channels.
+  - kind: code_mismatch
+    statement: The scripts differ from the Methods in the ICA. They leave the mastoids out, where the
+      Methods apply it to all channels but the bipolar ones, and also remove components with an eye probability
+      of 95% or more whatever the brain probability. They pass 0.1 and 40 Hz as passband edges, which
+      the Methods give as the -6 dB points. With the scripts' choices the correlation of MMN with P3b
+      is significant here (p = .047), and with the Methods' it is not (p = .075).
+  - kind: paper_inconsistency
+    statement: The Methods exclude 2 visual participants as aSME outliers without a visual evoked potential.
+      The table on OSF excludes 4 of the final sample for poor data without one, and 4 more for accuracy
+      at or below chance, a rule the Methods do not state.
+  - kind: paper_inconsistency
+    statement: The Results report a d' outlier with a z-score below -3.29. The lowest z is -2.1 here and
+      -2.2 in the paper's own table.
+  - kind: paper_inconsistency
+    statement: Table 3 prints a standardized beta of .87 for parent education in Step 1 of the P3b model.
+      With one predictor beta equals the correlation, .26 in the paper and .25 here.
+  - kind: paper_inconsistency
+    statement: The Methods say data collection started on 23 February 2023. Ten of the 86 participants
+      have an assessment date from 17 to 22 February 2023.
+  - kind: other
+    about: paper
+    statement: In the paper's table on OSF the aSME for rare tones is negative for two participants (SASA_013,
+      -4.31, and SASA_014, -2.83), which a standard error cannot be. With them the column's mean is 0.89,
+      and Table C prints 1.02.
