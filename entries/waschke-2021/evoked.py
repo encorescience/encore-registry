@@ -1,10 +1,11 @@
-"""Stimulus envelopes, evoked responses and temporal response functions .
+"""Stimulus envelopes, evoked responses and temporal response functions.
 
 Methods, "Temporal response functions": the absolute values of the analytic signal of each stimulus are
 filtered below 20 Hz, differentiated, half-wave rectified, brought to 250 Hz and cut into trials; EEG at 250
 Hz; ridge regression, parameters 0.001 to 1000, as in the mTRF toolbox. Choices the Methods leave open:
 
 - lags 0 to 500 ms (the claims file's standard choice); trials from noise onset to 4 s, the shortest noise;
+  three other ranges of lags are fitted beside it (RANGES);
 - both stimulus and EEG are z-scored per participant before the regression, as the mTRF toolbox's authors
   advise; the scale sets the weight of the ridge parameter, so a much larger one (1e6) is shown too;
 - separate models for the auditory and the visual stimulus;
@@ -19,7 +20,9 @@ import mavis as M
 
 FS_TRF = 250
 LAGS = np.arange(0, 126)                 # 0 to 500 ms at 250 Hz
-RIDGE = (1e-3, 1.0, 1e3, 1e6)
+WIDE_LAGS = np.arange(-25, 201)          # -100 to 800 ms, from which the ranges below are cut
+RANGES = {"main": (0, 125), "-100 to 500": (-25, 125), "0 to 300": (0, 75), "0 to 800": (0, 200)}      # name in ms: first and last sample
+RIDGE = (1e-3, 1.0, 1e3, 1e4, 1e5, 1e6)
 FS_AUD, FS_VIS = 44100, 85
 
 
@@ -53,10 +56,10 @@ def snippets(bank, kind, start, fs, n):
 
 
 def lagged(x, lags=LAGS):
-    """trials x time -> trials x time x lags, zero before the trial starts."""
-    y = np.zeros(x.shape + (len(lags),), np.float32)
+    """trials x time -> trials x time x lags, zero outside the trial."""
+    y = np.zeros(x.shape + (len(lags),), np.float32); n = x.shape[1]
     for j, l in enumerate(lags):
-        y[:, l:, j] = x[:, :x.shape[1] - l]
+        y[:, max(l, 0):n + min(l, 0), j] = x[:, max(-l, 0):n - max(l, 0)]
     return y
 
 
@@ -73,46 +76,40 @@ def corr_t(v, x):
     return r * np.sqrt((len(x) - 2) / (1 - r ** 2))
 
 
-def both(args):
-    """Spectral measures and evoked responses of one participant from one pass over the recording."""
-    s, files, names, deleted, behav, exps, stim = args
-    prepared = M.prepare(s, files, names)
-    a = M.exponents((s, files, names, deleted, behav), prepared)
-    return dict(s=s, spectra=a, evoked=responses((s, files, names, deleted, exps, stim), prepared))
+def simple(ep, C, t, D, names, exps, tag=""):
+    """Evoked potentials at Cz and Oz per condition, and the t-value of each channel's and time point's correlation
+    with the stimulus exponents. `ep`: trials x channels x time from -1 s; `C`: matrix that cleans them."""
+    out, fs, att = {}, M.FS, t.attention.values; o = fs
+    for kind, W in (("voltage", C), ("density", (D @ C).astype(np.float32))):
+        y = np.stack([W @ e[:, :o + 4 * fs] for e in ep]); y -= y[..., o - fs // 2:o].mean(-1, keepdims=True)    # 500 ms before onset
+        out["erp", kind + tag] = np.stack([y[att == a].mean(0)[[names.index("Cz"), names.index("Oz")], o - fs // 2:] for a in (-1, 1)])
+        out["track", kind + tag] = np.stack([corr_t(y[..., o::2], e) for e in exps]).astype(np.float32)
+    return out
 
 
-def responses(args, prepared=None):
+def responses(ep, t, D, names, exps, stim):
     """Evoked responses, their relation to the stimulus exponents, and response functions of one participant."""
-    s, files, names, deleted, exps, stim = args
-    x, tr, C, _ = prepared or M.prepare(s, files, names)
-    keep = np.setdiff1d(tr.trial.values, deleted) - 1
-    t = tr.iloc[keep]; att = t.attention.values
-    ep = M.epochs(x, t["sample"]); del x
-    D = M.csd_matrix(M.positions(names)).astype(np.float32)
-    out = dict(s=s, n=len(keep), att=att)
-    fs = M.FS; o = fs
-    nT = 4 * FS_TRF
+    att = t.attention.values; keep = t.trial.values - 1; fs = M.FS; o = fs; nT = 4 * FS_TRF
+    I = np.eye(len(names), dtype=np.float32)
+    out = {"n": len(keep), "att": att, **simple(ep, I, t, D, names, exps)}
     S = {k: stim[k][keep] for k in ("aud", "vis")}
     S = {k: (v - v.mean()) / v.std() for k, v in S.items()}
-    for kind, W in (("voltage", C), ("density", (D @ C).astype(np.float32))):
-        y = np.stack([W @ e for e in ep])
-        y -= y[..., o - fs // 2:o].mean(-1, keepdims=True)             # 500 ms before onset
-        out["erp", kind] = np.stack([y[att == a].mean(0)[[names.index("Cz"), names.index("Oz")], o - fs // 2:o + 4 * fs]
-                                     for a in (-1, 1)])
-        z_ = y[..., o:o + 4 * fs:2]
-        out["track", kind] = np.stack([corr_t(z_, e) for e in exps]).astype(np.float32)
+    for kind, W in (("voltage", I), ("density", D)):
+        z_ = np.stack([W @ (e[:, o:o + 4 * fs:2] - e[:, o - fs // 2:o].mean(-1, keepdims=True)) for e in ep])
         E = z_ - z_.mean((0, 2), keepdims=True); E /= E.std((0, 2), keepdims=True)
         for k in ("aud", "vis"):
             for cond, sel in (("all", att != 0), ("A", att == -1), ("V", att == 1)):
-                XX = np.zeros((len(LAGS) + 1,) * 2); XY = np.zeros((len(LAGS) + 1, len(names)))
+                XX = np.zeros((len(WIDE_LAGS) + 1,) * 2); XY = np.zeros((len(WIDE_LAGS) + 1, len(names)))
                 for q, e in zip(S[k][sel], E[sel]):
-                    X = np.column_stack([lagged(q[None])[0], np.ones(nT, np.float32)])
+                    X = np.column_stack([lagged(q[None], WIDE_LAGS)[0], np.ones(nT, np.float32)])
                     XX += X.T @ X; XY += X.T @ e.T
-                out["trf", kind, k, cond] = np.stack([ridge(XX, XY, l)[:-1] for l in RIDGE]).astype(np.float32)
+                for rng, (lo, hi) in RANGES.items():
+                    i = np.append(np.where((WIDE_LAGS >= lo) & (WIDE_LAGS <= hi))[0], len(WIDE_LAGS))
+                    if rng == "main" or cond == "all":
+                        out["trf", kind, k, cond, rng] = np.stack([ridge(XX[np.ix_(i, i)], XY[i], l)[:-1] for l in RIDGE]).astype(np.float32)
         if kind == "density":
-            back = resample_poly(np.concatenate([E, np.zeros_like(E[..., :0])], -1), 1, 4, axis=-1).astype(np.float32)
-        del y, z_, E
-    del ep
+            back = resample_poly(E, 1, 4, axis=-1).astype(np.float32)
+        del z_, E
     nb = back.shape[-1]; L = 32
     full = np.zeros((len(back), nb, len(names), L), np.float32)       # EEG after the stimulus: positive lags
     for l in range(L):

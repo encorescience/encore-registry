@@ -10,11 +10,12 @@ import numpy as np
 from mavis import CENTRAL, OCCIPITAL
 from stats import Mixed, coef, resid, z
 
-RADIUS_MM = 95.0     # head radius of the electrode template; scales the linear current density power (mavis.py)
+RADIUS_MM = 95.0     # a variant: current density for positions in mm, the unit FieldTrip assumes ("assuming uV and mm",
+                     # ft_scalpcurrentdensity.m); the authors' deposited spectra are in units of a sphere of radius 1
 
 
 class Study:
-    def __init__(self, features, stim, names, reading="main", alpha="script", radius=RADIUS_MM):
+    def __init__(self, features, stim, names, reading="main", alpha="script", radius=1.0):
         """`alpha`: script (peak height, else mean linear power, 8 to 12 Hz), wide (peaks from 7 to 13 Hz), or
         one scale (the substitute in log10 units above the aperiodic fit). `radius`: unit of the current density."""
         self.names, self.reading = names, reading
@@ -28,7 +29,7 @@ class Study:
             k = ~(none | poor)
             self.dropped.append((f["s"], len(t), int(none.sum()), int((poor & ~none).sum()), int(k.sum())))
             peak = r["alpha_peak_wide"] if alpha == "wide" else r["alpha_peak"]
-            fill = r["alpha_rel"] if alpha == "one scale" else r["alpha_lin"] / (1 if reading == "volt" else radius ** 4)
+            fill = r["alpha_rel"] if alpha == "one scale" else r["alpha_lin"] / radius ** 4
             self.sub.append(dict(
                 s=f["s"], exp=r["exp"][k].astype(float), r2=r["r2"][k], att=t.attention.values[k].astype(float),
                 trial=t.trial.values[k].astype(float), correct=np.where(t.correct.values[k], 1.0, -1.0),

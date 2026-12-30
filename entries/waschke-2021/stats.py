@@ -10,6 +10,10 @@
 - `clusters_electrodes`: FieldTrip's cluster permutation test over electrodes, settings in the claims file.
 - `behavioural_pls`: the PLS toolbox's behavioural PLS (method 3), as MAVIS_run_PLS.m calls it: two groups
   (auditory and visual tracking betas) with the same behaviour, rank correlations.
+  The permutation test was checked against the toolbox's source (pls_analysis.m, github.com/McIntosh-Lab/PLS, branch
+  master, read 2026-12-30): it rotates each permuted solution onto the original one (rri_bootprocrust) before it
+  compares singular values. That version accepts cormode 0, 2, 4 and 6; the main script sets 8, so the authors
+  used another version. `pls_null` measures how often the test is positive when there is nothing to find.
 """
 
 import numpy as np
@@ -192,8 +196,12 @@ def _procrustes(orig, new):
     return vt.T @ u.T
 
 
-def behavioural_pls(brain, behav, rng, n_perm=5000, n_boot=5000, permute="participants"):
-    """`brain`: list of participants x electrodes; `behav`: participants x measures."""
+def behavioural_pls(brain, behav, rng, n_perm=5000, n_boot=5000, permute="participants", ranks=False):
+    """`brain`: list of participants x electrodes; `behav`: participants x measures. `ranks`: compute the scores
+    from ranked data, as the axis labels of the main script say ("weighted rank"); the correlations that go into the
+    decomposition are rank correlations either way."""
+    if ranks:
+        brain, behav = [_rank(b) for b in brain], _rank(behav)
     n, G, m = len(behav), len(brain), behav.shape[1]
     cor = lambda br, be: np.vstack([_corr(be[g], br[g]) for g in range(G)])        # (G m) x electrodes
     R = cor(brain, [behav] * G)
@@ -227,3 +235,15 @@ def behavioural_pls(brain, behav, rng, n_perm=5000, n_boot=5000, permute="partic
     lat = [ss.spearmanr(usc[g][:, 0], vsc[g][:, 0]) for g in range(G)]
     return dict(p=count / n_perm, p_plain=plain / n_perm, s=s, bsr=bsr * f, corr=orig * f, lo=lo, hi=hi,
                 latent=[(float(r.statistic), float(r.pvalue)) for r in lat])
+
+
+def pls_null(args):
+    """One data set without any relation: tracking maps with the electrode correlations of `maps` (two lists of
+    participants x electrodes) and unrelated normal behaviour. The p-values of the first latent variable, with and
+    without the rotation, and those of the two latent correlations."""
+    maps, seed, n_perm = args; rng = np.random.default_rng(seed); n, e = maps[0].shape; brain = []
+    for m in maps:
+        c = 0.9 * np.corrcoef(m.T) + 0.1 * np.eye(e)       # shrunk, as 24 participants cannot give 64 dimensions
+        brain.append(rng.standard_normal((n, e)) @ np.linalg.cholesky(c).T)
+    r = behavioural_pls(brain, rng.standard_normal((n, 4)), rng, n_perm, 2)
+    return r["p"][0], r["p_plain"][0], r["latent"][0][1], r["latent"][1][1]

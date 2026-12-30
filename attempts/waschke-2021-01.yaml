@@ -30,9 +30,17 @@ inputs:
     for this paper.
   source: OSF component asv7p (Behaviour) of project xchkq, every file at version 1, pinned by SHA-256
     in mavis.py
+- what: The authors' cleaned EEG epochs (24 files), their single-trial spectra (24 files) and their single-trial
+    spectral fits with the resting exponents (25 files). Deposited by the paper's authors for this paper.
+    The analysis starts from the epochs; the spectra and fits are used for comparison.
+  source: OSF components 6qbgu (Epoched EEG), udg4p (Spectra) and jea95 (Spectral parameterization) of
+    component wyzrg of project xchkq, every file at version 1, pinned by SHA-256 in mavis.py
 - what: The authors' analysis code, read for method details and not run (MAVIS_fooof_EEG.py; MAVIS_reproduce_EEG_tracking_results.m,
     MAVIS_run_model.m, MAVIS_prepare_table.m, MAVIS_run_PLS.m).
   source: OSF components xejsq and xf8rk of project xchkq, version 1 of each file
+- what: The source of the PLS toolbox that MAVIS_run_PLS.m calls, read for the permutation test and not
+    run (pls_analysis.m, rri_bootprocrust.m).
+  source: GitHub McIntosh-Lab/PLS, branch master as of 2026-12-30
 outcomes:
 - claim: link-osf-trials
   outcome: reproduced
@@ -43,6 +51,18 @@ outcomes:
     the noise level code inside the `.set` file agree on every trial. The number of deposited exponents
     equals the trials the authors kept, and the exponents follow the noise level (r 0.79 to 0.98) only
     when the trials are aligned.
+- claim: link-osf-epochs
+  outcome: reproduced
+  notebook: reproduce_waschke_2021.ipynb
+  output: claim:link-osf-epochs
+  notes: The authors' cleaned epochs are the dataset's recordings after a fixed spatial filter. In all
+    24 participants one 64 x 64 matrix, fitted on every eighth trial, explains 0.990 to 0.997 of the variance
+    of the held-out trials (lowest single trial 0.937) and does worse than a flat line for the wrong trial.
+    Trial counts, attended modality and target times agree throughout. The cleaned epochs keep 10 to 27
+    of 63 dimensions (median 16), so about three quarters of the dimensions were removed. Spectra computed
+    here from their current density follow the authors' own (r 0.988 to 0.994, mean offset 0.019 in log10
+    units); spectra of voltage do not (0.77 to 0.90). The claim was added in round 1 of verification,
+    and its thresholds were written after the fit had been seen.
 - claim: fig1b-propofol-increases-exponent
   outcome: blocked
   blocked_by: data_missing
@@ -86,423 +106,433 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig3b-attention-main-effect
-  assumed: true
-  notes: Exponents are lower under visual attention over both regions (F(1,92) = 12.57, p = 0.0006; F(1,23)
-    = 12.05, p = 0.002; 19 of 24 participants; the paper has F(1,92) = 12.98), and every variant agrees.
-    Question for the authors. Which independent components were removed, and does the window end at the
-    first scheduled target of either modality?
+  notes: Exponents are lower under visual attention over both regions (F(1,92) = 27.87, p = 8.6e-07; F(1,23)
+    = 26.71, p = 3.1e-05; 21 of 24 participants), in every variant. The paper prints F(1,92) = 12.98.
+    That is close to the script's own term, in which two columns are swapped (11.15 here, 12.49 on the
+    authors' exponents), and not to the main effect (29.90 on the authors' exponents).
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
 - claim: fig3b-attention-roi-interaction
   outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig3b-attention-roi-interaction
-  assumed: true
-  notes: 'The attention effect is larger at occipital electrodes (0.066 against 0.024, 16 of 24 participants).
-    The two forms of the test fall on either side of 0.05: F(1,92) = 4.09, p = 0.046 for the mixed model,
-    F(1,23) = 3.92, p = 0.060 for the repeated measures form. The mixed model is the Methods'' test and
-    has the degrees of freedom the paper prints, so it is adopted as an assumption. The effect is weaker
-    than the paper''s F of 12.91, and it is absent when no component is removed (p = 0.71). Reproduced,
-    as resting on these assumptions. Question for the authors. Which independent components were removed,
-    and does the window end at the first scheduled target of either modality?'
+  notes: The attention effect is larger at occipital electrodes (0.0758 against 0.0371, 18 of 24 participants),
+    under both forms of the test (F(1,92) = 11.09, p = 0.0013; F(1,23) = 10.63, p = 0.0034; the paper
+    has 12.91). It holds in every reading that starts from the authors' cleaned data, and with their own
+    exponents (F = 12.42). It is lost only with ICLabel's cleaning (p = 0.076) and with none (p = 0.93).
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
-  - The mixed model form (92 degrees of freedom) is adopted over the repeated measures form (23), as it
-    is the Methods' test and the printed degrees of freedom are 92.
 - claim: fig3b-occipital-flattening
   outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig3b-occipital-flattening
-  assumed: true
-  notes: Occipital exponents are lower under visual attention (t(23) = 4.60, p = 0.00013, d = 0.94, 21
-    of 24 participants; the paper has d = 1.52), in every variant. Question for the authors. Which independent
-    components were removed, and does the window end at the first scheduled target of either modality?
+  notes: Occipital exponents are lower under visual attention (t(23) = 7.13, p = 2.9e-07, d = 1.45, 22
+    of 24 participants; the paper has d = 1.52), in every variant. The authors' own exponents give d =
+    1.53.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
 - claim: fig3b-central-weaker-flattening
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig3b-central-weaker-flattening
-  assumed: true
-  notes: Central exponents are lower under visual attention and the effect is smaller than at occipital
-    electrodes (d = 0.26 against 0.94), but it is not significant (p = 0.21). It is with voltage (p =
-    0.019, d = 0.51) and without component removal (p = 0.013, d = 0.55), both close to the paper's d
-    of 0.54. Question for the authors. Were the exponents computed from current density or voltage? The
-    Methods say current density, but voltage comes closer to the paper's values. Differences come from
-    the EEG side, as the OSF exponents match those recomputed from the noise (r 0.95 and 0.99).
+  notes: Central exponents are lower under visual attention (t(23) = 2.65, p = 0.014, d = 0.54, 15 of
+    24 participants), and the effect is smaller than at occipital electrodes (d = 1.45). The paper has
+    d = 0.54. Only ICLabel's cleaning gives no significant effect (p = 0.24).
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
 - claim: fig3a-attention-clusters
   outcome: not_reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig3a-attention-clusters
-  assumed: true
   seed_sensitive: true
-  notes: No occipital positive cluster forms in any reading. A central negative cluster (Cz, C4, CP2,
-    CP6) has p = 0.061 without a minimum of neighbours and does not form with a minimum of three. Over
-    the five seeds its p runs from 0.047 to 0.074, so the outcome depends on the seed. Several variants
-    have a central cluster with p below 0.05. Under the claim's seed neither cluster passes. p of the
-    central cluster under the five seeds is 0.061, 0.074, 0.051, 0.047 and 0.053 (reading a, no minimum
-    of neighbours); the claim would be partially reproduced under the fourth. Variants with a central
-    cluster below 0.05 are the attended target window, the dataset's events and no component removal.
-    Question for the authors. Which independent components were removed? Differences come from the EEG
-    side, as the OSF exponents match those recomputed from the noise (r 0.95 and 0.99).
+  notes: 'Neither cluster passes: central negative p = 0.073 (Cz, C2, CPz), occipital positive p = 0.202
+    (O2, PO4). With 10000 permutations p is 0.069 and 0.210. The regression coefficients (reading b) give
+    0.072 and 0.109, and no cluster forms with a minimum of three neighbours. Over the five seeds the
+    central cluster runs from 0.063 to 0.080 in reading a and from 0.050 (just under, 50 of 1001) to 0.078
+    in reading b. The signs and places are the paper''s, and the authors'' own exponents come closer,
+    with one of the two clusters below 0.05 in three of the four readings. Voltage has both (0.002 and
+    0.005). p of the central cluster under the five seeds is 0.073, 0.080, 0.072, 0.063 and 0.071 in reading
+    a; in reading b it is 0.072, 0.078, 0.069, 0.050 and 0.071, and the claim would be partially reproduced
+    under the fourth (50 of 1001). The difference comes from the EEG side.'
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
 - claim: fig4a-auditory-tracking-electrodes
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4a-auditory-tracking-electrodes
-  assumed: true
-  notes: No electrode is significant after Holm correction. The largest t is at a central tracking electrode,
-    FC2 (3.06, corrected p = 0.14), and all four tracking electrodes have positive slopes. With voltage
-    in place of current density three of the four are significant (FC2, Cz, C2; largest t 3.87 at Cz),
-    as in the paper. Not reproduced with the Methods' current density. Question for the authors. Were
-    the exponents computed from current density or voltage? The Methods say current density, but voltage
-    comes closer to the paper's values. Differences come from the EEG side, as the OSF exponents match
-    those recomputed from the noise (r 0.95 and 0.99).
+  notes: All four central tracking electrodes are significant after Holm correction (FC2 t = 3.72, Cz
+    4.24, C1 3.48, C2 3.97; corrected p 0.0015 to 0.031), no other electrode is, and the largest t is
+    at Cz. The authors' own exponents give the same four. With ICLabel's cleaning or none, no electrode
+    is significant.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
 - claim: fig4a-visual-tracking-electrodes
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4a-visual-tracking-electrodes
-  assumed: true
-  notes: No electrode is significant after Holm correction; the largest t is at POz (2.96, corrected p
-    = 0.20). POz is significant with voltage (p = 0.024) and when the window runs to the attended modality's
-    target (p = 0.029). Question for the authors. Which independent components were removed, and does
-    the window end at the first scheduled target of either modality? Differences come from the EEG side,
-    as the OSF exponents match those recomputed from the noise (r 0.95 and 0.99).
+  notes: All three occipital tracking electrodes are significant after Holm correction (Oz t = 3.94, O2
+    3.60, POz 4.57; corrected p 0.0003 to 0.020), no other electrode is, and the largest t is at POz.
+    The authors' own exponents give the same three. With ICLabel's cleaning or none, no electrode is significant.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
 - claim: supp1-cz-tracking-model
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:supp1-cz-tracking-model
   measured:
-  - 0.0074
-  - 0.0021
-  - -0.0002
-  assumed: true
-  notes: 'The auditory estimate is positive and within tolerance (0.0074, p = 0.027) and the visual one
-    is near zero (-0.0002, p = 0.94), but attention has no effect at Cz (0.0021, p = 0.84). With voltage
-    all parts hold: 0.0108, -0.0136 and -0.0002, with an intercept of 1.653 against the printed 1.743.
-    Question for the authors. Were the exponents computed from current density or voltage? The Methods
-    say current density, but voltage comes closer to the paper''s values. Differences come from the EEG
-    side, as the OSF exponents match those recomputed from the noise (r 0.95 and 0.99).'
+  - 0.0117
+  - -0.0121
+  - -0.0003
+  notes: 'All three estimates at Cz are within tolerance: auditory 0.0117 (p = 2.3e-05), attention -0.0121
+    (p = 0.032), visual -0.0003 (p = 0.92). The authors'' own exponents give 0.0119, -0.0132 and -0.0012,
+    with the printed t of 4.24 and 9940 observations. The printed intercept (1.743) and resting exponent
+    (-0.206) are not found with either (see the comparison with the authors'' exponents above).'
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
 - claim: supp2-oz-tracking-model
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:supp2-oz-tracking-model
   measured:
-  - 0.0063
-  - -0.03
-  - -0.0001
-  assumed: true
-  notes: Attention has the paper's effect (-0.030, p = 0.011), but the visual estimate (0.0063, p = 0.084)
-    is just below its tolerance (0.007 to 0.019) and not significant. Window ends that ignore the other
-    modality's target give p = 0.031 and 0.021. Not reproduced, as the criterion needs the visual effect.
-    Question for the authors. Which independent components were removed, and does the window end at the
-    first scheduled target of either modality? Differences come from the EEG side, as the OSF exponents
-    match those recomputed from the noise (r 0.95 and 0.99).
+  - 0.0122
+  - -0.0379
+  - 0.0055
+  notes: 'All three estimates at Oz are within tolerance: visual 0.0122 (p = 8.1e-05), attention -0.0379
+    (p = 1.2e-05), auditory 0.0055 (p = 0.074). The authors'' own exponents give 0.0129, -0.0401 and 0.0059,
+    the printed values.'
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
 - claim: fig4a-single-subject-auditory-tracking
   outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4a-single-subject-auditory-tracking
-  assumed: true
-  notes: The betas over the auditory tracking electrodes are positive (t(23) = 3.27, p = 0.0034, d = 0.67,
-    15 of 24 participants; the paper has d = 1.03), and p is below 0.05 in every variant. Question for
-    the authors. Which independent components were removed, and does the window end at the first scheduled
-    target of either modality?
+  notes: The betas over the auditory tracking electrodes are positive (t(23) = 4.52, p = 0.00015, d =
+    0.92, 20 of 24 participants; the paper has d = 1.03), in every variant. The authors' own exponents
+    give d = 1.03.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
 - claim: fig4a-single-subject-visual-tracking
   outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4a-single-subject-visual-tracking
-  assumed: true
-  notes: 'The betas over the visual tracking electrodes are positive (t(23) = 2.10, p = 0.047, d = 0.43,
-    17 of 24 participants; the paper has d = 0.79). The result is marginal: with the 0.25 Hz resolution
-    of the authors'' script p = 0.12. The Methods'' 0.5 Hz is adopted as an assumption. Reproduced, as
-    resting on it. Question for the authors. Which independent components were removed, and does the window
-    end at the first scheduled target of either modality?'
+  notes: The betas over the visual tracking electrodes are positive (t(23) = 3.67, p = 0.0013, d = 0.75,
+    19 of 24 participants; the paper has d = 0.79), in every variant that starts from the authors' cleaned
+    data. The authors' own exponents give d = 0.79. Without component removal p is 0.20.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
-  - The Methods' 0.5 Hz resolution is adopted over the script's 0.25 Hz, as the Methods come first; the
-    two give different outcomes.
 - claim: fig4s2-parameterization-fit
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4s2-parameterization-fit
   assumed: true
-  notes: The lowest mean R2 of an electrode is 0.648 (FT8) and 12 of 64 electrodes reach 0.84. Voltage
-    gives better fits (lowest 0.733, median 0.833) but does not reach the paper's value either. Question
-    for the authors. Were the exponents computed from current density or voltage? The Methods say current
-    density, but voltage comes closer to the paper's values. Differences come from the EEG side, as the
-    OSF exponents match those recomputed from the noise (r 0.95 and 0.99).
+  notes: The lowest mean R2 of an electrode is 0.837 (FT9), and 62 of 64 electrodes reach 0.84. At the
+    0.25 Hz of the authors' script and deposited spectra the lowest is 0.842 and all 64 pass, as they
+    do for the authors' own fits. The Methods state 0.5 Hz, which decides here, and that value lies just
+    under the criterion. Poor fits cost 68 of 9979 trials (0.7%; the paper has 0.4%, and 39 trials, 0.4%,
+    in the authors' files). Question for the authors. The Methods give 0.5 Hz and the deposited spectra
+    have 0.25 Hz; which one do the reported results use?
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
+  - The Methods' 0.5 Hz resolution is adopted over the 0.25 Hz of the script and the deposited spectra,
+    as the Methods come first; the two give different outcomes.
 - claim: fig4b-interaction-topographies
   outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4b-interaction-topographies
-  assumed: true
-  notes: The mean interaction is positive over the tracking electrodes and higher than elsewhere for auditory
-    (0.58 against 0.18) and visual stimuli (1.08 against 0.98). The visual margin is small and turns over
-    at 0.25 Hz (1.13 against 1.19). No electrode passes Holm correction. Reproduced, as resting on the
-    Methods' 0.5 Hz. Question for the authors. Which independent components were removed, and does the
-    window end at the first scheduled target of either modality?
+  notes: The mean interaction is positive over the tracking electrodes and higher than elsewhere, for
+    auditory (1.15 against 0.82) and visual stimuli (1.05 against 0.66). It is so at 0.25 Hz and with
+    the authors' own exponents (1.61 against 0.99, 1.05 against 0.56). Only the dataset's rounded target
+    events reverse the visual one. No electrode passes Holm correction.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
-  - The Methods' 0.5 Hz resolution is adopted over the script's 0.25 Hz, as the Methods come first; the
-    two give different outcomes.
 - claim: fig4b-auditory-attention-improves-tracking
   outcome: not_reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4b-auditory-attention-improves-tracking
   assumed: true
-  notes: Auditory tracking is higher under auditory attention (0.031 against 0.014), but not significantly
-    (p = 0.20 and 0.18 in the two readings, d = 0.27 and 0.28). With the dataset's rounded target events
-    as window end p is 0.046 and 0.042. Question for the authors. Which independent components were removed,
-    and does the window end at the first scheduled target of either modality? Differences come from the
-    EEG side, as the OSF exponents match those recomputed from the noise (r 0.95 and 0.99).
+  notes: Auditory tracking is higher under auditory attention (0.050 against 0.027, 15 of 24 participants),
+    but not significantly (p = 0.125 and 0.119 in the two readings, d = 0.33). The outcome rests on the
+    resolution. At the 0.25 Hz of the authors' script and deposited spectra p is 0.051 and 0.048, with
+    the authors' own exponents 0.026 in both (d = 0.49), and with the dataset's recordings passed through
+    the recovered filter 0.046 and 0.042. The Methods state 0.5 Hz, which decides here. Question for the
+    authors. The Methods give 0.5 Hz and the deposited spectra have 0.25 Hz; which one do the reported
+    results use? The difference comes from the EEG side.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
+  - The Methods' 0.5 Hz resolution is adopted over the 0.25 Hz of the script and the deposited spectra,
+    as the Methods come first; the two give different outcomes.
 - claim: fig4b-visual-attention-no-improvement
   outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4b-visual-attention-no-improvement
-  assumed: true
-  notes: Visual tracking is not significantly higher under visual attention (0.039 against 0.015, t(23)
-    = 1.50, p = 0.15, d = 0.31), and no variant is significant. The direction is the paper's. Question
-    for the authors. Which independent components were removed, and does the window end at the first scheduled
-    target of either modality?
+  notes: Visual tracking is not significantly higher under visual attention (0.054 against 0.035, t(23)
+    = 0.94, p = 0.36, d = 0.19), and no variant is significant. The direction is the paper's.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
 - claim: fig4s7-tracking-controlled-for-performance
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4s7-tracking-controlled-for-performance
-  assumed: true
-  notes: 'With accuracy in the model no electrode is significant for either modality (best tracking electrodes:
-    FC2, corrected p = 0.39; POz, 0.064). This follows from the main tracking models, which find none
-    either. With voltage Cz, C2 and POz are significant. Question for the authors. Were the exponents
-    computed from current density or voltage? The Methods say current density, but voltage comes closer
-    to the paper''s values. Differences come from the EEG side, as the OSF exponents match those recomputed
-    from the noise (r 0.95 and 0.99).'
+  notes: With accuracy in the model three of the four auditory tracking electrodes (Cz, C1, C2; corrected
+    p 0.006 to 0.012) and all three visual ones (corrected p at most 0.0011) are significant. FC2 is just
+    above (p = 0.054). With ICLabel's cleaning no electrode passes for either modality.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
 - claim: methods-am-exponents-uncorrelated
   outcome: reproduced
@@ -516,47 +546,50 @@ outcomes:
   output: claim:fig4s1-erps-do-not-track-exponents
   assumed: true
   seed_sensitive: true
-  notes: Auditory exponents have no cluster (lowest p = 0.51). For visual exponents a positive cluster
-    over P7 from 240 to 368 ms has p = 0.048 under the claim's seed and 0.052 to 0.064 under the four
-    others, so the outcome depends on the seed. With current density over the same range p is 0.001; over
-    4 s no cluster is significant. Not reproduced, by a hair for voltage. p of the visual positive cluster
-    under the five seeds is 0.048, 0.052, 0.056, 0.056 and 0.064; the claim would be reproduced under
-    the last four. Question for the authors. Which time range and cluster settings were used, and on voltage
-    or current density? Differences come from the EEG side, as the OSF exponents match those recomputed
-    from the noise (r 0.95 and 0.99).
+  notes: Auditory exponents have no cluster (lowest p = 0.23), but for visual exponents a negative cluster
+    around FC1 from 244 to 364 ms has p = 0.049 under the claim's seed. Under the four other seeds it
+    is 0.049, 0.063, 0.051 and 0.057, and 0.050 with 10000 permutations, so the result sits on the threshold.
+    Current density over the same range is clear (p = 0.002 and 0.008), and over 4 s no cluster is significant.
+    Not reproduced, by a hair for voltage. The claim would be reproduced under three of the five seeds.
+    Question for the authors. Which time range and cluster settings were used, and on voltage or current
+    density?
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Voltage, the Methods' word, is adopted over current density, and 0 to 600 ms is the main range.
 - claim: fig4s6-exponent-models-fit-better
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4s6-exponent-models-fit-better
   assumed: true
-  notes: Power models are significantly better at two to four electrodes in each of the three comparisons,
-    so reading (a) fails throughout. Reading (b) holds for auditory exponents against alpha power only;
-    against low-frequency power the exponent model is worse at C2 (auditory) and at Oz and O2 (visual).
-    No comparison meets both readings and neither reading holds in all three. An alpha peak is missing
-    in 38.0% of trials and electrodes (the paper has 11.2%). Question for the authors. How was a p-value
-    formed for models with equal numbers of parameters? Differences come from the EEG side, as the OSF
-    exponents match those recomputed from the noise (r 0.95 and 0.99).
+  notes: At the tracking electrodes the exponent model has the higher log-likelihood in all three comparisons
+    (reading b), by 1.75 or more. Reading (a) holds for auditory exponents against low-frequency power
+    only. Alpha power is significantly better at Fp1 and POz for auditory exponents, and low-frequency
+    power at 25 electrodes for visual ones, none of them a visual tracking electrode. An alpha peak is
+    missing in 24.1% of trials and electrodes, and in 22.9% of the authors' own fits (the paper has 11.2%).
+    Question for the authors. How was a p-value formed for models with equal numbers of parameters?
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - The likelihood ratio of models with equal numbers of parameters is taken against chi-squared with
     one degree of freedom, the claims file's choice.
@@ -565,164 +598,184 @@ outcomes:
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4s6-alpha-visual-one-electrode
   assumed: true
-  notes: By the likelihood ratio alpha power is better at 16 electrodes, among them Oz, a tracking electrode.
-    By the main effect of alpha the only electrode is Oz (corrected p = 0.003). A tracking electrode passes
-    under both readings. An alpha peak is missing in 38.0% of trials and electrodes (the paper has 11.2%).
-    Question for the authors. How was a p-value formed for models with equal numbers of parameters? Differences
-    come from the EEG side, as the OSF exponents match those recomputed from the noise (r 0.95 and 0.99).
+  notes: By the likelihood ratio alpha power is better at 29 electrodes and not at one, though at no tracking
+    electrode; by the main effect of alpha 17 electrodes pass, among them POz, a tracking electrode. The
+    authors' own fits give 32 and 15 electrodes, POz again among the latter. By the letter of the criterion
+    reading (a) alone would give partially reproduced and reading (b) not reproduced. The second is kept,
+    because the claim is about one electrode only. Question for the authors. How was a p-value formed
+    for models with equal numbers of parameters? The difference comes from the EEG side.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - The likelihood ratio of models with equal numbers of parameters is taken against chi-squared with
     one degree of freedom, the claims file's choice.
+  - The two readings give different outcomes by the letter of the criterion; reading (b), under which
+    a tracking electrode passes, is adopted, as the claim is about one electrode outside the tracking
+    cluster.
 - claim: fig5a-pls-latent-variable
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig5a-pls-latent-variable
   assumed: true
-  notes: The first latent variable has p = 0.073 (0.066 to 0.076 over the five seeds) with the behaviour
-    of the Methods. No other is significant, and the bootstrap ratio is higher at frontal electrodes (1.24
-    against 0.75). With the behaviour of the authors' script p is 0.010. Not reproduced under the Methods'
-    definition. p under the five seeds is 0.073, 0.068, 0.076, 0.073 and 0.066. Question for the authors.
-    Which definition of behaviour does Figure 5 use, that of the Methods or of the script? Differences
-    come from the EEG side, as the OSF exponents match those recomputed from the noise (r 0.95 and 0.99).
+  notes: By the paper's test the first latent variable has p = 0.027 (0.019 to 0.027 over the five seeds)
+    with the behaviour of the Methods, no other is significant, and the bootstrap ratio is higher at frontal
+    and fronto-central electrodes (1.65 against 0.72). This is not evidence for a relation. The toolbox
+    rotates each permuted solution to the original one, and with that rotation 82% of 400 data sets with
+    unrelated behaviour have p below 0.05; without it 4% do. Without it p is 0.21 here and 0.18 with the
+    authors' own exponents. The criterion asks for the paper's test, so the claim is reproduced in that
+    sense only. With the behaviour of the authors' script p is 0.070 here and 0.046 with their exponents.
+    p under the five seeds is 0.027, 0.026, 0.024, 0.023 and 0.019. Question for the authors. Which definition
+    of behaviour does Figure 5 use, that of the Methods or of the script?
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Behaviour follows the Methods; the main script's definitions are a variant. Permutations are rotated
-    to the original solution as in the PLS toolbox the script calls.
+    to the original solution as in the source of the PLS toolbox the script calls (read, not run).
 - claim: fig5b-latent-correlations
   outcome: partially_reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig5b-latent-correlations
   measured:
-  - 0.45
-  - 0.263
+  - 0.571
+  - 0.393
   assumed: true
-  notes: Auditory tracking correlates with latent performance (rho = 0.450, p = 0.027, within tolerance
-    of 0.49) and visual tracking less so (rho = 0.263, p = 0.21). With the script's behaviour the values
-    are 0.475 and 0.490, both with p below 0.05. The latent variable itself is not significant here. The
-    values do not change over the five seeds by more than 0.01 (interval bounds by up to 0.03). The question
-    on the definition of behaviour is that of fig5a-pls-latent-variable. Differences come from the EEG
-    side, as the OSF exponents match those recomputed from the noise (r 0.95 and 0.99).
+  notes: 'Auditory tracking correlates with latent performance (rho = 0.571, p = 0.004, above the tolerance
+    of 0.441 to 0.539) and visual tracking less so (rho = 0.393, p = 0.057). The authors'' exponents with
+    their script''s behaviour and ranked scores give 0.491 and 0.434, the printed values. These correlations
+    are fitted, not tested: with unrelated behaviour at least one of the two has p below 0.05 in 99% of
+    400 data sets, and both in 56%. Question for the authors. Which definition of behaviour does Figure
+    5 use, that of the Methods or of the script?'
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Behaviour follows the Methods; the main script's definitions are a variant. Permutations are rotated
-    to the original solution as in the PLS toolbox the script calls.
+    to the original solution as in the source of the PLS toolbox the script calls (read, not run).
 - claim: fig5a-auditory-tracking-and-performance
   outcome: partially_reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig5a-auditory-tracking-and-performance
   measured:
-  - 0.42
-  - 0.07
-  - -0.44
+  - 0.56
+  - -0.3
+  - -0.55
   assumed: true
-  notes: Stronger auditory tracking goes with faster auditory responses (0.42, interval 0.24 to 0.83)
-    and slower visual responses (-0.44, -0.84 to -0.25), both within tolerance. The relation to visual
-    accuracy is absent (0.07, -0.41 to 0.57). The values do not change over the five seeds by more than
-    0.01 (interval bounds by up to 0.03). The question on the definition of behaviour is that of fig5a-pls-latent-variable.
-    Differences come from the EEG side, as the OSF exponents match those recomputed from the noise (r
-    0.95 and 0.99).
+  notes: Stronger auditory tracking goes with faster auditory responses (0.56, interval 0.40 to 0.85)
+    and slower visual responses (-0.55, -0.85 to -0.39). The relation to visual accuracy has the paper's
+    sign (-0.30) and an interval that includes zero (-0.70 to 0.20). The latent variable behind these
+    values does not stand up to a valid test (see fig5a-pls-latent-variable). The question on the definition
+    of behaviour is that of fig5a-pls-latent-variable.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Behaviour follows the Methods; the main script's definitions are a variant. Permutations are rotated
-    to the original solution as in the PLS toolbox the script calls.
+    to the original solution as in the source of the PLS toolbox the script calls (read, not run).
 - claim: fig5a-visual-tracking-and-performance
   outcome: partially_reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig5a-visual-tracking-and-performance
   measured:
-  - 0.47
-  - 0.14
+  - 0.23
+  - 0.36
   assumed: true
-  notes: Visual tracking goes with visual accuracy (0.47, interval 0.15 to 0.79) and has a positive but
-    uncertain relation to visual response speed (0.14, -0.15 to 0.66). Neither auditory measure has an
-    interval that excludes zero. The values do not change over the five seeds by more than 0.01 (interval
-    bounds by up to 0.03). The question on the definition of behaviour is that of fig5a-pls-latent-variable.
-    Differences come from the EEG side, as the OSF exponents match those recomputed from the noise (r
-    0.95 and 0.99).
+  notes: Visual tracking goes with faster visual responses (0.36, interval 0.12 to 0.77), and with visual
+    accuracy with an interval that includes zero (0.23, -0.16 to 0.69). It also goes with slower auditory
+    responses (-0.36, -0.76 to -0.12), where the paper has no significant relation. The latent variable
+    behind these values does not stand up to a valid test (see fig5a-pls-latent-variable). The question
+    on the definition of behaviour is that of fig5a-pls-latent-variable.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Behaviour follows the Methods; the main script's definitions are a variant. Permutations are rotated
-    to the original solution as in the PLS toolbox the script calls.
+    to the original solution as in the source of the PLS toolbox the script calls (read, not run).
 - claim: fig3s1-visual-attention-oz-erp
   outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig3s1-visual-attention-oz-erp
-  assumed: true
-  notes: The response at Oz is larger under visual attention from 82 to 138 ms (29 significant points,
-    lowest corrected p = 0.0008, 8.5 against 6.5 microvolts, 22 of 24 participants). It holds for voltage
-    in both time ranges and for current density from 0 to 600 ms; for current density over -500 ms to
-    4 s the lowest corrected p is 0.058. Voltage, the word of the Methods, is adopted.
+  notes: The response at Oz is larger under visual attention at all 36 time points from 80 to 150 ms (lowest
+    corrected p = 0.00014 at 132 ms, 2.58 against 1.97 microvolts, 23 of 24 participants). It holds for
+    voltage and current density in both time ranges, and with ICLabel's cleaning.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Voltage, the Methods' word, is adopted over current density, and 0 to 600 ms is the main range.
 - claim: fig3s1-no-attention-effect-cz-erp
@@ -730,116 +783,129 @@ outcomes:
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig3s1-no-attention-effect-cz-erp
   assumed: true
-  notes: No time point differs at Cz after correction in any reading (lowest corrected p = 0.07 for voltage
-    from 0 to 600 ms; largest difference 0.87 microvolts at 600 ms).
+  notes: No time point from 0 to 600 ms differs at Cz after correction (lowest corrected p = 0.34 for
+    voltage; largest difference 0.18 microvolts at 600 ms). Over -500 ms to 4 s, the reading that does
+    not decide, 957 time points differ for voltage (largest difference 0.48 microvolts at 3252 ms) and
+    262 for current density, none of them from 80 to 150 ms.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Voltage, the Methods' word, is adopted over current density, and 0 to 600 ms is the main range.
 - claim: alpha-attention-main-effect
   outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:alpha-attention-main-effect
-  assumed: true
-  notes: Alpha power is higher under auditory attention (F(1,92) = 35.4, p = 4.7e-08, 22 of 24 participants;
-    the paper has F = 20.3). The script fills trials without a peak with linear power, whose size depends
-    on the unit of the current density. FieldTrip's unit (mm) makes it negligible, and the version on
-    one scale agrees (F = 39.1); in units of a unit sphere the test fails (p = 0.32), as it does with
-    linear voltage (p = 0.38). Reproduced, as resting on the unit. Question for the authors. Which unit
-    did the current density have when linear power was substituted for missing alpha peaks?
+  notes: Alpha power is higher under auditory attention (F(1,92) = 35.91, p = 4e-08; F(1,23) = 34.42;
+    21 of 24 participants; the paper has F = 20.3). It holds in every variant that starts from the authors'
+    cleaned data, whatever the unit and with both parts on one scale (F = 36.73). The script fills trials
+    without a peak with linear power. In the unit of the authors' spectra (a sphere of radius 1) that
+    is small in cleaned data (median 0.047) but not in recordings with artifacts, where the test fails
+    (p = 0.32).
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Unit of the current density. It scales the linear power that the script substitutes when a trial has
-    no alpha peak. Assumed, millimetres (radius 95 mm), the unit FieldTrip's ft_scalpcurrentdensity.m
-    says it assumes. With a unit sphere, or linear voltage, the test fails.
+    no alpha peak. That of the authors' deposited spectra is used, a sphere of radius 1. The test also
+    holds in millimetres, with voltage and with both parts on one scale.
 - claim: alpha-attention-roi-interaction
   outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:alpha-attention-roi-interaction
-  assumed: true
-  notes: The increase is larger at occipital (0.107) than at central electrodes (0.027), F(1,92) = 23.3,
-    p = 5.4e-06, 20 of 24 participants. The dependence on the unit is that of the main effect. Reproduced,
-    as resting on the unit. Question for the authors. Which unit did the current density have when linear
-    power was substituted for missing alpha peaks?
+  notes: The increase is larger at occipital (0.115) than at central electrodes (0.056), F(1,92) = 12.81,
+    p = 0.00055; F(1,23) = 12.28; 18 of 24 participants. It holds in every variant that starts from the
+    authors' cleaned data, and with both parts on one scale (F = 15.28).
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Unit of the current density. It scales the linear power that the script substitutes when a trial has
-    no alpha peak. Assumed, millimetres (radius 95 mm), the unit FieldTrip's ft_scalpcurrentdensity.m
-    says it assumes. With a unit sphere, or linear voltage, the test fails.
+    no alpha peak. That of the authors' deposited spectra is used, a sphere of radius 1. The test also
+    holds in millimetres, with voltage and with both parts on one scale.
 - claim: alpha-and-exponent-attention-effects-uncorrelated
   outcome: not_reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:alpha-and-exponent-attention-effects-uncorrelated
-  assumed: true
-  notes: The attention effects on alpha power and exponents correlate across participants at FC1 (rho
-    = 0.75, corrected p = 0.001) and AF4. The lowest corrected p of the paper is 0.15. Without component
-    removal and with voltage no electrode passes (lowest 0.117 and 0.065). Question for the authors. Which
-    independent components were removed? The outcome changes when none is. Differences come from the EEG
-    side, as the OSF exponents match those recomputed from the noise (r 0.95 and 0.99).
+  notes: The attention effects on alpha power and exponents correlate across participants at Pz (rho =
+    0.69, corrected p = 0.011), FT8 and P2. At 0.25 Hz they do at Pz and P2. With the authors' own exponents
+    and peaks no electrode passes and the lowest corrected p is 0.149, the paper's 0.15; none passes either
+    with the dataset's recordings passed through the recovered filter (0.113). So small differences between
+    fits decide this result. The difference comes from the EEG side.
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - End of the analysed window. The Methods give "the appearance of a target sound" and "Trials during
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Current density follows FieldTrip's default spline with the EasyCap spherical positions, as the dataset
     has no electrode positions. Spectra use pwelch's default of eight segments, as the Methods give no
-    window length. A window of 2 s, a resolution of 0.25 Hz and voltage are variants.
+    window length. The authors' deposited spectra agree with this (r 0.988 to 0.994). A window of 2 s,
+    a resolution of 0.25 Hz and voltage are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Unit of the current density. It scales the linear power that the script substitutes when a trial has
-    no alpha peak. Assumed, millimetres (radius 95 mm), the unit FieldTrip's ft_scalpcurrentdensity.m
-    says it assumes. With a unit sphere, or linear voltage, the test fails.
+    no alpha peak. That of the authors' deposited spectra is used, a sphere of radius 1. The test also
+    holds in millimetres, with voltage and with both parts on one scale.
 - claim: fig4s3-trf-shapes
   outcome: partially_reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4s3-trf-shapes
   measured: 4
   assumed: true
-  notes: Visual response functions are more consistent across participants than auditory ones (0.46 against
-    0.10), with a peak at 132 ms. The auditory function peaks at 4 ms and not near 200 ms at a ridge parameter
-    of 1000 or less. With a much larger one (1e6) it peaks between 140 and 228 ms. Question for the authors.
-    Which lags, scaling and ridge parameter were used, and how did the bins enter the model of Figure
-    4 supplement 5? Differences come from the EEG side, as the OSF exponents match those recomputed from
-    the noise (r 0.95 and 0.99).
+  notes: Visual response functions are more consistent across participants than auditory ones (0.44 against
+    0.28), with a peak at 132 ms, but the auditory function is highest at 4 ms and not near 200 ms. This
+    is the function at a ridge parameter of 1000 or less, with lags from 0 to 500 ms, 0 to 300 ms or 0
+    to 800 ms. With lags from -100 ms it is highest at -96 ms, the edge again, so the 4 ms are an edge
+    effect and not a peak. At 1e5 and 1e6 the auditory function peaks at 212 to 224 ms, near the paper's
+    200 ms, but the paper's range ends at 1000. The visual peak stays at 128 to 136 ms throughout. Question
+    for the authors. Which lags, scaling and ridge parameter were used, and how did the bins enter the
+    model of Figure 4 supplement 5?
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Lags 0 to 500 ms, trials from noise onset to 4 s, stimulus and EEG z-scored per participant, one model
     per modality. The Methods give none of these. The scaling sets the weight of the ridge parameter.
@@ -848,42 +914,44 @@ outcomes:
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4s4-backward-model-visual-only
   assumed: true
-  notes: Tested in each participant, the visual stimulus is reconstructed in 24 of 24 (mean r = 0.12)
-    and the auditory in 4 of 24. Over participants the auditory correlation is also above zero (t(23)
-    = 5.87) but very small (mean r = 0.004). The Methods describe the test within participants, so that
-    reading is adopted as an assumption. Against the previous trial's stimulus the correlations are about
-    0.001 to 0.002. Reproduced, as resting on it. Question for the authors. How were the 24 tests summed
-    up?
+  notes: The visual stimulus is reconstructed in 24 of 24 participants (mean r = 0.093, t(23) = 7.08,
+    p = 3.2e-07) and the auditory in 2 of 24 (mean r = 0.0017, t(23) = 1.86, p = 0.076). Both readings
+    of the test now agree. At a ridge parameter of 1e5, outside the paper's range, the auditory one is
+    significant over participants (r = 0.007, 10 of 24). Against the previous trial's stimulus no participant
+    passes. Question for the authors. Which lags, scaling and ridge parameter were used, and how did the
+    bins enter the model of Figure 4 supplement 5?
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Lags 0 to 500 ms, trials from noise onset to 4 s, stimulus and EEG z-scored per participant, one model
     per modality. The Methods give none of these. The scaling sets the weight of the ridge parameter.
-  - Reading (a), a test within each participant, is adopted, as the Methods describe the t-test over trials.
   - Fitted at 62.5 Hz with the ridge parameter divided by four, which keeps a stimulus below 20 Hz.
 - claim: fig4s5-canonical-trf-predicts-exponents
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_waschke_2021.ipynb
   output: claim:fig4s5-canonical-trf-predicts-exponents
   measured:
-  - 0.315
-  - 0.439
+  - 0.302
+  - 0.498
   assumed: true
-  notes: Predicted exponents rise with the stimulus exponents in all 24 participants for both modalities.
-    With raw exponents the slopes are 0.315 (auditory, within tolerance of 0.37) and 0.439 (visual, just
-    below the tolerance of 0.45 to 0.73); z-scored they are 0.66 and 0.90. Counting the bins 1 to 4 gives
-    0.278 and 0.531, both within tolerance, but that is not a reading the criterion names. Question for
-    the authors. Which lags, scaling and ridge parameter were used, and how did the bins enter the model
-    of Figure 4 supplement 5? Differences come from the EEG side, as the OSF exponents match those recomputed
-    from the noise (r 0.95 and 0.99).
+  notes: 'With raw exponents both slopes are within tolerance: 0.302 for auditory (0.37 +- 0.16) and 0.498
+    for visual stimuli (0.59 +- 0.14), and predicted exponents rise with the stimulus exponents in all
+    24 participants for both. Z-scored, the other reading, the slopes are 0.639 and 0.911, both out of
+    tolerance. Counting the bins 1 to 4 gives 0.266 and 0.611, but the criterion does not name that reading
+    and it does not decide. Question for the authors. Which lags, scaling and ridge parameter were used,
+    and how did the bins enter the model of Figure 4 supplement 5?'
   deviations:
   - Artifact components. The Methods chose them by eye ("Components were rejected based on power spectra,
-    time-series, topography and dipole fit") and no list is deposited. Assumed, components that ICLabel
-    calls eye, heart, muscle or channel noise with a probability of 0.9 or more, from an extended infomax
-    decomposition (8.0 of 63 per participant). The variant without removal is shown.
+    time-series, topography and dipole fit") and no list is deposited. The authors' cleaned epochs (OSF
+    6qbgu) are used in place of a new cleaning, as the claims file prefers preprocessed data deposited
+    by the authors. link-osf-epochs shows that they are the dataset's recordings after a fixed spatial
+    filter. Cleaning with ICLabel, no cleaning, and the recordings passed through the recovered filter
+    are variants.
   - Trials in the authors' deposited list of rejected trials (OSF asv7p) are left out.
   - Lags 0 to 500 ms, trials from noise onset to 4 s, stimulus and EEG z-scored per participant, one model
     per modality. The Methods give none of these. The scaling sets the weight of the ridge parameter.
@@ -891,8 +959,8 @@ outcomes:
     which the target appeared within 500 ms after trial start were excluded (1.5% ± 0.3% of trials)".
     Taken as the first scheduled target or catch time of either modality from the authors' behaviour files,
     with 500 ms counted from the start of the window at 600 ms. This leaves out 1.47 ± 0.29% of trials;
-    the other six readings give 0.58 to 5.10%. The dataset's own target events are rounded to whole seconds
-    and are a variant.
+    the other six readings give 0.58 to 5.10%. The authors' deposited spectra are empty for the same trials
+    in all 24 participants. The dataset's own target events are rounded to whole seconds and are a variant.
   - Bins enter as their mean exponent, over single trials.
 findings:
 - kind: metadata_error
@@ -919,7 +987,8 @@ findings:
   statement: In 8 of 24 recordings (participants 1, 3, 5, 6, 7, 10, 11, 12) electrodes 33 to 64 are named
     only by their number, in channels.tsv and in the .set file. The pattern of correlations between channels
     is consistent with the order of the other 16 recordings, only just so in participant 3 (0.32 against
-    a maximum of 0.28 over 200 shuffles).
+    a maximum of 0.28 over 200 shuffles). The authors' cleaned epochs on OSF (6qbgu) list the labels,
+    in the usual order in all 24.
   severity: major
   notebook: reproduce_waschke_2021.ipynb
   output: finding-channel-names
@@ -944,42 +1013,41 @@ findings:
   notebook: reproduce_waschke_2021.ipynb
   output: finding-exponent-codes
 - kind: methods_unavailable
-  statement: Which independent components were removed from each recording? The Methods say they were
-    chosen by eye and no list is deposited. With ICLabel's choice and with none removed, the interaction
-    of Figure 3B, the central effect and the correlation of alpha and exponent effects differ in outcome.
+  statement: Which independent components were removed from each recording, and how many? The Methods
+    say they were chosen by eye and no list is deposited. The authors' cleaned epochs (OSF 6qbgu) keep
+    10 to 27 of 63 dimensions (median 16), so about three quarters of the dimensions were removed, which
+    the Methods do not say. With ICLabel's cleaning, or none, the tracking electrodes of Figure 4A are
+    not significant.
+- kind: code_mismatch
+  statement: The Methods state spectra at 0.5 Hz resolution. The main script and the deposited spectra
+    have 0.25 Hz. The mean R2 of every electrode is above 0.84 only at 0.25 Hz (lowest 0.842 against 0.837),
+    and the effect of attention on auditory tracking has p = 0.051 at 0.25 Hz and 0.125 at 0.5 Hz.
 - kind: methods_unavailable
-  statement: Were the spectra computed from current density, as the Methods say, or from voltage? With
-    voltage the model at Cz has an intercept of 1.653 (printed 1.743) against 1.225 with current density,
-    an attention estimate of -0.0136 (printed -0.013) against 0.0021, a standard error of 0.0028 for the
-    auditory estimate, the size of the printed interval, and 9555 observations (printed 9940) against
-    9003. Three of the four auditory tracking electrodes are then significant.
+  statement: The Methods do not say that the analysed window ends at the first scheduled target or catch
+    time of either modality, or that the 500 ms are counted from the start of the window. This reading
+    gives the printed 1.5 ± 0.3% of excluded trials (1.47 ± 0.29%) and the trials that are empty in the
+    authors' deposited spectra. Is it right?
 - kind: methods_unavailable
-  statement: Does the analysed window end at the first scheduled target or catch time of either modality,
-    and are the 500 ms counted from the start of the window? The Methods do not say. This reading gives
-    the printed 1.5 ± 0.3% of excluded trials (1.47 ± 0.29%) and leaves 9979 trials, from which 0.4% of
-    poor fits leads to the printed 9940. How were poor fits dropped, by trial at all electrodes as in
-    the script, or singly?
-- kind: methods_unavailable
-  statement: Open settings that bear on outcomes. The length of the Welch window; the unit of the current
-    density when linear alpha power is substituted; how a p-value was formed for models with equal numbers
+  statement: Open settings that bear on outcomes. How a p-value was formed for models with equal numbers
     of parameters (Figure 4 supplement 6); the time range, signal and cluster settings of Figure 4 supplement
     1; the lags, scaling and ridge parameter of the response functions and how the 24 backward model tests
     were summed up; the five central electrodes of Figure 1.
 - kind: code_mismatch
   statement: The main script fills trials without an alpha peak with mean linear power, while the peaks
     are heights in log10 units above the aperiodic fit. The two are on different scales, and the alpha
-    attention effect depends on the unit of the signal (F(1,92) = 35.4 in millimetres, 1.0 for a unit
-    sphere).
+    attention effect can depend on the signal. In the authors' cleaned data the test holds (F(1,92) =
+    35.91), and in recordings cleaned with ICLabel it fails in the same unit (F = 1.01).
 - kind: code_mismatch
   statement: In the main script's ANOVA table the columns named Attention and ROI hold each other's values
     and are not centred, so the F it stores for attention is another contrast, close to the interaction.
-    The paper prints 12.98 and 12.91; here the script's term gives 4.11 and the interaction 4.09, while
-    the main effect of attention is 12.57.
+    The paper prints 12.98 and 12.91. On the authors' own exponents the script's term gives 12.49 and
+    the interaction 12.42, while the main effect of attention is 29.90.
 - kind: code_mismatch
   statement: The behavioural measures of the partial least squares differ between the Methods (accuracy
     after its own modality's final depth, mean speed) and MAVIS_run_PLS.m with the main script (logit
-    accuracy after both depths, median speed after depth). The first latent variable has p = 0.073 with
-    the first and 0.010 with the second.
+    accuracy after both depths, median speed after depth). On the authors' own exponents the printed latent
+    correlations (0.49 and 0.43) are found with the script's behaviour (0.491 and 0.434) and not with
+    that of the Methods (0.564 and 0.468).
 - kind: code_mismatch
   statement: The main script sets cfg.minbchann = 3 for the cluster test. FieldTrip's option is minnbchan,
     so the setting has no effect.
@@ -989,3 +1057,286 @@ findings:
 - kind: paper_inconsistency
   statement: The paper gives five participants per drug in the Methods' first paragraph and four per condition
     in its statistics paragraph.
+- kind: other
+  about: paper
+  statement: The permutation test of the partial least squares does not hold its error rate. The toolbox
+    rotates each permuted solution to the original one before comparing singular values. With 24 participants,
+    the electrode correlations of the real betas and unrelated behaviour, the first latent variable has
+    p below 0.05 in 82% of 400 simulated data sets, and in 4% without the rotation. At least one of the
+    two latent correlations has p below 0.05 in 99%. The paper's p of the latent variable and its latent
+    correlations are therefore no evidence for a relation.
+- kind: paper_inconsistency
+  statement: Supplementary files 1 and 2 print an intercept of 1.743 at Cz and resting exponent effects
+    of -0.206 (t = -1.17) and 0.001 (t = 0.005). The authors' deposited exponents give every other printed
+    estimate, but an intercept of 1.443 at Cz and resting exponent effects that are positive and significant
+    (t = 7.6 and 10.1). Which resting exponents entered the printed models?
+- kind: paper_inconsistency
+  statement: The paper says that no alpha peak was found in 11.2% of trials. In the authors' deposited
+    fits none lies between 8 and 12 Hz in 22.9% of trials and electrodes.
+verifications:
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    modules and the claims file, with the paper. The verifier queried OpenNeuro, Zenodo and OSF, opened
+    three of the authors' 24 fit files and tested the helpers on synthetic input. Its report is transcripts/waschke-2021/verifier-1-report.md.
+    Replies to the problems that are not about one claim. Problem 1 (the authors' processed data were
+    unused), right. The main reading now starts from their cleaned epochs, tested by link-osf-epochs,
+    and every EEG claim but those on evoked potentials and response functions is also run on their own
+    fits. Problem 3 (exponents differ from the authors'), right, and ICLabel's cleaning was the cause.
+    Per participant the exponents correlate with the deposited ones with a median of 0.95 now and 0.44
+    with ICLabel. This also answers the question whether ICLabel's cleaning mattered; maps and spectra
+    of the components it removed were not made, as it is now only a variant. Problem 4 (small margins),
+    10000 permutations added for the cluster tests. Problem 8 (channel order), the authors' files list
+    the labels in the usual order in all 24 participants. Problem 9 (10.0 ± 6.8 rejected trials against
+    5 ± 7), now said in the notebook; it was finding 15 already. Problem 10 (the anaesthesia claims are
+    labelled data dataset), left as the protocol asks for data that are not public. Not done, the PLS
+    toolbox itself was not run, as it needs MATLAB; its source was read. Finding 8 of the first version,
+    which suggested that the spectra come from voltage, was wrong and is replaced in its place.
+  results:
+  - claim: link-osf-trials
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 21: all 24 participants pass every test; the largest clock residual is 1.61 ms.'
+    response: No change. A second link claim, link-osf-epochs, tests the authors' cleaned epochs against
+      the recordings (problem 1).
+  - claim: fig1b-propofol-increases-exponent
+    agrees: true
+    outcome: blocked
+    reason: Zenodo 806176 is restricted and lists no files; ds004010 has no anaesthesia recordings.
+    response: No change.
+  - claim: fig1b-ketamine-decreases-exponent
+    agrees: true
+    outcome: blocked
+    reason: Same.
+    response: No change.
+  - claim: fig1a-anaesthesia-oscillatory-power
+    agrees: true
+    outcome: blocked
+    reason: Same.
+    response: No change.
+  - claim: fig1s2-anaesthesia-topography
+    agrees: true
+    outcome: blocked
+    reason: Same.
+    response: No change.
+  - claim: fig2c-visual-more-accurate
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 23: 70.4% against 73.2%, t = 5.16, p = 3e-5; reading (b) agrees.'
+    response: No change.
+  - claim: fig3b-attention-main-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 27: F(1,92) = 12.57, p = 0.0006; F(1,23) = 12.05, p = 0.002. Exponents are lower under
+      visual attention, and all variants agree.'
+    response: Outcome unchanged with the authors' cleaned epochs (problem 1); numbers updated.
+  - claim: fig3b-attention-roi-interaction
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 29: the direction is right, but p = 0.046 under form (a) and 0.060 under form (b). The
+      criterion does not say which decides. If the Methods'' form decides, it is barely reproduced.'
+    response: Both forms of the test now have p below 0.05 (0.0013 and 0.0034), so the outcome no longer
+      depends on which one decides.
+  - claim: fig3b-occipital-flattening
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 31: t = 4.60, p = 0.00013, d = 0.94 (paper 1.52).'
+    response: Outcome unchanged with the authors' cleaned epochs (problem 1); numbers updated.
+  - claim: fig3b-central-weaker-flattening
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 33: lower, and d = 0.26 against 0.94, but p = 0.21. Significant in "volt" and "noica".'
+    response: Outcome changed from partially reproduced to reproduced, because the analysis now starts
+      from the authors' cleaned epochs (problem 1). The effect is now significant (p = 0.014, d = 0.54).
+  - claim: fig3a-attention-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 35: no occipital positive cluster in any reading. The central negative cluster has p
+      = 0.047 to 0.074 over five seeds, below 0.05 in one.'
+    response: Added 10000 permutations (0.069 and 0.210) and the authors' own exponents. An occipital
+      positive cluster now forms but does not pass.
+  - claim: fig4a-auditory-tracking-electrodes
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 39: no electrode survives Holm (best FC2, p = 0.14). Voltage gives 3 of 4, which would
+      meet the criterion.'
+    response: Outcome changed from not reproduced to reproduced, because the analysis now starts from
+      the authors' cleaned epochs (problem 1). All four tracking electrodes are now significant, with
+      the largest t at Cz.
+  - claim: fig4a-visual-tracking-electrodes
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 41: none survives (POz, p = 0.20). POz passes in "volt" and "attended".'
+    response: Outcome changed from not reproduced to reproduced, because the analysis now starts from
+      the authors' cleaned epochs (problem 1). All three tracking electrodes are now significant, with
+      the largest t at POz.
+  - claim: supp1-cz-tracking-model
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 43: auditory +0.0074, p = 0.027, within tolerance. Attention is +0.002, p = 0.84, against
+      -0.013. Voltage meets every part.'
+    response: Outcome changed from partially reproduced to reproduced, because the analysis now starts
+      from the authors' cleaned epochs (problem 1). All three estimates are now within tolerance. The
+      suggestion that the paper used voltage was wrong and is removed; the authors' spectra come from
+      current density. A new cell sets intercepts, attention estimates and observations beside the printed
+      ones (problem 3).
+  - claim: supp2-oz-tracking-model
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 45: visual +0.0063, p = 0.084, just outside 0.013 ± 0.006.'
+    response: Outcome changed from not reproduced to reproduced, because the analysis now starts from
+      the authors' cleaned epochs (problem 1). All three estimates are now within tolerance (visual 0.0122,
+      p = 8.1e-05).
+  - claim: fig4a-single-subject-auditory-tracking
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 47: t = 3.27, p = 0.003, d = 0.67.'
+    response: Outcome unchanged with the authors' cleaned epochs (problem 1); numbers updated.
+  - claim: fig4a-single-subject-visual-tracking
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 49: t = 2.10, p = 0.047. Fragile: "quarter", "fixed" and "noica" fail.'
+    response: No longer marginal (p = 0.0013), and it holds at 0.25 Hz and with the fixed window.
+  - claim: fig4s2-parameterization-fit
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 51: lowest electrode 0.648, below the 0.756 needed for partial.'
+    response: Outcome changed from not reproduced to partially reproduced, because the analysis now starts
+      from the authors' cleaned epochs (problem 1). The lowest electrode is now 0.837. At 0.25 Hz it is
+      0.842, which would be reproduced; the Methods' 0.5 Hz is kept.
+  - claim: fig4b-interaction-topographies
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 53: auditory +0.58 against +0.18, visual +1.08 against +0.98. The visual margin is trivial
+      and reverses in "quarter" and "fixed".'
+    response: The visual margin is larger (1.05 against 0.66) and no longer reverses at 0.25 Hz or with
+      the fixed window.
+  - claim: fig4b-auditory-attention-improves-tracking
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 55: p = 0.199 (a) and 0.179 (b).'
+    response: Now p = 0.125 and 0.119. The notes say that it is 0.051 and 0.048 at 0.25 Hz and 0.026 with
+      the authors' own exponents.
+  - claim: fig4b-visual-attention-no-improvement
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 57: p = 0.148, in the paper''s direction.'
+    response: Outcome unchanged with the authors' cleaned epochs (problem 1); numbers updated.
+  - claim: fig4s7-tracking-controlled-for-performance
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 59: no electrode in either modality. Voltage has both.'
+    response: Outcome changed from not reproduced to reproduced, because the analysis now starts from
+      the authors' cleaned epochs (problem 1). Cz, C1, C2 and all three visual electrodes are now significant.
+  - claim: methods-am-exponents-uncorrelated
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 61: mean r = -0.009, p = 0.48.'
+    response: No change.
+  - claim: fig4s1-erps-do-not-track-exponents
+    agrees: false
+    outcome: reproduced
+    reason: 'Cell 93: auditory p > 0.5. The visual cluster has p = 0.048 to 0.064 over five seeds, mean
+      0.055. Current density gives p = 0.001.'
+    response: The disagreement stands. The outcome is that of the claim's own seed (protocol, step 3),
+      which again falls just below 0.05 (0.049, now a negative cluster), and the mean over seeds does
+      not decide. Added 10000 permutations (0.050). The record marks it as depending on the seed.
+  - claim: fig4s6-exponent-models-fit-better
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 65: power is significantly better somewhere in all three comparisons, so (a) fails throughout.
+      (b) holds only for auditory against alpha.'
+    response: Outcome changed from not reproduced to partially reproduced, because the analysis now starts
+      from the authors' cleaned epochs (problem 1). Reading (b) now holds in all three comparisons, and
+      both readings for auditory exponents against low-frequency power.
+  - claim: fig4s6-alpha-visual-one-electrode
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 67: (a) 16 electrodes, including Oz; (b) Oz only, which is a tracking electrode.'
+    response: No change of outcome, but by the likelihood ratio no tracking electrode passes any more
+      (29 others do); POz passes by the main effect. The notes say that reading (a) alone would give partially
+      reproduced.
+  - claim: fig5a-pls-latent-variable
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 71: p = 0.066 to 0.076 over seeds; the script variant gives 0.01. See B2.'
+    response: Outcome changed from not reproduced to reproduced, because the analysis now starts from
+      the authors' cleaned epochs (problem 1). The point is right and now shown in the notebook (problem
+      2). The toolbox source rotates as coded here. In 400 simulated data sets the rotated p is below
+      0.05 in 82%, the unrotated in 4%. The outcome changes because the criterion asks for the paper's
+      test, and the notes and summary say that it is no evidence. The unrotated p is 0.21.
+  - claim: fig5b-latent-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 73: auditory 0.450, p = 0.027, within tolerance; visual 0.263, p = 0.21. See B2.'
+    response: Outcome unchanged with new values. The simulation confirms the circularity (at least one
+      of the two below 0.05 in 99%, both in 56%), and the notes say so.
+  - claim: fig5a-auditory-tracking-and-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 75: both speed correlations (+0.42, -0.44) pass; visual accuracy is +0.07, the wrong
+      sign.'
+    response: Outcome unchanged; visual accuracy now has the paper's sign (-0.30) with an interval that
+      includes zero.
+  - claim: fig5a-visual-tracking-and-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 77: visual accuracy +0.47 passes; visual speed is +0.14, with an interval that includes
+      0.'
+    response: Outcome unchanged; now visual speed passes and visual accuracy has an interval that includes
+      zero.
+  - claim: fig3s1-visual-attention-oz-erp
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 89: voltage, 82 to 138 ms, larger under visual attention. Only current density over
+      the long range fails.'
+    response: Now holds in all readings, current density over the long range included.
+  - claim: fig3s1-no-attention-effect-cz-erp
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 91: lowest corrected p = 0.070; no reading is significant.'
+    response: Now p = 0.34. The long range, which does not decide, has significant points late in the
+      trial; the notes say so.
+  - claim: alpha-attention-main-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 79: F(1,92) = 35.4 and F(1,23) = 34.0, higher under auditory attention.'
+    response: The unit is no longer an assumption. The authors' deposited spectra are in units of a sphere
+      of radius 1, now used, and the test holds in millimetres too. The version on one scale is added
+      for voltage (F = 39.12) (problem 6).
+  - claim: alpha-attention-roi-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 81: F(1,92) = 23.3 and F(1,23) = 22.4, larger at occipital electrodes.'
+    response: As for alpha-attention-main-effect.
+  - claim: alpha-and-exponent-attention-effects-uncorrelated
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 83: FC1 (corrected p = 0.001) and AF4. None in "volt" or "noica".'
+    response: Outcome unchanged, now at Pz, FT8 and P2. With the authors' own exponents no electrode passes
+      (lowest 0.149, the paper has 0.15).
+  - claim: fig4s3-trf-shapes
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 95: visual functions are more consistent (0.46 against 0.10), but the auditory peak
+      is at 4 ms, not 200.'
+    response: Added ridge parameters of 1e4 and 1e5 and three other lag ranges (problem 5). The 4 ms are
+      at the edge of the range and move with it to -96 ms, and the notes now call them an edge effect.
+      Above the paper's range of ridge parameters the peak is at 212 to 224 ms.
+  - claim: fig4s4-backward-model-visual-only
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 97, ridge 1000: visual 24 of 24. Auditory is 4 of 24 under (a), not significant, but
+      p = 6e-6 under (b), with r = 0.004. Under (a) alone it is reproduced.'
+    response: The disagreement is settled by the new data. The auditory reconstruction is not significant
+      under (a) (2 of 24) or (b) (p = 0.076), so the assumption on the reading is dropped.
+  - claim: fig4s5-canonical-trf-predicts-exponents
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 99: both slopes are positive. Z-scored, 0.66 and 0.90 are both out of tolerance; raw,
+      0.315 is in and 0.439 is just out.'
+    response: Outcome changed from partially reproduced to reproduced, because the analysis now starts
+      from the authors' cleaned epochs (problem 1). With raw exponents both slopes are now within tolerance
+      (0.302 and 0.498), which is a reading of the criterion. The bins counted 1 to 4 do not decide, as
+      asked (problem 7).

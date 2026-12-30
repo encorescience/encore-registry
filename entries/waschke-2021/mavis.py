@@ -11,19 +11,22 @@ unless another is named; "main script" is MAVIS_reproduce_EEG_tracking_results.m
 - Decimation from 1000 to 500 Hz after the 100 Hz filter: a standard choice that cannot change a result
   (every measure lies below 100 Hz); it halves the memory.
 - Rejected trials: the authors' own list, MAVIS_deleted_trials.mat (OSF asv7p), as the claims file prefers.
-- Rejected independent components: ASSUMPTION. The Methods chose them by eye ("Components were rejected
-  based on power spectra, time-series, topography and dipole fit") and no list is deposited. ICLabel, the
-  classifier distributed with EEGLAB, is used on an extended infomax decomposition; components labelled eye,
-  heart, muscle or channel noise with a probability of 0.9 or more are removed (0.9 is EEGLAB's default for
-  flagging eye and muscle components; the classes are those of the Methods: "heartbeat, movement, eye
-  blinks or saccades and channel noise"). The variant without any removal is computed beside it.
+- Artifact components. The Methods chose them by eye and no list is deposited, but the authors' cleaned epochs
+  are (MAVIS_trlEEG_sub_*.mat, OSF 6qbgu, a component of wyzrg, the address in the Data availability). The claims
+  file prefers "preprocessed data or a rejection list deposited by the authors", so the main reading starts from
+  them. They hold -1 to 4 s from noise onset at 1000 Hz, average reference, the second before onset subtracted.
+  `spatial_link` shows that they are the dataset's recordings: one channels x channels matrix, fitted on some
+  trials, turns the recording into the epochs of the others. The reading "recording" applies that matrix to the
+  dataset's recordings. VARIANTS that use nothing but the dataset: "iclabel" (ICLabel, the classifier distributed
+  with EEGLAB, on an extended infomax decomposition; components labelled eye, heart, muscle or channel noise with
+  a probability of 0.9 or more are removed) and "noica" (no component removed).
+- "deposited": the authors' own exponents, peaks and fits (OSF jea95) with their spectra (udg4p), not recomputed.
 - Scalp current density: FieldTrip's default spherical spline (ft_scalpcurrentdensity.m and splint.m,
   release 20200409, which the main script names): order 4, 14 Legendre terms for 64 electrodes, lambda
   1e-5, conductivity 0.33. The dataset has no electrode positions; its eeg.json names EasyCap as the maker of
   the cap, and that maker's spherical positions (mne's "easycap-M1") are used. The current
-  density is computed for a sphere of radius 1; its unit bears only on the alpha power that the script
-  substitutes in linear units. `model.Study` scales that power to positions in millimetres, the unit
-  FieldTrip assumes ("trying to correct the units, assuming uV and mm", ft_scalpcurrentdensity.m).
+  density is computed for a sphere of radius 1. Its unit bears only on the alpha power that the script substitutes
+  in linear units, and the authors' deposited spectra are in this unit (notebook, "The authors' processed data").
 - Spectra: Welch with the defaults of MATLAB's pwelch, which the Methods name (Hamming window, eight segments
   with 50% overlap, no detrending), evaluated on the stated frequency grid, on the trial with a mirrored copy
   on each side, from 600 ms after noise onset to target onset (Methods). The Methods give no window length;
@@ -45,6 +48,7 @@ import io
 import os
 import struct
 import warnings
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -56,8 +60,9 @@ from scipy.signal import firwin, oaconvolve, welch
 DATASET, TAG = "ds004010", "1.0.0"
 SUBJECTS = [1, 3, 5, 6, 7] + list(range(10, 29))
 FS_RAW, FS = 1000, 500
-OSF_NODES = {"6sntb": "Stimuli", "asv7p": "Behaviour"}      # components of the project xchkq
-OSF_DIGEST = "8e892c0b50f48ebd542a94839c33a3c318583c0d93b58834a84ec4b1036d4875"          # of every path and SHA-256 below: pins them
+OSF_NODES = {"6sntb": "Stimuli", "asv7p": "Behaviour",      # components of the project xchkq
+             "6qbgu": "Epoched EEG", "udg4p": "Spectra", "jea95": "Spectral parameterization"}      # of its component wyzrg
+OSF_DIGEST = "4746bcb583e0a6006b95fa029f8209ab0ba85f67387408385b94d818fd609cfb"          # of every path and SHA-256 below: pins them
 CENTRAL = ["FC1", "FC2", "Fz", "C1", "C2", "Cz"]
 OCCIPITAL = ["PO3", "PO4", "POz", "O1", "O2", "Oz"]
 AUD_TRACK = ["FC2", "Cz", "C1", "C2"]      # channels 10, 14, 48, 49 of the main script
@@ -87,7 +92,7 @@ def snapshot_files():
 
 
 def osf_files():
-    """Every file of the authors' Stimuli and Behaviour components: path -> version, SHA-256, address."""
+    """Every file of the authors' five components used here: path -> version, SHA-256, address."""
     out = {}
 
     def walk(url):
@@ -113,6 +118,89 @@ def osf_mat(files, path):
     b = _get(files[path]["url"])
     assert hashlib.sha256(b).hexdigest() == files[path]["sha256"], path
     return sio.loadmat(io.BytesIO(b), squeeze_me=True)
+
+
+def _chunks(url, sha256, size=1 << 22, tries=6):
+    """The bytes of a large file in pieces, resumed where a connection breaks and checked at the end."""
+    h, n, fails = hashlib.sha256(), 0, 0
+    while True:
+        try:
+            with requests.get(url, timeout=120, stream=True, headers={"Range": f"bytes={n}-"} if n else {}) as r:
+                r.raise_for_status()
+                assert not n or r.status_code == 206
+                for c in r.iter_content(size):
+                    n += len(c); h.update(c)
+                    yield c
+            break
+        except requests.RequestException:
+            fails += 1
+            if fails == tries:
+                raise
+    assert h.hexdigest() == sha256, url
+
+
+class Inflate:
+    """The first variable of a compressed MATLAB 5 file, read in order from an iterator of chunks: a file of the
+    epochs holds 1.1 GB once inflated, and only the trials that are kept stay in memory."""
+    KINDS = {1: "i1", 2: "u1", 3: "<i2", 4: "<u2", 5: "<i4", 6: "<u4", 7: "<f4", 9: "<f8", 12: "<i8", 13: "<u8", 16: "u1"}
+
+    def __init__(self, chunks):
+        self.chunks = iter(chunks); b = b""
+        while len(b) < 136:
+            b += next(self.chunks)
+        assert struct.unpack("<I", b[128:132])[0] == 15
+        self.z = zlib.decompressobj(); self.b = bytearray(self.z.decompress(b[136:])); self.p = 0
+
+    def read(self, n):
+        if len(self.b) - self.p < n:
+            del self.b[:self.p]; self.p = 0
+            while len(self.b) < n:
+                self.b += self.z.decompress(next(self.chunks))
+        v = bytes(memoryview(self.b)[self.p:self.p + n]); self.p += n
+        return v
+
+    def element(self):
+        a, n = struct.unpack("<II", self.read(8))
+        if a >> 16:                                        # a small element: its data are in the tag
+            return a & 0xffff, struct.pack("<I", n)[:a >> 16]
+        return a, self.read((n + 7) // 8 * 8)[:n]
+
+    def numbers(self):
+        kind, v = self.element()
+        return np.frombuffer(v, self.KINDS[kind])
+
+    def matrix(self, name="", keep=None, stop=frozenset()):
+        """A structure as a dict (until the fields in `stop` are read), a cell array as a list, else an array or text.
+        `keep` is applied to each cell of the field "trial" as it is read."""
+        if struct.unpack("<II", self.read(8))[1] == 0:
+            return None
+        cls = self.element()[1][0]; dims = self.numbers(); self.element()
+        if cls == 2:
+            size = self.numbers()[0]; f = self.element()[1]; out = {}
+            fields = [f[i:i + size].split(b"\0")[0].decode() for i in range(0, len(f), size)]
+            for k in fields:                               # one structure, not an array of them
+                out[k] = self.matrix(k, keep)
+                if stop and stop <= set(out):
+                    break
+            return out
+        if cls == 1:
+            f = keep if keep and name == "trial" else (lambda x: x)
+            return [f(self.matrix(name)) for _ in range(int(np.prod(dims)))]
+        if cls == 4:
+            return "".join(map(chr, self.numbers()))
+        return self.numbers().reshape(dims, order="F")
+
+
+def author_epochs(osf, s, names):
+    """The authors' cleaned trials (OSF 6qbgu): trials x channels x time, -1 to 4 s at 500 Hz, and `trialinfo`."""
+    f = osf[f"/MAVIS_trlEEG_sub_{s}.mat"]; c = _chunks(f["url"], f["sha256"])
+    d = Inflate(c).matrix(keep=lambda x: x[:, ::FS_RAW // FS].astype(np.float32),
+                          stop={"trial", "time", "label", "trialinfo"})
+    for _ in c:                                            # to the end of the file, for its checksum
+        pass
+    t = d["time"][0].ravel()
+    assert d["label"] == names and t[0] == -1 and abs(t[-1] - 3.999) < 1e-9 and d["fsample"].item() == FS_RAW
+    return np.stack(d["trial"]), d["trialinfo"].astype(float)
 
 
 def events_table(files, s):
@@ -289,14 +377,16 @@ def epochs(x, samples, t0=-1.0, t1=5.0):
 
 # ---------------------------------------------------------------- features of one participant
 
-READINGS = {   # name: (end of the window, Hz, fixed window, components removed, current density)
-    "main": ("end_first", 0.5, False, True, True),       # the Methods' 0.5 Hz (claims file, reading i)
-    "quarter": ("end_first", 0.25, False, True, True),   # the main script's 0.25 Hz (reading ii)
-    "fixed": ("end_first", 0.5, True, True, True),       # Welch window of 2 s
-    "attended": ("end_attended", 0.5, False, True, True),  # window to the attended modality's scheduled time
-    "events": ("end_events", 0.5, False, True, True),    # window to the attended target event of the dataset
-    "noica": ("end_first", 0.5, False, False, True),     # no component removed
-    "volt": ("end_first", 0.5, False, True, False),      # voltage in place of current density
+READINGS = {   # name: (EEG, end of the window, Hz, fixed window, current density)
+    "main": ("epochs", "end_first", 0.5, False, True),        # the Methods' 0.5 Hz (claims file, reading i)
+    "quarter": ("epochs", "end_first", 0.25, False, True),    # the main script's 0.25 Hz (reading ii)
+    "fixed": ("epochs", "end_first", 0.5, True, True),        # Welch window of 2 s
+    "attended": ("epochs", "end_attended", 0.5, False, True), # window to the attended modality's scheduled time
+    "events": ("epochs", "end_events", 0.5, False, True),     # window to the attended target event of the dataset
+    "volt": ("epochs", "end_first", 0.5, False, False),       # voltage in place of current density
+    "recording": ("recording", "end_first", 0.5, False, True),  # the dataset's recording, the authors' spatial filter
+    "iclabel": ("iclabel", "end_first", 0.5, False, True),    # the dataset's recording, components by ICLabel
+    "noica": ("noica", "end_first", 0.5, False, True),        # the dataset's recording, no component removed
 }
 
 
@@ -337,46 +427,96 @@ def parameterize(ep, W, ends, resolution, fixed):
     return out, spec, f
 
 
-def prepare(s, files, names, ica=True):
-    """Trials and cleaned epochs (trials x channels x time, microvolts, average reference)."""
-    lay = set_layout(files, s)
-    x = stream(lay)
-    tr = trial_table(events_table(files, s))
-    seg = [(int(a / 2) - FS, int(a / 2) + 5 * FS) for a in tr["sample"]]
-    C, lab, prob, bad = clean_matrix(x, names, seg) if ica else (np.eye(len(names)), [], [], [])
-    return x, tr, C.astype(np.float32), (lab, prob, bad)
+def spatial_link(raw, clean):
+    """The channels x channels matrix that turns the recording's trials into the authors' cleaned ones, fitted by
+    least squares on every eighth trial, and what it explains in trials it was not fitted on."""
+    n = clean.shape[-1]; side = lambda e: e[::8, :, ::4].transpose(1, 0, 2).reshape(e.shape[1], -1).astype(float)
+    a, b = side(raw[..., :n]), side(clean)
+    w = np.linalg.lstsq(a.T, b.T, rcond=1e-6)[0].T
+    h = np.arange(3, len(raw), 8); y = np.stack([w @ raw[k, :, :n] for k in h]); g = clean[h]
+    r2 = lambda u: 1 - ((u - y) ** 2).sum((1, 2)) / (u ** 2).sum((1, 2))
+    return w.astype(np.float32), dict(r2=float(1 - ((g - y) ** 2).sum() / (g ** 2).sum()), lowest=float(r2(g).min()),
+                                      wrong_trial=float(np.median(r2(np.roll(g, 1, 0)))), held_out=len(h),
+                                      kept=int(np.linalg.matrix_rank(np.cov(b), tol=1e-3 * np.trace(np.cov(b)) / 64)))
 
 
-def exponents(args, prepared=None):
-    """The single-trial spectral measures of one participant. Runs in a worker process."""
-    s, files, names, deleted, behav = args
-    import fastfooof
-    x, tr, C, (lab, prob, bad) = prepared or prepare(s, files, names)
-    D = csd_matrix(positions(names)).astype(np.float32)
-    keep = np.setdiff1d(tr.trial.values, deleted) - 1
-    tr = pd.concat([tr, behav], axis=1)
+def deposited(osf, s, column):
+    """The authors' own exponents, fits and peaks (OSF jea95) and spectra (udg4p) in the form of `parameterize`."""
+    d = osf_mat(osf, f"/MAVIS_fooof_results_sub_{s}.mat"); p = osf_mat(osf, f"/MAVIS_PSDs_sub_{s}.mat")["allps_sand"]
+    f = np.arange(1, 100.01, 0.25); a = (f >= 8) & (f <= 12); e, off = d["slopes"].T, d["offset"].T
+    out = dict(exp=e, off=off, r2=d["rsquared"].T, freqs=f, alpha_lin=p[..., a].mean(-1), low=p[..., f <= 5].mean(-1), low_wide=p[..., f <= 6.5].mean(-1))
+    out["alpha_rel"] = np.log10(out["alpha_lin"]) - (off[..., None] - e[..., None] * np.log10(f[a])).mean(-1)
+    for k, lo, hi in (("alpha_peak", 8, 12), ("alpha_peak_wide", 7, 13), ("low_peak", 1, 6.5)):
+        out[k] = np.full(e.shape, np.nan)
+        for t, o in enumerate(d["oscillations"]):          # centre, height, width, electrode from 0
+            if o.ndim == 2 and o.shape[1] == 4:
+                o = o[(o[:, 0] >= lo) & (o[:, 0] <= hi)]; i = o[:, 3].astype(int)
+                n = np.bincount(i, minlength=e.shape[1]); w = np.bincount(i, o[:, 1], minlength=e.shape[1])
+                out[k][t] = np.where(n > 0, w / np.maximum(n, 1), np.nan)
+    out["rest"] = osf_mat(osf, "/MAVIS_rest_fooof_results_allsubs.mat")["slopes"][:, column]
+    return out, p
+
+
+def trials_kept(s, files, deleted, behav):
+    """The table of the trials the authors kept, with the end of the analysed window under each reading."""
+    tr = pd.concat([trial_table(events_table(files, s)), behav], axis=1)
     tr["end_first"] = np.minimum(tr.aud_wait, tr.vis_wait)
     tr["end_attended"] = np.where(tr.attention == -1, tr.aud_wait, tr.vis_wait)
-    t = tr.iloc[keep].reset_index(drop=True)
-    res = dict(s=s, trials=t, n_components=len(lab), removed=[(str(l), float(p)) for l, p in zip(np.array(lab)[bad], np.array(prob)[bad])],
-               corr=np.corrcoef(x[:, ::25]))
-    ep = epochs(x, t["sample"])
-    del x
-    for name, (end, hz, fixed, clean, density) in READINGS.items():
-        W = (D if density else np.eye(len(names), dtype=np.float32)) @ (C if clean else np.eye(len(names), dtype=np.float32))
-        ends = t[end].values.copy()
-        r, spec, f = parameterize(ep, W, ends, hz, fixed)
-        ok = ends >= WIN_MIN_END
-        for v in r.values():
-            v[~ok] = np.nan
-        q = np.mean([spectrum(W @ e[:, :FS // 2], hz, fixed)[1] for e in ep], 0)   # 1000 to 500 ms before onset
-        r["rest"] = fastfooof.fit(f, q)[1]
-        r["freqs"] = f
-        r["mean_spec"] = np.stack([spec[ok & (t.attention.values == c)].mean(0) for c in (-1, 1)])
-        if name == "main":
-            r["sample_spec"] = spec[ok].reshape(-1, spec.shape[-1])[::1301]
-        res[name] = r
-    return res
+    keep = np.setdiff1d(tr.trial.values, deleted) - 1
+    return tr, tr.iloc[keep].reset_index(drop=True)
+
+
+def measure(ep, W, t, reading):
+    """The single-trial measures of one reading; `W` turns the trials' channels into what is analysed."""
+    import fastfooof
+    _, end, hz, fixed, _ = READINGS[reading]
+    ends = t[end].values.copy(); r, spec, f = parameterize(ep, W, ends, hz, fixed); ok = ends >= WIN_MIN_END
+    for v in r.values():
+        v[~ok] = np.nan
+    q = np.mean([spectrum(W @ e[:, :FS // 2], hz, fixed)[1] for e in ep], 0)       # 1000 to 500 ms before onset
+    r["rest"] = fastfooof.fit(f, q)[1]; r["freqs"] = f
+    r["mean_spec"] = np.stack([spec[ok & (t.attention.values == c)].mean(0) for c in (-1, 1)])
+    return r, spec
+
+
+def participant(args):
+    """Everything taken from one participant's EEG. Runs in a worker process."""
+    import evoked
+    s, files, osf, names, deleted, behav, exps, stim = args
+    I = np.eye(len(names), dtype=np.float32); D = csd_matrix(positions(names)).astype(np.float32)
+    tr, t = trials_kept(s, files, deleted, behav)
+    clean, info = author_epochs(osf, s, names)
+    att = np.where(info[:, 3] == 66, -1, 1)                # columns 4, 7 and 8: attention code, the two target times
+    res = dict(s=s, trials=t, info=dict(trials=len(info), attention=float((att == t.attention.values).mean()),
+                                        waits=float(np.nanmax(np.abs(info[:, 6:8] - t[["aud_wait", "vis_wait"]].values)))))
+    dep, spec = deposited(osf, s, SUBJECTS.index(s))
+    for k in [k for k, v in READINGS.items() if v[0] == "epochs"]:
+        res[k], own = measure(clean, D if READINGS[k][4] else I, t, k)
+        if k == "main":
+            ok = ~np.isnan(own[:, 0, 0]); res["sample_spec"] = own[ok].reshape(-1, own.shape[-1])[::1301]
+        if k == "quarter":                                 # the authors' spectra against ours on the same grid
+            ok = ~np.isnan(spec[:, 0, 0]); u, v = np.log10(own[ok]), np.log10(spec[ok])
+            res["spectra"] = dict(empty_agree=bool((ok == ~np.isnan(own[:, 0, 0])).all()), r=float(np.corrcoef(u.ravel(), v.ravel())[0, 1]),
+                                  offset=float(np.median(u - v)), spread=float(np.median(np.abs(u - v - np.median(u - v)))))
+            del u, v
+        if k == "volt":
+            ok = ~np.isnan(spec[:, 0, 0]); u, v = np.log10(own[ok]), np.log10(spec[ok][..., ::2])
+            m = min(u.shape[-1], v.shape[-1]); res["spectra"]["r_voltage"] = float(np.corrcoef(u[..., :m].ravel(), v[..., :m].ravel())[0, 1])
+            del u, v
+        del own
+    del spec
+    res["deposited"] = dep
+    ev = evoked.responses(clean, t, D, names, exps, stim)
+    x = stream(set_layout(files, s)); res["corr"] = np.corrcoef(x[:, ::25])
+    seg = [(int(a / 2) - FS, int(a / 2) + 5 * FS) for a in tr["sample"]]
+    C, lab, prob, bad = clean_matrix(x, names, seg)
+    res.update(n_components=len(lab), removed=[(str(l), float(p)) for l, p in zip(np.array(lab)[bad], np.array(prob)[bad])])
+    ep = epochs(x, t["sample"]); del x
+    w, res["link"] = spatial_link(ep, clean); del clean
+    for k, m in (("recording", w), ("iclabel", C.astype(np.float32)), ("noica", I)):
+        res[k], _ = measure(ep, D @ m, t, k)
+    ev.update(evoked.simple(ep, C.astype(np.float32), t, D, names, exps, "iclabel"))
+    return dict(s=s, spectra=res, evoked=ev)
 
 
 def run_all(function, jobs, workers=4):
