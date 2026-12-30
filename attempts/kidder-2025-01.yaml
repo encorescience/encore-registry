@@ -1,0 +1,696 @@
+schema_version: 3
+id: kidder-2025-01
+datasets:
+- archive: openneuro
+  id: ds005648
+  version: 1.0.3
+  doi: 10.18112/openneuro.ds005648.v1.0.3
+  relation: primary
+paper: doi:10.1162/imag.a.1051
+date: '2026-12-30'
+entry: kidder-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52644596766
+inputs:
+- what: The 52 intact stimulus images of Yargholi & Op de Beeck (2023), for the pixel model and to check
+    the aspect ratio labels. File OSF_Stimuli_230515.rar, version 1, sha256 e53bc8de5bf15c8bcfb6dd96b0dfe8cfdd2177e3a54f1f6c31038c31c3173157.
+  source: https://osf.io/c9wqt/ (file https://osf.io/yzs2m/, version 1)
+- what: The paper's analysis code, read for method details.
+  source: https://github.com/alexiskidder/ObjectProcessing_RSVP at commit 604c30b8249a13bddffae14139707b0e05aa3057
+outcomes:
+- claim: fig2-all-dimensions-decodable
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2-all-dimensions-decodable
+  notes: Highest means are aspect ratio 57.1% (intact) and 62.3% (silhouettes), category 35.1% and 31.4%,
+    animacy 60.8% and 55.8%. Bayes factors are 9.2e5 or more, and 19 or 20 of 20 participants are above
+    chance.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+- claim: fig2-onset-similar
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2-onset-similar
+  assumed: true
+  notes: The spread of the six onsets is 15 ms under T1 with R2 and under T2 with either R (limit 25).
+    Under T1 with R1 it is 35 ms, from an isolated point at 30 ms for animacy in intact stimuli.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Rests on one of the readings the criterion lists, as the readings give different outcomes and the
+    paper does not settle which is meant. R2 or T2 is adopted, as R1 with T1 takes isolated points for
+    onsets.
+- claim: fig2-peak-latency
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2-peak-latency
+  measured:
+  - 95
+  - 122.5
+  - 112.5
+  assumed: true
+  notes: First peaks (P2) are 95 and 95 ms for aspect ratio, 120 and 125 for animacy, 125 and 100 for
+    category (intact, silhouettes), so the means over types are 95, 122.5 and 112.5. Aspect ratio is earliest
+    in both types. The highest points of the epoch (P1) for animacy and category are at 210 to 215 ms.
+    Category in silhouettes peaks at 100 ms, so 125 ms holds for intact stimuli only.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Rests on one of the readings the criterion lists, as the readings give different outcomes and the
+    paper does not settle which is meant. P2 with the mean of the two types is adopted, as the Results
+    say the second peak can be the higher.
+- claim: fig2-second-peak
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2-second-peak
+  notes: Second peaks lie at 175 to 215 ms. They are 55.9% against 57.1% and 56.2% against 62.3% for aspect
+    ratio (lower), 35.1% against 33.2% and 31.4% against 30.0% for category, 60.8% against 59.8% and 55.8%
+    against 53.2% for animacy.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - The margin for as accurate as is the registry's.
+- claim: fig2-decoding-offset
+  outcome: partially_reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2-decoding-offset
+  measured:
+  - 480
+  - 540
+  - 585
+  notes: All offsets are after 200 ms. At most three of six are within tolerance under any reading. T2
+    with R2 gives 360 and 485 ms (aspect ratio), 565 and 425 (animacy), 565 and 430 (category), intact
+    and silhouettes. T1 with R2 gives 475 and 485, 630 and 450, 650 and 520. The measured values are the
+    means of the two types under T1 with R2. The authors' deposited accuracies, read the same way, also
+    end later for intact stimuli (565 to 625 ms for animacy and category under T2 with R2) and earlier
+    for silhouettes (425 and 430 ms), so the difference is likely in how an offset was read.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - The paper gives no rule for an offset; every reading of the criterion is shown.
+- claim: fig2a-aspect-stronger-in-silhouettes
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2a-aspect-stronger-in-silhouettes
+  measured:
+  - 62.3
+  - 57.09
+  notes: 62.3% for silhouettes and 57.1% for intact stimuli. All 20 participants have the higher peak
+    for silhouettes, and there is evidence for the difference from 65 to 140 ms.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+- claim: fig2a-aspect-difference-period
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2a-aspect-difference-period
+  measured:
+  - 65
+  - 140
+  assumed: true
+  notes: The unbroken run of evidence is 65 to 140 ms under T1 and T2. With R1 the end would be 570 (T1)
+    or 550 ms (T2), from scattered later points.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Rests on one of the readings the criterion lists, as the readings give different outcomes and the
+    paper does not settle which is meant. R2, the unbroken run, is adopted, as the paper describes one
+    period.
+- claim: fig2bc-intact-stronger
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2bc-intact-stronger
+  measured:
+  - 60.82
+  - 35.07
+  - 55.8
+  - 31.36
+  assumed: true
+  notes: Animacy 60.82% and 55.80%, category 35.07% and 31.36%, at the highest point of the epoch (P1).
+    At the first peak (P2) animacy in silhouettes is 53.24%, outside tolerance, and the others are within
+    it.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Rests on one of the readings the criterion lists, as the readings give different outcomes and the
+    paper does not settle which is meant. P1 is adopted.
+- claim: fig2bc-difference-later-longer
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2bc-difference-later-longer
+  measured:
+  - 90
+  - 100
+  assumed: true
+  notes: Under T2 the differences start at 90 (animacy) and 100 ms (category), against 65 for aspect ratio,
+    and cover 88 and 67 time points against 28, many after 200 ms. Under T1 animacy starts at 85 (R2)
+    or 45 ms (R1), outside tolerance.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Rests on one of the readings the criterion lists, as the readings give different outcomes and the
+    paper does not settle which is meant. T2 is adopted.
+- claim: fig2-searchlight-posterior
+  outcome: partially_reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2-searchlight-posterior
+  assumed: true
+  notes: In all six maps nine of the ten best sensors at 50 to 150 ms are posterior occipital. The number
+    of other sensors with evidence rises from that bin to the next in two of six maps (four of six with
+    BF > 10). In category and intact animacy it is already 55 of 55, so it cannot rise.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - The measure and its cut-offs are the registry's, as the paper judges this by eye and gives none.
+  - The four sensors are the sensor and its three nearest on the BioSemi cap, as the criterion says.
+- claim: fig2-searchlight-lower
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2-searchlight-lower
+  notes: Best sensor against whole head per time point 55.5 and 57.1%, 59.3 and 62.3% (aspect ratio),
+    31.5 and 35.1%, 29.6 and 31.4% (category), 57.5 and 60.8%, 54.6 and 55.8% (animacy). The same holds
+    in 100 ms bins.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+- claim: fig2-searchlight-modulated
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2-searchlight-modulated
+  notes: All three directions hold under both readings. At 50 to 150 ms 19, 16 and 19 of 20 participants
+    go the stated way for aspect ratio, category and animacy.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - The paper reports no test on the searchlight.
+- claim: fig2-topography-similar
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2-topography-similar
+  assumed: true
+  notes: Spearman correlations of the nine pairs of maps are 0.86 to 0.97 at 50 to 150 ms, and all are
+    above 0.5 until 450 ms.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - The measure and its cut-offs are the registry's, as the paper judges this by eye and gives none.
+- claim: fig2-topography-shift
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig2-topography-shift
+  assumed: true
+  notes: Lateral minus midline goes from -1.26 to -0.32 for animacy and from -1.21 to -0.33 for category,
+    and is -0.68 for aspect ratio in the second bin. Midline sensors still lead everywhere, and aspect
+    ratio also rises (from -1.39).
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - The measure and its cut-offs are the registry's, as the paper judges this by eye and gives none.
+- claim: fig3-cross-decoding-generalizes
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig3-cross-decoding-generalizes
+  notes: Peaks are 54.8 and 60.8% (aspect ratio) and 60.1 and 54.2% (animacy), intact and silhouettes,
+    with Bayes factors above 1e4 and 18 to 20 of 20 participants above chance.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Median aspect ratio images are left out of both analyses, as the criterion says.
+- claim: fig3-cross-decoding-modulated
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig3-cross-decoding-modulated
+  notes: Animacy peaks at 60.1% for intact stimuli against 54.2%, aspect ratio at 60.8% for silhouettes
+    against 54.8%. Evidence for the differences covers 87 and 32 time points (T1), 77 and 22 (T2).
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Median aspect ratio images are left out of both analyses, as the criterion says.
+- claim: fig3a-aspect-peak
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig3a-aspect-peak
+  measured:
+  - 95
+  - 95
+  notes: Both peaks are at 95 ms.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Median aspect ratio images are left out of both analyses, as the criterion says.
+- claim: fig3b-animacy-intact-time-course
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig3b-animacy-intact-time-course
+  measured:
+  - 115
+  - 550
+  assumed: true
+  notes: The first peak is at 115 ms and evidence ends at 550 (T1, R2), 580 (T2, R1) or 525 ms (T2, R2).
+    With T1 and R1 it ends at 675. The highest point of the epoch is at 220 ms.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Median aspect ratio images are left out of both analyses, as the criterion says.
+  - Rests on one of the readings the criterion lists, as the readings give different outcomes and the
+    paper does not settle which is meant. P2 is adopted, as for Figure 2.
+- claim: fig3b-animacy-silhouette-time-course
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig3b-animacy-silhouette-time-course
+  measured:
+  - 65
+  - 215
+  assumed: true
+  notes: Under T1 evidence runs from 65 ms to 200 ms without a gap and the peak is at 215 ms. Under T2
+    it is broken between 80 and 140 ms. Before 150 ms the accuracy is at most 51.6%, against 54.2% at
+    the peak.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Median aspect ratio images are left out of both analyses, as the criterion says.
+  - Rests on one of the readings the criterion lists, as the readings give different outcomes and the
+    paper does not settle which is meant. T1, the paper's own threshold, is adopted.
+- claim: fig4a-aspect-intact-transient
+  outcome: not_reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig4a-aspect-intact-transient
+  assumed: true
+  notes: Aspect ratio has the smallest share of off-diagonal cells with evidence, 13.5% against 27.5%
+    (category) and 28.9% (animacy), and 1.2% of cells with both times after 500 ms. The share is over
+    the registry's 10%, so part (i) fails. Without cells within 50 ms of the diagonal it is 8.7%, and
+    under T2 7.6%. The authors' deposited accuracies give 12.8%, so the outcome comes from the cut-off
+    and not from a difference in the analysis. The comparison with the other dimensions and the absence
+    after 500 ms agree with the paper.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - The 10% for almost none is the registry's; the paper gives no measure.
+- claim: fig4b-aspect-silhouette-stable
+  outcome: partially_reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig4b-aspect-silhouette-stable
+  measured:
+  - 70
+  - 795
+  notes: Patterns of 86 to 185 ms generalize to 790 ms or later, with evidence at 62 to 78% (T1) or 36
+    to 52% (T2) of the times from 200 ms. The mean accuracy there is 50.4 to 50.9%. The start is 50 or
+    55 ms (T1) or 70 ms (T2), and isolated cells begin at 5 to 15 ms, all earlier than the tolerance of
+    86 ms. Measured values are for T2, reading (e).
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - The paper does not say how the start was read or which axis the early times are on; all readings of
+    the criterion are shown.
+- claim: fig4a-animacy-intact-generalizes
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig4a-animacy-intact-generalizes
+  measured:
+  - 90
+  assumed: true
+  notes: Under T2 the start is 90 to 95 ms by reading (b), and the shares are 100% in the block of 180
+    to 235 ms, 45.3% in that of 500 to 750 ms and 16.1% far from the diagonal between 200 and 550 ms.
+    Under T1 the start is 65 or 70 ms, and the other three parts hold.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Rests on one of the readings the criterion lists, as the readings give different outcomes and the
+    paper does not settle which is meant. T2 with reading (b) of the start is adopted.
+- claim: fig4a-category-intact-generalizes
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig4a-category-intact-generalizes
+  notes: All four parts hold under T1 and T2 (start 90 to 95 ms by reading (b)), and the correlation with
+    the animacy matrix is 0.857.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - The measures are the registry's, as the criterion says.
+- claim: fig4b-animacy-category-silhouette-little
+  outcome: not_reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig4b-animacy-category-silhouette-little
+  assumed: true
+  notes: Outside 680 to 800 ms 15.3% (animacy) and 20.0% (category) of off-diagonal cells have evidence
+    under T1, below aspect ratio (30.1%) and above the registry's 10%. In the period left out the shares
+    are 4.8 and 4.6%. More than 50 ms from the diagonal they are 8.5 and 12.0%, and under T2 9.4 and 12.5%.
+    So little is a matter of the cut-off, but the weak period at 480 to 600 ms after 200 ms does not stand
+    out.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - The 10% is the registry's. The sentence of the paper names neither the stimulus type nor the dimension;
+    it is read as the criterion does.
+- claim: fig4-stability-reverses
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig4-stability-reverses
+  notes: Shares under T1 are 13.5, 27.5 and 28.9% (aspect ratio, category, animacy) for intact stimuli
+    and 24.1, 15.6 and 12.2% for silhouettes; under T2 7.6, 17.9, 18.5 and 12.3, 9.3, 7.1. That aspect
+    ratio is also more strongly represented is not tested. Its mean accuracy over these cells is 0.40
+    points above chance for silhouettes, against 0.16 and 0.06.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - The share of cells as a measure of stability is the registry's.
+- claim: fig4c-generalization-differs
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig4c-generalization-differs
+  notes: Under T2 7.0, 8.4 and 15.0% of cells after onset differ (aspect ratio, category, animacy), against
+    0.5, 1.2 and 0.2% before it; under T1 17.1, 18.7 and 29.2% against 6.0, 5.5 and 4.0%. Intact is higher
+    in 17, 80 and 84% of the T1 cells.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - The comparison with the baseline period is the registry's.
+- claim: fig4-below-chance-at-offset
+  outcome: partially_reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig4-below-chance-at-offset
+  notes: Below-chance cells exist for every dimension. At most two dimensions meet the three conditions
+    under any reading. For aspect ratio in intact stimuli the share inside the window is lower than outside.
+    The images went off at 100 ms, not 200 (see findings), so the window of the claim is not that of the
+    offset.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - The width of the window is not given in the paper; both windows of the criterion are shown.
+- claim: fig5-aspect-first
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig5-aspect-first
+  measured:
+  - 70
+  - 95
+  assumed: true
+  notes: 4 of 128 readings (ibde, with T1 or T2 and R1) have starts of 70 (intact) and 65 ms (silhouettes)
+    and peaks of 95 ms. The peak is robust, the start is not. For silhouettes no other reading has the
+    start within tolerance, and in no reading is aspect ratio the first best model in both types, as pixel
+    or category is best at some earlier point. The outcome follows the criterion, which asks for one matching
+    reading, and is fragile. Measured values are for intact stimuli.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Assumes that the images on OSF are those shown and that the silhouettes are their masks, as the silhouette
+    files are not public (Methods, Stimuli, all pixels belonging to the image assigned one value).
+  - 'Rests on one of the readings the criterion lists, as the readings give different outcomes and the
+    paper does not settle which is meant. Reading ibde is adopted: single trials, as in the deposited
+    dissimilarities; median images left out, as in decoding; z-scored, as in the code; MATLAB''s Jaccard
+    distance.'
+- claim: fig5a-category-best-intact
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig5a-category-best-intact
+  measured:
+  - 100
+  - 430
+  assumed: true
+  notes: 5 of 128 readings match, for example 100 to 430 ms (jade, T2, R2). All five average the trials
+    of a run and z-score, and the deposited dissimilarities are from single trials. In single-trial reading
+    iade under T1 category is best from 105 to 155 and 170 to 430 ms, with a gap that splits the period.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Assumes that the images on OSF are those shown and that the silhouettes are their masks, as the silhouette
+    files are not public (Methods, Stimuli, all pixels belonging to the image assigned one value).
+  - Rests on one of the readings the criterion lists, as the readings give different outcomes and the
+    paper does not settle which is meant. Averaged trials are taken from step02's identity decoding.
+- claim: fig5a-aspect-unique-intact
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig5a-aspect-unique-intact
+  measured: 200
+  assumed: true
+  notes: 43 of 128 readings end within 22 ms of 220 with evidence at more than half of 70 to 220 ms, among
+    them iade with g, T1 and R2, at 200 ms (in that reading evidence breaks off between 120 and 150 ms).
+    Evidence at more than half of that period holds in 112.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Assumes that the images on OSF are those shown and that the silhouettes are their masks, as the silhouette
+    files are not public (Methods, Stimuli, all pixels belonging to the image assigned one value).
+  - Rests on one of the readings the criterion lists, as the readings give different outcomes and the
+    paper does not settle which is meant. Single trials, z-scored, MATLAB's Jaccard distance and R2 are
+    adopted.
+- claim: fig5a-pixel-intact
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig5a-pixel-intact
+  measured:
+  - 140
+  - 215
+  assumed: true
+  notes: 17 of 128 readings match, all with MATLAB's Jaccard distance (e), for example 140 to 215 ms (iace,
+    T2, R2). With mask overlap (f) the evidence is split into 60 to 150 and 195 to 325 ms.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Assumes that the images on OSF are those shown and that the silhouettes are their masks, as the silhouette
+    files are not public (Methods, Stimuli, all pixels belonging to the image assigned one value).
+  - Rests on one of the readings the criterion lists, as the readings give different outcomes and the
+    paper does not settle which is meant. MATLAB's Jaccard distance, T2 and R2 are adopted.
+- claim: fig5b-category-absent-silhouette
+  outcome: not_reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig5b-category-absent-silhouette
+  assumed: true
+  notes: With the four categories of the paper, category has evidence at 33 to 51% of the time points
+    under T1, under every reading (limit 10%). The highest mean beta is 0.084, against 0.187 for intact
+    stimuli. With the authors' deposited category matrix, which joins manmade and natural objects, the
+    share is 3 to 17%, and in one reading evidence is confined to 65 to 70 and 200 to 240 ms, close to
+    what the paper reports. The paper's result may rest on that matrix.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Assumes that the images on OSF are those shown and that the silhouettes are their masks, as the silhouette
+    files are not public (Methods, Stimuli, all pixels belonging to the image assigned one value).
+  - The 10% for almost is the registry's.
+- claim: fig5b-aspect-silhouette
+  outcome: partially_reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig5b-aspect-silhouette
+  assumed: true
+  notes: Aspect ratio has unique evidence until 360 to 440 ms in 10 of 128 readings (375 ms in ibce with
+    g, T2 and R1). In none is it the best model until 108 to 132 ms, since the pixel model overtakes it
+    earlier.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Assumes that the images on OSF are those shown and that the silhouettes are their masks, as the silhouette
+    files are not public (Methods, Stimuli, all pixels belonging to the image assigned one value).
+  - All readings of the criterion are shown; at most one of the two values is within tolerance.
+- claim: fig5b-pixel-silhouette
+  outcome: not_reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig5b-pixel-silhouette
+  assumed: true
+  notes: The pixel model has evidence from 50 to 65 ms and is best from 50 to 110 ms under every reading,
+    against 105 and 150 ms. Its median Bayes factor is lower than that of aspect ratio in 96 of 256 readings.
+    The silhouettes were rebuilt from the intact images, which may differ from those used.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Assumes that the images on OSF are those shown and that the silhouettes are their masks, as the silhouette
+    files are not public (Methods, Stimuli, all pixels belonging to the image assigned one value).
+- claim: fig5-dominant-model
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig5-dominant-model
+  assumed: true
+  notes: By the mean beta over 0 to 800 ms both parts hold in all 32 readings (iadf, intact 0.0428 for
+    category and 0.0063 for aspect ratio, silhouettes 0.0216 and 0.0290). By the number of time points
+    both hold in 17 (T1) and 16 (T2) of 32. Category leads in 20 of 20 participants for intact stimuli
+    and 7 of 20 for silhouettes.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Assumes that the images on OSF are those shown and that the silhouettes are their masks, as the silhouette
+    files are not public (Methods, Stimuli, all pixels belonging to the image assigned one value).
+- claim: fig5-pixel-not-above-dominant
+  outcome: partially_reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig5-pixel-not-above-dominant
+  assumed: true
+  notes: For intact stimuli the pixel model does not exceed category in 71 of 128 readings. For silhouettes
+    it exceeds aspect ratio in all (iadf, mean beta 0.0487 against 0.0290).
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Assumes that the images on OSF are those shown and that the silhouettes are their masks, as the silhouette
+    files are not public (Methods, Stimuli, all pixels belonging to the image assigned one value).
+- claim: fig5-unique-beyond-pixels
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig5-unique-beyond-pixels
+  assumed: true
+  notes: Category (intact) and aspect ratio (both types) have evidence by 200 ms under T1 and T2 in all
+    32 readings.
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Assumes that the images on OSF are those shown and that the silhouettes are their masks, as the silhouette
+    files are not public (Methods, Stimuli, all pixels belonging to the image assigned one value).
+- claim: fig5c-betas-differ
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig5c-betas-differ
+  assumed: true
+  notes: All three models differ in every reading. In 22 of 32 the order and the evidence after 200 ms
+    also hold; in iade under T1 the median times are 142.5 (aspect ratio), 287.5 (category) and 250 ms
+    (pixel). In iadf under T1 pixel is earlier (175 against 202.5).
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Assumes that the images on OSF are those shown and that the silhouettes are their masks, as the silhouette
+    files are not public (Methods, Stimuli, all pixels belonging to the image assigned one value).
+  - Rests on one of the readings the criterion lists, as the readings give different outcomes and the
+    paper does not settle which is meant. MATLAB's Jaccard distance is adopted.
+- claim: fig5-animacy-model-same
+  outcome: reproduced
+  notebook: reproduce_kidder_2025.ipynb
+  output: claim:fig5-animacy-model-same
+  assumed: true
+  notes: With animacy added to the three models, the dominant model, the unique parts and the aspect ratio
+    peak are unchanged in 32 of 32 readings; without the pixel model, in 28. Animacy takes about half
+    of the category beta at 215 ms in intact stimuli (0.180 to 0.096).
+  deviations:
+  - LDA, resampling and Bayes factors are written in Python after CoSMoMVPA, FieldTrip and the BayesFactor
+    package. The regularization of 0.01 and the mean reference come from the code (step01, step02), and
+    no filter is applied, as the Methods say.
+  - Assumes that the images on OSF are those shown and that the silhouettes are their masks, as the silhouette
+    files are not public (Methods, Stimuli, all pixels belonging to the image assigned one value).
+findings:
+- kind: other
+  statement: The images were on for 100 ms, not the 200 ms per image that the paper describes. The logged
+    stimdur is 0.100 s and the triggers put image offset 100.1 ms after onset in all 20 recordings, with
+    200.2 ms from one onset to the next. The paper dates effects from an offset at 200 ms, which is the
+    onset of the next image.
+  about: data
+  severity: major
+  notebook: reproduce_kidder_2025.ipynb
+  output: finding-stimulus-duration
+- kind: metadata_error
+  statement: The duration column of the events files holds 204 for every event, which is samples at 2048
+    Hz (99.6 ms), where BIDS expects seconds. The onset column marks the end of the trigger pulse, 8.8
+    ms after its start, without saying so.
+  severity: minor
+  notebook: reproduce_kidder_2025.ipynb
+  output: finding-stimulus-duration
+- kind: metadata_error
+  statement: derivatives/modelRDMS/category.mat, the category model matrix, has three classes (13 bodies,
+    13 faces and all 26 inanimate objects), where the paper describes four categories. Nothing in the
+    dataset says so.
+  severity: major
+  notebook: reproduce_kidder_2025.ipynb
+  output: finding-category-model
+- kind: format_error
+  statement: 15 of the 34 preprocessed epoch files in derivatives/cosmomvpa are cut off and cannot be
+    opened, among them 6 of the 20 with the paper's epoch length (sub-01, 04, 05, 06, 07 and 19). They
+    hold 1 to 10 MB of the 765 MB to 1.1 GB their headers state. Nine temporary files lie beside them.
+  severity: major
+  notebook: reproduce_kidder_2025.ipynb
+  output: finding-truncated-files
+- kind: data_missing
+  statement: The recording of sub-03 is a stub of 1.2 MB, against 748 MB or more for the others, and has
+    no events file. The paper excluded two participants for incomplete recordings; nothing is deposited
+    for sub-17.
+  severity: minor
+  notebook: reproduce_kidder_2025.ipynb
+  output: finding-truncated-files
+- kind: metadata_error
+  statement: participants.tsv gives sub-08 an age of 62 and marks it removed, but it has complete data
+    and is among the 20 with results. With an age of 28 the 20 have the paper's mean and SD exactly (23.65
+    and 4.04), against 25.35 and 9.47 as deposited. The table has 11 women among the 20, and the paper
+    13.
+  severity: minor
+  notebook: reproduce_kidder_2025.ipynb
+  output: finding-participants
+- kind: data_missing
+  statement: The stimulus images, their silhouettes, the pixel model matrix, the betas that include the
+    pixel model, and the searchlight and cross-decoding results are not in the dataset. The intact images
+    are on OSF (c9wqt); the silhouettes are not public.
+  severity: major
+  notebook: reproduce_kidder_2025.ipynb
+  output: finding-linear-model
+- kind: metadata_insufficient
+  statement: Which images are stubby, spiky or of median aspect ratio is not stated in any table (the
+    code reads a masterlist_YodB.csv that is not deposited). It can be recovered from derivatives/modelRDMS/aspectratio.mat,
+    which has no description.
+  severity: minor
+- kind: code_mismatch
+  statement: The deposited Bayes factors of temporal generalization (derivatives/tempgen/bf_*_p=20.mat)
+    are one-sided, for effects above 0.5 only. They are twice the two-sided value above chance and near
+    zero below it. The Methods describe a two-tailed range, chosen to capture below-chance decoding.
+- kind: code_mismatch
+  statement: The deposited script linearModel_aspcat.m computes `neuraldat \ models_all`, which regresses
+    each model on the neural data by itself, so its betas (in derivatives/modelrdm) are separate correlations
+    and not unique parts. The betas in derivatives/modelrdm/new are a joint linear model.
+- kind: paper_inconsistency
+  statement: 'Figure 5 may have been made with a category model of three classes (bodies, faces, inanimate
+    objects) and not the four categories of the text. With the deposited matrix the near absence of category
+    in silhouettes, and the end of aspect ratio at 400 ms, come out much as printed; with four categories
+    they do not. Question for the authors: which category matrix was used for Figure 5?'
+- kind: methods_unavailable
+  statement: 'Questions for the authors on Figure 5: how was the pixel model computed (which pixel values,
+    and what background for the silhouettes), were the median images a class of their own or left out,
+    were the predictors and neural values z-scored, and which prior was used for the betas? The readings
+    change the periods at which each model is best, so several outcomes rest on the choice. The deposited
+    dissimilarities show that single trials were used.'
+- kind: methods_unavailable
+  statement: 'Questions for the authors on time courses: what Bayes factor counts as evidence for an onset,
+    an offset or a period, must the time points be consecutive, and which peak is meant when there are
+    two? The outcomes for onsets, peaks, periods and offsets depend on it.'
+- kind: methods_unavailable
+  statement: 'Question for the authors on Figure 4: what was meant by almost no generalization, and to
+    which stimulus type and dimension does the sentence on almost no off-diagonal classification refer?
+    Two outcomes rest on a 10% cut-off set by the registry.'
