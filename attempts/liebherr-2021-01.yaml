@@ -7,7 +7,7 @@ datasets:
   doi: 10.18112/openneuro.ds003620.v1.1.1
   relation: primary
 paper: doi:10.1038/s41598-021-01772-8
-date: 2026-12-30
+date: &id001 2026-12-30
 entry: liebherr-2021
 provenance:
   kind: agent
@@ -45,7 +45,9 @@ outcomes:
   notes: Counts are lower in Campus than in Lab (by 0.74, Tukey p = 0.0044) and than in Field (by 0.65,
     p = 0.0141), as in the paper (0.005 and 0.014). Both hold under both readings and in all three samples
     (largest p 0.0141). The effect is under one tone in about 29, and it comes from part of the sample,
-    20 of 39 participants count less in Campus than in Lab.
+    20 of 39 participants count less in Campus than in Lab. The first p-value rounds to 0.004 where the
+    paper prints 0.005. The degrees of freedom can explain it, residual ones (505) give 0.00445 and 400
+    would give 0.00451.
   deviations:
   - The outlier rule normalizes counts as a ratio, from the authors' code (prop = estim/target in code/stat_analysis.R).
     The other reading, a difference, gives the same outcome.
@@ -123,26 +125,29 @@ outcomes:
     the data as deposited, which the paper analysed; the result with these corrected or left out is in
     the notes and does not decide.
 - claim: fig3-walking-task-differences
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_liebherr_2021.ipynb
   output: claim:fig3-walking-task-differences
-  notes: The criterion leaves open where the stronger MMN of the Ignore task was read. Over the frontal
-    set (assumed here, because the sentence says "more frontally distributed") and at Fz, the MMN-window
-    difference is more negative in Ignore in Field, in Campus and in their mean (frontal, mean of both,
-    -0.62 against -0.44). At Cz it is not (-0.71 against -0.77), so under that reading only the P3 part
-    would hold and the outcome would be partial. The frontal minus centro-parietal difference is more
-    negative in Ignore, and the P3-window difference over centro-parietal electrodes is larger in Count
-    (0.31 against 0.18), in both conditions and for both electrode sets. The corrected and unaffected
-    samples show the same pattern, Cz included. Question for the authors, at which electrodes or over
-    which region was the accentuated MMN of the Ignore task read.
+  notes: The P3 part holds. Over the centro-parietal electrodes the P3-window difference is larger in
+    Count (0.31 against 0.18, mean of Field and Campus), in both conditions and for both electrode sets.
+    The MMN difference is also more frontal in Ignore (frontal minus centro-parietal -0.24 against 0.02).
+    Whether it is larger in Ignore depends on where it is read, and the readings of the criterion disagree.
+    At the plotted electrodes it is larger in Ignore at Fz (-0.69 against -0.46) and not at Cz (-0.71
+    against -0.77), in Field and in Campus, so the MMN part fails. This reading is assumed. Over the frontal
+    set (-0.62 against -0.44) it holds and the claim would be reproduced. Over all 31 electrodes the MMN
+    difference is no larger in Ignore (Field -0.375 against -0.359, Campus -0.326 against -0.331). The
+    corrected and unaffected samples show the same pattern, Cz included. Question for the authors, at
+    which electrodes or over which region was the accentuated MMN of the Ignore task read.
   deviations:
   - Grand averages are built from the deposited participant averages (ERPLAB files), weighted by trials
     as in Methods, EEG acquisition and preprocessing, paragraph 4 and the authors' code (pop_gaverager,
     Weighted on). Preprocessing was not repeated.
-  - Assumed, that the stronger MMN of the Ignore task was read over frontal electrodes (F3, Fz, F4), because
-    the sentence calls it "slightly accentuated, and more frontally distributed" (Results, Event related
-    potentials, paragraph 3). At Fz the result is the same; at Cz the MMN part fails and the claim would
-    be partially reproduced. The question for the authors is where the accentuation was read.
+  - Assumed, that the stronger MMN of the Ignore task was read at the plotted electrodes, Fz and Cz. The
+    sentence compares "the difference between deviant and standard waveforms" (Results, Event related
+    potentials, paragraph 3), and Figure 3 plots waveforms at Fz and Cz only. A larger difference over
+    frontal electrodes alone would also restate that it is "more frontally distributed". Over the frontal
+    set (F3, Fz, F4) the claim would be reproduced. The question for the authors is where the accentuation
+    was read.
   - The environment labels of five of the 36 ERP participants are wrong, the markers of sub-30 are not
     from its recording and four participants respond late (see the findings). The outcome is judged on
     the data as deposited, which the paper analysed; the result with these corrected or left out is in
@@ -154,7 +159,8 @@ outcomes:
   output: claim:table1-mmn-three-way-interaction
   notes: The three-way interaction in the MMN window is chi2(2) = 7.67, p = 0.0216, the paper's value
     to its printed precision, on the same 4,400,681 observations. It stays significant in the corrected
-    (19.24, p = 0.0001) and unaffected samples (10.06, p = 0.0065).
+    (19.24, p = 0.0001) and unaffected samples (10.06, p = 0.0065). With a by-participant slope of the
+    stimulus added to the model it is 13.84 (p = 0.0010).
   deviations:
   - The analysis starts from the deposited single-trial window means, so preprocessing (manual trigger
     editing, artefact cleaning, ICA) was not repeated.
@@ -170,7 +176,10 @@ outcomes:
   output: claim:fig4-mmn-present-in-every-cell
   notes: Deviants are more negative than standards in all six cells, by 0.28 to 0.69 microvolts, with
     p below 0.001 under both families and in all three samples. Between 24 and 31 of the participants
-    show the sign in each cell.
+    show the sign in each cell. These p-values rest on the variation between trials, as the paper's model
+    has no by-participant slope of the stimulus. With that slope the difference stays significant in five
+    of the six cells, and in Campus and Ignore it is -0.26 with Tukey p = 0.08 (below 0.001 in the other
+    two samples). Paired tests on one mean per participant give p of at most 0.007 in every cell, uncorrected.
   deviations:
   - The analysis starts from the deposited single-trial window means, so preprocessing (manual trigger
     editing, artefact cleaning, ICA) was not repeated.
@@ -230,7 +239,11 @@ outcomes:
     not significant in the unaffected sample (0.052, p = 0.26); the second stays (p = 0.0001 and 0.0031).
     On those samples the criterion would give a partial reproduction. Leaving out only the four late participants
     makes both contrasts non-significant (p = 0.14 and 0.16). 21 of 35 participants show the first effect
-    and 18 of 36 the second.
+    and 18 of 36 the second. Reading the windows of those four 152 ms later, with the labels as deposited,
+    keeps both (p = 0.006 and 0.0004); with the labels corrected as well, the Lab part fails (p = 0.097)
+    and the Campus part holds. Leaving out sub-25 from the corrected sample changes nothing (p = 0.41
+    and 0.0005). The result is fragile, and with one mean per participant neither contrast differs from
+    0 (p = 0.15 and 0.74).
   deviations:
   - The analysis starts from the deposited single-trial window means, so preprocessing (manual trigger
     editing, artefact cleaning, ICA) was not repeated.
@@ -263,7 +276,8 @@ outcomes:
   notes: Deviants are more positive than standards in the Lab and the Field in both tasks and in Campus
     in the Count task, by 0.21 to 0.73 microvolts, with Tukey p of at most 0.0376 over the twelve cells
     (paper, all below 0.038). The narrower family gives smaller p-values, and the other samples stronger
-    effects.
+    effects. With one mean per participant all five differ from 0 as well (p from below 0.001 to 0.019,
+    uncorrected).
   deviations:
   - The analysis starts from the deposited single-trial window means, so preprocessing (manual trigger
     editing, artefact cleaning, ICA) was not repeated.
@@ -318,7 +332,9 @@ outcomes:
   output: claim:fig4-p3-counting-amplifies
   notes: Counting increases the stimulus difference by 0.205 microvolts in the Lab, 0.13 in the Field
     and 0.07 in Campus, all with p below 0.001 under both families, and in all three samples. The participants
-    are divided in the Field and in Campus (19 of 36 show an increase in each).
+    are divided in the Field and in Campus (19 of 36 show an increase in each). With one mean per participant
+    the increase is not significant in any environment (p = 0.09, 0.40 and 0.30), so the small p-values
+    rest on trials.
   deviations:
   - The analysis starts from the deposited single-trial window means, so preprocessing (manual trigger
     editing, artefact cleaning, ICA) was not repeated.
@@ -337,6 +353,8 @@ outcomes:
   notes: Counted deviants are more positive than ignored ones in the Lab (by 0.29 microvolts) and the
     Field (0.15), both with Tukey p below 0.001, and in both the task changes deviants more than standards
     (0.09 and 0.01). The same holds in the other samples. In the Field, 19 of 36 participants show it.
+    With one mean per participant the difference is significant in the Lab (p = 0.03) and not in the Field
+    (p = 0.22).
   deviations:
   - The analysis starts from the deposited single-trial window means, so preprocessing (manual trigger
     editing, artefact cleaning, ICA) was not repeated.
@@ -358,7 +376,9 @@ outcomes:
     in Campus as well (0.134, interval 0.104 to 0.164, p below 0.001), and so they are in the unaffected
     sample (0.097, p below 0.001). On those samples the claim would not be reproduced. Correcting the
     labels alone is enough to change it (0.084, p below 0.001); leaving out the late participants or sub-30
-    alone is not.
+    alone is not. The reversal also holds without sub-25, whose corrected labels are the least certain
+    (0.106, p below 0.001), and with the late participants read 152 ms later (0.140, p below 0.001). With
+    one mean per participant the difference in the corrected sample is 0.19 (p = 0.12).
   deviations:
   - The analysis starts from the deposited single-trial window means, so preprocessing (manual trigger
     editing, artefact cleaning, ICA) was not repeated.
@@ -445,9 +465,11 @@ outcomes:
   notes: With the code's choices the task changes neither mean step time (Count minus Ignore 1.9 ms, 95%
     interval -4.7 to 8.6, p = 0.570) nor log variance (0.08, -0.14 to 0.30, p = 0.475), as in Table 3.
     Of the other readings, those that scale the median absolute deviation by 1.4826 and keep the pauses
-    find an effect on variability (p = 0.021 and 0.016); the authors' code rules that scaling out (mad(prom,1)).
-    With the labels corrected, step time is 5.8 ms longer in Count (0.6 to 10.9, p = 0.0275), which would
-    make this a partial reproduction; in the unaffected sample it is 4.3 ms (p = 0.090).
+    find an effect on variability (p = 0.021 and 0.016); these would give a partial reproduction. The
+    outcome is reproduced only because the authors' code (code/eeg_gait.m) uses the raw deviation (mad(prom,1)),
+    which rules them out. With the labels corrected, step time is 5.8 ms longer in Count (0.6 to 10.9,
+    p = 0.0275), which would make this a partial reproduction (6.1 ms, p = 0.022, with sub-25 left out
+    as well); in the unaffected sample it is 4.3 ms (p = 0.090).
   deviations:
   - The four details open in the criterion are settled by the authors' code (code/eeg_gait.m and code/stat_analysis.R),
     the 39 participants of the behavioural sample, all step intervals kept, the raw median absolute deviation
@@ -566,8 +588,206 @@ findings:
   statement: Question for the authors. The Results say that while walking the MMN difference was "slightly
     accentuated, and more frontally distributed" in the Ignore task, without naming the electrodes. Over
     F3, Fz and F4 and at Fz it is stronger in Ignore, at Cz it is not. Where was it read? This attempt
-    assumed the frontal electrodes.
+    assumed the plotted electrodes, Fz and Cz, which makes the claim partially reproduced; over the frontal
+    electrodes it would be reproduced.
 - kind: methods_unavailable
   statement: Question for the authors. The trigger editing was done by hand and has no stated rule, and
     the paper describes one shift of -200 ms for all participants. How was the lag of the trigger device
     measured, was it checked for the first four participants, and how were the markers of sub-30 made?
+verifications:
+- date: *id001
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module, the claims file and the paper. The verifier tested the helper on synthetic data, read
+    the authors' scripts and participants.tsv in the dataset, and opened no EEG, log or derivative files.
+    It had no copy of the protocol. Its report is transcripts/liebherr-2021/verifier-1-report.md, and
+    the cell numbers in the reasons are those of the notebook it was given. It agreed with 24 of 25 outcomes
+    and found no misreading of the paper in the claims file. Its points that are not about one claim are
+    answered here. Field and Campus assignment (problem 4), the notebook now prints that 87 of 88 orders
+    in participants.tsv are cyclic, calls the exclusion rule this attempt's own, and shows the claims
+    that change under a stricter rule that also leaves out sub-25 and sub-41. Window means were checked
+    against the epochs for one participant only, and are now checked for all 36 (largest difference 5e-13
+    microvolts). Convergence, the gap between two starting points is now printed for every model. The
+    first printout showed that one start had stalled in some fits (gaps up to 316 in deviance), so the
+    optimizer was corrected. All gaps are now below 0.00001 and no conclusion changed. The cause of the
+    late responses in sub-01 to sub-04 is still not known, as the dataset holds no recording of the sound
+    to compare the markers with; their results with the windows read later are shown.
+  results:
+  - claim: fig2-environment-affects-count
+    agrees: true
+    outcome: reproduced
+    reason: χ²(2) = 12.08, p = 0.0024 with the ratio rule (39 participants, 16 outliers, as in the paper).
+      The difference rule gives 14.77, p = 0.0006 (cell 33).
+    response: No change.
+  - claim: fig2-campus-count-reduced
+    agrees: true
+    outcome: reproduced
+    reason: Campus − Lab −0.74 (p = 0.0044) and Campus − Field −0.65 (p = 0.014). Both also hold under
+      the difference rule (cell 35). (Problem 7) The notebook uses residual df for count contrasts, where
+      the paper uses Satterthwaite and emmeans defaults. This probably explains 0.0044 against the printed
+      0.005.
+    response: No change of outcome. The Tukey p is now printed for several degrees of freedom. It rounds
+      to 0.005 at 400 and to 0.004 at the residual 505.
+  - claim: fig2-lab-field-count-same
+    agrees: true
+    outcome: reproduced
+    reason: Field − Lab −0.08 (95% CI −0.54 to 0.37), p = 0.930. The difference rule gives p = 0.870 (cell
+      37).
+    response: No change.
+  - claim: fig3-lab-mmn-and-p3
+    agrees: true
+    outcome: reproduced
+    reason: At Fz and Cz in both tasks, the 100–250 ms mean is −0.84 to −1.26 µV and the 250–375 ms mean
+      is +1.90 to +2.87 µV (cell 41).
+    response: No change. The window means of all 31 electrodes and scalp maps were added.
+  - claim: fig3-lab-count-centroparietal
+    agrees: true
+    outcome: reproduced
+    reason: For set (a), MMN is −1.10 in Count against −0.85 in Ignore, and P3 is 0.96 against 0.51. Set
+      (b) agrees, and the P3 maximum in Count is at Cz (cell 43).
+    response: No change. The window means of all 31 electrodes and scalp maps were added.
+  - claim: fig3-walking-erps-similar-but-reduced
+    agrees: true
+    outcome: reproduced
+    reason: At Cz the signs, the reduction from Lab and the Campus < Field P3 order hold in each task
+      and in their mean. Peaks fall at 292–316 ms, within 300 ± 30 (cell 45).
+    response: No change. The window means of all 31 electrodes and scalp maps were added.
+  - claim: fig3-walking-task-differences
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'The P3 part holds in every reading. The MMN accentuation in Ignore holds over the frontal
+      set but fails at Cz, where Count is more negative (Field −0.81 against −0.77, Campus −0.72 against
+      −0.66), so the "Fz and Cz" reading fails (cell 47). (Problem 3) The notebook prints the negative
+      Cz row under "claim: above 0 everywhere" without comment. A plain "reproduced" would be wrong.'
+    response: Changed from reproduced to partially reproduced. The two readings of the criterion disagree,
+      and the protocol then asks for the one the paper best supports, as an assumption. The first version
+      took the frontal set. The plotted electrodes are better supported, since the sentence compares waveforms
+      and Figure 3 plots them at Fz and Cz only, and since the 31-electrode table added in reply shows
+      no larger MMN difference in Ignore over the scalp. The output now names the values that go against
+      the claim.
+  - claim: table1-mmn-three-way-interaction
+    agrees: true
+    outcome: reproduced
+    reason: χ²(2) = 7.67, p = 0.0216, n = 4,400,681 (cells 49, 53). (Problem 5) Two criteria ask for Tables
+      1 and 2 beside the paper's. `paper1` is defined but never used, and random-effect variances are
+      not printed. Compared by hand, the tables agree to rounding.
+    response: No change of outcome. Tables 1 and 2 are now printed beside the paper's, with the random-effect
+      variances and the largest difference. The model with a by-participant slope of the stimulus is shown
+      as a variant.
+  - claim: fig4-mmn-present-in-every-cell
+    agrees: true
+    outcome: reproduced
+    reason: All six differences are negative (−0.28 to −0.69 µV), p < 0.001 under both Tukey readings
+      (cell 55). (Problem 6) The MMN model has no by-participant stimulus slope, so its stimulus contrasts
+      are anticonservative. This is the paper's model.
+    response: No change of outcome. Added, the model with that slope, in which five of the six cells stay
+      significant (Campus and Ignore has Tukey p = 0.08), and paired tests over participants.
+  - claim: fig4-mmn-largest-in-lab
+    agrees: true
+    outcome: reproduced
+    reason: 'χ²(2) = 799.64. Ignore: 0.665 (Lab), 0.363 (Field), 0.281 (Campus). Count: 0.694, 0.317,
+      0.306 (cell 57).'
+    response: No change.
+  - claim: fig4-mmn-reduction-from-standards
+    agrees: true
+    outcome: reproduced
+    reason: The four contrasts for standards run from −0.36 to −0.48, all p < 1e-5. Each exceeds the matching
+      change for deviants, at most 0.16 in size (cell 59).
+    response: No change.
+  - claim: mmn-counting-effect-differs-from-field
+    agrees: true
+    outcome: reproduced
+    reason: 'Lab − Field 0.074 (Šidák p = 0.028) and Campus − Field 0.071 (p = 0.038), equal to the paper
+      (cell 61). It is fragile; see problem 1. (Problem 1) It loses its Lab–Field half: p = 0.80 (corrected)
+      and 0.26 (unaffected). Leaving out only the four late participants removes both halves (p = 0.14
+      and 0.16).'
+    response: No change of outcome. The conclusion and notes give these results. Added, the windows of
+      the late participants read 152 and 200 ms later, the corrected sample without sub-25, and a paired
+      test over participants. The conclusion now calls the result fragile.
+  - claim: table1-p3-three-way-interaction
+    agrees: true
+    outcome: reproduced
+    reason: χ²(2) = 33.40, p < 0.001 (cells 49, 63). (Problem 5) Paper values are not shown beside the
+      results. Compared by hand, the tables agree to rounding, with the largest gap 36.38 against 36.39.
+    response: No change of outcome. Tables 1 and 2 are now printed beside the paper's, with the random-effect
+      variances and the largest difference.
+  - claim: fig4-p3-present-in-five-cells
+    agrees: true
+    outcome: reproduced
+    reason: All five are positive with 12-cell Tukey p ≤ 0.038. The largest are Campus/Count 0.0376 and
+      Field/Ignore 0.023 (cell 65).
+    response: No change of outcome. Paired tests over participants were added.
+  - claim: fig4-p3-absent-campus-ignore
+    agrees: true
+    outcome: reproduced
+    reason: 0.132 µV (95% CI 0.012 to 0.252), Tukey p = 0.588. The absence rests on the correction, as
+      uncorrected p = 0.032 (cell 67).
+    response: No change.
+  - claim: fig4-p3-decreases-lab-field-campus
+    agrees: true
+    outcome: reproduced
+    reason: All four decreases are 0.083 to 0.379 µV, p ≤ 1.2e-6 under both Šidák readings (cell 69).
+    response: No change.
+  - claim: fig4-p3-counting-amplifies
+    agrees: true
+    outcome: reproduced
+    reason: 0.205, 0.134 and 0.074 µV in Lab, Field and Campus, p ≤ 1.3e-5 (cell 71). (Problem 6) Very
+      small p-values rest on trial-level variation. The per-participant counts are a useful counterweight,
+      for example 19 of 36 for the P3 counting effect in Field and in Campus.
+    response: No change of outcome. Paired tests over participants were added, and the conclusion says
+      that the increase is not significant in them.
+  - claim: fig4-p3-counted-deviants-stronger-lab-field
+    agrees: true
+    outcome: reproduced
+    reason: 'Deviants: +0.292 (Lab) and +0.148 (Field), p < 1e-15. Standards: 0.087 and 0.014 (cell 73).'
+    response: No change of outcome. Paired tests over participants were added.
+  - claim: fig4-p3-counted-deviants-same-campus
+    agrees: true
+    outcome: reproduced
+    reason: '−0.014 µV (95% CI −0.043 to 0.014), Tukey p = 0.998 (cell 75). It reverses once labels are
+      corrected; see problem 1. (Problem 1) It reverses: +0.134 µV, p = 4e-16 (corrected) and +0.097,
+      p = 7e-7 (unaffected).'
+    response: No change of outcome. The conclusion, summary and README give the reversal. Added, that
+      it holds without sub-25 and with the late participants read 152 ms later, and that a paired test
+      over participants does not show it (p = 0.12).
+  - claim: p3-standards-less-negative-walking
+    agrees: true
+    outcome: reproduced
+    reason: 'Ignore: −0.573 (Lab), −0.278 (Field), −0.178 (Campus). Count: −0.486, −0.264, −0.266 (cell
+      77).'
+    response: No change.
+  - claim: tables1-midline-topography
+    agrees: true
+    outcome: reproduced
+    reason: The difference is largest at Cz and smallest at Oz in both windows. The Cz and Oz coefficients
+      and t values equal Table S1, which I read in the supplement (cell 79).
+    response: No change.
+  - claim: table3-step-time-faster-campus
+    agrees: true
+    outcome: reproduced
+    reason: −18.0 ms, χ² = 16.38. All eight readings lie between −17.7 and −21.1 ms, inside 18 ± 4.44
+      (cell 84).
+    response: No change. Tables 3 and 4 are now printed beside the paper's.
+  - claim: table3-step-time-variability-higher-campus
+    agrees: true
+    outcome: reproduced
+    reason: +0.301 log variance, χ² = 7.25, p = 0.007. All readings have p < 0.01 (cell 86).
+    response: No change. Tables 3 and 4 are now printed beside the paper's.
+  - claim: table3-no-task-effect-on-gait
+    agrees: true
+    outcome: reproduced
+    reason: 'p = 0.570 (mean) and 0.475 (variability) with the raw MAD, which the authors'' script uses.
+      The scaled-MAD, all-intervals reading would give only partial; see problem 2 (cell 88). (Problem
+      1) It becomes partial in the corrected set''s first reading: mean step time p = 0.0275. In the unaffected
+      set it is 0.090. (Problem 2) With MAD × 1.4826 and all intervals kept, task affects variability
+      (p = 0.021 with 39 participants, 0.016 with 41). "Reproduced" is justified only because `code/eeg_gait.m`
+      uses `mad(prom,1)`, the raw MAD. The conclusion should say so.'
+    response: No change of outcome. The conclusion, summary, README and notes now say that the outcome
+      rests on the raw deviation in the authors' code and that two of eight readings would give a partial
+      reproduction. The corrected result is also shown without sub-25 and sub-41.
+  - claim: table3-no-task-by-environment-on-gait
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.205 and 0.673. No deposited reading falls below 0.05 (cell 90).
+    response: No change. Tables 3 and 4 are now printed beside the paper's.

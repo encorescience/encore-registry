@@ -10,7 +10,10 @@ under code/ and read as the paper's analysis code (Data availability statement).
 - Gait: Methods, Accelerometry preprocessing; code/eeg_gait.m (criterion G1).
 - ASSUMPTION, used only in the corrected variants: a participant's three environments follow one of the design's
   three cyclic orders (Lab Field Campus, Field Campus Lab, Campus Lab Field), so the place of the seated (Lab)
-  condition gives the other two. participants.tsv has this for every participant but sub-44.
+  condition gives the other two. The paper says only that the order was randomized; participants.tsv has a cyclic
+  order for every participant and task but the Count blocks of sub-44 (printed in the notebook).
+- Author's own rule, used only in the corrected variants: a participant is left out when the accelerometer spectrum
+  contradicts the inferred order in both tasks. The stricter rule, in either task, is shown beside it.
 - Standard choices that cannot change a result: the 1 to 4 Hz band and the 30-unit limit that separate sitting from
   walking (the two differ about a hundredfold), and the optimizer.
 """
@@ -310,17 +313,57 @@ def _windows(sub):
     return s.groupby(["sub", "chan", "code"], as_index=False).sum(), sub, len(ep), ep
 
 
+def _epoch_windows(job):
+    """The deposited window means of one participant against its deposited epochs, and the sums of _windows taken again
+    with every window moved later by each of `shifts` ms (for the participants whose responses come late)."""
+    sub, shifts = job
+    E = loadmat(io.BytesIO(read(f"derivatives/erp/{sub}/eeg/{sub}_task-oddball_desc-extract_epochs.set")), squeeze_me=True,
+                struct_as_record=False, variable_names=["EEG", "data", "times", "chanlocs"])
+    E = vars(E["EEG"]) if "EEG" in E else E
+    t, chans, data = np.asarray(E["times"], float), [c.labels for c in E["chanlocs"]], E["data"]
+    d = tsv(f"derivatives/erp/{sub}/eeg/{sub}_task-oddball_desc-window_epochs.tsv")
+    table = {w: d.pivot(index="epoch", columns="chan_lab", values=w)[chans] for w in ("prestim", "mmn", "p3")}
+    rows, use = table["mmn"].index.values, table["mmn"].notna().values
+
+    def means(a, b):
+        return data[:, (t >= a - 1e-6) & (t <= b + 1e-6)].mean(1).T[rows - 1]
+    bounds = dict(prestim=(-200, 0), mmn=(100, 250), p3=(248, 500))     # nearest samples, as dsearchn in code/eeg_erps.m
+    gap = max(float(np.nanmax(np.abs(table[w].values - means(*bounds[w])))) for w in bounds)
+    code = d.drop_duplicates("epoch").set_index("epoch").code[rows].values
+    again = {}
+    for shift in shifts:
+        p, a, b = (means(bounds[w][0] + shift, bounds[w][1] + shift)[use] for w in ("prestim", "mmn", "p3"))
+        s = pd.DataFrame(dict(sub=sub, chan=np.broadcast_to(chans, use.shape)[use],
+                              code=np.broadcast_to(code[:, None], use.shape)[use], n=1.0, p=p, pp=p * p, mmn=a, mmn2=a * a,
+                              mmnp=a * p, p3=b, p32=b * b, p3p=b * p))
+        again[shift] = s.groupby(["sub", "chan", "code"], as_index=False).sum()
+    return sub, gap, int(use.sum()), again
+
+
+def epoch_windows(jobs):
+    """jobs: {sub: shifts}. Four at a time; each file takes about 0.8 GB of memory."""
+    files()
+    with ProcessPoolExecutor(4) as pool:
+        out = list(pool.map(_epoch_windows, jobs.items()))
+    check = pd.DataFrame([o[:3] for o in out], columns=["sub", "largest difference", "values"]).set_index("sub")
+    return check, {o[0]: {k: name_codes(v) for k, v in o[3].items()} for o in out}
+
+
+def name_codes(c):
+    """Stimulus, task and environment from the three-digit condition code."""
+    c["stim"] = np.where(c.code // 100 == 2, "deviant", "standard")
+    c["task"] = np.where(c.code // 10 % 10 == 2, "count", "ignore")
+    c["env"] = (c.code % 10).map(ENV)
+    return c
+
+
 def window_sums():
     """Sums and products of the single-trial window means per participant, channel and condition: all that the
     mixed models need of the 4.4 million values."""
     subs = [s for s in SUBJECTS if f"derivatives/erp/{s}/eeg/{s}_task-oddball_desc-window_epochs.tsv" in files()]
     with ProcessPoolExecutor(4) as pool:
         out = list(pool.map(_windows, subs))
-    c = pd.concat([o[0] for o in out], ignore_index=True)
-    c["stim"] = np.where(c.code // 100 == 2, "deviant", "standard")
-    c["task"] = np.where(c.code // 10 % 10 == 2, "count", "ignore")
-    c["env"] = (c.code % 10).map(ENV)
-    return c, {o[1]: o[3] for o in out}
+    return name_codes(pd.concat([o[0] for o in out], ignore_index=True)), {o[1]: o[3] for o in out}
 
 
 def erp_averages():
@@ -333,7 +376,8 @@ def erp_averages():
         erps = list(pool.map(one, names))
     labels = [[c.labels for c in e.chanlocs] for e in erps]
     assert all(l == labels[0] for l in labels)
-    return dict(subs=[n.split("/")[2] for n in names], channels=labels[0], times=erps[0].times.astype(float),
+    ang, rad = np.radians([c.theta for c in erps[0].chanlocs]), np.array([c.radius for c in erps[0].chanlocs], float)
+    return dict(subs=[n.split("/")[2] for n in names], channels=labels[0], xy=np.column_stack([rad * np.sin(ang), rad * np.cos(ang)]), times=erps[0].times.astype(float),
                 data=np.array([e.bindata for e in erps]), trials=np.array([e.ntrials.accepted for e in erps], float),
                 rejected=np.array([e.ntrials.rejected for e in erps], float), bins=[b.strip() for b in erps[0].bindescr])
 
@@ -390,14 +434,22 @@ class LMM:
             i, j = np.tril_indices(q)
             start += list(np.where(i == j, 1.0, 0.0))
             bounds += [(0, None) if a == b else (None, None) for a, b in zip(i, j)]
-        f = lambda t: self._solve(t)[0]
-        # start near the scale of the solution, then polish from the first optimum
-        starts = [np.array(start) * s for s in (1.0, 0.1)]
-        fits = [optimize.minimize(f, s, method="L-BFGS-B", bounds=bounds, options=dict(maxiter=500, maxfun=10 ** 5)) for s in starts]
+        # The deviance is near 3e7 for the ERP models, so it is taken relative to its first value and differentiated with a
+        # step of 1e-5: a smaller step loses the slope in rounding. Each start is restarted until it stops improving.
+        zero = self._solve(np.array(start))[0]
+        f = lambda t: self._solve(t)[0] - zero
+        opt = dict(maxiter=500, maxfun=10 ** 5, ftol=1e-13, gtol=1e-4, eps=1e-5)
+        fits = []
+        for scale in (1.0, 0.1):
+            r = optimize.minimize(f, np.array(start) * scale, method="L-BFGS-B", bounds=bounds, options=opt)
+            for _ in range(10):
+                again = optimize.minimize(f, r.x, method="L-BFGS-B", bounds=bounds, options=opt)
+                done, r = r.fun - again.fun < 1e-5, min([r, again], key=lambda q: q.fun)
+                if done:
+                    break
+            fits.append(r)
         best = min(fits, key=lambda r: r.fun)
-        again = optimize.minimize(f, best.x, method="L-BFGS-B", bounds=bounds, options=dict(maxiter=500, maxfun=10 ** 5, ftol=1e-14))
-        best = min([best, again], key=lambda r: r.fun)
-        self.theta, self.deviance, self.start_gap = best.x, best.fun, abs(fits[0].fun - fits[1].fun)
+        self.theta, self.deviance, self.start_gap = best.x, best.fun + zero, abs(fits[0].fun - fits[1].fun)
         _, D, c, rss = self._solve(best.x)
         self.sigma2 = rss / (self.n - self.p)
         inv = linalg.solve_triangular(D, np.eye(self.p), lower=True)
@@ -552,8 +604,8 @@ class Erp:
     """An ERP model with the contrasts of its twelve cells (stimulus, task, environment). p: asymptotic, as the
     models rest on millions of observations."""
 
-    def __init__(self, cells, window):
-        self.model = fit_erp(cells, window, ["env"] if window == "mmn" else ["env", "stim"])
+    def __init__(self, cells, window, slopes=None):
+        self.model = fit_erp(cells, window, slopes or (["env"] if window == "mmn" else ["env", "stim"]))
         self.anova = self.model.anova2()
         grid, L = cell_rows(self.model)
         self.L = {tuple(r): L[k] for k, r in enumerate(grid.values)}
@@ -588,8 +640,16 @@ def fit_midline(samples):
     """The models of Supplementary Table S1 for every sample and window, in parallel (criterion of
     tables1-midline-topography; random slopes from the table)."""
     jobs = [(s, w) for s in samples for w in ("mmn", "p3")]
-    with ProcessPoolExecutor(3) as pool:
+    with ProcessPoolExecutor(4) as pool:
         return dict(zip(jobs, pool.map(_midline, [(samples[s], w) for s, w in jobs])))
+
+
+def paired(x):
+    """A paired test over participants: mean of the differences x, its 95% interval, t-test p, and how many are above 0."""
+    x = np.asarray(x.dropna())
+    q = stats.t.ppf(0.975, len(x) - 1) * stats.sem(x)
+    return {"mean": x.mean(), "low": x.mean() - q, "high": x.mean() + q, "p": stats.ttest_1samp(x, 0).pvalue,
+            "above 0": f"{int((x > 0).sum())} of {len(x)}"}
 
 
 def by_participant(cells, window):
