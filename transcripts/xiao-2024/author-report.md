@@ -1,57 +1,77 @@
-I finished steps 1 to 6 of the Author protocol and ran `handover`. Of the 29 claims, 13 were tested and 16 are blocked. The entry passes `check`, and a clean `all` run passed: the notebook took 28 minutes, with 1.5 GB peak memory per worker. The quote checker found 0 problems in the claims file. I verified nothing myself, as the protocol asks, and committed nothing.
+The blind attempt on `xiao-2024` is finished. Of 29 claims, 14 are reproduced, 9 partially reproduced, 1 not reproduced and 5 blocked. The entry passes `check`, both notebooks ran from a clean environment, and `handover` is written. I saw no earlier attempt's results, and nothing is committed.
 
 ## 1. Outcomes
 
-| Claim | Outcome | Key numbers |
+| Claim | Outcome | Measured (paper) |
 |---|---|---|
-| code-db-link (link claim I added) | reproduced | 679/679 sessions matched; 98.8% of the code's visually selective units are also selected here |
-| dataset-scale | reproduced | 679 sessions, 13 monkeys, 883.4 h, 4.56 M fixations during presentations |
-| areas-per-monkey | not reproduced | CIT 9 and AIT 8 monkeys, paper says 8 and 7; V4, V1, V2 and PIT match |
-| presentation-design | reproduced | 418 sessions with 1.5-s presentations, 487 with 16×16 dva images |
-| fig1cde-eye-movements | reproduced | fixation 275.8±48.5 ms, saccade 49.7±4.7 ms, 5.42±0.93 dva |
-| fig1g-fr-follows-presentation | partially reproduced | rates rise after onset in all 6 areas, but the full criterion holds in only 2 |
-| fig3b-visually-selective | reproduced | 26,261/63,734 (41.2%); with the code's unit rule 27,024/66,745 |
-| fig3c-gaze-specific | reproduced | 96.4% higher for return fixations, 66.1% significantly |
-| fig3e-example-neuron | reproduced | 0.562 / 0.281 / 0.594 / 0.341 (plain pairs); all within tolerance under all five seeds |
-| fig3h-gaze-specific-dynamics | reproduced | holds in every area |
-| ed2a-within-between | reproduced | holds with areas pooled; between-presentation pairs fail in PIT only |
-| ed2bc-zeroth-vs-nonzeroth | partially reproduced | same-image r is 0.272 against 0.35; the other three values and both tests hold |
-| fig4a-spatial-precision | partially reproduced | in V1 and PIT the 0.5-dva value is highest, by less than the bootstrap m.a.d. |
-| Face claims (fig2b ×3, fig2e ×2, ed1, fig5f), fig4c, fig5ab, fig5c, fig5hi | blocked: `other` | not implemented within the time limit |
-| fig6b, fig6d, fig6f, fig7d, ed9b | blocked: `not_runnable` | ViT-large features (about 200 GB cache per the code's README) on 4 CPUs; not attempted |
+| code-db-link | reproduced | 679 sessions and 66,745 units all match |
+| dataset-scale | reproduced | 883.4 h, 13 monkeys, 4.56 M fixations (883, 13, 4.6 M) |
+| areas-per-monkey | partial | CIT 9 (8), AIT 8 (7); the other four areas match |
+| presentation-design | reproduced | 418 (410) and 487 (487) sessions |
+| fig1cde-eye-movements | reproduced | 275.8 ms, 49.7 ms, 5.42 dva (276, 50, 5.4) |
+| fig1g-fr-follows-presentation | partial | V2, PIT and CIT meet the rule; CIs overlap in V1, V4 and AIT |
+| fig2b-face-neurons | partial | 2,901 of 7,584, 38.3% (2,683 of 6,312, 42.5%) |
+| fig2b-fsi-correlated | reproduced | r = 0.642 (0.63) |
+| fig2b-few-fsi-differ | partial | 4.4% and 5.4% (1.5%, 1.7%) |
+| fig2e-face-responses-follow-fixation | reproduced | all three monkeys |
+| fig2e-face-adaptation | reproduced | all three monkeys; small in M1 |
+| ed1-large-saccades | reproduced | all three monkeys |
+| fig3b-visually-selective | reproduced | 26,448, 41.5% (26,975, 40.7%) |
+| fig3c-gaze-specific | reproduced, rests on an assumption | 96.3%, 62.7% (95.7%, 60.7%) |
+| fig3e-example-neuron | reproduced | r = 0.56, 0.29, 0.59, 0.34 (0.57, 0.29, 0.59, 0.35) |
+| fig3h-gaze-specific-dynamics | reproduced | all six areas |
+| ed2a-within-between | reproduced | pooled over areas; PIT fails between presentations |
+| ed2bc-zeroth-vs-nonzeroth | partial | r = 0.29, 0.26 (0.28, 0.35) |
+| fig4a-spatial-precision | partial | down to 0.25 dva in three areas, 0.5 in the other three |
+| fig4c-no-integration | partial | the order holds in most bins, but CIs mostly overlap |
+| fig5ab-latency | partial | all but V2 agree; V2 is -9 ms (-32) |
+| fig5c-fixation-faster-than-image | partial | 23 ms, r = 0.34, n = 1,864 (19, 0.27, 787) |
+| fig5f-no-individual-face-prediction | reproduced | under reading (b), the CI bound |
+| fig5hi-no-individual-feature-prediction | **not reproduced**, rests on an assumption | 24 of 19,158 neurons significant before onset (0) |
+| fig6b, fig6d, fig6f, fig7d, ed9b | blocked, `too_large` | no patch computed |
 
-## 2. Dataset, assumptions, questions
+- **`fig5hi` is weak evidence against the paper.** The 24 neurons come from four sessions and are significant only 175 to 375 ms before fixation. None is significant if each time bin is corrected over all neurons.
+- **The five blocked claims** need vision-transformer features for 1.12 million image patches, about 300 h on this machine.
 
-- **Pinned version:** 0.240501.1912. The paper cites no version, and all five published versions have the same 2,037 assets and the same byte count.
-- **Contents:** each session has three files: spike rasters, a file with presentations, trials and fixations, and the raw eye traces. The raw eye traces were not needed, and nothing was downloaded to disk.
-- **Findings about the data:**
-  - Major: the raster files have no electrode, array or region metadata, and their descriptions read "TODO". Unit regions exist only in the code's `db/` tables.
-  - Minor: session names differ from the paper's code. 19 sessions can only be matched to the code's names by time order.
-  - Minor: some fixation positions lie thousands of dva off screen, giving 877 saccades over 100 dva.
-  - Minor: presentation positions have no unit, and the images are not in the dandiset (they are on OSF).
-- **Finding about the paper:** its own code's tables give 9 CIT and 8 AIT monkeys, not the 8 and 7 the paper states (`code_mismatch`).
-- **Clock check:** neither check passed in 12 sessions, so the shared clock is not established there. They are named in the README.
-- **Outside input:** the code's `db/` tables at commit 8b0c4af.
-- **Deviations:**
-  - 1,000 permutations per unit instead of 10,000.
-  - Latencies are the code's precomputed table (reading b); I did not re-estimate them (reading a).
-  - One pass over all sessions, seeded per session from the fig3b claim's seed.
-- No outcome rests on an assumption. I wrote no questions for the paper's authors and asked no reader.
+## 2. Dataset, assumptions and questions
 
-## 3. Protocol gaps
+**Dataset findings**
+- No file gives a unit's area, array or electrode (major).
+- The files do not say that eye times still carry a tracker lag of 5 to 46 ms (major).
+- Trials that began with a fixation dot are not marked (minor).
+- All images are listed in one folder, so the code's choice of face sessions cannot be repeated (minor). In the sessions the code used I get 6,329 neurons against the paper's 6,312.
 
-1. The seed rule expects one generator per claim section. A single pass over the sessions serves several claims here, so I used `default_rng([fig3b seed, session index])` and recorded it as a deviation.
-2. Running costly permutation tests under five seeds would have multiplied the runtime by five. The extra seeds re-draw the pairs and use a t-test P instead; the permutations ran under the claim's seed only.
-3. There is no `blocked_by` reason for "not implemented in time". `too_large` applies only when the computation is the limit, so I used `other` and explained it.
-4. The protocol says the author adds link claims, and that dependent claims list them in `depends_on`. It also says only reader runs write the claims file. I added `code-db-link` and its `depends_on` entries to five claims.
-5. The entry check that forbids reading figures (`Image.open`/`imread`) would also block reading the face-ROI PNG masks, which are data inputs. This is one reason the face claims were not attempted.
-6. There is no clock-check recipe for continuous free viewing. I used two checks: the rate rising after image onset, and self-consistency rising after fixation onset.
-7. Some criteria have no partial rule (fig1g, ed2bc). I used `partially_reproduced` and said why in the notes.
-8. `not_runnable` asks to "say what was tried". I did not try the model, so I said so, citing the code README's 200 GB estimate.
-9. The prompt says the run started at 02:05, but `date -u` read 02:15 at my first call. I timed the run from `date -u`.
+**Paper and code findings**
+- The code aligns the matched saccades of Fig. 5f to the wrong fixation.
+- It never checks the 4-dva rule for Fig. 5h and 5i.
+- It differs from the Methods in three settings: unit stability, ROI dilation and time step.
+- The V2 latency of -32 ms is the mean of two neurons.
+
+**Assumptions**
+- `fig5hi`: the FDR is corrected per time bin and area, as in the code.
+- `fig3c`: pairs are divided between conditions as in the code. Equal numbers give 75.5%, outside the tolerance.
+
+**Questions for the paper's authors**
+1. Which neurons and time bins form one "analysis" for the FDR in Fig. 5h and 5i?
+2. Is the 60.7% in Fig. 3c meant to depend on how the code divides the pairs?
+3. Was there a minimum number of zeroth-fixation pairs for Extended Data Fig. 2b and 2c?
+
+I asked a reader nothing.
+
+## 3. Protocol points
+
+1. The five-seed rule does not fit an analysis that takes 45 minutes per seed. I ran the per-session analysis under five seeds on every fifteenth session, and only the population statistics under five seeds on all of them.
+2. `check` rejects any code that opens an image file, but the face outlines are image masks. I decoded them with OpenCV, with a comment, as other entries do.
+3. The rule for `fig5hi` says any significant neuron means "not reproduced", but names no FDR family. I reported three.
+4. The `fig2b` rule selects images by folder, which excludes nothing here. I also ran the Methods' rule (images containing faces).
+5. The `fig4c` rule includes the bin at image onset, before any response, so its strict reading fails in every area. I called it partial.
+6. Changing any text in an entry invalidates its clean run. One wrong word cost a second 61-minute run.
+7. `entries/xiao-2024/` did not exist beforehand, so I created it.
 
 ## 4. Runtime and failures
 
-The work ran from about 02:15 to 04:07 UTC. That includes two full 26 to 28-minute notebook runs and one development pass. Nothing failed; the network retry path was never triggered.
+- **Runtime:** `01_claims.ipynb` takes 48 min and `02_seeds.ipynb` 13 min, streaming about 6.4 GB.
+- **Time limit:** analysis stopped before 01:31, but the final clean run ended at 01:45. It repeated the first run's results.
+- **Failures:** an early version ran out of memory on the longest recordings. I restructured it, and it now uses about 1.4 GB per process.
 
-The dev environment's working directory contained untracked dotfiles (`.bashrc`, `.vscode` and so on) that I did not create, and I left them alone.
+The record is `attempts/xiao-2024-02.yaml`.

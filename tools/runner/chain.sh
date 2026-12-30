@@ -207,11 +207,16 @@ run_role(){ local role=$1 tries=0 flaky=0 outage=0 start before id st runlog acc
           || { gh_failed "$out"; sleep 60; continue; }
       fi
       tls_fails=0
-      id=""
+      # gh answers with the address of the run it started, and the chain follows that number. Looking for the run by
+      # its name is not enough: until GitHub begins a run, it lists it under the workflow's name alone ("Agent run"),
+      # with no paper or role. On 2026-12-29 that took 30 to 45 minutes, and the chains of heller-2024, chartrand-2023,
+      # peyrache-2015 and wickramasuriya-2019 stopped for a person while their runs were waiting.
+      id=$(grep -oE 'actions/runs/[0-9]+' <<<"$out" | head -n 1 | grep -oE '[0-9]+$')
+      # An older gh gives no address, and the run is looked for by its name.
       # GitHub can take minutes to list a run it has started: on 2026-11-16 two runs that were going (kalogriopoulos-2024's
       # recorder, prakash-2022's author-answers) were not listed in the 5 minutes the chain then looked for, and it
       # stopped for a person. It looks for 20 minutes now.
-      for _ in $(seq 1 240); do read -r id st <<<"$(run_of "$role")"; [ -n "${id:-}" ] && [ "$id" != "$before" ] && break; id=""; sleep 5; done
+      [ -n "$id" ] || for _ in $(seq 1 240); do read -r id st <<<"$(run_of "$role")"; [ -n "${id:-}" ] && [ "$id" != "$before" ] && break; id=""; sleep 5; done
       [ -n "$id" ] || { last_why="the run of $role was not found"; log "STOPPED: $last_why"; return 1; }
       log "$role started: run $id"
     fi
