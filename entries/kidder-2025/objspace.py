@@ -8,9 +8,16 @@ Where the parameters come from
   cosmo_classify_lda of CoSMoMVPA (pooled within-class covariance plus 0.01 of its mean diagonal, equal
   priors), the regularization being the toolbox default that step02_decode.m leaves in place.
 - Neighborhoods of four sensors: paper, "Sensor searchlight classification analysis"; the four are the
-  sensor and its three nearest on the BioSemi cap (claims file).
+  sensor and its three nearest in the biosemi64 layout that step01 loads (claims file). The layout is
+  FieldTrip's biosemi64.lay, read at a pinned commit that is the last change to the file before the
+  FieldTrip version of the paper (20231015). At 14 sensors two others tie for the last place. The claims
+  file does not say which is taken: the first in channel order is an assumption, and the other one is run
+  too, as are distances on the cap in three dimensions.
 - Bayes factors: paper, "Statistical analysis", and step08 to step10 (rscale "medium",
   nullInterval c(-0.5, 0.5), second Bayes factor).
+- The filters of the variant "filt" are those of step01, which gives FieldTrip the trials and no padding, so
+  that each epoch of 0.9 s is filtered by itself. A 0.1 Hz high pass is poorly defined on so short an epoch.
+  The variant repeats the code and is not a recommendation; the main analysis has no filter.
 - The resampling filter is that of MATLAB's `resample` (Kaiser window, beta 5, half length 10), the
   method FieldTrip's ft_resampledata uses by default: a standard choice.
 """
@@ -470,11 +477,26 @@ def bayes(x, mu=0., axis=0, null=True):
 
 
 # ---------------------------------------------------------------- one participant
+LAYOUT = ("https://raw.githubusercontent.com/fieldtrip/fieldtrip/f4be72970ce6468087e0d9f7e031be6ec3381a86/"
+          "template/layout/biosemi64.lay")
+
+
+def layout_positions():
+    """x and y of the 64 sensors in FieldTrip's biosemi64 layout (right and front positive)."""
+    rows = [x.split() for x in _get(LAYOUT).decode().splitlines()]
+    at = {x[5]: (float(x[1]), float(x[2])) for x in rows if len(x) == 6}
+    return np.array([at[c] for c in CH])
+
+
 def neighborhoods():
-    """Each sensor and its three nearest on the BioSemi 64 cap (positions on the unit sphere)."""
-    p = cap_positions()
-    d = np.linalg.norm(p[:, None] - p[None], axis=-1)
-    return np.argsort(d, axis=1, kind="stable")[:, :4]
+    """Each sensor and its three nearest, 64 x 4 for each choice: layout (biosemi64 layout, ties for the last
+    place going to the first in channel order), tie (the same, ties going to the last), cap (distances on the
+    BioSemi cap as a unit sphere, ties to the first)."""
+    def nearest(p, last=False):
+        d = np.linalg.norm(p[:, None] - p[None], axis=-1).round(6); k = np.arange(64)
+        return np.stack([np.lexsort((-k if last else k, d[i])) for i in range(64)])[:, :4]
+    p = layout_positions()
+    return dict(layout=nearest(p), tie=nearest(p, True), cap=nearest(cap_positions()))
 
 
 def cap_positions():
@@ -495,8 +517,10 @@ def cap_positions():
     return np.column_stack([np.sin(a[:, 0]) * np.cos(a[:, 1]), np.sin(a[:, 0]) * np.sin(a[:, 1]), np.cos(a[:, 0])])
 
 
-def analyse(files, stim, sub, rdm=True, log=None):
-    """Everything the claims need from one participant, as small arrays."""
+def analyse(files, stim, sub, nbh):
+    """Everything the claims need from one participant, as small arrays. nbh: `neighborhoods()`. The variant
+    without the mean reference is run for every analysis but the searchlight, its dissimilarities for
+    single trials only, every 10 ms from 50 to 250 ms and every 20 ms to 450 ms."""
     t0 = time.time(); tick = {}
     ev, ep, trig = load_epochs(files, sub, ("main", "noref", "filt"))
     tick["load"] = time.time() - t0
@@ -509,7 +533,9 @@ def analyse(files, stim, sub, rdm=True, log=None):
     run = run_index(e)
     lab = {"aspect": stim.aspect.to_numpy()[si] - 1, "category": stim.category.to_numpy()[si],
            "animacy": stim.animacy.to_numpy()[si]}
-    nbh = neighborhoods()
+    # each distinct set of four sensors is decoded once
+    sets, back = np.unique(np.sort(np.concatenate(list(nbh.values())), 1), axis=0, return_inverse=True)
+    back = dict(zip(nbh, back.reshape(len(nbh), 64)))
     out = dict(sub=sub, checks=event_checks(ev, trig), n=[int((sil == b).sum()) for b in (0, 1)],
                uv=float(np.median(ep["main"].std(-1))), acc={}, tg={}, sl={}, cross={}, rdm={},
                erp=[ep["main"][sil == b].mean(0) for b in (0, 1)])
@@ -521,11 +547,14 @@ def analyse(files, stim, sub, rdm=True, log=None):
                 k = s & (lab[d] >= 0)
                 Xt = X[k].transpose(2, 0, 1).astype("f8")
                 m = v == "main"
-                a, tg, sl = decode(Xt, lab[d][k], run[k], tempgen=m, neighbors=nbh if m else None)
+                a, tg, sl = decode(Xt, lab[d][k], run[k], tempgen=v != "filt", neighbors=sets if m else None)
                 out["acc"][v, d, ty] = a
+                if v != "filt":
+                    out["tg"][v, d, ty] = tg.astype("f4")
                 if m:
-                    out["tg"][d, ty] = tg.astype("f4"); out["sl"][d, ty] = sl.astype("f4")
-            if v == "main":
+                    for w in nbh:
+                        out["sl"][w, d, ty] = sl[back[w]].astype("f4")
+            if v != "filt":
                 k = s & (lab["aspect"] >= 0)
                 Xt = X[k].transpose(2, 0, 1).astype("f8"); rr = run[k]
                 for d, o in (("aspect", "animacy"), ("animacy", "aspect")):
@@ -533,13 +562,15 @@ def analyse(files, stim, sub, rdm=True, log=None):
                     for tr in (0, 1):
                         p, q = z == tr, z != tr
                         aa.append(decode(Xt[:, p], y[p], rr[p], test=(Xt[:, q], y[q], rr[q]))[0])
-                    out["cross"][d, ty] = np.mean(aa, 0)
+                    out["cross"][v, d, ty] = np.mean(aa, 0)
+            if v == "noref":
+                t2 = np.flatnonzero((TIMES >= 50) & (TIMES <= 450) & (TIMES % np.where(TIMES <= 250, 10, 20) == (TIMES > 250) * 10))
+                out["rdm"]["noref", ty] = pairwise(X[s], si[s], run[s], False, times=t2)
     tick["decode"] = time.time() - t0
-    if rdm:
-        for b, ty in enumerate(TYPES):
-            s = sil == b
-            for avg in (False, True):
-                out["rdm"]["averaged" if avg else "single", ty] = pairwise(X[s], si[s], run[s], avg)
+    for b, ty in enumerate(TYPES):
+        s = sil == b
+        for avg in (False, True):
+            out["rdm"]["averaged" if avg else "single", ty] = pairwise(X[s], si[s], run[s], avg)
     tick["rdm"] = time.time() - t0
     out["time"] = tick
     return out
@@ -648,9 +679,10 @@ def run_all(files, stim, subs, workers=4):
     for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
         os.environ[k] = "1"
     keep = {k: v for k, v in files.items() if k.startswith("sub-")}
+    nbh = neighborhoods()
     with mp.get_context("spawn").Pool(workers, maxtasksperchild=1) as p:
         res = []
-        for r in p.imap(_one, [(keep, stim, s) for s in subs]):
+        for r in p.imap(_one, [(keep, stim, s, nbh) for s in subs]):
             print(r["sub"], {k: round(v) for k, v in r["time"].items()}, "s", flush=True); res.append(r)
     return res
 

@@ -33,8 +33,8 @@ Tests the findings of [Kidder et al. (2025)](https://doi.org/10.1162/imag.a.1051
 | Aspect ratio is more transient than category and animacy for intact stimuli; for silhouettes this reverses, and aspect ratio is the more strongly represented and the more stable. | Reproduced |
 | For every dimension there is strong evidence that temporal generalization accuracy differs between intact and silhouette stimuli. | Reproduced |
 | Every dimension shows below-chance temporal generalization, mostly and most strongly when the training or testing time is near stimulus offset. | Partially reproduced |
-| For both stimulus types the aspect ratio model is the first to explain the neural dissimilarities best, from about 70 ms, with a peak at about 95 ms. | Reproduced |
-| For intact stimuli, the category model explains the neural data best from about 110 ms, through the rest of the stimulus, until about 225 ms after its offset (425 ms after onset). | Reproduced |
+| For both stimulus types the aspect ratio model is the first to explain the neural dissimilarities best, from about 70 ms, with a peak at about 95 ms. | Partially reproduced |
+| For intact stimuli, the category model explains the neural data best from about 110 ms, through the rest of the stimulus, until about 225 ms after its offset (425 ms after onset). | Partially reproduced |
 | For intact stimuli, aspect ratio keeps explaining a unique part of the neural data until about 20 ms after stimulus offset (220 ms after onset). | Reproduced |
 | For intact stimuli, the pixel model explains a unique part of the neural data from about 140 ms to about 10 ms after stimulus offset (210 ms after onset). | Reproduced |
 | For silhouettes, there is no evidence that the category model explains the neural data at almost any time, except briefly, for about 25 ms, after stimulus offset. | Not reproduced |
@@ -49,14 +49,22 @@ Tests the findings of [Kidder et al. (2025)](https://doi.org/10.1162/imag.a.1051
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
+For two claims on temporal generalization (aspect ratio in intact stimuli, animacy and category in silhouettes)
+"not reproduced" means that a 10% cut-off set by the registry is missed. The authors' own deposited accuracies
+miss it too. The claims on Figure 5 are judged over the ways of building the linear model that the authors'
+deposited files support. The absence of category in silhouettes fails with the four categories the paper
+describes, and comes closer with the three classes of the deposited category matrix.
+
 Checks made on the data: trial counts, triggers against the events files, the clocks of the log and the
 recording, the aspect ratio classes against the images, duplicate recordings, and the authors' deposited
-accuracies against those computed here. They passed, apart from the problems listed in the attempt record,
+accuracies against those computed here. The deposited dissimilarities, betas and Bayes factors were also
+used to find how the linear model of Figure 5 was set up. The checks passed, apart from the problems listed in the attempt record,
 [`attempts/kidder-2025-01.yaml`](../../attempts/kidder-2025-01.yaml).
 
 The claims on Figure 5 also use the stimulus images, which are on OSF (node c9wqt) and not in the dataset.
+The searchlight uses the sensor positions of FieldTrip's biosemi64 layout.
 
-- `reproduce_kidder_2025.ipynb`: the analysis. It streams 16 GB of recordings and takes about 40 minutes on
+- `reproduce_kidder_2025.ipynb`: the analysis. It streams 16 GB of recordings and takes about 50 minutes on
   four CPUs, with up to 12 GB of memory.
 - `objspace.py`: loading of the recordings and events, the classifiers, the Bayes factors and the model
   matrices. Other notebooks on this dataset can import it.
