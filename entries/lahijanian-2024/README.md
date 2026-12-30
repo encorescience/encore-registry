@@ -40,13 +40,18 @@ elderly participants (33 in the paper) during trials of a 40 Hz sound. All 27 cl
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The rise of 40 Hz phase locking between frontal and parietal sites holds under every reading of the
-method. The rise among parietal sites depends on the passband and on whether bad dipoles are removed.
+method. The two claims not reproduced are failures under assumed settings, not plain failures. The rise
+among parietal sites is significant under three of five filters on the deposited signals (p = 0.0017 with
+the narrower passband, 0.057 with the one adopted) and under none after bad dipoles are removed. The onset
+times come from noisy curves. The partial outcomes for the return after the stimulus and for the faster
+parietal sites are close to what their criteria give by chance.
 
 Checks made on the data: counts of participants, groups, trials and channels, ages, sampling rate,
 average reference, event times against the `.set` files, duplicate recordings, and the clock of the
-events against 40 Hz power (established for the group and for 19 of 35 recordings). The problems found
+events against 40 Hz power (established for the group and for 19 of 35 recordings), the rank and ICA
+reconstruction of every recording, its dipole pairs, and whether the main measures go with the ASR cutoff. The problems found
 are in the attempt record, [`attempts/lahijanian-2024-01.yaml`](../../attempts/lahijanian-2024-01.yaml).
 
-- `reproduce_lahijanian_2024.ipynb`: the analysis, about six minutes.
+- `reproduce_lahijanian_2024.ipynb`: the analysis, about nine minutes.
 - `gamma40.py`: reads the recordings, ICA and dipoles from the pinned snapshot, and computes the
   entrainment score, phase locking values, time courses and source density.

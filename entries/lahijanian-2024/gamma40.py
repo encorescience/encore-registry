@@ -25,6 +25,11 @@ header takes the method from the paper (M) and lists the readings of what it lea
 - Time course: M7, 2 s windows every 0.2 s (90% overlap).
 - Density: EEGLAB's dipoledensity.m, method 'alldistance', a Gaussian of 20 mm standard deviation,
   a pair of symmetric dipoles counting one half each (O10).
+- Named regions of Figure 3. The paper names no atlas labels. NAMED takes the AAL region of the same
+  name for each; "superior frontal" is then the dorsolateral part only (codes 2101 and 2102).
+  SUPERIOR_FRONTAL_WIDE, a variant, adds AAL's orbital and medial superior frontal regions.
+- Checks that draw random numbers (chance levels, bootstrap, random removal of ICs) take a generator
+  seeded from the claim they serve. No outcome is decided by them.
 """
 
 from __future__ import annotations
@@ -33,6 +38,7 @@ import io
 import json
 import re
 import urllib.request
+import zlib
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from functools import lru_cache
 from itertools import combinations
@@ -418,6 +424,35 @@ def time_to_return(y, reading):
     return bool(y[low] < initial), EPOCH[low] - STIM_S, EPOCH[back[0]] - STIM_S if back else np.nan
 
 
+def claim_seeds(claim):
+    """The claim's seed (docs/protocol.md, step 3) and the four that show how much it matters."""
+    seed = zlib.crc32(f"lahijanian-2024/{claim}".encode())
+    return [seed + 1000 * k for k in range(5)]
+
+
+def shifted_onset_locked(courses, n_trials, rng, draws):
+    """Group mean onset-locked courses (draws, epoch, sets) when each participant's whole time course
+    is rotated by a random amount first (window times at the end, all trials).
+
+    The curves keep their own noise and smoothness but are no longer tied to the stimulus, so they show
+    what the rules of Figure 4b give by chance."""
+    t0 = course_times(1)[0]
+    total = np.zeros((draws, len(EPOCH), 3))
+    for course, n in zip(courses, n_trials):
+        i = np.round((np.array([onset(k) for k in range(n)])[:, None] + EPOCH - t0) / 0.2).astype(int)
+        ok = (i >= 0) & (i < len(course))
+        for d, shift in enumerate(rng.integers(len(course), size=draws)):
+            y = course[(i - shift) % len(course)]
+            total[d] += (y * ok[..., None]).sum(0) / ok.sum(0)[:, None]
+    return total / len(courses)
+
+
+def bootstrap_means(y, rng, draws):
+    """Means of y (participants, ...) over participants drawn with replacement: (draws, ...)."""
+    weights = rng.multinomial(len(y), np.full(len(y), 1 / len(y)), size=draws) / len(y)
+    return np.tensordot(weights, y, 1)
+
+
 def ranksum_p(a, b):
     """Two-sided Wilcoxon rank-sum p over axis 0, as MATLAB's ranksum chooses its method: exact when
     the smaller group is under 10 and both together under 20, else normal with continuity correction."""
@@ -446,8 +481,8 @@ def analyse(args):
             u = site_phase(ten, 40.0, reading)
             out["plv"][cleaning, reading] = {"stim": plv20(u, stim, STIM_S), "rest": plv20(u, rest, REST_S)}
             out["course"][cleaning, reading] = plv_course(u)
-            # Every filter on the deposited data; the other cleanings with the main filter.
-            if with_spectrum and (cleaning == "deposited" or reading == MAIN_FILTER):
+            # Every filter under both readings of O1; the variant `rejected_rv` with the main one.
+            if with_spectrum and (cleaning != "rejected_rv" or reading == MAIN_FILTER):
                 rows = []
                 for f0 in FREQS:
                     u = site_phase(ten, f0, reading, STEP)
@@ -457,6 +492,25 @@ def analyse(args):
     es = entrainment(spectra(act, stim, rest))
     out["ic_er"] = {k: v["stim"] - v["rest"] for k, v in es.items()}
     return out
+
+
+def random_removal(args):
+    """40 Hz PLV (draws, stimulus/rest, sets), main filter, after subtracting as many ICs as `rejected`
+    does, chosen at random: what the loss of rank alone does to the PLV."""
+    rec, good, seeds = args
+    stim, rest = intervals(rec)
+    n, out = len(rec["rv"]), []
+    for seed in seeds:
+        keep = np.sort(np.random.default_rng([seed, rec["s"]]).permutation(n)[:good["rejected"].sum()])
+        x = zscore(rec["winv"][:, keep] @ (rec["weights"][keep] @ rec["x"].astype(float)), axis=1)
+        u = site_phase(transform(x, rec["labels"]), 40.0, MAIN_FILTER, STEP)
+        out.append([plv20(u, stim, STIM_S, STEP).mean(0), plv20(u, rest, REST_S, STEP).mean(0)])
+    return np.array(out)
+
+
+def random_removal_all(recs, good, seeds, workers=4):
+    with ProcessPoolExecutor(workers) as pool:
+        return np.array(list(pool.map(random_removal, [(r, k, seeds) for r, k in zip(recs, good)])))
 
 
 def analyse_all(recs, good, with_spectrum=True, workers=4):
@@ -472,6 +526,7 @@ LOBES = {2: "frontal", 3: "insula", 4: "limbic", 5: "occipital", 6: "parietal", 
 NAMED = {"superior parietal": (6101, 6102), "inferior parietal": (6201, 6202),
          "precuneus": (6301, 6302), "supramarginal": (6211, 6212),
          "superior frontal": (2101, 2102), "superior temporal": (8111, 8112)}
+SUPERIOR_FRONTAL_WIDE = (2101, 2102, 2111, 2112, 2601, 2602, 2611, 2612)
 NOT_CORTEX = (4101, 4102, 4201, 4202)    # hippocampus and amygdala; also codes 7xxx and 9xxx
 
 
@@ -503,6 +558,28 @@ def select_sources(recs, results, reading, rule, keep):
                 weight.append(w / len(rec["pos"][i]))
                 owner.append((rec["s"], i))
     return np.array(dip), np.array(weight), owner
+
+
+def source_profile(recs, vox, region, net_vox, net):
+    """One row per IC (index: participant, IC): its weight in each lobe, in the parietal lobe without
+    the postcentral gyrus and paracentral lobule, and its mean density in each part of the brain.
+
+    Densities add up over ICs, so any selection's densities are weighted sums of these rows."""
+    cortex = ((region < 7000) | (region // 1000 == 8)) & ~np.isin(region, NOT_CORTEX)
+    six, wide = np.isin(region, sum(NAMED.values(), ())), np.isin(region, SUPERIOR_FRONTAL_WIDE)
+    parts = {"six": six, "rest": cortex & ~six, "cortex": cortex, "wide": wide, "six+wide": six | wide,
+             "rest-wide": cortex & ~(six | wide), **{k: np.isin(region, c) for k, c in NAMED.items()}}
+    nets = {"dmn": net == 7, "other": net < 7}
+    nearest, rows = cKDTree(vox), {}
+    for rec in recs:
+        for i, p in enumerate(rec["pos"]):
+            w = np.full(len(p), 1 / len(p))
+            d, dn, at = density(vox, p, w), density(net_vox, p, w), region[nearest.query(p)[1]]
+            rows[rec["s"], i] = {
+                **{k: d[v].mean() for k, v in parts.items()}, **{k: dn[v].mean() for k, v in nets.items()},
+                **{f"lobe {n}": w[at // 1000 == k].sum() for k, n in LOBES.items()},
+                "strict parietal": w[(at // 1000 == 6) & ~np.isin(at, (6001, 6002, 6401, 6402))].sum()}
+    return pd.DataFrame.from_dict(rows, orient="index")
 
 
 def density(points, dipoles, weights, sd=20.0):
