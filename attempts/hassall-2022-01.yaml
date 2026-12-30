@@ -1,0 +1,1239 @@
+schema_version: 3
+id: hassall-2022-01
+datasets:
+- archive: openneuro
+  id: ds004200
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds004200.v1.0.1
+  relation: primary
+paper: doi:10.1073/pnas.2214638119
+date: '2026-12-29'
+entry: hassall-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52457314049
+inputs:
+- what: EEG and trial times of the decision-making task, 18 of its 22 participants with EEG, for the claims
+    on that task. The paper reuses this dataset from an earlier study.
+  source: OpenNeuro ds002734 version 1.0.2, doi:10.18112/openneuro.ds002734.v1.0.2
+- what: The paper's code. Parameters of the preprocessing, regression, cluster test and PCA the Methods
+    leave out, the simulation, the list of decision-making participants and their channel names (task4_dm/electrode_info.elp),
+    and its copy of FieldTrip's elec1010 neighbour template.
+  source: https://github.com/chassall/temporalscaling at commit 8d7b8a4c3eadeb6776aebe0b50c8a7953b139a7a
+- what: The ICLabel network, as distributed with the Python package mne-icalabel (version pinned in requirements.lock.txt),
+    used to classify independent components.
+  source: https://github.com/mne-tools/mne-icalabel at release v0.10.0
+outcomes:
+- claim: fig1-simulation-unmixing
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig1-simulation-unmixing
+  notes: Correlations of the estimates with the waveforms put in are 0.996 (cue), 0.998 (response) and
+    0.987 (scaled). The conventional average correlates with the scaled wave at -0.060. Over five seeds
+    the scaled correlation is 0.985 to 0.987 and that of the average -0.062 to -0.059. With five times
+    the noise the scaled correlation is 0.80.
+  deviations:
+  - The noise is drawn by numpy, not MATLAB. The rest follows simulate_eeg.m ("standard").
+- claim: fig2a-production-intervals
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig2a-production-intervals
+  measured:
+  - 0.807
+  - 1.634
+  - 2.319
+  notes: Reading (a), response times under 0.2 s or over five times the target left out (37 of 3,540 trials),
+    gives 0.807 [0.770, 0.844], 1.634 [1.565, 1.703] and 2.319 [2.239, 2.398] s, the paper's values and
+    intervals. Reading (b), all trials, gives 0.995, 1.745 and 2.320 s, the first two outside tolerance
+    because of a few very long response times.
+  deviations:
+  - The exclusion is the code's (analysis_02_beh.m). The Methods name none for this measure.
+- claim: fig2b-perception-judgements
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig2b-perception-judgements
+  measured:
+  - 7.92
+  - 38.75
+  - 84.58
+  - 40.83
+  - 12.5
+  - 10.83
+  - 40.0
+  - 69.17
+  - 33.13
+  - 6.87
+  - 12.92
+  - 39.17
+  - 57.5
+  - 23.12
+  - 5.83
+  notes: All 15 means agree with SI Table 3 within 0.005 points, and the order holds in all three conditions.
+    All 3,540 judgements are used. The on-time probe has the highest share in 18, 16 and 11 of 20 participants
+    (short, medium, long).
+- claim: fig2c-prediction-reaction-times
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The prediction EEG and behaviour are public on Dryad (doi:10.5061/dryad.5vb8h, version 18939,
+    25 files, 19.3 GB), but the download is refused without an account (HTTP 401, shown in decision_making.ipynb).
+    Nothing was tried to get round it.
+- claim: fig2d-decision-time
+  outcome: reproduced
+  notebook: decision_making.ipynb
+  output: claim:fig2d-decision-time
+  measured: 762.8
+  notes: 762.8 ms, 95% CI [712.6, 812.9], 18 participants, 7,173 trials, none left out.
+  deviations:
+  - The 18 participants are those listed in task4_dm/analysis_01_dm_rerp.m. The dataset has EEG of 22,
+    and the paper does not say how they were chosen.
+- claim: sifig3-erp-ramping
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:sifig3-erp-ramping
+  notes: At FCz over 500 to 800 ms, short, medium and long are -7.56, -5.61 and -5.43 uV in production
+    and -7.27, -5.07 and -3.51 uV in perception. Over 300 to 800 ms they are -6.96, -5.19, -4.84 and -6.29,
+    -4.22, -3.03 uV. Short against long, 500 to 800 ms, t(19) = -2.90, p = 0.0092 and t(19) = -6.46, p
+    = 3.5e-06. The code's artifact limits and all five draws give the same order.
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+- claim: sifig3c-prediction-erp-ramping
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The prediction EEG and behaviour are public on Dryad (doi:10.5061/dryad.5vb8h, version 18939,
+    25 files, 19.3 GB), but the download is refused without an account (HTTP 401, shown in decision_making.ipynb).
+    Nothing was tried to get round it.
+- claim: fig3a-scaled-component-production
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig3a-scaled-component-production
+  measured:
+  - 39.1
+  - 86.7
+  notes: The cluster of P3, CP5 and CP1 spans 39.1 to 86.7%, mean -3.67 uV, p < 0.001 (no pooled null
+    mass reaches it, nor any largest mass over clusters). P3 has the largest mass of all spatial clusters.
+    Over five draws of ICA order, folds and flips the start is 37.9 to 39.1% and the end 86.7 to 88.2%.
+    At alpha 0.05 it spans 13.0 to 100%. Without sub-11 and sub-12, whose ICA was trained on 84 and 187
+    of 360 epochs, the cluster spans 36.7 to 76.1%, and without sub-03 as well 38.5 to 54.8%, which would
+    be a partial reproduction.
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+  - The baseline of the scaled component (first 5% of its points) and the pooled null are the code's (figures_f3_sf5_sf6_sf7_rerps.m).
+    The Methods do not mention them.
+- claim: fig3b-scaled-component-perception
+  outcome: partially_reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig3b-scaled-component-perception
+  seed_sensitive: true
+  measured:
+  - 50.9
+  - 100.0
+  notes: Under P2 (regressor from cue to target, the code) the FC1 cluster is significant (p = 0.0001)
+    and negative (-3.61 uV), and spans 50.9 to 100% (given as measured), with a start outside the tolerance
+    of 42 +/- 4.2. Under P1 (cue to probe, the Methods) FC1 has no cluster at alpha 0.01, and 18 of the
+    31 other spatial clusters qualify, the largest around P8 (37.3 to 93.9%). Both readings give this
+    outcome under the claim's own seed. Under P2 the start in the five draws is 50.9, 41.8, 43.0, 51.2
+    and 42.7%, and the end always 100%, so draws 2, 3 and 5 meet the criterion under P2. Under P1 no draw
+    does. Question for the paper's authors, does the scaled regressor in perception end at the probe (Methods)
+    or at the target time (code)? The outcome is borderline between partial and full reproduction.
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+  - The scaled regressor is run under both P1 and P2, as the criterion asks.
+- claim: fig3c-scaled-component-prediction
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The prediction EEG and behaviour are public on Dryad (doi:10.5061/dryad.5vb8h, version 18939,
+    25 files, 19.3 GB), but the download is refused without an account (HTTP 401, shown in decision_making.ipynb).
+    Nothing was tried to get round it.
+- claim: fig3d-scaled-component-decision
+  outcome: reproduced
+  notebook: decision_making.ipynb
+  output: claim:fig3d-scaled-component-decision
+  measured:
+  - 37.9
+  - 53.6
+  notes: The cluster centred on Cz spans 37.9 to 53.6%, mean -1.32 uV, p = 0.0038 against the pooled null
+    (0.0029 to 0.0038 over five seeds, with the same extent). The paper gives p < 0.001. Summing the observed
+    t values as the code does gives 0.0013. With the largest mass over all clusters as the null p is 0.064
+    (0.049 to 0.064). Negative in 13 of 18 participants.
+  deviations:
+  - The 18 participants are those listed in task4_dm/analysis_01_dm_rerp.m. The dataset has EEG of 22,
+    and the paper does not say how they were chosen.
+  - Channel names come from task4_dm/electrode_info.elp, as the dataset gives none.
+  - The code that prepared this task's EEG and marked its artifacts is not in the paper's repository.
+    Artifacts are marked as for the other tasks, per run, after the re-referencing and the filter, the
+    order in which the Methods describe the steps.
+- claim: fig3ab-scaled-negative-central
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig3ab-scaled-negative-central
+  assumed: true
+  notes: Production, Cz -4.91 uV and lowest at FCz over the cluster found here (36 to 87% gives the same).
+    Perception under P2, Cz -4.65 uV and lowest at Cz (42 to 100% gives the same). Under P1 Cz is -3.66
+    uV and the lowest channel is F4, outside the central set, which would be a partial reproduction. The
+    five draws agree under each reading. Question for the paper's authors, does the scaled regressor in
+    perception end at the probe (Methods) or at the target time (code)?
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+  - Assumed that the scaled regressor in perception runs from the cue to the target time and is cut at
+    the probe (P2, whichGLMModel = 3 in analysis_05_rerps.m). The Methods (Regression ERPs) say it spans
+    the interval from cue to probe (P1). P2 is adopted because only P2 gives the variance inflation of
+    SI Fig. 9 (cue peak 6.48 here and about 6.5 in the figure, a flat probe curve, no rise at the end,
+    steps at 32 and 49% of the interval, shown in the notebook). P1 is shown.
+- claim: fig3ab-topographies-distinct
+  outcome: partially_reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig3ab-topographies-distinct
+  assumed: true
+  notes: Under P2 the scaled maps of the two tasks correlate at 0.822. The scaled maps correlate with
+    their fixed maps at 0.741 (production cue), 0.744 (response), 0.790 (perception cue) and 0.844 (probe).
+    Peak channels differ in perception (Cz against F4 and FCz) and not in production (FCz in all). Both
+    measures hold for one of four fixed maps, the perception cue. Under P1 both hold for none, as the
+    two scaled maps correlate at 0.149. The five draws agree. Question for the paper's authors, does the
+    scaled regressor in perception end at the probe (Methods) or at the target time (code)? Without sub-11
+    and sub-12 no fixed map passes both measures under P2, which would be not reproduced.
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+  - Assumed that the scaled regressor in perception runs from the cue to the target time and is cut at
+    the probe (P2, whichGLMModel = 3 in analysis_05_rerps.m). The Methods (Regression ERPs) say it spans
+    the interval from cue to probe (P1). P2 is adopted because only P2 gives the variance inflation of
+    SI Fig. 9 (cue peak 6.48 here and about 6.5 in the figure, a flat probe curve, no rise at the end,
+    steps at 32 and 49% of the interval, shown in the notebook). P1 is shown.
+- claim: fig3cd-scaled-negative-central
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: Blocked because it depends on fig3c-scaled-component-prediction, whose data could not be read.
+    The prediction EEG and behaviour are public on Dryad (doi:10.5061/dryad.5vb8h, version 18939, 25 files,
+    19.3 GB), but the download is refused without an account (HTTP 401, shown in decision_making.ipynb).
+    Nothing was tried to get round it. For decision making alone, the scaled map is -1.60 uV at Cz and
+    lowest at C1, in the central set (shown in the notebook, not an outcome). Kept blocked because the
+    claim depends on a blocked claim (protocol, author, step 1.5). The criterion's partial outcome, "holds
+    in one task", is read as a test of both tasks in which one fails. As decision making passes, the claim
+    would be reproduced or partially reproduced, and which one depends on the data that could not be read.
+- claim: fig3cd-topographies-distinct
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: Blocked because it depends on fig3c-scaled-component-prediction, whose data could not be read.
+    The prediction EEG and behaviour are public on Dryad (doi:10.5061/dryad.5vb8h, version 18939, 25 files,
+    19.3 GB), but the download is refused without an account (HTTP 401, shown in decision_making.ipynb).
+    Nothing was tried to get round it. For decision making alone, the scaled map correlates at -0.55 with
+    the cue map and 0.09 with the decision map, and its peak channel (C1) differs from theirs (Pz and
+    NFPz). NFPz has no standard position, and without it the decision map peaks at Pz, which also differs.
+    Shown in the notebook, not an outcome. Kept blocked because the claim depends on a blocked claim (protocol,
+    author, step 1.5). Measure (b) holds for both decision-making maps, and measure (a) needs the prediction
+    map.
+- claim: fig3-model-fit-production
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig3-model-fit-production
+  notes: Summed error 1.7437 (full) against 1.7497 (fixed-only) times 1e7 uV^2 (paper 1.7005 and 1.7088),
+    t(19) = -3.06, p = 0.0064, d = -0.68. Mean error t(19) = -3.27, p = 0.0041, d = -0.73. The paper has
+    t = -3.97, d = -0.89 and p < 0.001, a stronger effect. Lower in 20 of 20 participants, by 0.08 to
+    1.48%, on the data used for the fit. t over five draws is -3.09 to -3.06 (sum). Checks added after
+    round 1 (not the paper's). On surrogate EEG without a scaled component the full model also has the
+    lower error on the data fitted, t = -4.85 to -7.69 over five surrogates. On held-out contiguous tenths
+    of the EEG the full model is not better, t(19) = -0.22, p = 0.83, though it loses less than on the
+    surrogates (p = 0.0042). On held-out random samples t = -2.22. The outcome follows the criterion and
+    is not evidence for a scaled component.
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+- claim: fig3-model-fit-perception
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig3-model-fit-perception
+  notes: Summed error under P1 1.9599 against 1.9662 times 1e7 uV^2, t(19) = -6.83, p = 1.6e-06, d = -1.53,
+    and under P2 1.9603 against 1.9662, t(19) = -4.31, p = 0.00038, d = -0.96 (paper 1.9175 and 1.9247,
+    t = -5.09, d = -1.14). Mean error t(19) = -6.93 and -4.16. Holds in all five draws under both. Checks
+    added after round 1 (not the paper's). On surrogate EEG without a scaled component the full model
+    also has the lower error on the data fitted, t = -4.80 to -7.27 over both readings and five surrogates.
+    On held-out contiguous tenths of the EEG the full model is not better, t(19) = 2.37 (P1, worse) and
+    0.83 (P2), though it loses less than on the surrogates (p = 0.0022 and 0.027). On held-out random
+    samples t = -5.10 and -3.30. The outcome follows the criterion and is not evidence for a scaled component.
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+- claim: fig3-model-fit-prediction
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The prediction EEG and behaviour are public on Dryad (doi:10.5061/dryad.5vb8h, version 18939,
+    25 files, 19.3 GB), but the download is refused without an account (HTTP 401, shown in decision_making.ipynb).
+    Nothing was tried to get round it.
+- claim: fig3-model-fit-decision
+  outcome: reproduced
+  notebook: decision_making.ipynb
+  output: claim:fig3-model-fit-decision
+  notes: Summed error 0.5096 against 0.5108 times 1e7 uV^2, t(17) = -8.29, p = 2.2e-07, d = -1.95 (paper
+    t = -7.77, d = -1.83). Mean error t(17) = -7.46. Lower in 18 of 18. The penalty is 10,000 for every
+    participant under all five fold partitions, so the seed does not matter. Checks added after round
+    1 (not the paper's). On surrogate EEG without a scaled component the full model also has the lower
+    error on the data fitted, t = -9.91 to -19.03 over five surrogates. On held-out contiguous tenths
+    of the EEG the full model is not better, t(17) = -0.57, p = 0.57, though it loses less than on the
+    surrogates (p = 0.00013). On held-out random samples t = -6.44. The outcome follows the criterion
+    and is not evidence for a scaled component.
+  deviations:
+  - The 18 participants are those listed in task4_dm/analysis_01_dm_rerp.m. The dataset has EEG of 22,
+    and the paper does not say how they were chosen.
+  - Channel names come from task4_dm/electrode_info.elp, as the dataset gives none.
+  - The code that prepared this task's EEG and marked its artifacts is not in the paper's repository.
+    Artifacts are marked as for the other tasks, per run, after the re-referencing and the filter, the
+    order in which the Methods describe the steps.
+  - The penalty is chosen at FCz (Methods). The code uses Pz, which chooses the same.
+- claim: sifig5-6-single-subject
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:sifig5-6-single-subject
+  notes: Negative over the paper's window in 17 of 20 participants in production, and in 14 (P1) or 16
+    (P2) of 20 in perception, the same in all five draws. A count of 14 or more has probability 0.058
+    if the sign were random. The measure tests direction only.
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+- claim: fig3-preprobe-fixed-vs-scaled
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig3-preprobe-fixed-vs-scaled
+  assumed: true
+  notes: Under P2 the perception cluster includes the last point and the production cluster does not.
+    The fixed component at FCz over -200 to 0 ms is -2.80 uV in production and -0.29 uV in perception
+    (absolute values t(19) = 5.10, p = 6.3e-05), and over -100 to 0 ms -3.44 and -0.45 uV (t(19) = 5.44,
+    p = 3e-05). Under P1 neither part holds, with no FC1 cluster and -2.02 uV before the probe (t(19)
+    = 0.50, p = 0.62), which would be not reproduced. The five draws agree under each reading. The outcome
+    depends wholly on the reading. Question for the paper's authors, does the scaled regressor in perception
+    end at the probe (Methods) or at the target time (code)? The scaled part compares clusters at alpha
+    0.001 (production) and 0.01 (perception), as in the paper. At alpha 0.05 the production cluster also
+    reaches 100%, and the contrast is gone. The scaled component over the last 5% of the interval is below
+    zero in both (-2.64 uV, p = 0.014, and -4.06 uV, p = 0.00039).
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+  - Assumed that the scaled regressor in perception runs from the cue to the target time and is cut at
+    the probe (P2, whichGLMModel = 3 in analysis_05_rerps.m). The Methods (Regression ERPs) say it spans
+    the interval from cue to probe (P1). P2 is adopted because only P2 gives the variance inflation of
+    SI Fig. 9 (cue peak 6.48 here and about 6.5 in the figure, a flat probe curve, no rise at the end,
+    steps at 32 and 49% of the interval, shown in the notebook). P1 is shown.
+- claim: fig4a-scaling-index-production
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig4a-scaling-index-production
+  notes: Formula (a) scaled-only 0.302 against fixed-only -0.943, t(19) = 5.61, p = 2.1e-05, d = 1.25.
+    Formula (b) 0.470 against 0.177, t(19) = 3.38, p = 0.0031, d = 0.76. The paper has t = 2.95, d = 0.66.
+    Holds in all five draws. On surrogate EEG without a scaled component formula (a) finds the difference
+    in 1 of 5 surrogates and (b) in none.
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+  - The code's function for the index (myrsquare) is not in the repository, so two formulas are run, as
+    the criterion asks. Question for the paper's authors, which formula was used?
+- claim: fig4b-scaling-index-perception
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig4b-scaling-index-perception
+  notes: P1, t(19) = 2.70, p = 0.014 (a) and 2.62, p = 0.017 (b). P2, t(19) = 3.29, p = 0.0038 (a) and
+    2.41, p = 0.026 (b). The paper has t = 2.63, d = 0.59, p = 0.017. Holds in all five draws, with a
+    largest p of 0.033 (P1, b). On surrogate EEG without a scaled component formula (a) finds the difference
+    in 5 of 5 surrogates under P1 and in none under P2, and (b) in none, so the support rests on (b).
+    Without sub-11 and sub-12, (b) gives t = 2.13 under P1 and 1.96 under P2, the second not significant,
+    so the criterion would not be met.
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+  - The code's function for the index (myrsquare) is not in the repository, so two formulas are run, as
+    the criterion asks. Question for the paper's authors, which formula was used?
+- claim: fig4c-scaling-index-prediction
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The prediction EEG and behaviour are public on Dryad (doi:10.5061/dryad.5vb8h, version 18939,
+    25 files, 19.3 GB), but the download is refused without an account (HTTP 401, shown in decision_making.ipynb).
+    Nothing was tried to get round it.
+- claim: fig4d-scaling-index-decision
+  outcome: reproduced
+  notebook: decision_making.ipynb
+  output: claim:fig4d-scaling-index-decision
+  notes: Median split, formula (a) 0.564 against -0.433, t(17) = 5.94, p = 1.6e-05, d = 1.40, and (b)
+    0.616 against 0.155, t(17) = 8.48, p = 1.6e-07, d = 2.00. The paper has t = 5.45, d = 1.29. The code's
+    split at 0.765 s gives t = 3.52 (a) and 7.36 (b). On surrogate EEG without a scaled component the
+    scaled-only index is also higher, significantly in 5 of 5 surrogates with (a), t = 2.46 to 3.67, and
+    4 of 5 with (b), t = 1.91 to 5.25, so part of the difference comes without scaling. The code reads
+    row 35 of epochs resized to 64 rows, which in the 62-channel fixed-only and scaled-only EEG is F2
+    (weight 0.985) and not C1. With that row t(17) = 5.03 (a) and 5.30, d = 1.25 (b). Asked of a reader
+    in questions/hassall-2022.yaml.
+  deviations:
+  - The 18 participants are those listed in task4_dm/analysis_01_dm_rerp.m. The dataset has EEG of 22,
+    and the paper does not say how they were chosen.
+  - Channel names come from task4_dm/electrode_info.elp, as the dataset gives none.
+  - The code that prepared this task's EEG and marked its artifacts is not in the paper's repository.
+    Artifacts are marked as for the other tasks, per run, after the re-referencing and the filter, the
+    order in which the Methods describe the steps.
+  - The code's function for the index (myrsquare) is not in the repository, so two formulas are run, as
+    the criterion asks. Question for the paper's authors, which formula was used?
+  - The index is read at C1, which the criterion names. The code in effect reads F2 for the fixed-only
+    and scaled-only EEG (62 channels resized to 64 rows, row 35, task4_dm/analysis_04_sf_and_beh.m). Shown
+    as a variant.
+- claim: fig4-original-is-mixture
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig4-original-is-mixture
+  assumed: true
+  notes: Fixed-only, original and scaled-only in production are -0.943, -0.028, 0.302 (a) and 0.177, 0.442,
+    0.470 (b). In perception under P2 they are -0.962, -0.406, -0.209 (a) and 0.163, 0.289, 0.300 (b),
+    the last by a small margin. Under P1 (a) holds and (b) does not (0.298, 0.289, 0.435), which would
+    be a partial reproduction. The five draws agree. This is an order of means. It holds in 8 to 14 of
+    20 single participants. Question for the paper's authors, does the scaled regressor in perception
+    end at the probe (Methods) or at the target time (code)?
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+  - Assumed that the scaled regressor in perception runs from the cue to the target time and is cut at
+    the probe (P2, whichGLMModel = 3 in analysis_05_rerps.m). The Methods (Regression ERPs) say it spans
+    the interval from cue to probe (P1). P2 is adopted because only P2 gives the variance inflation of
+    SI Fig. 9 (cue peak 6.48 here and about 6.5 in the figure, a flat probe curve, no rise at the end,
+    steps at 32 and 49% of the interval, shown in the notebook). P1 is shown.
+  - The code's function for the index (myrsquare) is not in the repository, so two formulas are run, as
+    the criterion asks. Question for the paper's authors, which formula was used?
+- claim: fig4d-original-is-mixture-decision
+  outcome: partially_reproduced
+  notebook: decision_making.ipynb
+  output: claim:fig4d-original-is-mixture-decision
+  notes: Formula (b) holds, 0.155 (fixed-only), 0.202 (original), 0.616 (scaled-only). Formula (a) does
+    not, -0.433, -0.508, 0.564, where original and fixed-only do not differ (t(17) = -0.31, p = 0.76).
+    With the original taken before re-referencing, as the code does, it holds under both formulas (-0.234
+    and 0.292) and both splits, but the signals compared then have different references. Question for
+    the paper's authors, was the original signal in Figure 4 re-referenced? With the row the code reads
+    for the other two signals (F2), the original re-referenced lies between them with (a) and not with
+    (b), and before re-referencing with both, which are all of the code's choices. The channel is asked
+    of a reader in questions/hassall-2022.yaml. The criterion asks for both formulas and defines no partial
+    outcome. Partial is given because the result holds in part, and a strict reading would give not reproduced.
+  deviations:
+  - The 18 participants are those listed in task4_dm/analysis_01_dm_rerp.m. The dataset has EEG of 22,
+    and the paper does not say how they were chosen.
+  - Channel names come from task4_dm/electrode_info.elp, as the dataset gives none.
+  - The code that prepared this task's EEG and marked its artifacts is not in the paper's repository.
+    Artifacts are marked as for the other tasks, per run, after the re-referencing and the filter, the
+    order in which the Methods describe the steps.
+  - The code's function for the index (myrsquare) is not in the repository, so two formulas are run, as
+    the criterion asks. Question for the paper's authors, which formula was used?
+  - The original EEG is taken after re-referencing, like the other two signals (Methods, EEG preprocessing).
+    task4_dm/analysis_04_sf_and_beh.m takes it before. Shown as a variant.
+  - The index is read at C1, which the criterion names. The code in effect reads F2 for the fixed-only
+    and scaled-only EEG (62 channels resized to 64 rows, row 35, task4_dm/analysis_04_sf_and_beh.m). Shown
+    as a variant.
+- claim: fig5-pc1-pc2-shapes
+  outcome: partially_reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig5-pc1-pc2-shapes
+  notes: PC1 correlates more with the scaled-time waveform than with its derivative in all 18 cases (0.93
+    to 1.00). PC2 correlates more with the derivative in 15 of 18. The exceptions are with P3, CP5 and
+    CP1 in the PCA, for the medium interval (0.58 against 0.67, and 0.65 against 0.77) and the long one
+    against the scaled component (0.60 against 0.74). Over five draws PC2 holds in 15 to 17 of 18. With
+    the regression run without its penalty, a variant, PC1 holds in 18 of 18 and PC2 in 12 of 18 (12 to
+    13 over the draws), which would also be a partial reproduction.
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+  - The electrodes of the PCA are run under the three accounts the paper gives (Methods, SI Fig. 4 legend,
+    analysis_06_pca.m). Question for the paper's authors, which electrodes entered the PCA?
+- claim: sitable5-pca-variance-production
+  outcome: not_reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:sitable5-pca-variance-production
+  measured:
+  - 78.82
+  - 11.97
+  - 78.44
+  - 11.9
+  - 79.67
+  - 10.56
+  notes: PC1 and PC2 in % for short, medium and long are 78.8 and 12.0, 78.4 and 11.9, 79.7 and 10.6 with
+    the Methods' electrodes (given as measured), 79.9 and 11.5, 77.6 and 12.5, 80.8 and 10.6 with P3,
+    CP5 and CP1, and 74.7 and 10.6, 75.4 and 10.4, 77.8 and 8.7 with all channels. No value is within
+    tolerance. Leaving out the baseline, averaging electrodes first, or taking sub-01 to 10 or sub-11
+    to 20 alone gives PC1 of 65.8 to 83.8%. Mean PC1 changes by less than 0.7 points over five draws.
+    Leaving out sub-11 and sub-12, keeping epochs with artifacts or skipping the ICA gives 75.5 to 84.9%.
+    With the regression run without its penalty and all 32 channels in the PCA (the code's reading), PC1
+    and PC2 are 88.75 and 4.96, 87.88 and 5.77, and 89.26 and 4.50%, all six within tolerance in all five
+    draws. With the other two sets of electrodes 2 and 3 of the 6 values are within tolerance. So SI Table
+    5 may come from a regression without the penalty the Methods describe. This is plausible and not proven,
+    as the PC1 amplitudes of SI Fig. 4 (about -8, -9 and -10 uV, read by eye) are not matched by the reading
+    that gives the table (-4.8, -5.0 and -6.0 uV over all rows, -6.8, -6.9 and -8.8 uV with the rows of
+    P3), and the reading nearest to them (P3, CP5 and CP1, -7.2, -7.7 and -9.4 uV) fails the table. The
+    criterion takes the penalised regression, so the outcome stands. In decision making the penalised
+    regression gives the paper's values. The PC2 effect of fig5d-pc2-response-time agrees with the paper
+    with and without the penalty. Question for the paper's authors, was the regression behind SI Table
+    5 in production run without a penalty?
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+  - The electrodes of the PCA are run under the three accounts the paper gives (Methods, SI Fig. 4 legend,
+    analysis_06_pca.m). Question for the paper's authors, which electrodes entered the PCA?
+- claim: sifig4-pc2-shifts-latency
+  outcome: partially_reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:sifig4-pc2-shifts-latency
+  assumed: true
+  seed_sensitive: true
+  notes: With electrodes P3, CP5 and CP1 in the PCA and the rows of P3 (the SI Fig. 4 legend), adding
+    PC2 moves the peak from 655 to 490, 1,205 to 615 and 1,890 to 975 ms, and subtracting it to 765, 1,200
+    and 1,985 ms, so the medium interval fails by one sample. With the paper's own score ranges it holds
+    in all three. With all rows of the PCA (the code), and with the 7 or 32 electrodes of the other readings,
+    it holds in all three intervals, which would be a reproduction. Under the reading adopted the number
+    of intervals in the five draws is 2, 2, 3, 2 and 2, so draw 3 would reproduce it. Question for the
+    paper's authors, which electrodes and rows does SI Fig. 4 show? The outcome is borderline, as it turns
+    on one sample of 5 ms. With the regression run without its penalty, a variant, it holds in all three
+    intervals under every reading of the electrodes and rows and in all five draws, which would be a reproduction.
+    The criterion takes the PCA of fig5d-pc2-response-time, which rests on the penalised regression of
+    the Methods, so the outcome stands. The question on the penalty is under sitable5-pca-variance-production.
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+  - The electrodes of the PCA are run under the three accounts the paper gives (Methods, SI Fig. 4 legend,
+    analysis_06_pca.m). Question for the paper's authors, which electrodes entered the PCA?
+  - Assumed that the legend of SI Fig. 4, the figure the claim is read from, describes what was plotted
+    ("P3" rows, electrodes P3, CP5 and CP1). figures_f5_pca.m takes all rows of the PCA. The paper is
+    followed before the code, and the code's choice is shown.
+- claim: fig5d-pc2-response-time
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:fig5d-pc2-response-time
+  notes: Early, on time and late scores are (a) 13.12, -5.02, -12.60, F(2, 38) = 10.18, p = 0.00029; (b)
+    9.91, -4.79, -10.40, F = 8.10, p = 0.0012; (c) 6.48, -7.76, -9.14, F = 5.20, p = 0.01. The paper has
+    11.56, -1.06, -11.50, F = 6.18, p = 0.005. Holds under all three readings in all five draws, with
+    a largest p of 0.0103. With the regression run without a penalty F = 7.79, 6.00 and 6.85.
+  deviations:
+  - The MATLAB pipeline is written out in Python. ICA (runica) and ICLabel follow EEGLAB's defaults, the
+    latter through mne-icalabel, with a random order of their own (Methods, EEG preprocessing; analysis_03_prep.m).
+  - The electrodes of the PCA are run under the three accounts the paper gives (Methods, SI Fig. 4 legend,
+    analysis_06_pca.m). Question for the paper's authors, which electrodes entered the PCA?
+- claim: fig5e-pc2-decision-time
+  outcome: partially_reproduced
+  notebook: decision_making.ipynb
+  output: claim:fig5e-pc2-decision-time
+  notes: (b) All 62 channels in the PCA and the scores of Cz (the code), 7.53, 2.71, -2.01, F(2, 34) =
+    4.03, p = 0.027, close to the paper's 7.55, 2.36, -2.30, F = 4.18, p = 0.02. (a) The 18 central electrodes
+    (Methods), 4.32, 1.23, -1.75, F(2, 34) = 2.24, p = 0.122. The score falls from early to late under
+    both, and the effect is significant under (b) only. The printed values fit (b). Question for the paper's
+    authors, do the printed values come from all channels and Cz, as the code has it? The criterion asks
+    for both readings and defines no partial outcome. Partial is given because the effect holds in part,
+    and a strict reading would give not reproduced.
+  deviations:
+  - The 18 participants are those listed in task4_dm/analysis_01_dm_rerp.m. The dataset has EEG of 22,
+    and the paper does not say how they were chosen.
+  - Channel names come from task4_dm/electrode_info.elp, as the dataset gives none.
+  - The code that prepared this task's EEG and marked its artifacts is not in the paper's repository.
+    Artifacts are marked as for the other tasks, per run, after the re-referencing and the filter, the
+    order in which the Methods describe the steps.
+- claim: sitable5-pca-variance-decision
+  outcome: reproduced
+  notebook: decision_making.ipynb
+  output: claim:sitable5-pca-variance-decision
+  measured:
+  - 80.44
+  - 10.41
+  notes: (a) 18 central electrodes, 80.44 and 10.41% (given as measured). (b) All 62 channels, 78.48 and
+    9.70%. The paper has 78.58 and 9.79. Both are within tolerance. Without a penalty in the regression
+    the values are 70.68 and 20.03% (a) and 66.08 and 23.24% (b), so here the paper's values fit the penalised
+    regression.
+  deviations:
+  - The 18 participants are those listed in task4_dm/analysis_01_dm_rerp.m. The dataset has EEG of 22,
+    and the paper does not say how they were chosen.
+  - Channel names come from task4_dm/electrode_info.elp, as the dataset gives none.
+  - The code that prepared this task's EEG and marked its artifacts is not in the paper's repository.
+    Artifacts are marked as for the other tasks, per run, after the re-referencing and the filter, the
+    order in which the Methods describe the steps.
+- claim: sifig9-vif-low
+  outcome: reproduced
+  notebook: reproduce_hassall_2022.ipynb
+  output: claim:sifig9-vif-low
+  notes: The mean VIF is below 10 in all 732 columns, with a largest value of 7.59 in production, 5.50
+    in perception under P1 and 6.89 under P2. A column reaches 10 or more in 5 of 20 participants in production
+    (largest 11.8) and in none in perception. Under P2 it does not rise at the end of the interval, as
+    in SI Fig. 9. The production peaks (7.59, 7.57, 7.16) are lower than those of SI Fig. 9 (about 8.5,
+    8.5 and 8, read by eye) because of a few very long response times. Without those over 10 s they are
+    8.25, 8.24 and 7.77, and without those over 5 s 8.91, 8.91 and 8.35.
+  deviations:
+  - The bounds for "nearly all" and "start/end" are the criterion's.
+- claim: sifig9-vif-high-prediction
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The prediction EEG and behaviour are public on Dryad (doi:10.5061/dryad.5vb8h, version 18939,
+    25 files, 19.3 GB), but the download is refused without an account (HTTP 401, shown in decision_making.ipynb).
+    Nothing was tried to get round it. The design matrix needs the event times of the recordings.
+findings:
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The labels in task-temporalscaling_events.json do not describe the event codes in the recordings.
+    In perception, 43, 53 and 63 are labelled "Participant response" and mark the computer's second beep,
+    whose time matches computerRT. 44, 54, 64 and 45, 55, 65 are labelled correct and early feedback and
+    occur in every one of the 3,540 perception trials, so they are not feedback. The feedback of perception
+    is in 46, 56, 66 (incorrect, labelled late) and 47, 57, 67 (correct, no label), and that of production
+    in x7 (on time), x8 (early) and x9 (late), none of which has a label. Codes 14, 15, 24, 25 and 35
+    have labels and never occur. The meaning can be worked out from the behaviour tables. All 120 production
+    trials of sub-02 have an fbCondition of 1 or 2, which the description gives to perception only, where
+    the other 19 participants have 3, 4 or 5 in production.
+  versions:
+  - 1.0.0
+  - 1.0.1
+  notebook: reproduce_hassall_2022.ipynb
+  output: finding-event-labels
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: There are no events.tsv files. The events of all 20 recordings are in the EEGLAB .set files
+    only, so tools that read BIDS events find none.
+  versions:
+  - 1.0.0
+  - 1.0.1
+  notebook: reproduce_hassall_2022.ipynb
+  output: finding-no-event-files
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: participantJudgement is described with the levels 1 yes and 2 no. The values are 1 and 0.
+    The key mapping and the responses show that 1 is yes and 0 is no.
+  versions:
+  - 1.0.0
+  - 1.0.1
+  notebook: reproduce_hassall_2022.ipynb
+  output: finding-judgement-levels
+- kind: other
+  about: data
+  severity: minor
+  statement: participants.tsv does not fit the paper's description of 20 university-aged participants,
+    five male, two left-handed, of mean age 23.40 [21.29, 25.51]. Those figures are exactly those of sub-01
+    to sub-10, recorded in 2020. Sub-11 to sub-20, recorded in 2022, are aged 39 to 77. Over all 20 the
+    mean age is 41.25, 7 are male, 5 are left-handed and one is ambidextrous.
+  versions:
+  - 1.0.0
+  - 1.0.1
+  notebook: reproduce_hassall_2022.ipynb
+  output: finding-participant-ages
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: sub-02 has 240 trials, 40 of each block type, where the other 19 participants have 360. Neither
+    the paper nor the dataset says so.
+  versions:
+  - 1.0.0
+  - 1.0.1
+  notebook: reproduce_hassall_2022.ipynb
+  output: finding-sub-02-trials
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The recording metadata disagree with the paper or are empty. The eeg.json files name an actiCHamp
+    Plus amplifier where the paper names Synamps, and give 37 EEG channels and no ocular ones, where three
+    are ocular and two are mastoids. channels.tsv has no types or units. electrodes.tsv places both mastoids
+    and the three ocular channels at the position of Cz, and gives positions on a unit sphere as millimetres.
+    Shown for sub-01.
+  versions:
+  - 1.0.0
+  - 1.0.1
+  notebook: reproduce_hassall_2022.ipynb
+  output: finding-eeg-metadata
+- kind: other
+  about: data
+  severity: minor
+  statement: Three stray event codes of production are recorded in perception trials. In sub-12 a code
+    36 comes one sample before a probe (code 53), so the event after that cue is not the probe. A code
+    34, labelled correct feedback of production, follows the feedback of one perception trial in sub-12
+    and one in sub-18, and occurs nowhere else.
+  versions:
+  - 1.0.0
+  - 1.0.1
+  notebook: reproduce_hassall_2022.ipynb
+  output: finding-stray-events
+- kind: code_mismatch
+  about: paper
+  statement: The Methods say the scaled regressor in the perception task spans the interval from cue to
+    probe. analysis_05_rerps.m makes it span cue to target time, cut at the probe. The two give different
+    results for the FC1 cluster, the topographies, the activity before the probe, and whether the scaling
+    index of the original EEG lies between those of the fixed-only and scaled-only EEG. SI Fig. 9 fits
+    the code.
+- kind: methods_unavailable
+  about: paper
+  statement: Question to the authors. Does the scaled regressor in perception end at the probe or at the
+    target time in the analyses printed in the paper? This attempt adopts the target time where the two
+    disagree.
+- kind: paper_inconsistency
+  about: paper
+  statement: The electrodes of the production PCA are FC1, FCz, FC2, Cz, CP1, CPz and CP2 in the Methods,
+    and P3, CP5 and CP1 in the legend of SI Fig. 4. The code uses all 32 channels and the scores of P3.
+    For decision making the Methods name 18 central electrodes and the code all channels and Cz, and only
+    the code's version gives the printed scores and a significant effect here.
+- kind: methods_unavailable
+  about: paper
+  statement: Question to the authors. Which electrodes and rows entered the PCA and SI Fig. 4, and was
+    the production regression behind them run without a penalty? With the penalised regression of the
+    Methods none of the three accounts gives the 89% of variance of SI Table 5 for PC1 (75 to 81% here).
+    Without a penalty and with all 32 channels, as in the code, all six values of the table come out within
+    tolerance, and SI Fig. 4 holds in all three intervals, but its PC1 amplitudes come out smaller than
+    in the figure. In decision making the penalised regression gives the printed values and the other
+    does not.
+- kind: methods_unavailable
+  about: paper
+  statement: The function that computes the scaling index (myrsquare) is not in the repository, and the
+    Methods do not give its formula. Question to the authors, is it 1 minus SSE/SST with the shorter waveform
+    as the prediction, or a squared correlation?
+- kind: methods_unavailable
+  about: paper
+  statement: The code that joined the runs of the decision-making EEG and marked its artifacts is not
+    in the repository. Question to the authors, was this done before or after re-referencing, and was
+    the original signal of Figure 4 re-referenced? task4_dm/analysis_04_sf_and_beh.m takes it before.
+- kind: selection_undocumented
+  about: paper
+  statement: The paper analyses 18 participants of ds002734. The dataset holds EEG of 22. The code lists
+    the first 18 by number, sub-02 to sub-21, and leaves out sub-22 to sub-25, and neither the code nor
+    the paper says why the other four are left out.
+- kind: code_mismatch
+  about: paper
+  statement: The Methods choose the penalty of the decision-making regression at FCz and the code at Pz.
+    Both choose 10,000 for all 18 participants here, so nothing changes.
+- kind: other
+  about: paper
+  statement: The comparison of model errors (SI Table 8) is made on the data used for the fit, and the
+    full model has 330 more columns (153 in decision making). The same test favours the full model on
+    surrogate EEG without a scaled component (t = -4.80 to -7.69 in production and perception, -9.91 to
+    -19.03 in decision making). On held-out contiguous tenths of the EEG the full model is not better
+    in any task.
+- kind: code_mismatch
+  about: paper
+  statement: task4_dm/analysis_04_sf_and_beh.m takes row 35, commented as C1, after resizing every epoch
+    to 64 rows. The fixed-only and scaled-only EEG have 62 channels, so for them that row is F2, while
+    for the original EEG with 64 channels it is C1. The decision-making scaling indices of Figure 4 thus
+    seem to compare two channels. The difference between scaled-only and fixed-only holds at both.
+- kind: code_mismatch
+  about: paper
+  statement: The 95% confidence intervals of the share of samples removed (Methods) are computed in figures_f3_sf5_sf6_sf7_rerps.m
+    with the SD divided by n, not by its square root, so they are too narrow by a factor of about 4.5
+    for 20 participants. The production interval here is 9.67 +/- 5.62%, and 1.26 the script's way, as
+    printed.
+- kind: other
+  about: paper
+  statement: Read as 1 minus SSE/SST, the scaling index can be higher for scaled-only than for fixed-only
+    EEG without any scaled component. Surrogate EEG without one gives a significant difference in 5 of
+    5 surrogates in perception with the regressor from cue to probe, and in decision making in 5 of 5,
+    there also in 4 of 5 with the squared correlation.
+verifications:
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebooks with the conclusion cells and the summaries removed, the helper
+    module temporal_scaling.py and the claims file, with the paper's full text. The verifier tested functions
+    of the helper on synthetic data, compared them with the paper's code and checked the Dryad file list.
+    It had no attempt record. Its report is transcripts/hassall-2022/verifier-1-report.md. Its opening
+    count (19 reproduced, 7 partially reproduced) differs from its table of claims (20 and 6), and the
+    table is recorded here.
+  results:
+  - claim: fig1-simulation-unmixing
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.996, 0.998 and 0.987. The cue-locked average correlates -0.06 with the scaled wave (cell
+      17).
+    response: No change.
+  - claim: fig2a-production-intervals
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a) gives 0.807, 1.634 and 2.319 s, all within tolerance. Reading (b) passes only
+      for long. One reading is enough.
+    response: No change.
+  - claim: fig2b-perception-judgements
+    agrees: true
+    outcome: reproduced
+    reason: All 15 means are within 0.005 points of SI Table 3, and the order holds in all three conditions.
+    response: No change.
+  - claim: fig2c-prediction-reaction-times
+    agrees: true
+    outcome: blocked
+    reason: Needs the Dryad files. Dryad's API lists version 18939 with its EEG files, and anonymous downloads
+      of the behavioural data and the subjects table both returned HTTP 401, so even the reaction times
+      cannot be read.
+    response: No change.
+  - claim: fig2d-decision-time
+    agrees: true
+    outcome: reproduced
+    reason: 762.8 ms [712.6, 812.9].
+    response: No change.
+  - claim: sifig3-erp-ramping
+    agrees: true
+    outcome: reproduced
+    reason: Short is the most negative and all means are below 0, in both tasks and both windows (cell
+      23). (Problem 8) ICA training dropped 276 of 360 epochs in sub-11 and 173 of 360 in sub-12, and
+      no analysis without these participants is shown.
+    response: Added a list of the removed components with their maps and class probabilities, and a section
+      that gives the outcomes without sub-11 and sub-12, and without sub-03 as well. This claim holds
+      without them.
+  - claim: sifig3c-prediction-erp-ramping
+    agrees: true
+    outcome: blocked
+    reason: Needs the Dryad files. Dryad's API lists version 18939 with its EEG files, and anonymous downloads
+      of the behavioural data and the subjects table both returned HTTP 401.
+    response: No change.
+  - claim: fig3a-scaled-component-production
+    agrees: true
+    outcome: reproduced
+    reason: The P3 cluster spans 39.1-86.7%, is negative, and has p < 0.001. It holds under all five seeds.
+    response: No change of outcome. The new section without the participants of problem 8 shows the cluster
+      ending at 76.1% without sub-11 and sub-12, which would be partial. The result text and the notes
+      say so.
+  - claim: fig3b-scaled-component-perception
+    agrees: true
+    outcome: partially_reproduced
+    reason: P2, the FC1 cluster spans 50.9-100%, so its start is outside 42 +/- 4.2. Three of the other
+      four seeds reproduce it. P1, no FC1 cluster at alpha 0.01, but other spatial clusters qualify. (Problem
+      9) It should be described as borderline.
+    response: Described as borderline in the result, the summary, the README and the notes.
+  - claim: fig3c-scaled-component-prediction
+    agrees: true
+    outcome: blocked
+    reason: Needs the Dryad files. Dryad's API lists version 18939 with its EEG files, and anonymous downloads
+      of the behavioural data and the subjects table both returned HTTP 401.
+    response: No change.
+  - claim: fig3d-scaled-component-decision
+    agrees: true
+    outcome: reproduced
+    reason: The Cz cluster spans 37.9-53.6%, is negative, and has pooled p = 0.0038. With the maximum
+      over clusters as null, p = 0.064.
+    response: No change.
+  - claim: fig3ab-scaled-negative-central
+    agrees: true
+    outcome: reproduced
+    reason: P2. The lowest channel is FCz in production and Cz in perception. Under P1 the lowest is F4,
+      which gives partial. (Problem 3) The choice between P1 and P2 decides the outcome. P2 is well supported,
+      but the notebook never makes the comparison with SI Fig. 9 that justifies it.
+    response: Added a section that compares the variance inflation under P1 and P2 with SI Fig. 9 and
+      states that P2 is adopted, before the claims that rest on it. The deviation cites it.
+  - claim: fig3ab-topographies-distinct
+    agrees: true
+    outcome: partially_reproduced
+    reason: P2. Both measures hold for one of four fixed maps (the perception cue). Under P1 they hold
+      for none, which gives not_reproduced. (Problem 3) The choice between P1 and P2 decides the outcome.
+    response: As for fig3ab-scaled-negative-central. The new section on participants shows that without
+      sub-11 and sub-12 no fixed map passes, which is now in the notes.
+  - claim: fig3cd-scaled-negative-central
+    agrees: true
+    outcome: blocked
+    reason: The prediction half is missing. (Problem 2) The criterion gives partial when the finding "holds
+      in one task". The decision-making half holds (Cz -1.60 uV, lowest at C1). The author should either
+      report partial or explain why a joint claim stays blocked.
+    response: Kept blocked, and the notebook and the notes now explain why. The claim depends on a blocked
+      claim, which the protocol blocks, and with one task passing and the other unknown it could be reproduced
+      or partially reproduced.
+  - claim: fig3cd-topographies-distinct
+    agrees: true
+    outcome: blocked
+    reason: The prediction half is missing. (Problem 2) Measure (b) holds for both decision-making maps,
+      but measure (a) needs the prediction map. (Problem 11) The decision map peaks at NFPz, a channel
+      with no standard position or template neighbours, so measure (b) for that map may reflect one odd
+      channel.
+    response: Kept blocked, with the reason given. The maps are now also compared without NFPz. The decision
+      map then peaks at Pz, which still differs from the scaled map.
+  - claim: fig3-model-fit-production
+    agrees: true
+    outcome: reproduced
+    reason: t = -3.27 (mean error) and -3.06 (summed error), against -3.97 in the paper. (Problem 1) The
+      model-fit test can hardly fail, as the error is in-sample and the full model has 330 (or 153) extra
+      columns. The full model had the lower error in all synthetic datasets with no scaled signal. The
+      outcomes stand, but they are not evidence for a scaled component. The notebook should say so.
+    response: The notebook now says so. Added the errors on held-out random samples and on held-out contiguous
+      tenths, and the same test on surrogate EEG without a scaled component. The surrogates pass the paper's
+      test, and on contiguous held-out data the full model is not better. Recorded as finding 16.
+  - claim: fig3-model-fit-perception
+    agrees: true
+    outcome: reproduced
+    reason: P1, t = -6.93 and -6.83. P2, -4.16 and -4.31. The paper has -5.09. (Problem 1) The model-fit
+      test can hardly fail, as the error is in-sample and the full model has 330 (or 153) extra columns.
+      The full model had the lower error in all synthetic datasets with no scaled signal. The outcomes
+      stand, but they are not evidence for a scaled component. The notebook should say so.
+    response: The notebook now says so. Added the errors on held-out random samples and on held-out contiguous
+      tenths, and the same test on surrogate EEG without a scaled component. The surrogates pass the paper's
+      test, and on contiguous held-out data the full model is not better. Recorded as finding 16.
+  - claim: fig3-model-fit-prediction
+    agrees: true
+    outcome: blocked
+    reason: Needs the Dryad files. Dryad's API lists version 18939 with its EEG files, and anonymous downloads
+      of the behavioural data and the subjects table both returned HTTP 401.
+    response: No change.
+  - claim: fig3-model-fit-decision
+    agrees: true
+    outcome: reproduced
+    reason: t = -8.29 and -7.46, against -7.77. (Problem 1) The model-fit test can hardly fail, as the
+      error is in-sample and the full model has 330 (or 153) extra columns. The full model had the lower
+      error in all synthetic datasets with no scaled signal. The outcomes stand, but they are not evidence
+      for a scaled component. The notebook should say so.
+    response: The notebook now says so. Added the errors on held-out random samples and on held-out contiguous
+      tenths, and the same test on surrogate EEG without a scaled component. The surrogates pass the paper's
+      test, and on contiguous held-out data the full model is not better. Recorded as finding 16.
+  - claim: sifig5-6-single-subject
+    agrees: true
+    outcome: reproduced
+    reason: Negative in 17 of 20 (production) and 16 of 20 (P2) or 14 of 20 (P1).
+    response: No change.
+  - claim: fig3-preprobe-fixed-vs-scaled
+    agrees: true
+    outcome: reproduced
+    reason: P2. Both parts hold under P2 and neither under P1. (Problem 4) The scaled part compares production
+      at alpha 0.001 with perception at 0.01. At alpha 0.05 the production cluster also reaches 100%,
+      so the contrast depends partly on the thresholds.
+    response: The section now prints the clusters at both alphas and the scaled component over the last
+      5% of the interval, and the result and the notes say that the scaled part depends on the thresholds.
+      The choice of P2 is justified in the new section on SI Fig. 9.
+  - claim: fig4a-scaling-index-production
+    agrees: true
+    outcome: reproduced
+    reason: Formula (a) t = 5.61, formula (b) t = 3.38. The paper has 2.95. (Problem 5) Formula (a) favours
+      scaled-only data even without scaling, so the support rests mainly on formula (b), which passes.
+    response: Added both formulas on surrogate EEG without a scaled component. In production (a) finds
+      the difference in 1 of 5 surrogates and (b) in none. The result text and the notes say this.
+  - claim: fig4b-scaling-index-perception
+    agrees: true
+    outcome: reproduced
+    reason: All four combinations have p between 0.004 and 0.026. (Problem 5) Formula (a) favours scaled-only
+      data even without scaling, so the support rests mainly on formula (b), which passes.
+    response: Added both formulas on surrogate EEG. Under P1 (a) finds the difference in 5 of 5 surrogates
+      and (b) in none, and the text says that the support rests on (b). The notes also say that without
+      sub-11 and sub-12 the criterion would not be met.
+  - claim: fig4c-scaling-index-prediction
+    agrees: true
+    outcome: blocked
+    reason: Needs the Dryad files. Dryad's API lists version 18939 with its EEG files, and anonymous downloads
+      of the behavioural data and the subjects table both returned HTTP 401.
+    response: No change.
+  - claim: fig4d-scaling-index-decision
+    agrees: true
+    outcome: reproduced
+    reason: t = 5.94 and 8.48. (Problem 10) The code resizes the 62-channel fixed-only and scaled-only
+      epochs to 64 rows and then takes row 35, which is F2, not C1. The paper's indices thus seem to compare
+      different channels. Neither the claims file nor the notebook notes it.
+    response: Checked in the code and confirmed. The index with that row is now shown (t = 5.03 and 5.30),
+      a deviation and finding 17 record it, and questions/hassall-2022.yaml asks a reader. The surrogates
+      also show the difference in most cases, which the result text says.
+  - claim: fig4-original-is-mixture
+    agrees: true
+    outcome: reproduced
+    reason: P2. The original index lies between the other two under both formulas. P1 with formula (b)
+      fails (0.289 against 0.298), which gives partial. (Problem 3) The choice between P1 and P2 decides
+      the outcome.
+    response: As for fig3ab-scaled-negative-central.
+  - claim: fig4d-original-is-mixture-decision
+    agrees: true
+    outcome: partially_reproduced
+    reason: Formula (b) holds. Formula (a) fails (original -0.508, fixed-only -0.433). It holds under
+      both only with the original EEG before re-referencing. The criterion defines no partial outcome.
+      Read strictly it would be not_reproduced. (Problem 10) The channel mismatch also bears on this claim.
+    response: Kept as partial, as the verifier gives it, because the result holds in part. The result
+      and the notes now say that a strict reading would give not reproduced. The order with the row the
+      code reads is shown.
+  - claim: fig5-pc1-pc2-shapes
+    agrees: true
+    outcome: partially_reproduced
+    reason: PC1 holds in 18 of 18 cases, PC2 in 15 of 18. The failures are in reading (b), medium and
+      long.
+    response: No change.
+  - claim: sitable5-pca-variance-production
+    agrees: true
+    outcome: not_reproduced
+    reason: PC1 is 75-81% against about 89%, and PC2 is 9-13% against 4-5%. No value is within tolerance
+      in any reading. (Problem 7) The gap is unexplained and probably specific to production. The largest
+      production VIF is also lower than in SI Fig. 9. This is worth tracing.
+    response: Traced. Added every output asked for (without sub-11 and sub-12, without ICA, trials per
+      bin, VIF without the outlying response times), none of which closes the gap in variance. Running
+      the regression without its penalty does. With all channels all six values are then within tolerance.
+      The outcome stays, as the criterion takes the penalised regression. The question to the authors
+      in finding 11 now asks this. The lower VIF comes from a few very long response times.
+  - claim: sifig4-pc2-shifts-latency
+    agrees: true
+    outcome: partially_reproduced
+    reason: It fails for reading (b), P3 rows, own range, medium (-PC2 peak at 1200 ms against 1205 ms).
+      With all PCA rows only, seed 1 reproduces it. (Problem 9) It should be described as borderline.
+    response: Described as borderline in the result, the summary, the README and the notes.
+  - claim: fig5d-pc2-response-time
+    agrees: true
+    outcome: reproduced
+    reason: F = 10.18, 8.10 and 5.20, all p <= 0.01. Scores fall from early to late in all three electrode
+      readings.
+    response: No change of outcome. The number of trials per bin and the result with the regression run
+      without a penalty are now shown.
+  - claim: fig5e-pc2-decision-time
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reading (b) gives F = 4.03, p = 0.027, close to the paper. Reading (a), from the Methods,
+      gives p = 0.122. The criterion defines no partial outcome. Read strictly it would be not_reproduced.
+    response: Kept as partial, as the verifier gives it, because the effect holds in part. The result
+      and the notes now say that a strict reading would give not reproduced.
+  - claim: sitable5-pca-variance-decision
+    agrees: true
+    outcome: reproduced
+    reason: 80.44 and 10.41%, or 78.48 and 9.70%. Both readings are within tolerance.
+    response: No change of outcome. The variant without a penalty is shown, and it does not match here.
+  - claim: sifig9-vif-low
+    agrees: true
+    outcome: reproduced
+    reason: All 732 columns have a mean VIF below 10 in every reading. (Problem 7) The largest production
+      VIF is lower than in SI Fig. 9 (7.6 against about 8.5, read by eye), although perception matches.
+    response: Added the production VIF per participant, with and without the outlying response times.
+      Without those over 10 s the peak is 8.25, and without those over 5 s 8.91.
+  - claim: sifig9-vif-high-prediction
+    agrees: true
+    outcome: blocked
+    reason: Needs the Dryad files. Dryad's API lists version 18939 with its EEG files, and anonymous downloads
+      of the behavioural data and the subjects table both returned HTTP 401. The prediction VIF could
+      be approximated from a synthetic design with 700 and 1,300 ms intervals, but that would not be a
+      test on the data.
+    response: No change. The synthetic design is not run, for the reason the verifier gives.
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebooks with the conclusions and the summaries, the helper module,
+    the claims file, this attempt record and the README, after the revision that answered round 1. Its
+    report is transcripts/hassall-2022/verifier-2-report.md. It agreed with all 35 outcomes and gave no
+    separate reason for most of them. Points of the report not tied to one claim, and the replies. (Section
+    2, point 1) Finding 1 counted 122 production trials where cell 10 supports 120, and two stray 34 codes
+    in perception trials were not reported. The count is corrected, the cell now sorts trials by their
+    first code, and finding 7 covers all three stray codes. (Point 2) The README now names the exception
+    of sub-05 to the beep check, and the size of the differences is printed. (Point 6) The decision notebook
+    now lists the participants with EEG, so finding 14 can be checked. (Section 4) No finding is rated
+    critical, and the verifier would not raise any to critical, so there is no list of findings for this
+    round. It called finding 1 the nearest and its rating of major right. Not checked by the verifier,
+    and not done here, is a comparison of the ICA and ICLabel steps with EEGLAB.
+  results:
+  - claim: fig1-simulation-unmixing
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35.
+    response: No change.
+  - claim: fig2a-production-intervals
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35.
+    response: No change.
+  - claim: fig2b-perception-judgements
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35.
+    response: No change.
+  - claim: fig2c-prediction-reaction-times
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35.
+    response: No change.
+  - claim: fig2d-decision-time
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35.
+    response: No change.
+  - claim: sifig3-erp-ramping
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35.
+    response: No change.
+  - claim: sifig3c-prediction-erp-ramping
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35.
+    response: No change.
+  - claim: fig3a-scaled-component-production
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35. Dependence on sub-11 and sub-12, without them fig3a would be partial.
+      This is disclosed.
+    response: No change.
+  - claim: fig3b-scaled-component-perception
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 35. Both P1 and P2 give partial under the claim's own seed, so no assumption
+      is needed. seed_sensitive is right. (Section 2, point 7) "18 of 32 other spatial clusters". Cell
+      38 prints 18 of 32 in total. FC1 is one of the 32, so it is 18 of 31 others.
+    response: Corrected in the notebook and the notes to 18 of the 31 others.
+  - claim: fig3c-scaled-component-prediction
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35.
+    response: No change.
+  - claim: fig3d-scaled-component-decision
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35.
+    response: No change.
+  - claim: fig3ab-scaled-negative-central
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35. (Assumption P2) Stated, with the P1 outcome shown, and reasonable. Cell
+      32 supports it. The second reason given, that the FC1 cluster "appears at alpha 0.01 only with it",
+      picks the reading that matches the paper's result. It should carry no weight, and the VIF argument
+      is enough without it.
+    response: Removed the second reason from the deviation and from the text of fig3ab-scaled-negative-central,
+      which now says why it is not one. P2 rests on the variance inflation alone.
+  - claim: fig3ab-topographies-distinct
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 35. (Assumption P2) Stated, with the P1 outcome shown, and reasonable. Cell
+      32 supports it. The second reason given, that the FC1 cluster "appears at alpha 0.01 only with it",
+      picks the reading that matches the paper's result. It should carry no weight, and the VIF argument
+      is enough without it. Dependence on sub-11 and sub-12, without them this claim would be not reproduced.
+      This is disclosed.
+    response: Removed the second reason from the deviation and from the text of fig3ab-scaled-negative-central,
+      which now says why it is not one. P2 rests on the variance inflation alone.
+  - claim: fig3cd-scaled-negative-central
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35. The reason given for keeping them blocked is adequate. They depend on
+      a blocked claim, and the prediction half is unknown.
+    response: No change.
+  - claim: fig3cd-topographies-distinct
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35. The reason given for keeping them blocked is adequate. They depend on
+      a blocked claim, and the prediction half is unknown.
+    response: No change.
+  - claim: fig3-model-fit-production
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35. (Round-1 point 1) Resolved. Surrogates and held-out errors were added.
+      The text says the outcomes are not evidence for a scaled component. (Section 2, point 8) "as the
+      check below shows". The check is above.
+    response: Corrected to "as the checks above show".
+  - claim: fig3-model-fit-perception
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35. (Round-1 point 1) Resolved. Surrogates and held-out errors were added.
+      The text says the outcomes are not evidence for a scaled component.
+    response: No change.
+  - claim: fig3-model-fit-prediction
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35.
+    response: No change.
+  - claim: fig3-model-fit-decision
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35. (Round-1 point 1) Resolved. Surrogates and held-out errors were added.
+      The text says the outcomes are not evidence for a scaled component. (Section 2, point 8) "as the
+      check below shows". The check is above.
+    response: Corrected to "as the checks above show".
+  - claim: sifig5-6-single-subject
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35.
+    response: No change.
+  - claim: fig3-preprobe-fixed-vs-scaled
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35. (Assumption P2) Stated, with the P1 outcome shown, and reasonable. Cell
+      32 supports it. The second reason given, that the FC1 cluster "appears at alpha 0.01 only with it",
+      picks the reading that matches the paper's result. It should carry no weight, and the VIF argument
+      is enough without it.
+    response: Removed the second reason from the deviation and from the text of fig3ab-scaled-negative-central,
+      which now says why it is not one. P2 rests on the variance inflation alone.
+  - claim: fig4a-scaling-index-production
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35.
+    response: No change.
+  - claim: fig4b-scaling-index-perception
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35. Dependence on sub-11 and sub-12, without them fig4b would miss its criterion.
+      This is disclosed.
+    response: No change.
+  - claim: fig4c-scaling-index-prediction
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35.
+    response: No change.
+  - claim: fig4d-scaling-index-decision
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35. In the claims file, "at C1 (the code)" is wrong for the fixed-only and
+      scaled-only EEG, where the code reads a row that is almost entirely F2 (weight 0.985). The outcome
+      holds at both channels. Surrogates without a scaled component also show the difference, in 5 of
+      5 with formula (a) and 4 of 5 with (b). The reproduced outcome is weak evidence for scaling. This
+      is disclosed.
+    response: No change. The misreading is already asked of a reader in questions/hassall-2022.yaml, which
+      now notes that round 2 reports it too.
+  - claim: fig4-original-is-mixture
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35. (Assumption P2) Stated, with the P1 outcome shown, and reasonable. Cell
+      32 supports it. The second reason given, that the FC1 cluster "appears at alpha 0.01 only with it",
+      picks the reading that matches the paper's result. It should carry no weight, and the VIF argument
+      is enough without it. (Section 2, point 5) The scaling index of the original EEG is the same under
+      both readings. What differs is whether it lies between the other two.
+    response: Removed the second reason from the deviation and from the text of fig3ab-scaled-negative-central,
+      which now says why it is not one. P2 rests on the variance inflation alone. Finding 8 now says that
+      what differs is whether the index lies between the other two.
+  - claim: fig4d-original-is-mixture-decision
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 35. The criteria define no partial outcome. Partial is acceptable because
+      the notes say that a strict reading gives not reproduced.
+    response: No change.
+  - claim: fig5-pc1-pc2-shapes
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 35. The unpenalised regression was not run for this claim. If SI Table 5
+      came from such a fit, the partial outcome might differ under it. The notebook should show this or
+      say it was not tested.
+    response: Added. Without the penalty PC1 holds in 18 of 18 cases and PC2 in 12, which would also be
+      partial.
+  - claim: sitable5-pca-variance-production
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35. (Section 2, points 3 and 4) The variances come out without a penalty
+      only with all 32 channels. "The penalty of the regression does explain it" is stated too firmly.
+      Reading (c), which matches SI Table 5, gives amplitudes of -4.8, -5.0 and -6.0 uV, against about
+      -8, -9 and -10 in SI Fig. 4. Reading (b) is closer to the figure but fails the table. The penalty
+      is a plausible cause of the variance gap, not a proven one.
+    response: The README, the summary and the result now give the condition on the channels and call the
+      penalty a plausible cause, not a proven one. The amplitudes are discussed, and those of the rows
+      of P3 are added (-6.8, -6.9 and -8.8 uV in reading c).
+  - claim: sifig4-pc2-shifts-latency
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 35. The assumption that the SI Fig. 4 legend describes the plot is stated,
+      with the code's choice shown, and reasonable. Running both row choices, as the criterion asks, also
+      gives partial under seed 1. The unpenalised regression was not run for this claim. If SI Table 5
+      came from such a fit, the partial outcome might differ under it. The notebook should show this or
+      say it was not tested.
+    response: Added. Without the penalty the claim holds in all three intervals under every reading and
+      in all five draws, which would be a reproduction. No change is proposed, because the criterion takes
+      the PCA of the penalised regression. The result, the notes and the README say so.
+  - claim: fig5d-pc2-response-time
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35.
+    response: No change.
+  - claim: fig5e-pc2-decision-time
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 35. The criteria define no partial outcome. Partial is acceptable because
+      the notes say that a strict reading gives not reproduced.
+    response: No change.
+  - claim: sitable5-pca-variance-decision
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35.
+    response: No change.
+  - claim: sifig9-vif-low
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35. (Round-1 point 7) The VIF gap is traced to long response times (cell
+      81).
+    response: No change.
+  - claim: sifig9-vif-high-prediction
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35.
+    response: No change.

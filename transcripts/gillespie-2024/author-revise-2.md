@@ -1,1299 +1,191 @@
-# gillespie-2024 · author-revise-2 · run 45897970047
+# gillespie-2024 · author-revise-2 · run 52476708628
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-date -u; cat transcripts/gillespie-2024/verifier-2-report.md; ls entries/gillespie-2024 transcripts/gillespie-2024
+date -u; cat transcripts/gillespie-2024/verifier-2-report.md; ls -R entries/gillespie-2024 transcripts/gillespie-2024 questions paper | head -100
+```
+
+**Agent calls Bash**
+
+```bash
+cat docs/protocol.md
 ```
 
 ```
-Thu Nov 26 21:29:54 UTC 2026
-# Round-2 verification: Gillespie et al. 2024 (eLife 90944), attempt gillespie-2024-01
+<persisted-output>
+Output too large (48.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a74f3737-522b-4227-9b7d-01b10b22fcc4/tool-results/bsz0qttqf.txt
 
-The claims file has 35 claims, and 26 of them are `data: elsewhere`. The attempt record has 35 outcomes: 3 reproduced, 7 partially reproduced, 2 not reproduced and 23 blocked (`too_large`).
+Preview (first 2KB):
+# Protocol for an attempt
 
-- **Claims on 000115 (9):** 5 tested and 4 blocked.
-- **Data-elsewhere claims (26):** 7 tested on 000629 (rats 2 to 4 only) and 19 blocked.
+Version: `pilot-20`. Record this version in the attempt's provenance.
 
-The notebook's cell indices have changed since round 1. Every cell number below refers to the re-executed notebook.
+This is what agents, or people, do to attempt a target and deposit the
+result. A target is a dataset in a public archive and a paper it names. How
+each archive's datasets are named, versioned and read is in
+[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
+
+An attempt has three roles, each a separate run with a separate context:
+
+- The **reader** reads the paper and writes the claims file: every finding,
+  and how each is to be tested, taken from the paper. A second reader checks
+  it against the paper. Readers never see the dataset's data.
+- The **author** tests the claims on the dataset. It reads the paper to
+[... 19 more lines not kept]
+```
+
+```
+Tue Dec 29 08:09:59 UTC 2026
+**Materials used.** I read the re-executed notebook, helper module, README, claims file, attempt record, my round-1 report and the paper text. I re-ran nothing and opened no data. `docs/protocol.md` and `questions/gillespie-2024.yaml` are not in the directory. Cell numbers are 0-based in the current notebook. The cell numbers inside my quoted round-1 reasons refer to the old numbering (old cell 15 is now 28), and the record does not say so.
 
 ## 1. Outcomes and assumptions
 
-| Claim | Record | Agree? | Notes |
-|---|---|---|---|
-| control-cohort-trial-counts | reproduced | Yes | Cell 21. The assumption is the trial parser written here, and it is stated. Cell 3 now shows only 3 control trials with a withdrawal over 200 ms. |
-| control-decode-counts | partially_reproduced | Yes | Cell 24: 3 of 4 rats within tolerance for both 4E and 4G. The assumption is stated. |
-| fig2s1h-control-dwell-increases | partially_reproduced | Yes | Cell 27: under leaving reading (a) 3 rats have positive r, under reading (b) 4 do. `assumed` was removed, but the trials still come from the written parser, as in the two claims above that keep `assumed: true`. It should be restored. |
-| fig3a-control-speed | reproduced | Yes | Cell 30. The stated assumptions (smoothing, parser) are reasonable. |
-| fig5s1-control-search-efficiency-increases | reproduced (assumed) | Yes | Cell 33. The assumption about task-phase rules is stated. |
-| blocked: fig2s1c-control-prereward-swr-counts, fig4g-control-replay-glm, fig4s1 control part | blocked | Yes | |
-[... 80 more lines not kept]
+The record holds 36 outcomes: 20 reproduced, 9 partially reproduced, 1 not reproduced and 6 blocked. **I agree with all 36.** The six blocked claims are correctly `too_large`.
+
+**Outcomes marked `assumed: true` (12).** Each assumption is stated in the notebook and the record.
+
+| Assumption | Outcomes | Judgement |
+|---|---|---|
+| SWR immobility rule uses speed smoothed by 0.1 s | fig2s1c-control, fig2s1e, fig2d, fig3bc | Reasonable. Raw speed gives 0.48–0.60 of the paper's control counts (cell 34), and 0.25 s gives the same outcomes. |
+| Trial speed smoothed by 0.1 s | fig3a-control-speed, fig3a-speed-below-immobility | Reasonable. The legend says "smoothed". |
+| `leaveRW` is the last release before the next port | fig2c-postreward, fig2s1f (both), fig2d, fig2e, fig2s1h | Reasonable. The first release removes the halved dwell time the paper reports (cell 79). |
+| Reference (a) for suppression | fig2s1g | Acceptable, but the weakest. See below. |
+
+**fig2s1g.** The outcome also rests on the rule that one bin plus its S.E.M. is enough.
+- The choices list calls this rule "the criterion's reading, not the paper's", but the conclusion does not show how much it matters.
+- In remy the mean of the curve from 0.5 to 2 s is 0.37 Hz. That is below reference (a) at 0.39 Hz and below the same trials' own rate of 0.44 Hz (cell 85).
+- The conclusion should say so.
+[... 169 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-grep -n "" docs/protocol.md | sed -n '1,400p' | grep -n -i -A40 "Hand over for verification" | head -120; ls attempts 2>/dev/null | head; ls
+sed -n 40,420p docs/protocol.md
 ```
 
 ```
-allen-2026-01.yaml
-amjad-2025-01.yaml
-amjad-2025-02.yaml
-andreassen-2022-01.yaml
-andrews-2024-01.yaml
-armstrong-2026-01.yaml
-asari-2009-01.yaml
-asari-2009-02.yaml
-ashworth-2025-01.yaml
-athalye-2023-01.yaml
-LICENSE
-LICENSE-data
-README.md
-attempts
-bunfig.toml
-claims
-docs
-entries
-executed
-n-desk.png
-[... 20 more lines not kept]
-```
+on DANDI and `<archive>-<id>` otherwise ([archives.md](archives.md)). The
+pipeline is described in [pipeline.md](pipeline.md).
 
-**Agent calls Bash**
+## Reader
 
-```bash
-grep -n "^#" docs/protocol.md
-```
+### 1. Get the paper
 
-```
-1:# Protocol for an attempt
-43:## Reader
-45:### 1. Get the paper
-59:### 2. Read the paper's code
-69:### 3. Write the claims file
-165:### 4. Data from outside the paper's own recordings
-173:### 5. Check
-186:### 6. Answer questions
-199:## Author
-215:### 1. Establish what can be tested
-374:### 2. Check the data against its description
-397:### 3. Write the entry
-482:### 4. Lock, check and run
-502:### 5. Record the attempt
-633:### 6. Hand over for verification
-671:## Repeat attempts
-737:## Local and remote datasets
-760:## Verifier
-764:### Round 1: without the author's conclusions
-789:### Round 2: with the author's conclusions
-[... 1 more lines not kept]
+The workflow puts the paper's full text, and its PDF where there is one, under
+`paper/`: the main text, the Methods, and the supplement. Read the text; open
+the PDF only to read a figure or a table the text garbles. If the full text is
+not there, or lacks the Methods or a supplement the results rest on, stop:
+write no claims, and end with a report that names what is missing, so that it
+can be supplied. Never write claims from the abstract. Do not copy figures.
+Do not look at the dataset's data: its title and description on the archive
+are enough to know which paper and which experiments it is meant to hold. A
+data descriptor under `paper/` (`<id>.data-description.txt`, the dataset's own
+documentation) is a longer description, to be read for that alone; it is not
+the paper, and no claim comes from it.
+
+### 2. Read the paper's code
+[... 361 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 199,215p docs/protocol.md; sed -n 502,670p docs/protocol.md; sed -n 789,830p docs/protocol.md
-```
-
-```
-## Author
-
-The workflow puts the paper under `paper/`, as for the reader. Read it to
-understand the claims, their data and their figures. The claims file still
-decides what is tested: do not change a claim's statement, expected values or
-criterion. A method detail the claims file lacks is taken from the paper
-(step 6).
-
-**Time.** An author run is stopped five hours after it starts, and whatever
-is not recorded by then is lost. The prompt says when the run started and the
-time by which to finish. Check the clock (`date -u`) between steps. When that
-time comes, stop analysing and finish: record each claim not yet tested as
-blocked, `too_large` where the computation is what stopped it, saying how far
-it got, then write the attempt record and run the entry's checks. A record
-with some claims blocked for time is worth more than a run that is cut off.
-
-### 1. Establish what can be tested
-### 5. Record the attempt
-
-Write `attempts/<paper>-<nn>.yaml`, numbered after the paper's earlier attempts.
-[... 191 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-wc -l attempts/gillespie-2024-01.yaml; cat attempts/gillespie-2024-01.yaml
+sed -n 420,900p docs/protocol.md; ls -la . entries/gillespie-2024 transcripts/gillespie-2024; cat questions/gillespie-2024.yaml; ls registry* attempts* 2>/dev/null | head; grep -rl "gillespie-2024-02" . --include=* 2>/dev/null | head
 ```
 
 ```
 <persisted-output>
-Output too large (36.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5e86df16-560e-4f9e-bf73-83ce9c94eb5e/tool-results/bivuwegce.txt
+Output too large (30.7KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a74f3737-522b-4227-9b7d-01b10b22fcc4/tool-results/bit8wegmy.txt
 
 Preview (first 2KB):
-621 attempts/gillespie-2024-01.yaml
-schema_version: 3
-id: gillespie-2024-01
-datasets:
-- archive: dandi
-  id: "000115"
-  version: 0.210914.1732
-  doi: 10.48324/dandi.000115/0.210914.1732
-  relation: reuses
-paper: doi:10.7554/elife.90944
-date: 2026-11-26
-entry: gillespie-2024
-provenance:
-  kind: agent
-  accountable:
-    name: CatalystNeuro
-[... 36 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "attempts/gillespie-2024-01.yaml"
-}
-```
-
-```
-1	schema_version: 3
-2	id: gillespie-2024-01
-3	datasets:
-4	- archive: dandi
-5	  id: "000115"
-6	  version: 0.210914.1732
-7	  doi: 10.48324/dandi.000115/0.210914.1732
-8	  relation: reuses
-9	paper: doi:10.7554/elife.90944
-10	date: 2026-11-26
-11	entry: gillespie-2024
-12	provenance:
-13	  kind: agent
-14	  accountable:
-15	    name: CatalystNeuro
-16	  agent:
-17	    harness: Claude Code
-18	    model: claude-opus-5-5
-19	    protocol: pilot-19
-20	  runner:
-[... 602 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-ls claims | grep gill; grep -n -B2 -A30 "id: fig1s1c-prereward-dwell-matched\|id: fig5b-redundant-search-balanced" claims/gillespie-2024.yaml | head -120
-```
-
-```
-gillespie-2021.yaml
-gillespie-2024.yaml
-gillon-2023
-1088-    is positive in all four rats; partially reproduced in three. As a variant, the epochs of
-1089-    control-cohort-trial-counts.
-1090:- id: fig5b-redundant-search-balanced
-1091-  statement: Redundant search trials were not biased toward either trial type; NF trials made up
-1092-    about half of them in each subject.
-1093-  source: Results, Neurofeedback does not alter behavioral performance in a trial-by-trial manner,
-1094-    paragraph 3; Figure 5B
-1095-  quote: neurofeedback trials accounted for approximately half of redundant search trials for each
-1096-    subject
-1097-  statistics:
-1098-  - about: rat1
-1099-    test: two-sided sign test against 0.5
-1100-    p: 0.1102
-1101-    n: 37 epochs
-1102-  - about: rat2
-1103-    test: two-sided sign test against 0.5
-1104-    p: 0.2668
-[... 50 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 1212,1225p claims/gillespie-2024.yaml; grep -n "proposed" schemas/*attempt* | head; grep -n "proposed\|def check" tools/entry.py | head -40
-```
-
-```
-criterion: Per-trial pre-reward duration, RWstart to RWend (dfs_rips_vsctrlrats.m part 6).
-    "Approximately matched" is not quantified; the paper's own tests find differences in two
-    rats. Reproduced when the per-rat median NF and delay durations differ by less than 10% in
-    all four rats (a threshold chosen here, as the paper gives none), with the ranksum and
-    mixed model p-values reported.
-checks:
-- date: 2026-11-26
-  kind: agent
-  model: claude-opus-5-5
-  ready: true
-  changes:
-  - trialwise-pre-post-correlation. The criterion said the code computes r per epoch and listed three readings. The code (dfs_rips_vsctrlrats.m, trialwise correlation part after part 11) pools trials of both types across epochs with more than 10 NF and 10 delay trials and computes one r per rat (nums_both, printed under the label r2). The criterion now follows the code, with NF only and delay only as variants.
-  - fig3bc-speed-matched-rates. The control quartile was described as trials below their own 25th percentile. The code (part 8) takes control trials of all types below the 25th percentile of type 1 trials only, which is why the Figure 3B control n are not a quarter of the trials. The criterion now follows the code, the other reading as a variant. Added the Figure 3B speed tests, which support the "much higher mean speeds" part of the quote.
-  - fig2b-control-timecourse. The statement said control rats had much higher rates after reward; the paper says much higher than the manipulation cohort, which fig2b-manipulation-timecourse tests. The statement now says what the paper says of the control cohort alone (rarely generated SWRs pre-reward), and the criterion says how "rarely" is read.
-317:          "proposed": {
-179:def check(entry_dir: Path) -> Report:
-439:                                    f"verification agreed with {verified!r}; record the change under `proposed`, "
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 300,340p schemas/attempt.schema.json 2>/dev/null || ls schemas; sed -n 400,460p tools/entry.py
-```
-
-```
-},
-          "deviations": {
-            "description": "How the test differed from the paper's method or data, e.g. one session of four, or a substituted model.",
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "assumed": {
-            "description": "True when the outcome rests on an assumption about a method the paper leaves open: a choice the paper best supports, stated in a deviation that says what was assumed and why (docs/protocol.md, Author, step 1.6).",
-            "type": "boolean"
-          },
-          "seed_sensitive": {
-            "type": "boolean",
-            "description": "True when the outcome is not the same under all five seeds the protocol asks for (docs/protocol.md, Author, step 3)."
-          },
-          "proposed": {
-            "description": "A change of outcome found after the last verification round, held until a further round agrees with it.",
-            "type": "object",
-[... 82 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat entries/gillespie-2024/entry.yaml; python -c "
-import json;nb=json.load(open('entries/gillespie-2024/reproduce_gillespie_2024.ipynb'))
-for i,c in enumerate(nb['cells']):
-  s=''.join(c['source']); print(i,c['cell_type'],c.get('metadata',{}).get('tags'),repr(s[:100]))
-"; ls executed/gillespie-2024
-```
-
-```
-schema_version: 1
-name: gillespie-2024
-type: reproduction
-title: Neurofeedback and SWR behaviour in rats (Gillespie et al. 2024)
-description: Tests the findings of Gillespie, Astudillo Maya, Denovellis, Desse and Frank (2024) on
-  dandiset 000115, the control cohort, and on dandiset 000629, the neurofeedback cohort the paper
-  deposited. The dandisets hold raw 30 kHz signals, head position and port events only, so the
-  claims on SWRs and replay are blocked as too large, and the behavioural claims are tested from
-  trials parsed from the port events. Rat 1 of the neurofeedback cohort cannot be used, as its port
-  events are corrupted.
-license: Apache-2.0
-python: "3.13"
-notebooks:
-- path: reproduce_gillespie_2024.ipynb
-  title: Reproducing Gillespie et al. (2024) from dandisets 000115 and 000629
-  runtime_minutes: 11
-helpers:
-- nfbehavior.py
-related:
-- id: dandi:000115/0.210914.1732
-[... 66 more lines not kept]
-```
-
-**Agent**
-
-The notebook runs in about 11 minutes, so a full re-run is cheap. Reading the cells the report points at.
-
-**Agent calls Bash**
-
-```bash
-cd entries/gillespie-2024; python - <<'EOF'
-import json;nb=json.load(open('../../executed/gillespie-2024/reproduce_gillespie_2024.ipynb'))
-for i in [0,8,9,14,15,18,19,33,34,37,42,43,58]:
-  c=nb['cells'][i]; print('=====',i); print(''.join(c['source']))
-  for o in c.get('outputs',[]):
-    print('--OUT--'); print(''.join(o.get('text','')) or ''.join(o.get('data',{}).get('text/plain','')))
-EOF
-```
-
-```
-===== 0
-# Reproducing Gillespie et al. (2024) on DANDI:000115
-
-Paper: Gillespie, Astudillo Maya, Denovellis, Desse and Frank (2024), "Neurofeedback training can modulate task-relevant memory replay rate in rats", eLife 12, RP90944, doi:10.7554/eLife.90944. The claims file (`claims/gillespie-2024.yaml`) was written from the version of record (PMC11221834) with its figure legends and supplements.
-
-Datasets, streamed from the DANDI Archive (no download):
-
-- DANDI:000115, version 0.210914.1732 (doi:10.48324/dandi.000115/0.210914.1732), the control cohort (rats jaq, roquefort, despereaux, montague), reused from Gillespie et al. 2021. The paper cites the dandiset without a version; 0.210914.1732 is its only published version, and the draft has the same 57 assets.
-- DANDI:000629, version 0.240627.0646 (doi:10.48324/dandi.000629/0.240627.0646), the neurofeedback cohort (remy, gus, bernard, fievel), deposited for this paper. It is not listed for the paper in the registry, so it is used here as an input, as docs/protocol.md (Author, step 1.4) says for a dataset the paper's authors deposited for the paper; the claims that need it are `data: elsewhere` in the claims file and are counted apart from those on 000115; it is its only published version. Its behavioural claims are tested on rats 2 to 4; rat 1's port events cannot be used (cell `finding-nf-dio-corrupt`).
-
-Both dandisets hold, per session, the raw 30 kHz broadband signal of 128 channels, head LED position, port digital events (DIO) and statescript logs. They hold no LFP, SWR detections, sorted spikes or decodes. The electrode table's location is `None` for every channel; the electrode groups (tetrodes) carry a location (`ca1`, `bad_ca1`, reference, `dead`, `lost`), which does not say which tetrodes are in the CA1 cell layer. Every claim that needs SWRs or replay would need SWR detection (and, for replay, clusterless decoding) run on the raw data: about 9 TB for 000115 and 17 TB for 000629. These claims are blocked as `t
-[... 269 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n -i "limit\|hour\|minutes" docs/protocol.md | head -30; grep -n "timeout\|runtime" tools/entry.py | head
-```
-
-```
-207:**Time.** An author run is stopped five hours after it starts, and whatever
-311:     within the time limit. Say what was tried. For an outside input that is
-313:     the fetch does not fit the limit; otherwise test the claim.
-429:  Aim for under ten minutes, and keep every notebook under sixty in your own
-433:  runs many small model fits, limit linear-algebra threads to one.
-449:  notebook limit, over the time left (see "Time" above), or over 12 GB of
-553:def upgrade_python(entry_dir: Path, version: str, before: Path, output_dir: Path, timeout: int,
-560:    if lock(entry_dir, version) or run(entry_dir, output_dir, timeout, max_minutes, fresh=True):
-625:def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float, fresh: bool = False) -> int:
-656:             f"--ExecutePreprocessor.timeout={timeout}", f"--ExecutePreprocessor.kernel_name={kernel}",
-731:    parser.add_argument("--timeout", type=int, default=3600, help="seconds allowed per cell")
-773:                              args.timeout, args.max_minutes)
-783:    return run(entry_dir, output_dir, args.timeout, args.max_minutes, args.fresh)
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 300,316p docs/protocol.md; sed -n 425,455p docs/protocol.md; grep -n "max.minutes" tools/entry.py | head -5
-```
-
-```
-- `metadata_insufficient`: the data are there but cannot be interpreted or
-     linked, for lack of a description, label, identifier or mapping.
-   - `methods_underspecified`: neither the paper nor its code fixes the
-     procedure well enough to repeat it, and no choice has a defensible basis
-     (step 6; see also chance levels, under "Record the attempt").
-   - `data_unreadable` and `too_large`.
-   - `dataset_missing`: the claim rests on one of the paper's datasets that
-     this attempt could not use; the record lists it under
-     `missing_datasets`.
-   - `not_runnable`: the paper's method cannot be run here, because its
-     software cannot be installed in a locked environment or it cannot run
-     within the time limit. Say what was tried. For an outside input that is
-     public but slow to fetch, use this only when the notebook itself shows
-     the fetch does not fit the limit; otherwise test the claim.
-   - `other`: say what, for example too few units under the claim's own rule.
-
-   A claim that depends on a blocked claim is blocked for the same reason.
+  the notes. The outcome is the one under the claim's own seed: the criterion
+  is applied as it is written. When the five do not all give that outcome,
+  set `seed_sensitive: true` on the outcome (step 5).
+- **Put loading and reusable measures in a helper module**, so later notebooks
+  on the dataset can import it. Say in its docstring where a parameter comes
+  from: the claim's criterion (which cites the paper or its code), the
   passage of the paper it was taken from (author, step 1.6), an assumption
   (say what and why), or a standard choice for a detail that cannot change a
   result (say so).
-[... 33 more lines not kept]
+- **Keep it fast.** Reduce the data to what the analysis needs as it loads.
+  Aim for under ten minutes, and keep every notebook under sixty in your own
+  run. The verifier's re-run and the pull request's checks allow eighty, as a
+  download from the archive can be slower there; that margin is not for
+  using. If the analysis
+  runs many small model fits, limit linear-algebra threads to one.
+- **Keep it within memory.** The runner has 16 GB of memory and 4 CPUs, shared
+[... 14 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat entries/gillespie-2024/README.md; python - <<'EOF'
-import json;nb=json.load(open('executed/gillespie-2024/reproduce_gillespie_2024.ipynb'))
-for i in [36,39,40,50,51]:
-  c=nb['cells'][i]; print('=====',i); print(''.join(c['source']))
-  for o in c.get('outputs',[]):
-    print('--OUT--'); print(''.join(o.get('text','')) or ''.join(o.get('data',{}).get('text/plain','')))
-EOF
+sed -n 445,600p docs/protocol.md
 ```
 
 ```
-# Gillespie, Astudillo Maya, Denovellis, Desse & Frank (2024) from dandisets 000115 and 000629
+- **Develop on a subset.** Build and debug each analysis on one or two
+  sessions, or a few units, and run it on the whole dataset once, when it
+  works; do not re-run whole notebooks to test a change. Time the subset and
+  measure its peak memory (`resource.getrusage(resource.RUSAGE_SELF).ru_maxrss`,
+  in kilobytes on Linux), and estimate the whole. If the estimate is over the
+  notebook limit, over the time left (see "Time" above), or over 12 GB of
+  memory, record the claim as blocked, `too_large`, with the estimate, and do
+  not run it. To survey the dataset, read each file's
+  metadata and array shapes, not its data.
 
-Tests the findings of [Gillespie et al. (2024)](https://doi.org/10.7554/eLife.90944) on
-[DANDI:000115](https://dandiarchive.org/dandiset/000115/0.210914.1732), the control cohort of four
-rats, and on [DANDI:000629](https://dandiarchive.org/dandiset/000629/0.240627.0646), the
-neurofeedback cohort the paper deposited. Both hold raw 30 kHz signals, head position, port events
-and statescript logs, with no LFP, SWR detections, spikes or decodes.
+The notebook has these parts, in this order:
 
-| Claim | Outcome |
-|---|---|
-| Control trial counts per rat (2490, 2629, 2027, 3021) | Reproduced |
-| Control epoch and trial counts of the replay analyses | Partially reproduced |
-| Control post-reward dwell time increases with experience | Partially reproduced |
-| Control head speed below 4 cm/s before reward | Reproduced |
-| Control search efficiency increases over epochs | Reproduced (assumption) |
-| Pre-reward time matched between NF and delay trials | Partially reproduced (three rats) |
-| Post-reward dwell shorter on NF trials, about half of control | Partially reproduced (three rats) |
-| Head speed below 4 cm/s, lower on NF trials | Partially reproduced (three rats) |
-| Search efficiency higher than control on delay trials | Not reproduced |
-| Redundant search trials balanced between NF and delay | Not reproduced |
-[... 141 more lines not kept]
+1. **Header.** The paper, the dataset and version, the text the claims file
+   was written from, and a table of the claims saying which are tested and which blocked.
+2. **Data check.** A cell tagged `sanity` that prints what was loaded: counts
+   by subject, session and condition, and the ranges and units of every
+   variable used. State each check of the metadata against the data.
+3. **One section per tested claim.** Quote the claim. The cells that show the
+   result carry the tag `claim:<id>`.
+   - Print the numbers the conclusion rests on; a figure alone is not enough.
+[... 136 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/gillespie-2024; python - <<'EOF'
-import json
-p='reproduce_gillespie_2024.ipynb'
-nb=json.load(open(p))
-C=nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def put(i,s): C[i]['source']=s.splitlines(keepends=True)
-def rep(i,a,b):
-    s=src(i); assert a in s,(i,a[:60]); put(i,s.replace(a,b))
-# cell 19: one-epoch estimate and the limit
-rep(19,'''      f"{sub_s / 180 * dt / 3600 / 4:.1f} h in four")''','''      f"{sub_s / 180 * dt / 3600 / 4:.1f} h in four")
-print(f"one run epoch per control rat: {sub_s/2/3600:.1f} h, about {sub_s / 2 / 180 * dt / 3600 / 4:.1f} h in four processes; "
-      f"the notebook limit is 60 min, of which the rest of this notebook takes about 11")''')
-rep(18,"the smallest subset that gives the Figure 2B bins their 100 trials.","the smallest subset that gives the Figure 2B bins their 100 trials, and to one run epoch per control rat, the least a per-rat sign needs. The notebook limit is 60 min (docs/protocol.md, Author, step 3, \"Keep it fast\").")
-# cell 33: carried-over epochs identified, correlations without them
-rep(33,"co.append(dict(rat=r, same_goal","co.append(dict(rat=r, day=day, epoch=b, same_goal")
-s=src(33)+'''
-drop = set(map(tuple, co[co.same_goal][["rat", "day", "epoch"]].values))
-rows = []
-for col in ("phase", "phase_b"):
-    for r in RATS:
-        d = trials[(trials.rat == r) & trials[col].notna()]
-        d = d[[(r, dy, ep) not in drop for dy, ep in zip(d.day, d.epoch)]]
-        e = d.groupby("order")[col].apply(eff).dropna()
-        rr, p = stats.pearsonr(e.index, e.values)
-        rows.append(dict(reading=col, rat=r, epochs=len(e), r=round(rr, 3), p=p))
-print("without the epochs whose first goal was carried over:")
-print(pd.DataFrame(rows).to_string(index=False))'''
-put(33,s)
-# cell 42: NF medians under every reading
-rep(42,"max_mean=max(np.nanmean(v) for v in allv),","max_mean=max(np.nanmean(v) for v in allv), max_nf_median=max(np.nanmedian(v) for v in nf.values()),")
-# cell 14: x range sentence
-rep(14,"the x range of the head positions per run epoch is wider in 000629 than in 000115 (the next cell prints both distributions), so the scale may differ.",
- "the x range of the head positions per run epoch has a smaller median in 000629 than in 000115 but a wider spread and a larger maximum (the next cell prints both distributions), so the scale may differ.")
-# cell 8 and 0: electrode groups
-rep(8,"carry a location: `ca1` for most, and `bad_ca1`, reference (`can1ref`, `can2ref`), `dead`, `lost` or empty for the others.",
- "carry a location; in the file below, `ca1` for 23 of 32, `bad_ca1` for 4, empty for 3, `can1ref` for 1 and `lost` for 1.")
-rep(0,"the electrode groups (tetrodes) carry a location (`ca1`, `bad_ca1`, reference, `dead`, `lost`), which","the electrode groups (tetrodes) carry a location (in the file of cell `finding-no-lfp-no-ca1-labels`, `ca1` for 23 of 32, `bad_ca1`, empty, `can1ref` or `lost` for the others), which")
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+'\n')
-EOF
-git diff --stat
+sed -n 600,760p docs/protocol.md; ls
 ```
 
 ```
-.../gillespie-2024/reproduce_gillespie_2024.ipynb  | 29 ++++++++++++++++------
- 1 file changed, 21 insertions(+), 8 deletions(-)
+passed in the newer version is not a finding of its own; it is the
+  `fixed_in` of the finding it settles. With several datasets, give such a
+  finding the one dataset its versions are of.
+
+  A wrong unit is `minor` however large the factor, because the values show
+  it. When a finding lists several problems, rate the worst. When the data
+  could not settle whether something is wrong (a clock that could not be
+  established, say), rate what was shown, at most `major`.
+
+  A `critical` rating is a public statement about someone's data, so the
+  verifier reviews each one in round 2. The revision records what it said
+  under that round's `findings`: the finding's number in the record (from 1),
+  `agrees`, the `severity` the verifier would give where it differs, and its
+  `reason`. Where the verifier did not agree, the revision changes the rating
+  to the verifier's, or keeps it and says why under `response`. Findings keep
+  their order from then on, and a new one goes at the end. The site presents
+  a critical finding as one only when a verifier agreed.
+
+  Attempts made before `pilot-20` could also record a check that passed, as
+  a finding rated `none`. Such a finding stays in its record and is not
+[... 171 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  date -u; git diff entries/gillespie-2024/reproduce_gillespie_2024.ipynb | head -80
-```
-
-```
-Thu Nov 26 21:31:15 UTC 2026
-diff --git a/entries/gillespie-2024/reproduce_gillespie_2024.ipynb b/entries/gillespie-2024/reproduce_gillespie_2024.ipynb
-index 6e7092e..136f214 100644
---- a/entries/gillespie-2024/reproduce_gillespie_2024.ipynb
-+++ b/entries/gillespie-2024/reproduce_gillespie_2024.ipynb
-@@ -16,7 +16,7 @@
-     "- DANDI:000115, version 0.210914.1732 (doi:10.48324/dandi.000115/0.210914.1732), the control cohort (rats jaq, roquefort, despereaux, montague), reused from Gillespie et al. 2021. The paper cites the dandiset without a version; 0.210914.1732 is its only published version, and the draft has the same 57 assets.\n",
-     "- DANDI:000629, version 0.240627.0646 (doi:10.48324/dandi.000629/0.240627.0646), the neurofeedback cohort (remy, gus, bernard, fievel), deposited for this paper. It is not listed for the paper in the registry, so it is used here as an input, as docs/protocol.md (Author, step 1.4) says for a dataset the paper's authors deposited for the paper; the claims that need it are `data: elsewhere` in the claims file and are counted apart from those on 000115; it is its only published version. Its behavioural claims are tested on rats 2 to 4; rat 1's port events cannot be used (cell `finding-nf-dio-corrupt`).\n",
-     "\n",
--    "Both dandisets hold, per session, the raw 30 kHz broadband signal of 128 channels, head LED position, port digital events (DIO) and statescript logs. They hold no LFP, SWR detections, sorted spikes or decodes. The electrode table's location is `None` for every channel; the electrode groups (tetrodes) carry a location (`ca1`, `bad_ca1`, reference, `dead`, `lost`), which does not say which tetrodes are in the CA1 cell layer. Every claim that needs SWRs or replay would need SWR detection (and, for replay, clusterless decoding) run on the raw data: about 9 TB for 000115 and 17 TB for 000629. These claims are blocked as `too_large`, with the estimate in the cell tagged `too-large-estimate`, which also times the detection'
-[... 71 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -i 's/the notebook limit is 60 min, of which the rest of this notebook takes about 11\\"/the notebook limit is 60 min\\"/' entries/gillespie-2024/reproduce_gillespie_2024.ipynb; grep -n "notebook limit is 60 min" entries/gillespie-2024/reproduce_gillespie_2024.ipynb; python -c "import json;json.load(open('entries/gillespie-2024/reproduce_gillespie_2024.ipynb'))"; date -u; time python tools/entry.py all entries/gillespie-2024 2>&1 | tail -30
-```
-
-```
-382:    "The SWR detection the paper describes needs the ripple-band LFP of every CA1 cell layer tetrode over each whole behavioural epoch (the threshold is 2 sd above the epoch mean). The raw series is stored in chunks of one channel by about 9 s, so one channel per tetrode can be read alone. The cell times the reading of one channel and scales it to the run epochs. It also times the input of the detection on a subset: 180 s of one channel of each of 10 `ca1` tetrodes, fetched by parallel HTTP range requests (h5py over the stream reads one chunk at a time, whatever the number of threads) and decimated to 1500 Hz, and scales it to two run epochs per control rat, the smallest subset that gives the Figure 2B bins their 100 trials, and to one run epoch per control rat, the least a per-rat sign needs. The notebook limit is 60 min (docs/protocol.md, Author, step 3, \"Keep it fast\")."
-428:    "      f\"the notebook limit is 60 min\")"
-Thu Nov 26 21:31:19 UTC 2026
-Installed kernelspec registry-gillespie-2024 in executed/gillespie-2024/.venv/share/jupyter/kernels/registry-gillespie-2024
-0 error(s)
-pass  reproduce_gillespie_2024.ipynb  (480 s)
-
-real	8m13.109s
-user	1m51.727s
-sys	0m21.975s
-```
-
-**Agent calls Bash**
-
-```bash
-cd  git status --short; python - <<'EOF'
-import json;nb=json.load(open('executed/gillespie-2024/reproduce_gillespie_2024.ipynb'))
-for i in [19,33,42]:
-  c=nb['cells'][i]; print('=====',i)
-  for o in c.get('outputs',[]):
-    print(''.join(o.get('text','')) or ''.join(o.get('data',{}).get('text/plain','')))
-EOF
-```
-
-```
-M entries/gillespie-2024/reproduce_gillespie_2024.ipynb
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? scripts
-===== 19
-one-channel read rate: 3.2 MB/s (series (616092560, 128), chunks (300827, 1), int16)
-control run epochs: 166.9 h; one channel of each of 30 tetrodes: 1082 GB
-  at 1 parallel streams: 93.0 h
-  at 16 parallel streams: 5.8 h
-  at 64 parallel streams: 1.5 h
-neurofeedback cohort run epochs: 299.9 h, 1943 GB on the same basis
-clusterless decoding needs all 4 channels of every tetrode at 30 kHz: the whole files, 9.1 TB for 000115
-[... 55 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n -A22 "id: fig2s1f-control-rate-increase" claims/gillespie-2024.yaml | grep -n -A8 criterion
-```
-
-```
-10:454-  criterion: For each control rat, the per-trial post-reward rate minus pre-reward rate, over
-11-455-    the trials of control-cohort-trial-counts (dfs_rips_vsctrlrats.m part 11). The paper reports
-12-456-    no test on the control cohort alone; "substantially" is not quantified. Reproduced when the
-13-457-    median and the mean of the difference are positive in all four control rats; partially
-14-458-    reproduced in three. The per-rat median and mean differences are reported.
-15-459-- id: fig2b-control-timecourse
-16-460-  statement: Control cohort subjects rarely generated SWRs during the pre-reward period.
-17-461-  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
-18-462-    paragraph 4; Figure 2B, bottom row
---
-23:467-  criterion: Rate in 0.5 s bins from -20 to 20 s around reward delivery, each trial's SWR times
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/gillespie-2024; python - <<'EOF'
-import json
-p='reproduce_gillespie_2024.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-s=''.join(C[42]['source'])
-a="max_nf_median=max(np.nanmedian(v) for v in nf.values()),"
-assert a in s
-s=s.replace(a,"max_median_nf_cohort=max(np.nanmedian(v) for v in list(nf.values()) + list(dl.values())),")
-C[42]['source']=s.splitlines(keepends=True)
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+'\n')
-EOF
-git diff --stat
-```
-
-```
-.../gillespie-2024/reproduce_gillespie_2024.ipynb  | 29 ++++++++++++++++------
- 1 file changed, 21 insertions(+), 8 deletions(-)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 600,625p tools/entry.py; grep -n "source\b\|same source\|differs from" tools/entry.py | head
-```
-
-```
-rel = path.relative_to(entry_dir)
-        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
-            continue
-        h.update(f"{rel.as_posix()}\0{file_hash(path)}\n".encode())
-    return h.hexdigest()
-
-
-def reusable(entry_dir: Path, output_dir: Path, max_minutes: float) -> dict | None:
-    """The stamp of executed copies that a run now would only make again: made from this hash, each copy still as
-    the run left it, each within the time limit asked for now, and not older than REUSE_DAYS. Else None."""
-    try:
-        stamp = json.loads((output_dir / STAMP).read_text())
-        entry = yaml.safe_load((entry_dir / "entry.yaml").read_text())
-        if stamp["hash"] != entry_hash(entry_dir) or time.time() - stamp["finished"] > REUSE_DAYS * 86400:
-            return None
-        if [n["path"] for n in entry["notebooks"]] != [r["notebook"] for r in stamp["results"]]:
-            return None
-        for r in stamp["results"]:
-            if not r["ok"] or r["seconds"] > max_minutes * 60 or file_hash(output_dir / r["notebook"]) != r["sha256"]:
-                return None
-[... 10 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/gillespie-2024; python - <<'EOF'
-import json
-nb=json.load(open('reproduce_gillespie_2024.ipynb'))
-s=''.join(nb['cells'][0]['source']); i=s.index('| Claim |'); print(s[i:])
-EOF
-```
-
-```
-| Claim | Tested here |
-|---|---|
-| control-cohort-trial-counts (link) | tested |
-| control-decode-counts (link) | tested |
-| fig2s1h-control-dwell-increases | tested |
-| fig3a-control-speed | tested |
-| fig5s1-control-search-efficiency-increases | tested |
-| fig2s1c-control-prereward-swr-counts, fig2s1f-control-rate-increase, fig2b-control-timecourse | blocked, too_large (SWR detection on raw data) |
-| fig4g-control-replay-glm, fig4s1-replay-glm-pre-post | blocked, too_large (clusterless decoding on raw data) |
-| Claims on the neurofeedback cohort's SWRs, replay and timecourses (data elsewhere, DANDI:000629) | blocked, too_large |
-| fig1s1c-prereward-dwell-matched, fig2e-postreward-dwell, fig3a-speed-below-immobility, fig5a-search-efficiency, fig5b-redundant-search-balanced, fig5c-repeat-accuracy-unchanged, fig5d-repeat-errors-balanced | tested on three of the four neurofeedback rats (gus, bernard, fievel); the port events of rat1 (remy) are corrupted |
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import yaml;c=yaml.safe_load(open('claims/gillespie-2024.yaml'))
-for x in c['claims']: print(x['id'], x.get('data'))
-"
-```
-
-```
-control-cohort-trial-counts None
-control-decode-counts None
-fig2s1c-control-prereward-swr-counts None
-fig2s1a-trigger-size-increase elsewhere
-fig2s1b-faster-than-predicted elsewhere
-fig2s1c-swr-size-not-increased elsewhere
-fig2s1d-twice-events-all-sizes elsewhere
-fig2c-prereward-rate elsewhere
-fig2s1e-prereward-rate-excluding-suprathreshold elsewhere
-fig2c-postreward-rate elsewhere
-fig2s1f-rate-change-post-minus-pre elsewhere
-fig2s1f-control-rate-increase None
-fig2b-control-timecourse None
-fig2b-manipulation-timecourse elsewhere
-fig2c-combined-rate elsewhere
-fig2d-swr-counts elsewhere
-fig2e-postreward-dwell elsewhere
-fig2s1h-control-dwell-increases None
-fig2s1g-no-refractory elsewhere
-fig3a-speed-below-immobility elsewhere
-[... 15 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/gillespie-2024; python - <<'EOF'
-import json
-p='reproduce_gillespie_2024.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def put(i,s): C[i]['source']=s.splitlines(keepends=True)
-def rep(i,a,b):
-    s=src(i); assert a in s,(i,a[:60]); put(i,s.replace(a,b))
-s=src(0); k=s.index('| Claim | Tested here |')
-put(0, s[:k]+'''Claims on DANDI:000115 (9 claims: 5 tested, 4 blocked):
-
-| Claim | Tested here |
-|---|---|
-| control-cohort-trial-counts | tested |
-| control-decode-counts | tested |
-| fig2s1h-control-dwell-increases | tested |
-| fig3a-control-speed | tested |
-| fig5s1-control-search-efficiency-increases | tested |
-| fig2s1c-control-prereward-swr-counts, fig2s1f-control-rate-increase, fig2b-control-timecourse | blocked, too_large (SWR detection on raw data) |
-| fig4g-control-replay-glm | blocked, too_large (clusterless decoding on raw data) |
-
-Claims whose data are elsewhere, on the neurofeedback cohort in DANDI:000629 (26 claims: 7 tested, 19 blocked):
-
-| Claim | Tested here |
-|---|---|
-| fig1s1c-prereward-dwell-matched, fig2e-postreward-dwell, fig3a-speed-below-immobility, fig5a-search-efficiency, fig5b-redundant-search-balanced, fig5c-repeat-accuracy-unchanged, fig5d-repeat-errors-balanced | tested on three of the four neurofeedback rats (gus, bernard, fievel); the port events of rat1 (remy) are corrupted |
-| The 19 claims on the neurofeedback cohort's SWRs, replay and timecourses, fig4s1-replay-glm-pre-post among them | blocked, too_large |
-''')
-rep(34,"(2, 6, 28 and 3 per rat), too few to move the correlations.",
- "(2, 6, 28 and 3 per rat). Without these epochs r stays positive in all four rats under both readings (0.116, 0.357, 0.301, 0.302 under (a); 0.119, 0.338, 0.248, 0.323 under (b)).")
-rep(37,"Rat 1 (remy) cannot be tested.",
- "Rat 1 (remy) cannot be tested.\n\nProposed change, for a third verification round: not reproduced. The criterion asks for all four rats within 10% and names no partial level, the rule by which fig5b-redundant-search-balanced is judged not reproduced. Under the adopted reading bernard is outside 10% (10.2%, and 16.1% with the other pre-reward start), so by that rule this claim is not reproduced; the verified outcome is kept until the change is reviewed.")
-rep(51,"The outcome rests on the epoch selection: the paper's test for rat 2 used 14 epochs, and 17 matched-plateau epochs have redundant search trials here.",
- "The outcome rests on the epoch selection: the paper's test for rat 2 used 14 epochs, and 17 matched-plateau epochs have redundant search trials here. For gus the matched reading covers 5 days (26 to 30), below the 7 to 10 days of the Methods; it is adopted because its trial counts (688/643) match the paper's (684/640) within 1%, which neither the 7-day nor the 10-day reading does.")
-s=src(58); a=s.index('| Claim | Outcome |'); b=s.index('How the analysis differs')
-s=s[:a]+'''Claims on DANDI:000115 (9 claims: 5 tested, 4 blocked):
-
-| Claim | Outcome |
-|---|---|
-| control-cohort-trial-counts | reproduced |
-| control-decode-counts | partially reproduced |
-| fig2s1h-control-dwell-increases | partially reproduced (assumption) |
-| fig3a-control-speed | reproduced |
-| fig5s1-control-search-efficiency-increases | reproduced (assumption) |
-| 4 claims on the control cohort's SWRs and replay | blocked, too_large |
-
-Claims whose data are elsewhere, tested on DANDI:000629 (26 claims: 7 tested, 19 blocked):
-
-| Claim | Outcome |
-|---|---|
-| fig1s1c-prereward-dwell-matched | partially reproduced (three rats, assumption); not reproduced proposed |
-| fig2e-postreward-dwell | partially reproduced (three rats) |
-| fig3a-speed-below-immobility | partially reproduced (three rats) |
-| fig5a-search-efficiency | not reproduced (assumption) |
-| fig5b-redundant-search-balanced | not reproduced (assumption) |
-| fig5c-repeat-accuracy-unchanged | partially reproduced (three rats) |
-| fig5d-repeat-errors-balanced | partially reproduced (three rats) |
-| 19 claims on the neurofeedback cohort's SWRs and replay | blocked, too_large |
-
-'''+s[b:]
-put(58,s)
-rep(58,"would need about 1 to 9 TB of streaming per cohort. Even the smallest subset that the Figure 2B criterion allows (two run epochs per control rat, 10 tetrodes each) is estimated at about 2 h of reading in four processes, over the notebook's limit.",
- "would need about 1 to 17 TB of streaming per cohort (1.1 TB for one channel per tetrode in 000115, 1.9 TB in 000629, and 9.1 and 16.8 TB of whole files for decoding). The smallest subset that the Figure 2B criterion allows (two run epochs per control rat, 10 tetrodes each) is estimated at about 2 h of reading in four processes, over the notebook's limit of 60 min, and one run epoch per control rat at about 1 h, at the limit before detection is run.")
-rep(58,"its electrode table gives no location, and the electrode groups say `ca1` or `bad_ca1` but not which tetrodes are in the cell layer;",
- "its electrode table gives no location, and the electrode groups say `ca1`, `bad_ca1`, `can1ref`, `lost` or nothing, but not which tetrodes are in the cell layer;")
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+'\n')
-EOF
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "16\.8\|TB" executed/gillespie-2024/reproduce_gillespie_2024.ipynb | grep -v '"    "\|source' | head; python - <<'EOF'
-import json;nb=json.load(open('executed/gillespie-2024/reproduce_gillespie_2024.ipynb'))
-for i,c in enumerate(nb['cells']):
-  for o in c.get('outputs',[]):
-    t=''.join(o.get('text',''))
-    if 'TB' in t: print(i,[l for l in t.splitlines() if 'TB' in l])
-EOF
-```
-
-```
-<persisted-output>
-Output too large (103.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5e86df16-560e-4f9e-bf73-83ce9c94eb5e/tool-results/bpyahtp30.txt
-
-Preview (first 2KB):
-19:    "Both dandisets hold, per session, the raw 30 kHz broadband signal of 128 channels, head LED position, port digital events (DIO) and statescript logs. They hold no LFP, SWR detections, sorted spikes or decodes. The electrode table's location is `None` for every channel; the electrode groups (tetrodes) carry a location (in the file of cell `finding-no-lfp-no-ca1-labels`, `ca1` for 23 of 32, `bad_ca1`, empty, `can1ref` or `lost` for the others), which does not say which tetrodes are in the CA1 cell layer. Every claim that needs SWRs or replay would need SWR detection (and, for replay, clusterless decoding) run on the raw data: about 9 TB for 000115 and 17 TB for 000629. These claims are blocked as `too_large`, with the estimate in the cell tagged `too-large-estimate`, which also times the detection's input on a short excerpt of the raw signal. The claims on the control cohort's behaviour are tested from the DIO events and position.\n",
-684:      "clusterless decoding needs all 4 channels of every tetrode at 30 kHz: the whole files, 9.1 TB for 000115\n"
-722:    "      f\"{A['size'].sum()/1e12:.1f} TB for 000115\")\n",
-...
-</persisted-output>
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'EOF'
-import json;nb=json.load(open('executed/gillespie-2024/reproduce_gillespie_2024.ipynb'))
-for i,c in enumerate(nb['cells']):
-  for o in c.get('outputs',[]):
-    t=''.join(o.get('text',''))
-    for l in t.splitlines():
-      if 'TB' in l or 'GB' in l: print(i,l[:300])
-EOF
-```
-
-```
-1 loaded 10343 center-port trials from 116 run epochs in 94 s; peak memory 0.56 GB
-19 control run epochs: 166.9 h; one channel of each of 30 tetrodes: 1082 GB
-19 neurofeedback cohort run epochs: 299.9 h, 1943 GB on the same basis
-19 clusterless decoding needs all 4 channels of every tetrode at 30 kHz: the whole files, 9.1 TB for 000115
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/gillespie-2024; python - <<'EOF'
-import json
-p='reproduce_gillespie_2024.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-s=''.join(C[19]['source'])
-a='''      f"{A['size'].sum()/1e12:.1f} TB for 000115")'''
-assert a in s
-s=s.replace(a,'''      f"{A['size'].sum()/1e12:.1f} TB for 000115 and {nb.assets(nb.NF)['size'].sum()/1e12:.1f} TB for 000629")''')
-C[19]['source']=s.splitlines(keepends=True)
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+'\n')
-EOF
-grep -n "def assets" -A15 nfbehavior.py | head -25
-```
-
-```
-58:def assets(dandiset):
-59-    """Assets of a pinned dandiset version, as a DataFrame with subject and session."""
-60-    ds, ver = dandiset
-61-    url = f"{API}/dandisets/{ds}/versions/{ver}/assets/?page_size=400"
-62-    rows = []
-63-    while url:
-64-        r = requests.get(url, timeout=60)
-65-        r.raise_for_status()
-66-        j = r.json()
-67-        rows += j["results"]
-68-        url = j["next"]
-69-    df = pd.DataFrame(rows)[["asset_id", "path", "size"]]
-70-    df["subject"] = df.path.str.extract(r"sub-([a-z]+)/")[0]
-71-    df["day"] = df.path.str.extract(r"ses-[a-z]+-(\d+)_")[0].astype(int)
-72-    return df.sort_values(["subject", "day"]).reset_index(drop=True)
-73-
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/gillespie-2024; python - <<'EOF'
-import json
-p='reproduce_gillespie_2024.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-s=''.join(C[43]['source'])
-a="The x range of the head positions per run epoch is wider in 000629 at the assumed scale (median 112.6 cm, largest 158.7) than in 000115 (median 115.7, largest 119.2), so the scale is an assumption;"
-assert a in s
-s=s.replace(a,"At the assumed scale the x range of the head positions per run epoch has a smaller median in 000629 than in 000115 (112.6 against 115.7 cm) but a wider spread and a larger maximum (105.8 to 158.7 against 107.6 to 119.2 cm), so the scale is an assumption;")
-C[43]['source']=s.splitlines(keepends=True)
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+'\n')
-EOF
-cd ../..; date -u; python tools/entry.py all entries/gillespie-2024 2>&1 | tail -3
-```
-
-```
-Thu Nov 26 21:40:48 UTC 2026
-Installed kernelspec registry-gillespie-2024 in executed/gillespie-2024/.venv/share/jupyter/kernels/registry-gillespie-2024
-0 error(s)
-pass  reproduce_gillespie_2024.ipynb  (475 s)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'EOF'
-import json;nb=json.load(open('executed/gillespie-2024/reproduce_gillespie_2024.ipynb'))
-for i in [15,19,42]:
-  c=nb['cells'][i]; print('=====',i)
-  for o in c.get('outputs',[]):
-    print(''.join(o.get('text','')) or ''.join(o.get('data',{}).get('text/plain','')))
-EOF
-```
-
-```
-===== 15
-loaded 19131 trials from 114 goal run epochs of 45 sessions in 89 s
-    rat reading     days  ndays  epochs   nf  delay  paper_nf  paper_delay
-    gus matched 26 to 30      5      20  688    643       684          640
-    gus   last7 24 to 30      7      27  914    940       684          640
-    gus  last10 21 to 30     10      37 1312   1331       684          640
-bernard matched 19 to 28     10      20 1161   1205      1157         1201
-bernard   last7 22 to 28      7      14  780    835      1157         1201
-bernard  last10 19 to 28     10      20 1161   1205      1157         1201
- fievel matched 18 to 29     12      26 1609   1557      1602         1552
- fievel   last7 23 to 29      7      14  859    838      1602         1552
- fievel  last10 20 to 29     10      21 1270   1251      1602         1552
-plateau (matched) ranges: pre 0.35 to 62.52 s, post (b) 0.95 to 76.71 s, speed (0.25 s) 0.00 to 3.81 cm/s, head x range 105.8 to 158.7 cm
-x range of head position per run epoch (cm), quantiles 0, 0.1, 0.5, 0.9, 1: 000115 [107.6, 112.8, 115.7, 117.9, 119.2] ; 000629 at 0.2 cm/px [105.8, 106.9, 112.6, 116.6, 158.7]
-pre-reward withdrawals in the plateau (matched): trials with more than one entry {'bernard': 2065, 'fievel': 1463, 'gus': 1028} ; with a withdrawal over 200 ms {'bernard': 110, 'fievel': 14, 'gus': 0} ; of {'bernard': 2366, 'fievel': 3166, 'gus': 1331}
-lockouts after center success in the plateau: {'bernard': 55, 'fievel': 87, 'gus': 20}
-
-port decoding from head position at reward (clock check), 0 s: 1.0 ; -10 s: 0.693
-
-===== 19
-[... 36 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/gillespie-2024; python - <<'EOF'
-import json
-p='reproduce_gillespie_2024.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-s=''.join(C[43]['source'])
-a="neurofeedback medians at most 2.17 cm/s)"
-assert a in s
-s=s.replace(a,"medians of the neurofeedback cohort's NF and delay trials at most 2.19 cm/s under every smoothing and plateau reading, 2.17 under the adopted one)")
-a2="the largest neurofeedback median would stay below 4 cm/s under a scale 80% larger."
-assert a2 in s
-s=s.replace(a2,"the largest median of the neurofeedback cohort (2.19 cm/s) would stay below 4 cm/s under a scale 80% larger.")
-C[43]['source']=s.splitlines(keepends=True)
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+'\n')
-print(s)
-EOF
-```
-
-```
-**Result: partially reproduced, on three of the four rats.** With the scale assumed for 000629 (0.2 cm per pixel), every rat and trial type is below 4 cm/s (largest median 3.02 cm/s, a control rat at 0.1 s smoothing; medians of the neurofeedback cohort's NF and delay trials at most 2.19 cm/s under every smoothing and plateau reading, 2.17 under the adopted one). NF trials are slower than delay trials in gus, bernard and fievel (corrected p <= 0.0004 under every reading), and NF trials are slower than control trials (mixed model -1.17 cm/s at 0.1 s, p < 1e-5; -0.56 cm/s at 0.5 s, p = 0.00002). The same holds with the pre-reward period started at the entry after the last withdrawal over 200 ms (largest median 3.02 cm/s; mixed model -1.17 cm/s at 0.1 s, p < 1e-5). At the assumed scale the x range of the head positions per run epoch has a smaller median in 000629 than in 000115 (112.6 against 115.7 cm) but a wider spread and a larger maximum (105.8 to 158.7 against 107.6 to 119.2 cm), so the scale is an assumption; the largest median of the neurofeedback cohort (2.19 cm/s) would stay below 4 cm/s under a scale 80% larger. The criterion holds in all three rats that can be tested; rat 1 (remy) cannot be.
-```
-
-**Agent**
-
-Now the README table, split by dataset in the same way.
-
-**Agent calls Bash**
-
-```bash
-cd entries/gillespie-2024; python - <<'EOF'
-p='README.md'; s=open(p).read()
-a=s.index('| Claim | Outcome |'); b=s.index('A failure to reproduce')
-s=s[:a]+'''Claims on DANDI:000115 (9 claims: 5 tested, 4 blocked):
-
-| Claim | Outcome |
-|---|---|
-| Control trial counts per rat (2490, 2629, 2027, 3021) | Reproduced |
-| Control epoch and trial counts of the replay analyses | Partially reproduced |
-| Control post-reward dwell time increases with experience | Partially reproduced (assumption) |
-| Control head speed below 4 cm/s before reward | Reproduced |
-| Control search efficiency increases over epochs | Reproduced (assumption) |
-| 4 claims on the control cohort's SWRs and replay | Blocked: too large |
-
-Claims whose data are elsewhere, tested on DANDI:000629 (26 claims: 7 tested, 19 blocked):
-
-| Claim | Outcome |
-|---|---|
-| Pre-reward time matched between NF and delay trials | Partially reproduced (three rats); not reproduced proposed |
-| Post-reward dwell shorter on NF trials, about half of control | Partially reproduced (three rats) |
-| Head speed below 4 cm/s, lower on NF trials | Partially reproduced (three rats) |
-| Search efficiency higher than control on delay trials | Not reproduced |
-| Redundant search trials balanced between NF and delay | Not reproduced |
-| Repeat accuracy unchanged | Partially reproduced (three rats) |
-| Repeat errors balanced between NF and delay | Partially reproduced (three rats) |
-| 19 claims on the neurofeedback cohort's SWRs and replay | Blocked: too large |
-
-'''+s[b:]
-open(p,'w').write(s)
-EOF
-cd ../..; date -u; python tools/entry.py all entries/gillespie-2024 2>&1 | tail -3
-```
-
-```
-Thu Nov 26 21:49:10 UTC 2026
-Installed kernelspec registry-gillespie-2024 in executed/gillespie-2024/.venv/share/jupyter/kernels/registry-gillespie-2024
-0 error(s)
-pass  reproduce_gillespie_2024.ipynb  (467 s)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'EOF'
-import json;nb=json.load(open('executed/gillespie-2024/reproduce_gillespie_2024.ipynb'))
-def out(i): return '\n'.join(''.join(o.get('text','')) for o in nb['cells'][i].get('outputs',[]))
-print([l for l in out(19).splitlines() if 'run epoch' in l or 'TB' in l])
-print(out(33)[-600:])
-print('\n'.join(l[:75] for l in out(42).splitlines()[-13:]))
-for i in [21,24,27,36,47,53,56]: print(i, out(i)[-700:])
-EOF
-```
-
-```
-['control run epochs: 166.9 h; one channel of each of 30 tetrodes: 1082 GB', 'neurofeedback cohort run epochs: 299.9 h, 1943 GB on the same basis', 'clusterless decoding needs all 4 channels of every tetrode at 30 kHz: the whole files, 9.1 TB for 000115 and 16.8 TB for 000629', 'two run epochs per control rat: 12.0 h, about 6.3 h at this rate in one process, 1.6 h in four', 'one run epoch per control rat: 6.0 h, about 0.8 h in four processes; the notebook limit is 60 min']
-ward of those epochs: {'despereaux': 2, 'jaq': 6, 'montague': 28, 'roquefort': 3} of {'jaq': 764, 'roquefort': 671, 'despereaux': 717, 'montague': 1049} search trials
-
-without the epochs whose first goal was carried over:
-reading        rat  epochs     r        p
-  phase        jaq      25 0.116 0.581120
-  phase  roquefort      31 0.357 0.048483
-  phase despereaux      23 0.301 0.162383
-  phase   montague      29 0.302 0.111176
-phase_b        jaq      25 0.119 0.570455
-phase_b  roquefort      31 0.338 0.063004
-phase_b despereaux      23 0.248 0.254209
-phase_b   montague      29 0.323 0.087811
-
- sigma start plateau  max_median  max_mean  max_median_nf_cohort  nf_slower
-  0.10 first matched     3.02083   3.00681               2.16510           
-  0.10 first   last7     3.02083   3.00681               2.18701           
-  0.10 first  last10     3.02083   3.00681               2.16510           
-  0.25 first matched     1.74362   1.77920               1.25768           
-  0.25 first   last7     1.74362   1.77920               1.25225           
-[... 73 more lines not kept]
-```
-
-**Agent**
-
-Outputs are unchanged apart from the added lines. Next I'm updating the attempt record.
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'EOF'
-p='attempts/gillespie-2024-01.yaml'; s=open(p).read()
-def rep(a,b):
-    global s
-    assert s.count(a)==1,a[:70]; s=s.replace(a,b)
-rep("""location None for every channel; the electrode groups give ca1 (about 20 of 32 tetrodes),
-    bad_ca1, reference, dead or lost, which does not say which tetrodes are in the cell layer, so
-    the tetrode set would also be an assumption.""","""location None for every channel; in the file of cell finding-no-lfp-no-ca1-labels the electrode
-    groups give ca1 for 23 of 32 tetrodes, bad_ca1 for 4, an empty location for 3, can1ref for 1 and
-    lost for 1, which does not say which tetrodes are in the cell layer, so the tetrode set would
-    also be an assumption.""")
-rep("""    parallel HTTP range requests, 180 s of one channel of 10 ca1 tetrodes took about 2 min to read and
-    decimate, so one run epoch per control rat (the least this criterion needs) is about 1 h in
-    four processes and two epochs about 2 h (cell too-large-estimate), before detection, over the
-    notebook limit with the rest of the notebook. A run of one session in preparation, outside the
-    notebook, did not finish within 60 min.""","""    parallel HTTP range requests, 180 s of one channel of 10 ca1 tetrodes took 97 s to read and
-    decimate in the final run (110 s in the round-2 run), so one run epoch per control rat (the
-    least this criterion needs) is 0.8 h of reading in four processes (cell too-large-estimate),
-    before detection; with the rest of the notebook (about 8 min) this is at the notebook limit of
-    60 min (docs/protocol.md, Author, step 3), and the read rate over the stream varies between
-    runs.""")
-rep("""    per control rat (about 90 trials each); reading and decimating 10 ca1 tetrodes of them is
-    estimated at about 2 h in four processes (cell too-large-estimate), over the notebook limit.""","""    per control rat (about 90 trials each); reading and decimating 10 ca1 tetrodes of them is
-    estimated at 1.6 h in four processes (cell too-large-estimate), over the notebook limit of 60
-    min.""")
-rep("""  - Leaving the port is not defined by the paper; the last beam-off before the next port visit is
-    adopted (assumption, see fig2s1h-control-dwell-increases), and the first exit longer than 200 ms
-    is run as a variant, with the same outcome.""","""  - Leaving the port is not defined by the paper; the last beam-off before the next port visit is
-    adopted here (assumption), and the first exit longer than 200 ms is run as a variant, with the
-    same outcome. fig2s1h-control-dwell-increases runs both readings and adopts neither.""")
-rep("""    for the paper's authors (finding 8).
-  deviations:""","""    for the paper's authors (finding 8).
-  assumed: true
-  deviations:
-  - The trials come from the trial parser written here (assumption, see
-    control-cohort-trial-counts). assumed was removed after round 1 and restored after round 2.""")
-rep("""  notes: Holds in all three rats that can be tested. Every rat and trial type is below 4 cm/s (the
-    largest median 3.02 cm/s, a control rat at 0.1 s smoothing; neurofeedback medians at most 2.17
-    cm/s).""","""  notes: Holds in all three rats that can be tested. Every rat and trial type is below 4 cm/s (the
-    largest median 3.02 cm/s, a control rat at 0.1 s smoothing; the medians of the neurofeedback
-    cohort's NF and delay trials are at most 2.19 cm/s under every smoothing and plateau reading,
-    2.17 under the adopted one).""")
-rep("""    depend on the scale, and the largest neurofeedback median (2.17 cm/s) stays below 4 cm/s
-    under a scale up to 80% larger.""","""    depend on the scale, and the largest median of the neurofeedback cohort (2.19 cm/s) stays below
-    4 cm/s under a scale up to 80% larger.""")
-rep("""    another run epoch of the same day; they hold 39 of the 3201 search trials, so a goal carried
-    over between epochs does not bear on the result.""","""    another run epoch of the same day; they hold 39 of the 3201 search trials. Without these 8
-    epochs r stays positive in all four rats (0.116, 0.357, 0.301, 0.302 under reading a; 0.119,
-    0.338, 0.248, 0.323 under reading b).""")
-rep("""    the three rats. The outcome rests on the epoch selection; the paper's test for rat 2 used 14
-    epochs.""","""    the three rats. The outcome rests on the epoch selection; the paper's test for rat 2 used 14
-    epochs. For gus the matched reading covers 5 days (26 to 30), below the 7 to 10 days of the
-    Methods; it is adopted because its trial counts (688 NF, 643 delay) match the Figure 2C legend
-    (684, 640) within 1%, which the final 7 days (914, 940) and 10 days (1312, 1331) do not.""")
-rep("""    pixel coordinates cannot be converted from the metadata; the scale of DANDI:000115 (0.2 cm per
-    pixel) gives the same maze size. All 29""","""    pixel coordinates cannot be converted from the metadata. At the 0.2 cm per pixel of
-    DANDI:000115 the x range of the head positions per run epoch has median 112.6 cm in 000629
-    against 115.7 cm in 000115, but a wider spread (105.8 to 158.7 cm against 107.6 to 119.2 cm), so
-    the scale is not confirmed by the data. (Corrected after the round-2 verification; the statement
-    said this scale gives the same maze size.) All 29""")
-rep("""    table gives location None for every channel; the electrode groups give ca1, bad_ca1,
-    reference, dead or lost per tetrode, without saying""","""    table gives location None for every channel; the electrode groups give a location per tetrode
-    (in the file printed, ca1 for 23 of 32, bad_ca1 for 4, empty for 3, can1ref for 1 and lost for
-    1), without saying""")
-rep("""    group locations; the first statement said the tetrodes could not be identified at all.)""","""    group locations; the first statement said the tetrodes could not be identified at all. The
-    group counts were corrected after the round-2 verification.)""")
-rep("""    cannot be tested.
-  deviations:
-  - Rats 2 to 4 only, plateau readings as in fig2e-postreward-dwell.
-  - The pre-reward period starts""","""    cannot be tested.
-  proposed:
-    outcome: not_reproduced
-    reason: The criterion asks for the NF and delay medians to differ by less than 10% in all four
-      rats and names no partial level, the rule by which fig5b-redundant-search-balanced is judged
-      not reproduced. Under the adopted plateau reading bernard differs by 10.2%, and by 16.1% with
-      the pre-reward period started after the last withdrawal over 200 ms (cell
-      claim:fig1s1c-prereward-dwell-matched), so by the same rule the claim is not reproduced. Both
-      verification rounds gave not_reproduced; the verified outcome stays until a third round
-      reviews this change.
-  deviations:
-  - Rats 2 to 4 only, plateau readings as in fig2e-postreward-dwell.
-  - The pre-reward period starts""")
-open(p,'w').write(s)
-EOF
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -i 's/      reviews this change\./      reviews this change./; s/Both\n//' attempts/gillespie-2024-01.yaml; python - <<'EOF'
-p='attempts/gillespie-2024-01.yaml'; s=open(p).read()
-a="""      claim:fig1s1c-prereward-dwell-matched), so by the same rule the claim is not reproduced. Both
-      verification rounds gave not_reproduced; the verified outcome stays until a third round
-      reviews this change."""
-assert a in s
-s=s.replace(a,"""      claim:fig1s1c-prereward-dwell-matched), so by the same rule the claim is not reproduced. Both
-      verification rounds gave not_reproduced; the recorded outcome stays until a third round
-      reviews this change.""")
-open(p,'w').write(s)
-EOF
-python - <<'EOF'
-import json
-s=json.load(open('schemas/attempt.schema.json'))
-v=s['properties']['verifications']['items']
-print(json.dumps(v,indent=1)[:4000])
-EOF
-```
-
-```
-{
- "type": "object",
- "additionalProperties": false,
- "required": [
-  "date",
-  "kind",
-  "by",
-  "results"
- ],
- "properties": {
-  "date": {
-   "type": "string",
-   "format": "date"
-  },
-  "kind": {
-   "enum": [
-    "agent",
-    "person",
-    "paper_author"
-   ]
-[... 86 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat >> attempts/gillespie-2024-01.yaml <<'EOF'
-- date: '2026-11-26'
-  kind: agent
-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: 'Round 2: the full executed notebook after the round-1 revision, with its conclusions and summary, the
-    helper module, the claims file and the attempt record, with the paper under paper/. The verifier gave
-    outcomes for the same claims as in round 1 and did not review the other 18 data-elsewhere claims, which are
-    blocked. No finding is rated critical, and the verifier would raise none to critical (it found the major
-    ratings of findings 4 and 6 and the minor ratings of findings 1, 2, 3 and 5 right), so the round has no
-    findings to record. After this round the notebook was re-run; the outcomes are unchanged, and a change of
-    outcome for fig1s1c-prereward-dwell-matched is proposed for a third round.'
-  results:
-  - claim: control-cohort-trial-counts
-    agrees: true
-    outcome: reproduced
-    reason: 'Cell 21. The assumption is the trial parser written here, and it is stated. Cell 3 now shows only 3
-      control trials with a withdrawal over 200 ms.'
-    response: No change.
-  - claim: control-decode-counts
-    agrees: true
-    outcome: partially_reproduced
-    reason: 'Cell 24: 3 of 4 rats within tolerance for both 4E and 4G. The assumption is stated.'
-    response: No change.
-  - claim: fig2s1h-control-dwell-increases
-    agrees: true
-    outcome: partially_reproduced
-    reason: 'Cell 27: under leaving reading (a) 3 rats have positive r, under reading (b) 4 do. assumed was
-      removed, but the trials still come from the written parser, as in the two claims above that keep assumed:
-      true. It should be restored.'
-    response: assumed restored, with a deviation saying the trials come from the trial parser written here.
-  - claim: fig3a-control-speed
-    agrees: true
-    outcome: reproduced
-    reason: Cell 30. The stated assumptions (smoothing, parser) are reasonable.
-    response: No change.
-  - claim: fig5s1-control-search-efficiency-increases
-    agrees: true
-    outcome: reproduced
-    reason: 'Cell 33. The assumption about task-phase rules is stated. Separately (problem list, item 4), "too few
-      to move the correlations" / "does not bear on the result": the 39 carried-over search trials are printed,
-      but the correlations are not re-run without those 8 epochs; the statement is plausible but not shown.'
-    response: 'No change of outcome. The cell now re-runs the correlations without the 8 epochs whose first goal
-      was carried over: r stays positive in all four rats under both readings (0.116 to 0.357), and the
-      conclusion and notes give these numbers in place of the unshown statement.'
-  - claim: fig2s1c-control-prereward-swr-counts
-    agrees: true
-    outcome: blocked
-    reason: 'Agreed (blocked). Separately (item 6), the notes give the groups as "ca1, bad_ca1, reference, dead or
-      lost" and "about 20 of 32"; cell 9 shows ca1 23, bad_ca1 4, empty 3, can1ref 1, lost 1. No "dead" group
-      appears, and ca1 is 23.'
-    response: No change of outcome. The notes, finding 1, the notebook header, the markdown before cell 9 and the
-      summary now give the group counts cell 9 prints.
-  - claim: fig4g-control-replay-glm
-    agrees: true
-    outcome: blocked
-    reason: Agreed (blocked).
-    response: No change.
-  - claim: fig4s1-replay-glm-pre-post
-    agrees: true
-    outcome: blocked
-    reason: Agreed (blocked), for the control part.
-    response: No change.
-  - claim: fig2s1f-control-rate-increase
-    agrees: true
-    outcome: blocked
-    reason: 'Accept, with a reservation. Now based on a measured rate (cell 19, 180 s of 10 tetrodes in 110 s; two
-      epochs per rat about 1.8 h in four processes). Three gaps: the "about 1 h for one epoch per rat" figure is
-      derived and not printed; the notebook time limit is not in my materials; "A run of one session ... did
-      not finish within 60 min" is shown by no output.'
-    response: 'No change of outcome. Cell too-large-estimate now prints the one-epoch-per-rat estimate (0.8 h of
-      reading in four processes in the final run, 97 s for the 180 s excerpt) and the notebook limit of 60 min,
-      which the markdown before it cites (docs/protocol.md, Author, step 3). The sentence about the run outside
-      the notebook is removed, as no output shows it. With the rest of the notebook (about 8 min) and the
-      detection still to run, one epoch per rat is at the limit and the read rate varies between runs (110 s
-      and 97 s for the same excerpt). Testing it now would be a change of outcome resting on an analysis not
-      yet run, which docs/protocol.md (Hand over for verification) leaves to a new attempt.'
-  - claim: fig2b-control-timecourse
-    agrees: true
-    outcome: blocked
-    reason: Accept, with a reservation, as for fig2s1f-control-rate-increase (the estimate rests on the notebook
-      time limit, which is not in my materials).
-    response: No change of outcome. The notes give the printed estimate (1.6 h of reading in four processes for two
-      epochs per rat) and the 60 min limit, which the notebook now states.
-  - claim: fig1s1c-prereward-dwell-matched
-    agrees: false
-    outcome: not_reproduced
-    reason: 'fig1s1c and fig5b are judged by opposite rules. For fig5b the author argues that the criterion "names
-      no partial level", so one rat failing means not_reproduced. The fig1s1c criterion also names no partial
-      level ("Reproduced when ... less than 10% in all four rats"), yet the record calls it partially_reproduced
-      with 2 of 3 rats within 10%. Applying the author''s own fig5b rule, fig1s1c is not_reproduced. The other
-      reading of the claim fails too: with the pre-reward period started after the last withdrawal, bernard
-      moves further out, to 16.1% (cell 36). The two claims should be judged by the same rule.'
-    response: 'The outcome stays partially_reproduced, as an outcome may not change in this round, and the change
-      to not_reproduced is proposed under proposed on the outcome: the verifier''s argument holds, and the rule
-      applied to fig5b gives not_reproduced here. The analysis behind it is the existing output of cell
-      claim:fig1s1c-prereward-dwell-matched; its conclusion now states the proposal.'
-  - claim: fig2e-postreward-dwell
-    agrees: true
-    outcome: partially_reproduced
-    reason: 'Cell 39: the NF/control inset ratio is 0.36 to 0.39 under every reading. Separately (item 7), the
-      deviation says the leaving time is "adopted (assumption, see fig2s1h-control-dwell-increases)";
-      fig2s1h no longer adopts a reading.'
-    response: No change of outcome. The deviation now says the last beam-off is adopted for this claim as an
-      assumption, with the other reading as a variant, and that fig2s1h runs both and adopts neither.
-  - claim: fig3a-speed-below-immobility
-    agrees: true
-    outcome: partially_reproduced
-    reason: 'Cell 42. The 0.2 cm/px scale is stated as an assumption, and the margin is given. Separately (items 1
-      and 5): cells 14 and 43 say the x range of the head positions per run epoch is wider in 000629 than in
-      000115, but cell 15 prints 000629 [105.8, 106.9, 112.6, 116.6, 158.7] against 000115 [107.6, 112.8,
-      115.7, 117.9, 119.2]; the median range in 000629 is smaller, only the spread and the maximum are larger.
-      "neurofeedback medians at most 2.17 cm/s" is shown only for the matched plateau, and the text applies it
-      more widely.'
-    response: 'No change of outcome. Cells 14 and 43 now say the median x range is smaller in 000629 and the
-      spread and maximum larger. Cell 42 now prints the largest median of the neurofeedback cohort''s NF and
-      delay trials under every reading: 2.19 cm/s at most (2.17 under the adopted reading), still below 4 cm/s
-      under a scale 80% larger; the conclusion and notes give these numbers.'
-  - claim: fig5a-search-efficiency
-    agrees: true
-    outcome: not_reproduced
-    reason: 'Cell 47: the delay model gives p = 0.60 to 0.80 under reading (a) and 0.062 to 0.14 under (b).'
-    response: No change.
-  - claim: fig5b-redundant-search-balanced
-    agrees: true
-    outcome: not_reproduced
-    reason: 'Accepting the author''s rule: the criterion names no partial level. The "matched" plateau decides
-      fig5b. For gus that reading is 5 days, below the Methods'' 7 to 10. Under last7 and last10 no rat is
-      significant (cell 50). The record says the outcome rests on the epoch selection, but not that the adopted
-      reading falls outside the Methods'' range for this rat (problem 4).'
-    response: 'No change of outcome. The notes and the conclusion now say that the matched reading covers 5 days
-      for gus, below the Methods'' 7 to 10, and why it is kept: its trial counts (688 and 643) match the Figure
-      2C legend (684 and 640) within 1%, which the final 7 days (914, 940) and 10 days (1312, 1331) do not. The
-      legend counts are the paper''s own statement of the trials analysed, so they are kept as the better
-      supported reading.'
-  - claim: fig5c-repeat-accuracy-unchanged
-    agrees: true
-    outcome: partially_reproduced
-    reason: Cell 53.
-    response: No change.
-  - claim: fig5d-repeat-errors-balanced
-    agrees: true
-    outcome: partially_reproduced
-    reason: Cell 56.
-    response: No change.
-EOF
-python tools/entry.py check entries/gillespie-2024 2>&1 | tail -15
+grep -rl "gillespie-2024-02" --include=*.yaml --include=*.json --include=*.md --include=*.ipynb . | head; ls -la entries/gillespie-2024 transcripts/gillespie-2024; cat questions/gillespie-2024.yaml; cat entries/gillespie-2024/README.md entries/gillespie-2024/entry.yaml; wc paper/*.txt claims/gillespie-2024.yaml
 ```
 
 Result: not kept, because it reads the paper's text.
@@ -1301,76 +193,1199 @@ Result: not kept, because it reads the paper's text.
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'EOF'
-p='attempts/gillespie-2024-01.yaml'; s=open(p).read()
-a="""    findings to record. After this round the notebook was re-run;"""
-assert s.count(a)==1
-s=s.replace(a,"""    findings to record. Points not tied to one claim. Finding 5 said the 0.2 cm per pixel scale gives the same
-    maze size, which cell 15 contradicts; the statement is corrected. The summary said "about 1 to 9 TB of
-    streaming per cohort" where cell 19 gives 16.8 TB for decoding in 000629; it now says 1 to 17 TB, and cell
-    too-large-estimate prints the 16.8 TB. On problem 1, the README and the notebook header and summary now list
-    the claims on 000115 and the data-elsewhere claims tested on 000629 under separate headings with their
-    counts (9 claims, 5 tested; 26 claims, 7 tested). After this round the notebook was re-run;""")
-open(p,'w').write(s)
-EOF
-python tools/entry.py check entries/gillespie-2024 2>&1 | tail -3; grep -n " — \|rather" attempts/gillespie-2024-01.yaml entries/gillespie-2024/README.md | head; python - <<'EOF'
-import json,re
-nb=json.load(open('entries/gillespie-2024/reproduce_gillespie_2024.ipynb'))
-for i,c in enumerate(nb['cells']):
-  if c['cell_type']=='markdown':
-    t=''.join(c['source'])
-    if '—' in t or re.search(r'\brather\b',t): print(i)
-EOF
+cat transcripts/gillespie-2024/author-revise-1-report.md; ls -laR executed | head -30; cat attempts/gillespie-2024-02.yaml | head -c 60000 > $TMPDIR/a; wc attempts/gillespie-2024-02.yaml
 ```
 
 ```
-0 error(s)
+The round-1 revision of `gillespie-2024-02` is finished, and no outcome changed. The count is still 20 reproduced, 9 partially reproduced, 1 not reproduced and 6 blocked. The entry was re-run in full with `entry.py all` (45 minutes, passed), and I checked the conclusions against the new outputs. Nothing was committed or pushed.
+
+**Outcomes**
+- The verifier gave the same outcome as mine on all 36 claims.
+- Five more outcomes are now marked as resting on an assumption:
+  - `fig2s1c-control-prereward-swr-counts`
+  - `fig2s1e-prereward-rate-excluding-suprathreshold`
+  - `fig2c-postreward-rate`
+  - `fig2d-swr-counts`
+  - `fig3bc-speed-matched-rates`
+
+**An error of mine that the verifier did not report**
+- For gus, the variants using the last 10 and 7 training days reached days that had been read only in part. Those days are now read in full.
+- In fig2s1e with the last 10 days, delay against control is now p = 0.018 (was 0.14).
+- In fig2d with the last 10 days, the whole-time test is now p = 0.039 (was 0.23).
+- The gus trend in fig2s1a is now r = 0.63 (was 0.59).
+
+**Added for the verifier's points**
+- **Pre-reward start:** the period used is within 50 ms of the time the behaviour programme logs on over 99% of neurofeedback trials, so it is no longer an assumption.
+- **SWR immobility rule:** it was also run on raw speed and with 0.25 s smoothing. Raw speed would change four outcomes, and 0.25 s smoothing changes none.
+[... 47 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "attempts/gillespie-2024-02.yaml",
+ "allow_large": true
+}
+```
+
+```
+1	schema_version: 3
+2	id: gillespie-2024-02
+3	datasets:
+4	- archive: dandi
+5	  id: '000629'
+6	  version: 0.240627.0646
+7	  doi: 10.48324/dandi.000629/0.240627.0646
+8	  relation: primary
+9	- archive: dandi
+10	  id: '000115'
+11	  version: 0.210914.1732
+12	  doi: 10.48324/dandi.000115/0.210914.1732
+13	  relation: reuses
+14	paper: doi:10.7554/elife.90944
+15	date: 2026-12-28
+16	entry: gillespie-2024
+17	provenance:
+18	  kind: agent
+19	  accountable:
+20	    name: CatalystNeuro
+[... 1358 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python tools/entry.py all entries/gillespie-2024 2>&1 | tail -3; git status --short | grep -v '^??'; date -u
+cd executed/gillespie-2024 2>/dev/null && ls -la . ; cd - >/dev/null; f=$(ls executed/gillespie-2024/*.ipynb | head -1); [ -z "$f" ] && f=entries/gillespie-2024/reproduce_gillespie_2024.ipynb; python3 - "$f" > $TMPDIR/nb.txt <<'E'
+import json,sys
+nb=json.load(open(sys.argv[1]))
+for i,c in enumerate(nb['cells']):
+    print(f"\n#### {i} {c['cell_type']} {c['metadata'].get('tags','')} {c.get('id')}")
+    print(''.join(c['source']))
+    for o in c.get('outputs',[]):
+        t=o.get('text') or o.get('data',{}).get('text/plain') or o.get('traceback') or ''
+        print('--OUT:',''.join(t))
+E
+echo $f; wc $TMPDIR/nb.txt
 ```
 
 ```
-0 error(s)
-pass  reproduce_gillespie_2024.ipynb  (467 s, reused)
-reused the executed copies of 2026-11-26 21:57 UTC: nothing the run reads has changed since (hash af27a24bd158). Nothing was executed and no environment was built; --fresh runs it again.
- M attempts/gillespie-2024-01.yaml
- M entries/gillespie-2024/README.md
- M entries/gillespie-2024/reproduce_gillespie_2024.ipynb
-Thu Nov 26 21:58:55 UTC 2026
+total 476
+drwxr-xr-x 3 runner runner   4096 Dec 29 07:31 .
+drwxr-xr-x 3 runner runner   4096 Dec 29 08:09 ..
+-rw-r--r-- 1 runner runner    323 Dec 29 07:31 .clean-run.json
+drwxr-xr-x 5 runner runner   4096 Dec 29 06:48 .venv
+-rw-r--r-- 1 runner runner 465704 Dec 29 07:31 reproduce_gillespie_2024.ipynb
+-rw-r--r-- 1 runner runner    177 Dec 29 07:31 result.json
+executed/gillespie-2024/reproduce_gillespie_2024.ipynb
+  2768  33427 225593 /tmp/claude-1001/nb.txt
+```
+
+**Agent calls Bash**
+
+```bash
+date -u; sed -n 1,900p $TMPDIR/nb.txt > $TMPDIR/n1; sed -n 901,1850p $TMPDIR/nb.txt > $TMPDIR/n2; sed -n 1851,2768p $TMPDIR/nb.txt > $TMPDIR/n3; wc -c $TMPDIR/n?; echo $TMPDIR
+```
+
+```
+Tue Dec 29 08:10:23 UTC 2026
+ 71035 /tmp/claude-1001/n1
+ 85771 /tmp/claude-1001/n2
+ 68787 /tmp/claude-1001/n3
+225593 total
+/tmp/claude-1001
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/n1",
+ "allow_large": true
+}
+```
+
+```
+1	
+2	#### 0 markdown  cfcd2084
+3	# Reproducing Gillespie et al. (2024) from dandisets 000629 and 000115
+4	
+5	**Paper.** Gillespie AK, Astudillo Maya D, Denovellis EL, Desse S, Frank LM (2024). Neurofeedback
+6	training can modulate task-relevant memory replay rate in rats. *eLife* 12, RP90944.
+7	[doi:10.7554/elife.90944](https://doi.org/10.7554/elife.90944). The claims file was written from the
+8	version of record, with its Methods and all legends.
+9	
+10	**Dandisets.** [DANDI:000629](https://dandiarchive.org/dandiset/000629/0.240627.0646), version
+11	0.240627.0646, holds the neurofeedback (manipulation) cohort, and
+12	[DANDI:000115](https://dandiarchive.org/dandiset/000115/0.210914.1732), version 0.210914.1732, the
+13	control cohort. The paper names both and cites no version. Each version is the only one published.
+14	
+15	**What they hold.** Raw 30 kHz voltage of 128 channels, port and pump events, tracked position and
+16	the behaviour programme's logs. There is no trial table, LFP, SWR times, spikes or decoded position,
+17	so this notebook builds the trials from the logs and detects SWRs in the raw voltage. The two
+18	dandisets hold 26 TB; about 0.75 TB is streamed.
+19	
+20	**Outside inputs.** The paper's code (github.com/LorenFrankLab/Gillespie_eLife_2024 at ad5801a and
+[... 881 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/n2",
+ "allow_large": true
+}
+```
+
+```
+1	> subjects did not consistently increase SWR size ... only two out of four subjects showed very slight but significant increases
+2	
+3	Results, Neurofeedback training increases SWR rate during the targeted interval, paragraph 3; Figure 2-figure supplement 1C. Data: 000629 and 000115.
+4	
+5	Choices and differences from the paper:
+6	
+7	- Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the port beam events, as the files hold no trial table.
+8	- The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10 and the last 7 training days are shown as variants. A comment in the public code (dfs_plotripcontent.m, 'plateau eps') names the same sessions for gus and fievel, and 20 to 28 for bernard.
+9	- SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest, weighted by the time each stands for, and not from every sample.
+10	- Online triggers are matched to SWRs after the rat's trigger delay (75, 100, 50 and 50 ms) is taken off (Methods; ratoffset in dfa_ripquantpertrial_allphase_NF.m). The logged times are a variant.
+11	- Assumed that the rule that SWRs start and end below 4 cm/s uses the head speed smoothed by a 0.1 s gaussian. The paper gives no smoothing for it. Raw speed and 0.25 s are shown as variants.
+12	
+13	#### 46 code ['claim:fig2s1c-swr-size-not-increased'] 182be0c5
+14	size = lambda d, w: compare(w[(w.period == "pre") & ~w.supra], "size")
+15	show("SWR size (sd), pre-reward, suprathreshold SWRs left out", size(D, W))
+16	print("variants")
+17	for k, (d, w) in V.items():
+18	    brief(k, size(d, w))
+19	paper = pd.DataFrame(dict(NF=[13209, 30
+[... 932 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/n3",
+ "allow_large": true
+}
+```
+
+```
+1	print("a check of (a) that keeps to the same trials: their whole pre-reward rate, the event left out")
+2	for r in MANIP:
+3	    x = W[(W.rat == r) & (W.type == 2) & (W.period == "pre")]
+4	    q = x[x.i.isin(x[x.supra].i.unique())].groupby("i").agg(n=("t", "size"), pre=("pre", "first"), big=("size", "idxmax"))
+5	    q = q[-W.t.loc[q.big].values > 2]
+6	    t, m, se, n, _ = nf.after_trigger(D, W, r)
+7	    own, best = ((q.n - 1) / q.pre).mean(), np.max((m + se)[1:4])
+8	    print(f"  {r:8s} {own:.2f} Hz over {len(q)} trials, {'reached' if best >= own else 'not reached'} by the highest rate plus S.E.M. {best:.2f}; mean of the curve from 0.5 to 2 s {m[1:4].mean():.2f} Hz, after 2 s {np.nanmean(m[t >= 2]):.2f} Hz")
+9	--OUT: remy     549 delay trials with a suprathreshold SWR, 395 with 2 s left; rate from 0.5 to 2 s 0.36+-0.05 0.33+-0.05 0.43+-0.05 Hz, highest rate plus S.E.M. 0.47; reference (a) 0.39 reached, (b) 0.51 not reached; trials left at 5 and 10 s: 254, 96
+10	
+11	--OUT: gus      177 delay trials with a suprathreshold SWR, 121 with 2 s left; rate from 0.5 to 2 s 0.28+-0.06 0.40+-0.09 0.40+-0.09 Hz, highest rate plus S.E.M. 0.48; reference (a) 0.30 reached, (b) 0.44 reached; trials left at 5 and 10 s: 61, 23
+12	bernard  223 delay trials with a suprathreshold SWR, 173 with 2 s left; rate from 0.5 to 2 s 0.29+-0.05 0.32+-0.06 0.21+-0.05 Hz, highest rate plus S.E.M. 0.39; reference (a) 0.14 reached, (b) 0.27 reached; trials left at 5 and 10 s: 114, 49
+13	
+14	--OUT: fievel   521 delay trials with a suprathreshold SWR, 331 with 2 s left; rate from 0.5 to 2 s 0.44+-0.06 0.34+-0.05 0.39+-0.05 Hz, highest rate plus S.E.M. 0.49; reference (a) 0.33 reached, (b) 0.39 reached; trials left at 5 and 10 s: 159, 66
+15	rats that reach the reference: {'a': 4, 'b': 3}
+16	
+17	--OUT:   main                       {'a': 4, 'b': 3}
+18	
+19	--OUT:   median over tetrodes       {'a': 4, 'b': 2}
+20	
+[... 899 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat entries/gillespie-2024/neurofeedback.py | head -c 52000 > $TMPDIR/h.txt; grep -n "^def \|^class " entries/gillespie-2024/neurofeedback.py; nproc; free -g | head -2; cat entries/gillespie-2024/requirements.in executed/gillespie-2024/result.json executed/gillespie-2024/.clean-run.json; python3 -c "
+import re;t=open('claims/gillespie-2024.yaml').read()
+for k in ['control-cohort-trial-counts','fig2s1g-no-refractory','fig2s1b-faster','fig2s1a-trigger']:
+  i=t.index('id: '+k); print(t[i:i+3300]); print('=====')"
+```
+
+```
+69:def list_assets():
+79:def open_nwb(asset):
+84:def parse_log(text):
+91:def states_from_messages(text):
+118:def edges(st, col, bit):
+125:def wells(ctrl):
+129:def parse_trials(text, ctrl):
+195:def beam_onsets(ev, a, b):
+203:def align(st, events, ctrl, a, b):
+270:def load_behaviour(row):
+317:class _Reader:
+359:def _get(url, offset, n):
+373:class Chunks:
+422:def to_lfp(x):
+431:def spaced(n, k):
+436:def consensus(lfp):
+444:def detect(z):
+462:def merge(iv):
+472:def plan(tr, a, b, full):
+482:def pick_channels(f, n_tet, rank=0):
+[... 313 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "entries/gillespie-2024/neurofeedback.py",
+ "allow_large": true
+}
+```
+
+```
+1	"""Loading and measures for Gillespie et al. (2024), eLife 12, RP90944, from DANDI:000629
+2	(neurofeedback cohort) and DANDI:000115 (control cohort).
+3	
+4	The files hold raw 30 kHz voltage, port events, position and the behaviour programme's logs, and no
+5	trial table, LFP, SWR times or spikes. This module builds the trials from the logs, puts them on the
+6	clock of the NWB file, reads the parts of the raw voltage the claims need, and detects SWRs.
+7	
+8	Where each parameter comes from ("header" is the opening comment of claims/gillespie-2024.yaml):
+9	- SWR_BAND, SMOOTH_SD, SWR_SD, SWR_MIN, V_IMMOBILE, trial selection, tests: the header (Methods,
+10	  Offline SWR detection, Statistical tests; dfa_ripquantpertrial_allphase_NF.m; allrat_lmeplot.m).
+11	- The neurofeedback cue is the one that follows a "riptime" line in the log (time from poke to
+12	  trigger, written only on neurofeedback trials); it is the click for remy and gus, the beep for
+13	  bernard and fievel.
+14	- The public code uses RWstart, RWend and leaveRW, but the trial parser that makes them is not public.
+15	  RWstart is the first beam break of the port visit that ends in reward, "initial center port nosepoke"
+16	  (Methods, Timewise SWR rate quantification). The behaviour programme, whose source is in the logs,
+17	  starts its own clock there (ripstart), lets the nose leave for up to proxTime (200 or 250 ms), and
+18	  locks the rat out after a longer break. start1, the last beam break before reward, is a variant.
+19	- leaveRW is the last beam release at the port before the rat's next port. ASSUMPTION, from "exit from
+20	  the center port" (Methods, same section) and "until the rat leaves the port" (claims header); leave1,
+[... 967 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/gillespie-2024; python3 - <<'E'
+p='neurofeedback.py'; s=open(p).read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
+r('''        return i, abs(e)
+    return pool, rd, f, volt, sample
+''','''        return i, abs(e)
+    sample.anchors = s_i, s_t
+    return pool, rd, f, volt, sample
+
+
+def timestamp_rates(f, anchors):
+    """seconds of timestamps per 60 s of samples at 30 kHz, for every epoch of a file: the median over the steps
+    between timestamps read at regular sample counts"""
+    (i, t), ep, out = anchors, f["intervals/epochs"], []
+    for tag, a, b in zip(ep["tags"][()].astype(str), ep["start_time"][()], ep["stop_time"][()]):
+        k = (t >= a) & (t <= b)
+        step = np.diff(t[k]) / (np.diff(i[k]) / FS) * 60
+        out.append(dict(tag=tag, steps=len(step), span=float(np.median(step)) if len(step) else np.nan))
+    return pd.DataFrame(out)
+''')
+r('''    f.close()
+    pool.shutdown()
+    S, P, R =''','''    rates = timestamp_rates(f, sample.anchors)
+    f.close()
+    pool.shutdown()
+    S, P, R =''')
+r('''    for x in (S, P, R):
+''','''    for x in (S, P, R, rates):
+''')
+r('''    return S, P, R, nbytes, time.time() - t_run
+''','''    return S, P, R, nbytes, rates
+''')
+r('''# ---------------------------------------------------------------- raw voltage by range requests
+''','''def survey(row):
+    """what one file says of itself: epoch tags, task descriptions, conversion of the position series, NaN position
+    timestamps, and event series in which over half the intervals are below 1 ms (of those with over 100 events)"""
+    with open_nwb(row["asset"]) as f:
+        ep = f["intervals/epochs"]
+        tag, a = ep["tags"][()].astype(str), ep["start_time"][()]
+        tk = f["processing/tasks"]
+        task = {int(e): f"{tk[k]['task_name'][0].decode()}, {tk[k]['task_description'][0].decode()}" for k in tk for e in tk[k]["task_epochs"][()].ravel()}
+        run = [t for t in tag if re.search(r"_r\\d", t, re.I)]
+        ps = f["processing/behavior/position"]
+        conv, nans = {}, []
+        for k in ps:
+            t = ps[k]["timestamps"][()]
+            nans.append(int(np.isnan(t).sum()))
+            e = tag[np.abs(a - np.nanmin(t)).argmin()]
+            conv.setdefault("run" if e in run else "sleep", set()).add(float(ps[k]["data"].attrs["conversion"]))
+        be = f["processing/behavior/behavioral_events"]
+        ev = {k: be[k]["timestamps"][()] for k in be}
+        short = [float((np.diff(t) < 0.001).mean()) for t in ev.values() if len(t) > 100]
+        return dict(rat=row["rat"], ses=row["ses"], first_tag=tag[0], tags=" ".join(tag), run_tasks=sorted({task.get(int(t[:2]), "none") for t in run}),
+                    conv_run=sorted(conv.get("run", ())), conv_sleep=sorted(conv.get("sleep", ())), nan_series=sum(n > 0 for n in nans), nan_max=max(nans),
+                    home_events=len(ev["homebeam"]), short_series=sum(v > 0.5 for v in short), series=len(short))
+
+
+# ---------------------------------------------------------------- raw voltage by range requests
+''')
+r('''The unsmoothed''' if 'The unsmoothed' in s else 'leaves the port" (claims header); leave1,','leaves the port" (claims header); leave1,')
+open(p,'w').write(s)
+E
+mkdir -p $TMPDIR/w; cat > $TMPDIR/w/t.py <<'E'
+import sys,time; sys.path.insert(0,'entries/gillespie-2024')
+import neurofeedback as nf, pandas as pd
+pd.set_option("display.width",250,"display.max_columns",40)
+A=nf.list_assets()
+for r,s in (("jaq",12),("remy",34),("gus",18)):
+    row=A[(A.rat==r)&(A.ses==s)].iloc[0].to_dict(); t=time.time(); print(nf.survey(row)); print(time.time()-t)
+    t=time.time(); pool,rd,f,v,sm=nf.open_voltage(row); print(nf.timestamp_rates(f,sm.anchors)); print(time.time()-t)
+E
+cd ../..; time executed/gillespie-2024/.venv/bin/python $TMPDIR/w/t.py
+```
+
+```
+{'rat': 'jaq', 'ses': 12, 'first_tag': np.str_('01_s1'), 'tags': '01_s1 02_r1 03_s2 04_r2 05_s3', 'run_tasks': ['Eight arm flexible spatial task, goal_delay'], 'conv_run': [0.002], 'conv_sleep': [0.00055], 'nan_series': 4, 'nan_max': 3, 'home_events': 8140, 'short_series': 0, 'series': 27}
+4.433377265930176
+     tag  steps  span
+0  01_s1    120  60.0
+1  02_r1    345  60.0
+2  03_s2    114  60.0
+3  04_r2    346  60.0
+4  05_s3     94  60.0
+3.6485071182250977
+{'rat': 'remy', 'ses': 34, 'first_tag': np.str_('01_s1'), 'tags': '01_s1 02_r1 03_s2 04_r2 05_s3 06_r3 07_s4', 'run_tasks': ['goal, pretraining'], 'conv_run': [0.0], 'conv_sleep': [0.0], 'nan_series': 0, 'nan_max': 0, 'home_events': 78330, 'short_series': 19, 'series': 21}
+5.166280269622803
+     tag  steps  span
+0  01_s1     61  60.0
+1  02_r1    270  60.0
+2  03_s2     60  60.0
+3  04_r2    273  60.0
+4  05_s3     48  60.0
+5  06_r3    246  60.0
+6  07_s4     59  60.0
+4.044479608535767
+[... 16 more lines not kept]
 ```
 
 **Agent**
 
-I've worked through every point in the round-2 report. The re-run passes (`python tools/entry.py all`, 467 s), and `entry.py check` reports 0 errors. Nothing is committed.
+The helper works. Next I'll run the survey and the timestamp rates over all 171 files, both at once.
 
-**Outcomes:** none changed. The verifier agreed with every outcome except fig1s1c-prereward-dwell-matched.
-- **fig1s1c:** it stays `partially_reproduced`, with a `proposed` change to `not_reproduced` for a third round. The verifier is right that fig5b is judged by the rule "the criterion names no partial level", and that rule gives `not_reproduced` here. Bernard differs by 10.2%, or 16.1% with the other pre-reward start. The proposal uses existing outputs, and the conclusion cell now states it.
+**Agent calls Bash**
 
-**Outputs added:**
-- **Size estimate cell:** it now prints the one-epoch-per-rat estimate (0.8 h of reading in four processes), the 60 min notebook limit, and the 16.8 TB of 000629.
-- **fig5s1:** the correlations are re-run without the 8 epochs whose first goal was carried over. r stays positive in all four rats under both readings (0.116 to 0.357).
-- **fig3a-speed-below-immobility:** the largest neurofeedback-cohort median is now printed for every reading. It is 2.19 cm/s at most (2.17 under the adopted reading), still below 4 cm/s with the scale 80% larger.
+```bash
+cat > $TMPDIR/w/s.py <<'E'
+import sys,time,pickle; sys.path.insert(0,'entries/gillespie-2024')
+from concurrent.futures import ProcessPoolExecutor
+import neurofeedback as nf, pandas as pd
+def rates(row):
+    pool,rd,f,v,sm=nf.open_voltage(row); d=nf.timestamp_rates(f,sm.anchors); f.close(); pool.shutdown(); return d.assign(rat=row["rat"],ses=row["ses"])
+if __name__=="__main__":
+    t=time.time(); w=sys.argv[1]; rows=nf.list_assets().to_dict("records")
+    with ProcessPoolExecutor(12) as p: g=list(p.map(nf.survey if w=="survey" else rates,rows))
+    d=pd.DataFrame(g) if w=="survey" else pd.concat(g); d.to_pickle(f"{sys.argv[2]}/{w}.pkl"); print(w,len(d),time.time()-t)
+E
+P=executed/gillespie-2024/.venv/bin/python
+(timeout 900 $P $TMPDIR/w/s.py survey $TMPDIR/w & timeout 900 $P $TMPDIR/w/s.py rates $TMPDIR/w & wait)
+cat > $TMPDIR/w/r.py <<'E'
+import sys,pandas as pd
+pd.set_option("display.width",220,"display.max_rows",300,"display.max_columns",40)
+d=sys.argv[1]; s=pd.read_pickle(d+"/survey.pkl"); r=pd.read_pickle(d+"/rates.pkl")
+for c in ("run_tasks","conv_run","conv_sleep","first_tag"): print(s.groupby("rat")[c].apply(lambda x:x.astype(str).value_counts().to_dict()))
+print(s.groupby("rat")[["nan_series","nan_max","home_events","short_series"]].agg(["min","max"]))
+print(s[s.short_series>0][["rat","ses","home_events","short_series","series"]].to_string())
+print(s[s.first_tag!="01_s1"][["rat","ses","tags"]].to_string())
+print("epochs",len(r),"no steps",r.span.isna().sum(), "min steps",r.steps.min())
+print(r[(r.span-60).abs()>0.001].to_string())
+E
+$P $TMPDIR/w/r.py $TMPDIR/w
+```
 
-**Corrections:**
-- **Head-position range:** 000629 has a smaller median but a wider spread and larger maximum than 000115. Fixed in cells 14 and 43 and in finding 5, which no longer says the scale "gives the same maze size".
-- **Streaming size:** the summary now says 1 to 17 TB, not 1 to 9.
-- **Electrode groups:** the counts now match cell 9 (ca1 23, bad_ca1 4, empty 3, can1ref 1, lost 1). Fixed in finding 1, the fig2s1c notes, the header and the summary.
-- **fig2e deviation:** it no longer points at fig2s1h for the leaving reading.
-- **fig2s1h:** `assumed: true` is restored, with a deviation about the trial parser.
-- **fig5b:** the notes now say gus's matched plateau is 5 days, below the Methods' 7 to 10. That reading is kept because it matches the paper's trial counts within 1%.
-- **Unshown statement removed:** the claim that "a run of one session did not finish within 60 min" had no output behind it, so I removed it.
-- **Summary tables:** the README and the notebook header and summary now list the 000115 claims (9, 5 tested) and the 000629 claims (26, 7 tested) under separate headings.
+```
+rates 933 64.11253476142883
+survey 171 65.30124402046204
+rat                                                            
+bernard     ['goal, pretraining']                                  26.0
+            ['hybrid, pretraining']                                 2.0
+            ['Eight arm flexible spatial task, goal_delay']         NaN
+            ['hybrid_shifted, pretraining']                         NaN
+            ['bad, pretraining', 'goal, pretraining']               NaN
+            ['goal, pretraining', 'hybrid, pretraining']            NaN
+            ['bad, pretraining', 'hybrid_shifted, pretraining']     NaN
+despereaux  ['goal, pretraining']                                   NaN
+            ['hybrid, pretraining']                                 NaN
+            ['Eight arm flexible spatial task, goal_delay']        12.0
+            ['hybrid_shifted, pretraining']                         NaN
+            ['bad, pretraining', 'goal, pretraining']               NaN
+            ['goal, pretraining', 'hybrid, pretraining']            NaN
+            ['bad, pretraining', 'hybrid_shifted, pretraining']     NaN
+fievel      ['goal, pretraining']                                  27.0
+            ['hybrid, pretraining']                                 NaN
+            ['Eight arm flexible spatial task, goal_delay']         NaN
+[... 147 more lines not kept]
+```
 
-Round 2 is recorded under `verifications`. No finding is rated critical, and the verifier would raise none, so the round has no `findings` entries.
+**Agent calls Bash**
 
-**Not done:**
-- **fig2s1f and fig2b stay blocked.** One epoch per rat is now estimated at 0.8 h of reading. With the roughly 8 min the rest of the notebook takes, plus detection, that is at the 60 min limit. The read rate also varies between runs (97 s and 110 s for the same excerpt). The protocol leaves a change that needs a new analysis to a new attempt.
-- **Nothing added to `questions/gillespie-2024.yaml`.** The verifier found no place where the claims file misreads the paper.
+```bash
+cat > $TMPDIR/w/k.py <<'E'
+import sys; sys.path.insert(0,'entries/gillespie-2024')
+from concurrent.futures import ProcessPoolExecutor
+import neurofeedback as nf, pandas as pd, pickle
+def g(row):
+    with nf.open_nwb(row["asset"]) as f:
+        tk=f["processing/tasks"]; tag=f["intervals/epochs/tags"][()].astype(str)
+        cols=list(tk[list(tk)[0]]); 
+        out=[(k,)+tuple(str(tk[k][c][()].ravel().tolist()) for c in cols if c!="id") for k in tk]
+    T,E=nf.load_behaviour(row)
+    return row["rat"],row["ses"],list(tag),cols,out,T,E
+if __name__=="__main__":
+    A=nf.list_assets(); 
+    with ProcessPoolExecutor(12) as p: r=list(p.map(g,A.to_dict("records")))
+    pickle.dump(r,open(sys.argv[1]+"/beh.pkl","wb"))
+    print(r[0][3])
+    for x in r:
+        if x[0]=="gus" or (x[0]=="bernard" and x[1]>=17):
+            print(x[0],x[1],x[2],[(o[1:]) for o in x[4] if "sleep" not in str(o)])
+E
+time executed/gillespie-2024/.venv/bin/python $TMPDIR/w/k.py $TMPDIR/w; grep -n -i -o ".\{200\}switch.\{200\}\|.\{150\}hybrid.\{200\}\|.\{150\}worst decoding.\{100\}" paper/*.txt transcripts/gillespie-2024/author*.md claims/gillespie-2024.yaml | cut -c1-600 | head -30
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+p='entries/gillespie-2024/neurofeedback.py'; s=open(p).read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
+r('''        af = f["processing/associated_files"]
+''','''        tk = f["processing/tasks"]
+        task = {int(e): tk[k]["task_name"][0].decode() for k in tk for e in tk[k]["task_epochs"][()].ravel()}
+        af = f["processing/associated_files"]
+''')
+r('E.append(dict(ep=n, t0=a[i],','E.append(dict(ep=n, tag=tag[i], task=task.get(n, ""), t0=a[i],')
+r('''        return dict(rat=row["rat"], ses=row["ses"], first_tag=tag[0], tags=" ".join(tag),''','''        return dict(rat=row["rat"], ses=row["ses"], first_tag=str(tag[0]), tags=" ".join(tag),''')
+open(p,'w').write(s)
+E
+cat > $TMPDIR/w/pre.py <<'E'
+import sys,time,os,pickle; sys.path.insert(0,'entries/gillespie-2024')
+from concurrent.futures import ProcessPoolExecutor
+import neurofeedback as nf, pandas as pd, numpy as np
+D=sys.argv[1]
+def go(j):
+    p=f"{D}/s_{j[0]['rat']}_{j[0]['ses']}.pkl"
+    if not os.path.exists(p):
+        g=nf.load_swrs(j); pickle.dump(g,open(p+".t","wb")); os.rename(p+".t",p)
+    return p
+if __name__=="__main__":
+    t=time.time(); A=nf.list_assets(); f=D+"/te.pkl"
+    if not os.path.exists(f):
+        with ProcessPoolExecutor(12) as p: g=list(p.map(nf.load_behaviour,A.to_dict("records")))
+        T=nf.phases(pd.concat([x[0] for x in g],ignore_index=True)); E=pd.concat([x[1] for x in g],ignore_index=True)
+        ST,_=nf.stable_start(T); E["role"]=nf.label_epochs(T,E,ST); pickle.dump((T,E,ST),open(f,"wb"))
+    T,E,ST=pickle.load(open(f,"rb")); print("beh",time.time()-t)
+    J=[j for j in nf.jobs(A,T,E) if j[0]["rat"] in nf.MANIP and j[2].role.iloc[0]!="stable"]
+    print(len(J),"jobs"); n=0
+    with ProcessPoolExecutor(10) as p:
+        for x in p.map(go,J): n+=1
+    print(n,time.time()-t)
+E
+mkdir -p $TMPDIR/w/s; time timeout 1500 executed/gillespie-2024/.venv/bin/python $TMPDIR/w/pre.py $TMPDIR/w/s; date -u
+```
+
+```
+beh 57.31118178367615
+71 jobs
+71 359.5354299545288
+
+real	6m0.941s
+user	14m49.980s
+sys	5m10.073s
+Tue Dec 29 08:21:13 UTC 2026
+```
+
+**Agent**
+
+Those sessions are now cached, so the new fig2s1a and fig2s1b rows can be computed from them quickly.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/dev.py <<'E'
+import sys,glob,pickle; sys.path.insert(0,'entries/gillespie-2024')
+import neurofeedback as nf, pandas as pd, numpy as np
+from neurofeedback import MANIP,pearson
+D=sys.argv[1]; T,E,ST=pickle.load(open(D+"/te.pkl","rb"))
+g=[pickle.load(open(f,"rb")) for f in glob.glob(D+"/s_*.pkl")]
+S,P,R=(pd.concat([x[i] for x in g],ignore_index=True) for i in range(3))
+print(pd.crosstab([E.rat,E.role],E.task).to_string())
+nb=E.copy(); nb.loc[nb.task=="bad","role"]="out"
+gl=E.copy(); gl.loc[(gl.task!="goal")&gl.rat.isin(MANIP),"role"]="out"
+def tr(e,**k):
+    d,w=nf.tables(T,e,S,R,roles=("baseline","rising"),**k); d=nf.add_trigger_size(d[d.rat.isin(MANIP)],w)
+    return d.merge(E[["rat","ses","ep","nf_cue"]],how="left").set_index(d.index),w
+def te(d,r):
+    o=[]
+    for k,x in d[(d.rat==r)&(d.nf_cue!="")].groupby("order"):
+        h=x.iloc[int(np.ceil(len(x)/2))-1:]; h=h[(h.type==1)&h.trigger.notna()].trigger; o.append((x.role.iloc[0],h.mean(),len(h)))
+    return pd.DataFrame(o,columns=["role","mean","n"]).dropna()
+for n,a in (("main",(E,{})),("raw",(E,dict(still="still0"))),("0.25",(E,dict(still="still25"))),("nobad",(nb,{}))):
+    d,w=tr(a[0],**a[1])
+    for r in MANIP:
+        z=te(d,r); x=d[d.rat==r]
+        q,pa,pb,m,_=nf.wait_prediction(x[x.role=="baseline"],x[(x.nf_cue!="")&(x.role=="rising")&(x.type==1)],w,("pre","post"))
+        print(n,r,len(z),"r=%.2f p=%.1g"%pearson(np.arange(len(z)),z["mean"]),"ratios %.3f %.3f (%d of %d)"%(q.mean()/pa.mean(),q.mean()/pb.mean(),len(q),m))
+print(E[E.drift>0.3][["rat","ses","ep","tag","drift","within50ms","role"]].to_string())
+rt=pd.concat([x[4] for x in g]); print(rt[(rt.span-60).abs()>.001])
+E
+executed/gillespie-2024/.venv/bin/python $TMPDIR/w/dev.py $TMPDIR/w/s 2>&1 | grep -v Warn; python3 -c "
+import json;nb=json.load(open('entries/gillespie-2024/reproduce_gillespie_2024.ipynb'));print(len(nb['cells']),nb['cells'][5].keys(),nb['nbformat'],nb['nbformat_minor'])"; ls tools; grep -n "add_parser\|def " tools/entry.py | head -60
+```
+
+```
+task                 Eight arm flexible spatial task  bad  goal  hybrid  hybrid_shifted
+rat        role                                                                        
+bernard    baseline                                0    0    10       4               0
+           rising                                  0    0    24       0               0
+           stable                                  0    0    20       0               0
+despereaux control                                24    0     0       0               0
+fievel     baseline                                0    0    22       0               0
+           rising                                  0    0    14       0               0
+           stable                                  0    0    26       0               0
+gus        baseline                                0    2     0       0               8
+           no clock                                0    0     1       0               0
+           rising                                  0    8    44       2              13
+           stable                                  0    0    20       0               0
+jaq        control                                27    0     0       0               0
+montague   control                                33    0     0       0               0
+remy       baseline                                0    0    11       0               0
+           rising                                  0    0    17       0               0
+           stable                                  0    0    38       0               0
+roquefort  control                                32    0     0       0               0
+main remy 27 r=0.89 p=7e-10 ratios 0.086 0.119 (517 of 877)
+[... 114 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/sh.py <<'E'
+import sys; sys.path.insert(0,'entries/gillespie-2024')
+import neurofeedback as nf, numpy as np
+from concurrent.futures import ProcessPoolExecutor
+A=nf.list_assets()
+def go(k):
+    r,s=k
+    with nf.open_nwb(A[(A.rat==r)&(A.ses==s)].asset.iloc[0]) as f:
+        b=f["processing/behavior/behavioral_events"]; o=[]
+        for n in b:
+            t=b[n]["timestamps"][()]; d=b[n]["data"][()]
+            if len(t)>100: o.append(f"{n}:{len(t)}:{(np.diff(t)<.001).mean():.2f}:dup{(np.diff(t)==0).mean():.2f}")
+        return f"{r} {s} "+" ".join(o)
+with ProcessPoolExecutor(6) as p:
+    for x in p.map(go,[("remy",6),("remy",9),("remy",14),("gus",13),("gus",17),("gus",16)]): print(x)
+E
+executed/gillespie-2024/.venv/bin/python $TMPDIR/w/sh.py &
+python3 - <<'E'
+import yaml
+c=yaml.safe_load(open('claims/gillespie-2024.yaml'))
+for x in c['claims']:
+    if x['id'] in('fig2c-postreward-rate','fig2s1d-twice-events-all-sizes','fig2b-control-timecourse','fig2s1f-rate-change-post-minus-pre','fig2c-combined-rate'): print(x['id'],x['criterion'],'\n')
+p='attempts/gillespie-2024-02.yaml'; s=open(p).read(); d=yaml.safe_load(s)
+for w in (108,109,110,111,112): 
+    o=yaml.safe_dump(d,sort_keys=False,allow_unicode=True,width=w); print(w,o==s)
+E
+wait; grep -n "findings" schemas/*attempt* | head; python3 - <<'E'
+import json,glob
+for f in glob.glob('schemas/*attempt*'):
+    d=json.load(open(f)); print(json.dumps(d['properties']['verifications'],indent=0)[:3500])
+E
+```
+
+```
+fig2s1d-twice-events-all-sizes Per epoch, pre-reward SWRs of each trial type binned by size in 1 sd bins from 2 sd, divided by the summed pre-reward duration of that type, suprathreshold events excluded; fold change NF over delay in bins filled on both types; mean over the epochs that fill the bin, for bins filled in more than 5 epochs (dfs_rips_vsctrlrats_excltrig.m part 4; binnedsemcurve.m). "All SWR sizes" are the bins from 2 to 14 sd, the range the code plots. The tolerance is wider than 10% because the paper gives a rounded word, "roughly twice"; 1.5 to 2.5 rounds to twice. Reproduced when the fold change of every such bin lies in that range for all four rats; partially reproduced when it exceeds 1 in every such bin but leaves the range. 
+
+fig2c-postreward-rate Per-trial post-reward rate (dfs_rips_vsctrlrats.m part 2), tests as in the header. Reproduced when all four corrected ranksums give p < 0.05 with delay higher and neither mixed model finds a cohort effect at p < 0.05 (the absence part judged on the paper's test). 
+
+fig2s1f-rate-change-post-minus-pre Per-trial post-reward minus pre-reward rate (dfs_rips_vsctrlrats.m part 11), tests as in the header. The paper does not quantify "substantially" or "maintained"; the comparison between trial types is what its tests address. Reproduced when NF differences are lower than delay differences in all four rats (corrected ranksum p < 0.05), the NF-control mixed model gives p < 0.05 with NF lower, and each rat's median difference is positive on delay and on control trials. The NF medians are reported. 
+
+fig2b-control-timecourse Rate in 0.5 s bins from -20 to 20 s around reward delivery, each trial's SWR times from center port entry to exit, mean over trials that cover the bin, bins with at least 100 contributing trials (Methods, Timewise SWR rate quantification; dfs_rips_vsctrlrats.m part 5). The comparison with the manipulation cohort after reward is in fig2b-manipulation-timecourse. The paper does not quantify "rare
+[... 133 more lines not kept]
+```
+
+**Agent**
+
+The record can only be reformatted by a dump, so I'll check that diff separately. Now the notebook edits, keeping every cell in place so the verifier's cell numbers stay valid.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/edit.py <<'E'
+import json,textwrap,re
+p='entries/gillespie-2024/reproduce_gillespie_2024.ipynb'
+nb=json.load(open(p)); C=nb['cells']; src=lambda i:''.join(C[i]['source'])
+def put(i,s): C[i]['source']=s.splitlines(keepends=True)
+def r(i,a,b,n=1):
+    s=src(i); assert s.count(a)==n,(i,s.count(a),a); put(i,s.replace(a,b))
+W=lambda s,**k: textwrap.fill(' '.join(s.split()),100,break_on_hyphens=False,break_long_words=False,**k)
+def rw(i,a,b):   # replace in a conclusion, unwrapped, then wrap again
+    s=' '.join(src(i).split()); assert s.count(a)==1,(i,s.count(a),a); put(i,W(s.replace(a,b)))
+put(2,"## Data\n\nTrials of every session, from the behaviour programme's logs, and the epochs they belong to. `SURVEY` holds\nwhat every file says of itself (epoch tags, tasks, position conversion, port event series), for the findings\nat the end.")
+r(3,'''    got = list(pool.map(nf.load_behaviour, rows))
+''','''    said = pool.map(nf.survey, rows)
+    got = list(pool.map(nf.load_behaviour, rows))
+    SURVEY = pd.DataFrame(said)
+''')
+r(5,'''S, P, R = (pd''','''RATES = pd.concat([g[4] for g in got], ignore_index=True)
+S, P, R = (pd''')
+s=src(12); s=s.replace("""first beam release as the exit from the port, the last beam break""","""first beam release as the exit from the port, the last beam break"""); 
+assert "Every port visit of the last 10 training days is read in\nfull, those of gus before its stable period included." in s
+put(12,s+" Gus has epochs that the files name\n\"bad\", without saying why. None is in its stable period. Five are in its last 10 training days, and one\nmore variant leaves them out.")
+r(13,'''    return e
+
+
+full =''','''    return e
+
+
+def not_bad(e):
+    """epochs without those whose task the files name "bad" (all of them in gus)"""
+    return e.assign(role=np.where(E.task == "bad", "out", e.role))
+
+
+full =''')
+r(13,'''     
+     "immobility from''','''     "immobility from''')
+r(13,'''"without loud epochs": nf.tables(T, quiet, S, R)}''','''"without loud epochs": nf.tables(T, quiet, S, R),
+     "last 10 days, none 'bad'": nf.tables(T, not_bad(last_days(10)), S, R)}
+print("task names of the run epochs, by role:", {k: d.task.value_counts().to_dict() for k, d in E[E.rat.isin(MANIP)].groupby(["rat", "role"])})
+print("epochs named bad:", E[E.task == "bad"].groupby("ses").ep.apply(list).to_dict(), "(gus session: epochs)")''')
+r(26,"No epoch of gus has another neurofeedback port, so none can be told apart as a switch variant. The","No epoch of gus has another neurofeedback port, and the files name the task of all 20 \"goal\", so none can\nbe told apart as a switch variant or as badly decoded. The")
+r(25,'''B = nf.behaviour_fractions(T, E)
+''','''print("task names of the same epochs in the files:", E[E.role == "stable"].groupby("rat").task.value_counts().to_dict())
+B = nf.behaviour_fractions(T, E)
+''')
+r(28,'''needs forage assist or no delay marks; task descriptions of the control run epochs would hold them:")
+''','''needs forage assist or no delay marks. Task name and description of the control run epochs, by number of files:")
+print(SURVEY[SURVEY.rat.isin(CONTROL)].run_tasks.map("; ".join).value_counts().to_dict())
+print("epochs per session:")
+''')
+s29="the files mark no forage assist or no delay epochs, so reading (b) could not be formed."
+n29="all 57 files give every run epoch the same task name and description (Eight arm flexible spatial task, goal_delay), so none is marked as forage assist or no delay and reading (b) could not be formed."
+rw(29,s29,n29)
+r(40,'''"last 7 training days": training(role_of(7))}''','''"last 7 training days": training(role_of(7)),
+      "immobility from raw speed": training(E, still="still0"), "no epochs named 'bad'": training(not_bad(E))}''')
+r(40,'def training(e, det="sum"):','def training(e, det="sum", still="still"):')
+r(40,'S, R, det=det, roles','S, R, det=det, still=still, roles')
+rw(41,"and accounts for part of the rise.","and may account for part of the rise.")
+rw(41,"still positive in all four rats but weak in gus.","still positive in all four rats but weak in gus. Those epochs leave out the earliest days too, which alone can lower r, so the two cannot be told apart. With the immobility rule on raw speed r is 0.89, 0.41, 0.70 and 0.68, and without the epochs of gus that the files name \"bad\" its r is 0.72.")
+r(42,"In the days of rising threshold before the last 10 training days, 8 are used.","In the days of rising threshold before the last 10 training days, 8 are used, or all when there are fewer (4 in gus sessions 6 to 11 and 7 in fievel session 11).")
+rw(44,"the last 10 or 7 days as the stable period (at most 0.356).","the last 10 or 7 days as the stable period (at most 0.356). Over the trials before the stable period the ratios are at most 0.384 with the immobility rule on raw speed and 0.410 without the epochs of gus named \"bad\".")
+r(46,'''x.join(paper, rsuffix=", paper").join((x / paper).round(2), rsuffix=", ratio")''','''pd.concat([x, paper.add_suffix(", paper"), (x / paper).round(3).add_suffix(", ratio")], axis=1)''')
+rw(47,"while bernard and fievel are within 10% (ratios 0.90 to 1.07).","while fievel is within 10% (6 to 7% more). Bernard has 2% fewer on NF trials and 10.3% fewer on delay trials, just outside 10%.")
+r(67,'''"mean, sd while immobile"):''','''"mean, sd while immobile", "immobility from raw speed", "immobility, 0.25 s speed"):''')
+rw(68,"0.19 and 0.46.","0.19 and 0.46. The rate before reward is the lower one in all four with the immobility rule on raw speed and on speed smoothed by 0.25 s too.")
+rw(71,"Every variant gives the same, the first beam release as exit (control 0.499, NF 0.501, delay 0.580 Hz over every valid bin) and the last 10 and 7 training days among them.","Part 2 fails in every variant too, the last 10 and 7 training days among them. With the first beam release as exit the pattern differs, as the control mean is below both (0.499 against 0.501 for NF and 0.580 Hz for delay trials over every valid bin).")
+new="Reading (b), the curve's own mean after 2 s, is shown beside it. The one-bin rule is the criterion's reading, not the paper's, and the outcome rests on it too."
+r(84,"Reading (b) is taken from late bins that only long trials reach. The one-bin rule is the criterion's reading, not the paper's.",new)
+r(85,'''    print(f"  {r:8s} {own:.2f} Hz over''','''    mid, a = m[1:4].mean(), D[(D.rat == r) & (D.type == 2)].r_pre.mean()
+    rule.append((mid >= a, mid >= own))
+    print(f"  {r:8s} {own:.2f} Hz over''')
+r(85,'''for r in MANIP:
+    x = W[''','''rule = []
+for r in MANIP:
+    x = W[''')
+put(85,src(85).rstrip()+'''
+print("without the one-bin rule, rats in which the mean of the curve from 0.5 to 2 s itself reaches (a):", sum(k[0] for k in rule), "| the same trials' own rate:", sum(k[1] for k in rule))''')
+rw(86,"is reached in all four rats too, in remy by 0.03 Hz.","is reached in all four rats too, in remy by 0.03 Hz. The outcome also rests on the rule that one bin plus its S.E.M. is enough, which is the criterion's reading and not the paper's. The mean of the curve from 0.5 to 2 s reaches (a) in three rats, and in remy it is 0.37 Hz, below (a) at 0.39 Hz and below the same trials' own rate of 0.44 Hz. Judged on that mean, the outcome would be partial.")
+r(103,'''BB = B[~''','''B10N = pd.concat([nf.behaviour_fractions(T, not_bad(last_days(10)), roles=("stable",)), B[B.rat.isin(CONTROL)]])
+BB = B[~''')
+for i,c in ((103,"search"),(112,"accuracy")):
+    r(i,f'''brief("bernard from session 20", compare(BB, "{c}"))''',f'''brief("last 10 days, none 'bad'", compare(B10N, "{c}"))\nbrief("bernard from session 20", compare(BB, "{c}"))''')
+for i in (109,115): r(i,'''("last 10 training days", B10), ''','''("last 10 training days", B10), ("last 10, none 'bad'", B10N), ''')
+r(119,"Each cell below shows one problem and loads only what it needs. `A`, `T` and `E` are the file list, the trials\nand the run epochs from the first cells.","Each cell below shows one problem and loads only what it needs. `A`, `T` and `E` are the file list, the trials\nand the run epochs from the first cells. `SURVEY` and `RATES`, from the first cells too, hold the same check\nfor every file, and each cell says in how many files the problem occurs.")
+put(121,src(121).rstrip()+'''
+print("every epoch, seconds of timestamps per 60 s of samples:", len(RATES), "epochs,", RATES.span.isna().sum(), "too short to tell; those off by more than 0.0005 s:")
+print(RATES[(RATES.span - 60).abs() > 0.0005].to_string(index=False))
+print("offset of the behaviour log against the file's clock, range within the epoch (s):", {(e.rat, e.ses, e.tag): round(e.drift, 1) for e in E[((E.rat == "gus") & (E.ses == 18)) | ((E.rat == "bernard") & (E.ses == 26))].itertuples()})''')
+put(122,"The port event series of most remy files, and of four gus files, hold spurious pulses.")
+put(123,src(123).rstrip()+'''
+bad = SURVEY[SURVEY.short_series > 0]
+print("every file, series with over half their intervals below 1 ms:", {r: f"{(d.short_series > 0).sum()} of {len(d)} files" for r, d in SURVEY.groupby("rat")})
+print({r: {int(s): f"{a} of {b}" for s, a, b in zip(d.ses, d.short_series, d.series)} for r, d in bad.groupby("rat")}, "(session: series)")''')
+put(128,"The position conversion is 0 in every file of the neurofeedback cohort.")
+put(129,src(129).rstrip()+'''
+print("every file, conversions of the position series of run and of sleep epochs:", {(r, k): sorted({c for x in d[k] for c in x}) for r, d in SURVEY.groupby("rat") for k in ("conv_run", "conv_sleep")})''')
+put(130,"The run epochs of the neurofeedback cohort are described as pretraining, in every file.")
+put(131,src(131).rstrip()+'''
+print("every file, name and description of the run epochs' tasks, by number of files:")
+for r, d in SURVEY.groupby("rat"):
+    print(f"  {r:10s}", d.run_tasks.map("; ".join).value_counts().to_dict())''')
+put(135,src(135).rstrip()+'''
+print("every file, first epoch tag:", SURVEY.first_tag.value_counts().to_dict(), "| not 01_s1:", [(a.rat, a.ses) for a in SURVEY[SURVEY.first_tag != "01_s1"].itertuples()])''')
+put(136,"Position timestamps hold NaN in every file of the control cohort.")
+put(137,src(137).rstrip()+'''
+print("every file, files with NaN timestamps and most in one series:", {r: f"{(d.nan_max > 0).sum()} of {len(d)}, {d.nan_max.max()}" for r, d in SURVEY.groupby("rat")})''')
+F={
+0:"In two run epochs the sample timestamps advance too slowly. In gus session 18, epoch 04_r2, 60 s of samples at 30 kHz span 59.72 s of timestamps, and in bernard session 26, epoch 02_r2, 59.92 s. In every other epoch of the 171 files they span 60 s to within 0.003 s, one sleep epoch being too short to tell. The behaviour log drifts against the file's clock in the same two epochs, by about 3 s over the bernard one and more in the gus one, so times and durations in these epochs are off by 0.13% and 0.46%.",
+1:"The task description of every run epoch in the 114 files of the neurofeedback cohort is pretraining, those of days with neurofeedback included (gus session 28, bernard session 26, fievel session 26 and remy session 34, where the logs show 110, 110, 141 and 162 trials started by an online trigger). The task names differ in gus and bernard (goal, hybrid, hybrid_shifted and bad) and are not explained, so a user cannot tell what is wrong with the 10 run epochs of gus named bad. Nothing in the files marks the days with neurofeedback, the online threshold, the stable period that every main analysis of the paper uses, or the epochs with good decoding. All the epochs taken as the stable period are named goal. The stable period had to be inferred from the paper's trial counts.",
+3:"The port event series of remy are swamped by spurious pulses. From session 14 on, 19 of 21 series have over half their intervals below 1 ms in every file, and homebeam has 17748 and 78330 events in sessions 20 and 34. The same holds for 2 to 19 series in remy sessions 6 to 11, and for 15 to 34 of 36 in gus sessions 13, 15, 16 and 17. Remy session 12 and 13, the other gus files and the files of the other six rats have none. Counting events, or taking an edge as a poke, gives wrong results; the logs in the same files hold the true pokes.",
+6:"The position series of the neurofeedback cohort have a conversion of 0 to meters in all 114 files, so positions read in their stated unit are all 0. The control cohort has 0.002 in its run epochs and 0.00055 in its sleep epochs. The tracked range in pixels, checked in one file of each neurofeedback rat and of two control rats, is similar (about 500 by 420 to 590 against 490 by 490 to 560), which suggests the same scale.",
+7:"The epoch tables of remy sessions 16 and 28 start at 02_r1; the first sleep epoch (01_s1) that every other file has is not there. The logs and tasks refer to epochs by the number in the tag, so code that counts rows picks the wrong epoch.",
+8:"The timestamps of the position series hold NaN values in all 57 control files, up to 4 in a series, which breaks code that expects sorted times. The neurofeedback files have none.",
+}
+json.dump(F,open('/tmp/claude-1001/w/F.json','w'))
+import yaml
+rec=yaml.safe_load(open('attempts/gillespie-2024-02.yaml')); s=src(138)
+fl=lambda x:' '.join(x.split())
+head,tail=s.split("**What was found about the datasets**\n\n"); bl=re.split(r"\n(?=- )",tail.rstrip())
+print(len(bl))
+for k,v in F.items():
+    old=rec['findings'][k]['statement']; j=[n for n,b in enumerate(bl) if fl(b)[2:]==fl(old)]; assert len(j)==1,(k,old,fl(bl[k]))
+    bl[j[0]]=W("- "+v,subsequent_indent="  ")
+put(138,head+"**What was found about the datasets**\n\n"+"\n".join(bl))
+for i,c in enumerate(C): c['source']=c['source']
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write("\n")
+E
+cp entries/gillespie-2024/reproduce_gillespie_2024.ipynb $TMPDIR/w/orig.ipynb; tail -c 30 $TMPDIR/w/orig.ipynb | xxd | tail -2; executed/gillespie-2024/.venv/bin/python - <<'E'
+import importlib.util as u;print(u.find_spec('yaml'))
+E
+python3 $TMPDIR/w/edit.py; executed/gillespie-2024/.venv/bin/python $TMPDIR/w/r.py $TMPDIR/w | grep -A40 "short_series series"|head -14
+python3 - <<'E'
+import pickle,sys
+E=pickle.load(open('/tmp/claude-1001/w/s/te.pkl','rb')) if 0 else None
+E
+cat > $TMPDIR/w/b.py <<'E'
+import sys,pandas as pd,pickle
+T,E,S=pickle.load(open(sys.argv[1],"rb")); b=E[E.task=="bad"]; print(b[["rat","ses","ep","role","nf_cue"]].to_string()); print(sorted(E[(E.rat=="gus")&(E.nf_cue!="")].ses.unique())[-10:])
+s=pd.read_pickle(sys.argv[2]); print(s[(s.rat=="remy")&(s.ses<15)][["ses","short_series","series"]].to_string())
+E
+executed/gillespie-2024/.venv/bin/python $TMPDIR/w/b.py $TMPDIR/w/s/te.pkl $TMPDIR/w/survey.pkl
+```
+
+```
+00000000: 7422 3a20 342c 0a20 226e 6266 6f72 6d61  t": 4,. "nbforma
+00000010: 745f 6d69 6e6f 7222 3a20 350a 7d0a       t_minor": 5.}.
+None
+9
+     rat  ses  ep      role nf_cue
+121  gus    2   2  baseline  CLICK
+122  gus    2   3  baseline  CLICK
+155  gus   15   2    rising  CLICK
+162  gus   17   2    rising  CLICK
+164  gus   17   5    rising  CLICK
+176  gus   21   2    rising  CLICK
+177  gus   21   3    rising  CLICK
+187  gus   23   6    rising  CLICK
+188  gus   23   7    rising  CLICK
+196  gus   25   6    rising  CLICK
+[np.int64(21), np.int64(22), np.int64(23), np.int64(24), np.int64(25), np.int64(26), np.int64(27), np.int64(28), np.int64(29), np.int64(30)]
+    ses  short_series  series
+85    6             8      20
+86    7            19      21
+87    8             2      15
+[... 6 more lines not kept]
+```
+
+**Agent**
+
+The edits applied. Before the 45-minute run I'll smoke-test every notebook cell on a subset: the cached sessions plus a few stable-period and control sessions.
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+import json
+for p in ('entries/gillespie-2024/reproduce_gillespie_2024.ipynb',):
+    s=open(p).read(); 
+    import re
+    nb=json.loads(s); t=''.join(nb['cells'][138]['source']); n=t.count("Remy\n  session 12 and 13")+t.count("Remy session 12 and 13"); print(n)
+    t=re.sub(r"Remy(\s+)session 12 and 13",r"Remy\1sessions 12 and 13",t); nb['cells'][138]['source']=t.splitlines(keepends=True)
+    json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write("\n")
+f='/tmp/claude-1001/w/F.json'; s=open(f).read(); assert "Remy session 12 and 13" in s; open(f,'w').write(s.replace("Remy session 12 and 13","Remy sessions 12 and 13"))
+E
+cat > $TMPDIR/w/more.py <<'E'
+import sys,time,pickle; sys.path.insert(0,'/tmp/claude-1001/w'); from pre import *
+if __name__=="__main__":
+    t=time.time(); A=nf.list_assets(); T,E,ST=pickle.load(open(D+"/te.pkl","rb"))
+    k={("gus",27),("gus",29),("gus",30),("remy",33),("remy",12),("bernard",28),("bernard",27),("fievel",28),("fievel",29),("jaq",9),("roquefort",10),("despereaux",5),("montague",7)}
+    J=[j for j in nf.jobs(A,T,E) if (j[0]["rat"],j[0]["ses"]) in k]
+    with ProcessPoolExecutor(8) as p: print(len(list(p.map(go,J))),time.time()-t)
+E
+cat > $TMPDIR/w/smoke.py <<'E'
+import sys,json,glob,pickle,os,time,traceback
+sys.path.insert(0,'entries/gillespie-2024')
+import matplotlib; matplotlib.use("Agg")
+D=sys.argv[1]; nb=json.load(open('entries/gillespie-2024/reproduce_gillespie_2024.ipynb')); G={}
+exec(''.join(nb['cells'][1]['source']),G); import pandas as pd
+G['A']=G['nf'].list_assets(); T,E,G['START']=pickle.load(open(D+"/te.pkl","rb"))
+g=[pickle.load(open(f,"rb")) for f in glob.glob(D+"/s_*.pkl")]
+G['S'],G['P'],G['R'],G['RATES']=(pd.concat([x[i] for x in g],ignore_index=True) for i in (0,1,2,4))
+have=G['P'][["rat","ses"]].drop_duplicates(); keep=lambda d:d.merge(have)
+G['T'],G['E']=keep(T),keep(E); G['SURVEY']=pd.read_pickle(sys.argv[2]); G['SPEED']=340.
+G['JOBS']=G['nf'].jobs(G['A'],G['T'],G['E']); G['CHECK']=[]; G['FULL']=[]
+bad=0
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code' or i in (1,3,5,22): continue
+    t=time.time(); print(f"#### {i}",flush=True)
+    try: exec(compile(''.join(c['source']),f"cell{i}","exec"),G)
+    except Exception: traceback.print_exc(file=sys.stdout); bad+=1; print("FAILED",i)
+print("failed",bad)
+E
+P=executed/gillespie-2024/.venv/bin/python; $P $TMPDIR/w/more.py $TMPDIR/w/s && $P -W ignore $TMPDIR/w/smoke.py $TMPDIR/w/s $TMPDIR/w/survey.pkl > $TMPDIR/w/smoke.txt 2>&1; grep -n -B12 "FAILED\|^failed" $TMPDIR/w/smoke.txt | tail -60; date -u
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; for i in 13 25 28 67 85 121 123 129 131 135 137; do awk -v a="#### $i" '$0==a{f=1;print;next} /^#### /{f=0} f' smoke.txt | cut -c1-900 | tail -14; done; awk '$0=="#### 46"{f=1} $0=="#### 49"{f=0} f' smoke.txt | tail -8
+```
+
+```
+1
+13 208.0415015220642
+923-39
+924-#### 135
+925-remy 16 epoch tags: ['02_r1', '03_s2', '04_r2', '05_s3']
+926-remy 27 epoch tags: ['01_s1', '02_r1', '03_s2', '04_r2', '05_s3']
+927-remy 28 epoch tags: ['02_r1', '03_s2', '04_r2', '05_s3', '06_r3', '07_s4']
+928-every file, first epoch tag: {np.str_('01_s1'): 169, np.str_('02_r1'): 2} | not 01_s1: [('remy', 16), ('remy', 28)]
+929-#### 137
+930-jaq 12 NaN timestamps per position series: {'series_0': 0, 'series_1': 2, 'series_2': 3, 'series_3': 2, 'series_4': 2}
+931-montague 10 NaN timestamps per position series: {'series_0': 1, 'series_1': 3, 'series_2': 3, 'series_3': 3, 'series_4': 3}
+932-roquefort 10 NaN timestamps per position series: {'series_0': 3, 'series_1': 1, 'series_2': 2, 'series_3': 3, 'series_4': 2}
+933-despereaux 10 NaN timestamps per position series: {'series_0': 3, 'series_1': 3, 'series_2': 3, 'series_3': 3, 'series_4': 2}
+934-every file, files with NaN timestamps and most in one series: {'bernard': '0 of 28, 0', 'despereaux': '12 of 12, 4', 'fievel': '0 of 27, 0', 'gus': '0 of 30, 0', 'jaq': '13 of 13, 4', 'montague': '16 of 16, 4', 'remy': '0 of 29, 0', 'roquefort': '16 of 16, 4'}
+935:failed 0
+Tue Dec 29 08:28:56 UTC 2026
+```
+
+```
+epochs named bad: {2: [2, 3], 15: [2], 17: [2, 5], 21: [2, 3], 23: [6, 7], 25: [6]} (gus session: epochs)
+main                       2794 trials, 20830 SWRs at the ports, trials per rat {'jaq': 206, 'roquefort': 189, 'despereaux': 179, 'montague': 220, 'remy': 286, 'gus': 835, 'bernard': 435, 'fievel': 444}
+median over tetrodes       2794 trials, 18061 SWRs at the ports, trials per rat {'jaq': 206, 'roquefort': 189, 'despereaux': 179, 'montague': 220, 'remy': 286, 'gus': 835, 'bernard': 435, 'fievel': 444}
+mean, sd while immobile    2794 trials, 20541 SWRs at the ports, trials per rat {'jaq': 206, 'roquefort': 189, 'despereaux': 179, 'montague': 220, 'remy': 286, 'gus': 835, 'bernard': 435, 'fievel': 444}
+exit = first beam release  2794 trials, 16642 SWRs at the ports, trials per rat {'jaq': 206, 'roquefort': 189, 'despereaux': 179, 'montague': 220, 'remy': 286, 'gus': 835, 'bernard': 435, 'fievel': 444}
+immobility from raw speed  2794 trials, 14667 SWRs at the ports, trials per rat {'jaq': 206, 'roquefort': 189, 'despereaux': 179, 'montague': 220, 'remy': 286, 'gus': 835, 'bernard': 435, 'fievel': 444}
+immobility, 0.25 s speed   2794 trials, 20993 SWRs at the ports, trials per rat {'jaq': 206, 'roquefort': 189, 'despereaux': 179, 'montague': 220, 'remy': 286, 'gus': 835, 'bernard': 435, 'fievel': 444}
+start = last beam break    2794 trials, 17726 SWRs at the ports, trials per rat {'jaq': 206, 'roquefort': 189, 'despereaux': 179, 'montague': 220, 'remy': 286, 'gus': 835, 'bernard': 435, 'fievel': 444}
+bernard from session 20    2794 trials, 20830 SWRs at the ports, trials per rat {'jaq': 206, 'roquefort': 189, 'despereaux': 179, 'montague': 220, 'remy': 286, 'gus': 835, 'bernard': 435, 'fievel': 444}
+trigger time as logged     2794 trials, 20830 SWRs at the ports, trials per rat {'jaq': 206, 'roquefort': 189, 'despereaux': 179, 'montague': 220, 'remy': 286, 'gus': 835, 'bernard': 435, 'fievel': 444}
+last 10 training days      10493 trials, 43507 SWRs at the ports, t
+[... 116 more lines not kept]
+```
+
+**Agent**
+
+All cells run on the subset. Before the real run I'll make two small print fixes and correct the README, since any later edit to the entry would force a re-run.
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+import json
+def sub(p,L):
+    s=open(p).read()
+    for a,b in L: assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
+    open(p,'w').write(s)
+sub('entries/gillespie-2024/neurofeedback.py',[('tag=tag[i], task','tag=str(tag[i]), task')])
+sub('entries/gillespie-2024/reproduce_gillespie_2024.ipynb',[('RATES.span.isna().sum(), \\"too short to tell; those off','RATES[RATES.span.isna()][[\\"rat\\", \\"ses\\", \\"tag\\"]].values.tolist(), \\"too short to tell; those off')])
+sub('entries/gillespie-2024/README.md',[
+('''The files hold raw voltage and
+behaviour logs only, so `neurofeedback.py` builds the trials from the logs and detects sharp-wave ripples
+(SWRs) in the parts of the voltage recorded at the center ports.''','''The files hold raw
+voltage, port events, position and the behaviour logs, and no trial table, ripple times, spikes or decoded
+position. `neurofeedback.py` builds the trials from the logs and detects sharp-wave ripples (SWRs) in the
+parts of the voltage recorded at the center ports.'''),
+('''Before reward, SWR rates are about twice as high on neurofeedback
+as on delay trials in every rat, and higher than in the control cohort.''','''Before reward, SWR rates are higher on neurofeedback than on
+delay trials in every rat, by median 1.8 to 2.1 times in three rats and 4.4 times in bernard, and about twice
+over the cohort. They are also higher than in the control cohort.'''),
+('''- No recording was found twice.''','''- The timestamps of the voltage keep to 30 kHz in every epoch but two (gus session 18, bernard session 26).
+- No recording was found twice.'''),
+])
+E
+sed -n 1,25p entries/gillespie-2024/README.md; python3 tools/entry.py check entries/gillespie-2024 2>&1 | tail -15; (time timeout 5400 python3 tools/entry.py all entries/gillespie-2024) > $TMPDIR/w/run.log 2>&1; tail -20 $TMPDIR/w/run.log; date -u
+```
+
+```
+# Neurofeedback of sharp-wave ripples in rats (Gillespie et al. 2024)
+
+Tests the claims in `claims/gillespie-2024.yaml` on DANDI:000629 (neurofeedback cohort, version
+0.240627.0646) and DANDI:000115 (control cohort, version 0.210914.1732). The files hold raw
+voltage, port events, position and the behaviour logs, and no trial table, ripple times, spikes or decoded
+position. `neurofeedback.py` builds the trials from the logs and detects sharp-wave ripples (SWRs) in the
+parts of the voltage recorded at the center ports. The notebook streams about 0.75 TB and
+takes most of an hour.
+
+20 of the 36 claims are reproduced, 9 partially and 1 not. 6 are blocked, as decoding replay would need 6 TB
+of raw voltage. The main result holds. Before reward, SWR rates are higher on neurofeedback than on
+delay trials in every rat, by median 1.8 to 2.1 times in three rats and 4.4 times in bernard, and about twice
+over the cohort. They are also higher than in the control cohort. The clearest difference from the
+paper is that neurofeedback trials keep a higher SWR rate than control trials over the whole time at the
+port.
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
+
+**Differences from the paper's method**
+
+[... 15 more lines not kept]
+```
+
+**Agent**
+
+The full run passed in 38 minutes. I'll diff its outputs against the previous executed copy, so I can check every conclusion that quotes a number.
+
+**Agent calls Bash**
+
+```bash
+python3 - executed/gillespie-2024/reproduce_gillespie_2024.ipynb > $TMPDIR/new.txt <<'E'
+import json,sys
+nb=json.load(open(sys.argv[1]))
+for i,c in enumerate(nb['cells']):
+    print(f"\n#### {i} {c['cell_type']} {c['metadata'].get('tags','')} {c.get('id')}")
+    print(''.join(c['source']))
+    for o in c.get('outputs',[]):
+        t=o.get('text') or o.get('data',{}).get('text/plain') or o.get('traceback') or ''
+        print('--OUT:',''.join(t))
+E
+outs(){ python3 - "$1" <<'E'
+import sys
+f=0;o=[]
+for l in open(sys.argv[1]):
+    if l.startswith('#### '): f=0; h=l.strip()[:60]; o.append(h)
+    elif l.startswith('--OUT:'): f=1; l=l[7:]
+    if f and l.strip() and not l.startswith('#### '): o.append(l.rstrip())
+print('\n'.join(o))
+E
+}
+outs $TMPDIR/nb.txt > $TMPDIR/o1; outs $TMPDIR/new.txt > $TMPDIR/o2; diff $TMPDIR/o1 $TMPDIR/o2 | cut -c1-700
+```
+
+```
+6c6
+< 171 files, 25.9 TB; 42270 home pokes with trials, 400 run epochs; 129 s
+---
+> 171 files, 25.9 TB; 42270 home pokes with trials, 400 run epochs; 172 s
+9c9
+< 171 sessions, 731 GB of voltage read in 2219 s; 245771 events in the main detection
+---
+> 171 sessions, 731 GB of voltage read in 1929 s; 245771 events in the main detection
+75a76,77
+> task names of the run epochs, by role: {('bernard', 'baseline'): {'goal': 10, 'hybrid': 4}, ('bernard', 'rising'): {'goal': 24}, ('bernard', 'stable'): {'goal': 20}, ('fievel', 'baseline'): {'goal': 22}, ('fievel', 'rising'): {'goal': 14}, ('fievel', 'stable'): {'goal': 26}, ('gus', 'baseline'): {'hybrid_shifted': 8, 'bad': 2}, ('gus', 'no clock'): {'goal': 1}, ('gus', 'rising'): {'goal': 44, 'hybrid_shifted': 13, 'bad': 8, 'hybrid': 2}, ('gus', 'stable'): {'goal': 20}, ('remy', 'baseline'): {'goal': 11}, ('remy', 'rising'): {'goal': 17}, ('remy', 'stable'): {'goal': 38}}
+> epochs named bad: {2: [2, 3], 15: [2], 17: [2, 5], 21: [2, 3], 23: [6, 7], 25: [6]} (gus session: epochs)
+87a90
+> last 10 days, none 'bad'   20456 trials, 153982 SWRs at the ports, trials per rat {'jaq': 2557, 'roquefort': 2663, 'despereaux': 2042, 'montague': 3081, 'remy': 2583, 'gus': 2643, 'bernard': 2367, 'fievel': 2520}
+130a134
+> task names of the same epochs in the files: {('bernard', 'goal'): 20, ('fievel', 'goal'): 26, ('gus', 'goal'): 20, ('remy', 'goal'): 38}
+168c172,174
+< Reading (a) is every run epoch. Reading (b) needs forage assist or no delay marks; task descriptions of the control run epochs would hold them:
+---
+> Reading (a) is every run epoch. Reading (b) needs forage assist or no delay marks. Task name and description of the control run epochs, by number of files:
+> {'Eight arm flexible spatial task, goal_delay': 57}
+[... 121 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/rec.py <<'E'
+import json,yaml,re,copy
+p='attempts/gillespie-2024-02.yaml'; raw=open(p).read(); d=yaml.safe_load(raw)
+nb=json.load(open('entries/gillespie-2024/reproduce_gillespie_2024.ipynb')); src=[' '.join(''.join(c['source']).split()) for c in nb['cells']]
+O={o['claim']:o for o in d['outcomes']}
+def note(c):
+    i=[n for n,x in enumerate(nb['cells']) if 'claim:'+c in x['metadata'].get('tags',[])][0]
+    return re.sub(r"^\*\*Result: .*?\*\* ","",src[i+1])
+for c,o in O.items():
+    if o['outcome']!='blocked':
+        n=note(c)
+        if n!=' '.join(o['notes'].split()): print("note changed:",c)
+        o['notes']=n
+    else:
+        a="about 5 to 8 hours of reading at the speed this notebook reached, before"
+        assert a in o['notes']; o['notes']=o['notes'].replace(a,"4.3 hours of reading at the 391 MB/s this notebook reached in its last run, before")
+def dev(c,a,b):
+    k=[i for i,x in enumerate(O[c]['deviations']) if a in x]; assert len(k)==1; O[c]['deviations'][k[0]]=O[c]['deviations'][k[0]].replace(a,b)
+dev('fig2s1b-faster-than-predicted',"10 training days, 8 are used.","10 training days, 8 are used, or all when there are fewer (4 in gus sessions 6 to 11 and 7 in fievel session 11).")
+dev('fig2s1g-no-refractory',"Reading (b) is taken from late bins that only long trials reach. The one-bin rule is the criterion's reading, not the paper's.","Reading (b), the curve's own mean after 2 s, is shown beside it. The one-bin rule is the criterion's reading, not the paper's, and the outcome rests on it too.")
+for c,o in O.items():    # deviations match the notebook's list
+    if o['outcome']=='blocked': continue
+    md=' '.join(src)
+    for x in o['deviations']: assert ' '.join(x.split()) in md,(c,x)
+for k,v in json.load(open('/tmp/claude-1001/w/F.json')).items(): 
+    assert v in ' '.join(src[138].split()),k
+    d['findings'][int(k)]['statement']=v
+f=[x for x in d['findings'] if 'extended suppression' in x['statement']][0]
+f['statement']=f['statement'].replace("Against the curve's own mean after 2 s, remy does not. A question for the paper's authors. Which reference was meant?","Against the curve's own mean after 2 s, remy does not. Nor does the paper say how the comparison was made. One bin plus its S.E.M. is enough under the claim's criterion, while in remy the mean of the curve from 0.5 to 2 s (0.37 Hz) is below that rate (0.39 Hz). A question for the paper's authors. Which reference was meant, and how was the absence of suppression judged?")
+assert "how was the absence" in f['statement']
+v1=d['verifications'][0]; v1['reviewed']+=" The cell numbers in its reasons are those of the round-1 notebook (its cell 15 is cell 28 now)."
+A="I agree with all 36."
+SP="SWR immobility rule uses speed smoothed by 0.1 s. Reasonable. Raw speed gives 0.48–0.60 of the paper's control counts (cell 34), and 0.25 s gives the same outcomes."
+TS="Trial speed smoothed by 0.1 s. Reasonable. The legend says \"smoothed\"."
+LV="`leaveRW` is the last release before the next port. Reasonable. The first release removes the halved dwell time the paper reports (cell 79)."
+DEP="fig2s1c-control, fig2s1e, fig2d and fig3bc depend on speed smoothing."
+RAW="README and Summary: \"four outcomes would change\" with raw speed. This is true of the claims where it was run. No raw-speed row is printed for fig2s1a, fig2s1b or fig2b-control-timecourse."
+HRS="\"about 5 to 8 hours of reading at the speed this notebook reached\". Cell 118 prints one figure, 4.9 hours at 340 MB/s."
+R={ # claim: (reason after A, response)
+'control-cohort-trial-counts':("\"the files mark no forage assist or no delay epochs\". Cell 28 says task descriptions would hold these marks, but prints only epochs per session.","The cell now prints the task name and description of the control run epochs. They are the same in all 57 files (Eight arm flexible spatial task, goal_delay), so no epoch is marked, and the conclusion says what was checked."),
+'fig2s1c-control-prereward-swr-counts':(SP+" "+DEP,None),
+'fig2s1a-trigger-size-increase':("The number of tetrodes \"accounts for part of the rise\". Cell 40 shows a weaker r over epochs with 8 tetrodes used. That subset also drops the earliest epochs, which alone can lower r. \"May account for\" is what the output supports. fig2s1a in gus is weak at a constant tetrode count (r = 0.27, p = 0.07). "+RAW,"The conclusion now says that the number of tetrodes may account for part of the rise, and why the two cannot be told apart. A row on raw speed is added, and r stays positive in all four rats (0.89, 0.41, 0.70 and 0.68). A row without the epochs of gus that the files name bad, found in this round, gives gus r = 0.72."),
+'fig2s1b-faster-than-predicted':("fig2s1b choices (cell 42): \"8 are used\" in the rising days. Gus sessions 6–11 use 4 and fievel session 11 uses 7 (cell 40). "+RAW,"The choice now gives the days with fewer than 8 tetrodes. Rows on raw speed and without the epochs of gus named bad are added. The actual wait stays below the prediction in all four rats under both readings (largest ratio 0.437)."),
+'fig2s1c-swr-size-not-increased':("\"bernard and fievel are within 10% (ratios 0.90 to 1.07)\". Bernard's delay count is 2273 against 2535, a ratio of 0.897, so just outside 10% (cell 46).","Corrected. The ratios are printed to three decimals, and the conclusion says that bernard has 10.3% fewer SWRs on delay trials, just outside 10%."),
+'fig2c-prereward-rate':("README: \"Before reward, SWR rates are about twice as high on neurofeedback as on delay trials in every rat\". Bernard's ratio is 4.35 by medians and 3.35 by means (cell 52). The other three are 1.79–2.08. \"About twice\" holds for the cohort, and \"higher in every rat\" holds.","The README now says that the rate is higher in every rat, by median 1.8 to 2.1 times in three rats and 4.4 times in bernard, and about twice over the cohort."),
+'fig2s1e-prereward-rate-excluding-suprathreshold':(SP+" "+DEP,None),
+'fig2c-postreward-rate':(LV+" The post-reward claims depend on `leaveRW`.",None),
+'fig2s1f-rate-change-post-minus-pre':(LV+" The post-reward claims depend on `leaveRW`.",None),
+'fig2s1f-control-rate-increase':(LV+" The post-reward claims depend on `leaveRW`.",None),
+'fig2b-control-timecourse':(RAW,"Rows on raw speed and on speed smoothed by 0.25 s are added. The rate before reward is the lower one in all four control rats with both."),
+'fig2b-manipulation-timecourse':("Part 2 holds under reading (i) if delay-trial suprathreshold SWRs are also dropped. The claims file makes that a variant, and the text discloses it. \"Every variant gives the same\". Part 2 does fail in every row of the variant table. With the first beam release, however, control (0.499) is also below NF (0.501), which is not the main pattern (cell 70).","The conclusion now says that part 2 fails in every variant, and that with the first beam release the pattern differs, as the control mean is below both trial types."),
+'fig2d-swr-counts':(SP+" "+LV+" "+DEP,None),
+'fig2e-postreward-dwell':(LV+" The post-reward claims depend on `leaveRW`.",None),
+'fig2s1h-control-dwell-increases':(LV+" The post-reward claims depend on `leaveRW`.",None),
+'fig2s1g-no-refractory':("Reference (a) for suppression. Acceptable, but the weakest. The outcome also rests on the rule that one bin plus its S.E.M. is enough. The choices list calls this rule \"the criterion's reading, not the paper's\", but the conclusion does not show how much it matters. In remy the mean of the curve from 0.5 to 2 s is 0.37 Hz. That is below reference (a) at 0.39 Hz and below the same trials' own rate of 0.44 Hz (cell 85). The conclusion should say so. For fig2s1g it says \"The argument against reading (b) is removed\". It is gone from the conclusion, but cell 84 and the record's deviations still say \"Reading (b) is taken from late bins that only long trials reach\".","The conclusion now says that the outcome rests on the one-bin rule too, gives the numbers of remy, and says that judged on the mean of the curve the outcome would be partial, as three rats reach the reference (the cell prints this count). The outcome stays, as the criterion sets the one-bin rule. The round-1 response was wrong to say that the argument against reading (b) was removed. It is now also gone from the notebook's list of choices and from the deviations. The question to the paper's authors asks how the absence of suppression was judged."),
+'fig3a-speed-below-immobility':(TS,None),'fig3a-control-speed':(TS,None),
+'fig3bc-speed-matched-rates':(SP+" "+DEP+" fig3bc is also fragile in fievel (p = 0.046).",None),
+'fig5b-redundant-search-balanced':("fig5b depends on which 14 gus epochs the paper used. There is no bias in 39% of all choices.","The task names in the files were read as another way to find the 14 epochs. All 20 are named goal, so they do not help, and the notebook says so."),
+'fig1s1c-prereward-dwell-matched':("Starting bernard at session 20 would give reproduced, but the trial counts decide against it (cell 15).",None)}
+res=[]
+for o in d['outcomes']:
+    c=o['claim']; x=dict(claim=c,agrees=True,outcome=o['outcome'])
+    if o['outcome']=='blocked':
+        x['reason']=A+" The six blocked claims are correctly `too_large`. Notes of the six blocked claims: "+HRS
+        x['response']="The notes now give the one figure that the notebook prints, 4.3 hours at the 391 MB/s of this run. The figure changes with the speed of the connection."
+    else:
+        a,b=R.pop(c,(None,None)); x['reason']=A+(" "+a if a else "")
+        if b: x['response']=b
+        elif a: x['response']="Nothing changed."
+    res.append(x)
+assert not R,R
+d['verifications'].append(dict(date='2026-12-29',kind='agent',by=v1['by'],
+ reviewed="Round 2. The full re-executed notebook, the helper module, the README, the claims file, the attempt record, the round-1 report and the paper's text. The verifier re-ran nothing and opened no data. It gave the same outcome on all 36 claims. No finding is rated critical, so none was up for review, and the verifier would raise none to critical. It also found findings worded more widely than the files checked. Every file was then checked. That confirmed the zero position conversion and the pretraining descriptions, and corrected the finding on spurious pulses, which four files of gus have too. Its report is transcripts/gillespie-2024/verifier-2-report.md.",results=res))
+class Q(yaml.SafeDumper): pass
+out=yaml.dump(d,Dumper=Q,sort_keys=False,allow_unicode=True,width=110)
+assert yaml.safe_load(out)==d
+open(p,'w').write(out)
+E
+cp attempts/gillespie-2024-02.yaml $TMPDIR/w/rec.orig.yaml; python3 $TMPDIR/w/rec.py; diff $TMPDIR/w/rec.orig.yaml attempts/gillespie-2024-02.yaml | grep -c '^[<>]'; diff $TMPDIR/w/rec.orig.yaml attempts/gillespie-2024-02.yaml | head -60
+python3 tools/entry.py check entries/gillespie-2024 | tail; grep -n "—\|\brather\b" entries/gillespie-2024/*.{md,py,ipynb,yaml} attempts/gillespie-2024-02.yaml | cut -c1-160 | head; date -u
+```
+
+```
+note changed: control-cohort-trial-counts
+note changed: fig2s1a-trigger-size-increase
+note changed: fig2s1b-faster-than-predicted
+note changed: fig2s1c-swr-size-not-increased
+note changed: fig2b-control-timecourse
+note changed: fig2b-manipulation-timecourse
+note changed: fig2s1g-no-refractory
+2017
+5c5
+<   id: '000629'
+---
+>   id: 000629
+29,30c29,30
+< - what: The paper's analysis code, read for method details (trial selection, SWR assignment, tests, figure
+<     measures). No data were taken from it.
+---
+> - what: The paper's analysis code, read for method details (trial selection, SWR assignment, tests, figure measures).
+>     No data were taken from it.
+32,33c32,33
+< - what: The code of the control cohort's earlier study, read for the labels of search, repeat and error trials
+[... 50 more lines not kept]
+```
+
+**Agent**
+
+The check passes, but the dump unquoted the dandiset ids and rewrapped every line. I'll fix the quoting and find the original wrap width, so the diff shows only real changes.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/fmt.py <<'E'
+import yaml,difflib,re
+o=open('/tmp/claude-1001/w/rec.orig.yaml').read(); p='attempts/gillespie-2024-02.yaml'; n=yaml.safe_load(open(p).read()); d=yaml.safe_load(o)
+class Q(yaml.SafeDumper): pass
+def s(dm,v): return dm.represent_scalar('tag:yaml.org,2002:str',v,style="'" if re.fullmatch(r"\d+",v) else None)
+Q.add_representer(str,s)
+dump=lambda x,w: yaml.dump(x,Dumper=Q,sort_keys=False,allow_unicode=True,width=w)
+best=min(range(90,125),key=lambda w:sum(1 for l in difflib.unified_diff(o.splitlines(),dump(d,w).splitlines(),n=0)))
+print(best,sum(1 for l in difflib.unified_diff(o.splitlines(),dump(d,best).splitlines(),n=0)))
+t=dump(n,best); assert yaml.safe_load(t)==n; open(p,'w').write(t)
+E
+python3 $TMPDIR/w/fmt.py; diff $TMPDIR/w/rec.orig.yaml attempts/gillespie-2024-02.yaml | grep '^[<>]' | cut -c1-260 | head -150
+python3 tools/entry.py check entries/gillespie-2024; python3 tools/entry.py run entries/gillespie-2024 | tail -3; python3 - <<'E'
+import yaml
+a=yaml.safe_load(open('/tmp/claude-1001/w/rec.orig.yaml'));b=yaml.safe_load(open('attempts/gillespie-2024-02.yaml'))
+print([ (x['claim']) for x,y in zip(a['outcomes'],b['outcomes']) if x['outcome']!=y['outcome'] or x.get('assumed')!=y.get('assumed') or x.get('measured')!=y.get('measured')], len(b['verifications']), len(b['verifications'][1]['results']), len(a['findings'])==len(b['findings']))
+E
+ls -d entries/gillespie-2024/*; date -u
+```
+
+```
+105 0
+<     2.7% above the paper's and all within 10%. This is reading (a), every run epoch; the files mark no forage
+<     assist or no delay epochs, so reading (b) could not be formed.
+>     2.7% above the paper's and all within 10%. This is reading (a), every run epoch; all 57 files give every
+>     run epoch the same task name and description (Eight arm flexible spatial task, goal_delay), so none is
+>     marked as forage assist or no delay and reading (b) could not be formed.
+<     6 at first to 19 to 27, and accounts for part of the rise. Over the epochs with 8 tetrodes used, r is 0.70,
+<     0.27, 0.76 and 0.59 (p = 0.002, 0.07, 2e-5 and 0.04), still positive in all four rats but weak in gus.
+>     6 at first to 19 to 27, and may account for part of the rise. Over the epochs with 8 tetrodes used, r is
+>     0.70, 0.27, 0.76 and 0.59 (p = 0.002, 0.07, 2e-5 and 0.04), still positive in all four rats but weak in
+>     gus. Those epochs leave out the earliest days too, which alone can lower r, so the two cannot be told apart.
+>     With the immobility rule on raw speed r is 0.89, 0.41, 0.70 and 0.68, and without the epochs of gus that
+>     the files name "bad" its r is 0.72.
+<     Many triggers are larger than any baseline bin with 10 events and are dropped, 1924 of 2771 in remy and
+<     68 to 495 in the others. The first five days have 4 to 6 tetrodes in CA1, fewer than later days, and no
+<     variant removes that difference.
+>     Over the trials before the stable period the ratios are at most 0.384 with the immobility rule on raw speed
+>     and 0.410 without the epochs of gus named "bad". Many triggers are larger than any baseline bin with 10
+>     events and are dropped, 1924 of 2771 in remy and 68 to 495 in the others. The first five days have 4 to
+>     6 tetrodes in CA1, fewer than later days, and no variant removes that difference.
+[... 143 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+ls entries/gillespie-2024/__pycache__ && rm entries/gillespie-2024/__pycache__/neurofeedback.*.pyc && rmdir entries/gillespie-2024/__pycache__; python3 tools/entry.py check entries/gillespie-2024; python3 tools/claims_check.py claims/gillespie-2024.yaml 2>&1 | tail -3
+```
+
+```
+neurofeedback.cpython-313.pyc
+0 error(s)
+checker does not know (a garbled PDF glyph, "p = 0.04, 0.05 and 0.16") is reported, to be
+confirmed by reading. Exits non-zero on any problem.
+```
+
+**Agent**
+
+The round-2 revision of `gillespie-2024-02` is finished and no outcome changed: 20 reproduced, 9 partially reproduced, 1 not reproduced, 6 blocked. The verifier agreed with all 36, so nothing is written under `proposed`. The entry was re-run in full (38 minutes, passed) and every earlier result came out the same. Its conclusions match the new outputs, and `entry.py check` gives 0 errors.
+
+**Text corrected for the verifier's points**
+- **README:** the pre-reward SWR rate is higher on neurofeedback trials in every rat: 1.8 to 2.1 times in three rats, 4.4 in bernard, and about twice over the cohort. The sentence on what the files hold is also fixed.
+- **fig2s1g:** the conclusion now says it also rests on the one-bin rule, and that judged on the mean of the curve it would be partial. My round-1 reply wrongly said the argument against reading (b) was gone. It is now removed everywhere, and the record says so.
+- **Other conclusions:** the wording is corrected in fig2s1a, fig2s1b, fig2s1c-swr-size, fig2b-manipulation and control-cohort-trial-counts.
+- **Blocked claims:** the notes now give the one reading time the notebook prints, 4.3 hours in this run.
+
+**Outputs added**
+- Raw-speed rows for fig2s1a, fig2s1b and fig2b-control-timecourse. All three claims hold, so "four outcomes would change" now covers every claim.
+- A check of all 171 files behind the findings that had rested on a few.
+
+**What the full check found**
+- **Spurious pulses:** they are in 27 of remy's 29 files and in four gus files. The record had said other rats have none.
+- **Epochs named "bad":** the files name 10 gus epochs "bad" without explanation, which I had missed. None is in the stable period, and leaving them out changes no outcome.
+- **Slow timestamps:** only the two known epochs are affected. The bernard epoch's tag was wrong in the record and is fixed.
+- **Confirmed for every file:** the zero position conversion and "pretraining" descriptions in the neurofeedback cohort, and the NaN position times in the control cohort.
+
+**Round-2 record:** it holds a result for all 36 claims. No finding is rated `critical`, so there were no finding reviews to record.
+
+**Not done**
+- **Replay decoding:** still blocked, as it needs 6 TB of voltage.
+- **Extra SWRs in remy and gus:** the cause of the 17 to 30% excess is still unknown.
+- **The 14 gus epochs in Figure 5:** the files do not identify them, and fig5b depends on which they were.
+- **Comparison with statsmodels:** still not run in the notebook, as the text says.
+- **Questions for a reader:** none added, as the verifier found no new misreading of the paper.
 
 ## End of run
 
-38 turns, 29 minutes, $2.02 at API prices, result: success.
+31 turns, 59 minutes, $3.93 at API prices, result: success.
