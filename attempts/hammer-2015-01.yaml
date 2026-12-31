@@ -1,0 +1,1313 @@
+schema_version: 3
+id: hammer-2015-01
+datasets:
+- archive: openneuro
+  id: ds002424
+  version: 1.2.0
+  doi: 10.18112/openneuro.ds002424.v1.2.0
+  relation: primary
+paper: doi:10.1016/j.dcn.2015.06.002
+date: 2026-12-31
+entry: hammer-2015
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52903410799
+inputs:
+- what: SPM8's MNI305 template (canonical/avg305T1.nii), the normalisation target the paper names.
+  source: https://github.com/spm/spm8 at commit 29d67c03ecd49bac7daca905c734aacc15dadc78
+- what: Talairach Daemon atlas labels, for the grey matter mask the paper names and for region names.
+  source: http://www.talairach.org/talairach.nii with sha256 2c8a842d9106fe0b1785c2544527187424600e587e1cc338e84462102a0fb71f
+- what: The dataset's own phenotype/ses-T1/ksads-pl.tsv, read from its GitHub mirror because the archive's
+    address for it answers HTTP 500. The git hash equals the one the archive lists.
+  source: https://github.com/OpenNeuroDatasets/ds002424 at tag 1.2.0
+outcomes:
+- claim: table1-adhd-symptoms
+  outcome: partially_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table1-adhd-symptoms
+  measured:
+  - 15.42
+  - 1.45
+  - 38.63
+  - 8.5
+  notes: Both scores are higher in ADHD (K-SADS-PL 15.42 against 1.45, p = 5e-26; parent report 38.63
+    against 8.50, p = 1.1e-13). Three of the four means are within tolerance; the K-SADS-PL mean in ADHD
+    is above the printed 14.4 by more than 0.49. The wide sample gives 15.24 and the same result.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+- claim: table1-iq-lower-in-adhd
+  outcome: partially_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table1-iq-lower-in-adhd
+  measured:
+  - 108.42
+  - 117.95
+  assumed: true
+  notes: Performance-IQ is lower in ADHD (108.42 against 117.95, p = 0.032). The NC mean is within tolerance
+    and the ADHD mean is above the printed 103.0 by more than 3.7. In the wide sample both means are within
+    tolerance (106.24 and 116.50, p = 0.023), which would make the claim reproduced. Which boys were in
+    the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+- claim: table1-age-matched
+  outcome: partially_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table1-age-matched
+  measured:
+  - 10.36
+  - 10.63
+  notes: The groups do not differ in age (10.36 and 10.63 years, p = 0.37). The ADHD mean is within tolerance
+    and the NC mean is 0.27 years below the printed 10.9, more than the 0.22 allowed. The wide sample
+    gives 10.30 and 10.68 (p = 0.18), the second still just outside.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+- claim: table1-no-head-movement-difference
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table1-no-head-movement-difference
+  assumed: true
+  notes: None of the twelve tests is significant, with a boy's four scans averaged (smallest p = 0.10,
+    roll maximum) or with his largest scan (smallest p = 0.057). In the wide sample one of twelve is,
+    for the largest scan only (roll maximum, p = 0.029). Which boys were in the paper's sample is asked
+    of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+  - The main result averages a boy's four scans, as the criterion says. Realignment is a Python version
+    of SPM8's, to the 24th image.
+- claim: head-displacement-below-voxel
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:head-displacement-below-voxel
+  notes: The group means are below the voxel on every axis (ADHD 0.43, 0.52 and 1.58 mm, NC 0.41, 0.40
+    and 1.55 mm for X, Y and Z), so reading (a) holds. Reading (b) does not. In 12 of 156 scans, from
+    8 of 39 boys, a displacement reaches the voxel size, at most 6.38 mm on Z.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The two readings of the criterion disagree. The claim is reproduced under (a), the group means of
+    Table 1, and not under (b), every scan. One is enough by the criterion.
+- claim: fixation-near-ceiling
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fixation-near-ceiling
+  notes: Over all fixation trials 0.959 are correct in ADHD and 0.990 in NC. On colour-change trials alone
+    the fractions are 0.903 and 0.981. Both groups reach 0.90 under both readings.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+- claim: table2-aprime-means
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table2-aprime-means
+  measured:
+  - 0.719
+  - 0.745
+  - 0.696
+  - 0.655
+  - 0.864
+  - 0.855
+  - 0.842
+  - 0.836
+  assumed: true
+  notes: Two of the eight means are within tolerance. ADHD has 0.719, 0.745, 0.696 and 0.655 and NC 0.864,
+    0.855, 0.842 and 0.836 (order LR-noFB, LR-FB, SR-noFB, SR-FB). All NC means are below the printed
+    ones, and ADHD with large reward and feedback is 0.745 where the paper has 0.82. The readings and
+    samples give 0 to 4 of 8; the 17 and 17 boys closest to Table 1 give 4, which would be partial. Which
+    boys were in the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: aprime-three-way-interaction
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:aprime-three-way-interaction
+  notes: The interaction is F(1,37) = 0.84, p = 0.364. Its direction is the paper's (feedback changes
+    A-prime in ADHD by +0.026 with large and -0.042 with small reward, in NC by -0.010 and -0.006). No
+    reading or sample reaches p < 0.10 (smallest 0.166).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: aprime-group-by-feedback
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:aprime-group-by-feedback
+  notes: The interaction is F(1,37) = 0.00, p = 0.999. The smallest p in any reading or sample is 0.431.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: aprime-reward-main-effect
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:aprime-reward-main-effect
+  assumed: true
+  notes: A-prime is higher with large reward by 0.039, F(1,37) = 5.63, p = 0.023 (0.032 with missing responses
+    as errors). It depends on the sample. The effect has the same sign but p = 0.073 in the wide sample
+    and 0.076 in the boys closest to Table 1. Which boys were in the paper's sample is asked of its authors
+    (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: aprime-group-main-effect
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:aprime-group-main-effect
+  notes: NC boys are more accurate by 0.146, F(1,37) = 9.30, p = 0.0042. Every reading and sample gives
+    p < 0.01.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: fig2a-adhd-best-with-large-reward-feedback
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig2a-adhd-best-with-large-reward-feedback
+  notes: Large reward with feedback has the highest mean A-prime in ADHD (0.745), but it does not differ
+    from any other condition even uncorrected (p = 0.54 against LR-noFB, 0.32 against SR-noFB, 0.072 against
+    SR-FB). No reading or sample gives p < 0.05 for any of the three.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+  - Tests between conditions are shown corrected for four comparisons and uncorrected (O3); both give
+    this outcome.
+- claim: fig2a-adhd-single-factor-no-gain
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig2a-adhd-single-factor-no-gain
+  notes: Neither large reward alone (difference +0.022, p = 0.57) nor feedback alone (-0.042, p = 0.47)
+    differs from small reward without feedback in ADHD, before any correction. All readings and samples
+    agree.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: fig2a-nc-best-with-large-reward-no-feedback
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig2a-nc-best-with-large-reward-no-feedback
+  assumed: true
+  notes: Large reward without feedback has the highest mean A-prime in NC (0.864), but no difference is
+    significant (uncorrected p = 0.70, 0.48 and 0.16). In the 17 and 17 boys closest to Table 1 one uncorrected
+    test passes narrowly (against SR-FB, p = 0.0498), which would be partial. Which boys were in the paper's
+    sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+  - Tests between conditions are shown corrected for four comparisons and uncorrected (O3); in the main
+    sample both give this outcome.
+- claim: fig2a-nc-above-adhd-three-conditions
+  outcome: partially_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig2a-nc-above-adhd-three-conditions
+  assumed: true
+  notes: NC boys are above ADHD in all three conditions, and one difference passes the correction (SR-FB
+    p = 0.016; LR-noFB 0.086, SR-noFB 0.090). Two pass in the wide sample, and all three when missing
+    responses there count as errors or in the boys closest to Table 1, which would make the claim reproduced.
+    Which boys were in the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: fig2a-large-reward-feedback-near-significant
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig2a-large-reward-feedback-near-significant
+  assumed: true
+  notes: The difference is 0.110 with corrected p = 0.152 (uncorrected 0.038), so it is not significant,
+    nor below 0.10. In the boys closest to Table 1 it is significant (corrected p = 0.014). Which boys
+    were in the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: table2-hit-rate-means
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table2-hit-rate-means
+  measured:
+  - 0.501
+  - 0.542
+  - 0.484
+  - 0.459
+  - 0.74
+  - 0.67
+  - 0.667
+  - 0.67
+  assumed: true
+  notes: Two of the eight means are within tolerance. ADHD has 0.501, 0.542, 0.484 and 0.459 and NC 0.740,
+    0.670, 0.667 and 0.670 (order LR-noFB, LR-FB, SR-noFB, SR-FB). The wide sample also gives 2. The boys
+    closest to Table 1 give 6, which would be partial. Which boys were in the paper's sample is asked
+    of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: hit-rate-three-way-interaction
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:hit-rate-three-way-interaction
+  assumed: true
+  notes: The interaction is F(1,37) = 2.11, p = 0.155, in the paper's direction (feedback changes the
+    hit-rate in ADHD by +0.041 with large and -0.025 with small reward, in NC by -0.070 and +0.002). It
+    is significant in the wide sample (p = 0.043; 0.052 with missing responses as errors) and in the boys
+    closest to Table 1 (0.043; 0.053). Of 17-boy sets drawn within one standard error of Table 1, about
+    45% give p < 0.05. Which boys were in the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: hit-rate-group-by-feedback
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:hit-rate-group-by-feedback
+  notes: The interaction is F(1,37) = 0.67, p = 0.418. The smallest p in any reading or sample is 0.297.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: hit-rate-group-main-effect
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:hit-rate-group-main-effect
+  notes: NC boys have a higher hit-rate by 0.190, F(1,37) = 9.09, p = 0.0046. Every reading and sample
+    gives p < 0.01.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: fig2b-group-differences-except-large-reward-feedback
+  outcome: partially_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig2b-group-differences-except-large-reward-feedback
+  assumed: true
+  notes: NC boys are higher with corrected p = 0.005 in LR-noFB and 0.035 in SR-FB; SR-noFB does not pass
+    (0.089). The groups do not differ in LR-FB (0.449). In the boys closest to Table 1, with missing responses
+    as errors, all three pass (SR-noFB 0.040), which would make the claim reproduced. Which boys were
+    in the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: fig2b-adhd-highest-with-large-reward-feedback
+  outcome: partially_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig2b-adhd-highest-with-large-reward-feedback
+  notes: Large reward with feedback has the highest mean hit-rate in ADHD (0.542), but no difference from
+    another condition is significant (uncorrected p = 0.48, 0.34 and 0.070). The criterion counts the
+    highest mean without every test significant as partial. The mean is the highest in every reading and
+    sample, and never are all three tests significant.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+  - Tests between conditions are shown corrected for four comparisons and uncorrected (O3); both give
+    this outcome.
+- claim: fig2b-nc-no-condition-differences
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig2b-nc-no-condition-differences
+  notes: No pair of conditions differs after correction (smallest corrected p = 0.37), nor before it (smallest
+    0.092). In the wide sample and the boys closest to Table 1 some uncorrected pairs reach p = 0.038
+    to 0.048, and none does after correction.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+  - The test corrected for four comparisons decides, as the criterion says (O3).
+- claim: hit-rate-nc-above-chance
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:hit-rate-nc-above-chance
+  assumed: true
+  notes: All four NC hit-rates are above 0.5 (corrected p = 0.0006, 0.017, 0.021 and 0.017). Only LR-noFB
+    is below 0.001. With missing responses as errors in the wide sample LR-FB just fails (0.055). Which
+    boys were in the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: hit-rate-adhd-above-chance-only-large-reward-feedback
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:hit-rate-adhd-above-chance-only-large-reward-feedback
+  notes: In ADHD the hit-rate with large reward and feedback is 0.542 and not above chance (t = 0.71,
+    corrected p = 1.0), nor is any other. No reading or sample changes this.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: table3-symptoms-predict-accuracy
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table3-symptoms-predict-accuracy
+  measured:
+  - -0.35
+  - -0.335
+  - -0.349
+  - -0.451
+  assumed: true
+  notes: All four correlations are negative (r = -0.350, -0.335, -0.349 and -0.451; order LR-noFB, LR-FB,
+    SR-noFB, SR-FB). Of the three that should be significant only SR-FB is (corrected p = 0.117, 0.119
+    and 0.016); LR-FB is not (0.149), as in the paper. Two of the three are in the wide sample with missing
+    responses as errors, and all four in the boys closest to Table 1; either would be partial. Which boys
+    were in the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: table3-iq-does-not-predict-accuracy
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table3-iq-does-not-predict-accuracy
+  assumed: true
+  notes: No correlation is significant (r = 0.384, 0.302, 0.297 and 0.374; corrected p = 0.063, 0.247,
+    0.266 and 0.077). They are larger than most of the printed ones (0.34, 0.13, 0.14 and 0.32). With
+    missing responses as errors in the wide sample LR-noFB is significant (0.039). Which boys were in
+    the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: reaction-time-no-differences
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:reaction-time-no-differences
+  assumed: true
+  notes: With each boy's mean reaction time no effect is significant over all responses (smallest p =
+    0.37) or over hits (smallest 0.12), so the claim holds, though not all p over hits exceed 0.20. With
+    medians over hits Reward has p = 0.047. In the boys closest to Table 1 Group by Reward over hits has
+    p = 0.005. Which boys were in the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+  - The mean is the main measure and the median a variant, as the criterion says. Two boys without a hit
+    in some condition are left out of the hits analysis.
+- claim: table4-activated-network-nc
+  outcome: partially_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table4-activated-network-nc
+  assumed: true
+  notes: Five of the nine clusters are found (r-MFG, r-SOC, l-MFG, r-AntI, l-SPL). No passing cluster
+    lies within 8 mm of the r-SPL, l-AntI, MeFG and r-AntOFC peaks, though eight of the nine have t >
+    3 within 8 mm. Two passing clusters are near no listed peak (75 voxels at 0, 30, 62 and 50 at -26,
+    12, 62). Most readings give 5 or 6. The group model with an image per boy and task gives 8, which
+    would be reproduced, and the wide sample and the boys closest to Table 1 give 4, which would be not
+    reproduced. The open model settings are asked of the paper's authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - The group map is a one-sample t-test on each boy's mean contrast (O8, reading a), with the mask as
+    search volume (O10, reading a). The alternatives are shown.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+- claim: table4-deactivated-network-nc
+  outcome: partially_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table4-deactivated-network-nc
+  assumed: true
+  notes: Five of the nine clusters are found (MeOFC, l-MTG, l-PostCing, r-Precentral, l-STG). Seven of
+    the nine peaks have t > 3 in the right direction within 8 mm. Most readings give 5 or 6. With movement
+    regressors only one is found, and the boys closest to Table 1 give 3; either would be not reproduced.
+    The open model settings are asked of the paper's authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - The group map is a one-sample t-test on each boy's mean contrast (O8, reading a), with the mask as
+    search volume (O10, reading a). The alternatives are shown.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+- claim: fig3ab-nc-broader-task-response
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig3ab-nc-broader-task-response
+  notes: NC boys have 15 passing clusters and boys with ADHD 4, and clusters near 10 against 2 of the
+    18 listed peaks. NC have 2343 activated and 1001 deactivated voxels, ADHD 700 and 39. Every reading
+    and sample gives NC more under both measures.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - The group map is a one-sample t-test on each boy's mean contrast (O8, reading a), with the mask as
+    search volume (O10, reading a). The alternatives are shown.
+- claim: fig3b-adhd-greater-posterior-deactivation
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig3b-adhd-greater-posterior-deactivation
+  notes: No region holds. No voxel of the four regions lies in a passing deactivated cluster in ADHD,
+    while NC have 25 in the posterior cingulate, 47 in the precuneus and 4 in the postcentral gyrus. No
+    reading or sample gives ADHD more voxels in any of the four.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - The group map is a one-sample t-test on each boy's mean contrast (O8, reading a), with the mask as
+    search volume (O10, reading a). The alternatives are shown.
+- claim: table5-mfg-group-by-feedback
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table5-mfg-group-by-feedback
+  notes: Group by Feedback is not significant in l-MFG (F = 2.20, p = 0.147) or r-MFG (F = 1.13, p = 0.294).
+    No reading, sample or region definition reaches p < 0.05 (smallest 0.102). No effect with Reward is
+    significant in the main analysis (smallest p = 0.127).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+- claim: table5-meofc-group-reward-feedback
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table5-meofc-group-reward-feedback
+  notes: Neither the three-way interaction (F = 0.08, p = 0.776) nor Group by Reward (F = 1.09, p = 0.303)
+    is significant. The smallest p in any variant are 0.069 and 0.155. Only the Group effect is significant
+    (p = 0.008).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+- claim: table5-right-insula-three-way
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table5-right-insula-three-way
+  notes: The interaction is F(1,37) = 1.55, p = 0.221. The variants give 0.063 (2 s events) to 0.619.
+    The Feedback main effect, not significant in the paper, is here (p = 0.007).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+- claim: table5-other-frontal-no-effects
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:table5-other-frontal-no-effects
+  assumed: true
+  notes: The left anterior insula has a Reward main effect (F = 5.94, p = 0.020); its Feedback effect
+    has p = 0.063. MeFG has no effect (smallest p = 0.29) and r-AntOFC none (smallest 0.053, the three-way
+    interaction). In the wide sample none of the 18 effects is significant (smallest p = 0.055), which
+    would make the claim reproduced. Which boys were in the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak. MeFG and r-AntOFC have no such cluster
+    here and use a region of the printed volume grown around the printed peak, a rule set before any region
+    value was read.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+- claim: fig3c-mfg-group-difference-without-feedback
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig3c-mfg-group-difference-without-feedback
+  assumed: true
+  notes: NC exceed ADHD most in the two conditions without feedback in both regions. The differences are
+    0.573 and 0.439 without against 0.233 and 0.236 with feedback in l-MFG, and 0.555 and 0.543 against
+    0.407 and 0.370 in r-MFG. Only LR-noFB in r-MFG passes the corrected test (p = 0.005; l-MFG 0.122).
+    The order fails in l-MFG with movement regressors and in r-MFG in the boys closest to Table 1. The
+    Group by Feedback interaction behind it is not significant. Which boys were in the paper's sample
+    is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+- claim: fig3c-meofc-group-difference-small-reward-feedback
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig3c-meofc-group-difference-small-reward-feedback
+  notes: The groups do not differ in SR-FB (NC -0.72, ADHD -0.16, corrected p = 0.474; smallest in any
+    variant 0.131). ADHD deactivate least in SR-FB as the paper says, but NC deactivate most in SR-noFB
+    (-0.90). No condition has a significant difference (smallest p = 0.056).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+- claim: fig3c-right-insula-group-difference-large-reward-no-feedback
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig3c-right-insula-group-difference-large-reward-no-feedback
+  notes: In LR-noFB ADHD have 0.31 and NC 0.40, corrected p = 1.0, as in every variant. The largest difference
+    is in SR-FB (0.62 against 1.00, p = 0.89), not in LR-noFB.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+- claim: fig3c-six-frontal-group-differences
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig3c-six-frontal-group-differences
+  assumed: true
+  seed_sensitive: true
+  notes: Two of the six regions have a condition with corrected p < 0.05 (MeFG 0.045, r-MFG 0.005). MeOFC
+    (0.056), l-AntI (0.059), l-MFG (0.122) and r-AntI (0.891) do not. r-AntOFC has none (0.346), as in
+    the paper. Three are needed for partial. The variants give 0 to 4, and four of them reach three or
+    more. A development run outside this notebook, without a controlled registration seed, gave another
+    outcome, so the result is sensitive to the registration's random sampling. Which boys were in the
+    paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak. MeFG and r-AntOFC have no such cluster
+    here and use a region of the printed volume grown around the printed peak, a rule set before any region
+    value was read.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+- claim: rena-three-way-interaction
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:rena-three-way-interaction
+  assumed: true
+  notes: The interaction is F(1,37) = 0.83, p = 0.370, in the paper's direction (feedback changes the
+    measure in ADHD by +0.092 with large and +0.033 with small reward, in NC by +0.032 and +0.033). One
+    combination passes p < 0.10, 2 s events with outliers taken within group and condition (p = 0.059).
+    The open model settings are asked of the paper's authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+  - Outliers are taken over all values of a region (O11, reading a), the literal reading of the paper's
+    'fROI mean Beta value'. Outliers within group and condition are shown as a variant.
+- claim: rena-group-by-feedback
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:rena-group-by-feedback
+  notes: The interaction is F(1,37) = 0.62, p = 0.437. The smallest p in any variant is 0.115.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+  - Outliers are taken over all values of a region (O11, reading a), the literal reading of the paper's
+    'fROI mean Beta value'. Outliers within group and condition are shown as a variant.
+- claim: rena-group-by-reward
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:rena-group-by-reward
+  notes: The interaction is F(1,37) = 0.00, p = 0.980. The smallest p in any variant is 0.338.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+  - Outliers are taken over all values of a region (O11, reading a), the literal reading of the paper's
+    'fROI mean Beta value'. Outliers within group and condition are shown as a variant.
+- claim: rena-group-main-effect
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:rena-group-main-effect
+  notes: The measure is lower in ADHD in every condition (means 0.382 to 0.474 against 0.525 to 0.580
+    in NC), F(1,37) = 15.64, p = 0.0003. Every variant gives p < 0.02.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+  - Outliers are taken over all values of a region (O11, reading a), the literal reading of the paper's
+    'fROI mean Beta value'. Outliers within group and condition are shown as a variant.
+- claim: fig4a-adhd-highest-with-large-reward-feedback
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig4a-adhd-highest-with-large-reward-feedback
+  assumed: true
+  seed_sensitive: true
+  notes: Large reward with feedback has the highest mean in ADHD (0.474), barely above SR-FB (0.468).
+    It differs from LR-noFB by 0.092 with uncorrected p = 0.028, which is 0.11 after correction for four,
+    and not from SR-noFB (p = 0.30) or SR-FB (p = 0.86). Uncorrected, one test passes and the claim would
+    be partial. No variant gives all three. A development run outside this notebook, without a controlled
+    registration seed, gave another outcome, so the result is sensitive to the registration's random sampling.
+    Which boys were in the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+  - Outliers are taken over all values of a region (O11, reading a), the literal reading of the paper's
+    'fROI mean Beta value'. Outliers within group and condition are shown as a variant.
+  - Tests between conditions are corrected for four comparisons (O3, reading a), as the paragraph ends
+    with that correction. The notebook prints uncorrected p, to be multiplied by four.
+- claim: fig4a-nc-no-condition-differences
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig4a-nc-no-condition-differences
+  assumed: true
+  notes: No pair of conditions differs in NC, even before correction (smallest p = 0.135). The same holds
+    after correction in every variant but one, the boys closest to Table 1 with outliers within group
+    and condition, where LR-noFB and SR-FB differ (uncorrected p = 0.011, 0.04 after correction for four).
+    Which boys were in the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+  - Outliers are taken over all values of a region (O11, reading a), the literal reading of the paper's
+    'fROI mean Beta value'. Outliers within group and condition are shown as a variant.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+- claim: fig4a-group-differences-except-large-reward-feedback
+  outcome: partially_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig4a-group-differences-except-large-reward-feedback
+  assumed: true
+  seed_sensitive: true
+  notes: The groups differ in LR-noFB (corrected p = 0.0015) with NC higher. SR-noFB (0.077) and SR-FB
+    (0.069) do not pass, nor does LR-FB (0.316). All three pass in some variants (the 1-back block not
+    modelled, the boys closest to Table 1), which would be reproduced, and none with 8 mm spheres. A development
+    run outside this notebook, without a controlled registration seed, gave another outcome, so the result
+    is sensitive to the registration's random sampling. The open model settings are asked of the paper's
+    authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+  - Outliers are taken over all values of a region (O11, reading a), the literal reading of the paper's
+    'fROI mean Beta value'. Outliers within group and condition are shown as a variant.
+  - The outcome depends on this sample. Variants are a wider sample (21 and 22 boys, without the conditions
+    on prior diagnosis, other disorders and review) and the 17 and 17 boys of it closest to Table 1.
+- claim: fig4b-no-within-group-correlation
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig4b-no-within-group-correlation
+  notes: None of the eight correlations is significant, and all corrected p exceed 0.20 (smallest 0.928,
+    ADHD in SR-FB, r = 0.29). The smallest in any variant is 0.395.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+  - Outliers are taken over all values of a region (O11, reading a), the literal reading of the paper's
+    'fROI mean Beta value'. Outliers within group and condition are shown as a variant.
+  - Trials without a response are assumed to be left out of the rates (O2, reading a), as Figure 1's four
+    response types all need a decision. Counting them as errors is shown as a variant.
+- claim: all-trials-qualitatively-similar
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:all-trials-qualitatively-similar
+  notes: All six effects keep their significance and direction with all trials modelled, and region values
+    correlate at 0.89 to 0.94 with those from correct trials. Only the Group effect on the rescaled activity
+    is significant in either, so for the other five this says that they stay non-significant, not that
+    the paper's effects survive.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+  - Outliers are taken over all values of a region (O11, reading a), the literal reading of the paper's
+    'fROI mean Beta value'. Outliers within group and condition are shown as a variant.
+- claim: fig5a-right-spl-group-difference
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig5a-right-spl-group-difference
+  notes: No cluster passes in LR-noFB (smallest p[FWE] = 0.51). No passing cluster in any reading or sample
+    has a voxel in the right superior parietal lobule, where the largest t is 2.35.
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - The group contrasts are two-sample t-tests per condition (O9, reading a), the main test the claims
+    file names for the large-reward with feedback condition. The text says only that contrasts were looked
+    at in each condition, and a single Group by Reward by Feedback model is shown as the other reading.
+- claim: fig5c-left-temporal-group-difference
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig5c-left-temporal-group-difference
+  assumed: true
+  notes: No cluster passes in SR-FB with two-sample tests (smallest p[FWE] = 0.17). With one Group by
+    Reward by Feedback model (O9, reading b) a cluster of 217 voxels with ADHD higher passes at p[FWE]
+    = 0.024, with 46 voxels in the left superior and 53 in the left middle temporal gyrus and none in
+    medial temporal cortex. Under that reading the claim is reproduced. The group model is asked of the
+    paper's authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - The group contrasts are two-sample t-tests per condition (O9, reading a), the main test the claims
+    file names for the large-reward with feedback condition. The text says only that contrasts were looked
+    at in each condition, and a single Group by Reward by Feedback model is shown as the other reading.
+- claim: fig5-no-group-difference-large-reward-feedback
+  outcome: reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig5-no-group-difference-large-reward-feedback
+  assumed: true
+  notes: No cluster passes in LR-FB (smallest p[FWE] = 0.37, 94 voxels). The single factorial model gives
+    none either. Two pass when the correction is made over the whole brain and the mask applied after
+    it, one when the 1-back block is not modelled and one with movement regressors. Which boys were in
+    the paper's sample is asked of its authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - The group contrasts are two-sample t-tests per condition (O9, reading a), the main test the claims
+    file names for the large-reward with feedback condition. The text says only that contrasts were looked
+    at in each condition, and a single Group by Reward by Feedback model is shown as the other reading.
+  - The main test decides, as the criterion says. The mask as search volume is reading (a) of O10.
+- claim: fig5-group-differences-other-conditions
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig5-group-differences-other-conditions
+  assumed: true
+  seed_sensitive: true
+  notes: None of the three conditions has a passing cluster (smallest p[FWE] 0.51 in LR-noFB, 0.14 in
+    SR-noFB and 0.17 in SR-FB). With one Group by Reward by Feedback model two have one (SR-noFB 0.029,
+    SR-FB 0.024), and most other variants give one or two, which would be partial. None gives all three.
+    A development run outside this notebook, without a controlled registration seed, gave another outcome,
+    so the result is sensitive to the registration's random sampling. The group model is asked of the
+    paper's authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - The group contrasts are two-sample t-tests per condition (O9, reading a), the main test the claims
+    file names for the large-reward with feedback condition. The text says only that contrasts were looked
+    at in each condition, and a single Group by Reward by Feedback model is shown as the other reading.
+- claim: fig5-prefrontal-differences-restricted
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig5-prefrontal-differences-restricted
+  assumed: true
+  notes: No cluster passes in any condition in the main analysis, so none of the five regions is detected.
+    The variants detect 0 to 3. With 2 s events l-MFG, r-MFG and MeOFC are detected, which would be partial.
+    The insulae are detected in none. The open model settings are asked of the paper's authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - The group contrasts are two-sample t-tests per condition (O9, reading a), the main test the claims
+    file names for the large-reward with feedback condition. The text says only that contrasts were looked
+    at in each condition, and a single Group by Reward by Feedback model is shown as the other reading.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+  - Prefrontal cortex is taken as the superior, middle, inferior and medial frontal, orbital, rectal and
+    subcallosal gyri and the anterior cingulate of the Talairach Daemon labels, as the paper gives no
+    borders.
+- claim: fig5e-parietal-temporal-patterns
+  outcome: not_reproduced
+  notebook: reproduce_hammer_2015.ipynb
+  output: claim:fig5e-parietal-temporal-patterns
+  assumed: true
+  notes: Neither pair holds. The difference in r-AntI is largest in SR-FB (0.383) and not in LR-noFB (0.088),
+    and that in MeOFC in SR-noFB (0.655) and not in SR-FB (0.555). In the left temporal cluster it is
+    largest in SR-FB (1.128), as stated, but the cluster is far below threshold (p[FWE] = 1.0) and was
+    chosen in that condition, which favours it. In LR-noFB no voxel over p < 0.01 lies in the r-SPL, so
+    its pattern could not be measured. With movement regressors, and in the boys closest to Table 1, the
+    MeOFC difference is largest in SR-FB. The open model settings are asked of the paper's authors (findings).
+  deviations:
+  - The paper's 34 boys are not marked in the dataset and no set of 17 matches Table 1 exactly. Reading
+    (b) of O1 is assumed, every boy who meets the criteria of Participants, paragraphs 1 and 2 (19 ADHD
+    and 20 NC). ADHD also needs a prior diagnosis and no other disorder than the oppositional-defiant
+    and tic disorders the paper names.
+  - SPM8 was not run. Realignment, the GLM and the random field p-values are written in Python after SPM8's
+    algorithms; coregistration and normalisation use ANTs, to SPM8's MNI305 template.
+  - Each scan also holds a 1-back block that the paper does not mention. Its correct trials are assumed
+    to be a condition of their own in the model; leaving them unmodelled is shown as a variant.
+  - Main readings assumed for what the paper leaves open are zero-duration events (O4), correct fixation
+    trials only (O5) and no movement regressors (O6), the literal readings of Image preprocessing, step
+    vi. Each alternative is shown.
+  - The registration tool samples at random. All boys were run under the claim's seed only, as the pipeline
+    takes over 20 minutes per seed. The four other seeds were run for the registration of two boys, and
+    move brain voxels by a median of 0.3 to 1.0 mm.
+  - The group contrasts are two-sample t-tests per condition (O9, reading a), the main test the claims
+    file names for the large-reward with feedback condition. The text says only that contrasts were looked
+    at in each condition, and a single Group by Reward by Feedback model is shown as the other reading.
+  - Each region is the NC cluster within 8 mm of the Table 4 peak, a rule set before any region value
+    was read. Regions grown to the printed volume and 8 mm spheres are shown as variants.
+  - No cluster passes in the r-SPL or left temporal lobe here. In the temporal lobe the set of voxels
+    over p < 0.01 with most voxels in the region stands in for it. In the r-SPL there is none; the notebook
+    prints a set of 13 voxels outside the region, which is not used.
+findings:
+- kind: selection_undocumented
+  about: data
+  severity: major
+  output: finding-sample-unmarked
+  statement: Nothing in the dataset marks which subjects are the 34 boys (17 ADHD, 17 NC) of this paper,
+    one of the two papers dataset_description.json lists. 23 ADHD and 22 NC boys meet its basic criteria.
+    No set of 17 from them equals Table 1 in age, K-SADS-PL score, parent report and performance-IQ, and
+    thousands lie within one standard error of its means. Several results depend on which boys are taken.
+  notebook: reproduce_hammer_2015.ipynb
+- kind: other
+  about: data
+  severity: major
+  output: finding-ksads-encoding
+  statement: phenotype/ses-T1/ksads-pl.tsv, the table of K-SADS-PL symptoms and clinician summaries that
+    decides the groups, cannot be fetched from the address the archive lists for snapshot 1.2.0, which
+    answers HTTP 500. The same git object is in the dataset's GitHub mirror, with a matching hash.
+  notebook: reproduce_hammer_2015.ipynb
+- kind: format_error
+  severity: minor
+  output: finding-ksads-encoding
+  statement: phenotype/ses-T1/ksads-pl.tsv is not valid UTF-8. One byte (0xa0, position 6034) is a Latin-1
+    non-breaking space, so a strict UTF-8 reader fails on the file.
+  notebook: reproduce_hammer_2015.ipynb
+- kind: other
+  about: data
+  severity: minor
+  output: finding-volumes
+  statement: Every scan analysed holds 139 volumes, where the paper reports 145 images per scan. The bold
+    sidecar says that six volumes were discarded, which accounts for the difference. Event onsets fit
+    the images best when counted from the first volume kept, not from the first one discarded.
+  notebook: reproduce_hammer_2015.ipynb
+- kind: other
+  about: data
+  severity: minor
+  output: finding-one-back-block
+  statement: Each scan holds a 1-back block of 47 scored trials beside the 2-back block of 46 and two
+    fixation blocks, and the order of the task blocks varies between scans. The sidecar describes it.
+    The paper describes only the 2-back task between two fixation tasks, so anyone who models the scan
+    from the paper alone leaves a third of it unexplained.
+  notebook: reproduce_hammer_2015.ipynb
+- kind: metadata_error
+  severity: minor
+  output: finding-labels
+  statement: The events sidecar describes position BL as the bottom right corner and BR as the bottom
+    left corner, the reverse of what the codes abbreviate.
+  notebook: reproduce_hammer_2015.ipynb
+- kind: methods_unavailable
+  statement: Question for the authors. Which subjects of ds002424 are the 17 boys with ADHD and 17 controls
+    of this paper? A list of participant identifiers would settle it. This attempt took every boy who
+    meets the stated criteria.
+- kind: methods_unavailable
+  statement: Question for the authors. The scans hold a 1-back block that the paper does not mention.
+    Was it modelled in the first-level analysis, and how? This attempt gave its correct trials a condition
+    of their own.
+- kind: methods_unavailable
+  statement: Question for the authors. How were the group contrasts of Figure 5 computed, as a two-sample
+    t-test per condition or as contrasts in one Group by Reward by Feedback model? With two-sample tests
+    this attempt finds no group difference; with the single model it finds one in two of the three conditions
+    the paper names, among them a left temporal cluster at p[FWE] = 0.024.
+- kind: methods_unavailable
+  statement: Question for the authors. The paper does not say whether trials without a response counted
+    as errors, whether trials were modelled as events of zero or 2 s duration, whether all or only correct
+    fixation trials entered the baseline, whether realignment parameters were regressors, or whether outliers
+    of the rescaled network activity were judged over all values or within group and condition. Which
+    were used? Movement regressors, the event duration and the outlier rule change outcomes here.
