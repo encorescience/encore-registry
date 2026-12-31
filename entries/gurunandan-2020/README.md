@@ -45,7 +45,8 @@ reasoning and the differences from the paper's method.
 
 The laterality indices are the authors' own, from the datasets' `derivatives/` folders. They were
 not recomputed from the images. Eight outcomes depend on which outlying values are left out or which
-subjects are used; the notebook gives every claim's outcome and values under five selections. Two results
+subjects are used; the notebook gives the outcome and values of each of the 23 claims
+on these indices under five selections. Two results
 on Figure 5 (fig5ib-comprehension-production-dissociate and fig5iia-reading-speech-converge) also depend on
 how the data ellipses are fitted, which the paper does not say.
 
@@ -59,6 +60,6 @@ each session, and that the language mask covers both hemispheres.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/gurunandan-2020-01.yaml`](../../attempts/gurunandan-2020-01.yaml).
 
-- `reproduce_gurunandan_2020.ipynb`: the analysis. It takes under a minute.
+- `reproduce_gurunandan_2020.ipynb`: the analysis. It takes under a minute, and prints its own time.
 - `laterality.py`: loading of the indices, scores and events, and the measures and tests of the
   paper. Other notebooks on these datasets can import it.
