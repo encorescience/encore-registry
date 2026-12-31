@@ -1,0 +1,59 @@
+# Questions from attempt roumi-2023-01 (author revisions after verifier rounds 2 and 3, 2026-12-31) about
+# the claims file claims/roumi-2023.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: openneuro:ds004482
+paper: doi:10.7554/elife.84376
+questions:
+- claim: table1-habituation-negative-network
+  asked: 2026-12-31
+  question: The statement says that activation falls with complexity in a "smaller network", and the
+    criterion asks only that the four regions are found. Should the criterion also compare the number
+    of voxels with that of the positive network, or should "smaller" be left out of the statement?
+  passage: Results, A positive effect of complexity during sequence learning and tracking, paragraph 1,
+    "a reduction of activation with complexity was seen in a smaller network, mostly corresponding to
+    the default-mode network".
+  why: In the attempt the four regions are found, so the claim is reproduced, but the negative network
+    is the larger one (9651 against 2748 voxels). In the paper's Table 1 the clusters add up to 15862
+    voxels negative and 20762 positive.
+- claim: fig3s1-standard-trials-network
+  asked: 2026-12-31
+  question: The statement and the quoted passage say "much smaller", and the criterion asks only for
+    fewer voxels than in habituation. Should it ask for a ratio, for example at most half?
+  passage: Results, A positive effect of complexity during sequence learning and tracking, paragraph 2,
+    "The network of areas showing a positive complexity effect was much smaller than during habituation".
+  why: In the paper's tables the network on standard trials has about a quarter of the voxels. In the
+    attempt the ratio is close to 1, so rounding decides the outcome. The run verified in round 2 had
+    2715 against 2466 voxels (not reproduced), and the same code on another processor gives 2529
+    against 2748 (reproduced by the criterion). A network 8% smaller is not much smaller. Verifier round 3 agreed
+    with reproduced by the letter of the criterion only, and says that the wording decides the outcome.
+- claim: fig4-deviant-negative-network
+  asked: 2026-12-31
+  question: The paper says that the effects are bilateral for most of the regions. The statement and
+    the criterion leave this out. Should the regions the paper calls bilateral be required on both sides?
+  passage: Results, A negative effect of complexity on deviant responses, "bilateral postcentral gyrus
+    (with major peak in the ventral part), supramarginal gyrus (SMG), IPS, STG, posterior MTG, ventral
+    preCG, insula, SMA and middle cingulate gyrus, cerebellum (lobules VI, VIII, and vermis), right pars
+    triangularis of the IFG".
+  why: The attempt now prints the voxels on each side. All nine regions that are found have voxels on
+    both sides, so the outcome would not change.
+- claim: fig4-detected-deviants
+  asked: 2026-12-31
+  question: The paper says "bilateral" for this network as well, and the statement and the criterion
+    leave it out. Which of the regions does it apply to, and should they be required on both sides?
+  passage: Results, A negative effect of complexity on deviant responses, "concerned bilateral STG, MTG,
+    SMG/postcentral gyrus, insula, SMA, and middle cingulate gyrus".
+  why: In the attempt the temporal, supramarginal and insular parts have voxels on both sides. The
+    postcentral and middle cingulate parts have one voxel each and SMA has none. With both sides
+    required three of six regions would be found, still partially reproduced.
+- claim: fig7b-delay-with-complexity
+  asked: 2026-12-31
+  question: This claim is on the MEG dataset, openneuro:ds004483. Reading (b) takes the time at which the
+    projection reaches half of the distance from "its early maximum to its following minimum". How are the
+    two to be found in a curve with ripples? Is the minimum the first local minimum of the unsmoothed
+    curve, the lowest value that follows, or a minimum of a smoothed curve or of a least depth?
+  passage: Figure 7B legend, "The early brain response is classified as deviant but later as standard.
+    This projection time course is increasingly delayed as a function of sequence complexity".
+  why: The choice decides the outcome. With the first local minimum r = 0.84, p = 0.018 (reproduced by
+    the letter), but that minimum is often a ripple a few samples after the maximum, while the projection
+    is still positive. With the lowest value that follows r = 0.75, p = 0.051 (partially reproduced).
+    Verifier round 3 did not agree with reproduced, and the outcome is kept as partially reproduced.

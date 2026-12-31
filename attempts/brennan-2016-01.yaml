@@ -1,0 +1,1616 @@
+schema_version: 3
+id: brennan-2016-01
+datasets:
+- archive: openneuro
+  id: ds002322
+  version: 1.0.4
+  doi: 10.18112/openneuro.ds002322.v1.0.4
+  relation: primary
+paper: doi:10.1016/j.bandl.2016.04.008
+date: '2026-12-31'
+entry: brennan-2016
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52891524709
+inputs:
+- what: Harvard-Oxford cortical and subcortical probabilistic atlas (atlas_harvard_oxford.nii.gz and its labels),
+    the atlas the paper names in Methods 2.4.3
+  source: https://github.com/miykael/atlasreader at commit 093fe0f360941a89bcc3e019ffbe54c57fc083e5
+- what: Brain mask of the MNI ICBM 152 average, for the mask of the paper's footnote 3, as shipped in the nilearn
+    package pinned in the entry's lock file
+  source: https://github.com/nilearn/nilearn, the release pinned in entries/brennan-2016/requirements.lock.txt
+- what: SPM8's T1 template (templates/T1.nii), to which the authors' batch files normalise, for the variant
+    that preprocesses sub-38 here
+  source: https://github.com/spm/spm8 at commit 29d67c03ecd49bac7daca905c734aacc15dadc78
+outcomes:
+- claim: quiz-scores-above-chance
+  outcome: reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:quiz-scores-above-chance
+  measured:
+  - 10
+  - 7
+  - 12
+  - 0.0143
+  notes: With the paper's own cut of 7 applied, 24 participants have a median of 10 and a range of 7 to 12,
+    and P(7 or more by guessing) is 0.0143, all as the paper reports. This is 24 participants, where the paper
+    has 26. The lower end follows partly from the cut. Among all 26 deposited participants two score below
+    7 (range 5 to 12).
+  deviations:
+  - 24 participants. The 26 deposited are not the 26 the paper analysed; the paper's exclusion of scores below
+    7 (Results 3.1) is applied to them.
+- claim: table1-roi-timecourse-counts
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-roi-timecourse-counts
+  measured:
+  - 21
+  - 17
+  - 12
+  - 19
+  - 19
+  - 20
+  notes: In the adopted reading, with frequency and breaks orthogonal to Word Rate, LATL (21 against 23) is
+    within 10%, and RATL (17 against 22), LIFG (12 against 21), LPTL (19 against 24), LIPL (19 against 24)
+    and LPreM (20 against 24) are below. With neither orthogonal, reading (a), the counts are 21, 21, 16, 16,
+    15 and 11, and LATL and RATL are within 10%. With Word Rate alone they are 22, 22, 12, 21, 20 and 16, and
+    two are. No set of rules gives more than two of six under any covariates, and some give none. The paper
+    had 26 participants and there are 23 here. Against the paper's counts scaled by 23/26, LATL and LPreM are
+    within 10% in the adopted reading, and LATL and RATL under (a). Under (a) Word Rate correlates with word
+    frequency at 0.987 (variance inflation 43), so that localizer can hardly separate the two; under (b) the
+    inflation is 1.3. The authors picked peaks by eye, and their coordinates (Table S1) were not available.
+    Question for the paper's authors. Which covariates did the single participant localizer have, were frequency
+    and breaks orthogonal to Word Rate in it, and what were the centres in Table S1?
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - The atlas is the Harvard-Oxford probabilistic atlas in atlasreader, sampled at the image voxels.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: predictor-correlations
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:predictor-correlations
+  measured:
+  - 0.845
+  - -0.517
+  - 0.425
+  - 0.384
+  - 0.42
+  - 0.904
+  notes: 'No combination of readings gives all six values. In the adopted reading, with the syntactic predictors
+    and word frequency orthogonal to Word Rate, five of six are within 10% of the paper: 0.845 against 0.84,
+    -0.517 against -0.54, 0.425 against 0.45, 0.420 against 0.43 and 0.904 against 0.90. cfg.surp with 3gram.p
+    is 0.384 against about 0.45. With word frequency not orthogonal, four of six agree, as cfg.surp with word
+    frequency is then -0.082. The value -0.517 helped to choose the adopted reading, so it is not independent
+    support for it here. Before the syntactic predictors are orthogonalised one of six agrees. If frequency
+    is centred over words and not orthogonal, its correlation is -0.436. With clitics added to the word before,
+    four of six agree under either reading, and cfg.surp with word frequency is near zero under both (-0.007
+    and -0.031). So the match to -0.54 needs both word frequency orthogonal to Word Rate and the clitics left
+    out. Question for the paper''s authors. Was word frequency made orthogonal to Word Rate, as r = -0.54 suggests,
+    and how were clitics treated? Methods 2.4.2 says so for ''all syntactic predictors'' and is silent on word
+    frequency.'
+  deviations:
+  - Predictors are built from the authors' deposited word values. 31 clitics without a time are left out, three
+    cells with two values are summed, and missing values add nothing.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz to match
+    the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant. It changes no correlation by more than 0.003.
+  - Word frequency is taken as events at word offsets convolved with the HRF, as the criterion of fig4-cfg-surprisal-all-rois
+    assumes. All four combinations of the readings are run and give the same outcome. The measured values are
+    those of the adopted reading, syntactic predictors and word frequency both orthogonal to Word Rate.
+- claim: fig4-cfg-surprisal-all-rois
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig4-cfg-surprisal-all-rois
+  notes: In the adopted reading, reading (b) of the control predictors, CFG surprisal has an interval that
+    excludes zero, with a positive coefficient, in two of six regions, LATL (+0.903) and LPTL (+0.862). It
+    is not significant in RATL, LIFG, LIPL or LPreM. Under reading (a) it is significant in LATL, RATL, LPTL
+    and LPreM, but negative in RATL and LPreM. No joint reading gives all six regions, and every variant, with
+    serial correlation modelled or not, gives some. Question for the paper's authors. What were the region
+    centres (Table S1), the scale of the BOLD timecourses, and the filtering of the predictors, and were word
+    frequency and breaks orthogonal to Word Rate? The passages are Methods 2.4.2, 2.4.3 and 2.5; the notebook
+    shows how the readings differ, and reading (b) is assumed for the last.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: fig4-pos-ngrams-four-rois
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig4-pos-ngrams-four-rois
+  notes: Of the eight tests two are significant in the adopted reading, 2gram.p in LATL (+0.534) and in LPTL
+    (+0.547), both positive. Under reading (a) two are as well, 2gram.p and 3gram.p in LPTL. No joint reading
+    gives all eight. In LIPL, where the paper mentions no effect, both are significant and negative in the
+    adopted reading, and so is 3gram.p in LPreM. With serial correlation modelled none of the eight is significant
+    in the adopted reading, which would be not reproduced. Question for the paper's authors. What were the
+    region centres (Table S1), the scale of the BOLD timecourses, and the filtering of the predictors, and
+    were word frequency and breaks orthogonal to Word Rate? The passages are Methods 2.4.2, 2.4.3 and 2.5;
+    the notebook shows how the readings differ, and reading (b) is assumed for the last.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: fig4-cfg-node-counts-latl-lptl
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig4-cfg-node-counts-latl-lptl
+  notes: 'In the adopted reading cfg.td is significant in LPTL (+0.705) and neither count is in LATL. There
+    are also effects where the paper finds none: cfg.td in RATL (+0.654) and LIFG (+0.498), and cfg.bu, negative,
+    in LIFG and LIPL. Under reading (a) it is the other way round: cfg.td is significant in LATL (+0.411) and
+    neither count is in LPTL. No joint reading reproduces the claim. With serial correlation modelled the outcome
+    is the same in the adopted reading and not reproduced under (a). Question for the paper''s authors. What
+    were the region centres (Table S1), the scale of the BOLD timecourses, and the filtering of the predictors,
+    and were word frequency and breaks orthogonal to Word Rate? The passages are Methods 2.4.2, 2.4.3 and 2.5;
+    the notebook shows how the readings differ, and reading (b) is assumed for the last.'
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: fig4-mg-node-counts-four-rois
+  outcome: reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig4-mg-node-counts-four-rois
+  notes: 'In the adopted reading at least one MG node count is significant and positive in each of the four
+    regions: both in LATL, RATL and LPTL, and mg.td in LIFG (+0.549, interval +0.084 to +1.015). That is the
+    criterion''s second reading. The first, both counts in all four regions, is not met, as mg.bu is not significant
+    in LIFG (+0.382, interval -0.082 to +0.846). Both are also significant in LPreM, where the claim does not
+    place them. Under reading (a) both are significant in LATL and neither is elsewhere among the four, which
+    would be partially reproduced. The result is fragile. Only 3.1% of the joint readings under (b) give all
+    four regions, and none under (a). LIFG rests on 12 timecourses. Without sub-53, with serial correlation
+    modelled, or with regions from a localizer with Word Rate alone, it is partially reproduced. It holds with
+    sub-38 added, at mid-volume, and with clitics added. Question for the paper''s authors. What were the region
+    centres (Table S1), the scale of the BOLD timecourses, and the filtering of the predictors, and were word
+    frequency and breaks orthogonal to Word Rate? The passages are Methods 2.4.2, 2.4.3 and 2.5; the notebook
+    shows how the readings differ, and reading (b) is assumed for the last.'
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: table1-latl-markov
+  outcome: reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-latl-markov
+  notes: 'In the adopted reading both additions pass 0.0083 in LATL, in both orders: 3gram.l (p = 0.0029 in
+    order (a), 0.0028 in (b)) and 2gram.p (0.0006 and 0.0007). Added directly to the null model both pass too
+    (0.0028 and 0.0008). The coefficient of 3gram.l is negative; the criterion does not ask for a sign. Under
+    reading (a) neither passes (0.068 and 0.205 in order (a)), which would be not reproduced. The joint readings
+    disagree: under (b) 41.0% give neither, 40.2% one and 18.8% both. With serial correlation modelled neither
+    passes under either reading, which would be not reproduced, so this outcome is not firm. It holds with
+    regions from a localizer with Word Rate alone, without sub-53, with sub-38 and with clitics added. Question
+    for the paper''s authors. What were the region centres (Table S1), the scale of the BOLD timecourses, and
+    the filtering of the predictors, and were word frequency and breaks orthogonal to Word Rate? The passages
+    are Methods 2.4.2, 2.4.3 and 2.5; the notebook shows how the readings differ, and reading (b) is assumed
+    for the last.'
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: table1-latl-cfg
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-latl-cfg
+  notes: In the adopted reading adding cfg.surp improves the fit in LATL (chi-square 13.29, p = 0.0003) and
+    adding cfg.td does not (0.17, p = 0.676), in both orders. Under reading (a) it is cfg.td that passes in
+    order (a) (11.84, p = 0.0006) and cfg.surp that does not (2.49, p = 0.115), and in order (b) neither does.
+    So one of the two holds in order (a) either way, but not the same one. With serial correlation modelled
+    neither passes under either reading. With clitics added the outcome is the same in the adopted reading
+    and reproduced under (a). With regions from a localizer with Word Rate alone both pass in order (a), which
+    would be reproduced, and one does in order (b). Question for the paper's authors. What were the region
+    centres (Table S1), the scale of the BOLD timecourses, and the filtering of the predictors, and were word
+    frequency and breaks orthogonal to Word Rate? The passages are Methods 2.4.2, 2.4.3 and 2.5; the notebook
+    shows how the readings differ, and reading (b) is assumed for the last.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Assumption. Where the two orders of comparison disagree, order (a) is adopted, each model against the one
+    a letter before, as Table 1 says 'add' and Methods 2.6 residualises against all lower-level predictors.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: table1-latl-mg
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-latl-mg
+  notes: 'In the adopted reading adding mg.td does not improve the fit in LATL (chi-square 3.22, p = 0.073
+    in order (a); 2.94, p = 0.086 in order (b)). Its coefficient is positive. Under reading (a) it does in
+    both orders (p = 0.0057 and 0.00008), which would be reproduced. Few joint readings give the effect, 2.9%
+    under (b) and 4.1% under (a), nearly all in order (b) of the comparisons. The variants do not agree: with
+    serial correlation modelled the effect passes in the adopted reading in both orders, and without sub-53
+    in order (b) only. With regions from a localizer with Word Rate alone it passes in order (b) only. With
+    sub-38, at mid-volume and with clitics added it does not. This is the region result that bears most on
+    the paper''s main conclusion, and these data do not settle it, so the outcome is not firm. Question for
+    the paper''s authors. What were the region centres (Table S1), the scale of the BOLD timecourses, and the
+    filtering of the predictors, and were word frequency and breaks orthogonal to Word Rate? The passages are
+    Methods 2.4.2, 2.4.3 and 2.5; the notebook shows how the readings differ, and reading (b) is assumed for
+    the last.'
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: table1-ratl-pos-bigram-cfg-surprisal
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-ratl-pos-bigram-cfg-surprisal
+  notes: In the adopted reading neither 2gram.p (p = 0.215) nor cfg.surp (0.511) passes 0.0083 in RATL in order
+    (a), and 3gram.p (0.0014) and cfg.td (0.0001), which the paper does not find, do. Under reading (a) no
+    predictor passes; the nearest is cfg.surp (p = 0.016), with a negative coefficient. No joint reading gives
+    all of the claim; 24.4% give part of it under (b) and 49.2% under (a). Only one variant gives part of it,
+    mid-volume sampling in the adopted reading. Question for the paper's authors. What were the region centres
+    (Table S1), the scale of the BOLD timecourses, and the filtering of the predictors, and were word frequency
+    and breaks orthogonal to Word Rate? The passages are Methods 2.4.2, 2.4.3 and 2.5; the notebook shows how
+    the readings differ, and reading (b) is assumed for the last.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: table1-lifg-markov
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-lifg-markov
+  notes: 'In the adopted reading, with 12 timecourses, none of the three additions passes 0.0083 in LIFG: 2gram.l
+    p = 0.032, 3gram.l 0.013 and 2gram.p 0.366 in order (a), and none does in order (b). Under reading (a),
+    with 16 timecourses, 3gram.l passes in order (a) (p = 0.0043, negative) and just misses in order (b) (0.0085),
+    which would be partially reproduced in order (a). With sub-38 added one passes in the adopted reading too,
+    in order (a), and so does one with regions from a localizer with Word Rate alone, in both orders. So the
+    outcome is close to the threshold and rests on few participants. No joint reading gives all three; 69.5%
+    give some under (b) and 56.2% under (a). Question for the paper''s authors. What were the region centres
+    (Table S1), the scale of the BOLD timecourses, and the filtering of the predictors, and were word frequency
+    and breaks orthogonal to Word Rate? The passages are Methods 2.4.2, 2.4.3 and 2.5; the notebook shows how
+    the readings differ, and reading (b) is assumed for the last.'
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Assumption. Where the two orders of comparison disagree, order (a) is adopted, each model against the one
+    a letter before, as Table 1 says 'add' and Methods 2.6 residualises against all lower-level predictors.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: table1-lifg-no-hierarchical
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-lifg-no-hierarchical
+  notes: In the adopted reading adding cfg.td improves the fit in LIFG in order (a), the paper's test (chi-square
+    13.26, p = 0.0003, positive). cfg.bu (p = 0.014), cfg.surp (0.391), mg.bu (0.087) and mg.td (0.574) do
+    not. In order (b), shown as a variant, nothing passes. Under reading (a) cfg.bu (p = 0.00003, negative)
+    and cfg.td (0.0002) both pass in order (a), and also in order (b). 39.8% of the joint readings under (b)
+    and 29.7% under (a) find no such effect, as the paper does. So do, in the adopted reading, mid-volume sampling
+    and the model with serial correlation. Question for the paper's authors. What were the region centres (Table
+    S1), the scale of the BOLD timecourses, and the filtering of the predictors, and were word frequency and
+    breaks orthogonal to Word Rate? The passages are Methods 2.4.2, 2.4.3 and 2.5; the notebook shows how the
+    readings differ, and reading (b) is assumed for the last.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: table1-lptl-markov
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-lptl-markov
+  notes: In the adopted reading 2gram.p improves the fit in LPTL (chi-square 7.16, p = 0.0075, positive), and
+    2gram.l (p = 0.031) and 3gram.l (0.011) would pass without the correction but not with it. Under reading
+    (a) 2gram.l (p = 0.0003) and 3gram.l (0.0058, negative) pass and 2gram.p just misses (0.00997). With clitics
+    added all three pass in the adopted reading. With sub-38 added all three pass under (a), and the outcome
+    is the same as here in the adopted reading. With serial correlation modelled none passes under either reading.
+    Question for the paper's authors. What were the region centres (Table S1), the scale of the BOLD timecourses,
+    and the filtering of the predictors, and were word frequency and breaks orthogonal to Word Rate? The passages
+    are Methods 2.4.2, 2.4.3 and 2.5; the notebook shows how the readings differ, and reading (b) is assumed
+    for the last.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: table1-lptl-cfg
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-lptl-cfg
+  notes: In the adopted reading, in order (a), adding cfg.td improves the fit in LPTL (chi-square 13.20, p
+    = 0.0003) and adding cfg.surp does not reach 0.0083 (4.93, p = 0.026). In order (b) both pass (cfg.surp
+    p = 0.0045, cfg.td p = 0.0019), which would be reproduced. Under reading (a) neither passes in either order
+    (p = 0.226 and 0.026 in order (a)), which would be not reproduced. With serial correlation modelled the
+    outcome is the same in the adopted reading. With clitics added, or at mid-volume, both pass in the adopted
+    reading in both orders. Question for the paper's authors. What were the region centres (Table S1), the
+    scale of the BOLD timecourses, and the filtering of the predictors, and were word frequency and breaks
+    orthogonal to Word Rate? The passages are Methods 2.4.2, 2.4.3 and 2.5; the notebook shows how the readings
+    differ, and reading (b) is assumed for the last.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. Where the two orders of comparison disagree, order (a) is adopted, each model against the one
+    a letter before, as Table 1 says 'add' and Methods 2.6 residualises against all lower-level predictors.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: table1-lptl-mg
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-lptl-mg
+  notes: In LPTL adding mg.bu (p = 0.575) or mg.td (p = 0.972) does not improve the fit in the adopted reading,
+    and neither does under reading (a) (0.492 and 0.750). The coefficients are positive. No joint reading and
+    no variant gives any part of the claim.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4) of fig4-cfg-surprisal-all-rois,
+    in the localizer and the models. The r of -0.54 between cfg.surp and word frequency in Methods 2.5 comes
+    out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics that have no time left out;
+    with them added to the word before, (b) gives -0.03. Under (a) Word Rate and frequency correlate at 0.987.
+    The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors against this baseline') favours
+    (a), which is run too. The choice was changed from (a) after the first verification, when the outcomes
+    under both were known. Both give the same outcome. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - For each other detail the criteria list as open, the outcome is that of the first reading listed (localizer
+    with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre of Heschl's
+    gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved, correlated
+    random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5). All readings
+    are run and agree.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz to match
+    the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - The 31 clitics without a time in the annotations are left out, as the file gives them no time. The paper
+    does not say how it treated them. Adding them to the word before is shown as a variant.
+- claim: table1-lipl-lprem-cfg-surprisal-only
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-lipl-lprem-cfg-surprisal-only
+  notes: 'In the adopted reading adding cfg.surp improves the fit in neither LIPL (p = 0.851) nor LPreM (p
+    = 0.072). Other predictors do: 2gram.p (p = 0.0077) and cfg.bu (0.0005) in LIPL, both negative, and mg.bu
+    in LPreM (0.0002). Under reading (a) cfg.surp does not either (0.215 and 0.355), and cfg.bu does in LIPL,
+    with a negative coefficient. 74.2% of the joint readings under (b) and 78.9% under (a) give none of the
+    claim. Every variant agrees in the adopted reading; under (a) adding clitics without refitting the regions
+    gives part of it in order (a). Question for the paper''s authors. What were the region centres (Table S1),
+    the scale of the BOLD timecourses, and the filtering of the predictors, and were word frequency and breaks
+    orthogonal to Word Rate? The passages are Methods 2.4.2, 2.4.3 and 2.5; the notebook shows how the readings
+    differ, and reading (b) is assumed for the last.'
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: table1-mg-absent-outside-left-temporal
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-mg-absent-outside-left-temporal
+  notes: In the adopted reading adding mg.bu improves the fit in LPreM (chi-square 14.11, p = 0.0002, positive;
+    20 timecourses). No other of the eight tests passes; the next smallest p is 0.011 (mg.td in LPreM, negative).
+    Under reading (a), where LPreM has only 11 timecourses, none passes (smallest p = 0.022), which would be
+    reproduced; an absence with so few is weak evidence. 63.3% of the joint readings under (b) and 62.7% under
+    (a) find no effect. With serial correlation modelled no effect passes under either reading. With sub-38,
+    without sub-53, at mid-volume and with clitics added the effect stands in the adopted reading. Question
+    for the paper's authors. What were the region centres (Table S1), the scale of the BOLD timecourses, and
+    the filtering of the predictors, and were word frequency and breaks orthogonal to Word Rate? The passages
+    are Methods 2.4.2, 2.4.3 and 2.5; the notebook shows how the readings differ, and reading (b) is assumed
+    for the last.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known. The -0.54 concerns the predictors. The region outcomes
+    that differ between (a) and (b) do so only because the localizer then puts the regions elsewhere; with
+    the regions held fixed none changes.
+  - Assumption. For each other detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre
+    of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and 2.5).
+    All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3). Their preference for
+    anterior peaks with 'non-contiguity with posterior temporal activity' is not implemented.
+  - Serial correlation of the residuals is not modelled, as the criterion says. A first-order model is a variant.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    The paper does not say how it treated them. Adding them to the word before is shown as a variant.
+  assumed: true
+- claim: fig5-word-rate-localizer
+  outcome: reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig5-word-rate-localizer
+  notes: In the adopted reading, with frequency and breaks orthogonal to Word Rate, five positive clusters
+    survive correction, of 100 to 936 voxels, in the temporal and frontal lobes among others. All are on the
+    left, and the peak t is higher there (5.98 against 4.95), as in the paper. It holds with sound convolved
+    or not, at 2 and 3 mm, at mid-volume, without sub-53 and with sub-38. Under reading (a) two positive clusters
+    pass the voxel threshold, one left temporal (63 voxels) and one left frontal (56), and neither survives
+    correction (p = 0.108 and 0.163), which would be not reproduced. There Word Rate shares nearly all its
+    variance with word frequency (r = 0.987), so little is left to detect. Even so, sampled at mid-volume,
+    reading (a) also gives left temporal and left frontal clusters, which would be reproduced. The outcome
+    is conditional on how a sentence of Results 3.3, paragraph 1, is read ('including the language localizer
+    Word Rate predictor after being residualized against lower-level covariates'). If it means that Word Rate
+    was residualised against word frequency and breaks, that is reading (a). A question to a reader asks whether
+    the criterion should cite it. Question for the paper's authors. Were frequency and breaks orthogonal to
+    Word Rate in the whole brain model, was Word Rate itself residualised and against what (Results 3.3), and
+    where in the volume were predictors sampled?
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3 mm is
+    shown by resampling the betas.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and the
+    random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Assumption. Sound power is convolved with the HRF, reading (a), as all other predictors are.
+  - Assumption. Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4)
+    of fig4-cfg-surprisal-all-rois, in the localizer and the models. The r of -0.54 between cfg.surp and word
+    frequency in Methods 2.5 comes out under (b) (-0.52) and not under (a) (-0.08), but only with the 31 clitics
+    that have no time left out; with them added to the word before, (b) gives -0.03. Under (a) Word Rate and
+    frequency correlate at 0.987. The wording of Methods 2.4.2 ('We orthogonalize all syntactic predictors
+    against this baseline') favours (a), which is run too. The choice was changed from (a) after the first
+    verification, when the outcomes under both were known.
+  - Assumption. Results 3.3, paragraph 1, says of the three syntactic predictors 'They were entered into a
+    whole brain GLM along with non-syntactic control predictors, including the language localizer Word Rate
+    predictor after being residualized against lower-level covariates'. 'After being residualized' is taken
+    to go with 'They', as Methods 2.6 residualises those three 'against all lower-level predictors' and describes
+    no such step for word rate. If it goes with Word Rate, and the covariates include word frequency and breaks,
+    the map tests what reading (a) tests.
+  - Each voxel has its most probable cortical label in the Harvard-Oxford atlas, as the criterion names areas
+    and no probability.
+  - Assumption. The 31 clitics without a time in the annotations are left out, as the file gives them no time.
+    No variant with them added was run for the whole brain maps.
+  assumed: true
+- claim: fig5-pos-bigram-posterior-temporal
+  outcome: reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig5-pos-bigram-posterior-temporal
+  notes: Part-of-speech bigram surprisal has positive clusters in the posterior superior and middle temporal
+    gyri on the left (747 voxels, corrected p = 4.7e-13) and on the right (232 voxels, p = 1.7e-05, and 81
+    voxels, p = 0.029). Every reading and variant gives the same outcome.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3 mm is
+    shown by resampling the betas.
+  - Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4) of fig4-cfg-surprisal-all-rois.
+    Reading (a) is run and gives the same outcome.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and the
+    random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz to match
+    the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Each voxel has its most probable cortical label in the Harvard-Oxford atlas, as the criterion names areas
+    and no probability.
+  - The 31 clitics without a time in the annotations are left out, as the file gives them no time. No variant
+    with them added was run for the whole brain maps.
+- claim: fig5-pos-bigram-fusiform
+  outcome: reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig5-pos-bigram-fusiform
+  notes: 'Positive clusters reach into the fusiform gyrus on the right (93 of 359 voxels, corrected p = 1.2e-07)
+    and on the left (63 of 90 voxels, p = 0.017), in its occipital part. The left cluster is the weaker: with
+    images at 3 mm it has 30 voxels, below the limit of 50, and without sub-53 its corrected p is 0.066, which
+    would be partially reproduced. With sub-38 added it is stronger (112 voxels, p = 0.0046). Both readings
+    of the control predictors give the same outcome.'
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3 mm is
+    shown by resampling the betas.
+  - Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4) of fig4-cfg-surprisal-all-rois.
+    Reading (a) is run and gives the same outcome.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and the
+    random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz to match
+    the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Each voxel has its most probable cortical label in the Harvard-Oxford atlas, as the criterion names areas
+    and no probability.
+  - The 31 clitics without a time in the annotations are left out, as the file gives them no time. No variant
+    with them added was run for the whole brain maps.
+- claim: whole-brain-no-cfg-mg-effects
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:whole-brain-no-cfg-mg-effects
+  notes: At the threshold of the paper cfg.surp has one significant cluster, negative, in the right temporal
+    lobe (148 voxels, corrected p = 0.0012), and mg.td has a positive one in LIFG (97 voxels, p = 0.0068) and
+    a negative one in the right angular gyrus (71 voxels, p = 0.035). At 3 mm, where 50 voxels are a volume
+    3.4 times larger, there are none, but the authors' batch files write 2 mm. Both readings of the control
+    predictors give the same outcome, and so do all variants. Both signs are tested, as the paper says 'any
+    statistically reliable correlations'. Positive effects alone still give the mg.td cluster in LIFG.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3 mm is
+    shown by resampling the betas.
+  - Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4) of fig4-cfg-surprisal-all-rois.
+    Reading (a) is run and gives the same outcome.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and the
+    random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz to match
+    the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - The 31 clitics without a time in the annotations are left out, as the file gives them no time. No variant
+    with them added was run for the whole brain maps.
+- claim: fig5-cfg-surprisal-uncorrected-trends
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig5-cfg-surprisal-uncorrected-trends
+  notes: At voxel p < 0.01 cfg.surp has two positive clusters of 50 voxels or more. The larger (218 voxels,
+    peak at (52, -20, 58), corrected p = 0.168) lies beside the right central sulcus and may be the counterpart
+    of the paper's cluster, which has p = 0.277. It is mostly postcentral. Whether it spans the sulcus depends
+    on how voxels are labelled, which the criterion does not say. By the most probable label, the rule used,
+    none of its voxels is precentral. None has a precentral probability above 25% either; 46 have one above
+    0. Counting those would make the claim partially reproduced. The other cluster is mostly in the right insula.
+    No cluster of that size is in the left anterior temporal lobe under any labelling rule. The criterion also
+    lists no size limit as a reading. Under it the claim is partially reproduced in the adopted model, from
+    a left anterior temporal cluster of 13 voxels. With no limit and sound not convolved the two clusters that
+    then count as reproduced have 17 and 41 voxels, the second peaking well in front of the sulcus at (64,
+    8, 20); these are not convincing matches. Sampled at mid-volume there is a left anterior temporal cluster
+    of 97 voxels, so the claim is then partially reproduced with the limit too. Question for the paper's authors.
+    What cluster size was shown at p < 0.01, and by what rule was a cluster said to span the central sulcus?
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3 mm is
+    shown by resampling the betas.
+  - Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4) of fig4-cfg-surprisal-all-rois.
+    Reading (a) is run and gives the same outcome.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and the
+    random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at
+    0.5 Hz to match the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Assumption. The smallest cluster shown is 50 voxels, the paper's only stated extent (Methods 2.6).
+  - Assumption. Each voxel has its most probable cortical label in the Harvard-Oxford atlas. The criterion
+    names the gyri and no probability. Rules of any probability above 25% or 50% give the same outcome; above
+    0 it would be partially reproduced.
+  - The 31 clitics without a time in the annotations are left out, as the file gives them no time. No variant
+    with them added was run for the whole brain maps.
+  assumed: true
+- claim: whole-brain-mg-no-clusters-liberal
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:whole-brain-mg-no-clusters-liberal
+  notes: At voxel p < 0.01 mg.td has 18 positive clusters of 50 voxels or more, the largest 461 voxels, and
+    four have a corrected p below 0.05. Every reading and variant finds some.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3 mm is
+    shown by resampling the betas.
+  - Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4) of fig4-cfg-surprisal-all-rois.
+    Reading (a) is run and gives the same outcome.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and the
+    random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz to match
+    the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Assumption. A coherent cluster is one of at least 50 voxels, as the criterion says.
+  - The 31 clitics without a time in the annotations are left out, as the file gives them no time. No variant
+    with them added was run for the whole brain maps.
+  assumed: true
+- claim: whole-brain-frequency-lifg
+  outcome: reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:whole-brain-frequency-lifg
+  notes: 'Word frequency has a significant cluster in the pars triangularis of LIFG (100 voxels, corrected
+    p = 0.0146). The effect is negative: rarer words go with a stronger signal. It is fragile. With images
+    at 3 mm, or without sub-53, no cluster survives, which would be not reproduced. With sub-38 added there
+    is one (95 voxels, p = 0.017). Both readings of the control predictors give the same outcome.'
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image); sub-53
+    is used from volume 15 of a damaged file. A variant adds sub-38, preprocessed here with an affine fit to
+    SPM8's template and its reversed axis put right.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited SPM
+    batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names 'sound
+    power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3 mm is
+    shown by resampling the betas.
+  - Word frequency and prosodic breaks are made orthogonal to Word Rate, reading (b) of point (4) of fig4-cfg-surprisal-all-rois.
+    Reading (a) is run and gives the same outcome.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and the
+    random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz to match
+    the sampling rate of the collected data'. The start is SPM8's default (fmri_t0 = 1 in spm_defaults.m).
+    Mid-volume sampling is shown as a variant.
+  - Each voxel has its most probable cortical label in the Harvard-Oxford atlas, as the criterion names areas
+    and no probability.
+  - The 31 clitics without a time in the annotations are left out, as the file gives them no time. No variant
+    with them added was run for the whole brain maps.
+findings:
+- kind: format_error
+  severity: critical
+  versions:
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  - 1.0.3
+  - 1.0.4
+  notebook: reproduce_brennan_2016.ipynb
+  output: finding-sub53-damaged
+  statement: The preprocessed image of sub-53 (derivatives/sub-53/sub-53_task-alice_bold_preprocessed.nii.gz)
+    is damaged as deposited. It matches its registered MD5 but fails its own gzip check and decompresses to
+    600 bytes too many. Nibabel opens it without an error and returns volumes 11 to 14 scrambled and volumes
+    15 to 371 displaced (correlation with volume 5 is 0.46, where it should be above 0.99). Counted from the
+    end of the file, volumes 15 to 371 are intact.
+- kind: metadata_error
+  severity: major
+  notebook: reproduce_brennan_2016.ipynb
+  output: finding-volumes-not-discarded
+  statement: The README says the preprocessed images are high-pass filtered at 1/128 Hz and lack the first
+    10 volumes. They have all 372 volumes from the start of the scan, including the start-up transient (the
+    first volume of sub-18 is 39% above the mean), and keep slow drift (36% of the variance of a central block
+    in sub-18). Taking the README at its word places every event 20 s too early, as 20 s would be subtracted
+    from onsets that are already right.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_brennan_2016.ipynb
+  output: finding-missing-derivatives
+  statement: 'Three of 26 participants have no preprocessed image. sub-38 has the SPM batch file of its preprocessing
+    but not the image; sub-46 and sub-52 have neither. The batch file of sub-38 also differs from the others
+    and the paper: it smooths by 6 mm, not 3 mm, and realigns to the mean image.'
+- kind: selection_undocumented
+  about: data
+  severity: major
+  notebook: reproduce_brennan_2016.ipynb
+  output: finding-participants
+  statement: The 26 participants are not the 26 of the paper, though the README says the exclusions were applied.
+    sub-46 and sub-52 scored 6 and 5 of 12, below the cut of 7, and their stimulus onset is n/a. The other
+    24 are 13 women and 11 men, where the paper analysed 15 and 11, so two women it analysed are missing. sub-53
+    is 26 years old, outside the stated 18 to 24.
+- kind: data_missing
+  severity: minor
+  notebook: reproduce_brennan_2016.ipynb
+  output: finding-missing-derivatives
+  statement: The six movement parameters that every model of the paper uses are not deposited, nor are the
+    sound power predictor and the region centres. Movement can be estimated again from the raw images, and
+    sound power from the audio.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_brennan_2016.ipynb
+  output: finding-annotations
+  statement: code/annotations.tsv has no data dictionary, and some rows are irregular. 31 clitics have no time;
+    three cells of each n-gram column hold two values ('onto', 'Alice's', 'me'); 'suddenly' ends before it
+    starts (53.18 to 52.40 s); 15 words have a surprisal of exactly 0 (such as 'hole' after 'rabbit'); 'true'
+    is stored as TRUE with a log frequency of 0; and up to 38 values are missing in a column.
+- kind: paper_inconsistency
+  statement: Methods 2.4.2 says the syntactic predictors were made orthogonal to Word Rate, and does not say
+    how word frequency was treated. The reported correlation of cfg.surp with word frequency (-0.54) is matched
+    with the authors' values when frequency is made orthogonal too (-0.52), and not when it is left as it is
+    (-0.08) or only centred over words (-0.44). To the authors, was this done for word frequency and prosodic
+    breaks? This attempt assumes it was. It changes what Word Rate measures in the localizer and the whole
+    brain model, and seven outcomes. The match also needs the clitics that have no time left out; with them
+    added to the word before it is -0.03. With frequency orthogonal the Word Rate map has left temporal and
+    left frontal clusters, as in Figure 5. Without it no positive cluster survives correction in the main model
+    (start of volume sampling, sound convolved, 2 mm, 23 participants). One left temporal cluster does with
+    sound not convolved or with sub-38 added, and a left temporal and a left frontal one do at mid-volume.
+    Results 3.3, paragraph 1, may add that Word Rate itself was 'residualized against lower-level covariates',
+    which Methods 2.6 does not say. Was it, and against which predictors?
+- kind: methods_unavailable
+  statement: To the authors, where in each volume were the predictors sampled? Figure 2 says only 'sampled
+    at 0.5 Hz'. The start of the volume, SPM8's default, is assumed here. With word frequency and breaks not
+    orthogonal to Word Rate, and sound convolved, the start leaves the Word Rate map with no significant positive
+    cluster and the middle gives left temporal and left frontal ones; with both orthogonal, both do.
+- kind: methods_unavailable
+  statement: To the authors, how were the regions chosen and the regression models set up? Open are the covariates
+    of the single participant localizer, the choice among peaks (made by eye), how the 50% rule applies over
+    several gyri, whether the temporal pole counts, the scale of the BOLD timecourses, whether predictors were
+    filtered, whether sound power was convolved, whether word frequency and breaks were made orthogonal to
+    Word Rate, how clitics without a time were treated, and which model each comparison in Table 1 is made
+    against. Over the 4096 joint readings here, each in two comparison orders, 14 of the 15 claims on region
+    models have more than one outcome. Table S1 was not supplied and would settle the regions.
+- kind: methods_unavailable
+  statement: To the authors, how was head movement measured for the exclusion at 'an absolute threshold of
+    1 mm' (Methods 2.4.1), which excluded one participant? By the estimate here 14 of the 23 participants with
+    images move more than 1 mm from the first volume. None moves more than 1 mm from one volume to the next.
+- kind: metadata_error
+  severity: critical
+  versions:
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  - 1.0.3
+  - 1.0.4
+  notebook: reproduce_brennan_2016.ipynb
+  output: finding-sub38-reversed
+  statement: The raw functional image of sub-38 (sub-38/func/sub-38_task-alice_bold.nii.gz) is stored with
+    front and back reversed against its header. After a rigid fit to the participant's own T1 its mutual information
+    is 0.03 as deposited and 0.22 with that axis turned round. For each of the other 25 participants the image
+    as deposited fits better. Turning round left and right as well fits less well (0.18), and a left-right
+    reversal also lowers the fit in all six other participants tested, so the stored image appears to be a
+    mirror image. The T1 is not at fault, as it fits SPM8's template as deposited (0.26, and 0.11 reversed)
+    like the T1 images of six others. The functional image's header gives no sign of the reversal, and alignment
+    or normalisation that trusts the header goes wrong.
+verifications:
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The handover of the first version, the executed notebook with the conclusions and summary removed,
+    the helper module and the claims file, with the paper under paper/. The verifier tested helper functions
+    on synthetic data and read the archive's file list, the word annotations and some batch files. It did not
+    re-run the notebook.
+  results:
+  - claim: quiz-scores-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 17: median 10, range 7 to 12, P = 0.0143. This is on 24 of the paper''s 26 participants;
+      two women are not deposited.'
+    response: No change.
+  - claim: table1-roi-timecourse-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 21: LATL 21 and RATL 21 are within tolerance. LIFG 16, LPTL 16, LIPL 15 and LPreM 11 are
+      not. No uniform set of rules gives more than 2 of 6.'
+    response: No change of outcome. The measured counts are now those of reading (b), which is adopted. The
+      notebook prints the collinearity asked for (Word Rate with frequency r = 0.987 and variance inflation
+      43 under (a), 1.3 under (b)) and the counts scaled by 23/26. It now says that shares of readings are
+      not weights of evidence, and that the preference for peaks not contiguous with posterior temporal activity
+      is not implemented. Movement of more than 1 mm is still unexplained; no participant moves more than 1
+      mm between volumes.
+  - claim: predictor-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 19: 4 of 6 under (a, a), and 5 of 6 at best under (a, b). cfg.surp with 3gram.p is 0.384,
+      below the 0.405 limit.'
+    response: No change of outcome. The measured values are now those of reading (b). The notebook adds the
+      clitics variant under (b), which gives four of six, and word frequency centred and z-scored, and says
+      that -0.517 helped to choose the reading.
+  - claim: fig4-cfg-surprisal-all-rois
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 27: significant in LATL, RATL, LPTL and LPreM, but negative in RATL and LPreM. Not significant
+      in LIFG or LIPL.'
+    response: No change of outcome. It now rests on reading (b), with (a) beside it. Clitics added with the
+      regions refitted, serial correlation, and sub-38 added are run under both readings and give the same
+      outcome.
+  - claim: fig4-pos-ngrams-four-rois
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 29: 2 of 8 tests are significant, both in LPTL.'
+    response: No change of outcome under the adopted reading (b). The new variants under (b) show that with
+      serial correlation modelled it would be not reproduced, and the conclusion says so.
+  - claim: fig4-cfg-node-counts-latl-lptl
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 31: cfg.td is significant in LATL and nothing is in LPTL. cfg.bu is significant and negative
+      in LIFG and LIPL.'
+    response: No change of outcome. Under the adopted reading (b) it stays partially reproduced with serial
+      correlation modelled; only under (a) does that make it not reproduced.
+  - claim: fig4-mg-node-counts-four-rois
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 33: LATL only. All four regions are significant under (b), which gives reproduced.'
+    response: Outcome changed. Reading (b) of the control predictors is adopted, as the verifier argued, and
+      both readings stand side by side. The conclusion says that it is fragile, with the variants for serial
+      correlation, sub-53, sub-38 and clitics under both readings.
+  - claim: table1-latl-markov
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 36: p = 0.068 and 0.205 against 0.0083; reading (c) also fails. Under (b), p = 0.003 and
+      0.0006, which gives reproduced.'
+    response: Outcome changed. Reading (b) of the control predictors is adopted, as the verifier argued, and
+      both readings stand side by side. The serial correlation variant, now run under (b) too, gives not reproduced,
+      and the conclusion says so.
+  - claim: table1-latl-cfg
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 38: cfg.td p = 0.0006, cfg.surp p = 0.115. Under (b) the significant one is cfg.surp instead.
+      Order (b) under the adopted reading gives not_reproduced.'
+    response: No change of outcome. The clitics variant is run with the regions refitted and under (b), where
+      it stays partially reproduced. With serial correlation modelled it is not reproduced under both readings,
+      and the conclusion says so.
+  - claim: table1-latl-mg
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 40: p = 0.0057, b = +1.11. Under (b), p = 0.073, which gives not_reproduced. Only 3.5% of
+      joint readings reproduce it.'
+    response: Outcome changed. Reading (b) of the control predictors is adopted, as the verifier argued, and
+      both readings stand side by side. The conclusion gives the variants that still find the effect, serial
+      correlation modelled under (b) among them.
+  - claim: table1-ratl-pos-bigram-cfg-surprisal
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 42: 2gram.p p = 0.50. cfg.surp p = 0.016 and negative. Same outcome under (b).'
+    response: No change of outcome. Reading (b) is adopted, with (a) beside it.
+  - claim: table1-lifg-markov
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 44: only 3gram.l passes (p = 0.0043), with a negative coefficient. None passes under order
+      (b) or under point (4) reading (b).'
+    response: Outcome changed. Reading (b) of the control predictors is adopted, as the verifier argued, and
+      both readings stand side by side. With sub-38 added one of the three passes in order (a), and the conclusion
+      says that the outcome is close to the threshold.
+  - claim: table1-lifg-no-hierarchical
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 46: cfg.bu p = 0.00003 and cfg.td p = 0.0002. cfg.td is also significant under (b).'
+    response: No change of outcome. The conclusion says that with serial correlation modelled under (b) no
+      effect is found.
+  - claim: table1-lptl-markov
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 48: 2gram.l and 3gram.l pass, 3gram.l negatively. 2gram.p just misses (p = 0.00997).'
+    response: 'No change of outcome. Reading (b) is adopted. sub-38 is added as a variant, as the verifier
+      asked: under (a) all three then pass, and under (b) the outcome stays. Clitics added and serial correlation
+      are run under both readings.'
+  - claim: table1-lptl-cfg
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 50: p = 0.226 and 0.026. Under (b) it is partially reproduced in order (a) and reproduced
+      in order (b).'
+    response: Outcome changed. Reading (b) of the control predictors is adopted, as the verifier argued, and
+      both readings stand side by side. Order (a) is adopted where the orders disagree. Clitics added, with
+      regions refitted, gives reproduced under (b), and serial correlation leaves the outcome as it is.
+  - claim: table1-lptl-mg
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 52: p = 0.49 and 0.75. Not significant in any reading.'
+    response: No change of outcome. No reading and no variant, old or new, gives another.
+  - claim: table1-lipl-lprem-cfg-surprisal-only
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 54: cfg.surp p = 0.21 and 0.35. cfg.bu is significant in LIPL.'
+    response: No change of outcome. Reading (b) is adopted. Every variant under it agrees.
+  - claim: table1-mg-absent-outside-left-temporal
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 56: smallest p = 0.022. Under (b), mg.bu in LPreM has p = 0.0002, which gives not_reproduced.
+      The adopted LPreM has only 11 participants, so this absence is weak evidence.'
+    response: Outcome changed. Reading (b) of the control predictors is adopted, as the verifier argued, and
+      both readings stand side by side. LPreM now has 20 timecourses. The conclusion says that an absence with
+      11 is weak evidence, and that with serial correlation modelled no effect is found.
+  - claim: fig5-word-rate-localizer
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 61: no positive cluster survives (best corrected p = 0.108). Under all four (b) readings
+      there are temporal and frontal clusters with a left bias, which gives reproduced.'
+    response: Outcome changed. Reading (b) of the control predictors is adopted, as the verifier argued, and
+      both readings stand side by side. The collinearity of the localizer is printed, and the text now says
+      that start of volume sampling is SPM8's default, which was checked in spm_defaults.m.
+  - claim: fig5-pos-bigram-posterior-temporal
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 63: positive clusters on the left (k 747) and right (k 232 and 81), under every reading and
+      variant.'
+    response: No change. A variant with sub-38 gives the same outcome.
+  - claim: fig5-pos-bigram-fusiform
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 65: right k 359, left k 90 (p = 0.017). The left side is weak: p = 0.066 without sub-53,
+      and 3 mm gives partial.'
+    response: No change of outcome. The conclusion keeps the dependence on sub-53 and 3 mm. With sub-38 added
+      the left cluster has 112 voxels, p = 0.0046.
+  - claim: whole-brain-no-cfg-mg-effects
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 67: cfg.surp negative, p = 0.001. mg.td positive, p = 0.007, and negative, p = 0.035. 3 mm
+      gives reproduced, but the authors'' batch files write 2 mm.'
+    response: No change.
+  - claim: fig5-cfg-surprisal-uncorrected-trends
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 69: neither cluster is found at 50 voxels. With no size limit it is partial, from a 13-voxel
+      cluster. See problem 4.'
+    response: Outcome kept, and the labelling rule is now stated as an assumption. The notebook prints for
+      each cluster its extent and its voxels with precentral and postcentral probability above 0, 25 and 50%.
+      The large cluster has no voxel above 25% precentral, so rules of 25% and 50% give the same outcome; above
+      0 (46 voxels) it would be partially reproduced. The text says that the matches with no size limit are
+      not convincing.
+  - claim: whole-brain-mg-no-clusters-liberal
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 71: 18 clusters of at least 50 voxels, four of them with corrected p < 0.05. Same outcome
+      in every reading.'
+    response: No change.
+  - claim: whole-brain-frequency-lifg
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 73: one negative LIFG cluster, k 100, p = 0.0145. It is lost at 3 mm and without sub-53.'
+    response: No change of outcome. The conclusion now calls it fragile. With sub-38 added there is a cluster
+      (95 voxels, p = 0.017).
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the revised version with its conclusions and summary, the helper
+    module, the README, the claims file and this record, with the paper under paper/. The verifier read outputs
+    and code and did not re-run anything.
+  results:
+  - claim: quiz-scores-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps.
+    response: No change.
+  - claim: table1-roi-timecourse-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out, and the clitics are listed as an assumption.
+  - claim: predictor-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. The match to r = -0.54 also depends on dropping the clitics.
+      With clitics added, reading (b) gives -0.031, not -0.517. No text says this. 'Four of six agree under
+      either reading' omits that the frequency correlation falls to -0.031 under (b).
+    response: No change of outcome. The conclusion, the header, the README and finding 7 now say that the match
+      needs both reading (b) and the clitics left out. The text on the models no longer defends leaving them
+      out by the count of matched values, since that count is four against four under (a); the reason given
+      is that the file has no time for them.
+  - claim: fig4-cfg-surprisal-all-rois
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and is
+      the same in order (a).
+  - claim: fig4-pos-ngrams-four-rois
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+      Eight region outcomes change with serial correlation modelled. This is disclosed, but those outcomes
+      are not firm.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and is
+      the same in order (a). The summary now calls the outcomes that change with serial correlation not firm.
+  - claim: fig4-cfg-node-counts-latl-lptl
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and is
+      the same in order (a).
+  - claim: fig4-mg-node-counts-four-rois
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+      The six region outcomes that change do so because the localizer picks different spheres. The text never
+      says this. Eight region outcomes change with serial correlation modelled. This is disclosed, but those
+      outcomes are not firm. 'At least one MG node count' is the criterion's second reading. The first, both
+      counts in all four regions, fails because mg.bu in LIFG is not significant. The text does not say so.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and would
+      be partially reproduced. The notebook prints that this outcome changes when only the regions change,
+      and not when only the models change, and the text says so. The summary now calls the outcomes that change
+      with serial correlation not firm. The conclusion now says which reading holds and which fails.
+  - claim: table1-latl-markov
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+      The six region outcomes that change do so because the localizer picks different spheres. The text never
+      says this. Eight region outcomes change with serial correlation modelled. This is disclosed, but those
+      outcomes are not firm.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and is
+      the same in order (a). The notebook prints that this outcome changes when only the regions change, and
+      not when only the models change, and the text says so. The summary now calls the outcomes that change
+      with serial correlation not firm.
+  - claim: table1-latl-cfg
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+      Eight region outcomes change with serial correlation modelled. This is disclosed, but those outcomes
+      are not firm.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and would
+      be reproduced in order (a). The summary now calls the outcomes that change with serial correlation not
+      firm.
+  - claim: table1-latl-mg
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+      The six region outcomes that change do so because the localizer picks different spheres. The text never
+      says this. Eight region outcomes change with serial correlation modelled. This is disclosed, but those
+      outcomes are not firm.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and is
+      the same in order (a). The notebook prints that this outcome changes when only the regions change, and
+      not when only the models change, and the text says so. The summary now calls the outcomes that change
+      with serial correlation not firm.
+  - claim: table1-ratl-pos-bigram-cfg-surprisal
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and is
+      the same in order (a).
+  - claim: table1-lifg-markov
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+      The six region outcomes that change do so because the localizer picks different spheres. The text never
+      says this.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and would
+      be partially reproduced. The notebook prints that this outcome changes when only the regions change,
+      and not when only the models change, and the text says so.
+  - claim: table1-lifg-no-hierarchical
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+      Eight region outcomes change with serial correlation modelled. This is disclosed, but those outcomes
+      are not firm. The criterion itself fixes order (a).
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and is
+      the same in order (a). The summary now calls the outcomes that change with serial correlation not firm.
+  - claim: table1-lptl-markov
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+      Eight region outcomes change with serial correlation modelled. This is disclosed, but those outcomes
+      are not firm.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and is
+      the same in order (a). The summary now calls the outcomes that change with serial correlation not firm.
+  - claim: table1-lptl-cfg
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+      The six region outcomes that change do so because the localizer picks different spheres. The text never
+      says this.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and is
+      the same in order (a). The notebook prints that this outcome changes when only the regions change, and
+      not when only the models change, and the text says so.
+  - claim: table1-lptl-mg
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and is
+      the same in order (a).
+  - claim: table1-lipl-lprem-cfg-surprisal-only
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and is
+      the same in order (a).
+  - claim: table1-mg-absent-outside-left-temporal
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. Frequency and breaks orthogonal to Word Rate, reading
+      (b), is stated and reasonable, but the support is weaker than the text says. Start-of-volume sampling,
+      first-listed readings, and comparison order (a) where the orders disagree are stated and reasonable.
+      The six region outcomes that change do so because the localizer picks different spheres. The text never
+      says this. Eight region outcomes change with serial correlation modelled. This is disclosed, but those
+      outcomes are not firm.
+    response: No change of outcome. The assumption now says that the match to -0.54 also needs the clitics
+      left out. The outcome with regions from a localizer with Word Rate alone is printed on its own and is
+      the same in order (a). The notebook prints that this outcome changes when only the regions change, and
+      not when only the models change, and the text says so. The summary now calls the outcomes that change
+      with serial correlation not firm.
+  - claim: fig5-word-rate-localizer
+    agrees: true
+    outcome: reproduced
+    reason: My agreement is conditional. The assumption is incompletely stated. Results 3.3, paragraph 1, says
+      the predictors were entered 'along with non-syntactic control predictors, including the language localizer
+      Word Rate predictor after being residualized against lower-level covariates'. The sentence is ambiguous.
+      If it applies to Word Rate, the map tests Word Rate's unique effect, which is what reading (a) estimates.
+      Reading (a) gives not reproduced as adopted, and reproduced at mid-volume. The claims file, the notebook
+      and the record all omit this passage, and I missed it in round 1.
+    response: Outcome kept, and no change is proposed. The section now quotes the sentence and weighs it. 'After
+      being residualized' is taken to go with the three syntactic predictors, as Methods 2.6 describes that
+      step for them and for no other. The notebook shows that residualising Word Rate against sound, frequency
+      and breaks is the same as reading (a), and that residualising it against sound alone leaves (b) as it
+      is. The outcome is stated as conditional on this. The omission from the criterion is asked of a reader
+      in questions/brennan-2016.yaml, and the authors are asked in finding 7.
+  - claim: fig5-pos-bigram-posterior-temporal
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps.
+    response: No change.
+  - claim: fig5-pos-bigram-fusiform
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. The outcome changes at 3 mm. All 23 batch files write
+      2 mm, which settles that reading.
+    response: No change.
+  - claim: whole-brain-no-cfg-mg-effects
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. The outcome changes at 3 mm. All 23 batch files write
+      2 mm, which settles that reading.
+    response: No change.
+  - claim: fig5-cfg-surprisal-uncorrected-trends
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. 50 voxels, and the most probable label, are stated and
+      reasonable. The criterion lists 'no size limit' as a reading, and it gives partially reproduced in the
+      adopted model. Mid-volume sampling also gives partially reproduced. Neither outcome is stated.
+    response: No change of outcome. The conclusion and the notes now state both.
+  - claim: whole-brain-mg-no-clusters-liberal
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. 50 voxels is stated and reasonable.
+    response: No change.
+  - claim: whole-brain-frequency-lifg
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 25 as the result of the stated main reading. They match the printed verdicts and
+      the criteria as coded in judge and judge_maps. The outcome changes at 3 mm. All 23 batch files write
+      2 mm, which settles that reading.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Shown, yes. The MD5 matches, the gzip CRC check fails, and the stream is 600 bytes too long. nibabel
+      opens the file without an error. Counted from the end of the file, the sampled volumes from 15 to 371
+      correlate at 0.999 to 1.0. The same file key is printed for all five snapshots. `critical` is right.
+      A strict gzip check does reveal the damage, so it is not wholly hidden. But the usual reader returns
+      a full-size series without an error, with most volumes displaced.
+    response: Rating kept. No change.
+  - finding: 11
+    agrees: true
+    reason: Shown, yes for the mismatch. Not directly shown is that the functional image is the wrong one and
+      not the T1. The test only compares the two. Comparing each with the template would settle it. The T1's
+      key is not printed for the other versions. `critical` is right. The printed header directions give no
+      warning, and a rigid fit that trusts them fails. A visual check of the registration would reveal it.
+    response: Rating kept. The cell now compares the T1 of sub-38 and of six others with SPM8's T1 template.
+      All seven fit better as deposited (sub-38 0.262, and 0.108 reversed), so the functional image is the
+      wrong one. The functional images were not compared with the template in the notebook. Tried while preparing,
+      that fit chose the wrong direction for three of the six others. The T1's key is now printed and is the
+      same in all five snapshots.
