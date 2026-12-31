@@ -158,11 +158,14 @@ claims:
     activity that could distort the frequency data if not rejected
   criterion: Grand average waveform at Cz over all conditions, aligned to the probe (Figure S1 and its
     legend, which counts "two spikes" in the first 700 ms of the delay). The paper shows them and gives
-    no measure or ERP baseline. As a standard choice, a spike is a positive local maximum, and
-    prominence is its height above the higher of the two flanking minima. Reproduced when there are
-    two maxima between -6700 and -6000 ms whose prominence exceeds that of every maximum between
-    -6000 and 0 ms, partially reproduced when there is one. The baseline cannot change this, as it only
-    shifts the waveform.
+    no measure, ERP baseline or ERP filter. The rule used here is not the paper's and is recorded as an
+    assumption, a spike being a positive local maximum, and prominence its height above the higher of
+    the two flanking minima. Reproduced when there are two maxima between -6700 and -6000 ms whose
+    prominence exceeds that of every maximum between -6000 and 0 ms, partially reproduced when there is
+    one. The baseline cannot change this, as it only shifts the waveform. The filter can. The Methods
+    name the 1 Hz high-pass only for the time-frequency analysis, and the waveform of Figure S1 drifts
+    slowly over the whole delay, which such a filter would remove. It is judged without that
+    high-pass, and the waveform with it is shown.
 - id: figs2-s4-roi-topography
   statement: During the delay theta is maximal at Fz, alpha at the posterior channels and beta at the
     central channels.
@@ -170,13 +173,14 @@ claims:
   quote: theta (4–8 Hz) had the maximal power at Fz, alpha (9–14 Hz) at posterior channels (left, ...
     and beta (16–22 Hz) at central channels (C3, Cz, C4)
   criterion: Shared EEG method, for each of the 19 channels, averaged over all conditions and
-    participants. The paper picks the regions by eye from the maps and gives no test. "Maximal power" can
-    be read as (a) the largest baseline-normalized change in the direction the figures show,
-    an increase for theta and alpha (Figures S2, S3) and a decrease for beta (Figure S4), or (b) the
-    highest baseline-normalized power, signed, for all three. A band agrees when, for theta, Fz ranks
-    first, and, for alpha and beta, the mean of the region's channels is more extreme than the mean
-    of the channels outside it. Reproduced when all three bands agree under one reading,
-    partially reproduced when one or two do.
+    participants. The paper gives no test for the choice of regions and refers to the maps. "Maximal power"
+    is read as the largest baseline-normalized change in the direction the maps show, an increase for
+    theta and alpha (Figures S2, S3) and a decrease for beta (Figure S4, where the central channels are
+    the lowest during the delay). A band agrees when, for theta, Fz ranks first, and, for alpha and
+    beta, the mean of the region's channels is more extreme in that direction than the mean of the
+    channels outside it. This rule is not the paper's and is recorded as an assumption. Reproduced
+    when all three bands agree, partially reproduced when one or two do. The rank of every channel by
+    signed power is shown.
 - id: fig2-theta-task-performance-interaction
   statement: Theta power at Fz during the delay relates to working memory performance differently in the
     two tasks (Task by Performance interaction). The association is positive in the manipulation task and
@@ -298,7 +302,7 @@ claims:
     shown.
 - id: fig3-alpha-no-performance-effect
   statement: Posterior alpha power during the delay is not related to performance, neither as a main effect
-    nor in interaction with Task.
+    nor in interaction with Task, Load or Hemisphere.
   source: Results, Time-frequency analysis, paragraph 4; Figure 3; Supplementary Table S2
   quote: "No significant main effect (p = 0.359) or interactions with Performance (Task x Performance: p =
     0.454) were found in the alpha frequency band"
@@ -599,7 +603,8 @@ claims:
 - id: tables4-reliability-eeg
   statement: The EEG measures are internally consistent, with Cronbach's alpha of 0.94 to 0.97 for power
     in each task and overall, and of 0.83 to 0.89 for the difference between tasks.
-  source: Supplementary Table S4, rows alpha, beta and theta; Methods, Statistics, last paragraphs
+  source: Supplementary Table S4, rows alpha, beta and theta; Supplement, Reliability analysis; Methods,
+    Statistics, paragraph 8
   inferred: The numbers are only in Supplementary Table S4; the Methods only point to it.
   expected:
   - {quantity: "Cronbach's alpha, Retention, alpha power", value: 0.948, tolerance: 0.0948}
@@ -626,7 +631,8 @@ claims:
 - id: tables4-reliability-accuracy
   statement: Accuracy has a Cronbach's alpha of about 0.7 in each task and 0.77 overall, and of 0.51 for the
     difference between tasks.
-  source: Supplementary Table S4, rows accuracy; Methods, Statistics, last paragraphs
+  source: Supplementary Table S4, rows accuracy; Supplement, Reliability analysis; Methods, Statistics,
+    paragraph 8
   inferred: The numbers are only in Supplementary Table S4; the Methods only point to it.
   expected:
   - {quantity: "Cronbach's alpha, Retention, accuracy", value: 0.7, tolerance: 0.07}
@@ -636,3 +642,19 @@ claims:
   criterion: The method and the readings (a) and (b) of tables4-reliability-eeg, on correct or
     incorrect answers. Reproduced when all four values are within tolerance under one reading, partially
     reproduced when two or three are. Reading O4 is run.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - figs1-evoked-response-early-delay. The criterion called its spike rule a standard choice, but the rule can change the outcome and is not in the paper; it is now named an assumption.
+  - figs1-evoked-response-early-delay. The ERP filter was not named as open. The Methods give the 1 Hz high-pass for the time-frequency analysis only, and Figure S1 shows a slow drift that it would remove; the claim is now judged without it and the filtered waveform is shown.
+  - figs2-s4-roi-topography. Removed reading (b), highest signed power for all three bands. It differs from (a) only for beta, where it would count the reverse of Figure S4 (central channels lowest during the delay) as agreement. Signed ranks are still shown. The region against outside rule is now named an assumption, as the paper gives none.
+  - fig3-alpha-no-performance-effect. The statement named only the interaction with Task, while the Results and the Supplement report no significant interaction with Performance at all, as the criterion already tests; Load and Hemisphere added.
+  - tables4-reliability-eeg, tables4-reliability-accuracy. Source "last paragraphs" of Statistics made precise (paragraph 8), and the Supplement section that gives the method added.
+  - Open, not settled. The size of the effect codes and the scale of Load (O5) are not stated; the sign of Task is inferred from the directions in the Results, and for alpha by analogy with theta and beta.
+  - Open, not settled. The p of the alpha main effect of Performance is 0.359 in the Results and 0.395 in Table S2; the t of -0.85 fits 0.395. Both are recorded and neither changes the outcome.
+  - Open, not settled. The paper does not state the pairwise test and correction, the prior of the Bayes factors, the definition of the residual change score, the inputs of the alpha load regression, or the items of Cronbach's alpha. The criteria name these as open.
+  - Not claimed. The Hemisphere by Task interaction for alpha (Table S2, p < 0.001) appears only in the table, is not discussed, and is not a main finding.
+  - Not checked. The images of Figures 1 to 4 were not supplied; no expected value rests on them.
