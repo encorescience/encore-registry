@@ -1,0 +1,1062 @@
+schema_version: 3
+id: oosterwijk-2017-01
+datasets:
+- archive: openneuro
+  id: ds002547
+  version: 1.1.0
+  doi: 10.18112/openneuro.ds002547.v1.1.0
+  relation: primary
+paper: doi:10.1093/scan/nsx037
+date: 2026-12-31
+entry: oosterwijk-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52910770975
+inputs:
+- what: The gray-matter mask GrayMatter.nii.gz, the MNI152 2 mm brain and the Harvard-Oxford masks (unilateral)
+    of the authors' analysis package skbold. No measurements.
+  source: https://github.com/lukassnoek/skbold at commit 8f791d725ca0ed4c7519e6480bc5bb98433b2a7c
+- what: The paper's analysis code, read for details of the method that the claims file cites. No values
+    of it are used in the notebooks beyond the expected values of the claims file.
+  source: https://github.com/lukassnoek/SharedStates at commit 8be60c7cfe271ec3bbbcaa73b5a1da704feab1b7
+outcomes:
+- claim: fig3-self-above-chance
+  outcome: reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:fig3-self-above-chance
+  notes: Mean precision is 0.576, 0.567 and 0.660 for action, interoception and situation. None of 500
+    permutations reaches these values; the largest permuted means are 0.387, 0.375 and 0.380, and the
+    observed ones lie 16 to 23 permuted SDs above the permuted mean. All three classes pass both Bonferroni
+    thresholds under every reading, seed, quarter of the permutations and variant. With 500 permutations
+    p < 0.001 cannot be shown by counting; the distance in SDs says how far the scores are from chance.
+    In each class 19 of 20 subjects have a precision above 1/3. Over the five seeds precision is 0.576
+    to 0.583, 0.553 to 0.567 and 0.656 to 0.672.
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - The high-pass filter, confounds and derivatives are not given by the paper (O1 and O2). Four readings
+    were run, the base (100 s, nothing added) and one change at a time (no filter, six motion parameters,
+    temporal derivatives), and all give this outcome.
+  - 400 iterations a subject for the main reading and 300 for the others, where the paper ran 100 000.
+    The spread over five seeds gives the Monte Carlo error.
+  - 500 permutations of 20 iterations for the main reading and 60 for the others, where the paper has
+    1300 permutations and its code 1000 iterations in each. A shorter permutation run has a wider null,
+    which makes the test stricter. p below 0.001 cannot be shown by counting. Permuted fits use a looser
+    solver tolerance (0.05), whose effect is printed in the checks cell. The null was not repeated under
+    the four other seeds; its four quarters are given.
+- claim: fig3-self-precision-values
+  outcome: reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:fig3-self-precision-values
+  measured: [0.576, 0.567, 0.66]
+  notes: Precision is 0.576, 0.567 and 0.660, where the paper has 0.55, 0.55 and 0.67. All three are within
+    tolerance under the five seeds, the four readings and the code's order of steps. Situation has the
+    highest mean precision, and it is highest in 16 of 20 subjects. Without a high-pass filter the values
+    are higher (0.599, 0.605, 0.705) and still within tolerance. Over the five seeds action is 0.576 to
+    0.583, interoception 0.553 to 0.567, situation 0.656 to 0.672.
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - The high-pass filter, confounds and derivatives are not given by the paper (O1 and O2). Four readings
+    were run, the base (100 s, nothing added) and one change at a time (no filter, six motion parameters,
+    temporal derivatives), and all give this outcome.
+  - 400 iterations a subject for the main reading and 300 for the others, where the paper ran 100 000.
+    The spread over five seeds gives the Monte Carlo error.
+  - All claims on the self-to-other analysis use one analysis, with the seed of fig3-self-above-chance.
+- claim: fig3-cross-above-chance
+  outcome: reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:fig3-cross-above-chance
+  notes: Precision is 0.559, 0.549 and 0.548. None of 500 permutations reaches these values (largest permuted
+    means 0.400, 0.374, 0.389). All three classes pass both Bonferroni thresholds under every reading,
+    seed and variant. No subject lacks predictions of a class, so the treatment of an undefined precision
+    (V2) changes nothing here. p < 0.001 cannot be shown by counting 500 permutations. Over the five seeds
+    precision is 0.533 to 0.569, 0.534 to 0.549 and 0.537 to 0.548.
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - The high-pass filter, confounds and derivatives are not given by the paper (O1 and O2). Four readings
+    were run, the base (100 s, nothing added) and one change at a time (no filter, six motion parameters,
+    temporal derivatives), and all give this outcome.
+  - 400 iterations a subject for the main reading and 300 for the others, where the paper ran 100 000.
+    The spread over five seeds gives the Monte Carlo error.
+  - 500 permutations of 20 iterations for the main reading and 60 for the others, where the paper has
+    1300 permutations and its code 1000 iterations in each. A shorter permutation run has a wider null,
+    which makes the test stricter. p below 0.001 cannot be shown by counting. Permuted fits use a looser
+    solver tolerance (0.05), whose effect is printed in the checks cell. The null was not repeated under
+    the four other seeds; its four quarters are given.
+  - All claims on the self-to-other analysis use one analysis, with the seed of fig3-self-above-chance.
+- claim: fig3-cross-precision-values
+  outcome: not_reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:fig3-cross-precision-values
+  measured: [0.559, 0.549, 0.548]
+  notes: Precision is 0.559, 0.549 and 0.548, about 0.11 above the printed 0.45, 0.44 and 0.44. None of
+    the three is within tolerance under any seed, reading or variant. The difference is in the direction
+    of better decoding than the paper reports. Its cause is not established here; the preprocessing differs
+    from the paper's, and so do details the paper does not give. Over the five seeds action is 0.533 to
+    0.569, interoception 0.534 to 0.549, situation 0.537 to 0.548.
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - The high-pass filter, confounds and derivatives are not given by the paper (O1 and O2). Four readings
+    were run, the base (100 s, nothing added) and one change at a time (no filter, six motion parameters,
+    temporal derivatives), and all give this outcome.
+  - 400 iterations a subject for the main reading and 300 for the others, where the paper ran 100 000.
+    The spread over five seeds gives the Monte Carlo error.
+  - All claims on the self-to-other analysis use one analysis, with the seed of fig3-self-above-chance.
+- claim: figs5-self-recall
+  outcome: reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:figs5-self-recall
+  measured: [0.576, 0.556, 0.673]
+  notes: 'Recall is 0.576, 0.556 and 0.673 (paper 0.54, 0.55, 0.67), within tolerance under all five seeds,
+    and no permutation reaches it. Precision less recall is at most 0.012 in size. This rests on an assumption,
+    FEAT''s default high-pass filter of 100 s: without a filter recall for action is 0.601, just outside
+    its tolerance (0.594), which would make the claim partially reproduced. The readings with motion parameters
+    or derivatives agree with the main one. Over the five seeds action is 0.561 to 0.576, interoception
+    0.550 to 0.563, situation 0.673 to 0.692. Question for the paper''s authors, what high-pass cutoff,
+    confound regressors and derivatives did the first-level models have (O1 and O2)?'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    Without a filter the claim would be partially reproduced; the other readings agree.
+  - 400 iterations a subject for the main reading and 300 for the others, where the paper ran 100 000.
+    The spread over five seeds gives the Monte Carlo error.
+  - 500 permutations of 20 iterations for the main reading and 60 for the others, where the paper has
+    1300 permutations and its code 1000 iterations in each. A shorter permutation run has a wider null,
+    which makes the test stricter. p below 0.001 cannot be shown by counting. Permuted fits use a looser
+    solver tolerance (0.05), whose effect is printed in the checks cell. The null was not repeated under
+    the four other seeds; its four quarters are given.
+  - All claims on the self-to-other analysis use one analysis, with the seed of fig3-self-above-chance.
+  assumed: true
+- claim: figs5-cross-recall-action-situation
+  outcome: partially_reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:figs5-cross-recall-action-situation
+  measured: [0.597, 0.753]
+  notes: Recall for action (0.597) and situation (0.753) is above every one of 500 permutations, as claimed.
+    The value for situation is within tolerance of 0.72. The value for action is far above the printed
+    0.40, under every seed, reading and variant (0.520 to 0.598). Over the five seeds action is 0.578
+    to 0.597 and situation 0.747 to 0.757.
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - The high-pass filter, confounds and derivatives are not given by the paper (O1 and O2). Four readings
+    were run, the base (100 s, nothing added) and one change at a time (no filter, six motion parameters,
+    temporal derivatives), and all give this outcome.
+  - 400 iterations a subject for the main reading and 300 for the others, where the paper ran 100 000.
+    The spread over five seeds gives the Monte Carlo error.
+  - 500 permutations of 20 iterations for the main reading and 60 for the others, where the paper has
+    1300 permutations and its code 1000 iterations in each. A shorter permutation run has a wider null,
+    which makes the test stricter. p below 0.001 cannot be shown by counting. Permuted fits use a looser
+    solver tolerance (0.05), whose effect is printed in the checks cell. The null was not repeated under
+    the four other seeds; its four quarters are given.
+  - All claims on the self-to-other analysis use one analysis, with the seed of fig3-self-above-chance.
+- claim: figs5-cross-interoception-rarely-predicted
+  outcome: partially_reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:figs5-cross-interoception-rarely-predicted
+  measured: [0.208, 0.457]
+  notes: 'The pattern is the paper''s: over all subjects interoception is predicted least often (247 of
+    1800 trials) and situation most often (892), and the recall of interoception, 0.208, is below 1/3
+    and below every permuted value (0.261 to 0.403). It holds in part of the subjects only: interoception
+    is the least predicted class in 17 of 20, situation the most predicted in 13. Both values are outside
+    tolerance: recall is above the printed 0.14, and the share of interoception trials called situation
+    is 0.457 where the paper has 0.59. The readings, seeds and variant all give the same outcome. Over
+    the five seeds the recall is 0.197 to 0.208 and the share called situation 0.453 to 0.475.'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - The high-pass filter, confounds and derivatives are not given by the paper (O1 and O2). Four readings
+    were run, the base (100 s, nothing added) and one change at a time (no filter, six motion parameters,
+    temporal derivatives), and all give this outcome.
+  - 400 iterations a subject for the main reading and 300 for the others, where the paper ran 100 000.
+    The spread over five seeds gives the Monte Carlo error.
+  - 500 permutations of 20 iterations for the main reading and 60 for the others, where the paper has
+    1300 permutations and its code 1000 iterations in each. A shorter permutation run has a wider null,
+    which makes the test stricter. p below 0.001 cannot be shown by counting. Permuted fits use a looser
+    solver tolerance (0.05), whose effect is printed in the checks cell. The null was not repeated under
+    the four other seeds; its four quarters are given.
+  - All claims on the self-to-other analysis use one analysis, with the seed of fig3-self-above-chance.
+- claim: figs6-self-cross-uncorrelated
+  outcome: not_reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:figs6-self-cross-uncorrelated
+  notes: 'Self- and cross-analysis scores correlate at r = 0.48 (95% interval 0.05 to 0.76, p = 0.033),
+    where the paper has r = -0.04. All five seeds give p below 0.05 (r 0.47 to 0.61). This rests on the
+    assumed high-pass filter: without a filter r is 0.34 (p = 0.138), which would reproduce the absence,
+    while the readings with motion parameters or derivatives give p = 0.002 and 0.017. The result is close
+    to the threshold. A second run of the main reading with 300 iterations gives p = 0.071, and the rank
+    correlation of the main run has p = 0.077. The interval excludes the printed value of r in the main
+    run, but only just. Under the five seeds r is 0.48, 0.47, 0.61, 0.49 and 0.50 (p 0.033, 0.038, 0.004,
+    0.029, 0.026). Question for the paper''s authors, what high-pass cutoff, confound regressors and derivatives
+    did the first-level models have (O1 and O2)?'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    Without a filter the claim would be reproduced; the other readings agree with the main one.
+  - 400 iterations a subject for the main reading and 300 for the others, where the paper ran 100 000.
+    The spread over five seeds gives the Monte Carlo error.
+  - All claims on the self-to-other analysis use one analysis, with the seed of fig3-self-above-chance.
+  assumed: true
+- claim: figs6-cross-scores-two-groups
+  outcome: partially_reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:figs6-cross-scores-two-groups
+  notes: 'In the cross-analysis 14 subjects score above 0.45 and 1 at or below 0.333, where the criterion
+    asks for 3 in the low group. In the self-analysis 1 subject is at or below 0.333, where it asks for
+    none. The five seeds give the same outcome. It rests on the assumed design without confounds: with
+    motion parameters no subject falls in the low group, and the outcome would be not reproduced. The
+    dip test finds no sign of two modes in either distribution (a larger dip in 0.73 and 0.69 of uniform
+    samples). Under the five seeds 14, 16, 17, 15 and 16 subjects are above 0.45 and 1, 1, 2, 2 and 1
+    at or below 0.333; in the self-analysis 1, 0, 0, 1 and 1 are at or below 0.333. Question for the paper''s
+    authors, what high-pass cutoff, confound regressors and derivatives did the first-level models have
+    (O1 and O2)?'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    With motion parameters the claim would be not reproduced; the other readings agree with the main one.
+  - 400 iterations a subject for the main reading and 300 for the others, where the paper ran 100 000.
+    The spread over five seeds gives the Monte Carlo error.
+  - All claims on the self-to-other analysis use one analysis, with the seed of fig3-self-above-chance.
+  - Hartigan's dip test, a variant, is compared with 100 uniform samples.
+  assumed: true
+- claim: tables3-all-subjects-above-chance-self
+  outcome: not_reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:tables3-all-subjects-above-chance-self
+  notes: '19 of 20 subjects score above 0.374; the lowest of the 19 has 0.435. One, sub-08, scores 0.309,
+    below chance, and is the only subject whose own permutation p is above 0.05 (0.686). The outcome is
+    seed sensitive: sub-08 scores 0.286 to 0.335 over the five seeds, and two seeds put it just above
+    0.333, which makes the claim partially reproduced. It also rests on the assumed high-pass filter:
+    without a filter sub-08 scores 0.425 and the claim would be reproduced. The third notebook shows that
+    this subject''s runs match their own event files, so the low score is not a mix-up of files. The lowest
+    score under the five seeds is 0.309, 0.335, 0.334, 0.300 and 0.286, each time in sub-08. Question
+    for the paper''s authors, what high-pass cutoff, confound regressors and derivatives did the first-level
+    models have (O1 and O2)?'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    Without a filter the claim would be reproduced, with derivatives partially reproduced.
+  - 400 iterations a subject for the main reading and 300 for the others, where the paper ran 100 000.
+    The spread over five seeds gives the Monte Carlo error.
+  - 500 permutations of 20 iterations for the main reading and 60 for the others, where the paper has
+    1300 permutations and its code 1000 iterations in each. A shorter permutation run has a wider null,
+    which makes the test stricter. p below 0.001 cannot be shown by counting. Permuted fits use a looser
+    solver tolerance (0.05), whose effect is printed in the checks cell. The null was not repeated under
+    the four other seeds; its four quarters are given.
+  - All claims on the self-to-other analysis use one analysis, with the seed of fig3-self-above-chance.
+  assumed: true
+  seed_sensitive: true
+- claim: tables3-no-session-effect
+  outcome: not_reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:tables3-no-session-effect
+  notes: 'The 13 subjects tested in their first session score higher in the cross-analysis than the 7
+    tested in their second, by 0.157 (95% interval 0.054 to 0.259; t(18) = 3.21, p = 0.005). The sign
+    is the paper''s (t = 1.73), the size is larger. All five seeds give p of 0.007 or less. This rests
+    on assumptions about the design: without a high-pass filter p is 0.116 and with motion parameters
+    0.365, which would reproduce the absence; with derivatives p is 0.022. The code''s order of steps
+    gives p = 0.078. Under the five seeds the difference is 0.157, 0.158, 0.148, 0.178 and 0.162 (p 0.005,
+    0.003, 0.007, 0.002, 0.004). Question for the paper''s authors, what high-pass cutoff, confound regressors
+    and derivatives did the first-level models have (O1 and O2)? The group sizes in the criterion are
+    asked about in questions/oosterwijk-2017.yaml.'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    Without a filter or with motion parameters the claim would be reproduced; with derivatives it is not.
+  - 400 iterations a subject for the main reading and 300 for the others, where the paper ran 100 000.
+    The spread over five seeds gives the Monte Carlo error.
+  - All claims on the self-to-other analysis use one analysis, with the seed of fig3-self-above-chance.
+  - 13 subjects against 7, the split of participants.tsv and of the rows of Supplementary Table 3. The
+    criterion counts 14 and 6. A question to a reader asks about it.
+  assumed: true
+- claim: tables3-no-optimization-set-effect
+  outcome: not_reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:tables3-no-optimization-set-effect
+  notes: 'The 8 subjects outside the optimization set score higher than the 12 in it, by 0.128 (95% interval
+    0.021 to 0.236; t(18) = 2.50, p = 0.022). All five seeds give p below 0.05 (0.020 to 0.035). This
+    rests on assumptions about the design: the three other readings give p from 0.084 to 0.126 and would
+    reproduce the absence. The split is 12 against 8 because only 12 validation subjects have a second
+    session; the 13 against 7 of Supplementary Table 3 cannot be formed from the dataset. Under the five
+    seeds the difference is 0.128, 0.117, 0.118, 0.135 and 0.127 (p 0.022, 0.030, 0.035, 0.020, 0.028).
+    Question for the paper''s authors, what high-pass cutoff, confound regressors and derivatives did
+    the first-level models have (O1 and O2)?'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    Each of the three other readings would reproduce the claim.
+  - 400 iterations a subject for the main reading and 300 for the others, where the paper ran 100 000.
+    The spread over five seeds gives the Monte Carlo error.
+  - All claims on the self-to-other analysis use one analysis, with the seed of fig3-self-above-chance.
+  - 12 subjects against 8, where the criterion has 13 against 7. Only 12 validation subjects have a second
+    session in the dataset, and its subject numbers were shuffled, so the subject marked in the paper's
+    table cannot be told. The criterion names 12 against 8, the split of the authors' notebook, as a variant.
+  assumed: true
+- claim: figs7-other-to-self-precision
+  outcome: partially_reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:figs7-other-to-self-precision
+  measured: [0.456, 0.384, 0.576]
+  notes: Precision is 0.456, 0.384 and 0.576. All three classes are significant (none of 400 permutations
+    reaches them), as claimed. Interoception is within tolerance of 0.37; situation is above the printed
+    0.49; action is just outside its tolerance (0.451) under this seed and within it under three others.
+    Every seed and both variants give the same outcome. This analysis is run under reading (a) of O1 and
+    O2 only, which is an assumption. Over the five seeds action is 0.442 to 0.468, interoception 0.376
+    to 0.385, situation 0.550 to 0.580. Question for the paper's authors, what high-pass cutoff, confound
+    regressors and derivatives did the first-level models have (O1 and O2)?
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    The other readings were not run for this claim, as its criterion does not ask for them.
+  - 200 iterations a subject, and 400 permutations of 20 iterations, where the paper has 100 000 iterations
+    and 1000 permutations. p below 0.001 cannot be shown by counting. The null was not repeated under
+    the four other seeds; its quarters are given.
+  - Both other-to-self claims use one analysis, with the seed of figs7-other-to-self-precision.
+  assumed: true
+- claim: figs7-other-to-self-recall
+  outcome: partially_reproduced
+  notebook: within_subject_decoding.ipynb
+  output: claim:figs7-other-to-self-recall
+  measured: [0.28, 0.595, 0.434]
+  notes: Only one of the paper's three statements holds. Recall for interoception is 0.595 and significant.
+    Recall for action is 0.280, below the permuted mean (p = 0.9975), where the paper has 0.39 and significant.
+    Recall for situation is 0.434 and significant, where the paper has 0.36 and not. No value is within
+    tolerance. The classifier trained on the OF-task calls about half of the trials interoception (1233
+    of 2400). Every seed and both variants agree. This analysis is run under reading (a) of O1 and O2
+    only, which is an assumption. Over the five seeds action is 0.271 to 0.281, interoception 0.586 to
+    0.598, situation 0.415 to 0.447. Question for the paper's authors, what high-pass cutoff, confound
+    regressors and derivatives did the first-level models have (O1 and O2)?
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    The other readings were not run for this claim, as its criterion does not ask for them.
+  - 200 iterations a subject, and 400 permutations of 20 iterations, where the paper has 100 000 iterations
+    and 1000 permutations. p below 0.001 cannot be shown by counting. The null was not repeated under
+    the four other seeds; its quarters are given.
+  - Both other-to-self claims use one analysis, with the seed of figs7-other-to-self-precision.
+  assumed: true
+- claim: figs8-condition-average-self
+  outcome: reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:figs8-condition-average-self
+  measured: [0.631, 0.593, 0.813, 0.575, 0.7, 0.75]
+  notes: 'All six scores are significant at 0.05/3 with 1000 permutations, for the mean over folds and
+    for summed counts (largest p 0.006, recall of action), and all six values are within the printed intervals.
+    Two of the p-values are above the paper''s bound of 0.001. The outcome is seed sensitive: with seed
+    +2000 and 160 permutations recall of action has p = 0.0187, just above 0.0167, which makes the claim
+    partially reproduced. It rests on reading (a) of O1 and O2; the scores under the other readings are
+    printed for information. Under the five seeds p for recall of action, the largest of the six, is 0.0060,
+    0.0000, 0.0187, 0.0063 and 0.0063. Question for the paper''s authors, what high-pass cutoff, confound
+    regressors and derivatives did the first-level models have (O1 and O2)?'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - The condition model of the OF-task has a regressor for the cues. The dataset's README says that the
+    original analyses modelled the cues with a single regressor.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    The other readings were not run for this claim, as its criterion does not ask for them. The observed
+    scores under the other readings are printed.
+  - Folds follow file order, as in conditionwise_mvpa.py, so that each holds both runs of two subjects;
+    the legend does not say. Twenty random foldings are a variant.
+  - The correction for multiple tests, 0.05/3 per matrix, is the criterion's; the paper does not mention
+    one here.
+  - 1000 permutations for the claim's seed and 160 for each of the four others. The observed scores do
+    not depend on a seed.
+  assumed: true
+  seed_sensitive: true
+- claim: figs8-condition-average-cross
+  outcome: partially_reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:figs8-condition-average-cross
+  measured: [0.623, 0.9, 0.542, 0.805, 0.05, 0.89]
+  notes: Action and situation are significant in precision and recall, and recall of interoception (0.050)
+    is not, as claimed. Precision of interoception is significant, where the legend says it is not. It
+    is 0.900 as a mean over folds and 1.000 on summed counts, and it rests on 10 of 600 predictions. The
+    authors' notebook also prints p = 0.000 for this score. Five of six values are outside the printed
+    intervals, action recall most of all (0.805 against 0.475). Both readings and all seeds agree. It
+    rests on reading (a) of O1 and O2. Under every seed the p-values are 0 for five scores and 1 for recall
+    of interoception. Question for the paper's authors, what high-pass cutoff, confound regressors and
+    derivatives did the first-level models have (O1 and O2)?
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - The condition model of the OF-task has a regressor for the cues. The dataset's README says that the
+    original analyses modelled the cues with a single regressor.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    The other readings were not run for this claim, as its criterion does not ask for them. The observed
+    scores under the other readings are printed.
+  - Folds follow file order, as in conditionwise_mvpa.py, so that each holds both runs of two subjects;
+    the legend does not say. Twenty random foldings are a variant.
+  - The correction for multiple tests, 0.05/3 per matrix, is the criterion's; the paper does not mention
+    one here.
+  - 1000 permutations for the claim's seed and 160 for each of the four others. The observed scores do
+    not depend on a seed.
+  assumed: true
+- claim: figs3-optimization-self
+  outcome: reproduced
+  notebook: optimization_set.ipynb
+  output: claim:figs3-optimization-self
+  measured: [0.56, 0.542, 0.656]
+  notes: 'Precision is 0.560, 0.542 and 0.656 (paper 0.53, 0.54, 0.61), all within tolerance. The t-tests
+    against 0.333 give t(12) from 8.92 to 9.70, with p printed as 0.00000, below the paper''s bound of
+    0.0001. The five seeds and the T1w-space variant agree. It rests on two assumptions: reading (a) of
+    O1 and O2, and sub-21 as the thirteenth subject. Over the five seeds action is 0.553 to 0.568, interoception
+    0.528 to 0.554, situation 0.655 to 0.663. Question for the paper''s authors, what high-pass cutoff,
+    confound regressors and derivatives did the first-level models have (O1 and O2)?'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    The other readings were not run for this claim, as its criterion does not ask for them.
+  - Assumed, session 2 of sub-21 is the thirteenth optimization session. That subject has two sessions
+    and no validation session, and session 1 lacks a run. The dataset does not say which sessions formed
+    the set.
+  - 500 iterations for the claim's seed and 200 for the four others, where the paper has 100 000.
+  assumed: true
+- claim: figs3-optimization-cross
+  outcome: partially_reproduced
+  notebook: optimization_set.ipynb
+  output: claim:figs3-optimization-cross
+  measured: [0.505, 0.444, 0.479]
+  notes: 'Action (0.505, p = 0.003) and situation (0.479, p = 0.0002) are significantly above chance and
+    interoception is not (0.444, p = 0.179), as claimed. The values do not all match: situation is within
+    tolerance of 0.44, action is above 0.43, and interoception is above 0.33 and varies between subjects
+    from 0 to 1. The five seeds agree. Interoception is not at chance level so much as too variable to
+    tell: it is 0.11 above chance on average. It rests on the assumptions of the previous section. Over
+    the five seeds action is 0.502 to 0.513, interoception 0.438 to 0.468, situation 0.474 to 0.480; p
+    for interoception is 0.063 to 0.197. Question for the paper''s authors, what high-pass cutoff, confound
+    regressors and derivatives did the first-level models have (O1 and O2)?'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    The other readings were not run for this claim, as its criterion does not ask for them.
+  - Assumed, session 2 of sub-21 is the thirteenth optimization session. That subject has two sessions
+    and no validation session, and session 1 lacks a run. The dataset does not say which sessions formed
+    the set.
+  - 500 iterations for the claim's seed and 200 for the four others, where the paper has 100 000.
+  - The classifier and its seed are those of figs3-optimization-self.
+  assumed: true
+- claim: figs2-optimal-parameters
+  outcome: not_reproduced
+  notebook: optimization_set.ipynb
+  output: claim:figs2-optimal-parameters
+  notes: 'Under the claim''s seed none of the three steps run selects the paper''s option: the best cell
+    is no smoothing with a threshold of 2.25, the 2 s low-pass filter is ahead of none, and three test
+    trials are ahead of four. The fourth step (ICA) was not run, and could not change the outcome, as
+    two matches are needed. The options hardly differ. The margins of the best over the next are 0.0006,
+    0.0100 and 0.0052, the paper''s cell (5 mm, 2.25) is 0.009 behind the best, and each seed selects
+    another combination. The outcome is seed sensitive: with seed +3000, 5 mm is the best kernel, which
+    makes the claim partially reproduced. The data here do not single out a best setting, at 120 iterations
+    for the claim''s seed and 25 for the others. Under the five seeds 0, 0, 1, 1 and 1 of the three steps
+    match, and the best kernel and threshold are 0 mm and 2.25, 2 mm and 2.25, 2 mm and 2.0, 5 mm and
+    1.5, 0 mm and 2.0. Question for the paper''s authors, what high-pass cutoff, confound regressors and
+    derivatives did the first-level models have (O1 and O2)?'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    The other readings were not run for this claim, as its criterion does not ask for them.
+  - Assumed, session 2 of sub-21 is the thirteenth optimization session. That subject has two sessions
+    and no validation session, and session 1 lacks a run. The dataset does not say which sessions formed
+    the set.
+  - The fourth step (MELODIC and FIX) was not run. The paper does not describe how FIX was trained, and
+    neither program can be installed from a locked Python environment. The step cannot change the outcome
+    under the claim's seed, as at least two of four must match and none of the other three does.
+  - 120 iterations for the claim's seed and 25 for the others, where the Methods have 1000 and the legend
+    of Supplementary Figure 2 has 5000.
+  - Assumed, as the criterion states, that performance is the average over both analyses in every step,
+    and that options not under test are at their final values.
+  - The 2 s low-pass filter is a Gaussian with a sigma of 0.5 volumes, the convention of FEAT's filters.
+  assumed: true
+  seed_sensitive: true
+- claim: figs1-self-success-no-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: within_subject_decoding.ipynb
+  output: finding-no-ratings
+  notes: The subjects' ratings of the percentage of trials they executed successfully are not in snapshot
+    1.1.0. participants.tsv has sex, age and validation session only, the events files have onset, duration
+    and class, and there is no behavioural or phenotype file. They are not in the authors' code repository
+    (lukassnoek/SharedStates at 8be60c7c) either. The supplement prints means and standard errors only.
+- claim: figs1-other-success-interoception-lower
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: within_subject_decoding.ipynb
+  output: finding-no-ratings
+  notes: The subjects' ratings of the percentage of trials they executed successfully are not in snapshot
+    1.1.0. participants.tsv has sex, age and validation session only, the events files have onset, duration
+    and class, and there is no behavioural or phenotype file. They are not in the authors' code repository
+    (lukassnoek/SharedStates at 8be60c7c) either. The supplement prints means and standard errors only.
+- claim: fig4-weight-regions
+  outcome: partially_reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:fig4-weight-regions
+  notes: 'With the permuted average scaled to the paper''s 100 000 iterations, 14 of 16 regions are present
+    (4704 voxels); the insula and the occipital pole are missing. The five seeds give 11 to 14 regions
+    and the same outcome. This rests on two assumptions, the scaling and the averaging of signed weights
+    over iterations (as the code does). With the permuted average as computed at 1000 iterations 1 region
+    is present, and with absolute values taken before averaging none, both of which would be not reproduced.
+    The formula used for the scaling gives a null average close to the measured one (ratio 0.86) and nearly
+    the same map at the iterations run (50 voxels against 171, 1 region each). In the scaled map the t-value
+    mostly says whether a voxel''s weight differs from zero in enough subjects: the median voxel of the
+    map has a weight in 7 subjects, and one permuted run in place of the true one gives no voxel. Under
+    the five seeds 14, 13, 13, 13 and 11 regions are present. Question for the paper''s authors, what
+    high-pass cutoff, confound regressors and derivatives did the first-level models have (O1 and O2)?
+    A second question, how many permuted runs, of how many iterations, stood behind the average of Figure
+    4, and were absolute values taken before or after averaging over iterations?'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    The other readings were not run for this claim, as its criterion does not ask for them.
+  - Assumed, weights are averaged over iterations with their sign and made absolute afterwards, as in
+    the code (mvp_results.py). With absolute values first, the other reading of the Methods, no region
+    is present.
+  - Assumed, the permuted average is the one expected at the paper's 100 000 iterations, scaled from the
+    size of single permuted weights and the fraction of iterations that selected a voxel. The size of
+    a signed average of permuted weights falls as iterations are added, so that a null from few iterations
+    is too large. With the permuted average as computed one region is present, and the claim would be
+    not reproduced.
+  - 1000 iterations for the claim's seed and 400 for the others, with one permuted run a subject of the
+    same length. The paper gives neither the number of permuted runs nor their iterations.
+  - Weights are moved with the nonlinear transform (O6, reading a).
+  assumed: true
+- claim: fig5-self-action-vs-interoception
+  outcome: partially_reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:fig5-self-action-vs-interoception
+  notes: 'Four of six regions are present (AG, SMG, lOC, temporo-occipital MTG), in one cluster of 338
+    voxels; MFG and SFG are not. No other label is present. Eight of ten readings agree. It rests on the
+    assumed high-pass filter: without a filter no cluster survives, and the claim would be not reproduced.
+    Question for the paper''s authors, what high-pass cutoff, confound regressors and derivatives did
+    the first-level models have (O1 and O2)? A question on the combination of runs (O5) is among the findings.'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - FLAME1 and the random-field cluster correction are written in Python after FSL's published formulas.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    Without a filter the claim would be not reproduced; the other readings agree with the main one.
+  - Assumed, a fixed-effects average over the two SF runs before the group level (O5), standard FSL practice.
+    The paper does not say how runs were combined.
+  - Readings run, O1 and O2 one change at a time, O4 z = 2.7 and 2.58, O6 nonlinear and linear (the affine
+    part of the same transform, at the base design), ten in all.
+  assumed: true
+- claim: fig5-self-action-vs-situation
+  outcome: partially_reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:fig5-self-action-vs-situation
+  notes: 'Eleven of twelve regions are present. MFG has 11 voxels, below the 20 needed. Of the 40 labels
+    not named, 8 are present, so the map is not significant everywhere. It rests on the assumed design
+    without confounds: with motion parameters all twelve are present and the claim would be reproduced.
+    Eight of ten readings agree with the main one, itself included. Question for the paper''s authors,
+    what high-pass cutoff, confound regressors and derivatives did the first-level models have (O1 and
+    O2)? A question on the combination of runs (O5) is among the findings.'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - FLAME1 and the random-field cluster correction are written in Python after FSL's published formulas.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    With motion parameters the claim would be reproduced; the other readings agree with the main one.
+  - Assumed, a fixed-effects average over the two SF runs before the group level (O5), standard FSL practice.
+    The paper does not say how runs were combined.
+  - Readings run, O1 and O2 one change at a time, O4 z = 2.7 and 2.58, O6 nonlinear and linear (the affine
+    part of the same transform, at the base design), ten in all.
+  assumed: true
+- claim: fig5-self-interoception-vs-action
+  outcome: partially_reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:fig5-self-interoception-vs-action
+  notes: Precentral and postcentral gyri and the central operculum are present, the insula is not (0 voxels).
+    All ten readings agree. The combination of the two runs (O5) is an assumption. A question on the combination
+    of runs (O5) is among the findings.
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - FLAME1 and the random-field cluster correction are written in Python after FSL's published formulas.
+  - Assumed, a fixed-effects average over the two SF runs before the group level (O5), standard FSL practice.
+    The paper does not say how runs were combined.
+  - Readings run, O1 and O2 one change at a time, O4 z = 2.7 and 2.58, O6 nonlinear and linear (the affine
+    part of the same transform, at the base design), ten in all. All give this outcome.
+  assumed: true
+- claim: fig5-self-interoception-vs-situation
+  outcome: reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:fig5-self-interoception-vs-situation
+  notes: All twelve regions are present, among them the insula (557 voxels in the larger of its masks),
+    and 7 of the 41 labels not named. Nine of ten readings agree. Without a high-pass filter and at z
+    = 2.7 the ACC is missing, so the outcome rests on the assumed filter. Question for the paper's authors,
+    what high-pass cutoff, confound regressors and derivatives did the first-level models have (O1 and
+    O2)? A question on the combination of runs (O5) is among the findings.
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - FLAME1 and the random-field cluster correction are written in Python after FSL's published formulas.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    Without a filter and at z = 2.7 the claim would be partially reproduced; the other readings agree
+    with the main one.
+  - Assumed, a fixed-effects average over the two SF runs before the group level (O5), standard FSL practice.
+    The paper does not say how runs were combined.
+  - Readings run, O1 and O2 one change at a time, O4 z = 2.7 and 2.58, O6 nonlinear and linear (the affine
+    part of the same transform, at the base design), ten in all.
+  assumed: true
+- claim: fig5-self-situation-vs-others
+  outcome: partially_reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:fig5-self-situation-vs-others
+  notes: Twelve of thirteen regions are present in both contrasts; the hippocampus is not. The two maps
+    overlap (Dice 0.59). All ten readings agree. The combination of the two runs (O5) is an assumption.
+    A question on the combination of runs (O5) is among the findings.
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - FLAME1 and the random-field cluster correction are written in Python after FSL's published formulas.
+  - Assumed, a fixed-effects average over the two SF runs before the group level (O5), standard FSL practice.
+    The paper does not say how runs were combined.
+  - Readings run, O1 and O2 one change at a time, O4 z = 2.7 and 2.58, O6 nonlinear and linear (the affine
+    part of the same transform, at the base design), ten in all. All give this outcome.
+  assumed: true
+- claim: fig5-other-action-vs-interoception
+  outcome: reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:fig5-other-action-vs-interoception
+  notes: All ten regions are present, and 5 of the 38 labels not named. Nine of ten readings agree. Without
+    a high-pass filter and at z = 2.7 the IFG is missing, so the outcome rests on the assumed filter.
+    Question for the paper's authors, what high-pass cutoff, confound regressors and derivatives did the
+    first-level models have (O1 and O2)?
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - FLAME1 and the random-field cluster correction are written in Python after FSL's published formulas.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    Without a filter and at z = 2.7 the claim would be partially reproduced; the other readings agree
+    with the main one.
+  - The condition model of the OF-task has a regressor for the cues. The dataset's README says that the
+    original analyses modelled the cues with a single regressor.
+  - Readings run, O1 and O2 one change at a time, O4 z = 2.7 and 2.58, O6 nonlinear and linear (the affine
+    part of the same transform, at the base design), ten in all.
+  assumed: true
+- claim: fig5-other-action-vs-situation
+  outcome: reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:fig5-other-action-vs-situation
+  notes: All ten regions are present, and 6 of the 41 labels not named. Eight of ten readings agree. Without
+    a high-pass filter the frontal pole is missing, so the outcome rests on the assumed filter. Question
+    for the paper's authors, what high-pass cutoff, confound regressors and derivatives did the first-level
+    models have (O1 and O2)?
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - FLAME1 and the random-field cluster correction are written in Python after FSL's published formulas.
+  - Assumed, a high-pass filter of 100 s, no confound regressors and no temporal derivatives (O1 and O2,
+    reading a). The paper, supplement and code do not give them. 100 s is FEAT's default, and the Methods
+    name FEAT and report no change to it; they word the design as one double gamma regressor per trial.
+    Without a filter the claim would be partially reproduced; the other readings agree with the main one.
+  - The condition model of the OF-task has a regressor for the cues. The dataset's README says that the
+    original analyses modelled the cues with a single regressor.
+  - Readings run, O1 and O2 one change at a time, O4 z = 2.7 and 2.58, O6 nonlinear and linear (the affine
+    part of the same transform, at the base design), ten in all.
+  assumed: true
+- claim: fig5-other-interoception-vs-action
+  outcome: reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:fig5-other-interoception-vs-action
+  notes: The left frontal pole is present (934 voxels) under all ten readings. The paper's table lists
+    a single cluster; here there are three. The other two are in posterior cingulate and precuneus (1582
+    voxels) and in the medial frontal pole of both sides (309 voxels).
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - FLAME1 and the random-field cluster correction are written in Python after FSL's published formulas.
+  - The condition model of the OF-task has a regressor for the cues. The dataset's README says that the
+    original analyses modelled the cues with a single regressor.
+  - Readings run, O1 and O2 one change at a time, O4 z = 2.7 and 2.58, O6 nonlinear and linear (the affine
+    part of the same transform, at the base design), ten in all. All give this outcome.
+- claim: fig5-other-interoception-vs-situation
+  outcome: reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:fig5-other-interoception-vs-situation
+  notes: All seven regions are present under all ten readings, and 10 of the 46 labels not named under
+    the first.
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - FLAME1 and the random-field cluster correction are written in Python after FSL's published formulas.
+  - The condition model of the OF-task has a regressor for the cues. The dataset's README says that the
+    original analyses modelled the cues with a single regressor.
+  - Readings run, O1 and O2 one change at a time, O4 z = 2.7 and 2.58, O6 nonlinear and linear (the affine
+    part of the same transform, at the base design), ten in all. All give this outcome.
+- claim: fig5-other-situation-vs-others
+  outcome: partially_reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:fig5-other-situation-vs-others
+  notes: Ten of eleven regions are present in both contrasts; mPFC (frontal medial cortex or paracingulate
+    gyrus) is not. The two maps overlap (Dice 0.57). All ten readings give the same outcome; with motion
+    parameters the frontal pole is missing too.
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - FLAME1 and the random-field cluster correction are written in Python after FSL's published formulas.
+  - The condition model of the OF-task has a regressor for the cues. The dataset's README says that the
+    original analyses modelled the cues with a single regressor.
+  - Readings run, O1 and O2 one change at a time, O4 z = 2.7 and 2.58, O6 nonlinear and linear (the affine
+    part of the same transform, at the base design), ten in all. All give this outcome.
+- claim: fig5-other-interoception-no-insula
+  outcome: reproduced
+  notebook: standard_space_maps.ipynb
+  output: claim:fig5-other-interoception-no-insula
+  notes: 'At z = 2.7 no voxel of the insula is significant in either contrast. The highest z in the insula
+    is 3.06 over action and 3.74 over situation, and 114 voxels of the left insula exceed 2.7 over situation
+    before cluster correction, in clusters too small to survive or not joined to one that does. The absence
+    depends on the threshold: at z = 2.58, the variant, 82 voxels of the left insula are significant over
+    situation, which would count as present. In the SF-task the insula has 495 and 557 significant voxels
+    over situation.'
+  deviations:
+  - The images are the dataset's fMRIPrep 1.5.8 output in T1w space on the functional grid (MCFLIRT motion
+    correction, fieldmap-less distortion correction, one resampling), where the paper used FSL 5.0 in
+    native functional space (Methods, Preprocessing and single-trial modeling). Slice timing correction
+    is done after it, as fMRIPrep was run without.
+  - FEAT's model and FILM's prewhitening are written in Python after FSL's published methods, with voxels
+    grouped in 30 bins of autocorrelation. FSL was not run.
+  - Standard space is reached with the dataset's own fMRIPrep transform to MNI152NLin2009cAsym, resampled
+    to the 2 mm MNI152 grid, where the paper names FNIRT. The gray-matter mask and the atlas masks are
+    those of the authors' package, in FSL's MNI152 space.
+  - FLAME1 and the random-field cluster correction are written in Python after FSL's published formulas.
+  - The condition model of the OF-task has a regressor for the cues. The dataset's README says that the
+    original analyses modelled the cues with a single regressor.
+  - O1, O2 and O6 at their reading (a), as the criterion says.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The subjects' ratings of how many trials they executed successfully, collected after each
+    session (Supplementary Figure 1), are not in the snapshot. No file or column holds them, so the paper's
+    test that the tasks were equally feasible for the three classes cannot be repeated.
+  notebook: within_subject_decoding.ipynb
+  output: finding-no-ratings
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: 26 subjects are deposited and the paper reports 22. sub-10, sub-11, sub-14, sub-18 and sub-25
+    have no age and no validation session, and the files do not say why. The paper excluded one subject
+    for movement over 3 mm within runs, but none of the subjects outside the validation set moved more
+    than 1.31 mm within a run, so the exclusion cannot be identified.
+  notebook: within_subject_decoding.ipynb
+  output: finding-extra-subjects
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: Two sessions lack a run, although the README says that each session has two self-focused
+    runs and one other-focused run. sub-14 has no other-focused run, and session 1 of sub-21 has no second
+    self-focused run.
+  notebook: within_subject_decoding.ipynb
+  output: finding-missing-runs
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The events files name the class of a trial but not the sentence or the image shown. Each
+    sentence was shown more than once and each image under three cues, so repetitions of a stimulus cannot
+    be found, and trials cannot be kept apart by stimulus in cross-validation.
+  notebook: within_subject_decoding.ipynb
+  output: finding-no-stimulus
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The optimization sessions are not marked. The column validation_session gives the validation
+    session, and the other session of a subject with two is the optimization session for 12 subjects.
+    The paper has 13. sub-21 has two sessions and no validation session, and is taken here as the thirteenth.
+  notebook: within_subject_decoding.ipynb
+  output: finding-optimization-overlap
+- kind: paper_inconsistency
+  about: paper
+  statement: Supplementary Table 3 marks 13 validation subjects as part of the optimization set. The authors'
+    notebook check_session_confound.ipynb uses 12, and in the dataset 12 validation subjects have a second
+    session.
+  notebook: within_subject_decoding.ipynb
+  output: finding-optimization-overlap
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods say that the other-focused task had blocks of six images. The supplement's instruction
+    says five, and every block in the events files has five.
+  notebook: within_subject_decoding.ipynb
+  output: finding-block-length
+- kind: paper_inconsistency
+  about: paper
+  statement: Supplementary Figure 1 prints F(2, 17) for a one-way ANOVA of 20 subjects by 3 classes. The
+    authors' notebook uses scipy's f_oneway, whose error df is 57.
+- kind: paper_inconsistency
+  about: paper
+  statement: Supplementary Figure 8 says that all scores but those of interoception in the cross-analysis
+    have p < 0.001. The authors' notebook statistics_conditionaverage_mvpa.ipynb prints p = 0.098 for
+    action recall and p = 0.000 for interoception precision in the cross-analysis.
+- kind: paper_inconsistency
+  about: paper
+  statement: Supplementary Figure 7 counts 90 and 120 training trials for the two directions. The Methods
+    and the code leave 12 test trials out in each iteration, which gives 78 and 108.
+- kind: paper_inconsistency
+  about: paper
+  statement: Supplementary Figure 2 says 5000 iterations for the parameter search, the Methods 1000. The
+    univariate voxel threshold is printed as 0.005 (z = 2.7), but a one-sided p of 0.005 is z = 2.58.
+- kind: code_mismatch
+  about: paper
+  statement: main.py selects voxels before it standardizes them and scales each class mean by its standard
+    deviation, where the Methods standardize first. permute_other_self_analysis.py as deposited fits on
+    the self-focused data, so it does not show how the other-to-self permutations of Supplementary Figure
+    7 were made.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors, on the first-level models. What was the high-pass cutoff, were
+    motion parameters or other confounds added, and were temporal derivatives used? The Methods, supplement
+    and code do not say (O1 and O2). Eleven outcomes change with the answer in this attempt, among them
+    the three claims of absence about cross-analysis scores and whether every subject is above chance.
+  notebook: within_subject_decoding.ipynb
+  output: results
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors, on Figure 4. How many permuted runs, and of how many iterations,
+    stand behind the average that is subtracted from the weights, and were absolute values taken before
+    or after averaging over iterations? With signed averaging the size of the null falls as iterations
+    are added, so the map cannot be repeated without this number.
+  notebook: standard_space_maps.ipynb
+  output: claim:fig4-weight-regions
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors, on the group analysis of Figure 5. How were the two self-focused
+    runs of a subject combined (O5), was normalization to standard space nonlinear or linear (O6), and
+    was the voxel threshold z = 2.7 or p = 0.005 (O4)?
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors, on the statistics. Over how many tests was the Bonferroni correction
+    made (O3)? Both readings give the same outcomes here.
+  notebook: within_subject_decoding.ipynb
+  output: claim:fig3-self-above-chance
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors, on the parameter search of Supplementary Figure 2. How was FIX
+    trained, and what values did the number of test trials and the other options have during the first
+    step?
+  notebook: optimization_set.ipynb
+  output: claim:figs2-optimal-parameters
