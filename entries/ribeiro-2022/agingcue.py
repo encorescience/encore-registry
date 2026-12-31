@@ -39,7 +39,9 @@ paper or its Matlab code; "code" is github.com/CIBIT-ICNAS/2021_Ribeiro_BrainVar
 import os
 
 # Set before numpy is loaded: one thread, and the same instructions (AVX2) on every x86-64 machine with AVX2 or newer.
-FIXED_CPU = {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "OPENBLAS_CORETYPE": "Haswell",
+# OpenBLAS 0.3.34 (in numpy 2.5.2 and later) can crash with the Haswell kernels on AMD Zen 4 and 5 processors, unless
+# it is given an L2 size other than 1024 KB (OpenMathLib/OpenBLAS#6021). No effect on other processors.
+FIXED_CPU = {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_L2_SIZE": "2048",
              "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR", "NUMBA_CPU_NAME": "haswell"}
 os.environ.update(FIXED_CPU)
 import hashlib
