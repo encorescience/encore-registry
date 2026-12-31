@@ -14,15 +14,18 @@ Nothing is written to disk: each run is read into memory, reduced and dropped.
 
 import io
 import json
+import platform
 import time
 import urllib.request
 import warnings
 import zlib
+from pathlib import Path
 
 import mne
 import numpy as np
 import pandas as pd
 from sklearn.svm import SVC
+from threadpoolctl import threadpool_info
 
 mne.set_log_level("ERROR")
 
@@ -51,6 +54,15 @@ TRAIN_WINDOW = (131.0, 210.0)  # ms, code; the legend of Figure 8 rounds it to 1
 def seed(claim, extra=0):
     """The seed the protocol gives a claim."""
     return zlib.crc32(f"roumi-2023/{claim}".encode()) + extra
+
+
+def processor():
+    """The processor, and the kind of code OpenBLAS uses on it, as results at a threshold depend on them."""
+    info = Path("/proc/cpuinfo")
+    lines = info.read_text().splitlines() if info.exists() else []
+    model = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("model name")), platform.processor())
+    kinds = sorted({str(lib.get("architecture")) for lib in threadpool_info() if lib.get("internal_api") == "openblas"})
+    return f"processor: {model}; OpenBLAS code: {', '.join(kinds)}"
 
 
 # ---------------------------------------------------------------- files
