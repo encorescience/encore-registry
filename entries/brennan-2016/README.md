@@ -37,17 +37,25 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The region outcomes depend heavily on details the paper leaves open. The notebook runs every reading, and
-seven variants. One detail matters most: whether word frequency and prosodic breaks were made orthogonal to
-Word Rate. The outcomes above take them as orthogonal, since only then does the paper's correlation of -0.54
-between CFG surprisal and word frequency come out (-0.52, against -0.08). This was changed after the first
-verification, when the results of both readings were known. With the other reading seven outcomes would differ,
-among them the Word Rate map (not reproduced) and the Minimalist Grammar effect in LATL (reproduced). Modelling serial
-correlation, which the paper does not mention, would change eight region outcomes. The notebook's summary
-lists both. The attempt record, with the reasons and the differences from the paper's method, is
+seven variants. Two details matter most.
+
+- Serial correlation in the models, which the paper does not mention. Modelling it would change eight region
+  outcomes, the word trigram, part-of-speech bigram and Minimalist Grammar results in LATL among them.
+- Whether word frequency and prosodic breaks were made orthogonal to Word Rate. The outcomes above take them as
+  orthogonal. The paper's correlation of -0.54 between CFG surprisal and word frequency then comes out (-0.52,
+  against -0.08), though only with the clitics that have no time left out. This was changed after the first
+  verification, when the results of both readings were known. With the other reading seven outcomes would differ,
+  among them the Word Rate map (not reproduced) and the Minimalist Grammar effect in LATL (reproduced). The six
+  region outcomes among the seven differ only because the regions then lie elsewhere. The outcome for the Word
+  Rate map also depends on how an ambiguous sentence of Results 3.3 is read, which its section quotes.
+
+The notebook's summary lists these outcomes, and those with regions from a localizer with Word Rate alone. The
+attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/brennan-2016-01.yaml`](../../attempts/brennan-2016-01.yaml).
 
 Checks made: participants, scores and sex against the paper; file integrity; the volumes in the
-preprocessed images against the raw ones, for every participant; the raw images against the T1 images; the word annotations; the movement estimate on a volume moved by
+preprocessed images against the raw ones, for every participant; the raw images against the T1 images, and
+seven T1 images against a template; the word annotations; the movement estimate on a volume moved by
 known amounts; the shared clock, from auditory cortex; the mixed-model code against statsmodels.
 
 - `reproduce_brennan_2016.ipynb`: the analysis. It takes about a quarter of an hour, half of it reading images.

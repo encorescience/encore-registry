@@ -10,7 +10,8 @@ cites the paper; "paper" is a passage of the paper):
 - word frequency and prosodic breaks: point (4) of the same criterion leaves open whether they were made
   orthogonal to Word Rate too. Both readings are run through the localizer, the region models and the
   whole brain model: (a) "asis", not orthogonal, and (b) "orth", orthogonal. Reading (b) is adopted, an
-  assumption: it alone gives the paper's correlation of -0.54 between cfg.surp and word frequency (2.5).
+  assumption: of the two it alone gives the paper's correlation of -0.54 between cfg.surp and word frequency
+  (2.5), and only with the clitics that have no time left out.
 - sampling at the start of each volume: an assumption, as Figure 2 says only "sampled at 0.5 Hz". It is
   the default of SPM8, the paper's software (fmri_t0 = 1 in spm_defaults.m, github.com/spm/spm8 at commit
   29d67c0; SPM12 changed it to the middle of the volume).
@@ -320,10 +321,36 @@ def flip_fit(args):
         fit = ants.registration(fixed=_ants(w, h.get_best_affine()), moving=_ants(t1, a1),
                                 type_of_transform="Rigid")
         o, k = fit["warpedmovout"].numpy(), w > .3 * np.percentile(w, 98)
-        p = np.histogram2d(w[k], o[k], bins=32)[0]
-        p /= p.sum()
-        q = p.sum(1, keepdims=True) @ p.sum(0, keepdims=True)
-        out[name] = round(float((p[p > 0] * np.log(p[p > 0] / q[p > 0])).sum()), 3)
+        out[name] = _mutual(w[k], o[k])
+    return sub, out
+
+
+def _mutual(x, y):
+    """Mutual information of two sets of values, from a histogram of 32 by 32 bins."""
+    p = np.histogram2d(x, y, bins=32)[0]
+    p /= p.sum()
+    q = p.sum(1, keepdims=True) @ p.sum(0, keepdims=True)
+    return round(float((p[p > 0] * np.log(p[p > 0] / q[p > 0])).sum()), 3)
+
+
+def template_fit(args):
+    """Is a participant's T1 stored the right way round? Its fit to SPM8's T1 template.
+
+    Mutual information over the template's head after an affine fit, as deposited and with front and back
+    reversed. flip_fit() compares the EPI and the T1 only with each other; this says which of them is wrong.
+    """
+    import ants
+    F, sub = args
+    tpl = nib.Nifti1Image.from_bytes(fetch(SPM_T1))
+    ref = tpl.get_fdata().astype(np.float32)
+    head = ref > .3 * np.percentile(ref, 98)
+    t1, aff, _ = t1_image(F, sub)
+    front = int(np.abs(np.linalg.inv(aff)[:3, 1]).argmax())            # the array axis that runs front to back
+    out = {}
+    for name, w in (("as deposited", t1), ("front-back reversed", np.flip(t1, front))):
+        fit = ants.registration(fixed=_ants(ref, tpl.affine), moving=_ants(w, aff), type_of_transform="Affine",
+                                aff_random_sampling_rate=1.0)
+        out[name] = _mutual(ref[head], fit["warpedmovout"].numpy()[head])
     return sub, out
 
 
