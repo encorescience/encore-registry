@@ -7,7 +7,7 @@
 # Text read. The version of record from PubMed Central (PMC8794161, JATS flattened to text), in
 # paper/10.1371-journal.pone.0262718.txt: main text, Methods, Tables 1 to 3 and all legends. Of the
 # supplement, S1 Table and S2 Table were read in full; S1 Fig was supplied as a PDF and only its
-# legend was read (S1 Table holds its numbers). No PDF of the article was supplied, so Figures 3 to 6
+# legend was read (S1 Table holds its numbers). The check of this file viewed S1 Fig as well. No PDF of the article was supplied, so Figures 3 to 6
 # were viewed as the images that the paper's own R Markdown source renders (docs/AB-tDCS_paper_files
 # in the code repository, committed as "Adapt paper to match published version").
 #
@@ -80,7 +80,9 @@
 #    t2-learning-across-sessions.
 #
 # Left out. The sample sizes needed for given power or precision (84 and 134, Discussion) are
-# calculations with no data. The differences listed in S2 Table are methods.
+# calculations with no data. The differences listed in S2 Table are methods. The remark that AB
+# magnitude was on average smaller in study 2 than in study 1 (Discussion) is given as a consequence
+# of the change of lags, with no number or test.
 schema_version: 2
 paper: doi:10.1371/journal.pone.0262718
 claims:
@@ -549,9 +551,11 @@ claims:
   - study1-negative-correlation
   criterion: The replication Bayes factor for correlations of the paper's reference 40, with the posterior
     of the correlation in study 1 as the prior under Hr (Methods, Replication bayes factor). The text
-    does not give the prior behind that posterior. The code settles it, as repBfR0 (osf.io/v7nux) uses
-    its default, uniform from -1 to 1, and evaluates prior over posterior density at 0 with sample
-    sizes 33 and 39 (M5). 34 and 40 are shown as a variant. The original r comes from the study 1 data
+    does not give the prior behind that posterior. The code settles it, as the functions at
+    osf.io/v7nux use their default, uniform from -1 to 1. BF0r is the density at 0 of the posterior
+    after both studies, divided by the density at 0 of the posterior after study 1 alone. The code
+    gets it as 1/repBfR0, since repBfR0 returns the inverse ratio (BFr0), with sample sizes 33 and 39
+    (M5). 34 and 40 are shown as a variant. The original r comes from the study 1 data
     on OSF (doi:10.17605/OSF.IO/Y6HSF) or, failing that, from the paper as -.45. Reproduced when BF0r is
     within tolerance. Partially reproduced when it is outside but above 3, the lower limit of
     "moderate evidence" in the paper's scheme.
@@ -681,3 +685,27 @@ claims:
     89 sessions with a questionnaire, including those of excluded participants (S1 Fig legend; the
     appendix source applies no exclusion). Reproduced when both counts are within tolerance, tingling
     has the highest count in both sessions, and nausea, pain and dizziness have the three lowest.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - replication-bayes-factor. The criterion gave BF0r as prior over posterior density at 0. That
+    ratio is BFr0, about 0.10, and the paper's source inverts it (1/repBfR0 in AB-tDCS_paper.Rmd).
+    The criterion now states the ratio for BF0r. From the rounded printed correlations (-.45 and .02)
+    and sizes 33 and 39 it gives about 10.0, within tolerance of 9.66.
+  - Header, text read. Notes that S1 Fig was viewed in this check. Its intensity counts agree with
+    S1 Table where they are printed.
+  - Header, left out. Names the Discussion's remark that AB magnitude was smaller in study 2, which
+    had no claim and no stated reason for that.
+  - Open, not settled. pooled-lag3-comparable. The paper prints 0.64 as lag 3 accuracy in study 2,
+    and Table 1 contradicts it. The mean of all cells of Table 1 is 0.637, which supports reading (b),
+    but no code computes the number, so both readings stay.
+  - Open, not settled. t2-learning-across-sessions and t2-learning-stronger-anodal-first. The paper
+    does not say over which blocks, or by which measure, the change is taken. The readings stay as
+    listed.
+  - Open, not settled. t1-no-group-tdcs-effect. The paper names no term for an effect of tDCS on T1
+    accuracy. Both candidate terms are required, and both are in Table 3.
+  - Open, not settled. fig4-no-correlation-post. Its r and p are printed only inside Figure 4, and were
+    confirmed on the image in the code repository, not on the published figure.
