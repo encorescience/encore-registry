@@ -1,0 +1,603 @@
+schema_version: 3
+id: martinez-saito-2019-01
+datasets:
+  - archive: openneuro
+    id: ds003012
+    version: 1.0.4
+    doi: 10.18112/openneuro.ds003012.v1.0.4
+    relation: primary
+paper: doi:10.1111/ejn.14492
+date: '2026-12-31'
+entry: martinez-saito-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52946477361
+inputs:
+  - what: Initial preferred bids and the settings, starts and bounds of the model fits (src/main.py, src/optimization.py),
+      the update rules and likelihoods of the models (src/bidding_models.py, src/likelihood_functions.py),
+      the simulation script and the RL parameters fp[15] it uses, for a variant, and the behavioural table
+      of 47 subjects (data/data.csv), read only to find where the paper's counts come from.
+    source: https://github.com/mmartinezsaito/action-in-auctions at commit 6c4b22a92cc8f12b5aa38f1616baec51158fde63
+  - what: The Neuromorphometrics maximum probability labels distributed with SPM12 (tpm/labels_Neuromorphometrics.nii
+      and .xml), for the region names the paper uses.
+    source: https://github.com/spm/spm12 at commit 3085dac00ac804adb190a7e82c6ef11866c8af02
+outcomes:
+  - claim: transaction-rates
+    outcome: reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:transaction-rates
+    measured: [72.51, 91.48, 76.85, 49.17]
+    notes: With the 27 kept subjects the rates are 72.51% (1174 of 1619), SC 91.48%, NC 76.85% and BC
+      49.17%; with all 29 they are 72.00, 91.72, 76.72 and 47.50. All are within tolerance and ordered
+      SC > NC > BC, in 27 of 29 subjects too.
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+      - A bid that ties with the rival's is settled at random by the task program, so the outcome of 23
+        ties was taken from the authors' table.
+  - claim: first-bids-differ
+    outcome: reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:first-bids-differ
+    measured: [4.967, 5.104, 6.369]
+    notes: S1 with the bid of block 1 gives means 4.967, 5.104 and 6.369 MU, F(2,77) = 8.00, p = 0.0007.
+      The other three readings agree (p of 0.0003 to 0.0014, all means within tolerance).
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+  - claim: reaction-times-similar
+    outcome: reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:reaction-times-similar
+    measured: [11.2, 11.11, 11.79]
+    notes: The authors' rt column averages 11.20, 11.11 and 11.79 s (S1, 26 subjects with values) and
+      11.23, 11.05 and 11.77 s (S2, 28 subjects), with trial SDs of 3.6 to 3.9 s, as in the paper. It
+      starts at the lottery screen. The CHOICE stage alone, which the criterion names, lasts 3.81, 3.76
+      and 4.49 s and would not match. Within subjects BC takes 0.59 s longer than SC (paired t test, p
+      = 0.0006), so similar holds for the means only. Question for the authors, is the reported reaction
+      time counted from the lottery screen?
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+      - Assumed that the authors' rt column is the paper's reaction time, because its means and SDs are
+        the paper's. It includes the lottery and the jitter, while the Methods describe CHOICE as the
+        self-paced stage.
+      - The onset of the CHOICE stage is not logged and was rebuilt from the task program's timing (code/task-doubleauction.pcl
+        in the dataset).
+    assumed: true
+  - claim: fig1b-sc-bids-decrease
+    outcome: reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:fig1b-sc-bids-decrease
+    measured: -0.0263
+    notes: Per block the slope is -0.0205 (S1, p = 0.0007, outside tolerance) and -0.0259 (S2, p < 0.0001,
+      within). Per count of bids it is -0.0263 (S1, p = 0.0004, within) and -0.0325 (S2, outside).
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+  - claim: fig1b-bc-bids-increase
+    outcome: reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:fig1b-bc-bids-increase
+    measured: 0.0848
+    notes: Per block the slope is 0.0848 (S1) and 0.0853 (S2), both within tolerance, p < 1e-39 and larger
+      in size than the SC slope. Per count of bids it is 0.0997 and 0.1003, outside. The slope is positive
+      in 28 of 29 subjects.
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+  - claim: fig1b-nc-bids-trend
+    outcome: reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:fig1b-nc-bids-trend
+    measured: -0.013
+    notes: Per block the slope is -0.0130 (S1, p = 0.0038) and -0.0113 (S2, p = 0.020), within tolerance.
+      Per count of bids it is -0.0167 and -0.0147, outside.
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+  - claim: fig1c-adjustment-skew
+    outcome: reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:fig1c-adjustment-skew
+    notes: Skewness after an acceptance is -0.07 (a) and -0.28 (b) for S1 and -0.46 and -0.48 for S2;
+      after a rejection it is 0.12 and 0.12, and 0.24 and 0.23. S1 (a) has 592 decreases and 325 increases
+      after an acceptance, and 71 and 318 after a rejection. The skewness is small in S1.
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+  - claim: fig1c-adjustment-market-invariant
+    outcome: reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:fig1c-adjustment-market-invariant
+    notes: The counts have the claimed pattern in all three markets, under both pairings, for S1 and S2.
+      The skewness is less uniform; after a rejection it is negative in BC (-0.15 to -0.23) and positive
+      in SC and NC.
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+  - claim: fig3b-mdi-profit
+    outcome: reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:fig3b-mdi-profit
+    measured: 0.509
+    notes: S1 gives r = 0.509, p = 0.0067 (profit per bid) and 0.512 (per trial of 72). S2 gives r = 0.524,
+      p = 0.0035, 95% CI 0.195 to 0.747, the paper's values.
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+  - claim: table1-dl-beats-rl
+    outcome: reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:table1-dl-beats-rl
+    measured: [68.46, 78.56, 92.79, 204.1, 207.9, 207.02]
+    notes: S2 matches every value within 0.2 and each DL model is below each RL model. S1 has the same
+      order, with three of six values outside tolerance. The five seeds give BICs within 0.03 of each
+      other. With the printed update (M2) the learning rate is 0 and the BIC 97.31 for the leptokurtic
+      model and 93.55 for the Gaussian one. DL values are densities per MU and RL values probabilities
+      of 0.1 MU bins. With DL densities times 0.1 the BICs are 188.4, 198.5 and 212.7 for DL against 204.1
+      to 207.9 for RL, so two of the three DL models stay ahead.
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+      - Initial preferred bids are the pooled first bids typed in the paper's code (src/main.py), which
+        come from 47 subjects. With the 29 subjects' own first bids the BICs change by less than 1.
+  - claim: table1-best-model
+    outcome: reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:table1-best-model
+    measured: [0.529, 0.699, 0.803, 0.654, 0.381]
+    notes: S2 with the code's rule (M1), claim's own seed. The model has the lowest BIC of the six. Over
+      the five seeds alpha is 0.529 to 0.545, sigma_a 0.695 to 0.718, sigma_r 0.803 to 0.817, sigma_0
+      0.650 to 0.660 and k 0.378 to 0.386, all within tolerance. S1 gives alpha 0.587, just outside. With
+      the printed rule (M2) alpha is 0.
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+      - Initial preferred bids are the pooled first bids typed in the paper's code (src/main.py), which
+        come from 47 subjects. With the 29 subjects' own first bids the BICs change by less than 1.
+  - claim: dl-compliance-rate
+    outcome: not_reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:dl-compliance-rate
+    measured: [75.14, 83.67, 71.71]
+    notes: No reading passes. Reading (a) in S1, trial before only, gives 75.14, 83.67 and 71.71%, and
+      the last misses its lower bound of 71.76% by 0.05. Over the readings the rate after an acceptance
+      is 53 to 72%. The authors' own dl column (repeats comply after an acceptance and not after a rejection)
+      gives 72.26, 75.00 and 71.14% in S2. The code's 47-subject table gives 1586 of 2115, 453 of 594
+      and 1133 of 1521, which is 74.49% after an acceptance; the paper prints 1133/1421 and 79.73%. The
+      miss lies mostly with that number. Question for the authors, is 1421 a misprint for 1521?
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+      - The dl column of the authors' table was run beside the criterion's readings and does not decide.
+  - claim: fig3c-compliance-profit
+    outcome: reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:fig3c-compliance-profit
+    measured: 0.38
+    notes: No compliance reading matches the rates of dl-compliance-rate, so all were run. S2 with (a)
+      gives r = 0.380, p = 0.042 (last bid) and 0.400, p = 0.032 (trial before), and (c) with M1 0.399,
+      p = 0.032, all inside the interval. The authors' dl column gives r = 0.466, p = 0.011 and 95% CI
+      0.120 to 0.711, the paper's values. Reading (b) gives 0.13 to 0.25, not significant. S1 with (a)
+      gives 0.35 to 0.36, p of 0.065 to 0.076.
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+  - claim: fig2b-dl-learns-faster
+    outcome: partially_reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:fig2b-dl-learns-faster
+    notes: S2, own seed. The DL bid rises in BC by 0.92 MU to 7.47 and ends above SC (3.58) and NC (4.52).
+      The RL bid of highest value in BC stays at 8.1. DL earns 2.958 per trial played and RL 3.095, so
+      the profit condition fails, in all 29 sessions. Over the five seeds DL earns 2.957 to 2.958 and
+      RL 3.092 to 3.095; S1 and the script's variant (3.006 against 3.801) give the same outcome. The
+      RL agent starts BC at 8.1 because its prior differs by market.
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+      - The opponents' bids and asks were read from the dataset's own logs, so no outside file of them
+        was needed. The fitted parameters are this attempt's.
+      - The variant with the committed script's agents uses fp[15] of src/fits_results_actioninauctions.py.
+  - claim: dl-simulation-resembles-human-bids
+    outcome: reproduced
+    notebook: behaviour_and_models.ipynb
+    output: claim:dl-simulation-resembles-human-bids
+    notes: Reproduced under one reading, S1 with drawn bids (b), where the DL slopes are -0.0608 in SC,
+      -0.0232 in NC and 0.0618 in BC and the RL slopes are -0.0276, -0.0080 and 0.0138. Four of the five
+      seeds pass (BC slopes 0.0618, 0.0608, 0.0613, 0.0616 and 0.0618 against SC -0.0608, -0.0610, -0.0605,
+      -0.0610 and -0.0606). S2, and preferred bids (a) in both, do not pass, because SC falls as fast
+      as BC rises. The script's DL agent passes in every run (BC 0.10, SC -0.03 to -0.04). Human slopes
+      are -0.0259, -0.0113 and 0.0853 (S2). SC is not flat in the DL agent as the sentence says.
+    deviations:
+      - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
+        and S2 (29) were run; S3 does not apply, as there are no further subjects.
+      - The opponents' bids and asks were read from the dataset's own logs, so no outside file of them
+        was needed. The fitted parameters are this attempt's.
+    seed_sensitive: true
+  - claim: prerecorded-buyers-indistinguishable
+    outcome: blocked
+    blocked_by: methods_underspecified
+    notebook: behaviour_and_models.ipynb
+    output: claim:prerecorded-buyers-indistinguishable
+    notes: The paper names no measure, test or threshold, in the text, the response or the code. Shown
+      and not deciding, the BC bids average 7.67 MU (prerecorded, 320 bids) and 7.47 MU (this study, 579
+      bids), a difference of -0.21 between column and subject means (Welch p = 0.32), and rise by 0.0945
+      and 0.0853 MU per trial. Question for the authors, which measure and test showed that the buyers
+      were indistinguishable?
+  - claim: lottery-no-market-difference
+    outcome: not_reproduced
+    notebook: imaging.ipynb
+    output: claim:lottery-no-market-difference
+    notes: BC minus SC has a cluster of 18 voxels, peak T 4.01 at -39 12 27, with 7 voxels in the left
+      middle frontal gyrus. The other five contrasts have none in the regions of interest. The same cluster
+      is there without unwarping (14 voxels), and M2 has three. Nothing passes FWE 0.05 (largest T 4.96,
+      threshold 5.97). Each subject has 3 or 4 lost lotteries per market, so the test is weak, and one
+      uncorrected cluster over six contrasts is little evidence of a difference. The five seeds of the
+      model fit give the same outcome.
+    deviations:
+      - SPM12 needs MATLAB and cannot be in a locked environment, so slice timing, field-map unwarping,
+        coregistration, smoothing, first-level models and group tests were done in Python after SPM's
+        definitions. The authors' motion parameters and their SPM normalizations in sourcedata were used
+        as deposited. The EPI was interpolated once and not bias corrected.
+      - The EPI readout time and phase-encoding direction are in neither the paper nor the files. -30
+        ms was assumed; the sign is the one that fits the T1. The outcome is the same without unwarping.
+      - The onset of the CHOICE stage is not logged and was rebuilt from the task program's timing (code/task-doubleauction.pcl
+        in the dataset).
+      - Regions of interest are atlas labels, with the middle frontal gyrus as dorsolateral prefrontal
+        cortex. The Methods list the regions without defining them.
+    assumed: true
+  - claim: fig4a-bc-vs-nc-ppc
+    outcome: not_reproduced
+    notebook: imaging.ipynb
+    output: claim:fig4a-bc-vs-nc-ppc
+    notes: No voxel of either superior parietal lobule passes p < 0.001. The largest T is 1.66 left and
+      1.49 right, and T is 0.06 and 0.05 at the paper's peaks. Without PBV at MARKET it is 2.52 and 2.71.
+      No variant (no unwarping, boxcars, no orthogonalization, P2, M2 without PBV at MARKET) has a cluster
+      there. Under M2 PBV does not vary within a market, so the main GLM's contrast has no unique estimate.
+      The five seeds of the model fit give the same outcome.
+    deviations: &id001
+      - SPM12 needs MATLAB and cannot be in a locked environment, so slice timing, field-map unwarping,
+        coregistration, smoothing, first-level models and group tests were done in Python after SPM's
+        definitions. The authors' motion parameters and their SPM normalizations in sourcedata were used
+        as deposited. The EPI was interpolated once and not bias corrected.
+      - The EPI readout time and phase-encoding direction are in neither the paper nor the files. -30
+        ms was assumed; the sign is the one that fits the T1. The outcome is the same without unwarping.
+      - The onset of the CHOICE stage is not logged and was rebuilt from the task program's timing (code/task-doubleauction.pcl
+        in the dataset).
+  - claim: fig4a-sc-vs-nc-ppc
+    outcome: reproduced
+    notebook: imaging.ipynb
+    output: claim:fig4a-sc-vs-nc-ppc
+    notes: Under T2, a cluster of 7 voxels, 5 of them in the left superior parietal lobule, peaks at -30
+      -45 48 with T = 4.23. It is found in every variant, with 47 voxels in clusters of 10 or more with
+      boxcars. T is 2.88 at the paper's peak. The contrast has 26 clusters of any size, 5 of 10 or more,
+      mostly in other areas. The five seeds of the model fit give the same outcome.
+    deviations: *id001
+  - claim: fig4a-ppc-not-value
+    outcome: partially_reproduced
+    notebook: imaging.ipynb
+    output: claim:fig4a-ppc-not-value
+    notes: SC minus NC has a left superior parietal cluster without PBV (2 voxels, T2), with one PBV modulator
+      (5) and with one per market (2). BC minus NC has none in any of the three models, so nothing can
+      be said to remain, and the outcome is partial. M2 gives no unique estimate with PBV at MARKET. Question
+      for the authors, how was the expected reward regressed out? The five seeds of the model fit give
+      the same outcome.
+    deviations: *id001
+  - claim: fig4a-other-market-contrasts-null
+    outcome: reproduced
+    notebook: imaging.ipynb
+    output: claim:fig4a-other-market-contrasts-null
+    notes: No cluster of 10 voxels at p < 0.001 reaches the regions of interest or the superior parietal
+      lobule in any of the four contrasts, and no voxel elsewhere passes FWE 0.05 (largest T 5.36, threshold
+      5.99). SC minus BC has seven clusters of 10 to 75 voxels at p < 0.001 outside those regions (insula,
+      opercula, temporal plane, cerebellar vermis) and BC minus SC one in white matter. With boxcars clusters
+      reach the listed regions. The five seeds of the model fit give the same outcome.
+    deviations:
+      - SPM12 needs MATLAB and cannot be in a locked environment, so slice timing, field-map unwarping,
+        coregistration, smoothing, first-level models and group tests were done in Python after SPM's
+        definitions. The authors' motion parameters and their SPM normalizations in sourcedata were used
+        as deposited. The EPI was interpolated once and not bias corrected.
+      - The EPI readout time and phase-encoding direction are in neither the paper nor the files. -30
+        ms was assumed; the sign is the one that fits the T1. The outcome is the same without unwarping.
+      - The onset of the CHOICE stage is not logged and was rebuilt from the task program's timing (code/task-doubleauction.pcl
+        in the dataset).
+      - The paper's masks are not public. Neuromorphometrics labels stand in for them, an assumption,
+        because the paper names its regions with that atlas (Table 2, Note).
+    assumed: true
+  - claim: fig4b-pbv-ppc
+    outcome: not_reproduced
+    notebook: imaging.ipynb
+    output: claim:fig4b-pbv-ppc
+    notes: No voxel of the left superior parietal lobule passes for PBV or for the preferred bid, with
+      M1 or M2, P3 or P4 (largest T 2.67). T is 0.60 at the paper's peak. PBV has 5 voxels in the right
+      lobule. With boxcars, a variant and not a listed reading, PBV has 16 voxels in the left lobule (T
+      4.66) and 158 in the right. With CHOICE at the first button press there is nothing on the left and
+      23 voxels on the right. The five seeds of the model fit give the same outcome.
+    deviations: *id001
+  - claim: fig4c-mdi-prefrontal
+    outcome: not_reproduced
+    notebook: imaging.ipynb
+    output: claim:fig4c-mdi-prefrontal
+    notes: In neither direction does a voxel pass in the superior frontal, frontal pole or medial frontal
+      labels (largest T 2.63 in the main GLM, 3.08 with M2). With boxcars 7 voxels of the right superior
+      frontal gyrus pass. The mean effect over these labels has r = -0.05 with MDI. MDI has no cluster
+      of 10 voxels in any MARKET contrast. The five seeds of the model fit give the same outcome.
+    deviations: *id001
+  - claim: bms-dl-over-rl
+    outcome: partially_reproduced
+    notebook: imaging.ipynb
+    output: claim:bms-dl-over-rl
+    measured: 0.421
+    notes: No reading reaches 0.858. The measured value is reading (a), both areas together (c), motion
+      only (e), with M1, P2. The striatum alone gives 0.575 with M1 and 0.714 with M2, and parietal cortex
+      up to 0.828 (M2, all regressors); under P1 every value is below 0.5. Voxelwise selection averages
+      0.06 to 0.54. In the striatum 14 of 27 subjects favour DS (M1, P2). Question for the authors, which
+      mask, regressors and summary gave 0.9533? The five seeds of the model fit give the same outcome.
+    deviations:
+      - SPM12 needs MATLAB and cannot be in a locked environment, so slice timing, field-map unwarping,
+        coregistration, smoothing, first-level models and group tests were done in Python after SPM's
+        definitions. The authors' motion parameters and their SPM normalizations in sourcedata were used
+        as deposited. The EPI was interpolated once and not bias corrected.
+      - The EPI readout time and phase-encoding direction are in neither the paper nor the files. -30
+        ms was assumed; the sign is the one that fits the T1. The outcome is the same without unwarping.
+      - The onset of the CHOICE stage is not logged and was rebuilt from the task program's timing (code/task-doubleauction.pcl
+        in the dataset).
+      - SPM's Bayesian first-level estimation was replaced by -n/2 log(residual sum of squares) of whitened,
+        smoothed data, the two models having as many parameters. An assumption, as SPM cannot run here.
+      - The paper's masks are not public. Neuromorphometrics labels stand in for them, an assumption,
+        because the paper names its regions with that atlas (Table 2, Note).
+    assumed: true
+  - claim: fig5a-ds-striatum
+    outcome: partially_reproduced
+    notebook: imaging.ipynb
+    output: claim:fig5a-ds-striatum
+    notes: With P2 (DS is the outcome) and M1, both putamina pass FWE 0.05, T 8.33 at -27 -9 6 (48 voxels
+      in the label) and T 8.19 at 30 -9 6 (59 voxels). No caudate voxel passes (largest T 5.02, threshold
+      5.95); T is 4.61 and 5.34 at the paper's caudate peaks, which are white matter in the atlas. With
+      P1, M1 finds none of the four and M2 the right putamen and right caudate. The five seeds of the
+      model fit give the same outcome.
+    deviations: *id001
+  - claim: fig5a-pseudo-rpe-striatum
+    outcome: partially_reproduced
+    notebook: imaging.ipynb
+    output: claim:fig5a-pseudo-rpe-striatum
+    notes: The right putamen passes FWE 0.05 in every reading, T 7.02 at 30 -12 6 with M1, P3, and so
+      does the left (6.27). Both peaks are posterior. The accumbens does not pass in any (largest T 3.71
+      left, 3.58 right; 3.38 at the paper's peak). The five seeds of the model fit give the same outcome.
+    deviations: *id001
+  - claim: fig5a-ort-ds-posterior-putamen
+    outcome: reproduced
+    notebook: imaging.ipynb
+    output: claim:fig5a-ort-ds-posterior-putamen
+    notes: With M1, P2 the left putamen has 21 voxels, all at y < 0, T 5.27 at -24 -9 9. On the right,
+      a cluster of 25 voxels has its putamen maximum at 27 -9 12 (T 3.94, 2 voxels in the label), and
+      another of 43 voxels has its own at 30 6 3 (T 4.00, 6 voxels), so the right side is not mainly posterior.
+      P1 finds nothing in the putamen, and M2 with P2 the left only in clusters of 10. The dorsal caudate
+      of the statement is not found. The five seeds of the model fit give the same outcome.
+    deviations: *id001
+  - claim: fig5a-ort-rpe-ventral-striatum
+    outcome: reproduced
+    notebook: imaging.ipynb
+    output: claim:fig5a-ort-rpe-ventral-striatum
+    notes: With M1, P2 one left cluster of 128 voxels has 16 voxels in the accumbens (T 4.92 at -6 15
+      -3) and 22 in the caudate. The right side has both too. With P1 the caudate is found, and the accumbens
+      only with P4. M2 finds the caudate only. The five seeds of the model fit give the same outcome.
+    deviations: *id001
+  - claim: fig5b-region-by-signal
+    outcome: reproduced
+    notebook: imaging.ipynb
+    output: claim:fig5b-region-by-signal
+    notes: M1, P2, P3, mask (a), F(1,104) = 4.00, p = 0.048 with values taken as independent, and F(1,26)
+      = 13.95, p = 0.0009 within subjects, with DS minus pseudo-RPE larger posteriorly in 22 of 27 subjects.
+      Mask (b) gives p = 0.065 and 0.0026. Without unwarping p is 0.10 and 0.007. With P1 there is no
+      interaction (p > 0.3). M2, P2 is significant within subjects for mask (a) only. Question for the
+      authors, can the masks be shared, and what was the error term? The five seeds of the model fit give
+      the same outcome.
+    deviations:
+      - SPM12 needs MATLAB and cannot be in a locked environment, so slice timing, field-map unwarping,
+        coregistration, smoothing, first-level models and group tests were done in Python after SPM's
+        definitions. The authors' motion parameters and their SPM normalizations in sourcedata were used
+        as deposited. The EPI was interpolated once and not bias corrected.
+      - The EPI readout time and phase-encoding direction are in neither the paper nor the files. -30
+        ms was assumed; the sign is the one that fits the T1. The outcome is the same without unwarping.
+      - The onset of the CHOICE stage is not logged and was rebuilt from the task program's timing (code/task-doubleauction.pcl
+        in the dataset).
+      - The paper's masks are not public. Neuromorphometrics labels stand in for them, an assumption,
+        because the paper names its regions with that atlas (Table 2, Note).
+    assumed: true
+  - claim: fig5b-ppc-learning-signals
+    outcome: reproduced
+    notebook: imaging.ipynb
+    output: claim:fig5b-ppc-learning-signals
+    notes: M1, P2, both spheres averaged, t(26) = 4.67 for DS and 4.75 for pseudo-RPE, both p < 0.001,
+      and each sphere alone agrees (t of 3.8 to 4.7). With P1 only the pseudo-RPE is above zero (DS p
+      = 0.35). M2 agrees with M1. The spheres are the paper's; this attempt did not find the preferred
+      bid value there (fig4b-pbv-ppc). The five seeds of the model fit give the same outcome.
+    deviations: *id001
+  - claim: fig6a-accepted-bid-adjustment
+    outcome: partially_reproduced
+    notebook: imaging.ipynb
+    output: claim:fig6a-accepted-bid-adjustment
+    notes: Only without an extent threshold, 2 voxels of the left middle frontal gyrus (T 3.61 at -33
+      48 18) and 1 of the right putamen (T 3.52 at 33 -12 -9) pass, under both GLMs with reading (c).
+      With (d) only the frontal voxels do. No cluster of 10 voxels touches either region. The map has
+      31 clusters of any size, so these voxels can be chance. Without unwarping 1 frontal voxel stays
+      and the putamen one does not. The five seeds of the model fit give the same outcome.
+    deviations: *id001
+  - claim: fig6b-rejected-bid-adjustment
+    outcome: not_reproduced
+    notebook: imaging.ipynb
+    output: claim:fig6b-rejected-bid-adjustment
+    notes: No voxel of the right putamen passes in any reading (largest T 0.94). The modulator rests on
+      6 to 29 rejected trials per subject. The five seeds of the model fit give the same outcome.
+    deviations: *id001
+findings:
+  - kind: metadata_error
+    about: data
+    severity: major
+    statement: The merged BOLD files (sub-*/func/*_bold.nii.gz) carry a wrong affine in all 29 subjects.
+      Their y and z offsets are zero, which moves the brain 117 to 168 mm from where the single volumes
+      in sourcedata place it. The sform implies voxels 6 to 22% too large along the second axis (3.37
+      mm in place of 3.0 in sub-02), and the slices have another tilt (27.0 against 30.7 degrees). The
+      affines of the single volumes agree with the motion parameters.
+    notebook: imaging.ipynb
+    output: finding-bold-affine
+  - kind: format_error
+    about: data
+    severity: major
+    statement: sub-01's merged BOLD file is cut short. It has 40.6 MB where the others have 263 to 289,
+      the gzip stream has no end, and 189 of its 1231 volumes can be read. The single volumes in sourcedata
+      are intact.
+    notebook: imaging.ipynb
+    output: finding-bold-truncated
+  - kind: data_missing
+    about: data
+    severity: major
+    statement: Volume 5 of sub-01's run is missing, in sourcedata and in the merged file, whose header
+      says 1231 volumes and does not show the gap. From volume 5 on the merged file runs one TR (2.28
+      s) early against the events. The numbering in sourcedata and the 1232 rows of motion parameters
+      show it.
+    notebook: imaging.ipynb
+    output: finding-missing-volume
+  - kind: metadata_insufficient
+    about: data
+    severity: major
+    statement: The BIDS event files hold only onset, duration and an event type of Picture, Pulse, Response
+      or Nothing. No column gives the market, stage, bid or outcome. Onsets count from the start of the
+      experiment and not from the first volume, which comes 7.3 to 47.2 s later. The Presentation logs
+      in sourcedata hold the codes and the pulses.
+    notebook: behaviour_and_models.ipynb
+    output: finding-events-no-condition
+  - kind: metadata_insufficient
+    about: data
+    severity: major
+    statement: The JSON sidecars give no slice timing, phase-encoding direction, echo spacing or total
+      readout time, and the field maps no IntendedFor. The paper gives the slice order and no readout
+      time, so field-map correction needs an assumption.
+    notebook: imaging.ipynb
+    output: finding-acquisition-metadata
+  - kind: metadata_insufficient
+    about: data
+    severity: major
+    statement: The rt column of derivatives/task-doubleauction_procevents.tsv has no definition. It runs
+      from the lottery screen to the confirming press, so it includes the lottery and the jitter, a median
+      7.0 s more than the CHOICE stage. sub-01 has no rt.
+    notebook: behaviour_and_models.ipynb
+    output: finding-rt-definition
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    statement: The authors' table (derivatives/task-doubleauction_procevents.tsv) has no data dictionary.
+      Lost lotteries of opponents are coded as a price of 100 in b2_bid, s1_rp and s2_rp, bid_aprev is
+      0 in every row, and sub-01 has 60 rows where the others have 72.
+    notebook: behaviour_and_models.ipynb
+    output: finding-table-undocumented
+  - kind: data_missing
+    about: data
+    severity: major
+    statement: The paper's counts of bids, first bids and compliant trials come from 47 subjects, and
+      the dataset holds 29. The table in the paper's code repository has all 47 and gives the paper's
+      numbers exactly; its last 29 subjects are the dataset's.
+    notebook: behaviour_and_models.ipynb
+    output: finding-subjects-missing
+  - kind: format_error
+    about: data
+    severity: minor
+    statement: participants.tsv has 17 fields in the row of sub-13 and 16 in the header, so a standard
+      reader fails on it. It lists 8 men among the 27 subjects kept, where the Methods say nine.
+    notebook: behaviour_and_models.ipynb
+    output: finding-participants-table
+  - kind: other
+    about: data
+    severity: minor
+    statement: participants.tsv holds the full date of birth of all 29 subjects, next to age, weight and
+      other personal details. The owner may want to remove the dates.
+    notebook: behaviour_and_models.ipynb
+    output: finding-participants-table
+  - kind: paper_inconsistency
+    about: paper
+    statement: The Results give 1133/1421 = 79.73% compliant trials after an acceptance. The parts then
+      add to 2015 and not to the stated 2115, and the code's table gives 1133 of 1521, 74.49%.
+    notebook: behaviour_and_models.ipynb
+    output: finding-subjects-missing
+  - kind: paper_inconsistency
+    about: paper
+    statement: The Methods and the Figure 3 legend say 27 subjects, the correlations have 29 and the behavioural
+      counts 47. The Data accessibility section names OpenNeuro ds001966, while the data are in ds003012.
+    notebook: behaviour_and_models.ipynb
+    output: finding-subjects-missing
+  - kind: code_mismatch
+    about: paper
+    statement: The Methods print the delta rule as A + alpha (r - A) with r the reward; the code moves
+      A towards the bid. With the printed rule the fitted learning rate is 0. The Methods also say that
+      the preferred bid is increased after an acceptance and decreased after a rejection, the reverse
+      of the code and of the paper's account of directional learning.
+    notebook: behaviour_and_models.ipynb
+    output: claim:table1-best-model
+  - kind: code_mismatch
+    about: paper
+    statement: The committed simulation script uses a DL agent that moves only after acceptances and an
+      RL agent with other parameters than those of Table 1, and it accepts a BC bid that reaches the lower
+      of the ask and the rival bid, not both. This changes the simulated profits (RL 3.80 per trial against
+      3.10).
+    notebook: behaviour_and_models.ipynb
+    output: claim:fig2b-dl-learns-faster
+  - kind: code_mismatch
+    about: paper
+    statement: Table 1 compares BICs of DL models, computed from densities per MU, with those of RL models,
+      computed from probabilities of 0.1 MU bins. On the same scale the naive DL model (212.7) fits worse
+      than all RL models (204.1 to 207.9), while the best DL model still wins (188.4).
+    notebook: behaviour_and_models.ipynb
+    output: claim:table1-dl-beats-rl
+  - kind: methods_unavailable
+    about: paper
+    statement: Which definition of DS was used in the GLMs, the sign of the pseudo-RPE (GLM analysis)
+      or accepted against rejected (DL section)? They differ in 649 of 1174 accepted trials. Only the
+      second gives putamen activity as in Table 3.
+    notebook: imaging.ipynb
+    output: claim:fig5a-ds-striatum
+  - kind: methods_unavailable
+    about: paper
+    statement: What were the EPI total readout time and phase-encoding direction for the field-map correction?
+    notebook: imaging.ipynb
+    output: finding-acquisition-metadata
+  - kind: methods_unavailable
+    about: paper
+    statement: Is the reaction time in the Results counted from the lottery screen, as the rt column of
+      the dataset is?
+    notebook: behaviour_and_models.ipynb
+    output: claim:reaction-times-similar
+  - kind: methods_unavailable
+    about: paper
+    statement: Can the anatomical masks be shared, for the anterior and posterior striatum of Figure 5B
+      and for the Bayesian model comparison? Which error term did the ANOVA of Figure 5B have, and were
+      the log evidences summed over the mask or compared by voxel?
+    notebook: imaging.ipynb
+    output: claim:fig5b-region-by-signal
+  - kind: methods_unavailable
+    about: paper
+    statement: Which measure and test showed that the prerecorded buyers were indistinguishable from the
+      subjects?
+    notebook: behaviour_and_models.ipynb
+    output: claim:prerecorded-buyers-indistinguishable
+  - kind: methods_unavailable
+    about: paper
+    statement: How was the expected reward regressed out of the MARKET contrasts, and what did the pseudo-RPE
+      and DS modulators of the main GLM attach to, given separate ACCEPTED and REJECTED onsets?
+    notebook: imaging.ipynb
+    output: claim:fig4a-ppc-not-value
+  - kind: methods_unavailable
+    about: paper
+    statement: How are the regions of interest of the Methods defined, in which the uncorrected threshold
+      was used?
+    notebook: imaging.ipynb
+    output: claim:fig4a-other-market-contrasts-null

@@ -1,0 +1,57 @@
+# Martinez-Saito et al. (2019) from OpenNeuro ds003012
+
+Tests the findings of [Martinez-Saito et al. (2019)](https://doi.org/10.1111/ejn.14492), "Action in auctions: neural and
+computational mechanisms of bidding behaviour", on [ds003012](https://openneuro.org/datasets/ds003012/versions/1.0.4),
+snapshot 1.0.4. The dataset holds the logs and images of 29 subjects who bid as buyers in three kinds of market: two sellers
+(SC), no competition (NC) and two buyers (BC).
+
+| Claim | Outcome |
+|---|---|
+| Accepted bids: 72% overall, most in SC, fewest in BC | Reproduced |
+| First bids differ between markets | Reproduced |
+| Reaction times are similar across markets | Reproduced (assumption) |
+| Bids fall in SC | Reproduced |
+| Bids rise in BC | Reproduced |
+| Bids fall slightly in NC | Reproduced |
+| Bids go down after acceptance and up after rejection | Reproduced |
+| The same rule holds in all markets | Reproduced |
+| Better market discrimination goes with more profit | Reproduced |
+| Directional learning (DL) fits better than reinforcement learning (RL) | Reproduced |
+| Parameters of the best DL model | Reproduced |
+| About three quarters of trials comply with DL | Not reproduced, narrowly |
+| Compliance goes with more profit | Reproduced |
+| Simulated DL learns faster and earns more than RL | Partially reproduced |
+| Simulated DL bids resemble human bids | Reproduced (depends on the seed) |
+| Prerecorded buyers behave like this study's | Blocked: methods underspecified |
+| Losing the lottery has the same response in all markets | Not reproduced, weak evidence |
+| Superior parietal cortex, BC above NC | Not reproduced |
+| Left superior parietal cortex, SC above NC | Reproduced |
+| The parietal response is not value | Partially reproduced |
+| No other market contrast differs | Reproduced (assumption) |
+| Preferred bid value in left superior parietal cortex | Not reproduced |
+| Market discrimination and prefrontal outcome response | Not reproduced |
+| Bayesian model comparison favours the DL signal | Partially reproduced (assumption) |
+| Directional signature (DS) in putamen and caudate | Partially reproduced |
+| Pseudo reward prediction error (RPE) in accumbens and putamen | Partially reproduced |
+| DS beyond the pseudo-RPE in posterior putamen | Reproduced |
+| Pseudo-RPE beyond DS in ventral striatum and caudate | Reproduced |
+| Region by signal interaction in the striatum | Reproduced (assumption) |
+| Both signals in parietal cortex | Reproduced |
+| Next bid change after acceptance, prefrontal and striatal | Partially reproduced |
+| Next bid change after rejection, right putamen | Not reproduced |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the
+paper's method.
+
+The paper used SPM12, which needs MATLAB. Here its steps are done in Python, starting from the authors' own motion parameters and
+normalizations. The readout time that the field maps need is not in the paper or the files and is assumed; every imaging result is
+also computed without unwarping. The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/martinez-saito-2019-01.yaml`](../../attempts/martinez-saito-2019-01.yaml).
+
+Checks made on the data: the logs against the authors' table (bids and outcomes), the motion parameters against the image
+headers, the run lengths against the logs, and the clock of the logs against activity of the left hand area.
+
+- `behaviour_and_models.ipynb`: bids, learning models and simulations. About two minutes.
+- `imaging.ipynb`: preprocessing in memory and the fMRI claims. About 20 minutes with four processes, each using up to about 3 GB.
+- `auction.py`: loading the logs and the authors' table, the bidding models, their fits and simulations.
+- `auction_fmri.py`: preprocessing, first-level and group analysis, and region summaries.
