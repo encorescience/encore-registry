@@ -34,7 +34,7 @@ adolescents scanned before and after English training).
 | fig5ia-comprehension-production-differ | Reproduced |
 | fig5ib-comprehension-production-differ | Reproduced |
 | fig5ia-comprehension-production-dissociate | Partially reproduced |
-| fig5ib-comprehension-production-dissociate | Reproduced |
+| fig5ib-comprehension-production-dissociate | Partially reproduced |
 | fig5iia-reading-speech-same | Reproduced |
 | fig5iib-reading-speech-same | Reproduced |
 | fig5iia-reading-speech-converge | Reproduced |
@@ -44,8 +44,13 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The laterality indices are the authors' own, from the datasets' `derivatives/` folders. They were
-not recomputed from the images. Ten outcomes depend on which outlying values are left out or which
-subjects are used; the notebook gives every claim's outcome under five selections.
+not recomputed from the images. Eight outcomes depend on which outlying values are left out or which
+subjects are used; the notebook gives every claim's outcome and values under five selections. Two results
+on Figure 5 (fig5ib-comprehension-production-dissociate and fig5iia-reading-speech-converge) also depend on
+how the data ellipses are fitted, which the paper does not say.
+
+The failure of exp2-ln-proficiency is attributed to the deposited scores: `Ln_ses-02` is 46 for each of the
+last eight subjects of ds003545.
 
 Checks made: the range of the laterality indices, their marks against the 2 SD rule, group labels
 across files, the paper's sample sizes and Table 1, trials per run, missing files, the scanner of

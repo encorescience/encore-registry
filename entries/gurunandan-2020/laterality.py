@@ -15,8 +15,12 @@ Where each choice comes from:
   The formula is the two-sample statistic of Brunner, Dette and Munk with estimated degrees of
   freedom, on the values or on their ranks. The paper names no such test; this is an assumption
   about what its fractional degrees of freedom mean.
-- `robust_scatter`: reading (b) of block JDD, a multivariate t fit with 5 degrees of freedom, the
-  value ggplot2's stat_ellipse uses. The iteration is the usual one for that fit.
+- `robust_scatter`: reading (b) of block JDD, "a robust multivariate t fit, the default of common
+  plotting software". That software is ggplot2's stat_ellipse, which calls cov.trob of the R package
+  MASS with its defaults (5 degrees of freedom, at most 25 iterations, stop when no weight changes by
+  0.01). The function follows the source of cov.trob (github.com/cran/MASS, R/cov.trob.R), including
+  that the scatter is taken about the centre of the last iteration but one. A smaller `tolerance` and
+  more `iterations` give the fully converged fit, which is shown as a variant.
 """
 
 import io
@@ -199,9 +203,9 @@ def ats(x, y, ranks):
     return float(f), float(f1), float(f2), float(stats.f.sf(f, f1, f2))
 
 
-def robust_scatter(x, df=5, tolerance=1e-8, iterations=500):
+def robust_scatter(x, df=5, tolerance=0.01, iterations=25):
     n, p = x.shape
-    centre, weight = x.mean(0), np.ones(n)
+    centre, weight = x.mean(0), np.full(n, 1 + p / df)
     for _ in range(iterations):
         before, d = weight, x - centre
         scatter = (d * weight[:, None]).T @ d / weight.sum()
@@ -210,8 +214,15 @@ def robust_scatter(x, df=5, tolerance=1e-8, iterations=500):
         centre = weight @ x / weight.sum()
         if np.all(np.abs(weight - before) < tolerance):
             break
-    d = x - centre
     return (d * weight[:, None]).T @ d / n
+
+
+def sample_covariance(x):
+    return np.cov(x.T)
+
+
+def converged_scatter(x):
+    return robust_scatter(x, tolerance=1e-8, iterations=500)
 
 
 def axis_angle(scatter):
@@ -219,9 +230,8 @@ def axis_angle(scatter):
     return np.degrees(np.arctan2(major[1], major[0])) % 180
 
 
-def jdd(x, y, robust):
-    """Block JDD: index, distance between the group means, acute angle between the major axes."""
-    fit = robust_scatter if robust else (lambda q: np.cov(q.T))
+def jdd(x, y, fit):
+    """Block JDD: index, distance between the group means, acute angle between the major axes that `fit` gives."""
     distance = float(np.linalg.norm(x.mean(0) - y.mean(0)))
     angle = abs(axis_angle(fit(x)) - axis_angle(fit(y)))
     angle = float(min(angle, 180 - angle))
