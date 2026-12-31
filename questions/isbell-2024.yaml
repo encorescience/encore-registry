@@ -1,0 +1,50 @@
+# Questions from attempt isbell-2024-01 (author revision after verifier round 1, 2026-12-30) about the claims
+# file claims/isbell-2024.yaml. The third was added after verifier round 2. All come from the paper's averaged .erp files on OSF, which the reader did not
+# open because they are data. The attempt applied the criteria as written.
+dataset: openneuro:ds005863
+paper: doi:10.1371/journal.pone.0307406
+questions:
+- claim: p3b-parent-education-correlation
+  asked: 2026-12-30
+  question: Steps 6 and 7 of mmn-amplitude, and p3b-amplitude after it, leave open which scalp channels are
+    tested for artifacts, name two readings, all scalp channels (b1) and the cluster (b2), and call b1 the
+    better supported. The paper's own .erp files record a third set, 19 of the 26 recorded scalp channels,
+    without Fp1, Fp2, F7, F8, T7, P7 and P8. Should the criteria name these 19 channels as the adopted reading
+    for every claim that rests on the amplitudes?
+  passage: Methods, EEG signal processing and averaging, "applied to all the scalp channels of analytic
+    interest" and "To detect artifacts in scalp channels of interest". The history in the .erp files at
+    https://osf.io/43h75/ (MMN Processed Data, P3b Processed Data) has the call pop_artextval( EEG , 'Channel',
+    [ 2 3 6:8 11:14 16:19 22:24 27:29] ...) in 157 of 162 files, and the same list with one channel fewer in
+    the other 5.
+  why: With b1 the correlation of parent education with the P3b is r = .25, p = .032, reproduced. With the 19
+    channels it is r = .22, p = .057, not reproduced, and Step 1 of the regression is partially reproduced. The
+    other outcomes stay the same. The accepted trial counts are closer to Table C with the 19 channels (lowest
+    auditory frequent count 171 against 170 in the paper, and 93 with b1). The verifier of round 2 adds that
+    the claims file's argument for b1, that a z of 3.29 needs at least 13 channels, fits 19 channels equally
+    well. The b3 result depends on the seed of the ICA (p = .043 to .062 under four further seeds).
+- claim: erp-data-quality
+  asked: 2026-12-30
+  question: The criterion takes the visual aSME of Table C as that of the averaged cluster channel (a) or the
+    mean of the single channels (b). The paper's table on OSF appears to hold the aSME of Pz alone under the
+    name cluster. Should the visual aSME values be compared with those of Pz?
+  passage: Table C in S1 Text, rows P3b aSME, which name no channel. IDEA_P3b_08_3_aSME.m scores channel 13,
+    Pz ("chan = 13"). The columns P3b_frequent_aSME_cluster and P3b_rare_aSME_cluster of the table on OSF
+    correlate at .99 and .98 with the aSME of Pz in the paper's .erp files, and at .95 and .94 with that of the
+    cluster.
+  why: With the cluster the visual values are 0.71 and 1.41 against 0.87 and 1.75, and the claim is partially
+    reproduced. With Pz they are 0.79 and 1.59, all six values are within tolerance, and it would be reproduced.
+    The errors in the .erp files, put on the scale of the 300 to 600 ms window, are 0.85 and 1.75 for Pz and
+    0.76 and 1.56 for the cluster.
+- claim: p3b-amplitude
+  asked: 2026-12-30
+  question: The criterion shifts the visual stimulus codes by 20 ms, as the Methods say. The paper's own .erp files show
+    that its visual codes were not shifted. Should the criteria of the claims that rest on the visual ERPs name the
+    unshifted codes, as a reading or as the adopted one?
+  passage: Methods, EEG signal processing and averaging, "the stimulus event codes were shifted in time for 20 ms".
+    The visual script on OSF asks to shift the numeric codes 11 to 55, while the recordings hold them as text (S 11).
+    The visual waveforms in the .erp files (P3b Processed Data, https://osf.io/43h75/) match the ones computed from the
+    dataset at a lag of 0 ms only when the codes are left where they are, for all 74 recordings.
+  why: One outcome would change. The correlation of data quality between the tasks (mmn-p3b-data-quality-correlation)
+    is r = .345 with the shift, partially reproduced, and .336 without it, within tolerance and reproduced. The P3b is
+    5.92 uV with the shift and 5.79 without, and its correlation with parent education .25 and .24, reproduced
+    either way.

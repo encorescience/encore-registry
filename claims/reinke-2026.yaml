@@ -1,0 +1,1663 @@
+# Claims for the Reinke 2026 paper "Hemispheric segregation is evident in early perception, not
+# just higher cognition", Frontiers in Psychology (2026), 1879495, on OPENNEURO:ds007172.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-30, protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by PubMed Central (PMC13627375, JATS
+# flattened to paper/10.3389-fpsyg.2026.1879495.txt), with Methods, Results, Tables 1 to 5 and
+# legends, and both supplements: Supplement A (Data_Sheet_1.docx, the P1 analysis) and Supplement B
+# (Data_Sheet_2.docx, other amplitude measures), text and figures. No PDF was supplied, so main
+# Figures 1 to 7 were not seen. Nothing rests on them alone. Figures 2 to 7 are printed as numbers in
+# the text and Tables 1 to 5; the emotional faces and faces rows of Figure 1 are repeated in
+# Supplementary Figure 1 of Supplement B, and its words row in Supplementary Figure 4 there.
+# Quotes from the supplements are in the two .docx files, not in the .txt. To check them, extract the
+# text of each .docx and give it to tools/claims_check.py after the paper's text.
+# The dataset's page on OpenNeuro could not be reached from this run; what it holds is taken from
+# the paper's own Dataset section.
+#
+# Code read: the paper links no code for its own analysis. The OSF project it links for the
+# preprocessed data (osf.io/g74vq) has a folder 00_Code with one file,
+# Statistical_Analyses_EEG_Asymmetries.R (version 1, 2025-02-27, md5
+# eeaa2af11ac953fc2c976b2693ec6e77). It is the script of the original study (Reinke et al. 2026, on
+# ERP and alpha asymmetries): ANOVAs, t-tests and correlations on tables of amplitudes made
+# elsewhere. It has no lateralization classes, binomial tests or chi-square tests, and does not
+# measure the amplitudes. It fixes nothing below. It removes extreme outliers per electrode; the
+# present paper describes no such step, so none is applied. The data folders of that project were
+# not opened.
+#
+# Data the paper used: 100 native German speakers of 18 to 39 years. One was excluded for bad data
+# quality and one for being of diverse gender, leaving 98 (53 females, 45 males). By the Edinburgh
+# Handedness Inventory (EHI) 40 are right-handed (18 F, 22 M), 31 mixed-handed (21 F, 10 M) and 27
+# left-handed (14 F, 13 M). EEG from 32 active electrodes at 500 Hz, online reference between Fz and
+# Cz. Three tasks of 160 stimuli each are used: words (go/no-go to animal names, 20%, two blocks,
+# one per response hand), faces (neutral; go to female faces, 20%) and emotional faces (80 happy, 40
+# angry, 40 fearful; go to female faces, 20%). The EHI scores and the preprocessed ERP data are said
+# to be on the OSF; whether the dataset itself holds the EHI is the author's to find.
+#
+# Shared method, cited by letter in the criteria. All of it is from the paper except where it says
+# "open" or "from the arithmetic".
+#
+# [M] Measure and classification (Methods, Data preparation). Common average reference, 1 Hz high
+#   pass, 40 Hz low pass, 50 Hz notch; epochs -300 to 800 ms, baseline the pre-stimulus interval;
+#   ICA for ocular and other artifacts; remaining bad epochs rejected by an automatic peak-to-peak
+#   procedure; a participant needs more than 100 valid epochs in each task. From each participant's
+#   ERP per task, per electrode: for faces and emotional faces, the peak-to-peak amplitude, the
+#   difference between the P1 (90 to 130 ms) and the subsequent N1/N170 peak (130 to 220 ms), signed
+#   as N1 minus P1 so that a larger deflection is more negative (the paper does not print the sign;
+#   it follows from its rule that the more negative side is the dominant one); for words, the mean amplitude at 130
+#   to 220 ms. The amplitudes are then averaged over left (O1, P3, P7) and right (O2, P4, P8)
+#   electrodes. The side with the more negative value is the side of lateralization; there is no
+#   threshold and no asymmetry index. Typical is left for words and right for both face tasks.
+# [P] Patterns (Methods, Analysis). TFS, typical in all three tasks; rTFS, reversed in all three;
+#   1rFS, reversed in one (language, faces or emotional faces); 2rFS, reversed in two.
+# [H] Handedness (Methods, Participants and Analysis). Three groups: right, EHI above 60; left, EHI
+#   below -60; mixed, between -60 and 60. The paper does not say where a score of exactly 60 or -60
+#   goes, and prints the sizes of its groups (Methods, Participants; Tables 2 and 4): 40 right (18 F,
+#   22 M), 31 mixed (21 F, 10 M), 27 left (14 F, 13 M). The groups are the ones with these sizes.
+#   Readings: (a) scores of exactly 60 are right and of exactly -60 are left; (b) both are mixed. The
+#   reading that gives the six printed sizes on the paper's 98 participants is the paper's, and
+#   decides the outcome; the other is shown as a variant. If neither gives them, the author states
+#   the choice as an assumption. Two groups: right, EHI above 0; left, EHI of 0 or below. The
+#   Results write "EHI < 0" for the left group, but the two groups add up to all 98 participants, so
+#   nobody was dropped and the Methods' rule holds.
+# [B] Between groups (Methods, Analysis). Chi-square test of independence on the group by pattern
+#   table, p by Monte Carlo simulation with 10,000 permutations (R chisq.test), alpha 0.05. Effect
+#   size, bias-corrected Cramer's V. Residuals (SRM) count as significant beyond |2|.
+# [W] Within a group. Chi-square test over all patterns (Results, Hemispheric segregation by
+#   handedness (left and right), paragraph 2; the Methods name only the pairwise tests), that they are
+#   equally frequent (from the arithmetic), same simulation; then the same test on each pair of
+#   patterns, Holm-corrected, alpha 0.05 (Methods, Analysis).
+# [N] Binomial tests (Methods, Analysis). Per group and task, the number of typical participants
+#   against 50%, Holm-corrected across groups and tasks.
+#
+# From the arithmetic. Applied to the printed counts of Tables 1 to 5, the tests return the
+# printed values only in these forms, which settles what the Methods leave implicit:
+#   - [B] SRM is the adjusted standardized residual (chisq.test()$stdres), not the Pearson residual.
+#   - [B] The "p adj" of the three per-task chi-square tests is Holm over the three tasks.
+#   - [N] The binomial tests are exact and two-sided, Holm over 18 (six groups by three tasks).
+#   - [W] All four patterns enter, one with a count of zero included (left-handed males, X2 = 7.00;
+#     dropping the empty pattern would give 2.00). Holm runs over the six pairs.
+#   - The number of typical participants in each task follows from Table 5 (54 of 98 emotional
+#     faces, 62 faces, 73 words).
+# The random seed of the simulation is not given; it is a standard choice, with an exact or
+# asymptotic p beside it when the simulated p lies close to 0.05.
+#
+# [O] Details the paper leaves open, with the readings it allows. They can move a participant from
+# one side to the other, so every reading that can be run is run, for all claims. The outcome is
+# the one the readings agree on; when they differ, the first reading of each is the one the paper
+# best supports, and the outcome rests on that assumption.
+#   O1. Preprocessing. The paper summarizes it and refers to Reinke et al. (2026) for the rest,
+#     which was not supplied: the rule for choosing ICA components and the thresholds of the
+#     epoch rejection are not given. The paper analysed "the already preprocessed ERP data
+#     published on the OSF". Readings: (a) any preprocessed epochs or ERPs by the authors that the
+#     dataset holds; (b) the raw recordings processed with the MNE-BIDS-Pipeline (named in the
+#     paper) to the settings in [M], with that pipeline's automatic peak-to-peak rejection and
+#     automatic detection of ocular components. The OSF deposit is the paper's actual input; it is
+#     outside the dataset, and is named as such if it is used.
+#   O2. What a "peak" is. Readings: (a) the most positive sample at 90 to 130 ms and the most
+#     negative at 130 to 220 ms; (b) the largest local maximum and minimum in those windows, the
+#     extreme sample where there is no local one.
+#   O3. Which trials enter the ERP. The paper says that each task had 160 presentations and that
+#     more than 100 valid epochs were required, and nothing on leaving out the 20% of targets.
+#     Readings: (a) all valid epochs; (b) non-target epochs only.
+#   O4. The emotional faces ERP. Readings: (a) all valid epochs averaged together; (b) one ERP per
+#     expression, then their mean.
+#   O5. The participant excluded for bad data quality is not named. The one who fails the rule of
+#     more than 100 epochs is taken; if none or several fail, this is reported with the sample used.
+# Not open: per-electrode amplitudes are taken first and then averaged ("the mean of the amplitudes
+# was calculated for left ... and right ... electrodes"). Filter design is a standard choice.
+#
+# Tolerances. 10% of the reported value, or one participant of the group (100/N percentage points)
+# where that is larger, because the paper's percentages are counts of people and cannot differ by
+# less than one person. The paper prints rounded shares, so 0.05 is added to a tolerance of one
+# participant, rounded up; without it a count one person away can fall outside (3 of 98 is 3.06%,
+# against a printed 2.0%). For the sample of 98 this gives 1.08 points. It never admits a
+# difference of two people. Two printed values are not the rounded share of any count (27% for 5 of
+# 18, 32.8% for 7 of 22); their tolerance reaches one participant either side of that count.
+#
+# Disagreements inside the paper, for the author:
+#   - Results, "all patterns", says that reversed language is the most common 1rFS pattern for
+#     females, "shown by" all three groups, and the most common in all three male groups. In Table
+#     5 left-handed females have reversed emotional faces more often (3 against 1) and right-handed
+#     males have the two equally often (2 and 2). The claim is judged on the pooled sexes.
+#   - 27% of right-handed females with reversed language is 27.8% elsewhere (5 of 18).
+#   - 83.6% for faces and emotional faces on the same side is 82 of 98, 83.7%.
+#   - The Discussion says that none of the differences among right-handers reached significance; the
+#     Results report rTFS as rarer than each other pattern there.
+#   - For mixed-handed females the Results name only TFS against rTFS (p adj = 0.007). The
+#     printed counts also give TFS against 1rFS (14 against 2) as significant, near 0.02.
+#   - Supplement B gives 32.8% typical faces for right-handed males by the mean amplitude; its
+#     Supplementary Figure 4 prints 31.8% (7 of 22). It writes "mean amplitude" twice where the
+#     second must be peak-to-peak (50% typical words), says "right-handers" for right-handed males,
+#     and leaves out one pattern in each list (reversed emotional faces, about 9.2% by peak-to-peak
+#     and 4.1% by mean amplitude, from the figures).
+#   - Supplement B says that TFS is reduced in each group. Its Supplementary Figures 3 and 6 print the
+#     share of the main analysis (Table 5) for left-handed males by both measures (15.4%) and for
+#     right-handed females by peak-to-peak (27.8%); it is lower in the other groups. It also says that
+#     reversed language is more prevalent "across all groups" by peak-to-peak; Supplementary Figure 3
+#     prints the share of Table 5 for right-handed females (27.8%) and left-handed males (23.1%).
+schema_version: 2
+paper: doi:10.3389/fpsyg.2026.1879495
+claims:
+- id: task-compliance
+  statement: Participants made few errors in the tasks, with a median of two (misses and false alarms)
+    in the words task and one in the faces and emotional faces tasks.
+  source: Methods, EEG tasks
+  quote: Task compliance was high, with a median of two errors (misses and false alarms) in the words
+    task and one in the faces and emotional faces tasks
+  expected:
+  - quantity: median errors, words task
+    value: 2
+    tolerance: 0.2
+    unit: errors
+  - quantity: median errors, faces and emotional faces tasks
+    value: 1
+    tolerance: 0.1
+    unit: errors
+  criterion: Errors per participant and task are misses (a target without a press of the space button)
+    plus false alarms (a press to a non-target); targets are animal names, or female faces (Methods,
+    EEG tasks). The median is over the 98 participants. The paper does not give the time in which a
+    press counts. The readings are (a) any press before the next stimulus; (b) a press within the 800
+    ms of the epoch. It also does not say whether the two face tasks are counted apart or pooled; the
+    readings are (c) one median per task; (d) one over both tasks' values. Reproduced when the medians
+    match under one combination of these. The tolerance of 10% admits only the printed medians.
+- id: fig1-typical-most-common
+  statement: In each of the three tasks typical lateralization (left for words, right for faces and
+    emotional faces) is more common than atypical lateralization over all participants, with large differences
+    between the groups.
+  source: Results, Patterns of hemispheric asymmetry across tasks, paragraph 1; Figure 1
+  quote: As expected, the typical lateralization was overall the most common pattern, however with large
+    differences between the groups
+  expected:
+  - quantity: typical lateralization, emotional faces task
+    value: 55.1
+    tolerance: 5.51
+    unit: '%'
+  - quantity: typical lateralization, faces task
+    value: 63.3
+    tolerance: 6.33
+    unit: '%'
+  - quantity: typical lateralization, words task
+    value: 74.5
+    tolerance: 7.45
+    unit: '%'
+  criterion: Classes from [M]. The share of typical participants per task, over the 98. The expected
+    values are not printed as such; they are the counts of Table 5 summed over groups and patterns (54,
+    62 and 73 of 98). Reproduced when every value is within tolerance and each is above 50%. Partially
+    reproduced when only part of this holds. The share per sex and handedness group is reported; no
+    test of this overall statement is given in the paper.
+- id: fig1-no-group-difference
+  statement: The share of typical and atypical lateralization does not differ between the six groups
+    of sex and handedness in any of the three tasks.
+  source: Results, Patterns of hemispheric asymmetry across tasks, paragraph 2; Figure 1
+  quote: The chi-square tests did not show differences in lateralization between all groups for any
+    of the tasks
+  statistics:
+  - about: emotional faces
+    test: chi-square test of independence, Monte Carlo p
+    statistic: X2 = 11.64, V = 0.26
+    p: 0.12
+    corrected: Holm
+    ci:
+      level: 0.95
+      low: 0
+      high: 0.44
+      unit: Cramer's V
+    n: 98 participants in six groups
+  - about: faces
+    test: chi-square test of independence, Monte Carlo p
+    statistic: X2 = 5.70, V = 0.08
+    p: 0.341
+    corrected: Holm
+    ci:
+      level: 0.95
+      low: 0
+      high: 0.29
+      unit: Cramer's V
+    n: 98 participants in six groups
+  - about: words
+    test: chi-square test of independence, Monte Carlo p
+    statistic: X2 = 8.06, V = 0.18
+    p: 0.3
+    corrected: Holm
+    ci:
+      level: 0.95
+      low: 0
+      high: 0.36
+      unit: Cramer's V
+    n: 98 participants in six groups
+  criterion: A claim of absence, judged on the paper's test. Classes from [M]. Per task, test [B] on
+    the table of six groups by typical or atypical, with the three p-values Holm-corrected over tasks.
+    Reproduced when all three corrected p-values are 0.05 or more; not reproduced when any is below.
+    Cramer's V is given for each.
+  depends_on:
+  - link-osf-participants
+- id: fig1-emotional-faces-female-residuals
+  statement: In the emotional faces task left-handed females show typical lateralization less often
+    than expected (28.6%) and mixed-handed females more often than expected (76.2%).
+  source: Results, Patterns of hemispheric asymmetry across tasks, paragraph 2; Figure 1
+  quote: residual analysis suggested that during the emotional faces task, left-handed females showed
+    a lower-than-expected proportion of typical lateralization (28.6%; SRM = −2.16) and mixed-handed
+    females showed a higher-than-expected proportion of typical lateralization (76.2%; SRM = 2.19)
+  expected:
+  - quantity: typical, emotional faces, left-handed females
+    value: 28.6
+    tolerance: 7.20
+    unit: '%'
+  - quantity: typical, emotional faces, mixed-handed females
+    value: 76.2
+    tolerance: 7.62
+    unit: '%'
+  criterion: Classes from [M]. Residuals [B] of the emotional faces table of six groups by typical or
+    atypical. Reproduced when every value is within tolerance and the residual for typical lateralization
+    is below -2 in left-handed females and above 2 in mixed-handed females. Partially reproduced when
+    only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: fig1-faces-mixed-male-residual
+  statement: In the faces task only mixed-handed males depart from expectation, with less typical lateralization
+    than expected (30.0%).
+  source: Results, Patterns of hemispheric asymmetry across tasks, paragraph 2; Figure 1
+  quote: For the faces task, only mixed-handed males showed a lower-than-expected proportion of typical
+    lateralization (30.0%; SRM = −2.30)
+  expected:
+  - quantity: typical, faces, mixed-handed males
+    value: 30.0
+    tolerance: 10.0
+    unit: '%'
+  criterion: Classes from [M]. Residuals [B] of the faces table of six groups by typical or atypical.
+    Reproduced when every value is within tolerance and the residual for typical lateralization is below
+    -2 in mixed-handed males (printed -2.30) and within 2 of zero in the five other groups. Partially
+    reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: fig1-words-no-residual
+  statement: In the words task no group departs from the expected share of typical lateralization.
+  source: Results, Patterns of hemispheric asymmetry across tasks, paragraph 2; Figure 1
+  quote: For the words task, no differences between the groups were identified
+  criterion: A claim of absence. Classes from [M]. Residuals [B] of the words table of six groups by
+    typical or atypical. Reproduced when no residual is beyond |2|; not reproduced when any is. The
+    largest residual is given.
+  depends_on:
+  - link-osf-participants
+- id: fig1-words-typical-two-groups
+  statement: In the words task mixed-handed females and right-handed males show left lateralization
+    more often than chance.
+  source: Results, Patterns of hemispheric asymmetry across tasks, paragraph 3; Figure 1
+  quote: After correction for multiple comparisons, only mixed-handed females ( p adj = 0.004) and right-handed
+    males ( p adj =0.015) showed a significantly higher than chance proportion of typical lateralization
+    during the words task (compared to atypical lateralization)
+  statistics:
+  - about: mixed-handed females
+    test: binomial test against 50%
+    p: 0.004
+    corrected: Holm
+    n: 21 participants
+  - about: right-handed males
+    test: binomial test against 50%
+    p: 0.015
+    corrected: Holm
+    n: 22 participants
+  expected:
+  - quantity: typical, words, mixed-handed females
+    value: 90.5
+    tolerance: 9.05
+    unit: '%'
+  - quantity: typical, words, right-handed males
+    value: 86.4
+    tolerance: 8.64
+    unit: '%'
+  criterion: Classes from [M]. Tests [N]. The expected shares are those printed in the words row of
+    Supplementary Figure 4 of Supplement B, which uses the main analysis's measure (86.4% is also in
+    its text). Reproduced when every value is within tolerance and the corrected p is below 0.05 with
+    more than half typical in both groups. Partially reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: fig1-no-other-group-above-chance
+  statement: No other group in any task shows a share of typical lateralization different from chance.
+  source: Results, Patterns of hemispheric asymmetry across tasks, paragraph 3; Figure 1
+  quote: No other group showed such a pattern during any of the tasks, suggesting that typical and atypical
+    lateralization do not differ within each task and group
+  criterion: A claim of absence, judged on the paper's test. Classes from [M]. Tests [N]. Reproduced
+    when the corrected p is 0.05 or more in the 16 combinations of group and task other than words in
+    mixed-handed females and in right-handed males; not reproduced when any is below. The shares and
+    the smallest p are given.
+  depends_on:
+  - link-osf-participants
+- id: disc-atypical-majority-groups
+  statement: Atypical lateralization is in the majority among mixed-handed males for faces (70.0%) and
+    emotional faces (70.0%), and among left-handed females (71.4%) and left-handed males (53.8%) for
+    emotional faces.
+  source: Discussion, paragraph 1; Figure 1
+  quote: mixed-handed males showed a heightened proportion of atypical lateralization during the faces
+    (70.0%) and emotional faces (70.0%) task. The same was true for left-handed females (71.4%) and
+    left-handed males (53.8%) during the emotional faces task
+  expected:
+  - quantity: atypical, faces, mixed-handed males
+    value: 70.0
+    tolerance: 10.0
+    unit: '%'
+  - quantity: atypical, emotional faces, mixed-handed males
+    value: 70.0
+    tolerance: 10.0
+    unit: '%'
+  - quantity: atypical, emotional faces, left-handed females
+    value: 71.4
+    tolerance: 7.20
+    unit: '%'
+  - quantity: atypical, emotional faces, left-handed males
+    value: 53.8
+    tolerance: 7.75
+    unit: '%'
+  criterion: Classes from [M]. Shares of atypical participants. Reproduced when every value is within
+    tolerance and each is above 50%. Partially reproduced when only part of this holds. A description,
+    with no test in the paper beyond those of the claims above.
+  depends_on:
+  - link-osf-participants
+- id: fig2-tfs-most-common
+  statement: Typical functional segregation (language left, faces and emotional faces right) is the
+    most common of the eight patterns, in 36.7% of participants.
+  source: Results, Patterns of hemispheric segregation, paragraph 1; Figure 2
+  quote: TFS was the most common pattern with 36.7% of participants showing this pattern
+  expected:
+  - quantity: participants with TFS
+    value: 36.7
+    tolerance: 3.67
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Share of the 98 participants. Reproduced when every value is
+    within tolerance and no other of the eight patterns is as frequent. Partially reproduced when only
+    part of this holds. The paper reports no test of TFS against the other patterns in the whole sample,
+    so none is asked for.
+- id: fig2-pattern-distribution
+  statement: All eight patterns occur. After TFS come faces and emotional faces reversed (26.5%), language
+    reversed (14.3%), emotional faces reversed (9.2%), rTFS (6.1%), language and emotional faces reversed
+    (3.1%), faces and language reversed (2.0%) and faces reversed (2.0%).
+  source: Results, Patterns of hemispheric segregation, paragraph 1; Figure 2
+  quote: 26.5% of participants showed a pattern where faces and emotional faces showed a reverse lateralization
+    ... Another 14.3% of participants show a pattern of reversed language lateralization ... with reversed
+    emotional faces lateralization was shown by 9.2% of participants. RTFS was displayed by 6.1% of
+    all participants ... was shown by 3.1% of participants. 2.0% of participants showed an atypical
+    face lateralization to the left together with an atypical language lateralization to the right.
+    Another 2.0% of participants showed an atypical left lateralization for faces
+  expected:
+  - quantity: faces and emotional faces reversed (all left)
+    value: 26.5
+    tolerance: 2.65
+    unit: '%'
+  - quantity: language reversed (all right)
+    value: 14.3
+    tolerance: 1.43
+    unit: '%'
+  - quantity: emotional faces reversed
+    value: 9.2
+    tolerance: 1.08
+    unit: '%'
+  - quantity: rTFS
+    value: 6.1
+    tolerance: 1.08
+    unit: '%'
+  - quantity: language and emotional faces reversed
+    value: 3.1
+    tolerance: 1.08
+    unit: '%'
+  - quantity: faces and language reversed
+    value: 2.0
+    tolerance: 1.08
+    unit: '%'
+  - quantity: faces reversed
+    value: 2.0
+    tolerance: 1.08
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Shares of the 98 participants. Reproduced when every value is
+    within tolerance and all eight patterns occur. Partially reproduced when at least four of the seven
+    values are within tolerance.
+- id: fig2-crowding-common
+  statement: Crowding of all three functions in one hemisphere is common, all left being the second
+    and all right the third most common pattern.
+  source: Discussion, paragraph 3; Figure 2
+  quote: crowding of all functions in one hemisphere are the 2nd and 3rd most common patterns within
+    our data
+  criterion: Patterns from [M] and [P]. All left is faces and emotional faces reversed; all right is
+    language reversed. Reproduced when they rank second and third among the eight patterns by share
+    of the 98 participants. Partially reproduced when both are among the three most common in another
+    order.
+- id: fig2-rtfs-not-rarest
+  statement: Complete reversal (rTFS, 6.1%) is not the rarest pattern, as patterns that split faces
+    from emotional faces with reversed language are rarer.
+  source: Discussion, paragraph 2; Figure 2
+  quote: a complete reversal of asymmetries was found in 6.1% of participants and is therefore not the
+    least common pattern. A split-up of processing emotional and neutral faces, especially with a reversed
+    language lateralization occurred less often than the complete reversal
+  expected:
+  - quantity: participants with rTFS
+    value: 6.1
+    tolerance: 1.08
+    unit: '%'
+  criterion: Patterns from [M] and [P]. The split patterns with reversed language are faces and language
+    reversed, and emotional faces and language reversed. Reproduced when every value is within tolerance
+    and each of these two is less frequent than rTFS. Partially reproduced when only part of this holds.
+- id: fig2-two-reversals-not-rarer
+  statement: Contrary to the segregation bias model's prediction, patterns with one reversal are not
+    more prevalent than patterns with two. The most common pattern after TFS has two reversals.
+  source: Discussion, paragraph 2; Figure 2
+  quote: that the 1rFS pattern will be more prevalent than the 2rFS pattern (4th hypothesis) ... Furthermore,
+    the 2rFS pattern was the 2nd most common pattern (reversal of face and emotional faces) with 26.5%
+    of participants showing this crowding of functions in the left hemisphere
+  expected:
+  - quantity: participants with 1rFS
+    value: 25.5
+    tolerance: 2.55
+    unit: '%'
+  - quantity: participants with 2rFS
+    value: 31.6
+    tolerance: 3.16
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Shares of the 98 participants with 1rFS and with 2rFS. The expected
+    totals are the sums of the printed shares' counts (Table 5, 25 and 31 of 98). Reproduced when every
+    value is within tolerance, 2rFS is at least as frequent as 1rFS, and the most frequent of the eight
+    patterns after TFS is one with two reversals. Partially reproduced when only part of this holds. The paper reports no test of the two in the whole sample.
+- id: disc-language-faces-same-hemisphere
+  statement: Language and faces lie in the same hemisphere in 45.9% of participants.
+  source: Discussion, paragraph 3
+  quote: 45.9% of participants show a segregation pattern, where language and face processing are located
+    within the same hemisphere
+  expected:
+  - quantity: language and faces in the same hemisphere
+    value: 45.9
+    tolerance: 4.59
+    unit: '%'
+  criterion: Classes from [M]. The share of the 98 participants whose words task and faces task are
+    lateralized to the same side (45 of 98 in Table 5). Reproduced when the value is within tolerance.
+- id: disc-faces-emotional-faces-same-hemisphere
+  statement: Faces and emotional faces lateralize to the same hemisphere in 83.6% of participants, and
+    split between hemispheres in 16.3%.
+  source: Discussion, paragraphs 3 and 4
+  quote: face and emotional face perception lateralize to the same hemisphere in 83.6% of participants
+    ... of face and emotional faces which was seen in 16.3% of participants
+  expected:
+  - quantity: faces and emotional faces in the same hemisphere
+    value: 83.6
+    tolerance: 8.36
+    unit: '%'
+  - quantity: faces and emotional faces in different hemispheres
+    value: 16.3
+    tolerance: 1.63
+    unit: '%'
+  criterion: Classes from [M]. Shares of the 98 participants whose two face tasks are lateralized to
+    the same and to opposite sides. Reproduced when both values are within tolerance.
+- id: disc-emotional-faces-left
+  statement: Emotional faces are lateralized to the left in 44.9% of participants.
+  source: Discussion, paragraph 4
+  quote: Across all segregation patterns, emotion was lateralized to the left in 44.9% of participants,
+    suggesting a variable pattern across participants
+  expected:
+  - quantity: emotional faces lateralized to the left
+    value: 44.9
+    tolerance: 4.49
+    unit: '%'
+  criterion: Classes from [M]. The share of the 98 participants lateralized to the left in the emotional
+    faces task. Reproduced when the value is within tolerance.
+- id: fig3-two-handedness-no-difference
+  statement: Left- and right-handers, divided at an EHI of zero, do not differ in their segregation
+    patterns, and no single pattern stands out in the residuals.
+  source: Results, Hemispheric segregation by handedness (left and right), paragraph 1; Figure 3; Table
+    1
+  quote: Dividing the sample into left- (EHI < 0) and right- (EHI >0) handers did not show the expected
+    higher proportion of TFS in right-handers ... This, however, is not reflected in the residual analysis,
+    where none of the values were above our threshold of |2|
+  statistics:
+  - test: chi-square test of independence, Monte Carlo p
+    statistic: X2 = 4.87, V = 0.14
+    p: 0.191
+    ci:
+      level: 0.95
+      low: 0
+      high: 0.35
+      unit: Cramer's V
+    n: 44 left-handers and 54 right-handers
+  criterion: A claim of absence, judged on the paper's test. Patterns from [M] and [P]. Two groups from
+    [H]; test [B] on groups by TFS, 1rFS, 2rFS and rTFS. Reproduced when p is 0.05 or more and no residual
+    is beyond |2|; partially reproduced when p is 0.05 or more and a residual is beyond |2|; not reproduced
+    when p is below 0.05. V is given.
+  depends_on:
+  - link-osf-participants
+- id: fig3-tfs-share-two-handedness
+  statement: Descriptively, TFS is more frequent in right-handers (42.6%) than in left-handers (29.5%),
+    divided at an EHI of zero.
+  source: Results, Hemispheric segregation by handedness (left and right), paragraph 1; Figure 3
+  quote: while 42.6% of the right-handers showed an TFS pattern, only 29.5% of the left-handers showed
+    TFS
+  expected:
+  - quantity: TFS, right-handers (EHI above 0)
+    value: 42.6
+    tolerance: 4.26
+    unit: '%'
+  - quantity: TFS, left-handers (EHI 0 or below)
+    value: 29.5
+    tolerance: 2.95
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Two groups from [H]. Reproduced when every value is within tolerance
+    and the share is higher in right-handers. Partially reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: table1-left-no-pattern-difference
+  statement: Among left-handers (EHI of zero or below) the four segregation patterns do not differ in
+    frequency.
+  source: Results, Hemispheric segregation by handedness (left and right), paragraph 2; Table 1
+  quote: Left-handers did not show significant differences between all segregation patterns ( X 2 =
+    5.09, p = 0.171)
+  statistics:
+  - test: chi-square test between patterns within the group, Monte Carlo p
+    statistic: X2 = 5.09
+    p: 0.171
+    n: 44 left-handers
+  criterion: A claim of absence, judged on the paper's test. Patterns from [M] and [P]. Two groups from
+    [H]; the omnibus test [W] in left-handers. Reproduced when p is 0.05 or more; not reproduced when
+    it is below.
+  depends_on:
+  - link-osf-participants
+- id: table1-right-rtfs-rarer
+  statement: Among right-handers (EHI above zero) the patterns differ in frequency, because rTFS is
+    rarer than 1rFS, 2rFS and TFS, which do not differ from each other.
+  source: Results, Hemispheric segregation by handedness (left and right), paragraph 2; Table 1
+  quote: Right-handers, on the other hand, showed significant differences between the patterns ( X 2
+    = 18.74, p < 0.001). Post-hoc tests showed that this difference was most likely driven by the difference
+    between rTFS and 1rFS ( p adj = 0.004), 2rFS ( p adj = 0.002), and typical ( p adj < 0.001). No
+    differences between typical, 1rFS, and 2rFS were found
+  statistics:
+  - about: all four patterns
+    test: chi-square test between patterns within the group, Monte Carlo p
+    statistic: X2 = 18.74
+    p: 0.001
+    p_relation: <
+    n: 54 right-handers
+  - about: rTFS against 1rFS
+    test: pairwise chi-square test
+    p: 0.004
+    corrected: Holm
+  - about: rTFS against 2rFS
+    test: pairwise chi-square test
+    p: 0.002
+    corrected: Holm
+  - about: rTFS against TFS
+    test: pairwise chi-square test
+    p: 0.001
+    p_relation: <
+    corrected: Holm
+  criterion: Patterns from [M] and [P]. Two groups from [H]; tests [W] in right-handers. Reproduced
+    when the omnibus p is below 0.05, rTFS is rarer than each of the three others at corrected p below
+    0.05, and no pair among TFS, 1rFS and 2rFS has corrected p below 0.05. Partially reproduced when
+    the omnibus test holds and only some of the pairs come out this way.
+  depends_on:
+  - link-osf-participants
+- id: fig4-three-handedness-no-difference
+  statement: Left-, mixed- and right-handers do not differ significantly in their segregation patterns.
+  source: Results, Hemispheric segregation by handedness (left, right, and mixed), paragraph 1; Figure
+    4; Table 2
+  quote: slightly different patterns of hemispheric segregation across all three groups, which, however,
+    failed to get statistically significant
+  statistics:
+  - test: chi-square test of independence, Monte Carlo p
+    statistic: X2 = 9.16, V = 0.13
+    p: 0.162
+    ci:
+      level: 0.95
+      low: 0
+      high: 0.17
+      unit: Cramer's V
+    n: 27 left-, 31 mixed- and 40 right-handers
+  criterion: A claim of absence, judged on the paper's test. Patterns from [M] and [P]. Three groups
+    from [H]; test [B] on groups by TFS, 1rFS, 2rFS and rTFS. Reproduced when p is 0.05 or more; not
+    reproduced when it is below. V is given.
+  depends_on:
+  - link-osf-participants
+- id: fig4-tfs-share-three-handedness
+  statement: TFS is shown by 40.0% of right-handers, 48.4% of mixed-handers and only 18.5% of left-handers,
+    who show it less often than expected.
+  source: Results, Hemispheric segregation by handedness (left, right, and mixed), paragraph 1; Figure
+    4; Table 2
+  quote: the percentage of TFS was 40.0% in the right-handed group, 48.4% in the mixed -handed group,
+    but only 18.5% in the left -handed group ... inspection of SRM suggested a tendency for left-handers
+    to show TFS less often than expected (18.5%; SRM = −2.31)
+  expected:
+  - quantity: TFS, right-handers
+    value: 40.0
+    tolerance: 4.0
+    unit: '%'
+  - quantity: TFS, mixed-handers
+    value: 48.4
+    tolerance: 4.84
+    unit: '%'
+  - quantity: TFS, left-handers
+    value: 18.5
+    tolerance: 3.76
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Three groups from [H]; residuals [B] of the table of three groups
+    by four patterns. Reproduced when every value is within tolerance and the residual of TFS in left-handers
+    is below -2. Partially reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: fig4-rtfs-least-common
+  statement: rTFS is the least common pattern in left-, mixed- and right-handers, with only 2.5% of
+    right-handers showing it, while 2rFS is relatively frequent in left-handers (40.7%).
+  source: Results, Hemispheric segregation by handedness (left, right, and mixed), paragraph 1; Figure
+    4; Table 2
+  quote: Across all groups, rTFS is the least common pattern, with only 2.5% of right-handers showing
+    this pattern. Interestingly, left-handers seem to show a relatively high percentage of 2rFS (40.7%)
+  expected:
+  - quantity: rTFS, right-handers
+    value: 2.5
+    tolerance: 2.5
+    unit: '%'
+  - quantity: 2rFS, left-handers
+    value: 40.7
+    tolerance: 4.07
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Three groups from [H]. Reproduced when every value is within
+    tolerance and rTFS is the rarest of TFS, 1rFS, 2rFS and rTFS in each of the three groups. Partially
+    reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: table2-left-no-pattern-difference
+  statement: Among left-handers (of three groups, cut-offs -60 and 60) the four segregation patterns do not differ in frequency.
+  source: Results, Hemispheric segregation by handedness (left, right, and mixed), paragraph 2; Table
+    2
+  quote: no significant differences between all patterns for left-handers ( X 2 = 7.22, p = 0.068)
+  statistics:
+  - test: chi-square test between patterns within the group, Monte Carlo p
+    statistic: X2 = 7.22
+    p: 0.068
+    n: 27 left-handers
+  criterion: A claim of absence, judged on the paper's test. Patterns from [M] and [P]. Three groups
+    from [H]; the omnibus test [W] in left-handers. Reproduced when p is 0.05 or more; not reproduced
+    when it is below.
+  depends_on:
+  - link-osf-participants
+- id: table2-right-rtfs-rarer
+  statement: Among right-handers (of three groups, cut-offs -60 and 60) the patterns differ in frequency, with rTFS rarer than
+    TFS, 1rFS and 2rFS and no difference among those three.
+  source: Results, Hemispheric segregation by handedness (left, right, and mixed), paragraph 2; Table
+    2
+  quote: For the right-handers ( X 2 = 12.2, p = 0.007) ... Within the group of right-handers, there
+    seem to be differences between the number of occurrences of rTFS and TFS ( p adj = 0.004), 1rFS
+    ( p adj = 0.015), and 2rFS ( p adj = 0.026) functions. No differences were found between the TFS,
+    1rFS, and 2rFS functions
+  statistics:
+  - about: all four patterns
+    test: chi-square test between patterns within the group, Monte Carlo p
+    statistic: X2 = 12.2
+    p: 0.007
+    n: 40 right-handers
+  - about: rTFS against TFS
+    test: pairwise chi-square test
+    p: 0.004
+    corrected: Holm
+  - about: rTFS against 1rFS
+    test: pairwise chi-square test
+    p: 0.015
+    corrected: Holm
+  - about: rTFS against 2rFS
+    test: pairwise chi-square test
+    p: 0.026
+    corrected: Holm
+  criterion: Patterns from [M] and [P]. Three groups from [H]; tests [W] in right-handers. Reproduced
+    when the omnibus p is below 0.05, rTFS is rarer than each of the three others at corrected p below
+    0.05, and no pair among TFS, 1rFS and 2rFS has corrected p below 0.05. Partially reproduced when
+    the omnibus test holds and only some of the pairs come out this way.
+  depends_on:
+  - link-osf-participants
+- id: table2-mixed-tfs-over-rtfs
+  statement: Among mixed-handers the patterns differ in frequency, and only the difference between TFS
+    and rTFS survives correction.
+  source: Results, Hemispheric segregation by handedness (left, right, and mixed), paragraph 2; Table
+    2
+  quote: mixed-handers ( X 2 = 11.71, p = 0.007) significant differences were found ... For mixed-handers,
+    only the difference between rTFS and TFS survived correction for multiple comparisons ( p adj =
+    0.040)
+  statistics:
+  - about: all four patterns
+    test: chi-square test between patterns within the group, Monte Carlo p
+    statistic: X2 = 11.71
+    p: 0.007
+    n: 31 mixed-handers
+  - about: TFS against rTFS
+    test: pairwise chi-square test
+    p: 0.04
+    corrected: Holm
+  criterion: Patterns from [M] and [P]. Three groups from [H]; tests [W] in mixed-handers. Reproduced
+    when the omnibus p is below 0.05, TFS is more frequent than rTFS at corrected p below 0.05, and
+    no other pair has corrected p below 0.05. Partially reproduced when the omnibus test holds and the
+    pairs come out otherwise.
+  depends_on:
+  - link-osf-participants
+- id: disc-right-handers-model-order
+  statement: Among right-handers the patterns are ordered as the segregation bias model predicts (TFS
+    40%, 1rFS 30%, 2rFS 27.5%, rTFS 2.5%), while the whole sample does not keep this order.
+  source: Discussion, paragraph 2; Table 2
+  quote: when considering right-handers separately, the ordering is at least numerically consistent
+    with the model's predictions (TFS 40%, 1rFS 30%, 2rFS 27.5%, rTFS 2.5%), whereas this ordering is
+    not preserved in the sample as a whole
+  expected:
+  - quantity: TFS, right-handers
+    value: 40
+    tolerance: 4.0
+    unit: '%'
+  - quantity: 1rFS, right-handers
+    value: 30
+    tolerance: 3.0
+    unit: '%'
+  - quantity: 2rFS, right-handers
+    value: 27.5
+    tolerance: 2.75
+    unit: '%'
+  - quantity: rTFS, right-handers
+    value: 2.5
+    tolerance: 2.5
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Right-handers of the three groups in [H]. Reproduced when every
+    value is within tolerance and the order TFS, 1rFS, 2rFS, rTFS holds in right-handers and not in
+    the 98 participants. Partially reproduced when only part of this holds. The order is descriptive;
+    in right-handers 1rFS and 2rFS differ by one participant.
+  depends_on:
+  - link-osf-participants
+- id: fig5-sex-no-difference
+  statement: Females and males do not differ in their segregation patterns.
+  source: Results, Hemispheric segregation by sex, paragraph 1; Figure 5; Table 3
+  quote: Investigating whether males and females show diverging patterns of hemispheric segregation
+    revealed no significant differences between both sexes
+  statistics:
+  - test: chi-square test of independence, Monte Carlo p
+    statistic: X2 = 1.21, V = 0.00
+    p: 0.765
+    ci:
+      level: 0.95
+      low: 0
+      high: 0.25
+      unit: Cramer's V
+    n: 53 females and 45 males
+  criterion: A claim of absence, judged on the paper's test. Patterns from [M] and [P]. Test [B] on
+    sex by TFS, 1rFS, 2rFS and rTFS. Reproduced when p is 0.05 or more; not reproduced when it is below.
+    V is given.
+- id: fig5-shares-by-sex
+  statement: TFS is shown by 41.5% of females and 31.1% of males, and rTFS is the rarest pattern in
+    both (5.7% and 6.7%).
+  source: Results, Hemispheric segregation by sex, paragraph 1; Figure 5; Table 3
+  quote: females showed about 41.5% and males 31.1% of TFS. In both groups, the rTFS pattern is the
+    rarest, with 5.7% of females and 6.7% of males showing this pattern
+  expected:
+  - quantity: TFS, females
+    value: 41.5
+    tolerance: 4.15
+    unit: '%'
+  - quantity: TFS, males
+    value: 31.1
+    tolerance: 3.11
+    unit: '%'
+  - quantity: rTFS, females
+    value: 5.7
+    tolerance: 1.94
+    unit: '%'
+  - quantity: rTFS, males
+    value: 6.7
+    tolerance: 2.28
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Shares per sex. Reproduced when every value is within tolerance
+    and TFS is more frequent in females than in males and rTFS is the rarest of the four patterns in
+    each sex. Partially reproduced when only part of this holds.
+- id: table3-females-pattern-difference
+  statement: Among females the patterns differ in frequency, with rTFS rarer than TFS and than 2rFS.
+  source: Results, Hemispheric segregation by sex, paragraph 2; Table 3
+  quote: females displayed significant differences between the segregation patterns ( X 2 = 13.94, p
+    = 0.003), with significant differences between the rTFS and TFS ( p adj = 0.001), as well as between
+    rTFS and 2rFS ( p adj = 0.046)
+  statistics:
+  - about: all four patterns
+    test: chi-square test between patterns within the group, Monte Carlo p
+    statistic: X2 = 13.94
+    p: 0.003
+    n: 53 females
+  - about: rTFS against TFS
+    test: pairwise chi-square test
+    p: 0.001
+    corrected: Holm
+  - about: rTFS against 2rFS
+    test: pairwise chi-square test
+    p: 0.046
+    corrected: Holm
+  criterion: Patterns from [M] and [P]. Tests [W] in females. Reproduced when the omnibus p is below
+    0.05 and rTFS is rarer than TFS and than 2rFS at corrected p below 0.05. Partially reproduced when
+    the omnibus test holds with one of the two pairs or neither. The other pairs are reported.
+- id: table3-males-pattern-difference
+  statement: Among males the patterns differ in frequency, and only the difference between 2rFS and
+    rTFS survives correction.
+  source: Results, Hemispheric segregation by sex, paragraph 2; Table 3
+  quote: A similar pattern was also observed in males ( X 2 = 8.78, p = 0.032), however, only the comparison
+    between 2rFS and rTFS survived correction for multiple comparisons ( p adj = 0.027)
+  statistics:
+  - about: all four patterns
+    test: chi-square test between patterns within the group, Monte Carlo p
+    statistic: X2 = 8.78
+    p: 0.032
+    n: 45 males
+  - about: 2rFS against rTFS
+    test: pairwise chi-square test
+    p: 0.027
+    corrected: Holm
+  criterion: Patterns from [M] and [P]. Tests [W] in males. Reproduced when the omnibus p is below 0.05,
+    2rFS is more frequent than rTFS at corrected p below 0.05, and no other pair has corrected p below
+    0.05. Partially reproduced when the omnibus test holds and the pairs come out otherwise.
+- id: fig6-males-handedness-no-difference
+  statement: Among males, left-, mixed- and right-handers do not differ in the frequency of the four
+    patterns.
+  source: Results, Hemispheric segregation by sex and handedness, paragraph 1; Figure 6; Table 4
+  quote: Investigating the relationship between handedness and hemispheric segregation separately for
+    males and females showed no significant effects for the males
+  statistics:
+  - test: chi-square test of independence, Monte Carlo p
+    statistic: X2 = 11.66, V = 0.25
+    p: 0.065
+    ci:
+      level: 0.95
+      low: 0
+      high: 0.44
+      unit: Cramer's V
+    n: 13 left-, 10 mixed- and 22 right-handed males
+  criterion: A claim of absence, judged on the paper's test. Patterns from [M] and [P]. Males, three
+    groups from [H]; test [B] on groups by TFS, 1rFS, 2rFS and rTFS. Reproduced when p is 0.05 or more;
+    not reproduced when it is below. V is given.
+  depends_on:
+  - link-osf-participants
+- id: fig6-females-handedness-difference
+  statement: Among females, handedness groups differ in the frequency of the four patterns.
+  source: Results, Hemispheric segregation by sex and handedness, paragraph 1; Figure 6; Table 4
+  quote: However, for the females the test reached significance
+  statistics:
+  - test: chi-square test of independence, Monte Carlo p
+    statistic: X2 = 12.87, V = 0.26
+    p: 0.036
+    ci:
+      level: 0.95
+      low: 0
+      high: 0.42
+      unit: Cramer's V
+    n: 14 left-, 21 mixed- and 18 right-handed females
+  criterion: Patterns from [M] and [P]. Females, three groups from [H]; test [B] on groups by TFS, 1rFS,
+    2rFS and rTFS. Reproduced when p is below 0.05; not reproduced otherwise. V is given.
+  depends_on:
+  - link-osf-participants
+- id: fig6-mixed-females-tfs
+  statement: The difference among females comes from mixed-handed females, who show TFS more often (66.7%)
+    and 1rFS less often (9.5%) than expected.
+  source: Results, Hemispheric segregation by sex and handedness, paragraph 1; Figure 6; Table 4
+  quote: these differences seem to be driven by the mixed-handed females, who tend to show more often
+    than expected the TFS (66.7%; RSM = 3.01) and less often than expected the 1rFS pattern (9.5%; RSM=-2.06)
+  expected:
+  - quantity: TFS, mixed-handed females
+    value: 66.7
+    tolerance: 6.67
+    unit: '%'
+  - quantity: 1rFS, mixed-handed females
+    value: 9.5
+    tolerance: 4.82
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Females, three groups from [H]; residuals [B] of the table of
+    three groups by four patterns. Reproduced when every value is within tolerance and in mixed-handed
+    females the residual is above 2 for TFS and below -2 for 1rFS. Partially reproduced when only part
+    of this holds.
+  depends_on:
+  - link-osf-participants
+- id: fig6-males-tfs-by-handedness
+  statement: Half of right-handed males show TFS, more than expected, against only 15.4% of left-handed
+    and 10.0% of mixed-handed males.
+  source: Results, Hemispheric segregation by sex and handedness, paragraph 1; Figure 6; Table 4
+  quote: the proportion of TFS in males was 50%, while only 15.4% and 10.0% of the left-handed and mixed-handed
+    males, respectively, showed a typical pattern of segregation ... only suggested a slightly higher
+    proportion of TFS in right-handers (50.0%; RSM = 2.68)
+  expected:
+  - quantity: TFS, right-handed males
+    value: 50.0
+    tolerance: 5.0
+    unit: '%'
+  - quantity: TFS, left-handed males
+    value: 15.4
+    tolerance: 7.75
+    unit: '%'
+  - quantity: TFS, mixed-handed males
+    value: 10.0
+    tolerance: 10.0
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Males, three groups from [H]; residuals [B] of the table of
+    three groups by four patterns. The 50% printed for "males" is that of right-handed males (Table
+    4, 11 of 22). Reproduced when every value is within tolerance and the residual of TFS in right-handed
+    males is above 2. Partially reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: fig6-males-2rfs-most-common
+  statement: In left- and mixed-handed males 2rFS is the most common pattern (46.2% and 50.0%).
+  source: Results, Hemispheric segregation by sex and handedness, paragraph 1; Figure 6; Table 4
+  quote: For the left- and mixed-handed males a pattern of 2rFS seemed to be the most common, with 46.2%
+    (left-handers) and 50.0% (mixed-handers)
+  expected:
+  - quantity: 2rFS, left-handed males
+    value: 46.2
+    tolerance: 7.75
+    unit: '%'
+  - quantity: 2rFS, mixed-handed males
+    value: 50.0
+    tolerance: 10.0
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Males, three groups from [H]. Reproduced when every value is
+    within tolerance and 2rFS is the most frequent of TFS, 1rFS, 2rFS and rTFS in both groups. Partially
+    reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: table4-right-males-tfs-over-rtfs
+  statement: Among right-handed males the patterns differ in frequency, mostly through TFS being more
+    frequent than rTFS.
+  source: Results, Hemispheric segregation by sex and handedness, paragraph 2; Table 4
+  quote: significant differences between segregation patterns for right-handed males ( X 2 = 9.27, p
+    = 0.026) which was mostly driven by the difference between TFS and rTFS ( p adj = 0.046)
+  statistics:
+  - about: all four patterns
+    test: chi-square test between patterns within the group, Monte Carlo p
+    statistic: X2 = 9.27
+    p: 0.026
+    n: 22 right-handed males
+  - about: TFS against rTFS
+    test: pairwise chi-square test
+    p: 0.046
+    corrected: Holm
+  criterion: Patterns from [M] and [P]. Tests [W] in right-handed males, three groups from [H]. Reproduced
+    when the omnibus p is below 0.05 and TFS is more frequent than rTFS at corrected p below 0.05. Partially
+    reproduced when only the omnibus test holds.
+  depends_on:
+  - link-osf-participants
+- id: table4-mixed-females-tfs-over-rtfs
+  statement: Among mixed-handed females the patterns differ in frequency, mostly through TFS being more
+    frequent than rTFS.
+  source: Results, Hemispheric segregation by sex and handedness, paragraph 2; Table 4
+  quote: For mixed-handed females, a significant effect was found (X 2 = 20.33, p < 0.001) which was
+    mostly driven by the significant difference between rTFS and TFS ( p adj = 0.007)
+  statistics:
+  - about: all four patterns
+    test: chi-square test between patterns within the group, Monte Carlo p
+    statistic: X2 = 20.33
+    p: 0.001
+    p_relation: <
+    n: 21 mixed-handed females
+  - about: TFS against rTFS
+    test: pairwise chi-square test
+    p: 0.007
+    corrected: Holm
+  criterion: Patterns from [M] and [P]. Tests [W] in mixed-handed females, three groups from [H]. Reproduced
+    when the omnibus p is below 0.05 and TFS is more frequent than rTFS at corrected p below 0.05. Partially
+    reproduced when only the omnibus test holds. The other pairs are reported and do not decide the
+    outcome (see the header on TFS against 1rFS).
+  depends_on:
+  - link-osf-participants
+- id: table4-other-groups-no-pattern-difference
+  statement: The patterns do not differ in frequency among left-handed males, mixed-handed males, right-handed
+    females or left-handed females. No left-handed male shows rTFS.
+  source: Results, Hemispheric segregation by sex and handedness, paragraph 2; Table 4
+  quote: For left-handed males ( X 2 = 7.00, p = 0.068) and mixed-handed males ( X 2 = 3.60, p =0.434)
+    no significant differences were found, even though it is noticeable that no left-handed male showed
+    the rTFS pattern. For the females, no differences in segregation patterns were found for right-handers
+    ( X 2 = 6.44, p = 0.108) and left-handers ( X 2 = 1.43, p = 0.819)
+  statistics:
+  - about: left-handed males
+    test: chi-square test between patterns within the group, Monte Carlo p
+    statistic: X2 = 7.00
+    p: 0.068
+    n: 13 participants
+  - about: mixed-handed males
+    test: chi-square test between patterns within the group, Monte Carlo p
+    statistic: X2 = 3.60
+    p: 0.434
+    n: 10 participants
+  - about: right-handed females
+    test: chi-square test between patterns within the group, Monte Carlo p
+    statistic: X2 = 6.44
+    p: 0.108
+    n: 18 participants
+  - about: left-handed females
+    test: chi-square test between patterns within the group, Monte Carlo p
+    statistic: X2 = 1.43
+    p: 0.819
+    n: 14 participants
+  criterion: A claim of absence, judged on the paper's test. Patterns from [M] and [P]. The omnibus
+    test [W] in each of the four groups, three handedness groups from [H], with all four patterns counted.
+    Reproduced when p is 0.05 or more in all four; not reproduced when any is below. The number of left-handed
+    males with rTFS is reported beside it.
+  depends_on:
+  - link-osf-participants
+- id: fig7-males-2rfs-left-crowding
+  statement: In right- and mixed-handed males 2rFS consists only of the pattern with faces and emotional
+    faces reversed (all functions left). Left-handed males show all three 2rFS patterns, with that one
+    the most common (30.8%, against 7.7% for each other).
+  source: Results, Hemispheric segregation by handedness and sex across all patterns, paragraph 1; Figure
+    7; Table 5
+  quote: In right- and mixed-handed males, the 2rFS pattern seems to be solely driven by the “emotional
+    faces and faces reversed” pattern (all functions crowding in the left hemisphere). In contrast to
+    that, left-handed males showed all three possible patterns of 2rFS (7.7% language and faces; 30.8%
+    emotional faces and faces; 7.7% emotional faces and language reversed)
+  expected:
+  - quantity: faces and emotional faces reversed, left-handed males
+    value: 30.8
+    tolerance: 7.75
+    unit: '%'
+  - quantity: language and faces reversed, left-handed males
+    value: 7.7
+    tolerance: 7.75
+    unit: '%'
+  - quantity: emotional faces and language reversed, left-handed males
+    value: 7.7
+    tolerance: 7.75
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Males, three groups from [H], the eight patterns. Reproduced
+    when every value is within tolerance, left-handed males show all three 2rFS patterns with faces
+    and emotional faces reversed the most frequent, and no right- or mixed-handed male shows either
+    other 2rFS pattern. Partially reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: fig7-females-2rfs-left-crowding
+  statement: In females the most common 2rFS pattern is faces and emotional faces reversed (all functions
+    left), shown in all three handedness groups. Faces and language reversed occurs only in right-handed
+    females (5.6%), and emotional faces and language reversed only in left-handed females (14.3%).
+  source: Results, Hemispheric segregation by handedness and sex across all patterns, paragraph 1; Figure
+    7; Table 5
+  quote: For the females, the most common 2rFS pattern is a pattern of reversed face and emotional faces
+    lateralization (all functions crowding in the left hemisphere), which is shown by all three handedness
+    groups. Atypical face and language lateralization is only shown by right-handed females (5.6%) and
+    atypical emotional faces and language lateralization only by left-handed females (14.3%)
+  expected:
+  - quantity: faces and language reversed, right-handed females
+    value: 5.6
+    tolerance: 5.61
+    unit: '%'
+  - quantity: emotional faces and language reversed, left-handed females
+    value: 14.3
+    tolerance: 7.20
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Females, three groups from [H], the eight patterns. Reproduced
+    when every value is within tolerance and faces and emotional faces reversed is the most frequent
+    2rFS pattern over all females and occurs in each group, and among females each of the other two
+    occurs in the group named and in no other. Partially reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: fig7-language-reversal-most-common-1rfs
+  statement: Among patterns with one reversal, reversed language (all functions right) is the most common
+    in both sexes. It is shown by 9.1%, 20% and 23.1% of right-, mixed- and left-handed males and by
+    27%, 4.8% and 7.1% of right-, mixed- and left-handed females.
+  source: Results, Hemispheric segregation by handedness and sex across all patterns, paragraph 1; Figure
+    7; Table 5
+  quote: the pattern of reversed language lateralization is the most common across all three handedness
+    groups (9.1% in right-handers; 20% in mixed-handers; 23.1% left-handers) ... Across the 1rFS patterns,
+    an atypical language lateralization is the most common pattern (all functions crowding in the right
+    hemisphere), which is shown by 27% of right-handed, 4.8% of mixed-handed, and 7.1% of left-handed
+    women
+  expected:
+  - quantity: language reversed, right-handed males
+    value: 9.1
+    tolerance: 4.60
+    unit: '%'
+  - quantity: language reversed, mixed-handed males
+    value: 20
+    tolerance: 10.0
+    unit: '%'
+  - quantity: language reversed, left-handed males
+    value: 23.1
+    tolerance: 7.75
+    unit: '%'
+  - quantity: language reversed, right-handed females
+    value: 27
+    tolerance: 6.39
+    unit: '%'
+  - quantity: language reversed, mixed-handed females
+    value: 4.8
+    tolerance: 4.82
+    unit: '%'
+  - quantity: language reversed, left-handed females
+    value: 7.1
+    tolerance: 7.20
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Three groups from [H], the eight patterns. Reproduced when every
+    value is within tolerance and reversed language is the most frequent of the three 1rFS patterns
+    over all males and over all females. The rank is taken over each sex and not in each group, because
+    Table 5 does not have it first in left-handed females and has a tie in right-handed males; the ranks
+    per group are reported. Partially reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: fig7-males-eight-patterns-no-difference
+  statement: Across all eight patterns, left-, mixed- and right-handed males do not differ.
+  source: Results, Hemispheric segregation by handedness and sex across all patterns, paragraph 2; Figure
+    7; Table 5
+  quote: shows no differences in functional segregation between right-, left-, and mixed-handed males
+  statistics:
+  - test: chi-square test of independence, Monte Carlo p
+    statistic: X2 = 18.98, V = 0.23
+    p: 0.125
+    ci:
+      level: 0.95
+      low: 0
+      high: 0.34
+      unit: Cramer's V
+    n: 13 left-, 10 mixed- and 22 right-handed males
+  criterion: A claim of absence, judged on the paper's test. Patterns from [M] and [P]. Males, three
+    groups from [H]; test [B] on groups by the eight patterns, a pattern no male shows being left out.
+    Reproduced when p is 0.05 or more; not reproduced when it is below. V and the residual of TFS in
+    right-handed males (printed 2.68) are given.
+  depends_on:
+  - link-osf-participants
+- id: fig7-females-eight-patterns-difference
+  statement: Across all eight patterns, left-, mixed- and right-handed females differ.
+  source: Results, Hemispheric segregation by handedness and sex across all patterns, paragraph 2; Figure
+    7; Table 5
+  quote: The chi-square test for the females on the other hand did reach significance
+  statistics:
+  - test: chi-square test of independence, Monte Carlo p
+    statistic: X2 = 26.23, V = 0.34
+    p: 0.007
+    ci:
+      level: 0.95
+      low: 0
+      high: 0.45
+      unit: Cramer's V
+    n: 14 left-, 21 mixed- and 18 right-handed females
+  criterion: Patterns from [M] and [P]. Females, three groups from [H]; test [B] on groups by the eight
+    patterns, a pattern no female shows being left out. Reproduced when p is below 0.05; not reproduced
+    otherwise. V is given.
+  depends_on:
+  - link-osf-participants
+- id: fig7-females-eight-patterns-residuals
+  statement: The difference among females comes from left-handed females showing emotional faces and
+    language reversed (14.3%), mixed-handed females showing TFS (66.7%) and right-handed females showing
+    language reversed (27.8%), each more often than expected.
+  source: Results, Hemispheric segregation by handedness and sex across all patterns, paragraph 2; Figure
+    7; Table 5
+  quote: this was due to left-handed females showing more often than expected a pattern where emotional
+    faces and language are atypically lateralized (14.3%; RSM = 2.41), mixed-handed females showing
+    more often than expected a TFS pattern (66.7%; RSM = 3.01), and right-handed females having a heightened
+    proportion of reversed language lateralization (27.8%; RSM = 2.25)
+  expected:
+  - quantity: emotional faces and language reversed, left-handed females
+    value: 14.3
+    tolerance: 7.20
+    unit: '%'
+  - quantity: TFS, mixed-handed females
+    value: 66.7
+    tolerance: 6.67
+    unit: '%'
+  - quantity: language reversed, right-handed females
+    value: 27.8
+    tolerance: 5.61
+    unit: '%'
+  criterion: Patterns from [M] and [P]. Females, three groups from [H]; residuals [B] of the table of
+    three groups by eight patterns. Reproduced when every value is within tolerance and the three residuals
+    named are above 2. Partially reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: supa-p1-right-handers-right
+  statement: For the mean P1 amplitude, right-handers of both sexes are mostly right-lateralized in
+    all three tasks, most clearly for faces and emotional faces.
+  source: Supplement A, Patterns of Hemispheric Asymmetry across Tasks, paragraph 2; Supplementary Figure
+    1
+  quote: across all tasks, right-handers show an overall right-lateralized P1, especially during the
+    faces and emotions task
+  expected:
+  - quantity: right-lateralized P1, emotional faces, right-handed females
+    value: 83.3
+    tolerance: 8.33
+    unit: '%'
+  - quantity: right-lateralized P1, faces, right-handed females
+    value: 83.3
+    tolerance: 8.33
+    unit: '%'
+  - quantity: right-lateralized P1, words, right-handed females
+    value: 66.7
+    tolerance: 6.67
+    unit: '%'
+  - quantity: right-lateralized P1, emotional faces, right-handed males
+    value: 77.3
+    tolerance: 7.73
+    unit: '%'
+  - quantity: right-lateralized P1, faces, right-handed males
+    value: 81.8
+    tolerance: 8.18
+    unit: '%'
+  - quantity: right-lateralized P1, words, right-handed males
+    value: 59.1
+    tolerance: 5.91
+    unit: '%'
+  criterion: Mean amplitude at 90 to 130 ms in all three tasks (Methods, Exploratory analysis, with
+    the P1 window of Data preparation), averaged over left and right electrodes as in [M]; the side
+    with the more positive value is the side of lateralization. The expected values are printed in Supplementary
+    Figure 1. Right-handers from the three groups in [H]. Reproduced when every value is within tolerance
+    and each is above 50% and, in each sex, the words task has the lowest. Partially reproduced when
+    only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: supa-p1-mixed-females-emotional-faces
+  statement: Only mixed-handed females in the emotional faces task (85.7% right) have a P1 lateralized
+    to one side more often than chance.
+  source: Supplement A, Patterns of Hemispheric Asymmetry across Tasks, paragraph 2; Supplementary Figure
+    1
+  quote: only mixed-handed females during the emotions task (85.7% right-lateralized; p.adj=.027) show
+    significantly more right- than leftward lateralization. No other group showed such a pattern during
+    any of the tasks
+  statistics:
+  - test: binomial test against 50%
+    p: 0.027
+    corrected: Holm
+    n: 21 participants
+  expected:
+  - quantity: right-lateralized P1, emotional faces, mixed-handed females
+    value: 85.7
+    tolerance: 8.57
+    unit: '%'
+  criterion: Mean amplitude at 90 to 130 ms in all three tasks (Methods, Exploratory analysis, with
+    the P1 window of Data preparation), averaged over left and right electrodes as in [M]; the side
+    with the more positive value is the side of lateralization. Tests [N] on the number right-lateralized,
+    18 tests. Reproduced when every value is within tolerance and the corrected p is below 0.05 in this
+    group and task and 0.05 or more in the 17 others. Partially reproduced when this group is significant
+    and another is too.
+  depends_on:
+  - link-osf-participants
+- id: supa-p1-pattern-distribution
+  statement: For the P1, the most common pattern is all three tasks right (39.8%), then words left with
+    both face tasks right (23.5%), all left (12.2%), words right with both face tasks left (10.2%),
+    and the other four at 5.1% or less.
+  source: Supplement A, Patterns of Hemispheric Segregation, paragraph 1; Supplementary Figure 2
+  quote: A pattern where all P1 amplitudes are larger over the right hemisphere is the most common pattern
+    (39.8%), followed by a pattern where the P1 amplitude is larger over the right for faces and emotions,
+    but larger over the left for words (23.5%) ... A pattern of all left P1 amplitudes is shown by 12.2%
+    of participants, and 10.2% show a pattern where the P1 amplitude is larger over the left for faces
+    and emotions, but larger over the right for words
+  expected:
+  - quantity: P1, all right
+    value: 39.8
+    tolerance: 3.98
+    unit: '%'
+  - quantity: P1, words left, faces and emotional faces right
+    value: 23.5
+    tolerance: 2.35
+    unit: '%'
+  - quantity: P1, all left
+    value: 12.2
+    tolerance: 1.22
+    unit: '%'
+  - quantity: P1, words right, faces and emotional faces left
+    value: 10.2
+    tolerance: 1.08
+    unit: '%'
+  - quantity: P1, words and faces left, emotional faces right
+    value: 5.1
+    tolerance: 1.08
+    unit: '%'
+  - quantity: P1, words and emotional faces left, faces right
+    value: 5.1
+    tolerance: 1.08
+    unit: '%'
+  - quantity: P1, words and faces right, emotional faces left
+    value: 3.1
+    tolerance: 1.08
+    unit: '%'
+  - quantity: P1, words and emotional faces right, faces left
+    value: 1.0
+    tolerance: 1.08
+    unit: '%'
+  criterion: Mean amplitude at 90 to 130 ms in all three tasks (Methods, Exploratory analysis, with
+    the P1 window of Data preparation), averaged over left and right electrodes as in [M]; the side
+    with the more positive value is the side of lateralization. Shares of the 98 participants with each
+    combination of sides. Reproduced when every value is within tolerance and the all-right pattern
+    is the most common. Partially reproduced when it is the most common and at least four of the eight
+    values are within tolerance.
+- id: supa-p1-handedness-no-difference
+  statement: P1 segregation patterns do not differ between left-, mixed- and right-handers, in males
+    or in females.
+  source: Supplement A, Hemispheric Segregation by Sex and Handedness, paragraph 1; Supplementary Figure
+    3
+  quote: 'Even though none of the X2-tests did reach significance (males: X2=16.59, p=.138; females:
+    X2=14.67, p=.417)'
+  statistics:
+  - about: males
+    test: chi-square test of independence, Monte Carlo p
+    statistic: X2 = 16.59
+    p: 0.138
+    n: 13 left-, 10 mixed- and 22 right-handed males
+  - about: females
+    test: chi-square test of independence, Monte Carlo p
+    statistic: X2 = 14.67
+    p: 0.417
+    n: 14 left-, 21 mixed- and 18 right-handed females
+  criterion: A claim of absence, judged on the paper's test. Mean amplitude at 90 to 130 ms in all three
+    tasks (Methods, Exploratory analysis, with the P1 window of Data preparation), averaged over left
+    and right electrodes as in [M]; the side with the more positive value is the side of lateralization.
+    Per sex, three groups from [H]; test [B] on groups by the eight combinations of sides, a combination
+    nobody of that sex shows being left out. Reproduced when both p-values are 0.05 or more; not reproduced
+    when either is below.
+  depends_on:
+  - link-osf-participants
+- id: supa-p1-males-all-right
+  statement: Among males, the P1 is larger on the right in all three tasks more often than expected
+    in right-handers (50%) and less often in left-handers (7.7%), and mixed-handers show the all-left
+    pattern more often than expected (40.0%).
+  source: Supplement A, Hemispheric Segregation by Sex and Handedness, paragraph 1; Supplementary Figure
+    3
+  quote: residual analysis for the male participants suggest a higher than expected proportion of “all
+    left” P1 patterns (40.0%; RSM=2.42) for mixed-handed males, a higher than expected proportion of
+    “all right” patterns (50%, RSM=2.68) for right-handed males, and a lower than expected “all right”
+    pattern (7.7%, RSM=-2.16) in left-handed males
+  expected:
+  - quantity: P1 all left, mixed-handed males
+    value: 40.0
+    tolerance: 10.0
+    unit: '%'
+  - quantity: P1 all right, right-handed males
+    value: 50
+    tolerance: 5.0
+    unit: '%'
+  - quantity: P1 all right, left-handed males
+    value: 7.7
+    tolerance: 7.75
+    unit: '%'
+  criterion: Mean amplitude at 90 to 130 ms in all three tasks (Methods, Exploratory analysis, with
+    the P1 window of Data preparation), averaged over left and right electrodes as in [M]; the side
+    with the more positive value is the side of lateralization. Males, three groups from [H]; residuals
+    [B] of the table of groups by combinations of sides. Reproduced when every value is within tolerance
+    and the residual is above 2 for all left in mixed-handers and all right in right-handers, and below
+    -2 for all right in left-handers. Partially reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: supb-p2p-words-no-lateralization
+  statement: With the peak-to-peak amplitude the left lateralization of the words task is lost. No group
+    differs from chance, the groups do not differ, and typical lateralization in right-handed males
+    falls from 86.4% to 50%, while left-handed females keep 71.4%.
+  source: Supplement B, Peak-to-Peak amplitude across all tasks, Patterns of Hemispheric Asymmetry across
+    Tasks, paragraph 1; Supplementary Figure 1
+  quote: While right-handers showed 86.4% typical lateralization using the mean amplitude, only 50%
+    showed a typical lateralization ... Except for left-handed females (where 71.4% show typical lateralization),
+    all other participant groups seem to show almost equal parts of typically and atypically lateralized
+    participants ... None of the pairwise comparisons between typical and atypical lateralization during
+    the words task got significant, for any of the participant groups
+  statistics:
+  - about: six groups, words task
+    test: chi-square test of independence, Monte Carlo p
+    statistic: X2 = 3.28, V = 0.00
+    p: 0.706
+    corrected: Holm
+    ci:
+      level: 0.95
+      low: 0
+      high: 0.18
+      unit: Cramer's V
+    n: 98 participants
+  - about: typical against atypical, words task, every group
+    test: binomial test against 50%
+    p: 0.999
+    p_relation: '>'
+    corrected: Holm
+  expected:
+  - quantity: typical, words, peak-to-peak, right-handed males
+    value: 50
+    tolerance: 5.0
+    unit: '%'
+  - quantity: typical, words, peak-to-peak, left-handed females
+    value: 71.4
+    tolerance: 7.20
+    unit: '%'
+  criterion: Supplement B measure, peak-to-peak amplitude in all three tasks, otherwise as in [M]. Words
+    task. "Right-handers" are right-handed males, whose values these are in Supplementary Figures 1
+    and 4. Tests [N] with Holm over 18, and test [B] on the six groups with Holm over the three tasks,
+    as in the main analysis, which the supplement says it repeats. Reproduced when every value is within
+    tolerance and no binomial test in the words task and not the chi-square test has corrected p below
+    0.05. Partially reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: supb-p2p-pattern-distribution
+  statement: With the peak-to-peak amplitude in all tasks, language reversed becomes the most common
+    pattern (29.6%), followed by faces and emotional faces reversed (22.4%) and TFS (21.4%), with rTFS
+    at 10.2%.
+  source: Supplement B, Peak-to-Peak amplitude across all tasks, Patterns of Hemispheric Segregation,
+    paragraph 1; Supplementary Figure 2
+  quote: the analysis using the peak-to-peak amplitude shows the highest proportion of the pattern with
+    reversed language (29.6% vs. 14.3% in the main analysis). This is followed by the pattern with reversed
+    faces and emotional faces (22.4% vs. 26.5% in the main analysis). Typical segregation was only found
+    in 21.4% (vs. 36.7% in the main analysis) of participants. The rTFS pattern was shown by 10.2% of
+    participants
+  expected:
+  - quantity: language reversed
+    value: 29.6
+    tolerance: 2.96
+    unit: '%'
+  - quantity: faces and emotional faces reversed
+    value: 22.4
+    tolerance: 2.24
+    unit: '%'
+  - quantity: TFS
+    value: 21.4
+    tolerance: 2.14
+    unit: '%'
+  - quantity: rTFS
+    value: 10.2
+    tolerance: 1.08
+    unit: '%'
+  - quantity: faces and language reversed
+    value: 1.0
+    tolerance: 1.08
+    unit: '%'
+  - quantity: faces reversed
+    value: 3.1
+    tolerance: 1.08
+    unit: '%'
+  - quantity: emotional faces and language reversed
+    value: 3.1
+    tolerance: 1.08
+    unit: '%'
+  criterion: Supplement B measure, peak-to-peak amplitude in all three tasks, otherwise as in [M]. Patterns
+    from [P], shares of the 98 participants. Reproduced when every value is within tolerance and language
+    reversed is the most common pattern. Partially reproduced when it is the most common and TFS is
+    less frequent than in the main analysis, but a value is outside its tolerance.
+- id: supb-mean-faces-reversal
+  statement: With the mean amplitude, typical (right) lateralization for faces and emotional faces turns
+    into a minority in right-handed males (31.8% emotional faces, from 63.6%; about 32% faces, from
+    68.2%) and in right- and mixed-handed females.
+  source: Supplement B, Mean amplitude across all tasks, Patterns of Hemispheric Asymmetry across Tasks,
+    paragraph 1; Supplementary Figure 4
+  quote: While in the main analysis 63.6% of right-handed males showed a typical lateralization during
+    the emotional faces task, the analysis using the mean amplitude suggests that only 31.8% show typical
+    lateralization. The same holds true for the faces task, where 68.2% of right-handed males showed
+    typical lateralization in the main analysis, while the analysis using the mean amplitude reveals
+    only 32.8% of typical lateralization. The same can also be observed for right- and mixed-handed
+    females
+  expected:
+  - quantity: typical, emotional faces, main measure, right-handed males
+    value: 63.6
+    tolerance: 6.36
+    unit: '%'
+  - quantity: typical, faces, main measure, right-handed males
+    value: 68.2
+    tolerance: 6.82
+    unit: '%'
+  - quantity: typical, emotional faces, mean amplitude, right-handed males
+    value: 31.8
+    tolerance: 4.60
+    unit: '%'
+  - quantity: typical, faces, mean amplitude, right-handed males
+    value: 32.8
+    tolerance: 5.6
+    unit: '%'
+  criterion: Supplement B measure, mean amplitude at 130 to 220 ms in all three tasks, otherwise as
+    in [M]. The first two values by the main measure [M] and the next two by the mean amplitude. The
+    text prints 32.8% for faces and Supplementary Figure 4 prints 31.8%; both are within the tolerance
+    of either. Reproduced when every value is within tolerance and by the mean amplitude fewer than
+    half of right-handed males, right-handed females and mixed-handed females are typical in both face
+    tasks, against more than half by the main measure. Partially reproduced when only part of this holds.
+  depends_on:
+  - link-osf-participants
+- id: supb-mean-mixed-males-unchanged
+  statement: In left- and mixed-handed males the choice of measure makes little difference for the face
+    tasks. In mixed-handed males 80% (emotional faces) and 70% (faces) are atypical by the mean amplitude,
+    against 70% in the main analysis.
+  source: Supplement B, Mean amplitude across all tasks, Patterns of Hemispheric Asymmetry across Tasks,
+    paragraph 1; Supplementary Figure 4
+  quote: left- and mixed-handed males show very similar percentages when using the peak-to-peak (main)
+    analysis or the mean amplitude (70% atypical lateralization the main analysis vs. 80% and 70% atypical
+    lateralization in the emotional faces and faces task, respectively, using the mean amplitude)
+  expected:
+  - quantity: atypical, emotional faces, main measure, mixed-handed males
+    value: 70
+    tolerance: 10.0
+    unit: '%'
+  - quantity: atypical, faces, main measure, mixed-handed males
+    value: 70
+    tolerance: 10.0
+    unit: '%'
+  - quantity: atypical, emotional faces, mean amplitude, mixed-handed males
+    value: 80
+    tolerance: 10.0
+    unit: '%'
+  - quantity: atypical, faces, mean amplitude, mixed-handed males
+    value: 70
+    tolerance: 10.0
+    unit: '%'
+  - quantity: atypical, emotional faces, main measure, left-handed males
+    value: 53.8
+    tolerance: 7.75
+    unit: '%'
+  - quantity: atypical, faces, main measure, left-handed males
+    value: 38.5
+    tolerance: 7.75
+    unit: '%'
+  - quantity: atypical, emotional faces, mean amplitude, left-handed males
+    value: 61.5
+    tolerance: 7.75
+    unit: '%'
+  - quantity: atypical, faces, mean amplitude, left-handed males
+    value: 38.5
+    tolerance: 7.75
+    unit: '%'
+  criterion: Supplement B measure, mean amplitude at 130 to 220 ms in all three tasks, otherwise as
+    in [M], beside the main measure [M]. The text gives numbers only for mixed-handed males; those of
+    left-handed males are printed in Supplementary Figures 1 (main measure) and 4 (mean amplitude).
+    "Very similar" has no test or bound in the paper. In those figures the number atypical differs between
+    the measures by at most one participant per group and task. Reproduced when every value is within
+    tolerance. Partially reproduced when only part of this holds. The change between the measures is
+    given in participants.
+  depends_on:
+  - link-osf-participants
+- id: supb-mean-pattern-distribution
+  statement: With the mean amplitude in all tasks, faces and emotional faces reversed (all functions
+    left) is by far the most common pattern (51.0%), and TFS falls to 14.3%.
+  source: Supplement B, Mean amplitude across all tasks, Patterns of Hemispheric Segregation, paragraph
+    1; Supplementary Figure 5
+  quote: Here the pattern with reversed faces and emotional faces shows the highest proportion with
+    51.0% of participants showing the pattern. This is followed by the typical pattern, which is only
+    shown by 14.3% of participants (vs. 36.7% in the main analysis). A pattern of reversed language
+    is found in 11.2% of participants (vs. 14.3% in the main analysis). The rTFS pattern was shown by
+    8.2%
+  expected:
+  - quantity: faces and emotional faces reversed
+    value: 51.0
+    tolerance: 5.1
+    unit: '%'
+  - quantity: TFS
+    value: 14.3
+    tolerance: 1.43
+    unit: '%'
+  - quantity: language reversed
+    value: 11.2
+    tolerance: 1.12
+    unit: '%'
+  - quantity: rTFS
+    value: 8.2
+    tolerance: 1.08
+    unit: '%'
+  - quantity: emotional faces and language reversed
+    value: 5.1
+    tolerance: 1.08
+    unit: '%'
+  - quantity: faces reversed
+    value: 5.1
+    tolerance: 1.08
+    unit: '%'
+  - quantity: faces and language reversed
+    value: 1.0
+    tolerance: 1.08
+    unit: '%'
+  criterion: Supplement B measure, mean amplitude at 130 to 220 ms in all three tasks, otherwise as
+    in [M]. Patterns from [P], shares of the 98 participants. Reproduced when every value is within
+    tolerance and faces and emotional faces reversed is the most common pattern. Partially reproduced
+    when it is the most common and TFS is less frequent than in the main analysis, but a value is outside
+    its tolerance.
+- id: supb-tfs-reduced-by-group
+  statement: With either uniform measure TFS is less frequent than in the main analysis in each group
+    of sex and handedness, through more reversed language with peak-to-peak and more reversal of both
+    face tasks with the mean amplitude.
+  source: Supplement B, Hemispheric Segregation by Handedness and Sex across all Patterns, in both parts;
+    Supplementary Figures 3 and 6
+  quote: typical lateralization is reduced in each of the groups (compared with the main analysis).
+    This seems to be mostly driven by the increased prevalence of reversed language functions across
+    all groups ... we observe a reduction of typical segregation across all participants group, when
+    compared with the main analysis. For the mean analysis, the main driver of the reduction seems to
+    be the increased prevalence of a reversed face and emotional face pattern
+  criterion: Patterns from [P] by the main measure [M], by peak-to-peak in all tasks and by the mean
+    amplitude in all tasks (Supplement B), in the six groups of sex and handedness from [H]. The text
+    says "each of the groups", but Supplementary Figures 3 and 6 print an unchanged share for left-handed
+    males (both measures) and right-handed females (peak-to-peak), so an equal share is allowed. Reproduced
+    when, for both uniform measures, the share with TFS is below that of the main analysis over the
+    98 participants and above it in none of the six groups, and the pattern that gains most over the
+    98 participants is language reversed for peak-to-peak and faces and emotional faces reversed for
+    the mean amplitude. Partially reproduced when the share over the 98 participants is lower for both
+    measures and the rest does not hold in full. The number of groups with a lower share is reported.
+  depends_on:
+  - link-osf-participants
+- id: link-osf-participants
+  kind: link
+  statement: The participants of ds007172 are the participants of the authors' table on the OSF
+    (osf.io/g74vq, 01_Data/Final_DF.xlsx), which supplies the EHI scores that the dataset lacks.
+  source: Methods, Dataset
+  quote: The preprocessed data, as well as the data on handedness can be found in the OSF
+  criterion: Added by the author (protocol, Author, step 1.4). Participants are matched by their
+    identifier (sub-001 and so on), which both sources use. Reproduced when all 98 analysed participants
+    agree on sex and self-reported hand, and for at least 95% of them the row of the table with their own
+    identifier is the best match, by correlation over the 98 rows, of the 18 mean amplitudes at 130 to
+    220 ms (six electrodes by three tasks, each standardized over participants) measured from the raw
+    recordings. Partially reproduced when the best match is the own row for at least 80%.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and both supplements with their figures. The quotes and values from the
+    supplements are not in the .txt; with the text of the two .docx files added, the checker finds all.
+    The tests were recomputed from the counts of Tables 1 to 5 and agree with the printed statistics
+    and with the forms listed in the header.
+  - Tolerances of one participant, all claims. They were 100/N measured from a rounded share, so a count
+    one person away could fail (3 of 98 is 3.06%, outside 2.0 plus 1.02), against the header's own rule.
+    0.05 is added, rounded up, and the header says so.
+  - fig7-language-reversal-most-common-1rfs, tolerance for right-handed females. The printed 27% is 5
+    of 18 (27.8%), so 6 of 18 fell outside; widened to 6.39.
+  - supb-mean-faces-reversal, tolerance for the printed 32.8%. The figure prints 31.8% (7 of 22), so 6
+    of 22 fell outside; widened to 5.6.
+  - supb-mean-mixed-males-unchanged. The sentence covers left- and mixed-handed males and compares two
+    measures; the statement had only mixed-handed males and the criterion only the mean amplitude. Left-handed
+    males and the main-measure values were added, from Supplementary Figures 1 and 4.
+  - fig2-two-reversals-not-rarer, criterion. The statement's second sentence (the most common pattern
+    after TFS has two reversals) was not judged; added.
+  - fig7-males-2rfs-left-crowding and fig7-females-2rfs-left-crowding, criteria. They did not ask that
+    the rare patterns occur in the group named, nor that left crowding leads in left-handed males, as
+    the Results say; added.
+  - Header [W]. The test over all patterns was cited to the Methods, which name only the pairwise tests;
+    it is now cited to the Results.
+  - Header [M]. The sign of the peak-to-peak amplitude is not printed in the paper; now marked as following
+    from the rule on the more negative side.
+  - Header, disagreements. Added that Supplementary Figure 3 shows no rise of reversed language in two
+    groups, against the text's "across all groups".
+  - Not settled. The preprocessing details, the definition of a peak and the trials used (O1 to O4) are
+    in Reinke et al. (2026) or nowhere; that paper was not supplied. The readings stand.
+  - Not settled. The paper's input is the preprocessed data on the OSF, not the raw recordings, and it
+    places the EHI scores there. If the dataset lacks the EHI, every claim by handedness needs that outside
+    source, which the author must pin.
+  - Not checked. The header's account of the R script on the OSF was not read again, and main Figures
+    1 to 7 were not supplied; no criterion rests on either alone.

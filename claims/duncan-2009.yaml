@@ -1,0 +1,783 @@
+# Claims for Duncan et al. (2009), "Consistency and variability in
+# functional localisers", NeuroImage, doi:10.1016/j.neuroimage.2009.03.014.
+#
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-30,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the full text as served by PubMed Central (PMC2686646, JATS flattened), with the
+# Methods, Tables 1 to 3 and all figure legends. The text cites no supplement. No PDF was
+# supplied and the figure images could not be fetched, so what only the images show was not
+# read: the bar heights of Figure 2D and which pairs carry its asterisk, and in Figure 3 the
+# mean ratios at Z > 2.3 and Z > 3.09 and the white numbers of included subjects. No claim
+# gives a value for these. The dataset was not looked at beyond its title on OpenNeuro, "Word
+# and object processing".
+#
+# Code: the paper links no analysis code. It names FSL 4.0 and Freesurfer, third-party tools.
+# None was read, so nothing below is settled by code.
+#
+# Data the paper used
+# - 45 healthy, right-handed, monolingual English speakers (23 M, 22 F; 19 to 38 years, mean 25).
+#   The paper reports no exclusions from the imaging analyses. If the dataset holds another
+#   number of subjects, the paper does not say which 45 are meant.
+# - Two localiser runs per subject in one session, 164 volumes each, 1.5 T Siemens, gradient-echo
+#   EPI, TR 3000 ms, TE 50 ms, 64 x 64 matrix, 3 x 3 x 3 mm; a T1-weighted FLASH scan at 1 mm.
+# - One-back task, block design, four categories: written words, pictures of objects, scrambled
+#   pictures of the same objects, consonant letter strings. 16 trials per block, one per second
+#   (650 ms fixation cross, 350 ms stimulus); 16 s fixation between blocks; 192 stimuli per
+#   category over the two runs, targets (12.5%) included.
+# - Button presses and reaction times, usable in 39 subjects (6 lost to a recording fault).
+#
+# Shared methods, cited by the criteria as M1 to M7
+# M1 First level (Methods, Functional imaging, paragraph 2). FSL 4.0. First two images of each
+#    run discarded; realigned; smoothed at 6 mm FWHM; pre-whitened; GLM per run with four block
+#    regressors convolved with a double gamma response function, and the estimated motion
+#    parameters as covariates of no interest. Contrasts are [words > fixation] and
+#    [objects > scrambled objects]. The paper also writes the first as [words > rest].
+#    Open: temporal high-pass filtering, which the paper does not mention. Readings: (a) none,
+#    as nothing is stated; (b) the FSL default (100 s cut-off), as the analysis was run in FSL.
+#    A later FSL version in place of 4.0 is a deviation.
+# M2 Standard space (same paragraph). First level results registered to the MNI-152 template
+#    with a 12-DOF affine transformation; all later analyses are in that space.
+#    Open: the voxel size there. Readings: (a) 1 mm, as the paper reports odd peak coordinates
+#    (-41, -37, -11, -9), which are not voxel centers of the 2 mm FSL template; (b) 2 mm, the
+#    usual FSL template.
+# M3 Higher levels (same paragraph). A fixed-effects model combines the two runs of a subject; its
+#    output enters a mixed-effects group analysis (the paper cites Beckmann et al. 2003 and
+#    Woolrich et al. 2004, the FLAME method of FSL). Open: the FLAME stage used (stage 1, or 1 and
+#    2) and the threshold of the group maps, which the paper does not give. The only group
+#    significance level it prints is p < 0.001, in the legend of Figure 2D.
+# M4 Regions (Methods, Regions-of-interest). Two masks in the left hemisphere in standard space.
+#    Ventral OTC: X -30 to -54, Y -45 to -70, Z -30 to -4 (posterior fusiform gyrus,
+#    occipito-temporal sulcus, medial inferior temporal gyrus). Lateral OTC: X -33 to -56, Y -67 to
+#    -89, Z -20 to +4 (lateral posterior fusiform gyrus, posterior occipito-temporal sulcus,
+#    lateral posterior inferior temporal gyrus). Only voxels with at least a 20% chance of being
+#    grey matter, from the segmentation of Zhang et al. (2001), FAST in FSL. Words are measured in
+#    the ventral mask and objects in the lateral mask.
+#    Open: the drawn outline, as only its limits are printed. Readings: (a) the whole box within the
+#    limits; (b) the box restricted to the gyri and sulci named above, with a standard atlas
+#    (this leaves out the cerebellum).
+#    Open: the image segmented. Readings: (a) the standard template, or its tissue prior; (b) the
+#    subjects' own T1 scans in standard space, averaged; (c) each subject's own T1 scan.
+# M5 Peaks (Results, Inter-subject variability and Intra-subject variability). The peak is the
+#    voxel with the highest Z in the mask of M4. Distances are Euclidean, in mm. Inter-subject
+#    claims use one peak per subject. Open: from which analysis. The reading the text supports is
+#    the fixed-effects analysis of both runs, which the Methods call the "single,
+#    subject-specific analysis". Intra-subject claims use one peak per run (first level).
+# M6 Consistency ratio (Results, Intra-subject variability, paragraph 2, equation 1).
+#    R = 2 x Vij / (Vi + Vj), with Vi and Vj the active voxels of runs 1 and 2 in the mask and Vij
+#    those active in both. Active means Z above a threshold, uncorrected. Thresholds are 1.64,
+#    2.3, 3.09, 4.0 and 5.0 (the Discussion prints 2.33 for the second). Mean and SEM over
+#    subjects. Subjects without active voxels at a threshold are excluded there (Figure 3 legend).
+#    Open: when a subject counts as lacking activation. Readings: (a) no active voxel in either
+#    run, where R is undefined; (b) no active voxel in at least one of the runs (under (a) such a
+#    subject with one active run has R = 0).
+# M7 Contiguous fROI (Results, Intra-subject variability, paragraph 3; Figure 3B). In each run, the
+#    active voxels that are contiguous with that run's peak voxel and within 9 mm of it; R
+#    then as in M6, with the same thresholds. Open: (i) the order. Readings: (a) the cluster is formed
+#    first and then cut at 9 mm; (b) contiguity is judged inside the 9 mm sphere. (ii) whether voxels
+#    outside the mask count. Readings: (a) no, as equation 1 counts voxels within the ROI; (b) yes.
+#    (iii) voxel connectivity. Readings: 26 neighbours (the FSL cluster default) and 6 neighbours.
+#
+# Where a criterion rests on M1 to M7, the readings named there apply to it. The paper states no
+# significance level for its ANOVAs; it calls p = 0.179 and above not significant and p = 0.002
+# significant, and 0.05 is used as the standard level.
+#
+# Tolerances: for a mean printed with its SEM, 1.96 x SEM, the 95% confidence interval that SEM
+# implies; for a mean printed with an SD over the 45 subjects, 1.96 x SD / sqrt(45); otherwise 10%.
+# Group peak coordinates have 6 mm per axis, the smoothing kernel, since 10% of a coordinate
+# measured from an arbitrary origin has no meaning.
+#
+# Places where the paper disagrees with itself: the Abstract gives "less than 25%" overlap for
+# p < 10-4 to 10-6, the Results 0.30 at Z > 4.0; the Discussion rounds 28 of 90 peak pairs to
+# "roughly 33%" (31%); the Threshold effect on active voxels has 179 error degrees of freedom and
+# its interaction 176, where 45 subjects and 5 levels give 176 for both; 192 stimuli per category
+# in blocks of 16, each followed by 16 s of fixation, would take 25.6 min over the two runs, where
+# the paper gives 16.4 min, so either there was not fixation after every block or there were fewer
+# stimuli. Block onsets and trial counts are to be taken from the recorded timing, not from the text.
+schema_version: 2
+paper: doi:10.1016/j.neuroimage.2009.03.014
+claims:
+- id: behav-accuracy
+  statement: Participants performed the one-back task adequately, with a mean hit rate of 0.791
+    and a false alarm rate of 0.011.
+  source: Results, Behaviour (1-back performance), paragraph 1; Table 1
+  quote: The mean hit rate was 0.791 and the false alarm rate was 0.011, indicating that
+    participants performed the task adequately
+  expected:
+  - quantity: mean hit rate over categories
+    value: 0.791
+    tolerance: 0.079
+  - quantity: mean false alarm rate over categories
+    value: 0.011
+    tolerance: 0.0011
+  criterion: A hit is a button press to a stimulus identical to the one before it, a false alarm a
+    press to any other stimulus (Methods, Experimental paradigm). Rates per subject and category,
+    over both runs, then averaged over the four categories (the means of the Table 1 rates are
+    0.791 and 0.011) and the 39 subjects with recorded responses. Open is the time after a
+    stimulus in which a press counts for it. Readings are (a) until the next stimulus, 1 s after
+    onset; (b) the responses as assigned to trials in the recorded behavioural files. Reproduced when both
+    rates are within tolerance, partially when one is.
+- id: behav-dprime-category
+  statement: Sensitivity (d') for repeated items depended on stimulus category, being lowest for
+    scrambled objects, and did not differ between words and objects.
+  source: Results, Behaviour (1-back performance), paragraph 1; Table 1
+  quote: A main effect of Category ( F (3,114) = 77.9, p < 0.0001) indicated that detecting
+    repetitions of scrambled objects was most difficult, but there was no difference between words
+    or objects ( t (38) = 0.05, p = 0.961)
+  statistics:
+  - about: main effect of Category on d'
+    test: 4 x 2 repeated measures ANOVA (Category, Run)
+    statistic: F(3,114) = 77.9
+    p: 0.0001
+    p_relation: "<"
+    n: 39 participants
+  - about: words against objects
+    statistic: t(38) = 0.05
+    p: 0.961
+    n: 39 participants
+  criterion: d' per subject, category and run, from the hit and false alarm rates of
+    behav-accuracy, in a 4 x 2 repeated measures ANOVA of Category and Run (Results, same
+    paragraph), with uncorrected degrees of freedom as printed. Then a paired t-test of words against
+    objects on d' averaged over runs (38 degrees of freedom). Reproduced when the Category effect has p < 0.05,
+    scrambled objects have the lowest mean d', and words and objects do not differ at p < 0.05;
+    partially when the first two hold and the third does not. Open is how rates of 0 and 1, for
+    which d' is infinite, were treated. Readings are (a) replaced by 1/(2N) and 1 - 1/(2N), with N
+    the number of trials; (b) the log-linear correction (0.5 added to counts, 1 to N); (c) replaced by
+    a fixed small constant and 1 minus it, the constant being the one that brings the mean of the
+    eight d' values nearest that of Table 1 (3.66). With 12 targets and 84 other trials per
+    category and run (192 stimuli over two runs, 12.5% targets), neither (a) nor (b) can give the d'
+    of Table 1 for words, consonants or objects from its hit and false alarm rates (at most about
+    3.8 for words, printed 4.03 and 4.16), so the paper probably used something else. The part on
+    words against objects is a claim of absence and is judged under (a), a standard choice that does not
+    depend on the printed values, with (b) and (c) as variants. It rests on an assumption.
+    The paper does not name the t-test; its 38 degrees of freedom are those of a paired test.
+  depends_on:
+  - behav-accuracy
+- id: behav-dprime-no-run-effect
+  statement: Sensitivity (d') did not change from the first to the second run, overall or by
+    category.
+  source: Results, Behaviour (1-back performance), paragraph 1; Table 1
+  quote: neither the main effect of Run ( F (1,38) = 0.494, p = 0.486) nor the Category × Run
+    interaction ( F (3,114) = 1.665, p = 0.179) was significant
+  statistics:
+  - about: main effect of Run on d'
+    test: 4 x 2 repeated measures ANOVA (Category, Run)
+    statistic: F(1,38) = 0.494
+    p: 0.486
+    n: 39 participants
+  - about: Category x Run interaction on d'
+    test: 4 x 2 repeated measures ANOVA (Category, Run)
+    statistic: F(3,114) = 1.665
+    p: 0.179
+    n: 39 participants
+  criterion: A claim of absence, judged on the ANOVA of behav-dprime-category, with rates of 0 and
+    1 replaced by 1/(2N) and 1 - 1/(2N) (the paper does not give its treatment, so this is an
+    assumption; readings (b) and (c) of behav-dprime-category are variants). Reproduced when neither the Run effect nor the interaction has
+    p < 0.05; not reproduced when either does. The mean d' difference between runs is given either way.
+  depends_on:
+  - behav-accuracy
+- id: behav-rt-category
+  statement: Reaction times to correctly detected repetitions depended on stimulus category.
+  source: Results, Behaviour (1-back performance), paragraph 1; Table 1
+  quote: there was a main effect of Category ( F (3,114) = 5.4, p = 0.002)
+  statistics:
+  - about: main effect of Category on reaction time
+    test: 4 x 2 repeated measures ANOVA (Category, Run)
+    statistic: F(3,114) = 5.4
+    p: 0.002
+    n: 39 participants
+  criterion: Median reaction time to hits (Table 1, "Median RTs") per subject, category and run, in the
+    4 x 2 repeated measures ANOVA the paper used for d'. Reproduced when the Category effect has
+    p < 0.05. The category means are compared with Table 1 in the notes, where scrambled objects
+    are slowest in both runs (599 and 600 ms).
+- id: behav-rt-no-run-effect
+  statement: Reaction times to correctly detected repetitions did not change between runs, overall
+    or by category.
+  source: Results, Behaviour (1-back performance), paragraph 1; Table 1
+  quote: but no main effect of Run ( F (1,38) = 0.09, p = 0.765) and no Category × Run interaction
+    ( F (3,114) = 1.169, p = 0.325)
+  statistics:
+  - about: main effect of Run on reaction time
+    test: 4 x 2 repeated measures ANOVA (Category, Run)
+    statistic: F(1,38) = 0.09
+    p: 0.765
+    n: 39 participants
+  - about: Category x Run interaction on reaction time
+    test: 4 x 2 repeated measures ANOVA (Category, Run)
+    statistic: F(3,114) = 1.169
+    p: 0.325
+    n: 39 participants
+  criterion: A claim of absence, judged on the ANOVA of behav-rt-category. Reproduced when neither
+    the Run effect nor the interaction has p < 0.05; not reproduced when either does. The mean
+    difference between runs is given either way.
+- id: group-words-ventral-peak
+  statement: At the group level, words relative to fixation activate left ventral
+    occipito-temporal cortex, with the peak in the occipito-temporal sulcus at MNI (-42, -50, -20),
+    Z = 7.7.
+  source: Results, Group effects, paragraph 1; Figure 2B
+  quote: the peak activation in ventral OTC for words relative to fixation was located in the
+    occipito-temporal sulcus (− 42, − 50, − 20; Z = 7.7)
+  expected:
+  - quantity: peak X
+    value: -42
+    tolerance: 6
+    unit: mm
+  - quantity: peak Y
+    value: -50
+    tolerance: 6
+    unit: mm
+  - quantity: peak Z coordinate
+    value: -20
+    tolerance: 6
+    unit: mm
+  - quantity: peak Z-score
+    value: 7.7
+    tolerance: 0.77
+  criterion: Group mixed-effects map of [words > fixation] (M1 to M3), its highest voxel in the
+    ventral mask (M4). Reproduced when the three coordinates and the Z-score are within tolerance.
+    Partially reproduced when the peak in the mask is significant at p < 0.001 (M3) but its
+    place or height is outside tolerance.
+- id: group-objects-ventral-peak
+  statement: At the group level, objects relative to scrambled objects also activate the ventral
+    occipito-temporal region, with a peak at MNI (-40, -58, -20), Z = 7.9.
+  source: Results, Group effects, paragraph 1; Figure 2B and 2D
+  quote: objects relative to scrambled objects also activated this same region (− 40, − 58, − 20; Z
+    = 7.9; Fig. 2 D)
+  expected:
+  - quantity: peak X
+    value: -40
+    tolerance: 6
+    unit: mm
+  - quantity: peak Y
+    value: -58
+    tolerance: 6
+    unit: mm
+  - quantity: peak Z coordinate
+    value: -20
+    tolerance: 6
+    unit: mm
+  - quantity: peak Z-score
+    value: 7.9
+    tolerance: 0.79
+  criterion: As group-words-ventral-peak, for [objects > scrambled objects] in the ventral mask.
+- id: group-ventral-objects-words-equal
+  statement: In the ventral region, activation for objects is numerically larger than for words, but
+    the two do not differ significantly.
+  source: Results, Group effects, paragraph 1; Figure 2D
+  quote: although activation for objects was numerically larger than for words, there was no
+    significant difference between them
+  criterion: A claim of absence. The paper names no test in the text. Its lateral counterpart is
+    a group Z-score for objects against words, and the legend of Figure 2D marks differences at
+    p < 0.001, so the test is the group mixed-effects contrast [objects > words] (M1 to M3) at
+    p < 0.001. The paper does not say where in the region it was taken; it is judged at the
+    group peak of [objects > scrambled objects] in the ventral mask, the peak the
+    sentence reports, and the peak of [words > fixation] and the mean over the mask are shown as
+    variants. Reproduced when the contrast is not significant there and the mean effect of
+    objects relative to fixation is at least that of words; partially when it is not
+    significant but words are larger; not reproduced when it is significant.
+  depends_on:
+  - group-objects-ventral-peak
+- id: group-objects-lateral-peak
+  statement: At the group level, objects relative to scrambled objects strongly activate the lateral
+    occipital complex, with a peak at MNI (-41, -78, -9), Z = 7.5.
+  source: Results, Group effects, paragraph 1; Figure 2B
+  quote: Within the lateral OTC, objects produced strong activation in LOC (− 41, − 78, − 9; Z = 7.5)
+  expected:
+  - quantity: peak X
+    value: -41
+    tolerance: 6
+    unit: mm
+  - quantity: peak Y
+    value: -78
+    tolerance: 6
+    unit: mm
+  - quantity: peak Z coordinate
+    value: -9
+    tolerance: 6
+    unit: mm
+  - quantity: peak Z-score
+    value: 7.5
+    tolerance: 0.75
+  criterion: As group-words-ventral-peak, for [objects > scrambled objects] in the lateral mask.
+- id: group-words-lateral-peak
+  statement: At the group level, words also activate the lateral occipito-temporal region, comparably
+    to objects, with a peak at MNI (-37, -84, -11), Z = 6.9.
+  source: Results, Group effects, paragraph 1; Figure 2B
+  quote: there was a comparable activation for words (− 37, − 84, − 11; Z = 6.9; Fig. 2 B)
+  expected:
+  - quantity: peak X
+    value: -37
+    tolerance: 6
+    unit: mm
+  - quantity: peak Y
+    value: -84
+    tolerance: 6
+    unit: mm
+  - quantity: peak Z coordinate
+    value: -11
+    tolerance: 6
+    unit: mm
+  - quantity: peak Z-score
+    value: 6.9
+    tolerance: 0.69
+  criterion: As group-words-ventral-peak, for [words > fixation] in the lateral mask.
+    "Comparable" has no test in the paper; the Z-score here and that of group-objects-lateral-peak
+    are given side by side, and the direct contrast is judged in group-lateral-objects-over-words.
+- id: group-lateral-objects-over-words
+  statement: In the lateral region objects activate significantly more than words (Z = 5.9), as part
+    of a much larger cluster over almost the entire occipital lobe and large parts of the inferior
+    temporal lobe on both sides.
+  source: Results, Group effects, paragraph 1; Figure 2D
+  quote: Here, objects did lead to significantly greater activation than words ( Z = 5.9; Fig. 2 D),
+    but this was part of a much larger cluster encompassing almost the entire occipital lobe and
+    extending ventrally through large parts of the inferior temporal lobe bilaterally
+  expected:
+    quantity: Z-score of objects against words in lateral OTC
+    value: 5.9
+    tolerance: 0.59
+  criterion: Group mixed-effects contrast [objects > words] (M1 to M3) in the lateral mask (M4). Open
+    is where the Z-score was read. Readings are (a) the highest voxel of the contrast in the mask;
+    (b) the group peak of [objects > scrambled objects] in the mask. Reproduced when the
+    Z-score is within tolerance under one reading and the cluster that holds it, at p < 0.001 (M3),
+    reaches the occipital and inferior temporal lobes of both hemispheres. Partially reproduced when the contrast is
+    significant at p < 0.001 but the Z-score or the extent does not match.
+  depends_on:
+  - group-objects-lateral-peak
+- id: words-over-consonants-group-only
+  statement: Words relative to consonant strings activate ventral occipito-temporal cortex at the
+    group level, but not reliably in individuals.
+  source: Methods, Functional imaging, paragraph 3
+  quote: Although the contrast [words > consonants] produced activation in vOTC at the random effects
+    level similar to previous studies ... the activation was not reliable for individuals
+  criterion: Contrast [words > consonant strings] (M1 to M3) in the ventral mask (M4), for the group and for each
+    subject's two-run fixed-effects map. The paper gives no threshold and no measure of
+    "reliable". Readings of the threshold are p < 0.001 (Figure 2D, Z > 3.09) and
+    each other threshold of M6. Readings of "not reliable" are (a) some subjects have no active voxel
+    in the mask while all have one for [words > fixation]; (b) the mean consistency ratio
+    between runs (M6) is lower than for [words > fixation]. Reproduced when the group map is active
+    in the mask and individuals are not reliable; partially when the group map is
+    active and individuals are as reliable as for [words > fixation].
+- id: inter-words-all-have-peak
+  statement: Every one of the 45 participants has a peak for words in ventral occipito-temporal
+    cortex with a Z-score of at least 3.5, at a location that varies considerably.
+  source: Results, Inter-subject variability, paragraph 1; Table 2
+  quote: For words, all 45 participants showed a peak response within ventral OTC with a Z -score of
+    at least 3.5, although the specific location varied considerably
+  expected:
+    quantity: lowest individual peak Z-score, words in ventral OTC
+    value: 3.5
+    tolerance: 0.35
+  criterion: Peak Z-score per subject (M5) for [words > fixation] in the ventral mask. "At least" is a
+    bound, so the claim is reproduced when the lowest peak over subjects is 3.15 or higher, and
+    partially reproduced when at least 90% of subjects (10% tolerance on 45) reach 3.15. The
+    mean and SD (8.8 and 2.5 in Table 2) are reported with it.
+- id: inter-words-rostrocaudal-spread
+  statement: Individual peaks for words vary most in the rostro-caudal direction (SD 7 mm in Y,
+    against 5 mm in X and in Z).
+  source: Results, Inter-subject variability, paragraph 1; Table 2
+  quote: In contrast, the largest variation was in the rostro-caudal direction
+  expected:
+  - quantity: SD of peak X
+    value: 5
+    tolerance: 0.5
+    unit: mm
+  - quantity: SD of peak Y
+    value: 7
+    tolerance: 0.7
+    unit: mm
+  - quantity: SD of peak Z coordinate
+    value: 5
+    tolerance: 0.5
+    unit: mm
+  criterion: SD over subjects of the coordinates of the peaks of inter-words-all-have-peak.
+    Reproduced when the three are within tolerance and Y is the largest; partially when Y is
+    the largest but a value is outside tolerance.
+  depends_on:
+  - inter-words-all-have-peak
+- id: inter-words-peak-anatomy
+  statement: Of the 45 individual peaks for words, 20 lie in the occipito-temporal sulcus, 18 on the
+    crest of the posterior fusiform gyrus and 7 on the crest of the inferior temporal gyrus.
+  source: Results, Inter-subject variability, paragraph 1; Figure 2C, left
+  quote: the majority of peaks ( n = 20) falling within the occipito-temporal sulcus. Another 18 were
+    located on the crest of the posterior fusiform gyrus and 7 were in on the crest of the inferior
+    temporal gyrus
+  expected:
+  - quantity: peaks in the occipito-temporal sulcus
+    value: 20
+    tolerance: 2
+    unit: subjects
+  - quantity: peaks on the posterior fusiform gyrus
+    value: 18
+    tolerance: 1.8
+    unit: subjects
+  - quantity: peaks on the inferior temporal gyrus
+    value: 7
+    tolerance: 0.7
+    unit: subjects
+  criterion: Each peak of inter-words-all-have-peak is placed relative to that subject's own
+    structural scan in standard space (Results, same paragraph). Open is how it was labelled.
+    Readings are (a) by eye on the structural scan; (b) by an automatic sulcal and gyral
+    labelling of that scan, as Freesurfer (used by the paper for display) gives. Reproduced when the
+    three counts are within tolerance; partially when the sulcus holds the most peaks and
+    the inferior temporal gyrus the fewest.
+  depends_on:
+  - inter-words-all-have-peak
+- id: inter-words-distance-to-group
+  statement: An individual's peak for words lies on average 15 mm (SD 5 mm) from the group peak.
+  source: Results, Inter-subject variability, paragraph 1; Table 2
+  quote: On average, the Euclidean distance from an individual subject's peak to the group peak was 15
+    mm (± 5 mm)
+  expected:
+    quantity: mean distance from individual to group peak, words in ventral OTC
+    value: 15.2
+    tolerance: 1.5
+    unit: mm
+  criterion: Mean over subjects of the Euclidean distance between the peaks of
+    inter-words-all-have-peak and the group peak. The value is that of Table 2. Readings of the
+    group peak are (a) that of group-words-ventral-peak as computed; (b) the printed
+    coordinates (-42, -50, -20). Reproduced when the mean is within tolerance under one of them.
+  depends_on:
+  - inter-words-all-have-peak
+  - group-words-ventral-peak
+- id: inter-objects-all-have-peak
+  statement: Every one of the 45 participants has a peak for objects in lateral occipito-temporal
+    cortex with a Z-score of 2.7 or higher.
+  source: Results, Inter-subject variability, paragraph 2; Table 2
+  quote: all 45 participants showed a clear peak in the ROI with Z -scores of 2.7 or higher
+  expected:
+    quantity: lowest individual peak Z-score, objects in lateral OTC
+    value: 2.7
+    tolerance: 0.27
+  criterion: As inter-words-all-have-peak, for [objects > scrambled objects] in the lateral mask, with
+    2.43 as the lowest value allowed. Table 2 gives a mean of 7.1 and an SD of 2.4.
+- id: inter-objects-peak-anatomy
+  statement: Of the 45 individual peaks for objects, 26 lie in lateral occipital cortex and 19 in
+    posterior fusiform cortex.
+  source: Results, Inter-subject variability, paragraph 2; Figure 2C, right
+  quote: The majority of peaks for objects lay in lateral occipital cortex ( n = 26) and the remaining
+    ones were located in posterior fusiform cortex ( n = 19)
+  expected:
+  - quantity: peaks in lateral occipital cortex
+    value: 26
+    tolerance: 2.6
+    unit: subjects
+  - quantity: peaks in posterior fusiform cortex
+    value: 19
+    tolerance: 1.9
+    unit: subjects
+  criterion: Peaks of inter-objects-all-have-peak, labelled as in inter-words-peak-anatomy, with the
+    same two readings. Reproduced when both counts are within tolerance; partially when more
+    peaks lie in lateral occipital than in posterior fusiform cortex.
+  depends_on:
+  - inter-objects-all-have-peak
+- id: inter-objects-distance-to-group
+  statement: An individual's peak for objects lies on average 9 mm (SD 3 mm) from the group peak,
+    less than for words.
+  source: Results, Inter-subject variability, paragraph 2; Table 2
+  quote: There was slightly less variability in the peak coordinates for objects within lateral OTC. ...
+    on average, the Euclidean distance from an individual subject's peak to the group peak was 9
+    mm (± 3 mm)
+  expected:
+    quantity: mean distance from individual to group peak, objects in lateral OTC
+    value: 9.2
+    tolerance: 1.0
+    unit: mm
+  criterion: As inter-words-distance-to-group, for the peaks of inter-objects-all-have-peak, with
+    readings of the group peak (a) as computed in group-objects-lateral-peak; (b) the printed (-41,
+    -78, -9). "Slightly less variability" than for words (same paragraph) is judged on the two
+    means. Reproduced when the mean is within tolerance and below that for words under the same
+    reading; partially when only one of these holds.
+  depends_on:
+  - inter-objects-all-have-peak
+  - group-objects-lateral-peak
+  - inter-words-distance-to-group
+- id: intra-peak-distance
+  statement: Within a subject, the peaks of the two runs are on average 7.4 mm apart for words and 8.3
+    mm apart for objects.
+  source: Results, Intra-subject variability, paragraph 1
+  quote: On average, peaks for words were separated by 7.4 mm while peaks for objects were 8.3 mm
+    apart
+  expected:
+  - quantity: mean distance between run peaks, words in ventral OTC
+    value: 7.4
+    tolerance: 0.74
+    unit: mm
+  - quantity: mean distance between run peaks, objects in lateral OTC
+    value: 8.3
+    tolerance: 0.83
+    unit: mm
+  criterion: Peak of each run in the mask (M5) and the Euclidean distance between the two, averaged over
+    all subjects. Reproduced when both means are within tolerance, partially when one is.
+- id: intra-peaks-same-place
+  statement: A minority of subjects, roughly a third over the two contrasts, have peaks of the two
+    runs within one voxel of each other (17 of 45 for words, 11 of 45 for objects).
+  source: Results, Intra-subject variability, paragraph 1; Discussion, paragraph 1
+  quote: "A number of subjects showed peaks within 1 voxel of each other (words: n = 17; objects: n =
+    11)"
+  expected:
+  - quantity: subjects with run peaks within 1 voxel, words
+    value: 17
+    tolerance: 1.7
+    unit: subjects
+  - quantity: subjects with run peaks within 1 voxel, objects
+    value: 11
+    tolerance: 1.1
+    unit: subjects
+  criterion: From the distances of intra-peak-distance. A voxel is 3 mm, the acquired resolution, as the
+    same paragraph uses it. Readings of "within 1 voxel" are (a) a distance of 3 mm or less; (b) an
+    offset of 3 mm or less along each axis. If the dataset holds another number of subjects,
+    counts are scaled to 45. Reproduced when both counts are within tolerance under one
+    reading, partially when one is.
+  depends_on:
+  - intra-peak-distance
+- id: intra-peaks-far-apart
+  statement: About a quarter of subjects have peaks of the two runs more than 12 mm apart (12 of 45
+    for words and 12 of 45 for objects).
+  source: Results, Intra-subject variability, paragraph 1; Discussion, paragraph 1
+  quote: "many subjects had peaks more than 4 voxels (> 12 mm) apart (words: n = 12; objects: n = 12)"
+  expected:
+  - quantity: subjects with run peaks more than 12 mm apart, words
+    value: 12
+    tolerance: 1.2
+    unit: subjects
+  - quantity: subjects with run peaks more than 12 mm apart, objects
+    value: 12
+    tolerance: 1.2
+    unit: subjects
+  criterion: From the distances of intra-peak-distance, counted above 12 mm. If the dataset holds
+    another number of subjects, counts are scaled to 45. Reproduced when both counts are within
+    tolerance, partially when one is.
+  depends_on:
+  - intra-peak-distance
+- id: fig3a-overlap-lowest-threshold
+  statement: Spatial overlap between runs is similar in the two regions and highest at the lowest
+    threshold (Z > 1.64), where the mean consistency ratio is 0.64 in ventral and 0.60 in lateral
+    occipito-temporal cortex, so that about a third of the voxels are not common to both runs.
+  source: Results, Intra-subject variability, paragraph 2; Figure 3A
+  quote: Mean (± SEM) consistency ratios were similar in both ventral and lateral OTC regions with the
+    highest values (0.64 ± 0.03 and 0.60 ± 0.04) for the lowest statistical threshold
+  expected:
+  - quantity: mean consistency ratio at Z > 1.64, words in ventral OTC
+    value: 0.64
+    tolerance: 0.059
+  - quantity: mean consistency ratio at Z > 1.64, objects in lateral OTC
+    value: 0.60
+    tolerance: 0.078
+  criterion: Consistency ratio (M6) at the five thresholds. Reproduced when both means at Z > 1.64 are
+    within tolerance and each is the highest of its region's five; partially when one mean is
+    within tolerance, or both are outside it but are the highest. The paper
+    gives no test for "similar"; the difference between regions is reported at each threshold.
+- id: fig3a-overlap-falls-with-threshold
+  statement: Raising the statistical threshold lowers the overlap between runs, in both regions.
+  source: Results, Intra-subject variability, paragraph 2; Figure 3A
+  quote: Raising the statistical threshold decreased the amount of overlap between runs
+  criterion: Mean consistency ratio (M6) at Z > 1.64, 2.3, 3.09, 4.0 and 5.0. The paper gives no test
+    of the trend, so the direction of the means is judged. Reproduced when the mean falls at every step in both
+    regions; partially when it is lower at Z > 5.0 than at Z > 1.64 in both but not at every
+    step, or falls at every step in one region only.
+- id: fig3a-overlap-highest-thresholds
+  statement: At the two most conservative thresholds overlap is low, with mean consistency ratios of
+    0.30 at Z > 4.0 and 0.21 at Z > 5.0.
+  source: Results, Intra-subject variability, paragraph 2; Figure 3A
+  quote: At the two most conservative statistical thresholds ( Z > 4.0 and Z > 5.0) the mean
+    consistency scores were 0.30 ± 0.05 and 0.21 ± 0.05, respectively
+  expected:
+  - quantity: mean consistency ratio at Z > 4.0
+    value: 0.30
+    tolerance: 0.098
+  - quantity: mean consistency ratio at Z > 5.0
+    value: 0.21
+    tolerance: 0.098
+  criterion: Consistency ratio (M6). The sentence does not say which region the values are for. Readings
+    are (a) the mean over the two regions; (b) words in the ventral mask; (c) objects in the lateral mask.
+    Reproduced when both values are within tolerance under one reading, partially when no
+    reading puts both within tolerance but at least one puts one of them there.
+- id: froi-missing-at-highest-threshold
+  statement: At Z > 5.0 no functional region can be identified in 8 of 45 participants for words and
+    18 of 45 for objects.
+  source: Results, Intra-subject variability, paragraph 2; Figure 3A
+  quote: at the most conservative threshold it was impossible to identify an fROI for words or objects
+    in 8 and 18 (out of 45) participants, respectively
+  expected:
+  - quantity: subjects without an fROI at Z > 5.0, words
+    value: 8
+    tolerance: 0.8
+    unit: subjects
+  - quantity: subjects without an fROI at Z > 5.0, objects
+    value: 18
+    tolerance: 1.8
+    unit: subjects
+  criterion: Subjects with no voxel above Z 5.0 in the mask (M4), for words in the ventral and objects
+    in the lateral mask. Readings are those of M6, (a) none in either run; (b) none in at least one
+    run. If the dataset holds another number of subjects, counts are scaled to 45. Reproduced when
+    both counts are within tolerance under one reading; partially when one is, or when more
+    subjects lack an fROI for objects than for words at Z > 5.0 and none do at Z > 1.64
+    (Figure 3 legend).
+- id: fig4-fewer-and-separate-voxels
+  statement: Overlap falls at higher thresholds for two reasons. The number of active voxels in one or
+    both runs drops sharply, and the active clusters of the two runs tend to separate in space.
+  source: Results, Intra-subject variability, paragraph 2; Figure 4
+  quote: First, the number of active voxels in one or both runs decreased dramatically, reducing the
+    overlap between runs. Second, the active clusters from the two runs tended to separate spatially,
+    leaving only a small region of common activation
+  criterion: The paper shows this in two representative subjects it does not identify, so it is judged
+    over all subjects, on Vi, Vj and Vij of M6. First part, the number of active voxels per run. It
+    cannot rise with the threshold, by construction, so its fall decides nothing alone; the mean
+    number at each threshold, and its share of that at Z > 1.64, are given in both regions. Second
+    part, the separation, which decides the claim. The paper gives no measure of it. Readings are (a) the
+    share of the smaller run's active voxels that are common to both, Vij / min(Vi, Vj), is lower at
+    Z > 5.0 than at Z > 1.64, in subjects with active voxels in both runs at both thresholds (the
+    paper's footnote on Kung et al. describes an overlap value that ignores the difference in voxel
+    numbers); (b) the distance between the centers of the two runs' active voxels is larger at Z > 5.0 than
+    at Z > 1.64 in the same subjects. Neither is the paper's own analysis. Reproduced when the
+    second part holds in both regions, partially when it holds in one, not reproduced when in neither.
+- id: fig3b-contiguous-lowest-threshold
+  statement: With regions defined as the active voxels contiguous with the peak and within 9 mm of it,
+    overlap is again highest at the lowest threshold, with mean consistency ratios of 0.50 for
+    words and 0.45 for objects.
+  source: Results, Intra-subject variability, paragraph 3; Figure 3B
+  quote: the highest consistency values were for the lowest statistical threshold. For the contrast
+    [words > fixation] in ventral OTC, the mean consistency ratio ( R ij ) was 0.50 (SEM = 0.05) and
+    for the contrast [objects > scrambled], the mean R ij was 0.45 (SEM = 0.05)
+  expected:
+  - quantity: mean consistency ratio at Z > 1.64, 9 mm contiguous fROI, words
+    value: 0.50
+    tolerance: 0.098
+  - quantity: mean consistency ratio at Z > 1.64, 9 mm contiguous fROI, objects
+    value: 0.45
+    tolerance: 0.098
+  criterion: Contiguous fROI and its consistency ratio (M7) at the five thresholds. Reproduced when both means
+    at Z > 1.64 are within tolerance and each is the highest of its region's five; partially
+    when one mean is within tolerance, or both are outside it but are the highest.
+- id: fig3b-contiguous-highest-threshold
+  statement: With the same peak-centred regions, raising the threshold to Z > 5 lowers the overlap to
+    0.27 for words and 0.21 for objects, and leaves 8 and 18 participants without a region.
+  source: Results, Intra-subject variability, paragraph 3; Figure 3B
+  quote: Increasing the threshold to Z > 5 reduced the overlap to 0.27 ± 0.05 for words and 0.21 ±
+    0.06 for objects and precluded identifying an fROI in 8 and 18 of the participants
+  expected:
+  - quantity: mean consistency ratio at Z > 5.0, 9 mm contiguous fROI, words
+    value: 0.27
+    tolerance: 0.098
+  - quantity: mean consistency ratio at Z > 5.0, 9 mm contiguous fROI, objects
+    value: 0.21
+    tolerance: 0.118
+  criterion: As fig3b-contiguous-lowest-threshold, at Z > 5.0. The counts of excluded subjects are those
+    of froi-missing-at-highest-threshold and are judged there. Reproduced when both means are within
+    tolerance and below those at Z > 1.64; partially when one is within tolerance, or both are only
+    lower than at Z > 1.64.
+- id: fig3b-similar-to-fig3a
+  statement: Combining the peak with the contiguous active voxels around it gives consistency
+    qualitatively and quantitatively similar to that of all active voxels in the region.
+  source: Discussion, paragraph 1, point 3 (Peak plus spatial extent); Figure 3A and 3B
+  quote: In practice, the results were qualitatively and quantitatively similar to the previous method
+    because of the small numbers of active voxels common to both runs
+  criterion: The mean consistency ratios of M6 and M7 side by side at the five thresholds, per
+    region. The paper gives no test and no measure of "similar". Qualitatively is read as both
+    methods having their highest mean at Z > 1.64 and a lower one at Z > 5.0, in both regions
+    (Results, Intra-subject variability, paragraphs 2 and 3). Quantitatively is read as the
+    two methods differing by no more than the paper's own printed values do. The largest printed
+    difference is 0.15 (objects at Z > 1.64, 0.60 against 0.45), with 10% added 0.165, applied at
+    Z > 1.64 and Z > 5.0 in both regions. Reproduced when both hold, partially when one does.
+  depends_on:
+  - fig3a-overlap-lowest-threshold
+  - fig3b-contiguous-lowest-threshold
+  - fig3b-contiguous-highest-threshold
+- id: active-voxels-threshold-effect
+  statement: The number of active voxels depends strongly on the threshold, for words and for objects.
+  source: Discussion, paragraph on task learning ("One potential explanation for the low levels of
+    overlap")
+  quote: "Predictably there was a main effect of Threshold on the number of active voxels for both
+    contrasts (words: F (4, 179) = 229.3, p < 0.001; objects: F (4, 179) = 192.9, p < 0.001)"
+  statistics:
+  - about: main effect of Threshold, words
+    test: ANOVA (Run, Threshold)
+    statistic: F(4,179) = 229.3
+    p: 0.001
+    p_relation: "<"
+    n: 45 participants
+  - about: main effect of Threshold, objects
+    test: ANOVA (Run, Threshold)
+    statistic: F(4,179) = 192.9
+    p: 0.001
+    p_relation: "<"
+    n: 45 participants
+  criterion: Number of active voxels per subject, run and threshold (1.64, 2.33, 3.09, 4.0, 5.0, as
+    the Discussion lists them), in an ANOVA with Run and Threshold as factors, one per contrast.
+    The error degrees of freedom of the Run and interaction terms (44 and 176) are those of a
+    repeated measures design over 45 subjects, which is used. Open is where voxels were counted. The reading
+    the text supports is the mask of M4 (ventral for words, lateral for objects), where every
+    other count is made. Reproduced when the Threshold effect has p < 0.001 for both contrasts,
+    partially for one.
+- id: active-voxels-no-run-effect
+  statement: The number of active voxels does not differ between the first and second run, at any
+    threshold, so task learning does not appear to contribute significantly to the low overlap.
+  source: Discussion, paragraph on task learning ("One potential explanation for the low levels of
+    overlap")
+  quote: "there was no main effect of Run (words: F (1,44) < 0.1, p = 0.936; objects F (1,44) = 1.2, p
+    = 0.287) and no Run × Threshold interaction (words: F (4,176) = 0.3, p = 0.896; objects: F (4,176)
+    = 0.8, p = 0.520)"
+  statistics:
+  - about: main effect of Run, words
+    test: ANOVA (Run, Threshold)
+    statistic: F(1,44) < 0.1
+    p: 0.936
+    n: 45 participants
+  - about: main effect of Run, objects
+    test: ANOVA (Run, Threshold)
+    statistic: F(1,44) = 1.2
+    p: 0.287
+    n: 45 participants
+  - about: Run x Threshold interaction, words
+    test: ANOVA (Run, Threshold)
+    statistic: F(4,176) = 0.3
+    p: 0.896
+    n: 45 participants
+  - about: Run x Threshold interaction, objects
+    test: ANOVA (Run, Threshold)
+    statistic: F(4,176) = 0.8
+    p: 0.520
+    n: 45 participants
+  criterion: A claim of absence, judged on the ANOVA of active-voxels-threshold-effect, with
+    uncorrected degrees of freedom as printed. Reproduced when none of the four tests has p < 0.05; not
+    reproduced when any does. The mean difference in active voxels between runs is given either way.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text. The figure images could not be read here either (PubMed Central
+    answered with a challenge page), so nothing that only they show was checked.
+  - Opening comment, the printed stimulus counts and block timing do not fit the printed run length;
+    added to the places where the paper disagrees with itself, with where to take the timing from.
+  - behav-dprime-category, neither named treatment of rates of 0 and 1 can give the d' of Table 1 from its
+    hit and false alarm rates at 12 targets per run; said so, and a third reading added. The
+    paired t-test is now marked as inferred from its degrees of freedom.
+  - behav-dprime-no-run-effect, the same readings are now variants, and the treatment is marked as an
+    assumption.
+  - group-words-lateral-peak, the statement left out that the activation was comparable to that for
+    objects; added, with how it is reported.
+  - group-lateral-objects-over-words, the statement said most of the occipital lobe and the inferior temporal
+    lobe; the paper says almost the entire occipital lobe and large parts of the inferior temporal lobe.
+  - inter-objects-distance-to-group, the quote did not support "less than for words"; the sentence that
+    does was added.
+  - fig4-fewer-and-separate-voxels, the paper says the clusters tended to separate; "tend to" added. The
+    number of active voxels cannot rise with the threshold, so the first part always held and the claim
+    could not fail; the second part now decides it.
+  - fig3b-similar-to-fig3a, new claim; the Discussion gives this as the third of its three main results
+    and no claim covered it.
+  - active-voxels-no-run-effect, the statement said task learning does not explain the low overlap; the
+    paper says it did not appear to contribute significantly.
+  - Not settled, behav-dprime-category and behav-dprime-no-run-effect, how the paper treated rates of
+    0 and 1. The two claims of absence rest on an assumption.
+  - Not settled, group-ventral-objects-words-equal, the paper names neither the test nor the place in the
+    region; the criterion infers them from the lateral counterpart and the Figure 2D legend.
+  - Not settled, fig3a-overlap-highest-thresholds, the region the two values are for; the bars of
+    Figure 3A would show it.
+  - Not settled, froi-missing-at-highest-threshold and M6, whether a subject is excluded when one run
+    or both lack active voxels.
+  - Not settled, fig4-fewer-and-separate-voxels and fig3b-similar-to-fig3a, the paper gives no
+    measure of separation or of similarity; the criteria give readings and say so.
+  - Not settled, M1 to M4, the high-pass filter, voxel size, FLAME stage, group map threshold, drawn mask
+    outline and segmented image are not in the paper; the readings stand as named.
