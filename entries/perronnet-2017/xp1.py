@@ -539,6 +539,12 @@ def _in_mni(s, seed, T1, mean_epi, mask, affine, raw, smo, con, var, tmaps, tc, 
     for task, t in held.items():                      # the post-hoc box picked without the run it is read from
         sel = _box(peak(t, pre), (1, 1, 1), mask)[mask]
         out["runs"]["post-held", "raw", task] = raw[task][:, sel].mean(1)
+    # not in the paper: the post-hoc box picked without the EEG-NF run, as it has to be for xp102, whose image of that run is missing
+    p = peak(held.get("eegNF", tc), pre)
+    sel = _box(p, (1, 1, 1), mask)[mask]
+    out["roi"]["post-without-A"] = {"mni": mni[p].round(1).tolist()}
+    for task in raw:
+        out["runs"]["post-without-A", "raw", task] = raw[task][:, sel].mean(1)
     for task in raw:
         out["runs"]["brain", "raw", task] = raw[task].mean(1)
     for f in tmp:

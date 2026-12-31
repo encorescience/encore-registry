@@ -46,10 +46,13 @@ without neurofeedback (NF) and with EEG, fMRI and combined (bimodal) NF.
 "(assumption)" marks an outcome that another reading of a method detail the paper leaves open, or
 another block timing, would change. "(seed)" marks one that is not the same under all five seeds of
 the image registration, which has a random part. The seven group map claims rest on reading the paper's FWE
-correction as a voxel-level one. At cluster level most of the regions the paper
+correction as a voxel-level one, which leaves every map empty, so they say little about the paper's
+findings. At cluster level most of the regions the paper
 names are active, and five of the seven would be reproduced and two partially reproduced. The outcomes
 of the condition ANOVA and of bimodal NF against EEG-NF and against imagery after NF change with the
-motor area or the smoothing, so they are unstable and not clear failures.
+motor area or the smoothing, so they are unstable and not clear failures. The outcome of fMRI-NF and
+bimodal NF against imagery before NF (fMRI) depends on one participant, xp102. Without xp102 it would be
+partially reproduced under four of the five seeds and reproduced under the fifth.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -60,8 +63,8 @@ the units, rate and blocks of the corrected EEG. The problems found, the reasons
 and the differences from the paper's method are in the attempt record,
 [`attempts/perronnet-2017-01.yaml`](../../attempts/perronnet-2017-01.yaml).
 
-- `reproduce_perronnet_2017.ipynb`: the analysis. It takes about 30 minutes, most of it the fMRI
-  pipeline, with four participants at once and about 3 GB of memory for each.
+- `reproduce_perronnet_2017.ipynb`: the analysis. It takes about 20 minutes once the packages are
+  installed, most of it the fMRI pipeline, with four participants at once and about 3 GB of memory for each.
 - `xp1.py`: loading the files from the snapshot, the fMRI pipeline, the group maps, and the
   laterality and post-hoc measures. Its comments say where each parameter comes from. Other notebooks
   on this dataset can import it.
