@@ -52,8 +52,13 @@
 #     each sample from 0 to 1500 ms, p <= 0.05; clusters of adjacent samples; cluster mass is the sum of
 #     absolute t; 5000 permutations of the labels, largest mass each time; a cluster is significant when
 #     its mass exceeds the 95th percentile. Two-sample t test for PD against CTL, paired for ON against
-#     OFF. For a single group against zero the code permutes the data with an equal set of zeros;
-#     flipping signs is the standard choice and is shown as a variant.
+#     OFF. For a single group against zero the code permutes the data with an equal set of zeros.
+#     In its paired tests (ON against OFF, first against last third, a group against zero) the code
+#     shuffles all 50 rows without keeping the pairs, then runs the paired t test on the shuffled
+#     halves. The Methods say only "permutations of group labels", so the code is followed; swapping
+#     labels within a pair (flipping signs) is the standard choice and is shown as a variant. Clusters
+#     are found with bwlabel, which joins samples whatever the sign of t and, in two dimensions
+#     (Run_Thresh_2D), joins diagonal neighbours too.
 #   F Topographies [Methods; Step3]. Mean from 400 to 700 ms per electrode, two-sample t test per
 #     electrode, p < 0.05, no correction.
 #   G Classification [Methods, Pattern Classification; Step4, CLASSIFY]. Preprocessed epochs at 100 Hz,
@@ -73,14 +78,17 @@
 #      the code (tertile 1 minus tertile 3) give first minus last. The Figure 2 legend gives last minus
 #      first, and only that sign fits the words of the Results (CTL decline, PD "enhanced ... over time",
 #      PD "significantly larger than CTL"). Claims on direction are judged on the words, so the change is
-#      last minus first; claims on the correlation name both signs.
+#      last minus first; claims on the correlation name both signs. The Figure 4C legend again gives
+#      first minus last.
 #   O3 FFT feature. The Methods say "power", the code takes twice the absolute value of the coefficient.
 #      Readings: (a) absolute value, as the code, (b) its square.
 #   O4 Coefficients to Hz. With 76 samples at 100 Hz the coefficients are 1.32 Hz apart, so the first 50
 #      run from 0 Hz past the 50 Hz Nyquist limit, while the text calls them 1 to 50 Hz. The first 50 are
 #      used, as both the Methods and the code say; the author reports the true frequencies.
 #   O5 Confidence. The Methods give the absolute distance from the decision boundary. CLASSIFY.m returns
-#      a signed score. The absolute value is used and the signed one is a variant.
+#      a signed score, that of the control class (score(1,1), labels 0 for CTL and 1 for PD), so a patient
+#      classed correctly has a negative one. The absolute value is used. The signed score is a variant,
+#      turned so that positive is the PD side.
 #   O6 Correlation for Figures 5C and 6C. Not named. Readings: (a) Spearman, as Step3 uses with years
 #      diagnosed, (b) Pearson.
 #   O7 Tertile difference for classification. Readings: (a) mean spectrum of the last third minus that of
@@ -162,7 +170,8 @@ claims:
     (Table 1) at p < 0.05, for each measure. Reproduced when no measure differs, the counts by sex match
     exactly (they describe the same participants) and the mean ages are within tolerance. Not
     reproduced when any test is significant. A measure that is not in the dataset is named in the
-    notes and the rest are judged.
+    notes and the rest are judged. The quote covers only education and premorbid intelligence. The
+    other measures and the counts by sex are read from Table 1.
 - id: target-counts-accurate
   statement: Participants counted the targets accurately. All ON and CTL counts were within one of the
     true number, and 92% of OFF counts were.
@@ -238,20 +247,22 @@ claims:
   criterion: >-
     Shared methods A, B, C and E, on the standard ERP at FCz (Figure 1 legend), ON against CTL and OFF
     against CTL. Reproduced when each contrast has at least one significant cluster with PD larger that
-    lies at least partly in the 400 to 700 ms range the paper marks for the late effect (Figure 1
-    legend). Partially reproduced when only one contrast has. The extent of every cluster is given, as
-    "much of" the late duration has no number. Open detail O1.
+    lies at least partly in 400 to 700 ms. The paper gives no times for "late"; this is the range it
+    marks for the topographic plots (Figure 1 legend), taken here as the late part. Partially reproduced
+    when only one contrast has. The extent of every cluster is given, as "much of" the late duration has
+    no number. Open detail O1.
 - id: fig1-novel-enhanced-on
   statement: The ERP to novel sounds at FCz is significantly larger ON medication than in controls. OFF
-    medication there is a similar trend that is not significant.
+    medication there is a similar trend, with lower statistical power.
   source: Results, ERPs, paragraph 1; Figure 1, novel panel
   quote: novel trials were specifically enhanced in the ON vs. CTL contrast (OFF vs. CTL had a similar
     trend, but with lower statistical power)
   criterion: >-
     Shared methods A, B, C and E, on the novel ERP at FCz (Figure 1 legend). Reproduced when ON against
     CTL has a significant cluster with ON larger, and OFF against CTL has none but its mean difference
-    over the time of the ON cluster has the same sign. Partially reproduced when the ON contrast holds
-    and OFF is also significant or has the opposite sign. Open detail O1.
+    over the time of the ON cluster has the same sign. The paper prints no result for OFF; "trend" is
+    read as not significant. Partially reproduced when the ON contrast holds and OFF is also significant
+    or has the opposite sign. Open detail O1.
 - id: fig1-topography-frontal-midline
   statement: In the 400 to 700 ms range the PD group has larger activity than controls at frontal midline
     electrodes, whatever the stimulus condition or the medication state.
@@ -312,8 +323,9 @@ claims:
   - p3a-trend-larger-in-pd
   criterion: >-
     The measure and test of p3a-trend-larger-in-pd, with the 0.1 Hz high-pass filter replaced by one at
-    1 Hz (Results; Step3 loads files so filtered). The scripts make those files by the same filter step
-    of Step2 (eegfiltfft) with the cutoff changed. Reproduced when PD is smaller than CTL in both
+    1 Hz (Results; Step3 loads files with "1Hz" in their names). No script read makes those files. That
+    they come from the filter step of Step2 (eegfiltfft) with the cutoff changed is an inference, and is
+    the choice used here. Reproduced when PD is smaller than CTL in both
     contrasts and neither has p < 0.05. Partially reproduced when the difference becomes negative in one
     contrast only, or when both t values fall but stay positive. Open detail O1.
 - id: no-on-off-eeg-differences
@@ -324,7 +336,8 @@ claims:
     A claim of absence, judged on the paper's test, shared method E with a paired t test (Step3). The
     contrasts are those the scripts run for ON against OFF, the standard and novel ERPs at FCz, the
     target ERP at POz (Figure 1 legend), and the change over novel trials at Fz, as voltage and with
-    the surface Laplacian (Step3, Step7). Reproduced when none has a significant cluster, not reproduced
+    the surface Laplacian (Step3, Step7). The scripts run no ON against OFF test of the time-frequency
+    data, though the sentence says "any". Reproduced when none has a significant cluster, not reproduced
     when any has. The largest cluster mass and its threshold are given for each. Open detail O1.
 - id: fig2a-controls-habituate
   statement: In controls the ERP to novel sounds at Fz becomes smaller from the first to the last third
@@ -600,7 +613,9 @@ claims:
     the 25 patients with years since diagnosis at p < 0.05. The correlation is not named (O6, Spearman or
     Pearson), and the text does not say in which condition it holds. Readings of the condition are (a)
     novelty, (b) at least one of the three, as Figure 5C shows each. Reproduced when under one reading of
-    each ON has a significant positive correlation and OFF has none in the same condition or conditions.
+    each ON has a significant positive correlation and OFF has none, in novelty under (a) and in any of the
+    three conditions under (b), since the Figure 5 legend says "only patients ON medication had significant
+    relationships".
     Partially reproduced when ON is significant and OFF is too. The result without the patient with the
     most years since diagnosis is reported. Open details O1, O3, O5 and O6.
 - id: fig6b-tertiles-lower-difference-lowest
@@ -711,3 +726,40 @@ claims:
     retention is higher than that of the other electrodes in all four contrasts, partially reproduced
     when in two or three. Fz, Cz and Pz are given one by one, so that frontal, central and parietal areas
     can each be seen. Open details O1, O3 and O8.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and against the scripts of tool t001, fetched again from the link in the
+    opening comment. No figure image was available. Quotes, statistics and expected values needed no change.
+  - Header E. The file named the code's way of permuting only for a single group against zero. Run_Thresh_1D
+    and Run_Thresh_2D shuffle all 50 rows without keeping pairs in every paired test, which can change the
+    threshold; now stated, with within-pair swapping as the variant. How bwlabel forms clusters was added.
+  - Header O2. Added that the Figure 4C legend gives first minus last, against the Figure 2 legend.
+  - Header O5. Added which class the signed score of CLASSIFY.m belongs to. It is the control class, so
+    the variant would have come out with its sign reversed.
+  - table1-groups-matched, criterion. Added that the quoted sentence covers only education and premorbid
+    intelligence and that the rest is read from Table 1.
+  - fig1-standard-enhanced-in-pd, criterion. It said the paper marks 400 to 700 ms for the late effect. The
+    Figure 1 legend marks that range for the topographic plots; its use for "late" is now named as a choice.
+  - fig1-novel-enhanced-on, statement and criterion. "Not significant" is not in the paper, which says "a
+    similar trend, but with lower statistical power". The statement now says that, and the criterion names
+    its reading of "trend".
+  - p3a-highpass-1hz-reverses-trend, criterion. It said the scripts make the 1 Hz files with the filter
+    of Step2. No script does; Step3 only loads them. Now marked as an inference.
+  - no-on-off-eeg-differences, criterion. Added that the scripts hold no ON against OFF test of the
+    time-frequency data, so the listed contrasts may be fewer than the paper's "any".
+  - fig5c-confidence-years-dx-on-only, criterion. Reading (b) asked for no OFF correlation only in the
+    conditions where ON had one. The Figure 5 legend says only patients ON had significant relationships, so
+    OFF must now have none in any of the three.
+  - Not settled, the sign of the change over trials (O2). Methods, Results and code say first minus last, the
+    Figure 2 legend last minus first. Claims on direction follow the words of the Results, and a significant
+    effect of the opposite sign counts as partial.
+  - Not settled, the blink components (O1). The authors chose them by eye, so no new ICA can repeat them.
+  - Not settled, the FFT feature (O3), "power" in the Methods and amplitude in the code. Both are run.
+  - Not settled, how confidence was correlated with years since diagnosis (O6) and how the tertile
+    difference was formed for classification (O7). Neither the paper nor the scripts say.
+  - Not settled, the rules for "common pattern", "specific", "similarly" and "slightly", and the bounds for a
+    partial outcome. The paper gives no numbers; those in the criteria are this file's.
