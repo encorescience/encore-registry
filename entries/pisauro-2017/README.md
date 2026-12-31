@@ -29,7 +29,7 @@ paper's reward task and its control EEG experiment are not in it.
 | Slopes not explained by the preceding four (R2 = 0.019) | Not reproduced |
 | Slopes independent of alpha power (R2 = 0.008) | Reproduced |
 | pMFC follows the EEG regressor (Z = 3.71) | Not reproduced |
-| EEG regressor in lingual and precentral gyrus | Not reproduced |
+| EEG regressor in lingual and precentral gyrus | Partially reproduced |
 | In pMFC the EEG regressor explains more than the others | Not reproduced |
 | pMFC alone without VD and RT regressors | Not reproduced |
 | pMFC in short and in long RT trials | Not reproduced |
@@ -46,16 +46,17 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 Checks made on the data: trial counts, RT, value difference and accuracy against the times and
 ratings; events files against the EEG events; EEG sampling rate, length and missing values; the order
-of the EEG channels; the clock of BOLD and events in each run; copies among the runs; volumes, voxel
+of the EEG channels (inferred, not established); the alignment of the EPI images with the template; the clock of BOLD and events in each run; copies among the runs; volumes, voxel
 sizes and headers. Problems found: the first BOLD run of sub-05 is a copy of sub-04's; both runs of
-sub-14 are about 5 s off their events; the EEG channels have no names; run 2 of sub-20 is cut short.
+sub-14 are about 5 s off their events; the EEG channels have no names and two could not be placed; run 2 of sub-20 is cut short.
 For run 2 of sub-15 the shared clock could not be established.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/pisauro-2017-01.yaml`](../../attempts/pisauro-2017-01.yaml).
 
-- `reproduce_pisauro_2017.ipynb`: the analysis. It takes about 50 minutes on 4 CPUs, most of it the
+- `reproduce_pisauro_2017.ipynb`: the analysis. It takes about 55 minutes on 4 CPUs, most of it the
   model grids, the registration and the fMRI models.
 - `vbd.py`: loading the files, the sequential sampling model and its grid fit, the EEG measures, and the
-  fMRI models (registration, run-level, group and coupling). Other notebooks on this dataset can
+  fMRI models (registration, run-level, group and coupling), and the Harvard-Oxford labels, read from
+  TemplateFlow by checksum, that name the coupling clusters. Other notebooks on this dataset can
   import it.

@@ -7,6 +7,7 @@ claims/pisauro-2017.yaml, whose opening comment names the readings M1, M2, P1, P
 G1, G2, V1 and V2 used here.
 """
 import gzip
+import hashlib
 import io
 import json
 import time
@@ -314,10 +315,12 @@ def simulate_best(B, seed, m, nsim=5000):
 
 
 # ---------------------------------------------------------------- EEG
-# The files give no electrode names (a finding). LAYOUT is the order inferred from the data, in the
-# notebook: channels 1 to 20 are the 10-20 sites with which the cap's usual order starts, and the
-# correlations between channels place the others (infer_layout). Pairs that fall between named sites are
-# given the nearest 10-5 name. X61 and X64 could not be placed.
+# The files give no electrode names (a finding), and no published channel order was found that fits. LAYOUT
+# is an assumption read from the data. Channels 1 to 20 are taken to be the 10-20 sites in the order with which
+# BrainCap orders start. The order commonly given for the 64 channel BrainCap MR (FC1, FC2, CP1,
+# CP2, FC5 ... from channel 21; no source cited) was tried first and fits the correlations less well. Channels 21 to 63 were then named from
+# those correlations (infer_layout), keeping to left and right pairs, so their agreement with infer_layout is not
+# independent support. Pairs that fall between named sites have the nearest 10-5 name. 61 and 64 have none.
 CHANNELS = ("Fp1 Fp2 F3 F4 C3 C4 P3 P4 O1 O2 F7 F8 T7 T8 P7 P8 Fz Cz Pz Oz AF1 AF2 FC1 FC2 CP1 CP2 PO1 PO2 "
             "FC5 FC6 CP5 CP6 F1 F2 C1 C2 P1 P2 AF3 AF4 FC3 FC4 CP3 CP4 PO3 PO4 F5 F6 C5 C6 P5 P6 AF7 AF8 "
             "FT7 FT8 TP7 TP8 PO7 PO8 X61 FCz CPz X64").split()
@@ -377,14 +380,16 @@ def alpha_power(Y, d, cycles):
 
 
 # ---------------------------------------------------------------- EEG measures
-def infer_layout(C, w=0.4, iters=6):
+def infer_layout(C, w=0.4, iters=6, fixed=None):
     """Place channels 21 to 64 on 10-10 positions from the between-channel correlations C (64 x 64),
-    taking channels 1 to 20 to be the 10-20 sites that every BrainCap order starts with. Each channel
+    taking channels 1 to 20 to be the 10-20 sites that every BrainCap order starts with (or `fixed`). Each channel
     goes where its correlations best follow a Gaussian fall-off (width w rad) from the others' places
     (Hungarian assignment, iterated). Returns [(position, correlation of the fit)]."""
     from scipy.optimize import linear_sum_assignment
-    names = [n for n in POS if n not in CHANNELS[:20]]
-    lab, S = list(CHANNELS[:20]), None
+    if fixed is None:
+        fixed = CHANNELS[:20]
+    names = [n for n in POS if n not in fixed]
+    lab, S = list(fixed), None
     pc = np.array([POS[n] for n in names], float)
     for it in range(iters):
         pr = np.array([POS[n] for n in lab], float)
@@ -393,8 +398,17 @@ def infer_layout(C, w=0.4, iters=6):
                                    np.delete(G[c], i) if i < len(lab) else G[c])[0, 1]
                        for c in range(len(names))] for i in range(20, 64)])
         r, c = linear_sum_assignment(-S)
-        lab = list(CHANNELS[:20]) + [names[k] for k in c]
+        lab = list(fixed) + [names[k] for k in c]
     return list(zip(lab[20:], S[r, c]))
+
+
+def site_fit(C, i, refs, sites, w=0.4):
+    """Correlation between channel i's correlations with the channels `refs` ({channel: site}) and the
+    Gaussian fall-off (as in infer_layout) from each of `sites`. Sites may be taken by another channel."""
+    k = list(refs)
+    G = np.exp(-np.arccos(np.clip(_unit(np.array([POS[n] for n in sites], float))
+                                  @ _unit(np.array([POS[refs[j]] for j in k], float)).T, -1, 1)) ** 2 / 2 / w**2)
+    return np.array([np.corrcoef(C[i, k], g)[0, 1] for g in G])
 
 
 def _unit(x):
@@ -430,15 +444,15 @@ def fit_electrodes(avg, prof, L):
     return xy / xx, xy / np.sqrt(xx * (y**2).sum(2))
 
 
-def electrode_clusters(b, alpha=0.05, minsize=3, maxdeg=33.0):
+def electrode_clusters(b, alpha=0.05, minsize=3, maxdeg=33.0, layout=LAYOUT):
     """One-sample two-sided t-test of the coefficients over participants, Bonferroni corrected for the 64
     electrodes, then groups of at least three significant neighbours of one sign (Methods). Neighbours are
     within maxdeg on the scalp sphere (adjacent 10-10 sites; standard choice)."""
     T = stats.ttest_1samp(b, 0)
     sig = T.pvalue < alpha / b.shape[1]
-    known = [i for i, n in enumerate(LAYOUT) if n in POS]
+    known = [i for i, n in enumerate(layout) if n in POS]
     U = np.full((64, 3), np.nan)
-    U[known] = _unit(np.array([POS[LAYOUT[i]] for i in known], float))
+    U[known] = _unit(np.array([POS[layout[i]] for i in known], float))
     out = {}
     for sg in (1, -1):
         left = {i for i in known if sig[i] and np.sign(T.statistic[i]) == sg}
@@ -550,13 +564,14 @@ def sample(neural, T):
     return c[np.round((np.arange(T) * TR + TR / 2) / FINE).astype(int)]
 
 
-def neural_series(d, traces, ndt, T, drop=DROPPED):
+def neural_series(d, traces, ndt, T, drop=DROPPED, skip=None):
     """Regressors before convolution, on the fine grid, for one run.
 
     d: trials of the run; traces: (trial, EPOCH) EEG at the best electrode; ndt in s. Onsets are
     tstim - t0 (README: t0 is the EEG time at which the scanner started) less the dropped volumes.
     Decision window: nDT - 100 ms after stimulus onset to 100 ms before the response (Methods, fMRI
-    analyses, paragraph 2). The EEG is averaged in bins of the fine grid (standard choice)."""
+    analyses, paragraph 2). The EEG is averaged in bins of the fine grid (standard choice). `skip` marks
+    trials that are left out of the EEG and boundary regressors only (noisy trials)."""
     n = int(np.ceil(T * TR / FINE)) + 1
     on = (d.tstim.values - d.t0.values) / 1000 - drop * TR
     re = on + d.rt.values / 1000
@@ -571,14 +586,17 @@ def neural_series(d, traces, ndt, T, drop=DROPPED):
             continue
         out["VSTIM"][a] += 1 / FINE
         out["VD"][a] += d.diffV.values[i] / FINE
-        out["Bstim"][a] += bnd[i] / FINE
+        eeg = skip is None or not skip[i]
+        if eeg:
+            out["Bstim"][a] += bnd[i] / FINE
         out["PSY"][a: min(b, n)] = d.diffV.values[i]
         if b < n:
             out["RT"][b] += rt[i] / FINE
             out["RTdm"][b] += (rt[i] - rt.mean()) / FINE
-            out["Bresp"][b] += bnd[i] / FINE
+            if eeg:
+                out["Bresp"][b] += bnd[i] / FINE
         w = (ep >= -(rt[i] - (ndt - MOTOR)) - 1e-9) & (ep <= -MOTOR + 1e-9)
-        if w.sum() < 2:
+        if w.sum() < 2 or not eeg:
             continue
         j = np.floor((re[i] + ep[w]) / FINE).astype(int)
         ok = j < n
@@ -601,16 +619,30 @@ def boundaries(d, traces, ndt):
     return np.array([o - x[np.abs(ep - s) <= 0.025 + 1e-9].mean() for o, x, s in zip(off, traces, st)])
 
 
-def film(Y, X, mask, zooms):
+def film_fft(Y):
+    return sfft.rfft(Y, sfft.next_fast_len(2 * len(Y), real=True), axis=0)
+
+
+def film(Y, X, mask, zooms, FY=None):
     """GLM with FILM-style prewhitening (Methods: "FMRIB's improved linear model with local
     autocorrelation correction"). Autocorrelation of the OLS residuals, Tukey taper at sqrt(T) lags,
     smoothed in space (Gaussian, sigma 5 mm, where FSL uses SUSAN of that size), GLS in the frequency
-    domain. Y, X are demeaned. Returns (betas, their variances)."""
+    domain. Y, X are demeaned. FY: transform of Y from film_fft, to save repeating it. Returns (betas, their
+    variances)."""
     T, P = X.shape
     M = int(round(np.sqrt(T)))
     nf = sfft.next_fast_len(2 * T, real=True)
-    R = Y - X @ (np.linalg.pinv(X) @ Y)
-    ac = sfft.irfft(np.abs(sfft.rfft(R, nf, axis=0)) ** 2, nf, axis=0)[: M + 1]
+    FX = sfft.rfft(X, nf, axis=0)
+    FY = film_fft(Y) if FY is None else FY
+    mult = np.full(len(FX), 2.0)                                   # each frequency stands for itself and its mirror
+    mult[0] = 1
+    if nf % 2 == 0:
+        mult[-1] = 1
+    cos = np.cos(2 * np.pi * np.outer(np.arange(len(FX)), np.arange(M + 1)) / nf)
+    b0 = np.linalg.pinv(X) @ Y
+    Rr = FY.real - (FX.real @ b0).astype(np.float32)               # transform of the OLS residuals
+    Ri = FY.imag - (FX.imag @ b0).astype(np.float32)
+    ac = (cos.T * mult / nf).astype(np.float32) @ (Rr * Rr + Ri * Ri)
     ac = ac / np.maximum(ac[0], 1e-20)
     sg = 5.0 / np.asarray(zooms[:3])
     vol = np.zeros(mask.shape, np.float32)
@@ -622,18 +654,13 @@ def film(Y, X, mask, zooms):
         vol[:] = 0
         vol[mask] = ac[l]
         A[l] = ndimage.gaussian_filter(vol, sg)[mask] / den * 0.5 * (1 + np.cos(np.pi * l / M))
-    f = np.arange(nf // 2 + 1)
-    cs = np.cos(2 * np.pi * np.outer(f, np.arange(M + 1)) / nf) * np.r_[1, np.full(M, 2.0)]
-    W = 1 / np.maximum(cs.astype(np.float32) @ A, 0.02)            # (freq, voxel): inverse spectrum
-    mult = np.full(len(f), 2.0); mult[0] = 1
-    if nf % 2 == 0:
-        mult[-1] = 1
-    FX, FY = sfft.rfft(X, nf, axis=0), sfft.rfft(Y, nf, axis=0)
+    W = 1 / np.maximum((cos * np.r_[1, np.full(M, 2.0)]).astype(np.float32) @ A, 0.02)      # (freq, voxel): inverse spectrum
     XX = np.stack([(FX[:, i].conj() * FX[:, j]).real * mult for i in range(P) for j in range(P)]) / nf
     XtX = (XX.astype(np.float32) @ W).reshape(P, P, -1).transpose(2, 0, 1).astype(float)
-    XtY = np.stack([((FX[:, i].conj()[:, None] * FY).real * W * mult[:, None].astype(np.float32)).sum(0) / nf
-                    for i in range(P)], 1).astype(float)
-    YtY = ((np.abs(FY) ** 2) * W * mult[:, None]).sum(0) / nf
+    W *= (mult / nf).astype(np.float32)[:, None]
+    Yr, Yi = FY.real * W, FY.imag * W
+    XtY = (FX.real.T.astype(np.float32) @ Yr + FX.imag.T.astype(np.float32) @ Yi).T.astype(float)
+    YtY = np.einsum("fv,fv->v", FY.real, Yr) + np.einsum("fv,fv->v", FY.imag, Yi)
     inv = np.linalg.inv(XtX)
     b = np.einsum("vij,vj->vi", inv, XtY)
     s2 = np.maximum(YtY - (b * XtY).sum(1), 1e-12) / (T - P - 1)
@@ -649,7 +676,8 @@ def to_ants(im, dtype=np.float32):
 
 
 def template():
-    """MNI152 brain (ICBM 2009a symmetric, shipped with nilearn) at 2 mm, and its brain mask."""
+    """MNI152 brain (ICBM 2009a symmetric, shipped with nilearn) at 2 mm, and its brain mask. FSL's own MNI152
+    (6th generation, asymmetric), which the paper used, is another template; the two differ by a few mm."""
     from nilearn.datasets import load_mni152_brain_mask, load_mni152_template
     return load_mni152_template(resolution=2), load_mni152_brain_mask(resolution=2)
 
@@ -747,10 +775,11 @@ def flame1(b, v, iters=40):
     t2 = np.maximum(b.var(0, ddof=1) - v.mean(0), 0)
     for _ in range(iters):                                        # Fisher scoring for REML
         w = 1 / (v + t2)
-        m = (w * b).sum(0) / w.sum(0)
-        q = (w**2 * (b - m) ** 2).sum(0) - (w.sum(0) - (w**2).sum(0) / w.sum(0))
-        info = (w**2).sum(0) - 2 * (w**3).sum(0) / w.sum(0) + ((w**2).sum(0) / w.sum(0)) ** 2
-        t2 = np.maximum(t2 + q / info, 0)
+        w2 = w * w
+        s1, s2, s3 = w.sum(0), w2.sum(0), np.einsum("sv,sv->v", w2, w)
+        e = b - np.einsum("sv,sv->v", w, b) / s1
+        q = np.einsum("sv,sv->v", w2, e * e) - (s1 - s2 / s1)
+        t2 = np.maximum(t2 + q / (s2 - 2 * s3 / s1 + (s2 / s1) ** 2), 0)
     w = 1 / (v + t2)
     m = (w * b).sum(0) / w.sum(0)
     t = m * np.sqrt(w.sum(0))
@@ -805,6 +834,11 @@ MODELS = {
 }
 
 
+# Regressors whose maps are kept, by position, where not all are needed (saves memory).
+KEEP = {"noVDRT": [0], "split": [0, 1], "short": [0], "long": [0], "Bstim": [4], "Bresp": [4], "Bbox": [4]}
+PMFC = (8, 2, 40)  # MNI peak of the pMFC cluster (Supplementary Table 1)
+
+
 def design(series, names, T, H):
     """Convolved, high-pass filtered and demeaned columns, and their heights (max - min)."""
     s = dict(series)
@@ -821,13 +855,19 @@ WRONG_BOLD = {("05", 1)}
 OFFSET = {"14": 12}
 
 
-def subject_glm(files, sub, d, traces, ndt):
+def subject_glm(files, sub, d, traces, ndt, noisy, reg_seeds=(0,)):
     """All first- and second-level models of one participant.
 
-    d: trials with a `slow` column; traces: {name: (trial, EPOCH)} with "main" (best electrode) and
-    others that replace it in the main model under their own name; ndt: {name: s}. Returns a dict with
-    `maps` {model: (beta, variance)} in the MNI brain mask, `maps` of "<model>_sc" where every regressor
-    is scaled to height 1, the samplers, the registration quality, and series for the timing check."""
+    d: trials with a `slow` column; traces: {name: (trial, EPOCH)} with "main" (best electrode) and others
+    that replace it under their own name; ndt: {name: s}; noisy: trials flagged by noisy_trials. The main
+    trace enters every model of MODELS. The others do too, except G2, as "<name>:<model>". Noisy trials are
+    left out of the EEG and boundary regressors (Methods, EEG data analysis: "We excluded noisy trials"; their
+    onsets stay in the other regressors). Two variants of G1 with the main trace: "noisy kept", and "no late"
+    (responses after RT_LIMIT left out of all regressors). Returns a dict with `maps`
+    {model: (beta, variance)} in the MNI brain mask, `roi` {model: mean coefficients in the 8 mm sphere at
+    PMFC} (and "<model>_sc", every regressor scaled to height 1), the samplers, the mean EPI in MNI space, the
+    registration quality, and series for the
+    timing check. With more than one of reg_seeds, G1 is also given as "G1, registration +<seed>"."""
     runs = [r for r in (1, 2) if (sub, r) not in WRONG_BOLD]
     Y, M, Q, means = {}, {}, {}, []
     for r in runs:
@@ -836,11 +876,18 @@ def subject_glm(files, sub, d, traces, ndt):
         v[M[r]] = Y[r].mean(0)
         means.append(v)
     zooms = hd.get_zooms()[:3]
-    trs, q = register(means, [Q[r] for r in runs], load_t1(files, sub),
-                      zlib.crc32(b"pisauro-2017/fig3c-pmfc-tracks-eeg-accumulation") % 2**31)
-    S = {r: sampler(M[r], Q[r], t) for r, t in zip(runs, trs)}
-    acc, corrs, series, roi_vol, spread = {}, {}, {}, {}, {}
+    t1 = load_t1(files, sub)
+    base = zlib.crc32(b"pisauro-2017/fig3c-pmfc-tracks-eeg-accumulation")
+    alls, quality = {}, {}
+    for k in reg_seeds:
+        trs, quality[k] = register(means, [Q[r] for r in runs], t1, (base + k) % 2**31)
+        alls[k] = {r: sampler(M[r], Q[r], t) for r, t in zip(runs, trs)}
+    S = alls[0]
+    acc, inroi, corrs, series, roi_vol, spread, epi = {}, {}, {}, {}, {}, {}, []
     vis = lock_roi()
+    tim, tmk = template()
+    brain = np.asarray(tmk.dataobj) > 0
+    ball = sphere(PMFC, 8, brain, tim.affine)[brain]
     for r in runs:
         w = np.asarray(S[r][0].T @ vis.astype(np.float32)).ravel()
         use = w > 0.5 * np.maximum(np.asarray(S[r][0].sum(0)).ravel(), 1e-6)
@@ -848,28 +895,53 @@ def subject_glm(files, sub, d, traces, ndt):
         roi_vol[r] = np.zeros(M[r].shape, bool)
         roi_vol[r][M[r]] = use
         spread[r] = float(Y[r].std(0).mean() / Y[r].mean() * 100)
+        epi.append(to_mni(*S[r], Y[r].mean(0)[None])[0] / Y[r].mean())
         y = Y[r] - Y[r].mean(0)
+        FY = film_fft(y)
         T = len(y)
         H = highpass_matrix(T)
         k = (d.run == r).values
-        dr = d[k].reset_index(drop=True)
+        dr, nr = d[k].reset_index(drop=True), noisy[k]
+        early = (dr.rt / 1000 <= RT_LIMIT).values
+        drop = OFFSET.get(sub, DROPPED)
+        todo = []                                                  # (name, regressors, series)
         for name, tr in traces.items():
-            ns = neural_series(dr, tr[k], ndt[name], T, OFFSET.get(sub, DROPPED))
-            models = MODELS if name == "main" else {name: MODELS["G1"]}
-            for m, cols in models.items():
-                X, h = design(ns, cols, T, H)
-                if m == "G1":
-                    corrs[r] = np.corrcoef(X.T)
-                b, v = film(y, X, M[r], zooms)
-                acc.setdefault(m, []).append((to_mni(*S[r], b), to_mni(*S[r], v), h[:, None]))
-    maps = {}
+            ns = neural_series(dr, tr[k], ndt[name], T, drop, nr)
+            for m, cols in MODELS.items():
+                if name == "main":
+                    todo.append((m, cols, ns))
+                elif m != "G2":
+                    todo.append((name + ":" + m, cols, ns))
+        dl, tl = dr[early].reset_index(drop=True), traces["main"][k][early]
+        todo += [("noisy kept", MODELS["G1"], neural_series(dr, traces["main"][k], ndt["main"], T, drop)),
+                 ("no late", MODELS["G1"], neural_series(dl, tl, ndt["main"], T, drop, nr[early]))]
+        for m, cols, ns in todo:
+            X, h = design(ns, cols, T, H)
+            if m == "G1":
+                corrs[r] = np.corrcoef(X.T)
+            b, v = film(y, X, M[r], zooms, FY)
+            if m == "G1":
+                for q in reg_seeds[1:]:
+                    acc.setdefault(f"G1, registration +{q}", []).append((to_mni(*alls[q][r], b), to_mni(*alls[q][r], v), h[:, None]))
+            b, v, kind = to_mni(*S[r], b), to_mni(*S[r], v), m.split(":")[-1]
+            if kind in ("G1", "G2", "Bstim", "Bresp", "Bbox"):
+                inroi.setdefault(m, []).append((b[:, ball], v[:, ball], h[:, None]))
+            if ":" in m and kind[0] == "B":
+                continue                                           # coefficients in the sphere are enough
+            i = KEEP.get(kind, [0] if m in ("noisy kept", "no late") else slice(None))
+            acc.setdefault(m, []).append((b[i], v[i], h[i][:, None]))
+    maps, roi = {}, {}
+    epi, seen = np.nan_to_num(np.stack(epi)), np.isfinite(epi)
+    epi = np.where(seen.any(0), epi.sum(0) / np.maximum(seen.sum(0), 1), np.nan)
     for m, x in acc.items():
-        b, v, h = (np.stack([a[i] for a in x]) for i in range(3))
+        b, v = (np.stack([a[i] for a in x]) for i in range(2))
         maps[m] = tuple(a.astype(np.float32) for a in fixed_effects(b, v))
-        if m == "G1" or m[0] == "B":
-            maps[m + "_sc"] = tuple(a.astype(np.float32) for a in fixed_effects(b * h, v * h * h))
-    return dict(maps=maps, samplers=S, r_t1=q, design_corr=np.mean(list(corrs.values()), 0), series=series,
-                roi_vol=roi_vol, spread=spread, volumes={r: len(Y[r]) for r in runs})
+    for m, x in inroi.items():
+        b, v, h = (np.stack([a[i] for a in x]) for i in range(3))
+        roi[m] = np.nanmean(fixed_effects(b, v)[0], 1)
+        roi[m + "_sc"] = np.nanmean(fixed_effects(b * h, v * h * h)[0], 1)
+    return dict(maps=maps, roi=roi, samplers=alls, r_t1=quality, design_corr=np.mean(list(corrs.values()), 0), series=series,
+                epi=epi, roi_vol=roi_vol, spread=spread, volumes={r: len(Y[r]) for r in runs})
 
 
 def lock_roi():
@@ -912,11 +984,11 @@ def lock_scan(y, d, shifts):
     return np.array(out)
 
 
-def seed_voxels(maps, brain, affine, roi, zthr=1.645, minvox=10):
+def seed_voxels(bv, brain, affine, roi, zthr=1.645, minvox=10):
     """Methods, Extracting time-series data: the group region within the participant's own second-level
     map of the EEG regressor at P < 0.05 uncorrected, clusters over 10 voxels. When nothing is left the
     whole region is used (an assumption). Returns (voxels in the brain mask, size found)."""
-    b, v = maps["G1"]
+    b, v = bv                                  # coefficient and variance maps, EEG regressor first
     z = np.zeros(brain.shape)
     z[brain] = np.nan_to_num(b[0] / np.sqrt(v[0]))
     lab, n = ndimage.label(roi & (z > zthr), np.ones((3, 3, 3)))
@@ -957,42 +1029,47 @@ def deconvolve(y, T, up=10, ridge=0.1):
     return C.T @ np.linalg.solve(G + ridge * np.trace(G) / T * np.eye(T), y), C
 
 
-def subject_ppi(files, sub, d, trace, ndt, S, roi):
-    """PPI (Methods, PPI analysis). roi: seed voxels within the MNI brain mask, taken back to each run's
-    space through the sampler. PSY: boxcar from onset to response, height VD. Readings (claims file):
-    a, PSY, PHY and their product only; b, with the four regressors of the main model; c, product of the
-    convolved PSY and the measured seed; d, product formed after deconvolving the seed."""
+def subject_ppi(files, sub, d, jobs, noisy):
+    """PPI (Methods, PPI analysis). jobs: {name: (trace, ndt, sampler of each run, roi)}, roi being the seed
+    voxels within the MNI brain mask, taken back to each run's space through the sampler. PSY: boxcar from
+    onset to response, height VD. Readings (claims file): a, PSY, PHY and their product only; b, with the four
+    regressors of the main model (noisy trials left out of its EEG regressor); c, product of the convolved PSY and the measured seed; d, product formed
+    after deconvolving the seed. Returns {name: {model: (beta, variance) of the product}}."""
     acc = {}
-    for r in S:
+    for r in next(iter(jobs.values()))[2]:
         Y, mask, _, hd = load_bold(files, sub, r)
         y = Y - Y.mean(0)
+        FY = film_fft(y)
         T = len(y)
         H = highpass_matrix(T)
-        w = np.asarray(S[r][0].T @ roi.astype(np.float32)).ravel()
-        tot = np.asarray(S[r][0].sum(0)).ravel()
-        share = w / np.maximum(tot, 1e-6)               # part of a native voxel's weight that is in the seed
-        use = share > 0.5
-        if not use.any():                               # a thin seed: the voxels nearest to it
-            use = share >= 0.5 * share.max()
-        phy = y[:, use].mean(1).astype(float)
-        k = (d.run == r).values
-        ns = neural_series(d[k].reset_index(drop=True), trace[k], ndt, T, OFFSET.get(sub, DROPPED))
-        psy = sample(ns["PSY"], T)
-        main, _ = design(ns, MODELS["G1"], T, H)
-        inter = {"c": (psy - (psy.max() + psy.min()) / 2) * phy}
-        x, C = deconvolve(phy, T)
-        up = len(x) // T
-        p = ns["PSY"][np.minimum((np.arange(T * up) * TR / up / FINE).astype(int), len(ns["PSY"]) - 1)]
-        inter["d"] = C @ ((p - p.mean()) * x)
         f = lambda v: (lambda q: q - q.mean())(H @ (v - v.mean()))
-        for m in PPI_MODELS:
-            X = np.stack([f(inter[m[1]]), f(psy), f(phy)], 1)
-            if m[0] == "b":
-                X = np.c_[X, main]
-            b, v = film(y, X, mask, hd.get_zooms()[:3])
-            acc.setdefault(m, []).append((to_mni(*S[r], b[:1]), to_mni(*S[r], v[:1])))
-    return {m: tuple(a.astype(np.float32) for a in fixed_effects(np.stack([q[0] for q in x]), np.stack([q[1] for q in x])))
-            for m, x in acc.items()}
+        k = (d.run == r).values
+        for name, (trace, ndt, S, roi) in jobs.items():
+            w = np.asarray(S[r][0].T @ roi.astype(np.float32)).ravel()
+            tot = np.asarray(S[r][0].sum(0)).ravel()
+            share = w / np.maximum(tot, 1e-6)           # part of a native voxel's weight that is in the seed
+            use = share > 0.5
+            if not use.any():                           # a thin seed: the voxels nearest to it
+                use = share >= 0.5 * share.max()
+            phy = y[:, use].mean(1).astype(float)
+            ns = neural_series(d[k].reset_index(drop=True), trace[k], ndt, T, OFFSET.get(sub, DROPPED), noisy[k])
+            psy = sample(ns["PSY"], T)
+            main, _ = design(ns, MODELS["G1"], T, H)
+            inter = {"c": (psy - (psy.max() + psy.min()) / 2) * phy}
+            x, C = deconvolve(phy, T)
+            up = len(x) // T
+            p = ns["PSY"][np.minimum((np.arange(T * up) * TR / up / FINE).astype(int), len(ns["PSY"]) - 1)]
+            inter["d"] = C @ ((p - p.mean()) * x)
+            for m in PPI_MODELS:
+                X = np.stack([f(inter[m[1]]), f(psy), f(phy)], 1)
+                if m[0] == "b":
+                    X = np.c_[X, main]
+                b, v = film(y, X, mask, hd.get_zooms()[:3], FY)
+                acc.setdefault((name, m), []).append((to_mni(*S[r], b[:1]), to_mni(*S[r], v[:1])))
+    out = {name: {} for name in jobs}
+    for (name, m), x in acc.items():
+        out[name][m] = tuple(a.astype(np.float32) for a in fixed_effects(np.stack([q[0] for q in x]), np.stack([q[1] for q in x])))
+    return out
 
 
 def group_z(res, model, i, subs, brain):
@@ -1007,19 +1084,44 @@ def group_z(res, model, i, subs, brain):
     return out
 
 
-def regions(brain, affine):
-    """Coordinate boxes (mm, MNI) that name clusters as striatum or vmPFC. The paper does not state its
-    atlas and none ships with the packages used, so these are an assumption: caudate and accumbens |x| 4
-    to 20, y -2 to 26, z -12 to 24; putamen |x| 16 to 34, y -16 to 18, z -10 to 12; vmPFC |x| up to 18,
-    y 24 to 66, z -26 to 2. They hold the paper's own peaks for these areas (Supplementary Table 1:
-    striatum (-30, -10, 0) and (30, -2, 2), vmPFC (-2, 46, 0)) and the slices of Figure 3d (x = 14, 24)."""
-    i = np.indices(brain.shape).reshape(3, -1).T @ affine[:3, :3].T + affine[:3, 3]
-    x, y, z = np.abs(i[:, 0]), i[:, 1], i[:, 2]
-    box = lambda a, b, c, d, e, f: (x >= a) & (x <= b) & (y >= c) & (y <= d) & (z >= e) & (z <= f)
-    out = {"striatum": box(4, 20, -2, 26, -12, 24) | box(16, 34, -16, 18, -10, 12),
-           "vmPFC": box(0, 18, 24, 66, -26, 2)}
-    out["vmPFC"] &= ~out["striatum"]
-    return {k: v.reshape(brain.shape) & brain for k, v in out.items()}
+# Harvard-Oxford atlas (maximum probability labels at 25%, 2 mm) as TemplateFlow distributes it for FSL's MNI152:
+# github.com/templateflow/tpl-MNI152NLin6Asym at commit 318c81a96ed68654e4f07f369866060b538daedd, which names
+# each file by the MD5 checked here. The paper names no atlas for Figure 3d; its Discussion places the pMFC
+# cluster in the "juxtapositional lobule cortex", a label of this atlas.
+ATLAS = {"cortex": ("tpl-MNI152NLin6Asym_atlas-HOCPA_seg-th25_res-2_dseg.nii.gz", "f13bd470dfa89fe9a0fff451edad2d08"),
+         "deep": ("tpl-MNI152NLin6Asym_atlas-HOSPA_seg-th25_res-2_dseg.nii.gz", "548ff520a41f3350a53932a03910cf13")}
+LABELS = {"frontal medial cortex": ("cortex", (25,)), "juxtapositional lobule": ("cortex", (26,)),
+          "subcallosal cortex": ("cortex", (27,)), "paracingulate gyrus": ("cortex", (28,)),
+          "anterior cingulate gyrus": ("cortex", (29,)), "caudate": ("deep", (5, 16)),
+          "putamen": ("deep", (6, 17)), "accumbens": ("deep", (11, 21))}
+
+
+def atlas_labels(brain, affine):
+    """{label: mask} on the analysis grid. Both grids are 2 mm MNI152 grids and voxels are matched by
+    coordinate. The atlas is in FSL's space and the maps in the ICBM 2009a one, which differ by a few mm."""
+    vol = {}
+    ijk = np.argwhere(brain)
+    for k, (name, md5) in ATLAS.items():
+        raw = _open("https://templateflow.s3.amazonaws.com/tpl-MNI152NLin6Asym/" + name)
+        assert hashlib.md5(raw).hexdigest() == md5, name
+        im = nib.Nifti1Image.from_bytes(gzip.decompress(raw))
+        q = np.round((ijk @ affine[:3, :3].T + affine[:3, 3] - im.affine[:3, 3]) @ np.linalg.inv(im.affine[:3, :3]).T).astype(int)
+        ok = ((q >= 0) & (q < im.shape)).all(1)
+        vol[k] = np.zeros(brain.shape, int)
+        vol[k][tuple(ijk[ok].T)] = np.asarray(im.dataobj).astype(int)[tuple(q[ok].T)]
+    return {n: np.isin(vol[k], ids) for n, (k, ids) in LABELS.items()}
+
+
+def regions(labels, affine):
+    """Striatum: caudate, putamen and accumbens. vmPFC: frontal medial and subcallosal cortex, with the
+    paracingulate and anterior cingulate gyri in front of y = 24 and up to z = 2, since the paper's own
+    "ventromedial prefrontal" peak, (-2, 46, 0) in Supplementary Table 1, has the paracingulate label. The paper
+    gives no definition, so both are an assumption."""
+    xyz = np.stack([affine[i, 3] + affine[i, i] * g for i, g in enumerate(np.indices(labels["caudate"].shape))])
+    low = (xyz[1] >= 24) & (xyz[2] <= 2)
+    return {"striatum": labels["caudate"] | labels["putamen"] | labels["accumbens"],
+            "vmPFC": labels["frontal medial cortex"] | labels["subcallosal cortex"]
+            | (low & (labels["paracingulate gyrus"] | labels["anterior cingulate gyrus"]))}
 
 
 def sphere(xyz, r, brain, affine):
@@ -1029,7 +1131,8 @@ def sphere(xyz, r, brain, affine):
 
 def match_table(z, affine, peaks, minvox):
     """For each (x, y, z, sign): distance from the nearest surviving cluster of that sign, and the
-    largest |Z| of that sign within 8 mm (PEAK MATCH, claims file)."""
+    largest |Z| of that sign within 8 mm (PEAK MATCH, claims file), and how many voxels of that sphere have no
+    value, as a participant's images do not reach them."""
     t, m = clusters(z, affine, minvox)
     inv = np.linalg.inv(affine)
     rows = []
@@ -1039,5 +1142,20 @@ def match_table(z, affine, peaks, minvox):
         j = int(np.argmin(ds)) if ds else -1
         s = sphere((x, y, zz), 8, np.ones(z.shape, bool), affine)
         rows.append((x, y, zz, sg, min(ds) if ds else np.inf, bool(ds) and min(ds) <= 8,
-                     peak[j] if ds else np.nan, float((sg * z[s]).max() * sg)))
-    return pd.DataFrame(rows, columns=["x", "y", "z", "sign", "mm", "matched", "clusterZ", "localZ"])
+                     peak[j] if ds else np.nan, float(np.nanmax(sg * z[s]) * sg), int(np.isnan(z[s]).sum())))
+    return pd.DataFrame(rows, columns=["x", "y", "z", "sign", "mm", "matched", "clusterZ", "localZ", "no_data"])
+
+
+def match_by_chance(z, affine, brain, minvox):
+    """Share of the brain's voxels that would count as matched, for a positive and a negative peak: those with a
+    surviving cluster of that sign within 8 mm."""
+    t, m = clusters(z, affine, minvox)
+    out = []
+    for sg in (1, -1):
+        any_ = np.zeros(z.shape, bool)
+        for k in m:
+            if t.sign[k] == sg:
+                any_ |= m[k]
+        d = ndimage.distance_transform_edt(~any_, sampling=np.abs(np.diag(affine)[:3])) if any_.any() else np.full(z.shape, np.inf)
+        out.append(float((d[brain] <= 8).mean()))
+    return out
