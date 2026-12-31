@@ -15,7 +15,7 @@ mice that did the same tasks.
 | Sex had no main effect on posterior alpha power in the progressive ratio task, and did not interact with time, in either species. | Reproduced, on an assumption |
 | In humans, the change in posterior alpha power (last minus first) correlated negatively with the breakpoint. | Not reproduced, on an assumption |
 | In humans, the time spent on the progressive ratio task did not correlate with the breakpoint. | Not reproduced |
-| In a stepwise regression, seconds on the task did not predict the human alpha difference, while adding the breakpoint significantly improved the model. | Reproduced, on assumptions; partially reproduced is proposed |
+| In a stepwise regression, seconds on the task did not predict the human alpha difference, while adding the breakpoint significantly improved the model. | Reproduced, on assumptions, at p = 0.05 (a proposed change to partially reproduced was not agreed) |
 | In mice, alpha power was not related to the number of epochs completed. | Reproduced |
 | Mice with a breakpoint of four had a higher alpha power than mice with a breakpoint of seven, but not significantly so. | Blocked (too few or no units under the paper's rule) |
 | Human accuracy on the probabilistic learning task was greater than chance. | Reproduced |
@@ -58,9 +58,13 @@ event; with the number of 1 s markers it gives a partial result. The claim on mo
 rests on the type of sums of squares, type III, which gives the paper's own F values; with type II two
 more measures change.
 
-The regression lies at p = 0.05. The component analysis has several solutions of nearly the same
-likelihood, and the test passes with some and fails with others, so a change of its outcome to
-partially reproduced is proposed and waits for a further verification.
+The regression lies at p = 0.05. The component analysis has several solutions, which one it reaches
+differs between machines, and the test passes with some and fails with others: p = 0.0499 and 0.0480
+in the run the verifier read, 0.0518 and 0.0515 in the author's run. A run of the notebook can
+therefore print either outcome. A change to partially reproduced was proposed, and the verifier did
+not agree, since the solutions tried split evenly. The claim stays reproduced by the letter of its
+criterion. The authors' own values, with their rows realigned, do not support it.
+
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/cavanagh-2021-01.yaml`](../../attempts/cavanagh-2021-01.yaml).
 
