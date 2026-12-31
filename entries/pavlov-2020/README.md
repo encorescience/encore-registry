@@ -20,10 +20,10 @@ and answers of 156 participants in a verbal working memory task.
 | Even at the lowest load of 5 letters, theta during retention does not correlate with accuracy. | Reproduced |
 | Posterior alpha power during the delay is not related to performance, neither as a main effect nor in interaction with Task, Load or Hemisphere. | Reproduced |
 | Alpha power during the delay is lower in the manipulation task than in the retention task, and higher over the right than over the left posterior channels. | Reproduced |
-| Central beta power during the delay is negatively related to performance in the manipulation task but not in the retention task (Task by Performance interaction). | Partially reproduced |
+| Central beta power during the delay is negatively related to performance in the manipulation task but not in the retention task (Task by Performance interaction). | Reproduced |
 | Beta power correlates negatively with performance in the manipulation task (rho = -0.23) and not in the retention task (rho = 0.02). | Partially reproduced |
 | Central beta power during the delay is below baseline, and lower in the manipulation task than in the retention task. | Partially reproduced |
-| The effect of memory load on central beta power differs between the two tasks (Task by Load interaction). | Not reproduced |
+| The effect of memory load on central beta power differs between the two tasks (Task by Load interaction). | Reproduced |
 | The beta executive index (Manipulation minus Retention) correlates negatively with working memory performance, with a magnitude similar to that of theta. | Reproduced |
 | The difference in alpha power between the manipulation and retention tasks does not correlate with performance (rho = -0.05). | Reproduced |
 | The theta and beta executive indices do not correlate significantly with each other. | Reproduced |
@@ -40,12 +40,16 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 Two participants (`sub-146` and `sub-149`) hold the same recording, so 155 are analysed. The dataset has
 no record of the ocular components and epochs the paper removed by eye, so these are chosen by a stated
 rule. Every EEG outcome rests on that assumption, and on a baseline averaged over the trials of a condition.
-Three trials of `sub-038` decide two of the beta outcomes.
+Three trials of `sub-038` above 500 microvolts decide two of the beta outcomes, the two interactions with Task. The first
+rule kept them; since the first verification round it does not, and these two outcomes became reproduced. Several
+theta and beta outcomes near the paper's 0.005 level change with the cleaning, and the notebook shows how.
 
 Checks made on the data: number, sex and age of the participants, trials per condition, marker times against
 the task's timing, accuracies against the response markers, copies of recordings, amplitude of the EEG, and the
 timing of the evoked responses against the markers (established in 144 of 156 participants, and the
-others are named in the notebook).
+others are named in the notebook, which also gives every result without them). The effect of the ocular
+cleaning, the trials that only the rule of 12 trials keeps, and the mixed model code (against statsmodels and exact
+tests) are checked too.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/pavlov-2020-01.yaml`](../../attempts/pavlov-2020-01.yaml).

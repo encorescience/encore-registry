@@ -16,8 +16,10 @@ Where the parameters come from:
   ocular components are those whose time course correlates with the vertical or horizontal EOG
   channel at |r| >= EOG_R within the trials; a trial is rejected when a cleaned scalp channel
   exceeds LIMIT between -11.5 and 0 s, except that the MIN_TRIALS trials of smallest amplitude of a
-  condition are always kept, since the paper had that many for each of these participants (Methods,
-  Participants). The notebook shows other choices of each.
+  condition are kept, since the paper had that many for each of these participants (Methods,
+  Participants), unless they exceed CEILING. The ceiling was added after the first verification round:
+  without it the rule kept trials of up to 1506 microvolts, which no inspection by eye would accept.
+  Its value is FIT_LIMIT, set earlier for gross artefacts. The notebook shows other choices of each.
   The ICA is extended infomax (picard) started from the identity, so nothing is drawn at random; AMICA
   has no Python package.
 - Standard choices that cannot change a result: Hamming-window FIR filters with the order rules of
@@ -58,7 +60,8 @@ EOG_R = 0.3                   # assumption, main analysis
 LIMIT = 100.0                 # microvolts, assumption, main analysis
 MIN_TRIALS = 12               # Methods, Participants: at least 12 clean trials in every condition
 CLEANINGS = {"ica": EOG_R, "ica_0.2": 0.2, "ica_0.5": 0.5, "regression": None, "none": None}
-FIT_LIMIT = 500.0             # microvolts: trials beyond it are left out of the ICA fit only
+FIT_LIMIT = 500.0             # microvolts: trials beyond it are left out of the ICA fit
+CEILING = FIT_LIMIT           # microvolts: no trial beyond it is kept to reach MIN_TRIALS (assumption, see above)
 
 
 # ---------------------------------------------------------------- reading
@@ -154,10 +157,14 @@ def _cut(y, centres, window):
 
 
 def reduce_recording(args):
-    """Stream one recording and reduce it. Returns a dict of small arrays (see the module docstring)."""
+    """Stream one recording and reduce it. Returns a dict of small arrays (see the module docstring).
+
+    args: url, size in bytes, probe onsets in s and, optionally, True to keep the trials' signal too
+    (`raw` and `clean`, scalp and EOG channels, 125 Hz, EPOCH), for a few recordings to be looked at.
+    """
     from picard import picard
     from threadpoolctl import threadpool_limits
-    url, size, onsets = args
+    url, size, onsets, *look = args
     with threadpool_limits(1):
         t0 = time.time()
         n = size // (4 * len(CHANNELS))
@@ -203,6 +210,9 @@ def reduce_recording(args):
                 proj[name] = I
         P = np.stack([proj[c] for c in CLEANINGS])
 
+        # what the cleaning does to the ocular signal: |r| of each scalp channel with each EOG channel, before and after
+        eog_r = np.stack([np.abs(np.corrcoef(np.vstack([M @ X, X[19:]]))[:19, 19:]) for M in (I, proj["ica"])])
+
         # amplitude of the cleaned signal between the baseline and the probe
         t = np.arange(ep.shape[2]) / FSD + EPOCH[0]
         core = (t >= BASELINE[0]) & (t < 0)
@@ -228,7 +238,8 @@ def reduce_recording(args):
         row = proj["ica"][cz]
         erp = {nm: np.einsum("d,kdt->kt", row, _cut(sig, centres, ERP_EPOCH)).astype("f4")
                for nm, sig in (("nohp", slow), ("hp", y))}
-        return dict(base=out["base"], delay=out["delay"], amp=amp, score=score, r=r, maps=A.astype("f4"),
+        signals = dict(raw=ep.astype("f4"), clean=np.einsum("cd,kdt->kct", proj["ica"], ep).astype("f4")) if any(look) else {}
+        return dict(**signals, eog_r=eog_r, sd_channel=ep.std(axis=2).astype("f4"), base=out["base"], delay=out["delay"], amp=amp, score=score, r=r, maps=A.astype("f4"),
                     n_removed={c: int((score >= v).sum()) for c, v in CLEANINGS.items() if v is not None},
                     n_fit=int(fit.sum()), erp=erp, rms=ep[:, :19].std(axis=(0, 2)), t_read=t_read,
                     t_all=time.time() - t0)
@@ -236,8 +247,12 @@ def reduce_recording(args):
 
 # ---------------------------------------------------------------- selection and measures
 
-def keep_trials(amp, cond, limit=LIMIT, floor=MIN_TRIALS, channels=None):
-    """Boolean mask of the accepted trials from the cleaned amplitudes (trial, channel)."""
+def keep_trials(amp, cond, limit=LIMIT, floor=MIN_TRIALS, channels=None, ceiling=CEILING):
+    """Boolean mask of the accepted trials from the cleaned amplitudes (trial, channel).
+
+    Trials under `limit`; in a condition with fewer than `floor` of them, the `floor` trials of smallest
+    amplitude, less any at or above `ceiling`.
+    """
     a = amp if channels is None else amp[:, [EEG.index(c) for c in channels]]
     peak = a.max(1)
     keep = peak < limit
@@ -245,7 +260,8 @@ def keep_trials(amp, cond, limit=LIMIT, floor=MIN_TRIALS, channels=None):
         for c in np.unique(cond):
             idx = np.flatnonzero(cond == c)
             if keep[idx].sum() < floor:
-                keep[idx[np.argsort(peak[idx])[:floor]]] = True
+                low = idx[np.argsort(peak[idx])[:floor]]
+                keep[low[peak[low] < ceiling]] = True
     return keep
 
 
@@ -446,6 +462,13 @@ def lme_performance(df, value, hemisphere=False, code=1.0):
         names, X = _products(cols, ["Task", "Load", "Performance"])
         Z = np.column_stack([one, cols["Load"], cols["Task"], cols["Task"] * cols["Load"]])
     return LMM(df[value].to_numpy(float), X, Z, df["sub"].to_numpy(), names)
+
+
+def lme_without(df, value, sub):
+    """Table of the mixed model with one participant left out (for parallel calls)."""
+    from threadpoolctl import threadpool_limits
+    with threadpool_limits(1):
+        return lme_performance(df[df["sub"] != sub], value).table()
 
 
 def split_half_alpha(items, check_keys=True):
