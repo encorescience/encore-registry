@@ -1,0 +1,813 @@
+schema_version: 3
+id: mazor-2020-01
+datasets:
+- archive: openneuro
+  id: ds003669
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds003669.v1.0.0
+  relation: primary
+paper: doi:10.7554/elife.53900
+date: 2026-12-31
+entry: mazor-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52965944700
+inputs:
+- what: First-level and slice timing settings (project_params.mat, SPM.mat), the exclusion and figure
+    code, and, for a variant only, 14 physiological columns per run from the authors' SPM.mat files
+  source: https://github.com/matanmazor/detectionVsDiscrimination_fMRI at commit 300b45439756c90dfc3656255305675b50e60f46
+- what: Tissue probability map and intracranial mask of SPM12 (tpm/TPM.nii, tpm/mask_ICV.nii)
+  source: https://github.com/spm/spm12 at commit 03ac9473cad402407b6472228377c0167fdc54b8
+- what: Oxford-Imanova striatal structural atlas and the parcellation of Neubert et al. (2014), from FSL's
+    atlas package, SHA-256 3ac89f5f67de84054e1e576c9ad5f7ef6f562cef7b2504a3fa992c079cf72f8c
+  source: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/noarch/fsl-data_atlases-2103.0-0.tar.bz2
+- what: The authors' group maps, used for the four regions defined by clusters and for comparison; the
+    SHA-256 of each file is printed in the notebook
+  source: https://neurovault.org/collections/6065/
+- what: Clustering, mask and grid settings of the group pipeline, read and not run
+  source: https://github.com/metacoglab/MetaLabCore at commit 5b540b3
+outcomes:
+- claim: performance-matched
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:performance-matched
+  measured:
+  - 75.1
+  - 76.1
+  - 1.48
+  - 1.5
+  notes: Accuracy t(34) = -0.90, p = 0.37, BF01 = 5.15; d' t(34) = -0.30, p = 0.76, BF01 = 7.28. No sample
+    tried shows a difference.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+- claim: responses-balanced
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:responses-balanced
+  measured:
+  - 0.493
+  - 0.503
+  notes: Rate of yes t(34) = -0.39, p = 0.70; rate of clockwise t(34) = 0.22, p = 0.83.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+- claim: highest-confidence-most-common
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:highest-confidence-most-common
+  notes: Mean count of level 6 is 37.7 for yes, 23.2 for no, 23.9 for clockwise and 23.5 for anticlockwise,
+    the highest level in each. Mean proportions agree.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+- claim: confidence-higher-for-yes
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:confidence-higher-for-yes
+  notes: Mean confidence 4.71 for yes and 4.09 for no, t(34) = 4.82, p = 0.00003 (paper 4.85).
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+- claim: maximum-confidence-share
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:maximum-confidence-share
+  measured:
+  - 45.5
+  - 26.2
+  notes: Reading (a), mean over participants, t(34) = 5.63. Pooled trials give 45.6% and 27.6%. Mean confidence
+    below 6 is still higher for yes, t(34) = 2.39, p = 0.022.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+- claim: auroc2-yes-above-no
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:auroc2-yes-above-no
+  notes: Mean area 0.78 for yes and 0.60 for no, t(34) = 8.29, p < 0.00001 (paper 7.83; see the finding
+    on zeros in the figure code).
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+- claim: auroc2-no-below-discrimination
+  outcome: partially_reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:auroc2-no-below-discrimination
+  notes: No against discrimination t(34) = -5.63 (mean of the two orientations' areas) and -5.45 (one
+    area for all discrimination trials). Yes against discrimination t(34) = 4.03, p = 0.0003, and 4.21,
+    where the paper has t(34) = 1.84, p = 0.07. With the detection areas of MP02333 set to 0, as the paper's
+    figure code leaves them, the tests give -4.20 and 1.41 (p = 0.17).
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+- claim: auroc2-equal-for-orientations
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:auroc2-equal-for-orientations
+  notes: t(34) = 0.06, p = 0.95, BF01 = 7.6, as printed.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+- claim: rt-correct-faster
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:rt-correct-faster
+  measured:
+  - 850
+  - 939
+  notes: Reading (a), means of raw times; reading (b) gives 832 and 918 ms. Log times t(34) = 10.49, p
+    < 0.00001 (paper 10.59).
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+- claim: rt-yes-faster
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:rt-yes-faster
+  measured:
+  - 850
+  - 896
+  notes: Reading (a), means of raw times; reading (b) gives 832 and 880 ms. Log times t(34) = 3.37, p
+    = 0.002 (paper 3.16).
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+- claim: button-presses-equal
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:button-presses-equal
+  notes: Presses are most frequent at levels 1 and 6 (2.5 to 2.8) and fewest at 3 and 4 (1.8 to 1.9) in
+    both tasks. The smallest uncorrected p over the six levels is 0.14.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+- claim: zroc-slopes
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:zroc-slopes
+  notes: Slope for discrimination 1.007 to 1.015 and for detection 0.682 to 0.713 over the four readings;
+    difference -0.33 and -0.30, p < 0.00001.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+- claim: confidence-linear-rois
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:confidence-linear-rois
+  notes: Confidence goes with more activation in vmPFC (t(34) = 3.37), ventral striatum (3.00) and precuneus
+    (2.87) and with less in pMFC (-6.19), each p < 0.01. Reading (b) and every variant agree.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: confidence-linear-no-interaction-rois
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:confidence-linear-no-interaction-rois
+  notes: None of the 12 tests is significant (smallest p = 0.26), and none is in any variant (smallest
+    p = 0.24).
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: confidence-linear-no-interaction-fpc
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:confidence-linear-no-interaction-fpc
+  notes: No voxel in the frontopolar mask survives in either contrast or direction. The highest peak is
+    t = 3.52 for yes above no (corrected p = 0.37). No cluster survives under reading (b), and the variants
+    and the atlas thresholds agree.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: wholebrain-no-task-by-confidence
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:wholebrain-no-task-by-confidence
+  notes: No cluster survives in either direction, in any variant. The largest in the main reading has
+    10 voxels (p = 0.82).
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: rtpj-confidence-by-response
+  outcome: not_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:rtpj-confidence-by-response
+  measured:
+  - 14
+  - 3.7
+  notes: 'No cluster survives correction. The largest one is where the paper''s is: its peak is the printed
+    voxel, (54, -46, 26), with 14 voxels in place of 101, z = 3.70 in place of 5.10 and cluster p = 0.62.
+    The effect is there without the correction: in the authors'' cluster yes is above no with t(34) =
+    3.38, p = 0.002, though that cluster was selected for this difference. With the authors'' physiological
+    columns a cluster of 40 voxels survives (z = 4.76, p = 0.023) and holds the printed peak, which would
+    make the claim partially reproduced. The other variants find none.'
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: rtpj-quadratic
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:rtpj-quadratic
+  notes: 'In the authors'' cluster (O9b, as none survives here) the quadratic coefficient is positive
+    over all responses (t(34) = 5.57, p < 0.0001; paper 5.21) and larger in detection (t(34) = 2.11, p
+    = 0.042; paper 2.06). The second part is fragile: p = 0.13 with the authors'' physiological columns
+    and 0.07 with 39 participants.'
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster found here
+    holds the printed peaks.
+- claim: rtpj-linear-interaction-survives
+  outcome: not_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:rtpj-linear-interaction-survives
+  notes: The linear coefficient is not reliably higher for yes than for no (t(33) = 0.81, p = 0.43; paper
+    2.09). The sign is the paper's in every variant and p is lowest, 0.073, with the authors' physiological
+    columns. One participant has no fit for one response, as in the paper.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster found here
+    holds the printed peaks.
+- claim: prespecified-rois-no-quadratic
+  outcome: partially_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:prespecified-rois-no-quadratic
+  notes: vmPFC, pMFC and precuneus show no quadratic effect (p = 0.39, 0.14 and 0.82). The ventral striatum
+    shows a small positive one (t(34) = 2.34, p = 0.025). It is not significant with the authors' physiological
+    columns (p = 0.13) or with slice timing first (p = 0.055).
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: prespecified-rois-no-interaction-categorical
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:prespecified-rois-no-interaction-categorical
+  notes: 'None of the 16 tests is significant (smallest p = 0.12). In two variants one test is: the linear
+    yes minus no difference in vmPFC, with voxel means (p = 0.041) and with the authors'' physiological
+    columns (p = 0.012).'
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: fpc-positive-quadratic
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:fpc-positive-quadratic
+  notes: The coefficient is positive in FPl (t(34) = 3.23, p = 0.003), FPm (2.24, p = 0.031) and BA46
+    (3.22, p = 0.003). FPm loses significance with voxel means (p = 0.071) and with the authors' physiological
+    columns (p = 0.090).
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: fpc-quadratic-in-detection
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:fpc-quadratic-in-detection
+  notes: The quadratic coefficient in detection is positive in FPm (t(34) = 2.89, p = 0.007; paper 3.04)
+    and FPl (4.35, p = 0.0001; paper 3.90), and in every variant. It is also larger than in discrimination
+    in both (p = 0.019 and 0.013).
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: fpc-no-quadratic-in-discrimination
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:fpc-no-quadratic-in-discrimination
+  notes: The coefficient in discrimination does not differ from zero in FPm (t(34) = 0.02, p = 0.99) or
+    FPl (0.96, p = 0.35), nor in any variant.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: fpm-linear-interactions
+  outcome: partially_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:fpm-linear-interactions
+  notes: The linear coefficient is more negative in detection than in discrimination (t(34) = -2.50, p
+    = 0.018; paper -2.11). The difference between yes and no has the paper's sign but is not significant
+    (t(33) = 0.90, p = 0.38; paper 2.10), in any variant.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: wholebrain-quadratic-detection-clusters
+  outcome: not_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:wholebrain-quadratic-detection-clusters
+  notes: One cluster survives (45 voxels, z = 4.17, p = 0.024), in medial prefrontal cortex at (6, 35,
+    32), 16 mm from the printed pre-SMA peak, and it holds none of the three printed peaks. At those the
+    contrast is positive (t = 1.94, 2.99 and 3.26) but below the threshold. With the authors' physiological
+    columns that cluster has 78 voxels and holds the pre-SMA peak, which would make the claim partially
+    reproduced. No values are recorded as measured, since none of the three clusters was found.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: wholebrain-no-quadratic-discrimination
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:wholebrain-no-quadratic-discrimination
+  notes: No cluster survives in this direction, in any variant. The largest in the main reading has 4
+    voxels.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: rba10-linear-by-task
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:rba10-linear-by-task
+  notes: In the authors' right frontopolar cluster the linear coefficient is more negative in detection
+    (t(34) = -3.09, p = 0.004; paper -3.13). With the authors' physiological columns p is 0.060.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster found here
+    holds the printed peaks.
+- claim: quadratic-similar-for-yes-and-no
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:quadratic-similar-for-yes-and-no
+  notes: The quadratic coefficients of yes and no do not differ in any of the five regions (smallest p
+    = 0.15), nor in any variant. The mean coefficients are positive for both responses in all five.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster found here
+    holds the printed peaks.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: metacognitive-efficiency-uncorrelated
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:metacognitive-efficiency-uncorrelated
+  notes: None of the 12 Spearman correlations is significant (largest 0.31, p = 0.07), nor any Pearson
+    correlation. Without correction, one Pearson correlation is significant with voxel means, and two
+    Spearman and one Pearson with 39 participants; none survives correction over the 12.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster found here
+    holds the printed peaks.
+- claim: variance-ratio-uncorrelated
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:variance-ratio-uncorrelated
+  notes: None of the six Spearman correlations is significant with either treatment of rates of 0 and
+    1. All are below 0.25, also in absolute value (largest 0.24 and 0.12). With treatment (i) two variants
+    exceed 0.25 (0.31 with voxel means and 0.27 with the authors' physiological columns), without significance.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster found here
+    holds the printed peaks.
+- claim: switch-against-repeat
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:switch-against-repeat
+  notes: The paper gives no model. With the reading its words fit best, immediately successive trials
+    (a) in one model with a switch and a repeat regressor (i), FPl is higher for switches with t(34) =
+    1.99, p = 0.055, which is 0.05 to two decimals (paper t = 2.03, p = 0.05), and the other four regions
+    show nothing (p of 0.56 or higher). The other three readings give FPl the same sign with p = 0.06,
+    0.10 and 0.13, and would make the claim partially reproduced.
+  assumed: true
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster found here
+    holds the printed peaks.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+  - 'What is assumed: pairs are immediately successive trials of a block with the same stimulus, and one
+    model has a switch and a repeat regressor for each task. The Results speak of ''sequential pairs of
+    trials'' and name no model. The other three readings would give partially reproduced. The question
+    for the authors is which pairs and which model were used.'
+- claim: global-confidence-correct-trials
+  outcome: not_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:global-confidence-correct-trials
+  notes: The confidence modulator of correct trials is positive in vmPFC (t(34) = 3.36) and negative in
+    BA46 (-3.64), the opposite of the paper's table and the direction the paper expected, and pMFC (-5.70)
+    and ventral striatum (2.91) pass the corrected threshold too. The table seems to hold another contrast.
+    The main effect of correct trials in the same model gives -3.22, -2.42, 1.05, -3.11, -1.61, -2.64
+    and 4.55 where the table has -3.06, -2.48, 2.30, -1.51, 1.52, -1.46 and 3.77, and the authors' own
+    map of the global confidence contrast correlates with that main effect at 0.89 and with the confidence
+    modulator at -0.04.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: no-main-effect-of-task
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:no-main-effect-of-task
+  notes: None of the seven regions differs between tasks (smallest p = 0.29), and no cluster survives
+    over the whole brain.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: cross-classification-visibility
+  outcome: not_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:cross-classification-visibility
+  notes: Accuracy exceeds chance by 0.6 to 2.6 points in pMFC (smallest p = 0.099, before correction)
+    and lies between 1.9 below and 1.9 above chance in BA46 (smallest p = 0.098). Neither region passes
+    the corrected threshold under any reading of the median split, the correction or the sidedness. In
+    reading (a)(i) three of the 29 participants have too few correct trials rated above their median to
+    train a classifier and are left out.
+  deviations:
+  - The confidence rule for excluding participants is applied as the paper's code does, to the last run
+    only. It gives the paper's 35 participants and run counts; the rule as the Methods state it gives
+    39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold, and other thresholds
+    were not run for this claim.
+  - scikit-learn's linear support vector classifier (C = 1) stands in for The Decoding Toolbox.
+  - The median split and the correction are open. All readings of the criterion were run and none passes.
+- claim: model-sdt
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:model-sdt
+  notes: Quadratic coefficient for yes 0.574 (0.543 to 0.607 over five seeds), others -0.037 to 0.057,
+    t of the differences 23.9 or more. With equal variances yes and no differ with p = 0.126 under the
+    claim's seed and 0.668, 0.038, 0.592 and 0.418 under the other four; under the seed plus 2000 the
+    claim would be partially reproduced.
+  seed_sensitive: true
+- claim: model-dynamic-criterion
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:model-dynamic-criterion
+  notes: Detection 0.0105, p = 0.0015 (0.0068 to 0.0105 over five seeds, p of 0.027 or lower); discrimination
+    -0.0129, p = 0.095 (-0.0201 to -0.0076), never positive. With the grid search of the paper's code
+    in place of the Appendix's rule for the criterion, and the Appendix's distributions, detection shows
+    no effect (p = 0.93); with all the code's values it does (p = 0.0002).
+  deviations:
+  - The criterion is the rightmost point where the two estimated distributions are equally likely, from
+    Appendix 10 (before Equation 14); the paper's code uses a grid search instead.
+- claim: model-attention-monitoring
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:model-attention-monitoring
+  notes: Quadratic coefficients under the claim's seed yes 0.0081, no 0.0206, clockwise 0.0156, anticlockwise
+    0.0171, all p < 0.002; over five seeds the smallest is 0.0066 and each p is below 0.005. The linear
+    coefficient of yes minus no is -0.0149, p = 0.0003, and under the other seeds -0.0047 (p = 0.14),
+    -0.0086 (0.029), -0.0100 (0.002) and -0.0043 (0.26).
+  seed_sensitive: true
+findings:
+- kind: metadata_error
+  statement: The onsets in the events files of MP02376 and MP02408 count from the sixth volume and those
+    of all others from the first. The first trial starts at 10.03 or 10.08 s in the ten runs of these
+    two and at 26.83 to 26.89 s elsewhere, a shift of 16.8 s, five volumes. The BOLD signal fits the events
+    best with each set on its own clock. An analysis that takes the files as given places the events of
+    these two participants 16.8 s early.
+  severity: critical
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-onset-clocks
+- kind: metadata_error
+  statement: The five events files of sub-MP02340 are identical to those of sub-MP02319 in every value
+    (1664 rows), and sub-MP02340 has no images. One participant's behaviour is deposited under two names,
+    so an analysis of the events alone counts it twice.
+  severity: critical
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-duplicate-participant
+- kind: data_missing
+  statement: The dataset has no physiological recordings, though the paper's first-level models include
+    regressors for physiological measures. The authors' design files have such columns for 133 of the
+    148 runs used here. Adding those columns changes two whole-brain outcomes from not reproduced to partially
+    reproduced.
+  severity: major
+  notebook: fmri_mazor_2020.ipynb
+  output: finding-physiology-missing
+- kind: metadata_error
+  statement: SliceTiming is zero for all 48 slices in the sidecars of 103 of the 230 BOLD runs, in 42
+    participants. The other 127 runs give ascending times from 0 to 3.29 s. The zeros are wrong for a
+    2D sequence with a repetition time of 3.36 s, and a pipeline that reads them makes no slice timing
+    correction in those runs.
+  severity: minor
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-slice-timing
+- kind: metadata_insufficient
+  statement: sub-MP02523 has events for six runs and images for five. The images of run 5 fit the events
+    of run 5 only somewhat better than those of run 6, so which events belong to them is not settled.
+    Nothing in the dataset explains the extra file.
+  severity: minor
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-missing-descriptions
+- kind: metadata_insufficient
+  statement: There is no README, participants table or description of the events columns. The meaning
+    of trial_type, stimulus, response and key_id has to be read from the experiment's code.
+  severity: minor
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-missing-descriptions
+- kind: format_error
+  statement: The time step in the NIfTI header of the BOLD file examined is 0.07 s, the time of one slice,
+    where the repetition time is 3.36 s as in its sidecar.
+  severity: minor
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-slice-timing
+- kind: code_mismatch
+  statement: The Methods exclude participants who gave one confidence level in more than 80% of trials.
+    excludeSubjects.m computes this over all runs but tests the matrix of the last run. The code's rule
+    gives the paper's 35 participants; the stated rule gives 39, with three of the 35 left out and seven
+    others included.
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-exclusion-rule
+- kind: code_mismatch
+  statement: makeFig2.mlx computes the detection AUROC2 only for participants with more than one false
+    alarm, and the entries of one participant with a single false alarm (MP02333) stay at 0. With zeros,
+    yes against no gives t(34) = 7.84 (paper 7.83) and yes no longer differs from discrimination; with
+    the areas computed, yes is significantly above discrimination (t(34) = 4.03).
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:auroc2-no-below-discrimination
+- kind: paper_inconsistency
+  statement: The table of the global confidence model in Appendix 3 and its map on NeuroVault seem to
+    show the main effect of correct trials and not the effect of confidence in them. Here the main effect
+    has the table's signs in six of seven regions with similar values, and correlates with the authors'
+    map at 0.89, while the confidence effect has the opposite sign in vmPFC and BA46 and correlates at
+    -0.04.
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:global-confidence-correct-trials
+- kind: other
+  statement: Two of the group maps in NeuroVault collection 6065, those for the main effect of task and
+    for the interaction of confidence and task, are the same image. It follows the interaction computed
+    here (correlation 0.60) and not the main effect of task (0.06).
+  about: paper
+  notebook: fmri_mazor_2020.ipynb
+  output: finding-neurovault-identical-maps
+- kind: code_mismatch
+  statement: The Methods put slice timing after realignment and unwarping. The file prefix in the authors'
+    design files (swuaf) shows that slice timing came first.
+- kind: methods_unavailable
+  statement: Which physiological measures were recorded, and which model turned them into regressors?
+    The Methods say only 'regressors for physiological measures'. The design files have 14 columns per
+    run, without names, and two outcomes depend on them.
+- kind: methods_unavailable
+  statement: How were switch and repeat trials modelled? The Results give the comparison but no model,
+    and the code has none. It is open whether a pair is two immediately successive trials, and whether
+    the trials had their own regressors or single-trial estimates. FPl gives p = 0.055, 0.060, 0.095 and
+    0.134 over four readings.
+- kind: methods_unavailable
+  statement: How was confidence split at the median for the cross-classification (over the participant
+    or by run, and where did ratings equal to the median go), and which correction and sidedness were
+    used? None of the readings tried gives accuracy above chance in pMFC or BA46.
+- kind: methods_unavailable
+  statement: Which threshold was applied to the two atlases to make the masks of the ventral striatum,
+    FPl, FPm and BA46? The paper gives none. The thresholds tried for the frontopolar regions give the
+    same outcomes.
