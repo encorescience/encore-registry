@@ -18,6 +18,7 @@ MAIN = ("t", "same index") + tep.MAIN
 COMBOS = [MAIN] + [c for c in itertools.product(tep.TESTS, tep.BASELINES, tep.TRANSFORMS[:2], tep.CHANNELS,
                                               ["rules", "eye"]) if c != MAIN]
 OUTSIDE = [c[:4] + ("pulse",) for c in COMBOS if c[4] == "rules"]     # round 1 with the pulse rule only
+RULES = [c for c in COMBOS if c[4] == "rules"]                          # without the review by eye
 PLAIN = [MAIN[:2] + ("none",) + MAIN[3:]]                             # no Hjorth transform
 PULSE_MAIN, PULSE_PLAIN = MAIN[:4] + ("pulse",), PLAIN[0][:4] + ("pulse",)   # the same two, pulse rule only in round 1
 SIZES = ["by_p", "by_stat"]      # M5 as written, and the variant that sums the statistic
@@ -239,9 +240,10 @@ def m1_ppc(k):
 
 
 def m1_dlpfc(k):
+    """fig6-m1-dlpfc-dissimilar-until-112. With no cluster at all there is no start, so not reproduced."""
     c = k[4]
     s = c[0][0] if c else None
-    return grade(near(s, 112, 11.2), not mask(c)[:66].any()), dict(start=s, ppc_dlpfc=k[5][0][0] if k[5] else None)
+    return grade(near(s, 112, 11.2), bool(c) and not mask(c)[:66].any()), dict(start=s, ppc_dlpfc=k[5][0][0] if k[5] else None)
 
 
 def conclusion(k):

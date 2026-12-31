@@ -24,7 +24,8 @@ Standard choices that should not change an outcome
   filter order 4; a polyphase FIR anti-aliasing filter; as many ICA components as the rank of the
   data; ICA started from the identity in the space of the principal components, so that it uses no
   random numbers; spline order 4 and regularisation 1e-5 (Perrin et al. 1989); a difference of
-  exactly 0 counts as a decrease, and the notebook reports how rare they are; the difference between samples t and t + 1 placed at t.
+  exactly 0, which the claims file counts as 0, counts as a decrease here, and the notebook reports how
+  many there are (a few in a billion); the difference between samples t and t + 1 placed at t.
 """
 import io
 import json
@@ -158,11 +159,19 @@ def bad_channels(X):
 
 
 def fastica(X, max_iter=1000, tol=1e-4, tol_rank=1e-7):
-    """Symmetric FastICA with tanh. X: channels x samples, returns (mixing, unmixing, iterations)."""
+    """Symmetric FastICA with tanh. X: channels x samples, returns (mixing, unmixing, iterations, gap).
+
+    The covariance is summed in double precision. In single precision its rounding error is about 1e-7 of
+    the largest eigenvalue, the size of tol_rank, and directions already removed would pass as data. gap is
+    the smallest eigenvalue kept and the largest left out, relative to the largest.
+    """
     X = X - X.mean(1, keepdims=True)
-    C = (X @ X.T).astype(float) / X.shape[1]
+    D = X.astype(float)
+    C = D @ D.T / X.shape[1]
+    del D
     w, E = np.linalg.eigh(C)
     keep = w > tol_rank * w.max()
+    gap = float(w[keep].min() / w.max()), float(w[~keep].max() / w.max()) if (~keep).any() else 0.0
     w, E = w[keep][::-1], E[:, keep][:, ::-1]
     K, Kinv = (E / np.sqrt(w)).T, E * np.sqrt(w)
     Z = (K.astype("f4") @ X).astype("f4")
@@ -184,7 +193,7 @@ def fastica(X, max_iter=1000, tol=1e-4, tol_rank=1e-7):
         B = new
         if lim < tol:
             break
-    return Kinv @ B.T, B @ K, it + 1
+    return Kinv @ B.T, B @ K, it + 1, gap
 
 
 def compselect(S, W, names):
@@ -226,13 +235,13 @@ def ica_round(X, names):
     """One ICA and its rejection by rule. X: trials x channels x time."""
     n, c, t = X.shape
     x = X.transpose(1, 0, 2).reshape(c, -1)
-    A, U, it = fastica(x)
+    A, U, it, gap = fastica(x)
     S = (U.astype("f4") @ x)
     var = S.reshape(len(U), n, t).mean(1).var(1) * (A ** 2).mean(0)
     o = np.argsort(-var)                     # largest share of the average waveform first
     A, U, S = A[:, o], U[o], S[o]
     lab, val = compselect(S.reshape(len(U), n, t), A, names)
-    return A, U, S, lab, val, it
+    return A, U, S, lab, val, it, gap
 
 
 def bandpass(X):
@@ -243,7 +252,7 @@ def bandpass(X):
     return X
 
 
-def clean(X):
+def clean(X, raw=False):
     """Channels removed, two rounds of ICA, filters (M1).
 
     The second round is returned as components, not yet rejected, because everything after it is
@@ -255,27 +264,33 @@ def clean(X):
     script of TESA (example_script_from_manual.m at commit d9d088ee0c6a, steps 13 and 18) does the same:
     only 'tmsMuscle' is on in its first round, and every rule in its second. A reader left O5 as
     written (questions/freedberg-2020.yaml), so 'pulse' is shown for every claim and decides none.
+
+    raw: channels removed on their raw kurtosis and not on its z score, with 'rules' only. This is the
+    other reading of "a full-epoch kurtosis measurement of 5", and a variant that decides nothing.
     """
     k, z = bad_channels(X)
-    good = np.flatnonzero(~(np.abs(z) > KURT))
+    good = np.flatnonzero(~(k > KURT if raw else np.abs(z) > KURT))
     names = [CH[i] for i in good]
     log = dict(kurt=k, kurt_z=z, bad=[CH[i] for i in range(len(CH)) if i not in good], n=len(X))
     X = X[:, good]
     X = X - X.mean(2, keepdims=True)
     n, c, t = X.shape
-    A, U, S, lab, val, it = ica_round(X, names)
+    A, U, S, lab, val, it, gap = ica_round(X, names)
     x = X.transpose(1, 0, 2).reshape(c, -1)
-    log["round1"] = dict(labels=lab, iterations=it, components=len(lab))
+    log["stages"] = [X.mean(0)]                 # average waveforms before ICA and after round 1 and the filters
+    log["round1"] = dict(labels=lab, iterations=it, components=len(lab), gap=gap)
     second = {}
-    for way in ("rules", "pulse"):
+    for way in ("rules",) if raw else ("rules", "pulse"):
         rej = np.flatnonzero([(l != "") if way == "rules" else (l == "tms-muscle") for l in lab])
         y = bandpass((x - A[:, rej].astype("f4") @ S[rej]).reshape(c, n, t).transpose(1, 0, 2))
-        A2, U2, S2, lab2, val2, it2 = ica_round(y, names)
+        if way == "rules":
+            log["stages"].append(y.mean(0))
+        A2, U2, S2, lab2, val2, it2, gap2 = ica_round(y, names)
         S2 = S2.reshape(len(U2), n, t)
         m = S2.mean(1)
         second[way] = dict(A=A2, labels=lab2, values=val2, mean=m - m[:, (T >= -100) & (T <= -10)].mean(1)[:, None],
                            diff=differences(S2).transpose(1, 0, 2).copy())
-        log["round2 " + way] = dict(labels=lab2, iterations=it2, components=len(lab2))
+        log["round2 " + way] = dict(labels=lab2, iterations=it2, components=len(lab2), gap=gap2, expected=len(lab) - len(rej))
     return good, second, log
 
 
@@ -288,66 +303,64 @@ def clean(X):
 # (-): components with a smooth average of several peaks, a falling spectrum and a map that is not
 # one electrode at the edge. Each entry is sign and number of the component : its largest electrode :
 # the latency (ms) of its largest average value, so that a re-run can check it has the same one.
+#
+# Changed after verification round 1. The review was made on an ICA whose covariance was summed in
+# single precision, so that round 2 held up to five components of rounding noise per recording, whose
+# number differed between processors (see fastica). The review was not repeated, as the results were known. Each of
+# its 185 entries was matched to the component of the corrected ICA with the highest product of the
+# cosine of the maps and the correlation of the average time courses (16 to 400 ms). 135 matched at
+# over 0.9 and two at 0.73 and 0.63, over twice the next best. 47 entries, all rejections, were rounding
+# noise (maps under 0.03 uV) and are gone. One real component (sub-20 M1 sham, +13) has no single
+# counterpart (0.39) and keeps the label of the rules. 137 entries are left.
 EYE = """
 01 m1active -14:CZ:128
-01 ppcactive +16:F7:179
 01 dlpfcactive +7:FP1:75
 01 m1sham +17:FP1:148
-02 m1active +13:F7:175 +14:T7:161
-02 ppcactive -5:FC1:89 -6:CP6:17 +9:F8:99
+02 ppcactive -5:FC1:89 -6:CP6:17
 02 dlpfcactive +11:F4:48
 02 m1sham -17:CP1:203 -19:C3:175 +14:FP2:316
-02 ppcsham +17:TP10:187 +2:F7:16
-03 m1active +12:F7:96 +13:CP6:16 +10:TP9:117
-03 ppcactive -0:O2:17 -1:T7:145 +8:F8:17 +9:F3:17 +14:C3:372
+02 ppcsham +16:TP10:187 +13:F7:17
+03 m1active +10:TP9:117
+03 ppcactive -1:O2:206 -3:FP2:144 +9:F8:41 +6:F3:17
 03 dlpfcactive -3:FP2:16
 03 m1sham -10:FC1:145
-03 ppcsham +9:F7:147
+03 ppcsham +12:FP1:17
 04 m1active -5:O2:147
-04 ppcactive +12:FC5:170
 04 dlpfcactive +0:C4:65
 04 m1sham +6:C3:173 +15:T7:55
-04 ppcsham -10:CZ:178 +13:O2:29
-04 dlpfcsham -7:O2:78 +6:FP2:56
-05 m1active +17:TP9:20 +18:TP9:18 +4:T7:146
-05 ppcactive -5:CZ:17 -12:TP9:18 +17:F7:16 +11:T7:318
+04 ppcsham -10:CZ:178
+04 dlpfcsham -7:O2:78 +5:FP2:56
+05 m1active +4:T7:146
+05 ppcactive -5:CZ:17 -12:TP9:18 +11:T7:318
 05 dlpfcactive +2:IZ:59 -15:C4:74
-05 m1sham +14:P7:155
 05 ppcsham +8:F7:266
 05 dlpfcsham +7:T7:175
-06 m1active -11:FP2:55 +19:T7:129
-06 ppcactive -2:TP9:17 +14:F8:196
+06 m1active -11:FP2:55
+06 ppcactive -2:TP9:17
 06 dlpfcactive +8:T8:33
 06 m1sham +11:F7:167
-06 dlpfcsham +11:FP1:16
-07 m1active +12:FP1:132 +16:TP9:215 +15:F4:111
-07 ppcactive +14:T7:99
-07 m1sham +3:FP2:98 +5:FP1:135 +15:TP9:266
+06 dlpfcsham +7:FP1:43
+07 m1active +13:FP1:132 +16:TP9:215 +15:F4:111
+07 m1sham +3:FP2:98 +5:FP1:135
 07 ppcsham -2:CZ:17 +4:T7:127 +12:FC5:189
-08 m1active +15:TP9:198 +16:F8:197
-08 ppcactive -2:FZ:17 -4:PZ:17 +14:CZ:19
-08 dlpfcactive +10:O2:185
+08 ppcactive -2:FZ:17 -4:PZ:17
 08 m1sham +13:C3:210
-08 ppcsham +14:FP1:25
 08 dlpfcsham -3:TP9:132 +18:FP1:370
-09 m1active -0:FC1:322 +8:TP9:281 +11:F3:88 +7:CP5:132
-09 ppcactive +3:TP9:231 +4:TP9:17 +8:TP9:142 +9:FC5:27
+09 m1active -0:FC1:322 +7:CP5:132
+09 ppcactive +3:TP9:231 +4:TP9:17
 09 dlpfcactive +0:F4:53 +10:TP9:202
 09 m1sham +3:FP2:124 +11:FC6:275
 09 ppcsham +11:F4:370
 10 m1active +5:T8:126
 10 ppcactive -11:CP2:146 +10:T7:122
-10 dlpfcactive +8:FZ:91
 10 m1sham +1:FP1:117
 10 ppcsham +11:TP9:173
 11 m1active -0:FP2:95
 11 ppcactive -1:F7:17 -3:F7:16 -8:TP9:17 +11:F4:84
-11 dlpfcactive +14:F7:87
 11 m1sham +11:FC5:46 +18:FP1:79
 11 ppcsham +10:T8:148 +11:F7:312 +17:F7:221
 11 dlpfcsham +11:FP2:164
-12 m1active -2:TP9:17 +14:TP9:240
-12 ppcactive +13:FC6:250 +14:TP9:16
+12 m1active -2:TP9:17
 12 m1sham -1:P4:119 +7:C3:117
 13 m1active +8:FP1:117 +9:F8:55
 13 ppcactive -10:FC1:78 +8:TP9:128
@@ -355,41 +368,40 @@ EYE = """
 13 m1sham -16:CZ:251 +9:FP1:370
 13 ppcsham +8:P8:78
 13 dlpfcsham +1:FC5:66 +5:F7:80
-14 ppcactive +11:FP2:96 +12:F7:19 +13:IZ:233
 14 dlpfcactive +0:FP1:94 +12:FC5:79
 14 m1sham +7:FP1:201
-14 ppcsham +8:FP1:156 +11:TP9:327
+14 ppcsham +8:FP1:155 +11:TP9:327
 14 dlpfcsham +11:TP9:83
 15 m1active +8:FC6:59
 15 ppcactive +9:FC6:282 +11:FC6:18
 15 dlpfcactive +0:FC6:74 +11:FP2:16
-15 m1sham +1:F8:87 +11:F7:318 +7:F8:181
-15 ppcsham +13:FP1:217 +9:T7:280
-16 m1active -5:FC2:17 -8:CP1:31 +14:F7:82
-16 ppcactive -0:FP2:18 +20:O1:21
+15 m1sham +1:F8:87 +7:F8:181
+15 ppcsham +14:FP1:217 +9:T7:280
+16 m1active -5:FC2:17 -8:CP1:31
+16 ppcactive -0:FP2:18
 16 m1sham +7:F8:132 +18:C3:186
 16 ppcsham +0:FP2:42 +22:F3:168
-17 m1active +15:FC6:35
-17 ppcactive +18:FZ:31
 17 dlpfcactive +8:FC6:61 +12:T8:89
 17 m1sham +18:F8:353 +19:F7:204
-17 ppcsham +16:FC5:18
-18 m1active -2:FP1:53 -3:C3:93 +11:F3:399 +14:O1:155
-18 ppcactive +12:T8:289 +14:FP2:16
-18 dlpfcactive +19:FC5:82
+18 m1active -1:FP1:53 -5:C3:93 +11:F3:399
+18 ppcactive +12:T8:289
 18 m1sham +5:FP1:26
 18 ppcsham +6:FP1:108 +9:FP1:18
 18 dlpfcsham +10:F4:74 +11:FP2:353 +12:F4:245
 19 m1active -0:CP1:110 -4:P3:18 -17:O2:219 +19:F3:34
-19 ppcactive +20:FC5:290
 19 dlpfcactive +12:F3:45
 19 m1sham +21:F7:367
 19 ppcsham +20:FP2:196 +21:T8:55
-20 m1active +15:F7:160
-20 dlpfcactive -14:CP1:17 +15:F7:100
-20 m1sham +13:F7:200
-20 dlpfcsham +9:F7:323 +10:F7:17 +17:TP9:168
+20 dlpfcactive -14:CP1:17
+20 dlpfcsham +9:F7:323 +10:F7:17
 """
+
+
+def spectrum(d):
+    """Power from 2 to 89 Hz of one component before the pulse, from its differences (trials x 2000)."""
+    f = np.fft.rfftfreq(1000, 1 / FS)
+    p = (np.abs(np.fft.rfft(d[:, :1000].astype(float), axis=1)) ** 2).mean(0)
+    return (p[2:90] / (2 - 2 * np.cos(2 * np.pi * f[2:90] / FS))).astype("f4")
 
 
 def fingerprint(a, m, good):
@@ -398,9 +410,9 @@ def fingerprint(a, m, good):
 
 
 def by_eye(sub, cond, d, good):
-    """Rejected components after the review, and the entries whose component was not found."""
+    """Rejected components after the review, entries whose component was not found, and {entry: component}."""
     rej = np.array([l != "" for l in d["labels"]])
-    lost = []
+    lost, found = [], {}
     for line in EYE.split("\n"):
         w = line.split()
         if w[:2] != [f"{sub:02d}", cond]:
@@ -410,10 +422,11 @@ def by_eye(sub, cond, d, good):
             fp = [fingerprint(d["A"][:, i], d["mean"][i], good) for i in range(len(rej))]
             hit = [i for i, f in enumerate(fp) if f[0] == ch and abs(f[1] - int(ms)) <= 5]
             if hit:
-                rej[min(hit, key=lambda i: abs(i - int(k[1:])))] = k[0] == "+"
+                found[e] = min(hit, key=lambda i: abs(i - int(k[1:])))
+                rej[found[e]] = k[0] == "+"
             else:
                 lost.append(e)
-    return rej, lost
+    return rej, lost, found
 
 
 # ---------------------------------------------------------------- spatial operators
@@ -500,8 +513,12 @@ def _avg(D, w):
     return (w @ D.reshape(n, -1)).reshape(len(w), c, t)
 
 
-def _signs(a, P):
-    return np.matmul(P.astype("f4"), a) > 0
+def _signs(a, P, count):
+    d = np.matmul(P.astype("f4"), a)
+    if count is not None:
+        count[0] += d.size - int(np.count_nonzero(d))
+        count[1] += d.size
+    return d > 0
 
 
 def _cos(a, b):
@@ -510,21 +527,20 @@ def _cos(a, b):
     return len(a) - 2 * n.sum(0, dtype=float) / a.shape[1]
 
 
-def zeros(a, P):
-    return int((np.matmul(P.astype("f4"), a) == 0).sum())
-
-
 READINGS = ["rules", "eye", "pulse"]        # O5 (a), O5 (b), and the pulse rule only in round 1 (see clean)
 MAIN = ("hjorth4", "interp", "rules")
 VARIANTS = [MAIN] + [(t, c, r) for r in READINGS for c in CHANNELS for t in TRANSFORMS
                      if (t, c, r) != MAIN]
 IN_FILE = [v for v in VARIANTS if v[2] != "pulse" and (v[0] != "none" or v[1:] == MAIN[1:])]
+RAW = [v for v in VARIANTS if v[2] == "rules" and v[0] != "none"]      # run with raw kurtosis too
 
 
-def similarity(comps, good, reject, sub, seed_w, seed_b, variants, pos, block=100, count=None):
+def similarity(comps, good, reject, sub, seed_w, seed_b, variants, pos, count, block=100):
     """One participant's curves: {variant: (3 within, 6 between) x 2000 ms}.
 
-    comps: {condition: {way: round-2 components}}; reject: {(condition, reading): mask}.
+    comps: {condition: {way: round-2 components}}; reject: {(condition, reading): mask}. count: [differences
+    of exactly 0, all differences], added to, or None. The claims file counts a difference of 0 as 0; here it counts
+    as a decrease. One such difference moves the mean similarity at its time by at most 1/30000.
     """
     rng = np.random.default_rng([seed_w, sub])
     ww = {c: draw(rng, len(comps[c]["rules"]["diff"]), True) for c in WITHIN}
@@ -548,12 +564,10 @@ def similarity(comps, good, reject, sub, seed_w, seed_b, variants, pos, block=10
             # with exactly 50 trials every draw is the same average
             ba = {c: _avg(D[c], wb[c][s] if len(D[c]) > N_AVG else wb[c][s][:1]) for c in CONDS}
             for v in vs:
-                if i == 0 and count is not None:
-                    count.append(sum(zeros(ba[c], ops[v, c][0]) for c in CONDS))
                 for j, c in enumerate(WITHIN):
                     P = ops[v, c][0]
-                    out[v][j] += _cos(_signs(wa[c][0], P), _signs(wa[c][1], P))
-                sg = {c: _signs(ba[c], ops[v, c][0]) for c in CONDS}
+                    out[v][j] += _cos(_signs(wa[c][0], P, count), _signs(wa[c][1], P, count))
+                sg = {c: _signs(ba[c], ops[v, c][0], count) for c in CONDS}
                 for j, (a, b) in enumerate(BETWEEN):
                     _, ia, ib = np.intersect1d(ops[v, a][1], ops[v, b][1], return_indices=True)
                     x, y = sg[a][:, ia], sg[b][:, ib]
@@ -566,22 +580,34 @@ def participant(files, sub, seeds, load=None):
     """All of one participant: read, clean, average and compare. Runs in a worker process.
 
     seeds: pairs (within, between); the first is run on every variant, the others on those
-    the claims file's outcomes need (IN_FILE).
+    the claims file's outcomes need (IN_FILE). load: gives the epochs in place of the archive, for development.
     """
     pos = positions()
     comps, good, logs, evoked, reject = {}, {}, {}, {}, {}
+    rcomps, rgood, rreject = {}, {}, {}
     for c in CONDS:
-        if load is None:
-            h = header(files, sub, c)
-            X, info = load_epochs(files, h)
-            good[c], comps[c], logs[c] = clean(X)
-            logs[c].update(info, head=h)
-            del X
-        else:
-            good[c], comps[c], logs[c] = load(sub, c)
+        h = header(files, sub, c)
+        X, info = load_epochs(files, h) if load is None else load(sub, c)
+        good[c], comps[c], logs[c] = clean(X)
+        logs[c].update(info, head=h)
+        # the raw-kurtosis reading, cleaned again only where it removes other channels
+        k, z = logs[c]["kurt"], logs[c]["kurt_z"]
+        same = np.array_equal(k > KURT, np.abs(z) > KURT)
+        rgood[c], rcomps[c], rlog = (good[c], comps[c], logs[c]) if same else clean(X, raw=True)
+        rreject[c, "rules"] = np.array([l != "" for l in rcomps[c]["rules"]["labels"]])
+        logs[c].update(raw_bad=rlog["bad"], raw_same=same, raw_gap=rlog["round2 rules"]["gap"])
         for r in ("rules", "pulse"):
             reject[c, r] = np.array([l != "" for l in comps[c][r]["labels"]])
-        reject[c, "eye"], logs[c]["eye_lost"] = by_eye(sub, c, comps[c]["rules"], good[c])
+        del X
+        d = comps[c]["rules"]
+        reject[c, "eye"], logs[c]["eye_lost"], found = by_eye(sub, c, d, good[c])
+        fill = operator(good[c], "none", "interp", pos)[0]
+        logs[c]["reviewed"] = [dict(entry=e, label=d["labels"][i], map=fill @ d["A"][:, i], psd=spectrum(d["diff"][:, i]),
+                                    mean=d["mean"][i][(T >= -100) & (T <= 400)]) for e, i in found.items()]
+        s = [fill @ m for m in logs[c].pop("stages")]
+        s = [m - m[:, (T >= -100) & (T <= -10)].mean(1, keepdims=True) for m in s]
+        s.append(fill @ np.where(reject[c, "rules"], 0, d["A"]) @ d["mean"])
+        logs[c]["stages"] = np.stack(s)[:, :, EVT - T[0]].astype("f4")
         logs[c]["rejected"] = {r: (int(reject[c, r].sum()), len(reject[c, r])) for r in READINGS}
         for r in READINGS:
             d = comps[c]["pulse" if r == "pulse" else "rules"]
@@ -591,10 +617,11 @@ def participant(files, sub, seeds, load=None):
                 e = np.full((len(CH), len(EVT)), np.nan)
                 e[idx] = P @ m
                 evoked[c, ch, r] = e
-    count = []
-    curves = [similarity(comps, good, reject, sub, sw, sb, VARIANTS if k == 0 else IN_FILE, pos, count=count)
+    count = [0, 0]
+    curves = [similarity(comps, good, reject, sub, sw, sb, VARIANTS if k == 0 else IN_FILE, pos, count if k == 0 else None)
               for k, (sw, sb) in enumerate(seeds)]
-    return dict(sub=sub, zeros=sum(count), curves=curves, logs=logs, evoked=evoked)
+    raw = similarity(rcomps, rgood, rreject, sub, *seeds[0], RAW, pos, None)
+    return dict(sub=sub, zeros=count, curves=curves, raw=raw, logs=logs, evoked=evoked)
 
 
 def _job(a):
