@@ -269,7 +269,11 @@ def model_ll(name, par, arr, init):
 
 
 def fit(name, D, init, rng):
-    """Yoked fixed-effects fit: L-BFGS-B in basin hopping, 10 hops, T = 10, step 0.1 (Methods; src/optimization.py)."""
+    """Yoked fixed-effects fit: L-BFGS-B in basin hopping, 10 hops, T = 10, step 0.1 (Methods; src/optimization.py).
+
+    The likelihood has kinks (absolute deviations) and is almost flat in alpha, so where a fit stops depends on rounding, and
+    OpenBLAS rounds differently with the kernels it picks for each processor. The notebooks set OPENBLAS_CORETYPE to Haswell,
+    which every processor with AVX2 can run, before numpy loads, so that the parameters are the same wherever they run."""
     arr, spec = arrays(D), MODELS[name]
     lo, hi = np.array(spec["b"]).T
 
@@ -284,6 +288,18 @@ def fit(name, D, init, rng):
     n = len(par)
     return dict(model=name, par=par, nll=per.mean(), per=per, k=n, bic=2 * per.mean() + n / 27 * np.log10(60),
                 bic_k_full=2 * per.mean() + n * np.log10(60))
+
+
+def fit_at_alpha(alpha, D, init):
+    """Leptokurtic DL with delta rule with alpha held and the other four parameters fitted (Nelder-Mead from the start the
+    code gives, no random draw). It shows how sharply the bids fix alpha; no claim's fit uses it."""
+    name = "Leptokurtic DL with delta rule"; arr = arrays(D)
+
+    def nll(q):
+        ok = min(q[:3]) > 1e-3 and 0 < q[3] < 1
+        return -model_ll(name, np.r_[alpha, q], arr, init).sum() if ok else 1e10
+    r = optimize.minimize(nll, [1, 1, 1, 0.1], method="Nelder-Mead", options=dict(xatol=1e-6, fatol=1e-8, maxiter=4000, maxfev=4000))
+    return dict(par=np.r_[alpha, r.x], bic=2 * r.fun / arr[-1] + 5 / 27 * np.log10(60))
 
 
 # ---------------------------------------------------------------- simulations (claims fig2b-dl-learns-faster, dl-simulation-resembles-human-bids)

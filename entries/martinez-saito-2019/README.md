@@ -21,14 +21,14 @@ snapshot 1.0.4. The dataset holds the logs and images of 29 subjects who bid as 
 | About three quarters of trials comply with DL | Not reproduced, by a likely misprint in the paper |
 | Compliance goes with more profit | Reproduced |
 | Simulated DL learns faster and earns more than RL | Partially reproduced |
-| Simulated DL bids resemble human bids | Reproduced, but fragile (depends on the seed) |
+| Simulated DL bids resemble human bids | Reproduced, but fragile (depends on the seed and the fit) |
 | Prerecorded buyers behave like this study's | Blocked: methods underspecified |
-| Losing the lottery has the same response in all markets | Not reproduced, weak evidence |
+| Losing the lottery has the same response in all markets | Not reproduced, weak evidence (assumption) |
 | Superior parietal cortex, BC above NC | Not reproduced |
 | Left superior parietal cortex, SC above NC | Reproduced |
 | The parietal response is not value | Reproduced (for SC above NC only) |
 | No other market contrast differs | Reproduced (assumption; not with boxcars) |
-| Preferred bid value in left superior parietal cortex | Not reproduced (except with boxcars, a variant) |
+| Preferred bid value in left superior parietal cortex | Not reproduced; a change to reproduced is proposed, on a single voxel |
 | Market discrimination and prefrontal outcome response | Not reproduced |
 | Bayesian model comparison favours the DL signal | Partially reproduced (assumption) |
 | Directional signature (DS) in putamen and caudate | Partially reproduced |
@@ -44,11 +44,17 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 paper's method.
 
 The paper used SPM12, which needs MATLAB. Here its steps are done in Python, starting from the authors' own motion parameters and
-normalizations. The readout time that the field maps need is not in the paper or the files and is assumed; every imaging result is
-also computed without unwarping, except the parietal models without a value modulator. The paper's bias correction of the EPI is left out, and slice timing comes before realignment, where the paper
+normalizations. The readout time that the field maps need is not in the paper or the files and is assumed; the main reading of every
+imaging claim is also computed without unwarping. The paper's bias correction of the EPI is left out, and slice timing comes before realignment, where the paper
 lists it after. The results were not compared with SPM12's own output.
 
-In three sessions of one day (two of them analysed) the event clock runs 0.12% slow against the scanner. All event times are put on the scanner's clock; the log's own times give the same outcomes.
+In three sessions of one day (two of them analysed) the event clock runs 0.12% slow against the scanner. All event times are put on the scanner's clock. The log's own times
+give the same outcomes, but the single voxel behind the proposed change does not pass with them.
+
+The bids fix the learning rate of the best model only loosely: values from 0.50 to 0.61 fit about equally, and where the optimizer
+stops depends on the processor's linear-algebra kernels. The notebooks fix the kernels, which gives 0.545, and the imaging claims are
+shown for five other values, with the same outcomes.
+
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/martinez-saito-2019-01.yaml`](../../attempts/martinez-saito-2019-01.yaml).
 
@@ -57,6 +63,6 @@ headers, the run lengths against the logs, the pulse interval of the logs agains
 onsets of the choice stage against the task program, and the mean normalized EPI against the atlas.
 
 - `behaviour_and_models.ipynb`: bids, learning models and simulations. About two minutes.
-- `imaging.ipynb`: preprocessing in memory and the fMRI claims. About 30 minutes with four processes, each using up to about 3 GB.
+- `imaging.ipynb`: preprocessing in memory and the fMRI claims. About 35 minutes with four processes, each using up to about 3 GB.
 - `auction.py`: loading the logs and the authors' table, the bidding models, their fits and simulations.
 - `auction_fmri.py`: preprocessing, first-level and group analysis, and region summaries.

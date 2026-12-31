@@ -154,11 +154,15 @@ outcomes:
     outcome: reproduced
     notebook: behaviour_and_models.ipynb
     output: claim:table1-best-model
-    measured: [0.529, 0.699, 0.803, 0.654, 0.381]
-    notes: S2 with the code's rule (M1), claim's own seed. The model has the lowest BIC of the six. Over
-      the five seeds alpha is 0.529 to 0.545, sigma_a 0.695 to 0.718, sigma_r 0.803 to 0.817, sigma_0
-      0.650 to 0.660 and k 0.378 to 0.386, all within tolerance. S1 gives alpha 0.587, just outside. With
-      the printed rule (M2) alpha is 0.
+    measured: [0.545, 0.698, 0.812, 0.65, 0.386]
+    notes: S2 with the code's rule (M1), claim's own seed. The model has the lowest BIC of the six. All
+      five seeds give alpha 0.545, with sigma_a 0.689 to 0.698, sigma_r 0.805 to 0.812, sigma_0 0.650 to
+      0.655 and k 0.373 to 0.386, all within tolerance. The bids fix alpha loosely. With alpha held from
+      0.50 to 0.61 the BIC stays between 68.45 and 68.58, and where the optimizer stops depends on
+      rounding. With other linear-algebra kernels the five seeds give alpha 0.529 to 0.580, all within
+      tolerance; the notebooks fix the kernels. The lowest BIC found is at alpha 0.585 (68.45 against
+      68.47), just above the limit of 0.583. S1 gives alpha 0.587, just outside. With the printed rule
+      (M2) alpha is 0.
     deviations:
       - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
         and S2 (29) were run; S3 does not apply, as there are no further subjects.
@@ -187,9 +191,10 @@ outcomes:
     output: claim:fig3c-compliance-profit
     measured: 0.38
     notes: No compliance reading matches the rates of dl-compliance-rate, so all were run. S2 with (a)
-      gives r = 0.380, p = 0.042 (last bid) and 0.400, p = 0.032 (trial before), and (c) with M1 0.399,
-      p = 0.032, all inside the interval. The authors' dl column gives r = 0.466, p = 0.011 and 95% CI
-      0.120 to 0.711, the paper's values. Reading (b) gives 0.13 to 0.25, not significant. S1 with (a)
+      gives r = 0.380, p = 0.042 (last bid) and 0.400, p = 0.032 (trial before), and (c) with M1 0.377 to
+      0.380, p of 0.042 to 0.044, all inside the interval. Reading (c) with M2 gives 0.66 to 0.68 in S1
+      and S2, p of 0.0002 or less, also inside. The authors' dl column gives r = 0.466, p = 0.011 and 95%
+      CI 0.120 to 0.711, the paper's values. Reading (b) gives 0.13 to 0.25, not significant. S1 with (a)
       gives 0.35 to 0.36, p of 0.065 to 0.076.
     deviations:
       - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
@@ -198,11 +203,11 @@ outcomes:
     outcome: partially_reproduced
     notebook: behaviour_and_models.ipynb
     output: claim:fig2b-dl-learns-faster
-    notes: S2, own seed. The DL bid rises in BC by 0.92 MU to 7.47 and ends above SC (3.58) and NC (4.52).
-      The RL bid of highest value in BC stays at 8.1. DL earns 2.958 per trial played and RL 3.095, so
-      the profit condition fails, in all 29 sessions. Over the five seeds DL earns 2.957 to 2.958 and
-      RL 3.092 to 3.095; S1 and the script's variant (3.006 against 3.801) give the same outcome. The
-      RL agent starts BC at 8.1 because its prior differs by market.
+    notes: S2, own seed. The DL bid rises in BC by 0.94 MU to 7.49 and ends above SC (3.59) and NC (4.54).
+      The RL bid of highest value in BC stays at 8.1. DL earns 2.943 per trial played and RL 3.095, so the
+      profit condition fails, in all 29 sessions. Over the five seeds DL earns 2.942 to 2.943 and RL 3.092
+      to 3.095; S1 and the script's variant (2.992 against 3.801) give the same outcome. The RL agent
+      starts BC at 8.1 because its prior differs by market.
     deviations:
       - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
         and S2 (29) were run; S3 does not apply, as there are no further subjects.
@@ -216,9 +221,11 @@ outcomes:
     notes: Fragile. Reproduced under one reading, S1 with drawn bids (b), where the DL slopes are -0.0608
       in SC, -0.0232 in NC and 0.0618 in BC and the RL slopes are -0.0276, -0.0080 and 0.0138. BC exceeds
       SC in size by 0.0010 MU per trial. Four of the five seeds pass, with margins of 0.0007 to 0.0012,
-      and one fails by 0.0002. S2, and preferred bids (a) in both, do not pass, because SC falls as fast
-      as BC rises. The script's DL agent passes in every run (BC 0.10, SC -0.03 to -0.04). Human slopes
-      are -0.0259, -0.0113 and 0.0853 (S2). SC is not flat in the DL agent as the sentence says.
+      and one fails by 0.0002. With the DL parameters fitted from the other four seeds, two pass and two
+      fail (margins of -0.0002 to 0.0015). S2, and preferred bids (a) in both, do not pass, because SC
+      falls as fast as BC rises. The script's DL agent passes in every run (BC 0.10, SC -0.03 to -0.04).
+      Human slopes are -0.0259, -0.0113 and 0.0853 (S2). SC is not flat in the DL agent as the sentence
+      says.
     deviations:
       - The dataset holds 29 of the 47 subjects whose counts the paper reports for behaviour. S1 (27)
         and S2 (29) were run; S3 does not apply, as there are no further subjects.
@@ -240,13 +247,15 @@ outcomes:
     outcome: not_reproduced
     notebook: imaging.ipynb
     output: claim:lottery-no-market-difference
-    notes: BC minus SC has a cluster of 19 voxels, peak T 4.07 at -39 12 27, with 7 voxels in the left
+    notes: BC minus SC has a cluster of 16 voxels, peak T 4.06 at -39 12 27, with 5 voxels in the left
       middle frontal gyrus. The other five contrasts have none in the regions of interest. The same
-      cluster is there without unwarping (14 voxels), and M2 has three, and one of NC minus SC. Nothing
-      passes FWE 0.05. With onsets one volume early NC minus BC and NC minus SC pass and BC minus SC does
-      not. Each subject has 3 or 4 lost lotteries per market, so the test is weak, and one uncorrected
-      cluster over six contrasts is little evidence of a difference. The five seeds of the model fit give
-      the same outcome, and so do the times of the log's own clock.
+      cluster is there without unwarping (14 voxels). M2 has two for BC minus SC and one for NC minus SC.
+      In the main model nothing passes FWE 0.05. With onsets one volume early BC minus SC does not pass,
+      NC minus BC has a temporo-parietal cluster, and NC minus SC has one voxel over the FWE threshold
+      outside the regions (T 6.84 against 5.94). Each subject has 3 or 4 lost lotteries per market, so the
+      test is weak, and one uncorrected cluster over six contrasts is little evidence of a difference. The
+      outcome is the same for alpha from 0.50 to 0.61, values that fit the bids about equally (the five
+      seeds of the fit all give 0.545), and with the times of the log's own clock.
     deviations:
       - SPM12 needs MATLAB and cannot be in a locked environment, so slice timing, field-map unwarping,
         coregistration, smoothing, first-level models and group tests were done in Python after SPM's
@@ -266,13 +275,13 @@ outcomes:
     outcome: not_reproduced
     notebook: imaging.ipynb
     output: claim:fig4a-bc-vs-nc-ppc
-    notes: No voxel of either superior parietal lobule passes p < 0.001. The largest T is 1.60 left and
-      1.18 right, and T is -0.09 and -0.05 at the paper's peaks. Without PBV at MARKET it is 2.78 and
-      2.75. No variant (no unwarping, boxcars, P2, onsets one volume early, M2 without PBV at MARKET) has
+    notes: No voxel of either superior parietal lobule passes p < 0.001. The largest T is 1.61 left and
+      1.19 right, and T is -0.05 and -0.02 at the paper's peaks. Without PBV at MARKET it is 2.80 and
+      2.74. No variant (no unwarping, boxcars, P2, onsets one volume early, M2 without PBV at MARKET) has
       a cluster there. The run without orthogonalization spans the same model space, so it is no separate
       support. Under M2 PBV does not vary within a market, so the main GLM's contrast has no unique
-      estimate. The five seeds of the model fit give the same outcome, and so do the times of the log's
-      own clock.
+      estimate. The outcome is the same for alpha from 0.50 to 0.61, values that fit the bids about
+      equally (the five seeds of the fit all give 0.545), and with the times of the log's own clock.
     deviations: &id001
       - SPM12 needs MATLAB and cannot be in a locked environment, so slice timing, field-map unwarping,
         coregistration, smoothing, first-level models and group tests were done in Python after SPM's
@@ -289,11 +298,12 @@ outcomes:
     outcome: reproduced
     notebook: imaging.ipynb
     output: claim:fig4a-sc-vs-nc-ppc
-    notes: Under T2, a cluster with 5 voxels in the left superior parietal lobule peaks at -30 -45 48
-      with T = 4.05. It is found without unwarping, with P2 and without PBV, and with boxcars 43 voxels
-      of the lobule pass. With onsets one volume early it is gone. T is 2.90 at the paper's peak. The
-      contrast has 29 clusters of any size, 5 of 10 or more, mostly in other areas. The five seeds of the
-      model fit give the same outcome, and so do the times of the log's own clock.
+    notes: Under T2, a cluster with 5 voxels in the left superior parietal lobule peaks at -30 -45 48 with
+      T = 4.04. It is found without unwarping, with P2 and without PBV, and with boxcars 43 voxels of the
+      lobule pass. With onsets one volume early it is gone. T is 2.90 at the paper's peak. The contrast
+      has 28 clusters of any size, 5 of 10 or more, mostly in other areas. The outcome is the same for
+      alpha from 0.50 to 0.61, values that fit the bids about equally (the five seeds of the fit all give
+      0.545), and with the times of the log's own clock.
     deviations: *id001
   - claim: fig4a-ppc-not-value
     outcome: reproduced
@@ -301,12 +311,13 @@ outcomes:
     output: claim:fig4a-ppc-not-value
     notes: By the letter of the criterion. The parietal region found without PBV, the left superior
       parietal cluster of SC minus NC (2 voxels, T2), is still found with one PBV modulator (5) and with
-      one per market (2). In the right lobule one voxel passes in each. BC minus NC has none in any
-      model, so for that contrast there was nothing to retain and the claim is not tested. M2 gives 4
-      voxels on the left without PBV and with one modulator per market, and no unique estimate with a
-      single one. With onsets one volume early no parietal voxel passes. Question for the authors, how
-      was the expected reward regressed out? The five seeds of the model fit give the same outcome, and
-      so do the times of the log's own clock.
+      one per market (2). In the right lobule one voxel passes in each. BC minus NC has none in any model,
+      so for that contrast there was nothing to retain and the claim is not tested. M2 gives 4 voxels on
+      the left without PBV and with one modulator per market, and no unique estimate with a single one.
+      Without unwarping the left cluster has 3, 6 and 3 voxels in the three models. With onsets one volume
+      early no parietal voxel passes. Question for the authors, how was the expected reward regressed out?
+      The outcome is the same for alpha from 0.50 to 0.61, values that fit the bids about equally (the
+      five seeds of the fit all give 0.545), and with the times of the log's own clock.
     deviations:
       - SPM12 needs MATLAB and cannot be in a locked environment, so slice timing, field-map unwarping,
         coregistration, smoothing, first-level models and group tests were done in Python after SPM's
@@ -314,8 +325,8 @@ outcomes:
         as deposited. The EPI was interpolated once. The bias correction of the EPI in the paper's pipeline
         was left out, and slice timing was done before realignment, where the paper lists it after.
       - The EPI readout time and phase-encoding direction are in neither the paper nor the files. -30
-        ms was assumed; the sign is the one that fits the T1. The models without PBV and with
-        one modulator per market were not run without unwarping.
+        ms was assumed; the sign is the one that fits the T1. The outcome is the same without
+        unwarping.
       - The onset of the CHOICE stage is not logged and was rebuilt from the task program's timing (code/task-doubleauction.pcl
         in the dataset).
       - Event times were multiplied by the TR over the pulse interval of the log, which changes sub-21 and
@@ -325,13 +336,14 @@ outcomes:
     notebook: imaging.ipynb
     output: claim:fig4a-other-market-contrasts-null
     notes: No cluster of 10 voxels at p < 0.001 reaches the regions of interest or the superior parietal
-      lobule in any of the four contrasts, and no voxel elsewhere passes FWE 0.05 (largest T 5.17,
-      threshold 5.99). SC minus BC has six clusters of 10 to 77 voxels at p < 0.001 outside those regions
+      lobule in any of the four contrasts, and no voxel elsewhere passes FWE 0.05 (largest T 5.21,
+      threshold 5.99). SC minus BC has six clusters of 10 to 75 voxels at p < 0.001 outside those regions
       (insula, opercula, temporal plane, cerebellar vermis) and BC minus SC one in white matter. With
       boxcars, a variant, NC minus BC has an orbitofrontal cluster and SC minus BC has temporo-parietal
-      and orbitofrontal ones, although the paper says that boxcars gave no additional effects. With
-      onsets one volume early SC minus BC has a medial prefrontal cluster (12 voxels). The five seeds of
-      the model fit give the same outcome, and so do the times of the log's own clock.
+      and orbitofrontal ones, although the paper says that boxcars gave no additional effects. With onsets
+      one volume early SC minus BC has a medial prefrontal cluster (14 voxels). The outcome is the same
+      for alpha from 0.50 to 0.61, values that fit the bids about equally (the five seeds of the fit all
+      give 0.545), and with the times of the log's own clock.
     deviations:
       - SPM12 needs MATLAB and cannot be in a locked environment, so slice timing, field-map unwarping,
         coregistration, smoothing, first-level models and group tests were done in Python after SPM's
@@ -351,28 +363,56 @@ outcomes:
     outcome: not_reproduced
     notebook: imaging.ipynb
     output: claim:fig4b-pbv-ppc
-    notes: No voxel of the left superior parietal lobule passes for PBV or for the preferred bid, with M1
-      or M2, P3 or P4 (largest T 3.29). T is 0.74 at the paper's peak. PBV has 1 voxel in the right
-      lobule. With boxcars, a variant and not a listed reading, PBV has 11 voxels in the left lobule (10
-      in clusters of 10 or more, T 4.49) and 115 in the right, although the paper says that boxcars gave
-      no additional effects. With CHOICE at the first button press there is nothing on the left and 16
-      voxels on the right. Onsets one volume early give none. The five seeds of the model fit give the
-      same outcome, and so do the times of the log's own clock.
-    deviations: *id001
+    notes: The recorded outcome is the one round 1 agreed with; a change is proposed below. With M1, P3
+      one voxel of the left superior parietal lobule passes for the preferred bid, T 3.56 at -18 -66 60
+      (threshold 3.43), about 35 mm from the paper's peak, where T is 0.73. The sign is the reverse of the
+      contrast name in Table 2. The voxel does not pass with P4 (3.22), M2 (2.62), without unwarping, on
+      the log's own clock or with onsets one volume early. It passes for every alpha from 0.50 to 0.61 (T
+      3.55 to 3.57), values that fit the bids about equally, so it does not depend on the fit. For PBV
+      nothing passes on the left (largest T 1.94) and 1 voxel does on the right. With boxcars, a variant
+      and not a listed reading, PBV has 13 voxels in the left lobule (12 in clusters of 10 or more, T
+      4.50) and 112 in the right, although the paper says that boxcars gave no additional effects. With
+      CHOICE at the first button press there is nothing on the left and 16 voxels on the right.
+    deviations:
+      - SPM12 needs MATLAB and cannot be in a locked environment, so slice timing, field-map unwarping,
+        coregistration, smoothing, first-level models and group tests were done in Python after SPM's
+        definitions. The authors' motion parameters and their SPM normalizations in sourcedata were used
+        as deposited. The EPI was interpolated once. The bias correction of the EPI in the paper's
+        pipeline was left out, and slice timing was done before realignment, where the paper lists it
+        after.
+      - The EPI readout time and phase-encoding direction are in neither the paper nor the files. -30 ms
+        was assumed; the sign is the one that fits the T1. Without unwarping the single voxel behind the
+        proposed change does not pass.
+      - The onset of the CHOICE stage is not logged and was rebuilt from the task program's timing
+        (code/task-doubleauction.pcl in the dataset).
+      - Event times were multiplied by the TR over the pulse interval of the log, which changes sub-21
+        and sub-22 by up to 3.6 s. The paper does not mention their clock. With the log's own times the
+        single voxel behind the proposed change does not pass.
+    proposed:
+      outcome: reproduced
+      reason: By the letter of the criterion, which asks for a cluster in the left superior parietal
+        lobule under one reading, with T2 setting no extent and the preferred bid's sign allowed. With M1,
+        P3 one voxel passes for the preferred bid (T 3.56 at -18 -66 60, threshold 3.43), and single
+        voxels under T2 are credited in fig6a-accepted-bid-adjustment too. The support is close to
+        nothing. The voxel is about 35 mm from the paper's peak, has the opposite sign to the contrast in
+        Table 2, and is absent with P4, M2, no unwarping, the log's own clock and onsets one volume early.
+        It does pass for every alpha from 0.50 to 0.61, so it does not depend on the model fit. Shown in
+        imaging.ipynb, claim:fig4b-pbv-ppc and seeds.
   - claim: fig4c-mdi-prefrontal
     outcome: not_reproduced
     notebook: imaging.ipynb
     output: claim:fig4c-mdi-prefrontal
     notes: In neither direction does a voxel pass in the superior frontal, frontal pole or medial frontal
-      labels (largest T 2.59 in the main GLM, 3.18 with M2). A pseudo-RPE modulator over all outcomes
-      nearly doubles the standard error of the MDI slope (2.19 against 1.25). Without it, or with
-      modulators centred within each outcome, the largest T is 3.39 or 3.40 in the right superior frontal
-      gyrus (threshold 3.45), and 1 voxel passes there without unwarping (T 3.49). The mean effect over
-      these labels has r = -0.02 with MDI, and 0.28 (p = 0.15) without the modulator. With boxcars 6
-      voxels of the right superior frontal gyrus pass, and with onsets one volume early 3 on the left in
-      one direction and 2 on the right in the other. MDI has no cluster of 10 voxels in any MARKET
-      contrast. The five seeds of the model fit give the same outcome, and so do the times of the log's
-      own clock.
+      labels (largest T 2.58 in the main GLM, 3.21 with M2). A pseudo-RPE modulator over all outcomes
+      nearly doubles the standard error of the MDI slope (2.18 against 1.25). Without it, or with
+      modulators centred within each outcome, the largest T is 3.38 in the right superior frontal gyrus
+      (threshold 3.45), and 2 voxels pass there without unwarping (T 3.50 and 3.51). The mean effect over
+      these labels has r = -0.01 with MDI, and 0.28 (p = 0.15) without the modulator. With boxcars, a
+      variant, 10 voxels of the right superior frontal gyrus pass in clusters of 10 or more, which would
+      make the claim partially reproduced. With onsets one volume early 4 voxels pass on the left in one
+      direction and 2 on the right in the other. MDI has no cluster of 10 voxels in any MARKET contrast.
+      The outcome is the same for alpha from 0.50 to 0.61, values that fit the bids about equally (the
+      five seeds of the fit all give 0.545), and with the times of the log's own clock.
     deviations: *id001
   - claim: bms-dl-over-rl
     outcome: partially_reproduced
@@ -380,14 +420,15 @@ outcomes:
     output: claim:bms-dl-over-rl
     measured: 0.425
     notes: No reading reaches 0.858. The measured value is reading (a), both areas together (c), motion
-      only (e), with M1, P2. The striatum alone gives 0.71 with M1 and up to 0.817 with M2, and parietal
-      cortex up to 0.714 (M2, all regressors); under P1 every value is below 0.5. Voxelwise selection,
-      over every fourth voxel, averages 0.07 to 0.64. In the striatum 15 of 27 subjects favour DS (M1,
-      P2). Summing over correlated voxels overstates the evidence. Divided by the voxels per resolution
-      element the largest value is 0.80; divided by all voxels, 5 of 36 values reach 0.86 to 0.95, all in
-      the striatum. Neither is a reading of the criterion. Question for the authors, which mask,
-      regressors and summary gave 0.9533? The five seeds of the model fit give the same outcome, and so
-      do the times of the log's own clock.
+      only (e), with M1, P2. The striatum alone gives up to 0.653 with M1 and up to 0.817 with M2, and
+      parietal cortex up to 0.714 (M2, all regressors); under P1 every value is below 0.5. For other
+      values of alpha the largest with M1 is 0.58 to 0.71. Voxelwise selection, over every fourth voxel,
+      averages 0.07 to 0.64. In the striatum 14 or 15 of 27 subjects favour DS (M1, P2). Summing over
+      correlated voxels overstates the evidence. Divided by the voxels per resolution element the largest
+      value is 0.80; divided by all voxels, 5 of 36 values reach 0.87 to 0.95, all in the striatum.
+      Neither is a reading of the criterion. Question for the authors, which mask, regressors and summary
+      gave 0.9533? The outcome is the same for alpha from 0.50 to 0.61, values that fit the bids about
+      equally (the five seeds of the fit all give 0.545), and with the times of the log's own clock.
     deviations:
       - SPM12 needs MATLAB and cannot be in a locked environment, so slice timing, field-map unwarping,
         coregistration, smoothing, first-level models and group tests were done in Python after SPM's
@@ -409,56 +450,59 @@ outcomes:
     outcome: partially_reproduced
     notebook: imaging.ipynb
     output: claim:fig5a-ds-striatum
-    notes: With P2 (DS is the outcome) and M1, both putamina pass FWE 0.05, T 8.13 at -27 -9 6 (52 voxels
-      in the label) and T 7.73 at 30 -12 6 (44 voxels). No caudate voxel passes (largest T 4.91,
-      threshold 5.92). T is 4.59 and 5.22 at the paper's caudate peaks, which are white matter in the
-      atlas, so the region rule could not credit them, but they are below the threshold too. With P1 none
-      of the four passes, under M1 or M2. With onsets one volume early both putamina fall just below the
-      threshold. The five seeds of the model fit give the same outcome, and so do the times of the log's
-      own clock.
+    notes: With P2 (DS is the outcome) and M1, both putamina pass FWE 0.05, T 8.09 at -27 -9 6 (52 voxels
+      in the label) and T 7.72 at 30 -12 6 (43 voxels). No caudate voxel passes (largest T 4.90, threshold
+      5.92). T is 4.58 and 5.21 at the paper's caudate peaks, which are white matter in the atlas, so the
+      region rule could not credit them, but they are below the threshold too. With P1 none of the four
+      passes, under M1 or M2. With onsets one volume early both putamina fall just below the threshold.
+      The outcome is the same for alpha from 0.50 to 0.61, values that fit the bids about equally (the
+      five seeds of the fit all give 0.545), and with the times of the log's own clock.
     deviations: *id001
   - claim: fig5a-pseudo-rpe-striatum
     outcome: partially_reproduced
     notebook: imaging.ipynb
     output: claim:fig5a-pseudo-rpe-striatum
-    notes: The right putamen passes FWE 0.05 in every reading, T 6.65 at 30 -12 6 with M1, P3, and the
-      left too (6.02), though not without unwarping. Both peaks are posterior. The accumbens does not
-      pass in any (largest T 3.60 left, 3.59 right; 3.03 at the paper's peak; 5.31 on the right without
-      unwarping). With onsets one volume early nothing passes in these regions. The five seeds of the
-      model fit give the same outcome, and so do the times of the log's own clock.
+    notes: The right putamen passes FWE 0.05 in every reading, T 6.64 at 30 -12 6 with M1, P3, and the
+      left too (6.01), though not without unwarping. Both peaks are posterior. The accumbens does not pass
+      in any (largest T 3.62 left, 3.61 right with P3; 3.03 at the paper's peak; 5.33 on the right without
+      unwarping). With onsets one volume early nothing passes in these regions. The outcome is the same
+      for alpha from 0.50 to 0.61, values that fit the bids about equally (the five seeds of the fit all
+      give 0.545), and with the times of the log's own clock.
     deviations: *id001
   - claim: fig5a-ort-ds-posterior-putamen
     outcome: reproduced
     notebook: imaging.ipynb
     output: claim:fig5a-ort-ds-posterior-putamen
-    notes: With M1, P2 the left putamen has 33 voxels, all at y < 0, T 5.98 at -27 -9 9. On the right, a
-      cluster of 32 voxels has its putamen maximum at 27 -9 12 (T 4.02, 2 voxels in the label), and
-      another of 36 voxels has its own at 30 6 3 (T 4.10, 6 voxels), so the right side is not mainly
+    notes: With M1, P2 the left putamen has 33 voxels, all at y < 0, T 6.01 at -27 -9 9. On the right, a
+      cluster of 34 voxels has its putamen maximum at 27 -9 12 (T 4.04, 2 voxels in the label), and
+      another of 37 voxels has its own at 30 6 3 (T 4.15, 6 voxels), so the right side is not mainly
       posterior. P1 finds nothing in the putamen, and M2 with P2 the left only in clusters of 10. The
       dorsal caudate of the statement is not found. With onsets one volume early nothing is found. The
-      five seeds of the model fit give the same outcome, and so do the times of the log's own clock.
+      outcome is the same for alpha from 0.50 to 0.61, values that fit the bids about equally (the five
+      seeds of the fit all give 0.545), and with the times of the log's own clock.
     deviations: *id001
   - claim: fig5a-ort-rpe-ventral-striatum
     outcome: reproduced
     notebook: imaging.ipynb
     output: claim:fig5a-ort-rpe-ventral-striatum
-    notes: With M1, P2 one left cluster of 93 voxels has 14 voxels in the accumbens (T 4.76 at -6 15 -3)
+    notes: With M1, P2 one left cluster of 93 voxels has 14 voxels in the accumbens (T 4.77 at -6 15 -3)
       and 17 in the caudate. The right side has both too. With P1 the caudate is found, and the accumbens
       in clusters of 10 only with P4. M2 finds the caudate only. With onsets one volume early neither is
-      found. The five seeds of the model fit give the same outcome, and so do the times of the log's own
-      clock.
+      found. The outcome is the same for alpha from 0.50 to 0.61, values that fit the bids about equally
+      (the five seeds of the fit all give 0.545), and with the times of the log's own clock.
     deviations: *id001
   - claim: fig5b-region-by-signal
     outcome: reproduced
     notebook: imaging.ipynb
     output: claim:fig5b-region-by-signal
-    notes: M1, P2, P3, mask (a), F(1,104) = 5.04, p = 0.027 with values taken as independent, and F(1,26)
-      = 17.62, p = 0.0003 within subjects, with DS minus pseudo-RPE larger posteriorly in 23 of 27
-      subjects. Mask (b) gives p = 0.036 and 0.0011. Without unwarping p is 0.057 and 0.0022, and on the
-      log's own clock 0.048 and 0.0009. With P1 there is no interaction (p > 0.3). M2, P2 is significant
-      within subjects for mask (a) only. With onsets one volume early p is 0.51 and 0.062. Question for
-      the authors, can the masks be shared, and what was the error term? The five seeds of the model fit
-      give the same outcome, and so do the times of the log's own clock.
+    notes: M1, P2, P3, mask (a), F(1,104) = 5.18, p = 0.025 with values taken as independent, and F(1,26)
+      = 18.11, p = 0.0002 within subjects, with DS minus pseudo-RPE larger posteriorly in 23 of 27
+      subjects. Mask (b) gives p = 0.033 and 0.0010. Without unwarping p is 0.054 and 0.0019, and on the
+      log's own clock 0.045 and 0.0008. With P1 there is no interaction (p > 0.3). M2, P2 is significant
+      within subjects for mask (a) only. With onsets one volume early p is 0.50 and 0.058. Question for
+      the authors, can the masks be shared, and what was the error term? The outcome is the same for alpha
+      from 0.50 to 0.61, values that fit the bids about equally (the five seeds of the fit all give
+      0.545), and with the times of the log's own clock.
     deviations:
       - SPM12 needs MATLAB and cannot be in a locked environment, so slice timing, field-map unwarping,
         coregistration, smoothing, first-level models and group tests were done in Python after SPM's
@@ -478,31 +522,33 @@ outcomes:
     outcome: reproduced
     notebook: imaging.ipynb
     output: claim:fig5b-ppc-learning-signals
-    notes: M1, P2, both spheres averaged, t(26) = 3.83 for DS and 4.43 for pseudo-RPE, both p < 0.001,
-      and each sphere alone agrees (t of 3.2 to 4.4). With P1 only the pseudo-RPE is above zero (DS p =
-      0.40). M2 agrees with M1. The spheres are the paper's; this attempt did not find the preferred bid
-      value there (fig4b-pbv-ppc). The five seeds of the model fit give the same outcome, and so do the
-      times of the log's own clock.
+    notes: M1, P2, both spheres averaged, t(26) = 3.81 for DS and 4.43 for pseudo-RPE, both p < 0.001, and
+      each sphere alone agrees (t of 3.2 to 4.4). With P1 only the pseudo-RPE is above zero (DS p = 0.32).
+      M2 agrees with M1. The spheres are the paper's; this attempt did not find the preferred bid value
+      there (fig4b-pbv-ppc). The outcome is the same for alpha from 0.50 to 0.61, values that fit the bids
+      about equally (the five seeds of the fit all give 0.545), and with the times of the log's own clock.
     deviations: *id001
   - claim: fig6a-accepted-bid-adjustment
     outcome: partially_reproduced
     notebook: imaging.ipynb
     output: claim:fig6a-accepted-bid-adjustment
-    notes: Only without an extent threshold, 2 voxels of the left middle frontal gyrus (T 3.60 at -33 48
-      18) and 1 of the right putamen (T 3.59 at 33 -12 -9) pass with reading (c) in the main GLM, and 1
-      and 1 in the small one. With (d) only the frontal voxels do. No cluster of 10 voxels touches either
-      region. The map has 31 clusters of any size, so these voxels can be chance. Without unwarping 1
-      frontal voxel stays in the small GLM and the putamen one does not. With onsets one volume early 2
-      frontal voxels and 8 and 7 of the left and right putamen pass. The five seeds of the model fit give
-      the same outcome, and so do the times of the log's own clock.
+    notes: Only without an extent threshold, 1 voxel of the left middle frontal gyrus (T 3.59 at -33 48
+      18) and 1 of the right putamen (T 3.57 at 33 -12 -9) pass with reading (c) in the main GLM, and 1
+      and 1 in the small one. With (d) only frontal voxels do. No cluster of 10 voxels touches the left
+      middle frontal gyrus or the putamen. The map has 33 clusters of any size, so these voxels can be
+      chance. Without unwarping 1 frontal voxel stays in the small GLM and the putamen one does not. With
+      onsets one volume early 3 left frontal voxels and 8 and 7 of the left and right putamen pass. The
+      outcome is the same for alpha from 0.50 to 0.61, values that fit the bids about equally (the five
+      seeds of the fit all give 0.545), and with the times of the log's own clock.
     deviations: *id001
   - claim: fig6b-rejected-bid-adjustment
     outcome: not_reproduced
     notebook: imaging.ipynb
     output: claim:fig6b-rejected-bid-adjustment
     notes: No voxel of the right putamen passes in any reading (largest T 1.06, without unwarping), nor
-      with onsets one volume early. The modulator rests on 6 to 29 rejected trials per subject. The five
-      seeds of the model fit give the same outcome, and so do the times of the log's own clock.
+      with onsets one volume early. The modulator rests on 6 to 29 rejected trials per subject. The
+      outcome is the same for alpha from 0.50 to 0.61, values that fit the bids about equally (the five
+      seeds of the fit all give 0.545), and with the times of the log's own clock.
     deviations: *id001
 findings:
   - kind: metadata_error
@@ -625,7 +671,7 @@ findings:
   - kind: methods_unavailable
     about: paper
     statement: Which definition of DS was used in the GLMs, the sign of the pseudo-RPE (GLM analysis)
-      or accepted against rejected (DL section)? They differ in 649 of 1174 accepted trials. Only the
+      or accepted against rejected (DL section)? They differ in 645 of 1174 accepted trials. Only the
       second gives putamen activity as in Table 3.
     notebook: imaging.ipynb
     output: claim:fig5a-ds-striatum
@@ -671,12 +717,24 @@ findings:
     statement: In the three sessions of 30 May 2015 (sub-20, sub-21, sub-22) the event files run on
       another clock than the images. The scanner pulses come every 2.2773 s in the Presentation logs and
       in the BIDS events files, against 2.2800 s in the other 26 sessions and a RepetitionTime of 2.28 s
-      in every sidecar. Taken as given, events are early against the volumes by an amount that grows to
-      3.5 to 3.6 s at the end of the run. Only the interval of the logged pulses shows it, and nothing in
-      the files mentions it. Multiplying the times by 2.28/2.2773 puts them on the volumes, and
-      the early and late halves of the run then agree better on the shift that fits the hand area.
+      in the dataset's one BOLD sidecar. Taken as given, events are early against the volumes by an amount
+      that grows to 3.5 to 3.6 s at the end of the run, if the rate of the 90 logged pulses holds. Nothing
+      in the files mentions it, though the pulse rows show it to anyone who checks their interval. The
+      files cannot say whether the log's clock was slow or the scanner's TR shorter that day. Multiplying
+      the times by 2.28/2.2773 puts them on the volumes. In sub-21 and sub-22 the early and late halves of
+      the run then agree better on the shift that fits the hand area (the clock check of the same
+      notebook); the images of sub-20 do not settle it. No outcome of this attempt changes with the log's
+      own times.
     notebook: imaging.ipynb
     output: finding-log-clock
+  - kind: other
+    about: paper
+    statement: The bids fix the learning rate of the best model only loosely. With alpha held from 0.50 to
+      0.61 the BIC of Table 1 changes by about 0.1, on a jagged surface, so where the paper's optimizer
+      stops depends on rounding (0.529 to 0.580 with other linear-algebra kernels). Table 1 gives 0.53
+      without an uncertainty.
+    notebook: behaviour_and_models.ipynb
+    output: claim:table1-best-model
 verifications:
 - date: '2026-12-31'
   kind: agent
@@ -803,7 +861,7 @@ verifications:
     reason: 'BC − SC gives an 18-voxel cluster (T = 4.01) with 7 voxels in left MFG. It recurs without unwarping
       and under M2 (im 34). The evidence is weak: about 4 events per market and six uncorrected contrasts.'
     response: Outcome kept. The times are now on the scanner's clock and the key tests are also run with onsets
-      one volume early. The cluster has 19 voxels, T 4.07. The variant with onsets one volume early passes
+      one volume early. The cluster has 16 voxels, T 4.06. The variant with onsets one volume early passes
       in other contrasts and not in this one, which the conclusion adds to the reasons for calling the evidence
       weak.
   - claim: fig4a-bc-vs-nc-ppc
@@ -816,7 +874,7 @@ verifications:
       For market and REJ − ACC contrasts the noorth variant spans the same model space as the main GLM, so
       its identical output is not independent support.
     response: Outcome kept. The times are now on the scanner's clock and the key tests are also run with onsets
-      one volume early. Neither changes the null (largest T 1.60 and 1.18; 1.95 and 1.42 one volume early).
+      one volume early. Neither changes the null (largest T 1.61 and 1.19; 2.04 and 1.63 one volume early).
       Pulses cannot be counted against volumes, because the logs hold the first 90 only. A finer clock check
       shows visual cortex on time and only the hand area early, which speaks against a dropped volume. The
       conclusion says that the run without orthogonalization is no separate support. On points that concern
@@ -830,7 +888,7 @@ verifications:
     reason: A 7-voxel cluster (T = 4.23) at (−30, −45, 48) has 5 voxels in left SPL, under T2 only (im 28).
       Under P2 it also passes T1.
     response: Outcome kept. The times are now on the scanner's clock and the key tests are also run with onsets
-      one volume early. The left cluster has 5 voxels in the lobule, T 4.05. Under P2 it no longer reaches
+      one volume early. The left cluster has 5 voxels in the lobule, T 4.04. Under P2 it no longer reaches
       10 voxels, so it holds under T2 only. It is gone one volume early, and the conclusion says so.
   - claim: fig4a-ppc-not-value
     agrees: false
@@ -860,8 +918,8 @@ verifications:
       claims file, so my outcomes stand, but the conclusions for fig4b and the null contrasts should report
       this.
     response: Outcome kept. The times are now on the scanner's clock and the key tests are also run with onsets
-      one volume early. One volume early gives no voxel on the left. The conclusion, notes and README now report
-      the boxcar result (11 voxels on the left, T 4.49, 115 on the right) against the paper's statement.
+      one volume early. One volume early gives no voxel on the left. The conclusion and notes now report
+      the boxcar result (13 voxels on the left, T 4.50, 112 on the right) against the paper's statement.
   - claim: fig4c-mdi-prefrontal
     agrees: true
     outcome: not_reproduced
@@ -874,9 +932,7 @@ verifications:
       such as one discarded volume. No GLM was rerun with onsets shifted by −1 TR. This matters most for the
       null results (fig4a BC − NC, fig4b, fig4c, fig6b).
     response: Outcome kept. Both GLMs asked for were run. Without a modulator, or with modulators centred within
-      each outcome, the standard error of the MDI slope falls from 2.19 to 1.25 and 1.24, and the largest T
-      rises to 3.39 and 3.40 against a threshold of 3.45, so no cluster is found; without unwarping 1 voxel
-      passes. With onsets one volume early a few voxels pass. The conclusion says that the null is less firm
+      each outcome, the standard error of the MDI slope falls from 2.18 to 1.25 and 1.24, and the largest T rises to 3.38 against a threshold of 3.45, so no cluster is found; without unwarping 2 voxels pass. With onsets one volume early a few voxels pass. The conclusion says that the null is less firm
       than the main model suggests.
   - claim: bms-dl-over-rl
     agrees: true
@@ -891,14 +947,14 @@ verifications:
     response: Outcome kept. The effect of the approximation is now shown. Scaled to resolution elements the
       largest value is 0.80 and no value reaches the range; divided by voxel count, 5 of 36 do, all in the
       striatum. The conclusion says that SPM's own evidence could fall on either side. The use of every fourth
-      voxel is stated and checked (0.609 against 0.605 with every voxel).
+      voxel is stated and checked (0.612 against 0.608 with every voxel).
   - claim: fig5a-ds-striatum
     agrees: true
     outcome: partially_reproduced
     reason: Under P2 at FWE, left and right putamen have 48 and 59 voxels. Caudate has none, except 3–4 right
       voxels under M2 P1 (im 40). (B12) The paper's caudate peaks for DS lie in white matter in the atlas,
       so the label rule could not credit them. T there is 4.61 and 5.34, below the FWE threshold of 5.95 anyway.
-    response: Outcome kept. With the times on the scanner's clock the putamina have 52 and 44 voxels, and the
+    response: Outcome kept. With the times on the scanner's clock the putamina have 52 and 43 voxels, and the
       right caudate voxels under M2, P1 no longer pass. The conclusion states that the label rule could not
       credit the paper's caudate peaks and that T there is below the threshold.
   - claim: fig5a-pseudo-rpe-striatum
@@ -906,8 +962,7 @@ verifications:
     outcome: partially_reproduced
     reason: Right putamen passes FWE (7 voxels, T = 7.02). Right accumbens does not (3.58 against a threshold
       of 5.92; im 42).
-    response: Outcome kept. New numbers after the clock correction, T 6.65 in the right putamen (4 voxels)
-      and 3.59 in the right accumbens (threshold 5.91).
+    response: Outcome kept. New numbers after the clock correction, T 6.64 in the right putamen (4 voxels) and 3.61 in the right accumbens (threshold 5.91).
   - claim: fig5a-ort-ds-posterior-putamen
     agrees: true
     outcome: reproduced
@@ -928,19 +983,19 @@ verifications:
       SDs, not the pooled SD over all trials. It can only move the borderline p = 0.048 in fig5b, and p = 0.0009
       under (d) is far from the limit.'
     response: Outcome kept. P3 now uses the SD over all trials pooled. With this and the clock correction p
-      is 0.027 under (c) and 0.0003 under (d).
+      is 0.025 under (c) and 0.0002 under (d).
   - claim: fig5b-ppc-learning-signals
     agrees: true
     outcome: reproduced
     reason: 'M1, P2: DS t = 4.67 and pseudo-RPE t = 4.75 over both spheres (im 51). DS is null under P1.'
-    response: Outcome kept. New numbers after the clock correction, DS t = 3.83 and pseudo-RPE t = 4.43 over
+    response: Outcome kept. New numbers after the clock correction, DS t = 3.81 and pseudo-RPE t = 4.43 over
       both spheres.
   - claim: fig6a-accepted-bid-adjustment
     agrees: true
     outcome: partially_reproduced
     reason: Under T2, left MFG has 2 voxels and right putamen 1. Left putamen has none (im 55). This is very
       thin support.
-    response: Outcome kept. The voxel counts are the same after the clock correction. The conclusion adds the
+    response: Outcome kept. After the clock correction 1 voxel is left in the left middle frontal gyrus, where round 1 had 2, and 1 in the right putamen. The conclusion adds the
       result with onsets one volume early.
   - claim: fig6b-rejected-bid-adjustment
     agrees: true
@@ -951,3 +1006,260 @@ verifications:
       for the null results (fig4a BC − NC, fig4b, fig4c, fig6b).
     response: Outcome kept. The times are now on the scanner's clock and the key tests are also run with onsets
       one volume early. Neither changes the null (largest T 1.06, without unwarping, and 1.04 one volume early).
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebooks after the first revision, with their conclusions and
+    summaries, the helper modules, the README, the claims file and the attempt record. bm is
+    behaviour_and_models.ipynb and im is imaging.ipynb, with cells counted from 0. Its main result is that
+    the text described another run of the model fit (alpha 0.529) than the one printed (0.545). Its report
+    is transcripts/martinez-saito-2019/verifier-2-report.md.'
+  results:
+  - claim: transaction-rates
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. The other behavioural conclusions
+      (bm 18, 21, 24, 28, 31, 34, 37, 41, 47) and im 42 and 82 match.'
+    response: 'No change.'
+  - claim: first-bids-differ
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. The other behavioural conclusions
+      (bm 18, 21, 24, 28, 31, 34, 37, 41, 47) and im 42 and 82 match.'
+    response: 'No change.'
+  - claim: reaction-times-similar
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. That includes the two changed after
+      round 1, `reaction-times-similar` and `fig4a-ppc-not-value`. The one misreading I found is still
+      `reaction-times-similar`. It cites the Methods for a definition of reaction time that the Methods do
+      not give. The attempt now says this.'
+    response: 'No change. The question for a reader is already in questions/martinez-saito-2019.yaml.'
+  - claim: fig1b-sc-bids-decrease
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. The other behavioural conclusions
+      (bm 18, 21, 24, 28, 31, 34, 37, 41, 47) and im 42 and 82 match.'
+    response: 'No change.'
+  - claim: fig1b-bc-bids-increase
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. The other behavioural conclusions
+      (bm 18, 21, 24, 28, 31, 34, 37, 41, 47) and im 42 and 82 match.'
+    response: 'No change.'
+  - claim: fig1b-nc-bids-trend
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. The other behavioural conclusions
+      (bm 18, 21, 24, 28, 31, 34, 37, 41, 47) and im 42 and 82 match.'
+    response: 'No change.'
+  - claim: fig1c-adjustment-skew
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. The other behavioural conclusions
+      (bm 18, 21, 24, 28, 31, 34, 37, 41, 47) and im 42 and 82 match.'
+    response: 'No change.'
+  - claim: fig1c-adjustment-market-invariant
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. The other behavioural conclusions
+      (bm 18, 21, 24, 28, 31, 34, 37, 41, 47) and im 42 and 82 match.'
+    response: 'No change.'
+  - claim: fig3b-mdi-profit
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. The other behavioural conclusions
+      (bm 18, 21, 24, 28, 31, 34, 37, 41, 47) and im 42 and 82 match.'
+    response: 'No change.'
+  - claim: table1-dl-beats-rl
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. The other behavioural conclusions
+      (bm 18, 21, 24, 28, 31, 34, 37, 41, 47) and im 42 and 82 match.'
+    response: 'No change.'
+  - claim: table1-best-model
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. bm 44: "alpha is 0.529, sigma_a
+      0.699, sigma_r 0.803, sigma_0 0.654 and k 0.381". The printed values are 0.545, 0.698, 0.812, 0.650
+      and 0.386 (bm 43). The record''s `measured` values and seed ranges are wrong too. All five parameters
+      are still within tolerance.'
+    response: 'Text, measured values and seed ranges corrected. The linear-algebra kernels, whose choice by
+      processor moved the fit, are now fixed, so that a re-run gives the same parameters. The notebook now
+      also shows how loosely the bids fix alpha, with the BIC for alpha held from 0.44 to 0.66 and the fits
+      with other kernels. The lowest BIC found is at alpha 0.585, just outside the tolerance, which the
+      conclusion and notes say.'
+  - claim: dl-compliance-rate
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. The other behavioural conclusions
+      (bm 18, 21, 24, 28, 31, 34, 37, 41, 47) and im 42 and 82 match.'
+    response: 'No change.'
+  - claim: fig3c-compliance-profit
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. bm 50: "reading (c) 0.40 (p =
+      0.032)". With M1 it is 0.377 to 0.380, p = 0.042 to 0.044 (bm 49). The text also omits (c) with M2,
+      which gives r = 0.66 to 0.68, p ≤ 0.0002, inside the interval for both S1 and S2.'
+    response: 'Corrected, and reading (c) with M2 added to the conclusion and notes.'
+  - claim: fig2b-dl-learns-faster
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. Stale numbers that leave the
+      conclusion unchanged: rise 0.92; DL profit 2.96 (note 2.958; script 3.006), printed 0.94; 2.943;
+      2.992.'
+    response: 'The conclusion and notes now give the printed numbers.'
+  - claim: dl-simulation-resembles-human-bids
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree, but thin or conditional. The margin is 0.0007 to 0.0012 and one seed fails (bm 57).
+      `seed_sensitive` is set correctly.'
+    response: 'Outcome kept. The number that was stale is corrected. A new output repeats the claim with the
+      parameters of the other four fits, of which two pass and two fail, and the conclusion, notes and
+      README say that the result also depends on the fit.'
+  - claim: prerecorded-buyers-indistinguishable
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs.'
+    response: 'No change.'
+  - claim: lottery-no-market-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree, but thin or conditional. One uncorrected cluster, with 5 voxels in left MFG (im 47).
+      Atlas labels stand in for the regions of interest. Neither its conclusion (im 48) nor its README row
+      says so. im 48: "under M2 there are three such clusters". There are two for BC − SC (im 47). "Nothing
+      passes FWE correction". One voxel does one volume early, for NC − SC (T 6.84 against 5.94). That voxel
+      is the only reason NC − SC is listed as passing; no region-of-interest cluster does.'
+    response: 'Outcome kept. The conclusion and the README row now name the assumption about the regions,
+      and the counts, the M2 clusters and the voxel over the FWE threshold are corrected in the conclusion
+      and notes.'
+  - claim: fig4a-bc-vs-nc-ppc
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. Stale numbers that leave the
+      conclusion unchanged: T 1.60, 1.18; peaks −0.09, −0.05; 2.78, 2.75, printed 1.61, 1.19; −0.05, −0.02;
+      2.80, 2.74.'
+    response: 'The conclusion and notes now give the printed numbers.'
+  - claim: fig4a-sc-vs-nc-ppc
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree, but thin or conditional. 5 voxels, T2 only, gone one volume early (im 38).'
+    response: 'Outcome kept. The conclusion and notes now give the printed numbers.'
+  - claim: fig4a-ppc-not-value
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree, but thin or conditional. Holds by the letter. The BC half is untested (im 41). im 11:
+      "Every imaging result is also computed without unwarping." The README and the `fig4a-ppc-not-value`
+      deviation correctly say that the parietal models without PBV were not.'
+    response: 'Outcome kept. The parietal models without PBV and with one modulator per market are now shown
+      without unwarping and on the log clock, with the same result, and im 11, the README and the deviation
+      say what was run.'
+  - claim: fig4a-other-market-contrasts-null
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. The same assumption, stated. Stale
+      numbers that leave the conclusion unchanged: T 5.17; clusters to 77 voxels; medial prefrontal cluster
+      12, printed 5.21; 75; 14.'
+    response: 'The conclusion and notes now give the printed numbers.'
+  - claim: fig4b-pbv-ppc
+    agrees: false
+    outcome: reproduced
+    reason: 'What im 50 prints: "M1, P3, PB … L SPL: 0/1 vox, max 3.56 at (-18, -66, 60)". The run without
+      orthogonalization shows the same, and im 84 prints `[0, 1]` for all five seeds. By the letter, the
+      printed outcome is "reproduced", on almost nothing: It is one voxel, about 35 mm from the paper''s
+      peak. Its sign is opposite to the Table 2 contrast name. It is absent under P4, without unwarping, on
+      the log''s clock and one volume early. The outcome depends on the fit. The text''s own fit gave a
+      largest T of 3.29, which does not pass. The outcome must be re-decided on the printed run and marked
+      as sensitive to the fit.'
+    response: 'The outcome that round 1 agreed with is kept, as round 2 requires, and the change to
+      reproduced is proposed. The statements in im 51, im 85 and the notes that no voxel passes were wrong
+      and are corrected. One point differs from the report. The notebook now runs this claim for alpha of
+      0.50, 0.529, 0.56, 0.585 and 0.61, and the voxel passes in each (T 3.55 to 3.57), 0.529 included, so
+      the result is not marked as sensitive to the fit. The 3.29 in the earlier text was not the largest T
+      of the reading that passes; it is close to the 3.28 found without unwarping.'
+  - claim: fig4c-mdi-prefrontal
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree, but thin or conditional. The largest T is 3.38 against 3.45 without the pooled modulator
+      (im 53). im 54: "6 on the right with boxcars". It is 10 voxels, all in a cluster of 10 or more, so it
+      passes T1 (im 53). "Without unwarping 1 voxel then passes (T 3.49)". It is 2 voxels, T 3.50 and 3.51.'
+    response: 'Outcome kept. Both statements and the stale numbers are corrected, and the conclusion says
+      that boxcars, a variant, would make the claim partially reproduced.'
+  - claim: bms-dl-over-rl
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree, but thin or conditional. The largest value is 0.817. The outcome rests on the
+      approximated evidence (im 75). im 76: "0.71 with M1". The largest M1 striatum value is 0.653, and
+      0.596 with motion only (im 75).'
+    response: 'Outcome kept. The M1 value is corrected. The new runs with other values of alpha move the
+      largest M1 value between 0.58 and 0.71, which the conclusion and notes say.'
+  - claim: fig5a-ds-striatum
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. Stale numbers that leave the
+      conclusion unchanged: T 8.13, 7.73; note 44 right voxels, printed 8.09, 7.72; 43. One phrase in im 87
+      overreaches: "only DS as accepted or rejected matches Table 3" holds for the putamen, not the
+      caudate.'
+    response: 'The conclusion and notes now give the printed numbers. The summary now limits the phrase to
+      the putamen.'
+  - claim: fig5a-pseudo-rpe-striatum
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. Stale numbers that leave the
+      conclusion unchanged: T 6.65; accumbens 3.60, 3.59; 5.31, printed 6.64; 3.62, 3.61; 5.33.'
+    response: 'The conclusion and notes now give the printed numbers.'
+  - claim: fig5a-ort-ds-posterior-putamen
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. Stale numbers that leave the
+      conclusion unchanged: T 5.98; right clusters 32 and 36, T 4.02 and 4.10, printed 6.01; 34 and 37, 4.04
+      and 4.15.'
+    response: 'The conclusion and notes now give the printed numbers.'
+  - claim: fig5a-ort-rpe-ventral-striatum
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. Stale numbers that leave the
+      conclusion unchanged: T 4.76, printed 4.77.'
+    response: 'The conclusion and notes now give the printed numbers.'
+  - claim: fig5b-region-by-signal
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. Masks cut at y = 0, stated. Stale
+      numbers that leave the conclusion unchanged: F 5.04, p 0.027; F 17.62, p 0.0003, printed 5.18, 0.025;
+      18.11, 0.0002.'
+    response: 'The conclusion and notes now give the printed numbers. For alpha from 0.50 to 0.61 p stays
+      between 0.019 and 0.031 under (c).'
+  - claim: fig5b-ppc-learning-signals
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. Stale numbers that leave the
+      conclusion unchanged: DS t 3.83; P1 DS p 0.40, printed 3.81; 0.32.'
+    response: 'The conclusion and notes now give the printed numbers.'
+  - claim: fig6a-accepted-bid-adjustment
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree, but thin or conditional. 1 left MFG voxel and 1 right putamen voxel (im 78). im 79: "2
+      voxels of the left middle frontal gyrus pass". It is 1 (im 78). The response "The voxel counts are the
+      same after the clock correction" is also wrong, since round 1 had 2.'
+    response: 'Outcome kept. The count is corrected in the conclusion, the notes and the round-1 response.'
+  - claim: fig6b-rejected-bid-adjustment
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with 31 of the 32 outcomes on the printed outputs. The other behavioural conclusions
+      (bm 18, 21, 24, 28, 31, 34, 37, 41, 47) and im 42 and 82 match.'
+    response: 'No change.'
+  findings:
+  - finding: 23
+    agrees: true
+    severity: critical
+    reason: 'I agree with `critical`. Signals on different clocks are a listed case, nothing in the files
+      declares the problem, and events taken as given drift by about 1.5 volumes. The finding should also
+      say that the pulse rows reveal it to anyone who checks, and that no outcome here changed on the log''s
+      clock (im 84). Not shown by the named cell: The RepetitionTime of 2.28 s is in im 6. "Every sidecar"
+      is really one shared sidecar (im 18). The improved agreement between run halves is in im 25, and only
+      for sub-21 and sub-22. Sub-20 was not tested on images. The drift is extrapolated from the first 90
+      pulses, about 3.4 minutes. The finding should add, as im 21 does, that the files cannot say whether
+      the log''s clock or the scanner''s TR was off.'
+    response: 'Kept critical. The statement now says each of these. The named cell prints the sidecar''s
+      RepetitionTime. The clock check was run on sub-20; its best shifts scatter to the edge of the range
+      with either clock, so its images do not settle it, and the finding says so.'

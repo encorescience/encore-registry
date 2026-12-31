@@ -577,7 +577,7 @@ def first_level(pre, V):
 
 def subject_maps(a):
     """One subject's maps: the full set with field-map unwarping; rule M1 without unwarping, as a check of the assumed
-    readout time; and rule M1 with the parameters fitted from the other seeds (keys of V that begin with +), with every onset
+    readout time; and rule M1 with other values of alpha (keys of V that begin with +), with every onset
     one volume earlier ("-1 TR") and with the log's times taken as they are ("log clock")."""
     files, V, lab, names, sub = a; brain = lab > 0; t = time.time(); M1 = V["M1"]; more = {}
     pre = preprocess(files, sub, brain); release(); rep = dict(pre[4]); raw = V["log clock"]
@@ -595,3 +595,10 @@ def subject_maps(a):
     q = analyse(fl, {"M1": M1}, rep0); del fl; release()
     r[4].update(seconds=round(time.time() - t), peak_GB=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 1))
     return r, q, more
+
+
+def clock_only(a):
+    """The clock check alone, for a subject the group analysis leaves out: with the log's times as they are, and in scanner time."""
+    files, V, lab, names, sub = a; brain = lab > 0; pre = preprocess(files, sub, brain)
+    r = [clock_check(pre[0], brain, lab, names, pre[2], pre[3][0] - 1, V[k]) for k in ("log clock", "M1")]; del pre; release()
+    return r
