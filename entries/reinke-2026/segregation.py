@@ -20,7 +20,7 @@ the paragraphs of the shared method in claims/reinke-2026.yaml.
   with every epoch of more than four bad channels rejected. ASSUMPTION: "pipeline" is the main reading,
   because the claims file asks for "that pipeline's automatic peak-to-peak rejection" and the paper
   reports more than 100 valid epochs for everybody, which this reading gives for all but one participant and
-  the literal one for all but about 20 (the notebook shows both). The cited wording is the "literal" one.
+  the literal one for all but about 20 (the notebook prints both counts). The cited wording is the "literal" one.
 - Handedness groups: [H]. The paper gives the cut-offs (above 60, between, below -60) and not the group of a
   score of exactly 60 or -60. The groups are the ones with the paper's printed sizes (Methods, Participants:
   40 right, 31 mixed and 27 left, by sex 18 and 22, 21 and 10, 14 and 13), which are those with 60 counted as
@@ -166,12 +166,34 @@ def measures(erp, times):
     return out
 
 
+def band_power(raw):
+    """Mean power at 45 to 49 and at 60 to 100 Hz relative to 8 to 12 Hz, before any filter here."""
+    f = np.fft.rfftfreq(raw.n_times, 1 / raw.info["sfreq"])
+    p = (np.abs(np.fft.rfft(raw.get_data() * 1e6)) ** 2).mean(0)
+    band = lambda a, b: p[(f >= a) & (f < b)].mean()
+    return {"power_45_49": band(45, 49) / band(8, 12), "power_60_100": band(60, 100) / band(8, 12)}
+
+
+def remove_ocular(base, eog, fp, seed):
+    """Epochs without the components found from Fp1 and Fp2, baseline-corrected, and the ICA."""
+    ica = mne.preprocessing.ICA(n_components=0.999999, method="picard", max_iter=500, random_state=seed)
+    ica.fit(base, decim=2)
+    ica.exclude, _ = ica.find_bads_eog(eog, ch_name=fp, threshold=3.0)
+    return ica.apply(base.copy()).apply_baseline((None, 0)), ica
+
+
+def fit_autoreject(ep, seed):
+    """The rejection as MNE-BIDS-Pipeline runs it."""
+    import autoreject
+    return autoreject.AutoReject(n_interpolate=np.array([4]), random_state=seed, n_jobs=1, verbose=False).fit(ep)
+
+
 def process(files, sub, task, seeds):
     """One recording, for each preprocessing seed: amplitudes of every reading of O2 to O4."""
-    import autoreject
     raw = load_raw(files, sub, task)
     ch = raw.ch_names
     ev = read_events(files, sub, task)
+    power = band_power(raw)
     raw.notch_filter(50)
     raw.filter(1, 40)
     raw.set_eeg_reference("average")
@@ -179,17 +201,13 @@ def process(files, sub, task, seeds):
     base = mne.Epochs(raw, E, tmin=-0.3, tmax=0.8, baseline=None, preload=True)
     fp = [c for c in ("Fp1", "Fp2") if c in ch]  # sub-099, processed for its epoch count only, has no Fp1
     eog = mne.preprocessing.create_eog_epochs(raw, ch_name=fp, baseline=(None, -0.2))
-    rows, erps = [], {}
+    rows = [(sub, task, 0, "raw", "all", "count", k, "", v) for k, v in power.items()]
+    erps = {}
     for k, seed in enumerate(seeds):
-        ica = mne.preprocessing.ICA(n_components=0.999999, method="picard", max_iter=500,
-                                    random_state=seed)
-        ica.fit(base, decim=2)
-        ica.exclude, _ = ica.find_bads_eog(eog, ch_name=fp, threshold=3.0)
-        ep = ica.apply(base.copy()).apply_baseline((None, 0))
+        ep, ica = remove_ocular(base, eog, fp, seed)
         for rule in ("pipeline", "literal") if k == 0 else ("pipeline",):
             if rule == "pipeline":
-                ar = autoreject.AutoReject(n_interpolate=np.array([4]), random_state=seed,
-                                           n_jobs=1, verbose=False).fit(ep)
+                ar = fit_autoreject(ep, seed)
                 th = {c: ar.threshes_[c] for c in ch}
                 clean, log = ar.transform(ep, return_log=True)
                 X, keep = clean.get_data(), ~log.bad_epochs
@@ -229,17 +247,26 @@ def process(files, sub, task, seeds):
     return rows, (sub, task, erps, ep.times)
 
 
-def without_ica(a):
-    """Mean amplitudes at 130 to 220 ms (uV) of one recording with no ICA component removed and no epoch
-    rejected. A check of what the component removal does; no claim uses it."""
-    files, sub, task = a
+def separate_steps(a):
+    """Mean amplitudes at 130 to 220 ms (uV) of one recording with and without the removal of ocular
+    components and with and without the repair and rejection of epochs, to tell the two steps apart.
+    With both it is the main reading. A check of the preprocessing; no claim uses it."""
+    files, sub, task, seed = a
     raw, ev = load_raw(files, sub, task), read_events(files, sub, task)
     raw.notch_filter(50)
     raw.filter(1, 40)
     raw.set_eeg_reference("average")
     E = np.c_[ev["sample"], 0 * ev["sample"], ev["value"]].astype(int)
-    ep = mne.Epochs(raw, E, tmin=-0.3, tmax=0.8, baseline=(None, 0), preload=True, picks=POST)
-    return pd.Series(measures(ep.average(picks="all").data * 1e6, ep.times)["n1mean"], POST, name=(sub, task))
+    base = mne.Epochs(raw, E, tmin=-0.3, tmax=0.8, baseline=None, preload=True)
+    eog = mne.preprocessing.create_eog_epochs(raw, ch_name=["Fp1", "Fp2"], baseline=(None, -0.2))
+    out = {}
+    for ocular, ep in (("removed", remove_ocular(base, eog, ["Fp1", "Fp2"], seed)[0]),
+                       ("kept", base.copy().apply_baseline((None, 0)))):
+        for reject, e in (("autoreject", fit_autoreject(ep, seed).transform(ep)), ("none", ep)):
+            X = e.get_data(picks=POST)
+            X = X - X[:, :, e.times <= 1e-9].mean(2, keepdims=True)
+            out[(ocular, reject)] = measures(X.mean(0) * 1e6, e.times)["n1mean"]
+    return pd.DataFrame(out, index=POST).T
 
 
 def target_response(a):

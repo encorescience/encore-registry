@@ -75,10 +75,12 @@ its printed sizes (40 right, 31 mixed, 27 left). The first run of this attempt c
 | link-osf-participants | reproduced | | 2 | | | |
 
 **How firm the outcomes are.** Many are not. The five seeds disagree for 24 of 56 claims and the 16 readings
-for 38. For 8 claims three or four of the five seeds give another outcome, so these are undetermined at this
+for 38. The seeds of the preprocessing are the cause in all of them, and in table3-females-pattern-difference the seed of the
+simulated p matters too. For 8 claims three or four of the five seeds give another outcome, so these are undetermined at this
 precision, neither firm successes nor firm failures: fig1-emotional-faces-female-residuals,
 table2-right-rtfs-rarer, table2-mixed-tfs-over-rtfs, fig5-shares-by-sex, table3-males-pattern-difference,
 table4-right-males-tfs-over-rtfs, fig7-females-2rfs-left-crowding and fig7-language-reversal-most-common-1rfs.
+They are counted in the totals above under the outcome of the first seed, so the totals should be read with this paragraph.
 For 11 claims fewer than half of the readings give the outcome, which so rests on the assumed main reading:
 fig1-words-no-residual, table1-left-no-pattern-difference, fig4-rtfs-least-common, table2-right-rtfs-rarer,
 fig5-shares-by-sex, table3-males-pattern-difference, fig6-males-2rfs-most-common,
@@ -99,7 +101,7 @@ preprocessing.
 **Checks made on the data.** Numbers of stimuli, targets and expressions per recording, stimulus timing, sampling rates and
 channels, units and filters, sex and hand against the authors' table, the evoked responses (which show that events and
 recordings share a clock), and the amplitudes per electrode against the authors' own (r 0.96 to 0.99),
-the codes of all events before any filter, and the valid epochs of the excluded participant sub-099.
+the power above 40 Hz in all 294 analysed recordings, the codes of all events before any filter, and the valid epochs of the excluded participant sub-099.
 
 **Files.** `segregation.py` reads and preprocesses the recordings, classes the participants and holds the tests.
 `criteria.py` holds the criterion of each claim. The notebook runs in 30 to 80 minutes on 4 CPUs, depending on the
