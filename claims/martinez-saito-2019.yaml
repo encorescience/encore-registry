@@ -1,0 +1,807 @@
+# Claims for Martinez-Saito, Konovalov, Piradov, Shestakova, Gutkin & Klucharev (2019), "Action in
+# auctions: neural and computational mechanisms of bidding behaviour", Eur J Neurosci 50, 3327.
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-31, protocol as stated in docs/protocol.md. The dataset's data and files were not looked at.
+#
+# TEXT READ. The version of record as served by PubMed Central (PMC6899836, JATS flattened to
+# text): main text, Methods, Tables 1 to 4, figure legends. The one supplementary file supplied
+# (EJN-50-3327-s001.pdf) is the peer-review file (reviews and authors' response), read in full and
+# cited below as "authors' response". The PMC page lists four supporting files; the other three were
+# not supplied. The response names one of them, fig4c_supp.tif (a scatterplot), and no result below
+# rests on it. No PDF of the article was supplied, so the figures were read from their legends only.
+#
+# CODE READ. github.com/mmartinezsaito/action-in-auctions, commit 6c4b22a92cc8f12b5aa38f1616baec51158fde63
+# (18 Oct 2020): README.md and src/*.py. It holds the learning models, their fitting and simulation
+# and the fitted values typed into src/fits_results_actioninauctions.py. It holds no fMRI code, no
+# script for the behavioural statistics (ANOVA, mixed models, correlations) and no definition of the
+# DL-compliance score. Its behavioural tables (data/, fitdat/) were not read, except that the column
+# header line of data/data.csv was displayed; no criterion uses it.
+#
+# DATA THE PAPER USED. 29 subjects scanned, 2 dropped for head motion, 27 kept (9 male, 2
+# left-handed). Each played 72 trials as buyer, 24 per market type, in 24 blocks of 3 markets in a
+# fixed order per subject. SC is seller competition (2 sellers, 1 buyer), NC is no competition (1 and
+# 1), BC is buyer competition (1 seller, 2 buyers). Stages are MARKET (5 s), LOTTERY (2 s; 1 in 6
+# trials barred from the market, so 20 bids per market), CHOICE (self-paced bid, 0 to 10 MU in 0.1
+# steps) and OUTCOME (6 s, ACCEPTED or REJECTED), with 5 to 7 s jitter between. Payoff is 10 minus
+# the bid when accepted, 0 when rejected. Opponents were prerecorded (a pilot of 32 subjects).
+# fMRI is 3T EPI, TR 2280 ms (printed "2280 m"), 35 slices, about 1263 volumes, with T1 and field maps.
+# The Data accessibility section names OpenNeuro ds001966; the registry's dataset is ds003012.
+#
+# SHARED DETAILS, cited in the criteria by letter.
+#
+# [S] Subjects behind the behavioural numbers. OPEN. The Methods say 27. The paper's own numbers
+#   say otherwise. (i) 940 bids per market at 20 per subject is 47 subjects, as are the ANOVA's 137
+#   residual df (140 first bids); the code's initial bids 4.959574 and 5.131915 are whole tenths when
+#   multiplied by 47. (ii) Both correlations have df = 27, which is 29 subjects, while the
+#   Figure 3 legend says N = 27. (iii) Table 1's fixed-effects values are the code's 29-subject sums
+#   (list fp29) divided by 29, and src/main.py takes subjects 19 onward of its table for those fits. The
+#   paper does not say who the 18 further subjects are. Readings: (S1) the 27 kept subjects, (S2) all 29
+#   scanned subjects, (S3) every subject with behaviour in the dataset, if more than 29.
+#
+# [M] The best-fitting model (Table 1, rank 1, "Leptokurtic DL with delta rule", 5 parameters
+#   alpha, sigma_a, sigma_r, sigma_0, k). Policy, from Methods (DL delta rule with asymmetric
+#   leptokurtic noise) and the code (dr_lepkurnudger7_agent): Laplace density of the bid around the
+#   preferred bid A. After an accepted trial of the same market, bids at or below A have scale sigma_a
+#   and weight 2(1-k), bids above A have scale sigma_0 and weight 2k. After a rejected trial, bids at
+#   or above A have scale sigma_r and weight 2(1-k), bids below A have scale sigma_0 and weight 2k. A
+#   starts at the pooled mean first bid of the market (Methods; 4.96, 5.13 and 6.55 in the code) and
+#   the first trial counts as following an acceptance (code). Trials with no bid leave A unchanged (code).
+#   Update rule. The Methods print A <- A + alpha (r - A), with r "the reward", which would move a
+#   bid towards a payoff and lower it after every rejection, against the paper's own account of DL.
+#   Readings: (M1) the code's rule for this model, A <- A + alpha (bid - A) after every bid; (M2) the
+#   rule as printed. M1 is the code's reading of what r stands for; M2 is run beside it.
+#
+# [P] Model variables for fMRI (GLM analysis; Methods, model-based paragraph; code). PB is A before the
+#   trial's update, PBV = 10 - PB, pseudo-RPE = r - PBV with r the reward obtained (code, "rpei").
+#   They come from the model enacting each subject's own bids. The parameters are the yoked
+#   fixed-effects ones (Methods, Learning algorithms optimization). DS is +1 for positive and -1 for negative
+#   RPEs. OPEN, because an accepted bid above PB has a negative pseudo-RPE: (P1) DS is the sign of the
+#   pseudo-RPE (GLM analysis; authors' response, point 8), or (P2) DS is +1 when the bid was accepted
+#   and -1 when rejected (DL section, "whether the previous bid was accepted or rejected").
+#   z-scoring "across subjects" is OPEN: (P3) over all subjects' trials pooled, or (P4) within subject.
+#
+# [G] fMRI pipeline (Preprocessing, GLM analysis, fMRI statistics). SPM12: realignment, unwarping
+#   with the field map, slice timing to TR/2, bias correction, coregistration to T1, segmentation and
+#   normalization to MNI, 8 mm smoothing, 128 s high-pass. Main GLM: eight delta-stick onset
+#   regressors (MARKET x SC, NC, BC; LOTTERY won, lost; CHOICE; OUTCOME ACCEPTED, REJECTED) and five
+#   parametric modulators (PBV at MARKET, LOTTERY and CHOICE; pseudo-RPE and DS at OUTCOME),
+#   canonical HRF, motion parameters as covariates, ReML serial-correlation model. Group level: one-sample t
+#   tests on subject contrasts, 27 subjects (df = 26 without a covariate; the authors'
+#   response, point 7, has df = 25 for a correlation). Boxcars in place of delta sticks are a variant ("no additional
+#   effects"). OPEN: the voxel size after normalization (most table peaks lie on a 3 mm grid, so 3 mm
+#   is used); whether SPM's default serial orthogonalization was on in the main GLM (on, the SPM12
+#   default, is the main reading; off is run as a second).
+#
+# [T] Thresholds. DS and pseudo-RPE maps, voxelwise FWE p < 0.05; every other map and the
+#   orthogonalized DS and pseudo-RPE maps, voxelwise p < 0.001 uncorrected with an extent of 10
+#   voxels (fMRI statistics). The tables list clusters of 5 to 9 voxels in uncorrected maps, against the extent
+#   rule. Readings: (T1) extent of 10 voxels, (T2) no extent threshold.
+#   Region names are Neuromorphometrics labels (Table 2, Note). The paper gives no rule for matching a
+#   cluster; the rule used here is a choice of this file: a region is found when a cluster passing
+#   the threshold has voxels inside the Neuromorphometrics label the table names. The distance to
+#   the reported peak and the peak T are reported and do not decide.
+schema_version: 2
+paper: doi:10.1111/ejn.14492
+claims:
+- id: transaction-rates
+  statement: Subjects completed 72.47% of transactions overall, most often under seller
+    competition (92.44%), less without competition (74.68%) and least under buyer competition (50.26%).
+  source: Results, Behaviour across market types, paragraph 1
+  quote: Overall, subjects successfully performed the double auction task under all types of social
+    competition (72.47% of successful transactions). Transaction rates per market type were 92.44%
+    (869/940) in SC, 74.68% (702/940) in NC and 50.26% (472/939) in BC market.
+  expected:
+  - quantity: accepted bids, all markets
+    value: 72.47
+    tolerance: 7.25
+    unit: '%'
+  - quantity: accepted bids, SC
+    value: 92.44
+    tolerance: 9.24
+    unit: '%'
+  - quantity: accepted bids, NC
+    value: 74.68
+    tolerance: 7.47
+    unit: '%'
+  - quantity: accepted bids, BC
+    value: 50.26
+    tolerance: 5.03
+    unit: '%'
+  criterion: Accepted bids over all bids made (trials that lost the lottery have no bid and are left
+    out, as the denominators of about 20 per subject show), pooled over subjects, per market and
+    overall. The subjects are open, readings S1, S2 and S3 of the header; the printed counts need 47
+    subjects, so the percentages are compared and not the counts. Reproduced when, under one
+    reading, all four are within tolerance and the order is SC > NC > BC. Partially reproduced when
+    only the order holds.
+- id: first-bids-differ
+  statement: Bids on the first trial already differed among markets, averaging 4.96 MU in SC, 5.13 in
+    NC and 6.55 in BC.
+  source: Results, Behaviour across market types, paragraph 2
+  quote: On average, subjects bid 4.96, 5.13 and 6.55 monetary units (MUs) in the SC, NC and BC
+    markets, respectively. A one-way ANOVA test rejected the hypothesis that first mean bids were equal
+  statistics:
+  - test: one-way ANOVA
+    statistic: F(2,137) = 18.93
+    p: 6.0e-08
+    n: 140 first bids by the degrees of freedom (47 subjects at 3 each, less one)
+  expected:
+  - quantity: mean first bid, SC
+    value: 4.96
+    tolerance: 0.5
+    unit: MU
+  - quantity: mean first bid, NC
+    value: 5.13
+    tolerance: 0.51
+    unit: MU
+  - quantity: mean first bid, BC
+    value: 6.55
+    tolerance: 0.66
+    unit: MU
+  criterion: One-way ANOVA of the first bids on market, one bid per subject and market, bids
+    treated as independent as the reported df imply. The first trial is open when a subject
+    lost the lottery on it, (a) the bid of block 1 only, missing if there was none, which is how the
+    code's block_n of 1 works, or (b) the subject's first bid made in that market. The subjects are
+    open, S1, S2 and S3. Reproduced when, under one reading, p < 0.05 and the three means are
+    within tolerance. Partially reproduced when p < 0.05 with BC highest but a mean is outside.
+- id: reaction-times-similar
+  statement: Mean reaction times were similar across markets, 11.2 s in SC, 11.1 s in NC and 11.8 s in BC.
+  source: Results, Behaviour across market types, paragraph 2
+  quote: Mean reaction times (RT) were similar across market types (mean ± SD ) ... 11.2 ± 3.6s,
+    11.1 ± 3.8s and 11.8 ± 3.8s for SC, NC and BC, respectively.
+  expected:
+  - quantity: mean reaction time, SC
+    value: 11.2
+    tolerance: 1.12
+    unit: s
+  - quantity: mean reaction time, NC
+    value: 11.1
+    tolerance: 1.11
+    unit: s
+  - quantity: mean reaction time, BC
+    value: 11.8
+    tolerance: 1.18
+    unit: s
+  criterion: Reaction time is the duration of the self-paced CHOICE stage (Methods, Task
+    description). The paper reports no test, so "similar" is judged on the means alone. Reproduced when
+    the three means are within tolerance under one reading of the subjects (S1, S2 or S3).
+    Whether the SD is over trials or over subject means is not said; both are shown and neither
+    decides. A comparison across markets is shown as a variant, with its size.
+- id: fig1b-sc-bids-decrease
+  statement: Over the session subjects gradually lowered their bids in the SC market (slope -0.027).
+  source: Results, Behaviour across market types, paragraph 3; Figure 1B
+  quote: Subjects gradually decreased bids in SC (beta = −0.027, t 588 = −4.44, p = 5.4*10 ‐6 )
+  statistics:
+  - test: linear mixed-effects model with random intercepts, slope of bid on trial
+    statistic: t(588) = -4.44
+    p: 5.4e-06
+  expected:
+  - quantity: slope of bid over trials, SC
+    value: -0.027
+    tolerance: 0.0027
+    unit: MU per trial
+  criterion: As in Results, a linear mixed-effects model of the bids of the SC market with a fixed slope
+    over time and a random intercept per subject. The time variable is open, (a) the block number, 1
+    to 24, or (b) the count of bids made in that market, 1 to 20. The subjects are open, S1, S2
+    and S3; the 588 df match none of 27, 29 or 47 subjects at 20 bids under the usual count (bids
+    minus subjects minus 1). The printed p is one-sided for this t (two-sided it is 1.1e-5), which
+    does not affect the outcome. Reproduced when, under one reading, the slope is negative with
+    p < 0.05 and within tolerance. Partially reproduced when it is negative with p < 0.05 but outside.
+- id: fig1b-bc-bids-increase
+  statement: Over the session subjects raised their bids in the BC market (slope 0.086), a larger change
+    than the decrease in SC.
+  source: Results, Behaviour across market types, paragraph 3; Figure 1B
+  quote: and increased bids in BC (beta = 0.086, t 587 = 14.264, p = 4*10 ‐40 ) ... Notice that the
+    decreases in SC and increases in BC are not symmetric ... subjects tended to increase the bids much more
+    than decreasing them.
+  statistics:
+  - test: linear mixed-effects model with random intercepts, slope of bid on trial
+    statistic: t(587) = 14.264
+    p: 4.0e-40
+  expected:
+  - quantity: slope of bid over trials, BC
+    value: 0.086
+    tolerance: 0.0086
+    unit: MU per trial
+  criterion: The model and the open readings of fig1b-sc-bids-decrease, on the BC bids. Reproduced when,
+    under one reading, the slope is positive with p < 0.05, within tolerance, and larger in size
+    than the SC slope of the same reading. Partially reproduced when the sign, p and asymmetry hold but
+    the value is outside tolerance.
+- id: fig1b-nc-bids-trend
+  statement: In the NC market bids showed a weak downward trend (slope -0.009, p = 0.045).
+  source: Results, Behaviour across market types, paragraph 3; Figure 1B
+  quote: whereas in NC, we found a trend (beta = −0.009, t 588 = −2.01, p = 0.045)
+  statistics:
+  - test: linear mixed-effects model with random intercepts, slope of bid on trial
+    statistic: t(588) = -2.01
+    p: 0.045
+  expected:
+  - quantity: slope of bid over trials, NC
+    value: -0.009
+    tolerance: 0.0045
+    unit: MU per trial
+  criterion: The model and the open readings of fig1b-sc-bids-decrease, on the NC bids. The tolerance is
+    the standard error the paper's beta and t imply (0.009/2.01). Reproduced when, under one
+    reading, the slope is negative, within tolerance and p < 0.05. Partially reproduced when it is negative
+    and within tolerance with p of 0.05 or more.
+- id: fig1c-adjustment-skew
+  statement: Bid changes from one trial to the next of the same market depend on the previous outcome,
+    with oppositely skewed distributions, downward after acceptance and upward after rejection.
+  source: Results, Behaviour across market types, paragraph 4; Figure 1C
+  quote: The distribution of these bid increments conditioned on the outcome of the previous trial
+    displayed a skewed shape, with opposite skewness for the previous trial-accept and previous
+    trial-reject bids. Such distribution can be roughly sketched as an asymmetric accept-down/reject-up
+    rule
+  criterion: Increment is the bid minus the previous bid of the same subject and market (Results,
+    paragraph 4), pooled over subjects and markets and split by whether the previous bid was
+    accepted. The paper gives no statistic; the sample skewness is a choice of this file that follows
+    its wording. When the trial before had no bid (lottery lost) the pair is open, (a) use the last
+    bid made in that market or (b) drop the pair. Reproduced when, under both, skewness is negative after
+    acceptance and positive after rejection, and decreases outnumber increases after acceptance
+    and the reverse after rejection. Partially reproduced when only the counts hold.
+- id: fig1c-adjustment-market-invariant
+  statement: The outcome-dependent distributions of bid changes were qualitatively the same in all three markets.
+  source: Results, Behaviour across market types, paragraph 4
+  quote: Furthermore, the distributions of bid increments were qualitatively invariant across all
+    market conditions, suggesting that the trial-by-trial learning rule underlying bid adjustments is
+    independent of the market type.
+  depends_on:
+  - fig1c-adjustment-skew
+  criterion: The increments of fig1c-adjustment-skew, computed per market. The paper calls the invariance
+    qualitative and gives no test, so it is judged on the pattern. Reproduced when in each of SC, NC
+    and BC decreases outnumber increases after acceptance and increases outnumber decreases after
+    rejection. Partially reproduced when that holds in two markets. The skewness and the median
+    increment per market are reported.
+- id: fig3b-mdi-profit
+  statement: Subjects who separated the markets more in their bids (market discrimination index) earned
+    more (r = 0.52).
+  source: Results, Behaviour across market types, paragraph 5 (which cites the panel as Figure 2b); Figure 3B
+  quote: Indeed, we found a correlation between profit earned and the MDI ( r = 0.52, Pearson's
+    product-moment correlation, t = 3.20, df = 27, p = 0.003, 95% CI = [0.1955, 0.7473]).
+  statistics:
+  - test: Pearson's product-moment correlation
+    statistic: r = 0.52, t(27) = 3.20
+    p: 0.003
+    ci:
+      level: 0.95
+      low: 0.1955
+      high: 0.7473
+    n: 29 subjects by the degrees of freedom; the Figure 3 legend says N = 27
+  expected:
+  - quantity: Pearson r, MDI against profit
+    value: 0.52
+    tolerance: 0.3245
+  criterion: MDI is the mean bid over all BC trials minus the mean bid over all SC trials (Results,
+    paragraph 5). Profit is averaged over the whole task (Figure 3 legend), and is open as (a) the
+    mean over trials with a bid or (b) the mean over all 72 trials, those barred by the lottery
+    counting 0. The subjects are open, S1 or S2. The tolerance is the wider half of the
+    reported confidence interval, which is asymmetric about r, so the interval itself decides. Reproduced
+    when, under one reading, r is positive with p < 0.05 and lies in 0.1955 to 0.7473.
+- id: table1-dl-beats-rl
+  statement: All three directional learning models fitted the bids better than all three
+    reinforcement learning models, by BIC.
+  source: Results, Adaptive learning algorithm fits, paragraph 1; Table 1; Figure 3A
+  quote: We fitted six adaptive learning algorithms to the behavioural data. All DL algorithms fitted
+    better than RL algorithms
+  expected:
+  - quantity: BIC per subject, fixed effects, leptokurtic DL with delta rule
+    value: 68.63
+    tolerance: 5.41
+  - quantity: BIC per subject, fixed effects, Gaussian DL with delta rule
+    value: 78.55
+    tolerance: 5.21
+  - quantity: BIC per subject, fixed effects, leptokurtic naive DL
+    value: 92.78
+    tolerance: 4.32
+  - quantity: BIC per subject, fixed effects, model-based counterfactual RL
+    value: 204.09
+    tolerance: 4.21
+  - quantity: BIC per subject, fixed effects, model-free RL with coarse bid space
+    value: 207.89
+    tolerance: 3.22
+  - quantity: BIC per subject, fixed effects, model-free RL
+    value: 207.03
+    tolerance: 3.44
+  criterion: Fixed effects, the paper's preferred analysis (Learning algorithms optimization), one yoked
+    parameter set over all subjects, L-BFGS-B within basin hopping of 10 hops (Methods;
+    T = 10, step 0.1, starts and bounds in src/optimization.py). DL models are M of the header; the
+    Gaussian one, 2 parameters, where the code moves A towards an accepted bid and leaves it after a rejection
+    (dr_gausnudger1_agent); and the naive one, 4 parameters, where the code raises A by n_up after a rejection and
+    lowers it by n_down after an acceptance (naive_lepkurnudger2_agent), the Methods equation
+    printing the reverse. The printed delta rule (M2) is run as a second reading for both
+    delta-rule models. RL models are softmax over 101 bids, or over 11 for the coarse one, with
+    values starting from the scaled Beta prior of nll_ffx_dr_avf (2-parameter case); the counterfactual one updates
+    bids at or above an accepted bid towards their own payoff 10 - i and bids at or below a rejected
+    one towards 0 (Methods text; dr_unilatupd_agent). Units, settled by
+    the code, are log base 10 throughout, with BIC = 2 NLL + (parameters) log10(60) for one subject
+    and, for fixed effects, mean NLL over subjects with the parameter count divided by 27. Tolerances are the SEMs of
+    Table 1. The subjects are open, S1 or S2 (Table 1 was made with 29). Reproduced when, under one
+    reading, each DL model has a lower BIC than each RL model and the six values are within
+    tolerance; partially reproduced when the order holds and a value does not. Variant to show,
+    because the DL likelihoods are densities per MU while the RL ones are probabilities of 0.1 MU
+    bins, is the comparison with DL densities multiplied by 0.1.
+- id: table1-best-model
+  statement: The best model was directional learning with a delta rule and asymmetric leptokurtic noise,
+    with learning rate 0.53 and choice noise wider after rejections than after acceptances.
+  source: Methods, DL delta rule with asymmetric leptokurtic noise; Table 1, rank 1, fixed effects
+  quote: This algorithm incorporates both the asymmetric leptokurtic policy distribution and the delta
+    rule-based updating of the preferred bid. This was the best-fitting algorithm
+  depends_on:
+  - table1-dl-beats-rl
+  expected:
+  - quantity: learning rate alpha, fixed effects
+    value: 0.53
+    tolerance: 0.053
+  - quantity: sigma_a, fixed effects
+    value: 0.7
+    tolerance: 0.07
+  - quantity: sigma_r, fixed effects
+    value: 0.79
+    tolerance: 0.079
+  - quantity: sigma_0, fixed effects
+    value: 0.65
+    tolerance: 0.065
+  - quantity: k, fixed effects
+    value: 0.39
+    tolerance: 0.039
+  criterion: The fits of table1-dl-beats-rl, model M of the header, with M1 and M2 as readings of the
+    update rule and S1 or S2 for the subjects. Reproduced when, under one reading, this model has the
+    lowest BIC of the six and all five parameters are within tolerance. Partially reproduced when it has
+    the lowest BIC and sigma_r > sigma_a but a parameter is outside.
+- id: dl-compliance-rate
+  statement: About three quarters of trials followed the best DL model's predictions (74.99%), 76.26%
+    after a rejected bid and 79.73% after an accepted one.
+  source: Results, Adaptive learning algorithm fits, paragraph 2
+  quote: Across all subjects, 74.99% (1586/2115) of the trials matched the behavioural predictions of the
+    best DL algorithm. Conditioned on the outcome of the previous trial of the same market type,
+    subjects behaved according to the DL algorithm in 76.26% (453/594) and 79.73% (1133/1421) of trials
+    when their bids were rejected and accepted, respectively.
+  depends_on:
+  - table1-best-model
+  expected:
+  - quantity: compliant trials, all
+    value: 74.99
+    tolerance: 7.5
+    unit: '%'
+  - quantity: compliant trials after a rejection
+    value: 76.26
+    tolerance: 7.63
+    unit: '%'
+  - quantity: compliant trials after an acceptance
+    value: 79.73
+    tolerance: 7.97
+    unit: '%'
+  criterion: When a trial matches the model is not defined in the Methods or the code. Readings the text
+    allows are (a) the bid moved the DL way from the previous bid of the same market, not up after an
+    acceptance and not down after a rejection, repeats counting as compliant; (b) the same with
+    repeats not compliant; (c) the bid lies on the side of the model's preferred bid where the
+    policy puts most of its mass, at or below it after an acceptance and at or above it after a
+    rejection (Methods, naive DL and M). For (c), M1 and M2 are both run. The denominator is
+    open too. The two conditional counts add to 1586 of 2015, not 2115, so the overall
+    rate is taken (d) over trials with a previous bid in the market or (e) over those plus the first
+    trials, counted as not compliant. The subjects are open, S1, S2 and S3. Reproduced when, under
+    one reading, the three percentages are within tolerance. Partially reproduced when the two
+    conditional ones are.
+- id: fig3c-compliance-profit
+  statement: Subjects whose bids complied more often with directional learning earned more (r = 0.47).
+  source: Results, Adaptive learning algorithm fits, paragraph 4; Figure 3C
+  quote: We found a between-subjects correlation between the profit earned and the proportion of trials
+    compliant with DL ( r = 0.47, Pearson's product-moment, t = 2.74, df = 27, p = 0.011, 95% CI =
+    [0.1204, 0.7113]).
+  statistics:
+  - test: Pearson's product-moment correlation
+    statistic: r = 0.47, t(27) = 2.74
+    p: 0.011
+    ci:
+      level: 0.95
+      low: 0.1204
+      high: 0.7113
+    n: 29 subjects by the degrees of freedom; the Figure 3 legend says N = 27
+  depends_on:
+  - dl-compliance-rate
+  expected:
+  - quantity: Pearson r, DL-compliance score against profit
+    value: 0.47
+    tolerance: 0.35
+  criterion: The score is the fraction of a subject's trials that complied (Results, paragraph 4),
+    under readings (a), (b) and (c) of dl-compliance-rate, over trials with a previous bid in
+    the market. Profit has the two readings of fig3b-mdi-profit and the subjects are S1 or S2. The
+    tolerance is the wider half of the reported interval, and the interval decides. The
+    outcome is taken first from the compliance reading that matches the rates of
+    dl-compliance-rate, if one does. Reproduced when, under one reading, r is positive with p < 0.05
+    and lies in 0.1204 to 0.7113.
+- id: fig2b-dl-learns-faster
+  statement: Simulated against the same opponents, the best DL model quickly learned profitable
+    bids in each market, while the best RL model learned slowly.
+  source: Results, Adaptive learning algorithm fits, paragraph 3; Figure 2B
+  quote: This confirmed that DL-type algorithms were able to learn rapidly profitable bids in each market
+    type (Figure 2 b, lower right), whereas RL-type algorithms learned slowly, even when furnished with ad
+    hoc rules to learn faster
+  depends_on:
+  - table1-best-model
+  criterion: Simulations as in the Figure 2B legend and src/simulation_plots.py, each model playing
+    the 29 sessions (S1 is a second reading) against the opponents' recorded bids and ask prices, with
+    its fitted parameters, drawing its own bids and learning from its own outcomes, averaged by
+    trial and market. The best RL model is the counterfactual one by Table 1. The
+    opponents' bids and asks are inputs the simulation needs, and the code repository carries a
+    file of them. The paper gives no measure of learning speed, so
+    one is fixed here. For each model and market, the change of the learned bid from the first to the
+    last trial, the learned bid being the preferred bid (DL) or the bid of highest value (RL; the
+    code's opb). Reproduced when the DL bid rises in BC, the bids at the last trial are ordered
+    BC > NC and BC > SC, the DL change in BC exceeds the RL change, and DL's mean simulated profit is above
+    RL's. Partially reproduced when all but the profit condition hold. The height
+    of the RL value maximum by trial, which Figure 2B plots, is shown. The number of simulation
+    repeats is not stated; 1000 with a fixed seed is a standard choice.
+  data: with_inputs
+- id: prerecorded-buyers-indistinguishable
+  statement: Buyers in the prerecorded pilot data behaved indistinguishably from the buyers of this study.
+  source: Methods, Task description, last paragraph
+  quote: In a post-experiment check, we found that the behaviour of buyers in the prerecorded data was
+    indistinguishable from the behaviour of buyers in the current participant cohort.
+  data: with_inputs
+  criterion: A claim of absence for which the paper names no measure, test or threshold, in the
+    text, the authors' response or the code, so there is no test to judge it on and it is
+    methods_underspecified as written. The pilot opponents are in the code repository
+    (data/PrerecordedData.csv), where src/main.py indexes buyers for the BC market only. If they are used,
+    the mean BC bid and its trend over 24 trials are shown for both cohorts, with the size of the
+    difference, and do not decide the claim.
+- id: lottery-no-market-difference
+  statement: The response to being barred from the market by the lottery did not differ among market types.
+  source: Methods, Task description, paragraph 2
+  quote: The LOTTERY stage was included to assess the subject's differential neural response to being
+    rejected from each market type. However, we found no differences in this respect.
+  criterion: A claim of absence. The paper names no contrast; its GLM has one regressor for lost
+    lotteries over all markets (GLM analysis), so the lost-lottery onsets must be split by market. The
+    contrasts taken are the three pairwise differences between markets, both directions, in the
+    pipeline G. The threshold is the paper's for contrasts of this kind, T of the header.
+    Reproduced when no cluster passes under T1 in the regions of interest the Methods list
+    (orbitofrontal, frontopolar, dorsolateral prefrontal, anterior cingulate and medial prefrontal
+    cortex, temporo-parietal junction). The maps and largest T are reported. With about 4 lost
+    lotteries per market the test is weak, which is to be said.
+- id: fig4a-bc-vs-nc-ppc
+  statement: At market announcement, bilateral superior parietal cortex was more active for the buyer
+    competition market than for the no competition market.
+  source: Results, Fronto-parietal cortical activity, paragraph 1; Figure 4A left; Table 2
+  quote: We found that neural activity in the posterior parietal cortex (PPC) increased when subjects
+    entered the competitive BC and SC markets (Figure 4 a, Table 2 ) as compared to NC.
+  statistics:
+  - about: left SPL cluster, 43 voxels, peak at -33 -46 48
+    test: SPM group t test, cluster level
+    statistic: peak T = 5.31
+    p: 0.085
+    corrected: FWE
+    n: 27 subjects
+  - about: right SPL cluster, 53 voxels, peak at 36 -46 60
+    test: SPM group t test, cluster level
+    statistic: peak T = 4.55
+    p: 0.044
+    corrected: FWE
+    n: 27 subjects
+  criterion: Contrast MARKET BC minus MARKET NC in the main GLM of G, thresholds and region rule T.
+    Reproduced when, under T1 or T2, clusters are found in the left and in the right superior parietal
+    lobule. Partially reproduced when in one only.
+- id: fig4a-sc-vs-nc-ppc
+  statement: At market announcement, left superior parietal cortex was more active for the seller
+    competition market than for the no competition market.
+  source: Figure 4A right; Table 2; Results, Fronto-parietal cortical activity, paragraph 1
+  quote: stronger left superior parietal cortex activity in SC market as compared to NC market during
+    market entrance
+  statistics:
+  - about: left SPL cluster, 9 voxels, peak at -33 -52 48
+    test: SPM group t test, cluster level
+    statistic: peak T = 3.75
+    p: 0.818
+    corrected: FWE
+    n: 27 subjects
+  criterion: Contrast MARKET SC minus MARKET NC in the main GLM of G, thresholds and region rule T.
+    The paper's own cluster (9 voxels) fails the extent of 10 its Methods set, so T2 is the reading
+    that yields it. Reproduced when, under T1 or T2, a cluster is found in the left superior parietal
+    lobule.
+- id: fig4a-ppc-not-value
+  statement: The parietal response to competitive markets remained when the expected reward of the preferred
+    bid was regressed out.
+  source: Results, Fronto-parietal cortical activity, paragraph 1
+  quote: The effect remained when the expected reward based on the preferred bid was regressed out, ruling
+    out that it was a value-related activation.
+  depends_on:
+  - fig4a-bc-vs-nc-ppc
+  - fig4a-sc-vs-nc-ppc
+  - table1-best-model
+  criterion: The two contrasts of fig4a-bc-vs-nc-ppc and fig4a-sc-vs-nc-ppc with and without PBV at the
+    MARKET stage. How PBV was regressed out is open, (a) as the MARKET_PBV modulator the main GLM
+    already has (GLM analysis), compared with the GLM without it, or (b) with one PBV modulator on each
+    market's onset regressor. M1 and M2 give PBV. Reproduced when, with PBV in the model under
+    (a) and (b), every parietal region found without it is still found at the same threshold.
+    Partially reproduced when that holds for BC minus NC only or under one of the two.
+- id: fig4a-other-market-contrasts-null
+  statement: No other pairwise contrast between market types at market announcement showed a difference.
+  source: Results, Fronto-parietal cortical activity, paragraph 1
+  quote: The other pairwise subtraction contrasts between market types revealed no differences in activity.
+  criterion: A claim of absence, judged at the paper's threshold as T1 states it. The contrasts are NC
+    minus BC, NC minus SC, BC minus SC and SC minus BC at MARKET in the main GLM of G. The search
+    space is open, because the Methods apply the uncorrected threshold only to regions of
+    interest and voxelwise FWE p < 0.05 elsewhere. The test as written is therefore
+    p < 0.001 with 10 voxels in the listed regions and in posterior parietal cortex, and FWE
+    p < 0.05 in the rest of the brain. Reproduced when no cluster passes in any of the four contrasts, not
+    reproduced when one does. The clusters at p < 0.001 anywhere are listed as a variant.
+- id: fig4b-pbv-ppc
+  statement: During bid choice, activity in left superior parietal cortex varied with the preferred bid
+    value given by the fitted DL model.
+  source: Results, Posterior parietal cortex activity, paragraph 1; Figure 4B; Table 2
+  quote: we used the preferred bids provided by the fitted DL algorithm as a covariate regressor at the
+    CHOICE stage. We found activity modulation in the PPC (Figure 4 b). This indicates that learned
+    preferred bids are encoded in the PPC.
+  statistics:
+  - about: left SPL cluster, 15 voxels, peak at -47 -48 52
+    test: SPM group t test, cluster level
+    statistic: peak T = 3.99
+    p: 0.63
+    corrected: FWE
+    n: 27 subjects
+  depends_on:
+  - table1-best-model
+  criterion: The CHOICE_PBV modulator in the main GLM of G, group t test, thresholds and region rule T. PBV is
+    10 minus the preferred bid (GLM analysis), while the Results speak of the preferred bid, so the
+    sign is open, (a) positive for PBV, as the contrast name in Table 2 says, or (b)
+    positive for the preferred bid. M1 and M2, P3 and P4 are run. Reproduced when, under one
+    reading, a cluster is found in the left superior parietal lobule; the sign found is reported.
+- id: fig4c-mdi-prefrontal
+  statement: Subjects who discriminated the markets more showed a stronger difference between rejected and accepted
+    outcomes in bilateral superior frontal (frontopolar) and medial frontal cortex.
+  source: Results, Fronto-parietal cortical activity, paragraph 2; Figure 4C; Table 2
+  quote: The between-subject differences were manifested only in the prefrontal activity during processing
+    of outcomes (OUTCOME stage, Figure 4 b), specifically in a region bridging the bilateral medial
+    frontal and superior frontal gyrus, adjacent to the frontopolar prefrontal cortex (fpPFC) and in mPFC
+  statistics:
+  - about: right SFG cluster, 76 voxels, peak at 21 59 19
+    test: SPM group regression on MDI, cluster level
+    statistic: peak T = 5.05
+    p: 0.031
+    corrected: FWE
+    n: 27 subjects
+  - about: left SFG cluster, 47 voxels, peak at -24 53 23
+    test: SPM group regression on MDI, cluster level
+    statistic: peak T = 4.53
+    p: 0.125
+    corrected: FWE
+    n: 27 subjects
+  - about: right MFC cluster, 17 voxels, peak at 6 29 -14
+    test: SPM group regression on MDI, cluster level
+    statistic: peak T = 4.46
+    p: 0.582
+    corrected: FWE
+    n: 27 subjects
+  criterion: MDI as in fig3b-mdi-profit, entered as a covariate in the group analysis of the OUTCOME contrast of
+    REJECTED and ACCEPTED in the main GLM of G, thresholds and region rule T. The direction is
+    open, (a) REJECTED minus ACCEPTED, as Figure 4C and Table 2 write it, or (b) ACCEPTED minus
+    REJECTED, as the authors' response (point 7) writes it, each with a positive MDI slope.
+    Reproduced when, under one reading, clusters are found in the left and right superior
+    frontal gyrus and in the medial frontal cortex. Partially reproduced when in at least one of them. Table 2 also lists right
+    angular, right inferior frontal and left medial superior frontal clusters, which are reported. "Only"
+    in the quote is checked by the same covariate on the MARKET contrasts, shown as a variant.
+- id: bms-dl-over-rl
+  statement: Bayesian model comparison in striatum and parietal cortex favoured the DL learning
+    signal (DS) over the RL one (pseudo-RPE), with exceedance probability 0.9533 against 0.0467.
+  source: Results, Striatal activity, paragraph 1
+  quote: The analysis confirmed the explanatory power of the DL algorithm to be stronger than that of the
+    RL algorithms ... the P exc (DL) = 0.9533 > P exc (RL) = 0.0467.
+  depends_on:
+  - table1-best-model
+  expected:
+  - quantity: exceedance probability of the DS model
+    value: 0.9533
+    tolerance: 0.0953
+  criterion: As in Methods (model-based paragraphs, last) and Results. Two first-level GLMs per subject
+    with the OUTCOME onset and one modulator, DS or pseudo-RPE, estimated with SPM's Bayesian
+    first-level option; the log evidences go to SPM's random-effects model selection within an
+    anatomical mask of striatum and inferior posterior parietal cortex. OPEN, (a) one value
+    per subject from the log evidence summed over the mask, or (b) voxelwise selection
+    averaged over the mask; the mask as (c) both areas together, or (d) striatum alone and
+    parietal cortex alone; whether other regressors were included, (e) none but motion or (f) all those of the
+    main GLM. The masks are not deposited, so atlas labels stand in for them, an assumption.
+    M1 and M2, P1 and P2, P3 and P4 are run. Reproduced
+    when, under one reading, the DS model's exceedance probability is within tolerance. Partially
+    reproduced when it is above 0.5 but below that range.
+- id: fig5a-ds-striatum
+  statement: At outcome, the binary directional signature (DS) correlated with activity in bilateral
+    putamen and caudate.
+  source: Results, Striatal activity, paragraph 3; Figure 5A; Table 3
+  quote: Neural correlates of both DS and pseudo-RPE were found in the striatum
+  statistics:
+  - about: left putamen cluster, 47 voxels, peak at -30 -10 8
+    test: SPM group t test, cluster level
+    statistic: peak T = 7.90
+    p: 0.001
+    p_relation: "<"
+    corrected: FWE
+    n: 27 subjects
+  - about: right putamen cluster, 35 voxels, peak at 30 -10 4
+    test: SPM group t test, cluster level
+    statistic: peak T = 7.62
+    p: 0.001
+    p_relation: "<"
+    corrected: FWE
+    n: 27 subjects
+  - about: left caudate cluster, 16 voxels, peak at -24 -19 23
+    test: SPM group t test, cluster level
+    statistic: peak T = 7.30
+    p: 0.001
+    p_relation: "<"
+    corrected: FWE
+    n: 27 subjects
+  - about: right caudate cluster, 51 voxels, peak at 24 -10 26
+    test: SPM group t test, cluster level
+    statistic: peak T = 7.29
+    p: 0.001
+    p_relation: "<"
+    corrected: FWE
+    n: 27 subjects
+  depends_on:
+  - table1-best-model
+  criterion: The separate learning-signal GLM (GLM analysis, second paragraph), three regressors, the
+    OUTCOME onset with DS as first and pseudo-RPE as second modulator, serially orthogonalized, plus motion. The
+    non-orthogonalized DS map is the first modulator (Figure 5 legend). Group t test at
+    voxelwise FWE p < 0.05 over the whole brain (fMRI statistics), region rule of T. Readings M1 or
+    M2, P1 or P2, P3 or P4. Reproduced when, under one reading, DS clusters are found in the left and right
+    putamen and the left and right caudate. Partially reproduced when in at least one of the four.
+- id: fig5a-pseudo-rpe-striatum
+  statement: At outcome, the pseudo reward prediction error correlated with activity in the right
+    nucleus accumbens and right putamen, in the anterior and ventral striatum.
+  source: Results, Striatal activity, paragraph 3; Discussion, paragraph 3; Figure 5A; Table 3
+  quote: We found that the pseudo-RPE signal was observed in the anterior and ventral striatal areas
+  statistics:
+  - about: right NAcc cluster (with right putamen), 48 voxels, peak at 12 17 -11
+    test: SPM group t test, cluster level
+    statistic: peak T = 7.18
+    p: 0.001
+    p_relation: "<"
+    corrected: FWE
+    n: 27 subjects
+  - about: right putamen cluster, 14 voxels, peak at 30 -13 8
+    test: SPM group t test, cluster level
+    statistic: peak T = 6.87
+    p: 0.001
+    p_relation: "<"
+    corrected: FWE
+    n: 27 subjects
+  depends_on:
+  - table1-best-model
+  criterion: The second learning-signal GLM, with pseudo-RPE as first and DS as second modulator at
+    OUTCOME, otherwise as fig5a-ds-striatum, first modulator, same threshold and readings.
+    Reproduced when, under one reading, clusters are found in the right nucleus accumbens and the right
+    putamen. Partially reproduced when in one of them or only on the left.
+- id: fig5a-ort-ds-posterior-putamen
+  statement: DS orthogonalized to the pseudo-RPE was tied to activity mainly in the posterior putamen,
+    with the dorsal caudate.
+  source: Results, Striatal activity, paragraph 3; Figure 5A right; Table 3
+  quote: Interestingly, ort-DS- related activity was found primarily in the posterior putamen
+  statistics:
+  - about: left caudate and putamen cluster, 56 voxels, peaks at -27 -7 26 and -27 -10 8
+    test: SPM group t test, cluster level
+    statistic: peak T = 5.36 (putamen 4.43)
+    p: 0.07
+    corrected: FWE
+    n: 27 subjects
+  - about: right caudate and putamen cluster, 34 voxels, peaks at 24 -10 26 and 27 -10 11
+    test: SPM group t test, cluster level
+    statistic: peak T = 5.06 (putamen 4.15)
+    p: 0.227
+    corrected: FWE
+    n: 27 subjects
+  depends_on:
+  - table1-best-model
+  criterion: The second modulator (DS after pseudo-RPE) of the GLM of fig5a-pseudo-rpe-striatum, group t
+    test, p < 0.001 uncorrected (Figure 5 legend), T1 or T2, region rule of T, readings M1 or M2,
+    P1 or P2, P3 or P4. Posterior is y < 0, a boundary the paper does not give; its slices are y =
+    -10 (posterior) and y = 16 (anterior). Reproduced when, under one reading, clusters are found in the left
+    and right putamen with their putamen maxima at y < 0. Partially reproduced when on one side.
+- id: fig5a-ort-rpe-ventral-striatum
+  statement: The pseudo-RPE orthogonalized to DS modulated activity in the caudate and ventral striatum.
+  source: Results, Striatal activity, paragraph 3; Figure 5A centre right; Table 3
+  quote: whereas ort-pseudo-RPE strongly modulated activity of the caudate and ventral striatum
+  statistics:
+  - about: left NAcc cluster, 16 voxels, peak at -9 8 -7
+    test: SPM group t test, cluster level
+    statistic: peak T = 4.01
+    p: 0.609
+    corrected: FWE
+    n: 27 subjects
+  - about: left caudate cluster, 10 voxels, peak at -15 -4 23
+    test: SPM group t test, cluster level
+    statistic: peak T = 3.89
+    p: 0.788
+    corrected: FWE
+    n: 27 subjects
+  depends_on:
+  - table1-best-model
+  criterion: The second modulator (pseudo-RPE after DS) of the GLM of fig5a-ds-striatum, group t test,
+    p < 0.001 uncorrected (Figure 5 legend), T1 or T2, region rule of T, readings M1 or M2, P1 or
+    P2, P3 or P4. Reproduced when, under one reading, clusters are found in the nucleus accumbens and the
+    caudate, on the left as in Table 3. Partially reproduced when in one of them or on the right only.
+- id: fig5b-region-by-signal
+  statement: Within the striatum the two signals dissociate by region, orthogonalized DS being
+    stronger posteriorly and orthogonalized pseudo-RPE anteriorly (interaction, p = 0.0012).
+  source: Results, Striatal activity, paragraph 4; Figure 5B
+  quote: anterior and ventral regions encode an RPE learning signal, whereas the dorsal and posterior
+    regions encode a binary DS learning signal ... yielded an interaction ( p = 0.0012; F = 11.08, df = 1)
+  statistics:
+  - test: two-way ANOVA, region by learning signal interaction
+    statistic: F = 11.08, df = 1
+    p: 0.0012
+    n: 27 subjects
+  data: with_inputs
+  depends_on:
+  - fig5a-ort-ds-posterior-putamen
+  - fig5a-ort-rpe-ventral-striatum
+  criterion: Betas of the two orthogonalized modulators averaged over the voxels of an anterior and a
+    posterior striatal mask per subject (GLM analysis, third paragraph), then a two-way ANOVA of
+    region by signal. The masks are manual ones made as in Palminteri et al. (2015), both
+    hemispheres, and are not deposited in the sources read. Without them the split is an assumption, with readings (a)
+    Neuromorphometrics caudate, putamen and accumbens cut at y = 0, or (b) accumbens and
+    anterior putamen (y > 0) against posterior putamen (y < 0). The ANOVA's error term is open,
+    (c) all 108 values treated as independent, whose 104 residual df give the printed p for F = 11.08, or
+    (d) repeated measures within subject. Readings M1 or M2, P1 or P2, P3 or P4. Reproduced when, under one
+    reading, the interaction has p < 0.05 with DS minus pseudo-RPE larger in the posterior mask.
+- id: fig5b-ppc-learning-signals
+  statement: The parietal region that tracked the preferred bid value was also modulated by both the pseudo-RPE and
+    the DS signals.
+  source: Results, Posterior parietal cortex activity, paragraph 1; Figure 5B
+  quote: Moreover, the PPC region associated with the preferred bid value was also strongly modulated by
+    both pseudo-RPE and DS signals (Figure 5 b).
+  depends_on:
+  - table1-best-model
+  criterion: Betas averaged over 8 mm spheres centred at MNI -47 -48 52 and 47 -48 52 (GLM analysis,
+    third paragraph) for the non-orthogonalized DS and pseudo-RPE (first modulators of the two
+    learning-signal GLMs). The paper gives no test for these bars, so a one-sample t test over
+    subjects at p < 0.05 is a choice of this file. The two spheres are open, (a)
+    averaged or (b) each alone. Readings M1 or M2, P1 or P2, P3 or P4. Reproduced when, under
+    one reading, both signals have a mean beta above zero with p < 0.05. Partially reproduced when
+    one has.
+- id: fig6a-accepted-bid-adjustment
+  statement: After accepted bids, activity in dorsolateral prefrontal cortex and ventral striatum rose
+    with the size of the next bid change in the same market (repetition as against lowering).
+  source: Results, Striatal activity, paragraph 5; Figure 6A; Table 4
+  quote: the activity of the dorsolateral prefrontal cortex (dlPFC) and the ventral striatum in accepted
+    trials was associated with subsequent bid repetition
+  statistics:
+  - about: right putamen cluster, 59 voxels, peak at 18 8 -11
+    test: SPM group t test, cluster level
+    statistic: peak T = 5.13
+    p: 0.02
+    corrected: FWE
+    n: 27 subjects
+  - about: left MFG cluster, 51 voxels, peak at -30 41 34
+    test: SPM group t test, cluster level
+    statistic: peak T = 4.62
+    p: 0.035
+    corrected: FWE
+    n: 27 subjects
+  - about: left putamen cluster, 28 voxels, peak at -21 8 -7
+    test: SPM group t test, cluster level
+    statistic: peak T = 4.50
+    p: 0.202
+    corrected: FWE
+    n: 27 subjects
+  criterion: A modulator on the ACCEPTED outcome onsets equal to the bid in the next trial of the same
+    market minus the current bid (Results, paragraph 5), positive effect, group t test, thresholds and
+    region rule T. The GLM around it is open, (a) the main GLM of G with the modulator added
+    in place of pseudo-RPE and DS, or (b) a GLM with only the ACCEPTED and REJECTED onsets and
+    their adjustment modulators. When the next trial had no bid the value is open, (c) the next
+    bid actually made in the market, or (d) the trial left out of the modulated
+    regressor. Reproduced when, under one reading, clusters are found in the left middle frontal gyrus and
+    in the putamen of both sides. Partially reproduced when in the frontal or the striatal region only,
+    or in the putamen of one side.
+- id: fig6b-rejected-bid-adjustment
+  statement: After rejected bids, activity in the right putamen rose with the size of the following bid increase.
+  source: Results, Striatal activity, paragraph 5; Figure 6B; Table 4
+  quote: activity of the right putamen during rejected trials was associated with subsequent bid increase
+    (Figure 6 b).
+  statistics:
+  - about: right putamen cluster, 9 voxels, peak at 24 14 -3
+    test: SPM group t test, cluster level
+    statistic: peak T = 4.19
+    p: 0.818
+    corrected: FWE
+    n: 27 subjects
+  criterion: As fig6a-accepted-bid-adjustment with the modulator on the REJECTED outcome onsets and the
+    same open readings. The paper's cluster (9 voxels) fails its own extent of 10, so T2 is the reading
+    that yields it. Reproduced when, under T1 or T2, a cluster with a positive effect is found in the right putamen.
