@@ -68,23 +68,31 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 Many outcomes rest on choices the paper leaves open, above all which ICA components are blinks and
-how the unusable ON recording of participant 824 is replaced. Every reading is run. Three outcomes
-rest on less: one bad electrode of one control (`fig4m-response-conflict-topography`), the way labels are
-permuted (`fig4gh-response-conflict-controls-only`) and the set of epochs that is cleaned
-(`fig5ef-error-no-interaction`). The attempt
-record, with the reasons and the differences from the paper's method, is
+how the unusable ON recording of participant 824 is replaced. Every reading is run. These outcomes rest on little:
+
+- `fig4m-response-conflict-topography`: one bad electrode of one control, and one electrode at p = 0.0495.
+- `fig4gh-response-conflict-controls-only`: the way labels are permuted.
+- `fig5ef-error-no-interaction`: the set of epochs that is cleaned.
+- `fig9-single-theta-classification`: a wide definition of chance, chosen after the results were seen. Even with it
+  only 6 of 16 readings reproduce the claim.
+- `fig9-combined-classification`: 4 of 16 readings reproduce it.
+- `fig6g-post-error-theta-disease-duration`: which trial counts as the one before.
+- `fig3j-cue-theta-lower-in-pd`: the blink rule.
+- `fig5c-error-erp` and `fig6c-post-error-erp`: a group effect at p = 0.048 and 0.0498.
+
+The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/singh-2018-01.yaml`](../../attempts/singh-2018-01.yaml).
 
-Checks made on the data that passed: in 68 of 83 recordings the C3 minus C4 difference before the press
-separates left from right presses, so the events share the EEG's clock, and labels shifted by a trial do not separate
-them; the other 15, which the notebook names, are too weak to tell. Region theta agrees with the authors' own
-values per person, which the dataset also holds. Group, sex, age and medication agree between the two
-datasets.
+Checks made on the data that passed: in 65 of 83 recordings the C3 minus C4 difference before the press
+separates left from right presses and labels shifted by a trial do not, so the events share the EEG's clock. In
+three more the shifted labels separate them too, and in 15 the contrast is too weak to tell; the notebook names both.
+Region theta agrees with the authors' own values per person, which the dataset also holds. Group, sex, age and
+medication agree between the two datasets.
 
-- `reproduce_singh_2018.ipynb`: the analysis, about 40 minutes, most of it streaming and cleaning 84
-  task and 75 resting recordings.
+- `reproduce_singh_2018.ipynb`: the analysis, about 30 minutes, most of it streaming and cleaning 84
+  task and 75 resting recordings, and cleaning 55 of them again with other processor routines.
 - `variant_script_epochs.ipynb`: the main tests again after cleaning with the script's wider set of
-  epochs, about 30 minutes. It decides no outcome.
+  epochs, about 15 minutes. It decides no outcome.
 - `simon.py`: streaming, cleaning and condition averages of a recording. Other notebooks on these
   datasets can import it.
 - `stats_simon.py`: the ANOVA, the cluster test and the classifiers.

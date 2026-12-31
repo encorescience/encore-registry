@@ -33,8 +33,8 @@ authors' scripts. Those scripts are also in the dataset, under code/Scripts used
 - ERP filter: least-squares FIR low-pass at 20 Hz applied forwards and backwards, the design of
   EEGLAB's eegfilt, which the scripts call (one tap fewer, as scipy needs an odd number).
 - OpenBLAS picks its routines by the type of CPU, and the ICA turns the rounding differences between them
-  into differences of about 0.002 dB in region theta, enough to move a p-value across 0.05 when it lies
-  there. The routines are therefore fixed to one set (Haswell), so that machines of different types give
+  into differences in region theta of 0.0005 dB in the median and up to 0.05 dB in a condition of one
+  recording (shown in the notebook), which can move a p-value that lies at 0.05. The routines are therefore fixed to one set (Haswell), so that machines of different types give
   the same numbers. A standard choice.
 """
 from __future__ import annotations

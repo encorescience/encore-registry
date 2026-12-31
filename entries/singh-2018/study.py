@@ -15,7 +15,8 @@ A `Reading` is one combination of the choices the claims file leaves open for ev
 
 `ADOPTED` is the assumption used when readings disagree: the VEOG rule is the first the criterion
 names and uses the recorded eye channel; 'fill' is what the paper's statistics scripts do; 'tsv' is
-the dataset's own label, and the only one that gives the 14 patients ON first of the Methods.
+the dataset's own label, gives the 14 patients ON first of the Methods, and agrees with the table
+PDDys_4BIDS.xlsx of ds003490.
 """
 from __future__ import annotations
 
