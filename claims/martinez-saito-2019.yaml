@@ -70,7 +70,12 @@
 #   response, point 7, has df = 25 for a correlation). Boxcars in place of delta sticks are a variant ("no additional
 #   effects"). OPEN: the voxel size after normalization (most table peaks lie on a 3 mm grid, so 3 mm
 #   is used); whether SPM's default serial orthogonalization was on in the main GLM (on, the SPM12
-#   default, is the main reading; off is run as a second).
+#   default, is the main reading; off is run as a second); and what the OUTCOME modulators attach to,
+#   since the OUTCOME onsets are split into ACCEPTED and REJECTED and DS under P2 is constant within
+#   each. The Methods call the modulators delta sticks of their own, so they are built as separate
+#   regressors over all events of the stage, ACCEPTED and REJECTED together (main reading); under P2, DS
+#   is then a combination of the two onset regressors and is left out of the main GLM. The DS and
+#   pseudo-RPE claims do not use the main GLM but the separate one with a single OUTCOME onset.
 #
 # [T] Thresholds. DS and pseudo-RPE maps, voxelwise FWE p < 0.05; every other map and the
 #   orthogonalized DS and pseudo-RPE maps, voxelwise p < 0.001 uncorrected with an extent of 10
@@ -182,8 +187,8 @@ claims:
   criterion: As in Results, a linear mixed-effects model of the bids of the SC market with a fixed slope
     over time and a random intercept per subject. The time variable is open, (a) the block number, 1
     to 24, or (b) the count of bids made in that market, 1 to 20. The subjects are open, S1, S2
-    and S3; the 588 df match none of 27, 29 or 47 subjects at 20 bids under the usual count (bids
-    minus subjects minus 1). The printed p is one-sided for this t (two-sided it is 1.1e-5), which
+    and S3; the 588 df match none of 27, 29 or 47 subjects at 20 bids, whether counted as bids
+    minus subjects minus 1 or as bids minus 2 (590 bids). The printed p is one-sided for this t (two-sided it is 1.1e-5), which
     does not affect the outcome. Reproduced when, under one reading, the slope is negative with
     p < 0.05 and within tolerance. Partially reproduced when it is negative with p < 0.05 but outside.
 - id: fig1b-bc-bids-increase
@@ -302,8 +307,8 @@ claims:
     value: 207.03
     tolerance: 3.44
   criterion: Fixed effects, the paper's preferred analysis (Learning algorithms optimization), one yoked
-    parameter set over all subjects, L-BFGS-B within basin hopping of 10 hops (Methods;
-    T = 10, step 0.1, starts and bounds in src/optimization.py). DL models are M of the header; the
+    parameter set over all subjects, L-BFGS-B within basin hopping of at least 10 hops (Methods; 10 in
+    the code, T = 10, step 0.1, starts and bounds in src/optimization.py). DL models are M of the header; the
     Gaussian one, 2 parameters, where the code moves A towards an accepted bid and leaves it after a rejection
     (dr_gausnudger1_agent); and the naive one, 4 parameters, where the code raises A by n_up after a rejection and
     lowers it by n_down after an acceptance (naive_lepkurnudger2_agent), the Methods equation
@@ -311,7 +316,10 @@ claims:
     delta-rule models. RL models are softmax over 101 bids, or over 11 for the coarse one, with
     values starting from the scaled Beta prior of nll_ffx_dr_avf (2-parameter case); the counterfactual one updates
     bids at or above an accepted bid towards their own payoff 10 - i and bids at or below a rejected
-    one towards 0 (Methods text; dr_unilatupd_agent). Units, settled by
+    one towards 0 (Methods text; dr_unilatupd_agent). For the coarse one the code adds to each bid's log
+    likelihood the chance of the bid within its bin, log10(0.1), or log10(0.2) in the two half-width
+    end bins (bids below 0.5 or from 9.5), which puts it on the 101-bid scale of the others (nll_ffx_dr_avf);
+    without it the printed 207.89 cannot be compared. Units, settled by
     the code, are log base 10 throughout, with BIC = 2 NLL + (parameters) log10(60) for one subject
     and, for fixed effects, mean NLL over subjects with the parameter count divided by 27. Tolerances are the SEMs of
     Table 1. The subjects are open, S1 or S2 (Table 1 was made with 29). Reproduced when, under one
@@ -421,7 +429,12 @@ claims:
   criterion: Simulations as in the Figure 2B legend and src/simulation_plots.py, each model playing
     the 29 sessions (S1 is a second reading) against the opponents' recorded bids and ask prices, with
     its fitted parameters, drawing its own bids and learning from its own outcomes, averaged by
-    trial and market. The best RL model is the counterfactual one by Table 1. The
+    trial and market. A bid is accepted when it is the highest bid and not below the lowest ask (Methods,
+    The double auction paradigm). The best RL model is the counterfactual one by Table 1. The
+    committed simulation script departs from this, and its choices are a variant. Its DL agent moves the
+    preferred bid only after acceptances (dr_lepkurnudger6_agent), and its RL agent is given a
+    counterfactual fit over 11 bins with a prior per market (fp[15] in src/main.py) but updates by the
+    model-free rule and accepts a BC bid that reaches the lower of the ask and the rival bid. The
     opponents' bids and asks are inputs the simulation needs, and the code repository carries a
     file of them. The paper gives no measure of learning speed, so
     one is fixed here. For each model and market, the change of the learned bid from the first to the
@@ -432,6 +445,26 @@ claims:
     of the RL value maximum by trial, which Figure 2B plots, is shown. The number of simulation
     repeats is not stated; 1000 with a fixed seed is a standard choice.
   data: with_inputs
+- id: dl-simulation-resembles-human-bids
+  statement: Of the best DL and the best RL model simulated against the subjects' opponents, only the
+    DL model's bids evolved like the human ones, rising over trials in one market and staying
+    nearly flat in the other two.
+  source: Results, Adaptive learning algorithm fits, paragraph 4 (not shown in a figure)
+  quote: Only the DL agent's bid evolution resembled the human one, with progressive increase in the SC
+    bids and relative invariance of the NC and SC bids (not shown).
+  data: with_inputs
+  depends_on:
+  - table1-best-model
+  - fig2b-dl-learns-faster
+  criterion: The simulations of fig2b-dl-learns-faster. The sentence names SC twice; the first is read as
+    BC, the market where the paper's human bids rise (Results, Behaviour across market types, paragraph
+    3). The paper gives no measure of resemblance, so one is fixed here, a choice of this file. It is the
+    least-squares slope over trials 1 to 24 of the simulated bid averaged by trial and market.
+    The bid is open, (a) the preferred bid (DL) or bid of highest value (RL), as Figure 2B's
+    legend and the code average, or (b) the bid drawn. Reproduced when, under one reading, the DL slope
+    is positive in BC and larger in size there than in NC and in SC, and the RL slopes do not
+    show that pattern. Partially reproduced when the DL slopes show it and the RL slopes do too. The
+    human slopes of the same measure are shown beside them.
 - id: prerecorded-buyers-indistinguishable
   statement: Buyers in the prerecorded pilot data behaved indistinguishably from the buyers of this study.
   source: Methods, Task description, last paragraph
@@ -574,6 +607,9 @@ claims:
     REJECTED and ACCEPTED in the main GLM of G, thresholds and region rule T. The direction is
     open, (a) REJECTED minus ACCEPTED, as Figure 4C and Table 2 write it, or (b) ACCEPTED minus
     REJECTED, as the authors' response (point 7) writes it, each with a positive MDI slope.
+    The same response reports that the correlation of MDI with the signal at OUTCOME, plotted
+    in a supporting file not supplied, was not different from zero (t = 1.17, df = 25, p = 0.25). It does not
+    say which voxels or contrast that signal is, so it is noted and does not decide.
     Reproduced when, under one reading, clusters are found in the left and right superior
     frontal gyrus and in the medial frontal cortex. Partially reproduced when in at least one of them. Table 2 also lists right
     angular, right inferior frontal and left medial superior frontal clusters, which are reported. "Only"
@@ -667,6 +703,9 @@ claims:
   - table1-best-model
   criterion: The second learning-signal GLM, with pseudo-RPE as first and DS as second modulator at
     OUTCOME, otherwise as fig5a-ds-striatum, first modulator, same threshold and readings.
+    Table 3 lists the right putamen twice, as a peak at 21 14 -11 within the accumbens cluster and as a
+    cluster of its own at 30 -13 8, which is posterior although the text places the signal in anterior
+    and ventral areas; either counts, and the y of each putamen peak is reported.
     Reproduced when, under one reading, clusters are found in the right nucleus accumbens and the right
     putamen. Partially reproduced when in one of them or only on the left.
 - id: fig5a-ort-ds-posterior-putamen
@@ -805,3 +844,40 @@ claims:
   criterion: As fig6a-accepted-bid-adjustment with the modulator on the REJECTED outcome onsets and the
     same open readings. The paper's cluster (9 voxels) fails its own extent of 10, so T2 is the reading
     that yields it. Reproduced when, under T1 or T2, a cluster with a positive effect is found in the right putamen.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the review file and the code at the commit named above. No quote,
+    expected value or recorded statistic needed changing. The two p-values the checker does not find
+    are in the text as powers of ten (6*10 -8 and 5.4*10 -6). The figure images were not supplied, so
+    figures were checked by legend only.
+  - Header G, the main GLM splits OUTCOME into ACCEPTED and REJECTED, and the paper does not say what the
+    pseudo-RPE and DS modulators attach to; named as open, with a main reading.
+  - fig1b-sc-bids-decrease, the note on the 588 df considered one way of counting df; the other (bids
+    minus 2) is added and does not fit either.
+  - table1-dl-beats-rl, the code adds a within-bin term to the coarse RL likelihood, which the criterion
+    left out; without it the BIC of 207.89 could not be matched. Added. The Methods say at least ten hops,
+    not ten; corrected.
+  - fig2b-dl-learns-faster, the criterion cited src/simulation_plots.py without saying that its agents
+    differ from the Table 1 models and that its RL function accepts BC bids by another rule than the
+    Methods; the Methods' acceptance rule is stated and the script's choices are named as a variant.
+  - dl-simulation-resembles-human-bids, new claim; the Results state that only the DL agent's bids
+    evolved like the human ones, and no claim covered it.
+  - fig4c-mdi-prefrontal, the criterion used point 7 of the authors' response for the sign but left out
+    that it reports a correlation of MDI with the OUTCOME signal not different from zero; added.
+  - fig5a-pseudo-rpe-striatum, one of the two right putamen peaks in Table 3 is posterior, against the
+    text's anterior and ventral; noted, and either counts.
+  - Not settled, header S, the behavioural counts fit 47 subjects, the correlations 29 and the Methods
+    27; the paper does not explain it. The readings stand.
+  - Not settled, header M, the printed delta rule and the code's differ (M1 and M2).
+  - Not settled, dl-compliance-rate, no source defines when a trial complies, and the conditional
+    counts add to 2015 where the overall one has 2115.
+  - Not settled, fig2b-dl-learns-faster and dl-simulation-resembles-human-bids, the paper gives no measure
+    of learning speed or resemblance; the ones used are choices of this file.
+  - Not settled, prerecorded-buyers-indistinguishable, no measure or test is named, so the claim can only
+    be blocked as methods_underspecified.
+  - Not settled, fig5b-region-by-signal and bms-dl-over-rl, the anatomical masks are not deposited in the
+    sources read; atlas labels stand in for them.
