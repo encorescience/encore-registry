@@ -5,7 +5,9 @@ archive's API gives for that snapshot, into memory. "M1", "O1" and so on are the
 details in the opening comment of claims/mazor-2020.yaml, which cites the paper and its code.
 """
 import io
+import re
 import time
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -32,6 +34,15 @@ def get(url, tries=5):
             if k == tries - 1:
                 raise
             time.sleep(3 * (k + 1))
+
+
+def code_text(url):
+    """The lines of a MATLAB script, or of the code in a live script (.mlx, a zip archive)."""
+    b = get(url)
+    if url.endswith(".mlx"):
+        with zipfile.ZipFile(io.BytesIO(b)) as z:
+            b = "\n".join(re.findall(r"<!\[CDATA\[(.*?)\]\]>", z.read("matlab/document.xml").decode(), re.S)).encode()
+    return b.decode().splitlines()
 
 
 def list_files():

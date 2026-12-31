@@ -37,7 +37,7 @@ detected or discriminated faint gratings and rated their confidence.
 | `quadratic-similar-for-yes-and-no` | Reproduced |
 | `metacognitive-efficiency-uncorrelated` | Reproduced |
 | `variance-ratio-uncorrelated` | Reproduced |
-| `switch-against-repeat` | Reproduced (on an assumption about the model) |
+| `switch-against-repeat` | Partially reproduced (on an assumption about the model) |
 | `global-confidence-correct-trials` | Not reproduced |
 | `no-main-effect-of-task` | Reproduced |
 | `cross-classification-visibility` | Not reproduced |
@@ -50,14 +50,19 @@ paper's method.
 
 The behaviour follows the paper closely. In the images, the effects of confidence in regions mostly hold, and the group maps follow the authors' maps,
 but the whole-brain clusters are smaller. The paper's models include physiological measures that are not in the dataset. With the columns the authors' own
-design files hold, two of the whole-brain outcomes would change from not reproduced to partially reproduced.
+design files hold, two of the whole-brain outcomes (`rtpj-confidence-by-response` and `wholebrain-quadratic-detection-clusters`) would change from not reproduced to partially reproduced,
+so these failures may reflect missing data.
 
-Checks made on the data: counts and ranges of the events; the clock of the events against the images, run by run; repeated runs; slice times; motion; the
-direction of the field-map correction; and the 35 participants and their usable runs against the paper. The problems found are in the notebooks' `finding-` cells and in the attempt record,
+Some outcomes lie near a threshold and would change under one or more of the variants: `rtpj-quadratic`, `prespecified-rois-no-quadratic`, `prespecified-rois-no-interaction-categorical`,
+`fpc-positive-quadratic`, `rba10-linear-by-task`, `quadratic-similar-for-yes-and-no` and `switch-against-repeat`. The notebook says which variants. `model-sdt` and `model-attention-monitoring` depend on the random seed.
+The regions defined by clusters are the authors' own, cut from their group maps of the same participants, so tests in them are not independent of their selection.
+
+Checks made on the data: counts and ranges of the events; the clock of the events against the images, run by run; repeated runs; slice times; readout times; motion; the
+direction of the field-map correction in every participant; the normalized images; the settings, participants and runs in the authors' design files; and the 35 participants and their usable runs against the paper. The problems found are in the notebooks' `finding-` cells and in the attempt record,
 [`attempts/mazor-2020-01.yaml`](../../attempts/mazor-2020-01.yaml).
 
-- `behaviour_mazor_2020.ipynb`: data checks, exclusions, behaviour and the three simulated models. About six minutes.
-- `fmri_mazor_2020.ipynb`: the imaging claims, from the raw images. About fifty minutes and 10 GB of memory with four processes.
+- `behaviour_mazor_2020.ipynb`: data checks, exclusions, behaviour and the three simulated models. About twenty minutes.
+- `fmri_mazor_2020.ipynb`: the imaging claims, from the raw images. About fifty minutes and 12 GB of memory with four processes.
 - `detconf.py`: reading the events, the exclusion rules and the behavioural measures.
 - `fmri.py`: preprocessing, first-level models, regions, and group statistics with cluster correction.
 - `models.py`: the static, dynamic-criterion and attention-monitoring models of the appendices.

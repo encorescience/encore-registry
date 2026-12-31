@@ -9,6 +9,7 @@ with reference 24, modulators not orthogonalized, explicit ICV mask and no other
 per run, event onsets).
 """
 import io
+import json
 import os
 
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"):
@@ -45,6 +46,8 @@ CODE_URL = f"https://raw.githubusercontent.com/matanmazor/detectionVsDiscriminat
 NEUROVAULT = "https://neurovault.org/media/images/6065/"
 AUTHOR_MAPS = {"confidence": "spmT_0001", "confidence by response": "spmT_0001_1", "quadratic by task": "spmT_0001_2",
                "global confidence, correct": "spmT_0001_3", "task": "spmT_0001_4", "confidence by task": "spmT_0001_7"}
+READOUT_S = 0.030625               # TotalReadoutTime of 181 of the 220 BOLD sidecars that give one (part 1 lists them)
+UNWARP = -1                        # direction of the field-map correction, tested in every participant in part 1
 MOTION_MM = 4.0                    # Methods, Exclusion criteria
 
 
@@ -229,7 +232,7 @@ def motion_parameters(m):
 
 def images(files, subject):
     p = f"sub-{subject}/"
-    return {n[len(p):]: f for n, f in files.items() if n.startswith(p) and n.endswith(".nii")}
+    return {n[len(p):]: {**f, "name": n} for n, f in files.items() if n.startswith(p) and n.endswith(".nii")}
 
 
 def load_run(files, subject, run):
@@ -237,8 +240,12 @@ def load_run(files, subject, run):
     return np.asarray(im.dataobj)[..., N_DUMMY:], im.affine
 
 
+def sidecar(files, name):
+    return json.loads(dc.get(files[name[:-4] + ".json"]["url"]))
+
+
 def field_hz(files, subject):
-    """The unwrapped, lightly smoothed field map in Hz, with its affine."""
+    """The unwrapped, lightly smoothed field map in Hz, with its affine. The echo difference is the sidecar's deltaTE (ms)."""
     from skimage.restoration import unwrap_phase
     names = images(files, subject)
     phase = sorted(n for n in names if n.endswith("phasediff.nii"))[0]     # the first, when there are several
@@ -252,12 +259,13 @@ def field_hz(files, subject):
     brain = lab == np.bincount(lab.ravel())[1:].argmax() + 1
     un = np.asarray(unwrap_phase(np.ma.array(p, mask=~brain), rng=0).filled(0), dtype=np.float32)
     un[brain] -= 2 * np.pi * np.round(np.median(un[brain]) / (2 * np.pi))
-    hz = un / (2 * np.pi * .00246)                                         # the two echoes are 2.46 ms apart
+    echo = sidecar(files, names[phase]["name"])["deltaTE"] / 1000
+    hz = un / (2 * np.pi * echo)
     # weighted smoothing fills the edge of the brain with its neighbours' values
     w = ndimage.gaussian_filter(brain.astype(np.float32), 1.2)
     f = ndimage.gaussian_filter(np.where(brain, hz, 0), 1.2)
     out = np.where(w > .05, f / np.maximum(w, .05), 0)
-    return out, ph.affine, {"range": (float(p.min()), float(p.max())), "file": phase}
+    return out, ph.affine, {"range": (float(p.min()), float(p.max())), "file": phase, "echo": echo}
 
 
 def ants_image(data, affine):
@@ -288,12 +296,8 @@ def resampled(data, affine, step):
     return ndimage.map_coordinates(d, v, order=1).reshape(shape), a
 
 
-def normalize(t1, affine, tpl):
-    """Affine and then nonlinear (ANTs SyN) registration of a structural image to SPM's tissue maps, at 2 mm.
-
-    The head is cropped to its upper 184 mm and its coil bias removed (N4) first; after a first affine fit to
-    the whole head, the affine and nonlinear steps look only at the ICV mask and 4 mm around it. Returns the image used and the two registrations.
-    """
+def structural(t1, affine):
+    """A structural image at 2 mm, cropped to its upper 184 mm and with its coil bias removed (N4), and its affine."""
     import ants
     ants.config.set_ants_deterministic(on=True, seed_value=1)   # its sampling of voxels; a standard choice of seed
     small, sa = resampled(t1, affine, 2.0)
@@ -304,7 +308,16 @@ def normalize(t1, affine, tpl):
     mov = ants.n4_bias_field_correction(ants_image(small / np.percentile(small, 99), sa),
                                         mask=ants_image(head.astype(np.float32), sa), shrink_factor=4,
                                         spline_param=100, convergence={"iters": [50] * 4, "tol": 1e-7}).numpy()
-    mov = ants_image(np.minimum(mov / np.percentile(mov[head], 98), 1.3), sa)
+    return ants_image(np.minimum(mov / np.percentile(mov[head], 98), 1.3), sa), sa
+
+
+def normalize(mov, sa, tpl):
+    """Affine and then nonlinear (ANTs SyN) registration of `structural`'s image to SPM's tissue maps, at 2 mm.
+
+    After a first affine fit to the whole head, the affine and nonlinear steps look only at the ICV mask and 4 mm
+    around it. Returns the nonlinear registration, which includes the affine one.
+    """
+    import ants
     tt, ta = resampled(tpl["t1"], tpl["affine"], 2.0)
     v = mm_to_vox(MNI_AFFINE, grid_mm(tt.shape, ta)).T
     brain = ndimage.map_coordinates(tpl["mask"].astype(np.float32), v, order=1).reshape(tt.shape) > .5
@@ -320,7 +333,7 @@ def normalize(t1, affine, tpl):
     bare = ants_image(mov.numpy() * (own > .5), sa)
     warp = ants.registration(ants_image(tt * brain, ta), bare, "SyNOnly", initial_transform=aff["fwdtransforms"][0],
                              syn_metric="CC", syn_sampling=2, reg_iterations=(40, 20, 0), singleprecision=True)
-    return mov, aff, warp
+    return warp
 
 
 def slice_timing(y, k):
@@ -356,15 +369,51 @@ def motion_only(files, subject, runs):
     return out
 
 
-def preprocess(files, subject, runs, tpl, unwarp_sign=-1, orders=(False,), limit=MOTION_MM):
+def voxel_shift(files, subject, shape, affine):
+    """Displacement of every voxel of an image along the phase-encoding axis, in voxels: the field in Hz times the
+    total readout time. Also returns the voxels' indices and what was read about the field map."""
+    hz, fa, info = field_hz(files, subject)
+    ijk = np.stack(np.meshgrid(*map(np.arange, shape), indexing="ij"), -1).reshape(-1, 3).astype(float)
+    shift = ndimage.map_coordinates(hz, mm_to_vox(fa, vox_to_mm(affine, ijk)).T, order=1) * READOUT_S
+    return shift, ijk, {"phase_range": info["range"], "fieldmap": info["file"], "echo": info["echo"]}
+
+
+def coregister(mov, vol, affine, ijk, shift):
+    """Rigid registration of a volume, moved by `shift` along its second axis, to the structural image, and the match."""
+    import ants
+    w = ijk.copy(); w[:, 1] += shift
+    ref = ants_image(ndimage.map_coordinates(vol, w.T, order=1).reshape(vol.shape), affine)
+    r = ants.registration(mov, ref, "Rigid", aff_metric="mattes", aff_sampling=48, aff_random_sampling_rate=1.0)
+    return r, -float(ants.image_mutual_information(mov, r["warpedmovout"]))
+
+
+def _match(job):
+    files, (subject, run) = _shared["args"][0], job
+    vols, a = load_run(files, subject, run)
+    first = vols[..., 0].astype(np.float32)
+    shift, ijk, info = voxel_shift(files, subject, first.shape, a)
+    t1 = nifti(dc.get(images(files, subject)[f"anat/sub-{subject}_T1w.nii"]["url"]))
+    mov, _ = structural(np.asarray(t1.dataobj, dtype=np.float32), t1.affine)
+    return subject, {**{k: coregister(mov, first, a, ijk, k * shift)[1] for k in (-1, 0, 1)}, **info}
+
+
+def run_polarity(files, jobs, workers=4):
+    """For {subject: run}, the match (mutual information) of the run's first kept volume to the structural image with
+    the field-map shift subtracted (-1), left out (0) and added (1), and what was read about the field map."""
+    import multiprocessing as mp
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn"), initializer=_start, initargs=(files,)) as pool:
+        return dict(pool.map(_match, jobs.items()))
+
+
+def preprocess(files, subject, runs, tpl, orders=(False,), limit=MOTION_MM):
     """Normalized series of a participant on the voxels around the ICV mask, unsmoothed, with the motion.
 
-    Runs that move more than `limit` from their first volume are dropped (M1, O1a). `unwarp_sign` is the direction
-    of the field-map correction, which the notebook's data check settles; None returns the match for each.
+    Runs that move more than `limit` from their first volume are dropped (M1, O1a). The field-map shift is subtracted
+    (UNWARP), the direction that part 1 tests in every participant.
     `orders` has False for slice timing after realignment (Methods), True for before it (the pipeline's order, the
     variant of O3); "series" holds one array for each.
     """
-    import ants
     out = {"motion": {}, "qc": {}}
     wide = ndimage.binary_dilation(tpl["mask"], iterations=2)
     first, ref_affine, reg = None, None, None
@@ -387,36 +436,20 @@ def preprocess(files, subject, runs, tpl, unwarp_sign=-1, orders=(False,), limit
     runs = [r for r in runs if r in data]
     out["runs"] = runs
 
-    # displacement of every voxel of the reference along the phase-encoding axis, in voxels
-    hz, fa, info = field_hz(files, subject)
-    out["qc"]["phase_range"], out["qc"]["fieldmap"] = info["range"], info["file"]
+    shift, ijk, info = voxel_shift(files, subject, first.shape, ref_affine)
+    out["qc"].update(info)
     shape = first.shape
-    ijk = np.stack(np.meshgrid(*map(np.arange, shape), indexing="ij"), -1).reshape(-1, 3).astype(float)
-    mm = vox_to_mm(ref_affine, ijk)
-    shift = ndimage.map_coordinates(hz, mm_to_vox(fa, mm).T, order=1) * .030625   # Hz times total readout time
     out["qc"]["shift_sd"] = float(shift[(first > first.mean()).ravel()].std())
-
-    def reference(sign):
-        w = ijk.copy(); w[:, 1] += sign * shift
-        return ndimage.map_coordinates(first, w.T, order=1).reshape(shape)
 
     # structural to template, then the undistorted reference to the structural
     names = images(files, subject)
     t1im = nifti(dc.get(names[f"anat/sub-{subject}_T1w.nii"]["url"]))
-    t1 = np.asarray(t1im.dataobj, dtype=np.float32)
-    mov, _, warp = normalize(t1, t1im.affine, tpl)
-    coreg = {}
-    for sign in ((unwarp_sign,) if unwarp_sign is not None else (-1, 0, 1)):
-        ref = ants_image(reference(sign), ref_affine)
-        r = ants.registration(mov, ref, "Rigid", aff_metric="mattes", aff_sampling=48,
-                              aff_random_sampling_rate=1.0)
-        coreg[sign] = r
-        out["qc"][f"mi_{sign}"] = -float(ants.image_mutual_information(mov, r["warpedmovout"]))
-    if unwarp_sign is None:
-        return out
+    mov, sa = structural(np.asarray(t1im.dataobj, dtype=np.float32), t1im.affine)
+    warp = normalize(mov, sa, tpl)
+    coreg, out["qc"]["mi"] = coregister(mov, first, ref_affine, ijk, UNWARP * shift)
     xyz = grid_mm()[wide.ravel()]
     in_t1 = ants_points(xyz, warp["fwdtransforms"])
-    in_ref = ants_points(in_t1, coreg[unwarp_sign]["fwdtransforms"])
+    in_ref = ants_points(in_t1, coreg["fwdtransforms"])
     target = mm_to_vox(ref_affine, in_ref)
     m_affine = np.diag([-1., -1, 1, 1]) @ np.vstack([np.hstack([mov.direction * np.array(mov.spacing),
                                                                 np.array(mov.origin)[:, None]]), [0, 0, 0, 1]])
@@ -432,7 +465,7 @@ def preprocess(files, subject, runs, tpl, unwarp_sign=-1, orders=(False,), limit
     need[tuple(i[ok].T)] = True
     need = ndimage.binary_dilation(need, iterations=3)
     n_ijk = ijk[need.ravel()]
-    moved = n_ijk.copy(); moved[:, 1] += unwarp_sign * shift[need.ravel()]
+    moved = n_ijk.copy(); moved[:, 1] += UNWARP * shift[need.ravel()]
     n_mm = vox_to_mm(ref_affine, moved)
     series = {o: np.empty((len(xyz), NVOL * len(runs)), np.float32) for o in orders}
     in_slice = np.broadcast_to(np.arange(shape[2]), shape).ravel()
@@ -454,7 +487,7 @@ def preprocess(files, subject, runs, tpl, unwarp_sign=-1, orders=(False,), limit
                 full[need] = y[:, t]
                 dest[:, b * NVOL + t] = ndimage.map_coordinates(full, target.T, order=3)
             del vols, y
-    out["series"], out["wide"] = series, wide
+    out["series"], out["wide"], out["epi"] = series, wide, series[False][:, :NVOL].mean(1)
     return out
 
 
@@ -572,7 +605,7 @@ def designs(t, n):
                     if len(g):
                         c.append(regressor(g["at"], TRIAL_S, 1.0, n)); k.append(f"{resp}{lv}")
         add("CC " + task, cc)
-    for reading in "ab":
+    for reading in PAIRS:
         kind = pair_kind(t, reading)
 
         def sw(c, k):
@@ -587,16 +620,26 @@ def designs(t, n):
     return out
 
 
+PAIRS = ("a", "b", "a orientation", "b orientation")
+
+
 def pair_kind(t, reading):
     """ "switch", "repeat" or "" for each trial; readings (a) and (b) of switch-against-repeat. Pairs with a
-    missed trial are left out."""
+    missed trial are left out.
+
+    Two trials pair when their stimulus is of the same category: present or absent in detection, clockwise or
+    anticlockwise in discrimination ("sequential pairs of trials of the same stimulus category (for example, a signal
+    present trial that was followed by a signal present trial)", Results, Computational models, paragraph 4). With
+    "orientation" the raw stimulus code must be the same, so a present trial pairs only with one of its own orientation.
+    """
     kind = t.trial_type.astype(object).copy()
     kind[:] = ""
-    for _, g in t.groupby(["run", "block"]):
+    of = t.stimulus if "orientation" in reading else t.signal
+    for _, g in t.assign(of=of).groupby(["run", "block"]):
         last = {}
-        rows = list(zip(g.index, g.stimulus, g.said, g.missed))
+        rows = list(zip(g.index, g.of, g.said, g.missed))
         for j, (i, s, r, miss) in enumerate(rows):
-            before = (rows[j - 1] if j and rows[j - 1][1] == s else None) if reading == "a" else last.get(s)
+            before = (rows[j - 1] if j and rows[j - 1][1] == s else None) if reading[0] == "a" else last.get(s)
             if before is not None and not miss and not before[3]:
                 kind[i] = "repeat" if before[2] == r else "switch"
             last[s] = rows[j]
@@ -665,12 +708,13 @@ def fit(y_white, x, whiten):
     return np.linalg.pinv(whiten(x)) @ y_white
 
 
-def author_physio(subject):
-    """The physiological columns of the authors' design, {position of the run: 179 by 14}.
+def author_design(subject):
+    """The physiological columns of the authors' design, {position of the run: 179 by 14}, and what its file says.
 
     The dataset has no physiological recordings. The SPM.mat files in the paper's repository keep the nuisance
     columns of each run, 12 of motion and, where recordings existed, 14 more; those 14 are used in a variant only.
     """
+    import re
     import scipy.io
     b = dc.get(f"{CODE_URL}analyzed/DM431555/sub-{subject}/SPM.mat")
     spm = scipy.io.loadmat(io.BytesIO(b), struct_as_record=False, squeeze_me=True, variable_names=["SPM"])["SPM"]
@@ -684,7 +728,26 @@ def author_physio(subject):
             block.append(cols[at]); at += 1
         if len(block) > 12:
             out[k] = x[s][:, block[12:]]
-    return out
+    u = np.atleast_1d(np.atleast_1d(spm.Sess)[0].U)
+    scans = [str(v) for v in np.atleast_1d(spm.xY.P)]
+    info = {"orth": sorted({int(v.orth) for v in u}), "first onset": float(np.atleast_1d(u[0].ons)[0]),
+            "runs": sorted({int(re.search(r"run-(\d+)", v).group(1)) for v in scans}),
+            "prefix": sorted({re.search(r"([a-z]+)MP\d+-[^/\\]*$", v).group(1) for v in scans}),
+            "bins": (int(spm.xBF.T), int(spm.xBF.T0)), "serial": str(spm.xVi.form)}
+    return out, info
+
+
+def author_trials(subject, region):
+    """The authors' single-trial betas of a region ("FPl" or "rSTS"), one row per answered trial, from analyzed/DM200
+    of the paper's repository (extractROIevents.m). Used only to see which reading of switch-against-repeat gives the
+    printed test, never for an outcome."""
+    import pandas as pd
+    import scipy.io
+    m = scipy.io.loadmat(io.BytesIO(dc.get(f"{CODE_URL}analyzed/DM200/sub-{subject}/{region}.mat")), squeeze_me=True)
+    d = pd.DataFrame({"beta": m["mean_beta_vec"], "detection": m["detection_vec"], "stimulus": m["stimulus_vec"],
+                      "response": m["response_vec"], "id": m["id"]})
+    d["run"] = (d.id.diff() < 0).cumsum()
+    return d
 
 
 def scaled(y, n_runs):
@@ -698,8 +761,9 @@ def scaled(y, n_runs):
     return scale
 
 
-def fit_all(y, models, x0, n_runs, regions_y, which):
-    """Voxelwise betas and region betas (each region with its own AR(1), O7a) of the named models."""
+def fit_all(y, models, x0, n_runs, regions_y, t):
+    """Voxelwise betas and region betas (each region with its own AR(1), O7a) of every model, and switch against repeat
+    from single trials ("ST"), reading (ii) of that claim: one regressor per trial, then averages (DM200 in the code)."""
     x = models["DM1"][1]
     rho = estimate_rho(y, np.hstack([x, x0]), n_runs, x.shape[1])
     w = Whitener(n_runs, rho)
@@ -709,13 +773,22 @@ def fit_all(y, models, x0, n_runs, regions_y, which):
     for k, v in regions_y.items():
         rw = Whitener(n_runs, estimate_rho(v, np.hstack([x, x0]), n_runs, x.shape[1]))
         own[k] = (rw, rw(v))
-    for m in which:
-        names, x = models[m]
+    for m, (names, x) in models.items():
         full = np.hstack([x, x0])
         out["beta"][m] = (names, fit(yw, full, w)[:len(names)].astype(np.float32))
         for k, (rw, v) in own.items():
             out["roi"][k, m] = (names, fit(v, full, rw)[:len(names), 0])
-    return out, w, yw, own
+    ok = t[~t.missed]
+    x = np.hstack([np.stack([regressor([a], TRIAL_S, 1.0, len(y)) for a in ok["at"]], 1), x0])
+    pi = np.linalg.pinv(w(x))[:len(ok)]
+    pis = {k: np.linalg.pinv(rw(x))[:len(ok)] for k, (rw, v) in own.items()}
+    for reading in PAIRS:
+        kind = pair_kind(t, reading)[ok.index].to_numpy()
+        c = (kind == "switch") / (kind == "switch").sum() - (kind == "repeat") / (kind == "repeat").sum()
+        out["beta"]["ST " + reading] = (["switch-repeat"], ((c @ pi) @ yw)[None].astype(np.float32))
+        for k, (rw, v) in own.items():
+            out["roi"][k, "ST " + reading] = (["switch-repeat"], (c @ pis[k]) @ v)
+    return out, w, yw
 
 
 def participant(files, events, trials, subject, runs, tpl, rois, decode_rois=(), variants=True):
@@ -723,7 +796,8 @@ def participant(files, events, trials, subject, runs, tpl, rois, decode_rois=(),
 
     `rois` are masks by name; for each the models are also fitted to the region's mean series with its own AR(1)
     (O7a). Voxelwise betas come back on the ICV mask. `decode_rois` get run-wise betas of unsmoothed data.
-    `variants` adds DM1, QC and CC with slice timing first, and with the authors' physiological columns.
+    `variants` refits every model with slice timing first, with the authors' physiological columns, and without the
+    runs whose events fit the images best when moved by more than one volume (`clock_check`), where there are any.
     """
     import time as clock
     t0 = clock.time()
@@ -731,56 +805,57 @@ def participant(files, events, trials, subject, runs, tpl, rois, decode_rois=(),
     asked, runs = list(runs), p["runs"]
     mask, wide, series = tpl["mask"], p["wide"], p.pop("series")
     n_runs, n = len(runs), NVOL * len(runs)
-    t, e, ins = model_events(events, trials, subject, runs)
-    x0 = nuisance(t, e, ins, p["motion"], runs)
-    models = designs(t, n)
+    t1 = clock.time()
+
+    def slim(fitted):
+        """Of a variant, keep the maps that whole-brain tests or clusters use; the regions keep every model."""
+        maps = {m: v for m, v in fitted[0]["beta"].items() if m.split(" ")[0] in ("DM1", "QC", "CC")}
+        return {**fitted[0], "beta": maps}
+
+    def setup(runs):
+        t, e, ins = model_events(events, trials, subject, runs)
+        return t, e, ins, nuisance(t, e, ins, p["motion"], runs), designs(t, NVOL * len(runs))
+
+    t, e, ins, x0, models = setup(runs)
 
     def mean_series(y):
         return {k: y[:, m[mask]].mean(1, keepdims=True) for k, m in rois.items()}
 
     y = smooth_series(series[False], wide, mask)
     out = {"subject": subject, "runs": runs, "asked": asked, "qc": p["qc"], "motion": p["motion"],
-           "bad": ~(y.std(0) > 0), "t1": p["t1_mni"][mask[wide]].astype(np.float32), "decode": {}, "variant": {}}
+           "bad": ~(y.std(0) > 0), "t1": p["t1_mni"].astype(np.float32), "epi": p["epi"], "decode": {}, "variant": {}}
     scale = scaled(y, n_runs)
     out["mean"] = y.mean(0)
-    main, w, yw, own = fit_all(y, models, x0, n_runs, mean_series(y), models)
+    main, w, yw = fit_all(y, models, x0, n_runs, mean_series(y), t)
     out.update(main)
     out["clock"] = clock_check(yw[:, ::7], w, events, trials, subject, runs)
-    # switch against repeat, reading (ii): one regressor per trial, then averages (DM200 in the code)
-    ok = t[~t.missed]
-    x = np.hstack([np.stack([regressor([a], TRIAL_S, 1.0, n) for a in ok["at"]], 1), x0])
-    pi = np.linalg.pinv(w(x))[:len(ok)]
-    pis = {k: np.linalg.pinv(rw(x))[:len(ok)] for k, (rw, v) in own.items()}
-    for reading in "ab":
-        kind = pair_kind(t, reading)[ok.index].to_numpy()
-        c = (kind == "switch") / (kind == "switch").sum() - (kind == "repeat") / (kind == "repeat").sum()
-        out["beta"]["ST " + reading] = (["switch-repeat"], ((c @ pi) @ yw)[None].astype(np.float32))
-        for k, (rw, v) in own.items():
-            out["roi"][k, "ST " + reading] = (["switch-repeat"], (c @ pis[k]) @ v)
+    del yw
     if n_runs >= 4:
         for name in decode_rois:
             out["decode"][name] = decode_betas(series[False][rois[name][wide]], t, e, ins, p["motion"], runs, scale,
                                                main["rho"])
-    del yw, own
     if variants:
-        which = ("DM1", "QC", "CC detection", "CC discrimination")
-        try:
-            extra = author_physio(subject)
-        except Exception as error:
-            extra = {}
-            out["physio_error"] = repr(error)
+        best = np.array(SHIFTS)[out["clock"].argmax(1)]
+        kept = [r for r, b in zip(runs, best) if abs(b) <= TR + .01]
+        if 2 <= len(kept) < n_runs:
+            t_, _, _, x_, models_ = setup(kept)
+            rows = np.concatenate([np.arange(k * NVOL, (k + 1) * NVOL) for k, r in enumerate(runs) if r in kept])
+            out["variant"]["unsettled runs left out"] = slim(fit_all(y[rows], models_, x_, len(kept), mean_series(y[rows]), t_))
+            out["variant"]["unsettled runs left out"]["runs"] = kept
+        extra, out["design"] = author_design(subject)
+        extra = {runs.index(out["design"]["runs"][k]): v for k, v in extra.items() if out["design"]["runs"][k] in runs}
         out["physio_runs"] = sorted(extra)
         if extra:
             cols = []
             for k, v in extra.items():
                 full = np.zeros((n, v.shape[1])); full[k * NVOL:(k + 1) * NVOL] = v - v.mean(0)
                 cols.append(full)
-            out["variant"]["physiology"] = fit_all(y, models, np.hstack([x0, *cols]), n_runs, mean_series(y), which)[0]
+            out["variant"]["physiology"] = slim(fit_all(y, models, np.hstack([x0, *cols]), n_runs, mean_series(y), t))
         del y
         y = smooth_series(series[True], wide, mask)
         scaled(y, n_runs)
-        out["variant"]["slice timing first"] = fit_all(y, models, x0, n_runs, mean_series(y), which)[0]
-    out["seconds"] = clock.time() - t0
+        out["variant"]["slice timing first"] = slim(fit_all(y, models, x0, n_runs, mean_series(y), t))
+    out["seconds"] = (t1 - t0, clock.time() - t1)
     return out
 
 
@@ -1085,17 +1160,3 @@ def cross_classify(betas):
         acc.append(np.mean(hit) if hit else np.nan)
     return np.mean(acc) - .5                # NaN when one of the two directions cannot be trained
 
-
-def _match(subject):
-    files, tpl = _shared["args"]
-    return subject, preprocess(files, subject, [1], tpl, unwarp_sign=None)["qc"]
-
-
-def run_polarity(files, tpl, subjects, workers=4):
-    """Match (mutual information) of the first volume to the structural image with the field-map shift added (1),
-    subtracted (-1) and left out (0)."""
-    import multiprocessing as mp
-    from concurrent.futures import ProcessPoolExecutor
-    with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn"), initializer=_start,
-                             initargs=(files, tpl)) as pool:
-        return {s: {k: q[f"mi_{k}"] for k in (-1, 0, 1)} for s, q in pool.map(_match, subjects)}
