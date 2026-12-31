@@ -1,0 +1,1624 @@
+schema_version: 3
+id: bezmaternykh-2021-01
+datasets:
+- archive: openneuro
+  id: ds002748
+  version: 1.0.5
+  doi: 10.18112/openneuro.ds002748.v1.0.5
+  relation: primary
+- archive: openneuro
+  id: ds003007
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds003007.v1.0.1
+  relation: primary
+paper: doi:10.1155/2021/8846097
+date: 2026-12-31
+entry: bezmaternykh-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52949423073
+inputs:
+- what: Ten resting state network maps of Smith et al. 2009 (PNAS_Smith09_rsn10.nii.gz), the FMRIB set
+    the paper names its components by.
+  source: https://www.fmrib.ox.ac.uk/datasets/brainmap+rsns/ (doi:10.1073/pnas.0905267106)
+- what: The EPI template (toolbox/OldNorm/EPI.nii), the tissue maps used as masks (toolbox/OldSeg, grey,
+    white and csf), and the Neuromorphometrics labels (tpm) used for the regions the paper describes.
+    Its source was read for realignment and slice timing.
+  source: https://github.com/spm/spm12 at commit 03ac9473cad402407b6472228377c0167fdc54b8
+- what: MNI152NLin6Asym template at 2 mm, T1-weighted image and brain mask, the target of the anatomical
+    normalisation.
+  source: https://templateflow.s3.amazonaws.com/tpl-MNI152NLin6Asym/ (TemplateFlow, tpl-MNI152NLin6Asym_res-02)
+- what: Source code, read and not run, for the defaults of the ICA, the data reduction, back-reconstruction,
+    ICASSO, minimal description length, detrending and lagged correlation.
+  source: https://github.com/trendscenter/gift at commit aee302788f77baec6e4018af18981377e7476f19
+outcomes:
+- claim: s1-components
+  outcome: reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s1-components
+  measured:
+  - 18.31
+  - 10
+  notes: The estimate is a mean of 18.3 components for the images normalised directly and 19.0 through
+    the anatomical image (paper 20, tolerance 2). With 20 extracted, the tissue rule accepts 10 (signed)
+    or 4 (absolute) by the direct route and 9 or 7 by the anatomical one (paper 11, tolerance 1.1). Both
+    numbers are within tolerance under one reading, the direct route with signed correlations, giving
+    45 pairs where the paper has 55, and that is what the criterion asks. The other three readings match
+    the estimate only, among them the anatomical route that the pair claims use. Of the paper's 11 components
+    9 have a counterpart of fair quality by the anatomical route and 8 by the direct one; the mean template
+    correlation is 0.53 against the paper's 0.62. The accepted counts are the same under the five ICA
+    seeds.
+  deviations:
+  - The measured values are those of the one reading that matches, normalisation of the functional images
+    directly (O2 b) with signed tissue correlations (O4 a).
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - The ICA settings the paper does not give are GIFT's defaults (O3 a), with 5 ICASSO runs.
+  - Both normalisation routes (O2) and both tissue rules (O4) are run, with SPM12's tissue maps as masks;
+    the paper names none.
+  - The registrations use the fixed seed 1.
+- claim: s1-seven-pairs-five-after-motion
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s1-seven-pairs-five-after-motion
+  measured:
+  - 4
+  - 3
+  notes: In the main reading 4 of 36 pairs differ at p < 0.05 (1.8 expected by chance) and 3 still do
+    after the motion rule, which keeps 84.0% of the data units (paper 7 of 55, then 5, with 85.8% kept).
+    The direct route gives 3 of 45 and 2. Over 160 readings the counts run from 0 to 4 and from 0 to 4,
+    and no reading puts either within tolerance (6.3 to 7.7 and 4.5 to 5.5). As a variant, the 55 pairs
+    of the 11 components matched to the paper's, whatever the tissue rule says of them, give 4 and 3 by
+    the anatomical route and 8 and 6 by the direct one, with 2.8 expected by chance. Under the five ICA
+    seeds 4 pairs are significant each time, and 3, 3, 3, 2 and 3 of them after the motion rule.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s1-dmn-lfr-ic1-ic9
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s1-dmn-lfr-ic1-ic9
+  measured:
+  - -0.07
+  - 0.05
+  assumed: true
+  notes: Through the anatomical image (main reading) mean FC is -0.07 in HC and 0.05 in DEP (paper -0.09
+    and 0.14; not both within tolerance), t = -1.43, p = 0.157 with all cases and p = 0.541 after the
+    motion rule. Directly from the functional image it is 0.12 and 0.22, p = 0.194 and 0.236. Over the
+    160 readings the anatomical route gives 60 not reproduced, 20 partially reproduced, and the direct
+    route 80 not reproduced. The outcome is the same under the five ICA seeds, and the measured values
+    agree to within 0.01. The readings of the open details differ, so the outcome rests on the assumptions
+    below, and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s1-within-dmn-ic1-ic16
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s1-within-dmn-ic1-ic16
+  measured:
+  - 0.44
+  - 0.47
+  assumed: true
+  notes: Through the anatomical image (main reading) mean FC is 0.44 in HC and 0.47 in DEP (paper 0.52
+    and 0.35; not both within tolerance), t = -0.56, p = 0.579 with all cases and p = 0.636 after the
+    motion rule. Directly from the functional image it is 0.24 and 0.19, p = 0.490 and 0.637. Over the
+    160 readings the anatomical route gives 80 not reproduced, and the direct route 76 not reproduced,
+    4 partially reproduced. Our counterpart of IC16 (template r 0.20) is a poor match, so this tests the
+    pair only as far as that component is the paper's. The outcome is the same under the five ICA seeds,
+    and the measured values agree to within 0.01. The readings of the open details differ, so the outcome
+    rests on the assumptions below, and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s1-dmn-lfr-ic9-ic16
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s1-dmn-lfr-ic9-ic16
+  measured:
+  - 0.0
+  - 0.09
+  notes: Through the anatomical image (main reading) mean FC is 0.00 in HC and 0.09 in DEP (paper -0.12
+    and 0.07; not both within tolerance), t = -1.07, p = 0.289 with all cases and p = 0.367 after the
+    motion rule. Directly from the functional image it is 0.24 and 0.29, p = 0.381 and 0.490. All 160
+    readings give this outcome. Our counterpart of IC16 (template r 0.20) is a poor match, so this tests
+    the pair only as far as that component is the paper's. The outcome is the same under the five ICA
+    seeds, and the measured values agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s1-dmn-ecn-ic11-ic13
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s1-dmn-ecn-ic11-ic13
+  measured:
+  - -0.06
+  - 0.07
+  assumed: true
+  notes: Through the anatomical image (main reading) mean FC is -0.06 in HC and 0.07 in DEP (paper 0.03
+    and 0.23; not both within tolerance), t = -1.35, p = 0.181 with all cases and p = 0.110 after the
+    motion rule. Directly from the functional image it is 0.01 and 0.20, p = 0.015 and 0.005. Over the
+    160 readings the anatomical route gives 80 not reproduced, and the direct route 54 not reproduced,
+    25 reproduced, 1 partially reproduced. Our counterpart of IC11 (no template; region r 0.23) is a poor
+    match, so this tests the pair only as far as that component is the paper's. The outcome is the same
+    under the five ICA seeds, and the measured values agree to within 0.01. The readings of the open details
+    differ, so the outcome rests on the assumptions below, and the authors are asked about them in the
+    findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The Stanford maps are not served any more, so IC11 and IC17 are matched by the regions the paper describes
+    (M6), without a template.
+- claim: s1-visual-audial-ic5-ic8
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s1-visual-audial-ic5-ic8
+  measured:
+  - 0.19
+  - 0.27
+  notes: Through the anatomical image (main reading) mean FC is 0.19 in HC and 0.27 in DEP (paper 0.15
+    and 0.37; both within tolerance), t = -0.84, p = 0.404 with all cases and p = 0.918 after the motion
+    rule. Directly from the functional image it is 0.23 and 0.39, p = 0.099 and 0.318. All 160 readings
+    give this outcome. The outcome is the same under the five ICA seeds, and the measured values agree
+    to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s1-rfr-cerebellum-ic2-ic20
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s1-rfr-cerebellum-ic2-ic20
+  measured:
+  - 0.2
+  - 0.23
+  notes: Through the anatomical image (main reading) mean FC is 0.20 in HC and 0.23 in DEP (paper 0.04
+    and 0.21; not both within tolerance), t = -0.47, p = 0.640 with all cases and p = 0.342 after the
+    motion rule. Directly from the functional image it is 0.02 and 0.09, p = 0.244 and 0.213. All 160
+    readings give this outcome. The outcome is the same under the five ICA seeds, and the measured values
+    agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s1-dmn-language-ic11-ic17
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s1-dmn-language-ic11-ic17
+  measured:
+  - -0.03
+  - 0.09
+  assumed: true
+  notes: Through the anatomical image (main reading) mean FC is -0.03 in HC and 0.09 in DEP (paper 0.04
+    and 0.18; both within tolerance), t = -1.59, p = 0.116 with all cases and p = 0.206 after the motion
+    rule. Directly from the functional image it is 0.00 and 0.17, p = 0.065 and 0.232. Over the 160 readings
+    the anatomical route gives 72 not reproduced, 8 partially reproduced, and the direct route 72 not
+    reproduced, 8 reproduced. Our counterpart of IC11 (no template; region r 0.23) is a poor match, so
+    this tests the pair only as far as that component is the paper's. On the printed means and SDs giving
+    t near -1.7 where the paper prints -2.13, our t is nearer to the first. The outcome is the same under
+    the five ICA seeds, and the measured values agree to within 0.01. The readings of the open details
+    differ, so the outcome rests on the assumptions below, and the authors are asked about them in the
+    findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The Stanford maps are not served any more, so IC11 and IC17 are matched by the regions the paper describes
+    (M6), without a template.
+- claim: s1-visual-language-ic5-ic17
+  outcome: partially_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s1-visual-language-ic5-ic17
+  measured:
+  - 0.17
+  - -0.06
+  assumed: true
+  notes: Through the anatomical image (main reading) mean FC is 0.17 in HC and -0.06 in DEP (paper 0.13
+    and -0.02; both within tolerance), t = 2.55, p = 0.013 with all cases and p = 0.018 after the motion
+    rule. Directly from the functional image it is 0.11 and 0.10, p = 0.895 and 0.346. Over the 160 readings
+    the anatomical route gives 45 not reproduced, 35 partially reproduced, and the direct route 80 not
+    reproduced. The difference after the motion rule and both means hold; the part that fails is that
+    the paper finds no significant difference with all cases, and here there is one. The outcome is the
+    same under the five ICA seeds, and the measured values agree to within 0.01. The readings of the open
+    details differ, so the outcome rests on the assumptions below, and the authors are asked about them
+    in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The Stanford maps are not served any more, so IC11 and IC17 are matched by the regions the paper describes
+    (M6), without a template.
+- claim: s1-dmn-lfr-most-discriminating
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s1-dmn-lfr-most-discriminating
+  notes: In the main reading pairs 1-9 and 9-16 rank 13 and 16 of 45 by p-value; the smallest belongs
+    to IC5-IC20 (t = 3.42, p = 0.001). By the direct route they rank 14 and 27 of 55. In none of 120 readings
+    does either pair come first with FC higher in DEP; the best rank is 2. The outcome is the same under
+    the five ICA seeds.
+  deviations:
+  - Pairs 1-9 and 9-16 are ranked even where the tissue rule would drop one of their components.
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s1-zsrds-dmn-lfr-combined
+  outcome: partially_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s1-zsrds-dmn-lfr-combined
+  measured:
+  - 0.123
+  - 0.31
+  assumed: true
+  notes: Spearman coefficients in the main reading are 1-9 with ZSRDS 0.12 (paper 0.273), p = 0.332, N
+    = 64; 9-16 with ZSRDS 0.31 (paper 0.296), p = 0.013, N = 64; 1-16 with ZSRDS -0.06 (paper -0.129),
+    p = 0.634, N = 64; 5-8 with ZSRDS 0.03 (paper 0.116), p = 0.831, N = 64; 11-13 with ZSRDS 0.08 (paper
+    0.196), p = 0.536, N = 64. Directly from the functional image they are 0.13 (p = 0.321), 0.32 (p =
+    0.011), -0.05 (p = 0.701), 0.12 (p = 0.330), 0.25 (p = 0.050). Over the 80 readings the anatomical
+    route gives 22 not reproduced, 18 partially reproduced, and the direct route 24 not reproduced, 16
+    partially reproduced. Pair 9-16 shows the printed relation and 1-9 does not; the three other pairs
+    are not significant, as the paper says. Leaving out motion-correlated data does not change which pairs
+    are significant by the anatomical route. The outcome is the same under the five ICA seeds, and the
+    measured values agree to within 0.01. The readings of the open details differ, so the outcome rests
+    on the assumptions below, and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The scores of ds002748 sub-51 and ds003007 sub-28 are identical although the two are different people.
+    Both are kept; a variant without them is in the notebook.
+- claim: s1-no-correlation-within-groups
+  outcome: reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s1-no-correlation-within-groups
+  assumed: true
+  notes: None of the ten tests is significant in the main reading. In DEP the coefficients are 1-9 -0.02,
+    9-16 0.24, 1-16 -0.12, 5-8 -0.04, 11-13 0.15 (N = 46, smallest p = 0.101) and in HC 1-9 0.36, 9-16
+    0.45, 1-16 0.14, 5-8 -0.22, 11-13 -0.28 (N = 18, smallest p = 0.062). By the direct route the smallest
+    p-values are 0.067 and 0.280. Over the 80 readings the anatomical route gives 30 reproduced, 10 not
+    reproduced, and the direct route 24 reproduced, 16 not reproduced. With 18 controls only a coefficient
+    of about 0.47 or more would be significant, and that of 9-16 in HC (0.45) is close to it, so the absence
+    is weak evidence. The outcome is the same under the five ICA seeds. The readings of the open details
+    differ, so the outcome rests on the assumptions below, and the authors are asked about them in the
+    findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The scores of ds002748 sub-51 and ds003007 sub-28 are identical although the two are different people.
+    Both are kept; a variant without them is in the notebook.
+- claim: s2-components
+  outcome: partially_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-components
+  measured:
+  - 17.71
+  - 8
+  notes: The estimate is a mean of 17.7 components through the anatomical image and 17.7 by the direct
+    route (paper 17, tolerance 1.7). The tissue rule accepts 8 of 17 (signed) or 8 (absolute) and by the
+    direct route 7 or 5 (paper 13, tolerance 1.3), so the count is outside tolerance under every reading.
+    Of the paper's 13 components 9 have a counterpart of fair quality by the anatomical route and 9 by
+    the direct one; the mean template correlation is 0.45 against the paper's 0.60. The accepted counts
+    are the same under the five ICA seeds.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - The ICA settings the paper does not give are GIFT's defaults (O3 a), with 5 ICASSO runs.
+  - Both normalisation routes (O2) and both tissue rules (O4) are run, with SPM12's tissue maps as masks;
+    the paper names none.
+  - The registrations use the fixed seed 1.
+- claim: s2-nt-ic3-ic17
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-nt-ic3-ic17
+  measured:
+  - -0.06
+  - -0.04
+  notes: Through the anatomical image (main reading) mean FC goes from -0.06 to -0.04 (paper 0.16 to -0.01;
+    not both within tolerance), paired t = -0.18, p = 0.858, and rises in 6 of 15 patients. Directly from
+    the functional image it goes from 0.32 to 0.34, p = 0.821. All 40 readings give this outcome. Our
+    counterpart of IC3 (template r 0.28) and of IC17 (no template; region r 0.00) is a poor match, so
+    this tests the pair only as far as that component is the paper's. The outcome is the same under the
+    five ICA seeds, and the measured values agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The untreated patients have no anatomical image of the second session, so that of the first is used.
+- claim: s2-nt-ic7-ic11
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-nt-ic7-ic11
+  measured:
+  - 0.19
+  - 0.16
+  notes: Through the anatomical image (main reading) mean FC goes from 0.19 to 0.16 (paper 0.31 to -0.02;
+    not both within tolerance), paired t = 0.45, p = 0.658, and rises in 8 of 15 patients. Directly from
+    the functional image it goes from 0.06 to 0.15, p = 0.194. All 40 readings give this outcome. The
+    outcome is the same under the five ICA seeds, and the measured values agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The untreated patients have no anatomical image of the second session, so that of the first is used.
+- claim: s2-nt-ic7-ic17
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-nt-ic7-ic17
+  measured:
+  - 0.0
+  - 0.03
+  notes: Through the anatomical image (main reading) mean FC goes from 0.00 to 0.03 (paper 0.31 to 0.09;
+    not both within tolerance), paired t = -0.46, p = 0.656, and rises in 8 of 15 patients. Directly from
+    the functional image it goes from -0.11 to -0.21, p = 0.239. All 40 readings give this outcome. Our
+    counterpart of IC17 (no template; region r 0.00) is a poor match, so this tests the pair only as far
+    as that component is the paper's. The outcome is the same under the five ICA seeds, and the measured
+    values agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The untreated patients have no anatomical image of the second session, so that of the first is used.
+- claim: s2-nt-ic10-ic12
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-nt-ic10-ic12
+  measured:
+  - 0.0
+  - -0.08
+  assumed: true
+  notes: Through the anatomical image (main reading) mean FC goes from 0.00 to -0.08 (paper 0.45 to 0.31;
+    not both within tolerance), paired t = 1.01, p = 0.330, and rises in 5 of 15 patients. Directly from
+    the functional image it goes from 0.10 to 0.01, p = 0.291. Over the 40 readings the anatomical route
+    gives 20 not reproduced, and the direct route 14 not reproduced, 6 partially reproduced. Our counterpart
+    of IC12 (template r 0.01) is a poor match, so this tests the pair only as far as that component is
+    the paper's. The outcome is the same under the five ICA seeds, and the measured values agree to within
+    0.01. The readings of the open details differ, so the outcome rests on the assumptions below, and
+    the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The untreated patients have no anatomical image of the second session, so that of the first is used.
+- claim: s2-nt-ic10-ic14
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-nt-ic10-ic14
+  measured:
+  - -0.11
+  - -0.14
+  notes: Through the anatomical image (main reading) mean FC goes from -0.11 to -0.14 (paper -0.49 to
+    -0.34; not both within tolerance), paired t = 0.43, p = 0.671, and rises in 6 of 15 patients. Directly
+    from the functional image it goes from -0.18 to -0.13, p = 0.594. All 40 readings give this outcome.
+    Our counterpart of IC14 (no template; region r 0.02) is a poor match, so this tests the pair only
+    as far as that component is the paper's. The outcome is the same under the five ICA seeds, and the
+    measured values agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The untreated patients have no anatomical image of the second session, so that of the first is used.
+- claim: s2-tr-ic1-ic3
+  outcome: reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-tr-ic1-ic3
+  measured:
+  - 0.12
+  - 0.49
+  assumed: true
+  notes: Through the anatomical image (main reading) mean FC goes from 0.12 to 0.49 (paper 0.17 to 0.5;
+    both within tolerance), paired t = -2.92, p = 0.012, and rises in 11 of 14 patients. Directly from
+    the functional image it goes from 0.39 to 0.61, p = 0.004. Over the 40 readings the anatomical route
+    gives 16 reproduced, 4 not reproduced, and the direct route 16 reproduced, 2 partially reproduced,
+    2 not reproduced. Our counterpart of IC3 (template r 0.28) is a poor match, so this tests the pair
+    only as far as that component is the paper's. The outcome is the same under the five ICA seeds, and
+    the measured values agree to within 0.01. The readings of the open details differ, so the outcome
+    rests on the assumptions below, and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s2-tr-ic5-ic13
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-tr-ic5-ic13
+  measured:
+  - -0.06
+  - 0.05
+  assumed: true
+  notes: Through the anatomical image (main reading) mean FC goes from -0.06 to 0.05 (paper 0.43 to 0.55;
+    not both within tolerance), paired t = -0.96, p = 0.357, and rises in 9 of 14 patients. Directly from
+    the functional image it goes from 0.45 to 0.63, p = 0.001. Over the 40 readings the anatomical route
+    gives 20 not reproduced, and the direct route 16 reproduced, 4 not reproduced. The direct route finds
+    the printed rise and the anatomical route does not. The outcome is the same under the five ICA seeds,
+    and the measured values agree to within 0.01. The readings of the open details differ, so the outcome
+    rests on the assumptions below, and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s2-tr-ic11-ic16
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-tr-ic11-ic16
+  measured:
+  - 0.14
+  - -0.03
+  notes: Through the anatomical image (main reading) mean FC goes from 0.14 to -0.03 (paper 0.14 to 0.37;
+    not both within tolerance), paired t = 1.39, p = 0.188, and rises in 6 of 14 patients. Directly from
+    the functional image it goes from 0.40 to 0.30, p = 0.232. All 40 readings give this outcome. The
+    outcome is the same under the five ICA seeds, and the measured values agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s2-tr-ic14-ic16
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-tr-ic14-ic16
+  measured:
+  - -0.13
+  - -0.1
+  notes: Through the anatomical image (main reading) mean FC goes from -0.13 to -0.10 (paper -0.01 to
+    0.19; not both within tolerance), paired t = -0.22, p = 0.831, and rises in 7 of 14 patients. Directly
+    from the functional image it goes from -0.04 to 0.03, p = 0.442. All 40 readings give this outcome.
+    Our counterpart of IC14 (no template; region r 0.02) is a poor match, so this tests the pair only
+    as far as that component is the paper's. The outcome is the same under the five ICA seeds, and the
+    measured values agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s2-tr-ic15-ic17
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-tr-ic15-ic17
+  measured:
+  - -0.01
+  - -0.06
+  notes: Through the anatomical image (main reading) mean FC goes from -0.01 to -0.06 (paper 0.25 to -0.01;
+    not both within tolerance), paired t = 0.47, p = 0.649, and rises in 8 of 14 patients. Directly from
+    the functional image it goes from 0.06 to 0.11, p = 0.584. All 40 readings give this outcome. Our
+    counterpart of IC17 (no template; region r 0.00) is a poor match, so this tests the pair only as far
+    as that component is the paper's. The outcome is the same under the five ICA seeds, and the measured
+    values agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s2-cbt-ic1-ic3
+  outcome: partially_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-cbt-ic1-ic3
+  measured:
+  - 0.14
+  - 0.61
+  assumed: true
+  notes: Through the anatomical image (main reading) mean FC goes from 0.14 to 0.61 (paper 0.3 to 0.53;
+    both within tolerance), paired t = -3.06, p = 0.018, and rises in 7 of 8 patients. Directly from the
+    functional image it goes from 0.41 to 0.68, p = 0.025. Over the 40 readings the anatomical route gives
+    20 partially reproduced, and the direct route 10 partially reproduced, 10 reproduced. Our counterpart
+    of IC3 (template r 0.28) is a poor match, so this tests the pair only as far as that component is
+    the paper's. The rise and both means hold. The paper reports it as short of significance (p = 0.051),
+    and here it is significant, which is the part that fails. The outcome is the same under the five ICA
+    seeds, and the measured values agree to within 0.01. The readings of the open details differ, so the
+    outcome rests on the assumptions below, and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s2-cbt-ic5-ic11
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-cbt-ic5-ic11
+  measured:
+  - -0.08
+  - -0.1
+  notes: Through the anatomical image (main reading) mean FC goes from -0.08 to -0.10 (paper 0.36 to 0.54;
+    not both within tolerance), paired t = 0.15, p = 0.886, and rises in 3 of 8 patients. Directly from
+    the functional image it goes from -0.04 to 0.18, p = 0.241. All 40 readings give this outcome. The
+    outcome is the same under the five ICA seeds, and the measured values agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s2-cbt-ic5-ic13
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-cbt-ic5-ic13
+  measured:
+  - -0.1
+  - 0.08
+  assumed: true
+  notes: Through the anatomical image (main reading) mean FC goes from -0.10 to 0.08 (paper 0.45 to 0.61;
+    not both within tolerance), paired t = -1.13, p = 0.295, and rises in 5 of 8 patients. Directly from
+    the functional image it goes from 0.46 to 0.65, p = 0.032. Over the 40 readings the anatomical route
+    gives 20 not reproduced, and the direct route 16 reproduced, 4 not reproduced. The direct route finds
+    the printed rise and the anatomical route does not. The outcome is the same under the five ICA seeds,
+    and the measured values agree to within 0.01. The readings of the open details differ, so the outcome
+    rests on the assumptions below, and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s2-cbt-ic14-ic16
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-cbt-ic14-ic16
+  measured:
+  - -0.15
+  - -0.12
+  notes: Through the anatomical image (main reading) mean FC goes from -0.15 to -0.12 (paper -0.07 to
+    0.22; not both within tolerance), paired t = -0.22, p = 0.836, and rises in 4 of 8 patients. Directly
+    from the functional image it goes from 0.06 to 0.12, p = 0.526. All 40 readings give this outcome.
+    Our counterpart of IC14 (no template; region r 0.02) is a poor match, so this tests the pair only
+    as far as that component is the paper's. The outcome is the same under the five ICA seeds, and the
+    measured values agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s2-cbt-ic15-ic17
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-cbt-ic15-ic17
+  measured:
+  - -0.04
+  - -0.11
+  notes: Through the anatomical image (main reading) mean FC goes from -0.04 to -0.11 (paper 0.28 to -0.13;
+    not both within tolerance), paired t = 0.63, p = 0.548, and rises in 4 of 8 patients. Directly from
+    the functional image it goes from 0.22 to 0.19, p = 0.850. All 40 readings give this outcome. Our
+    counterpart of IC17 (no template; region r 0.00) is a poor match, so this tests the pair only as far
+    as that component is the paper's. The outcome is the same under the five ICA seeds, and the measured
+    values agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s2-nfb-ic1-ic3
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-nfb-ic1-ic3
+  measured:
+  - 0.09
+  - 0.32
+  notes: Through the anatomical image (main reading) mean FC goes from 0.09 to 0.32 (paper 0.01 to 0.47;
+    not both within tolerance), paired t = -1.07, p = 0.333, and rises in 4 of 6 patients. Directly from
+    the functional image it goes from 0.34 to 0.52, p = 0.103. All 40 readings give this outcome. Our
+    counterpart of IC3 (template r 0.28) is a poor match, so this tests the pair only as far as that component
+    is the paper's. The outcome is the same under the five ICA seeds, and the measured values agree to
+    within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s2-nfb-ic11-ic16
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-nfb-ic11-ic16
+  measured:
+  - 0.27
+  - -0.03
+  notes: Through the anatomical image (main reading) mean FC goes from 0.27 to -0.03 (paper -0.1 to 0.28;
+    not both within tolerance), paired t = 1.31, p = 0.248, and rises in 2 of 6 patients. Directly from
+    the functional image it goes from 0.39 to 0.20, p = 0.114. All 40 readings give this outcome. The
+    outcome is the same under the five ICA seeds, and the measured values agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s2-nfb-ic13-ic14
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-nfb-ic13-ic14
+  measured:
+  - 0.34
+  - 0.03
+  notes: Through the anatomical image (main reading) mean FC goes from 0.34 to 0.03 (paper 0.3 to -0.04;
+    both within tolerance), paired t = 1.57, p = 0.178, and rises in 3 of 6 patients. Directly from the
+    functional image it goes from -0.21 to 0.13, p = 0.059. All 40 readings give this outcome. Our counterpart
+    of IC14 (no template; region r 0.02) is a poor match, so this tests the pair only as far as that component
+    is the paper's. The outcome is the same under the five ICA seeds, and the measured values agree to
+    within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: s2-decrease-untreated-increase-treated
+  outcome: partially_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-decrease-untreated-increase-treated
+  assumed: true
+  notes: In the main reading 3 of 28 pairs change in the untreated group, 2 of them falling, and 1 changes
+    in the treated group, falling, not rising; no pair changes in both (1.4 pairs expected by chance in
+    each group). By the direct route 0 pairs change in the untreated group and 3 in the treated one, 3
+    of them rising. Over 40 readings, reading (a) gives 24 partially reproduced, 10 not reproduced, 6
+    reproduced and reading (b) 22 partially reproduced, 10 not reproduced, 8 reproduced. The counts are
+    not far from what chance gives, so they say little about direction. The outcome is the same under
+    the five ICA seeds. The readings of the open details differ, so the outcome rests on the assumptions
+    below, and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The untreated patients have no anatomical image of the second session, so that of the first is used.
+- claim: s2-nt-change-correlations
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-nt-change-correlations
+  measured:
+  - 0.305
+  - 0.252
+  assumed: true
+  notes: Spearman coefficients in the main reading are 1-3 with ZSRDS 0.30 (paper 0.625), p = 0.289, N
+    = 14; 5-11 with ZSRDS 0.25 (paper -0.674), p = 0.385, N = 14. Directly from the functional image they
+    are 0.43 (p = 0.126), 0.04 (p = 0.904). Over the 40 readings the anatomical route gives 20 not reproduced,
+    and the direct route 12 not reproduced, 8 partially reproduced. The outcome is the same under the
+    five ICA seeds, and the measured values agree to within 0.01. The readings of the open details differ,
+    so the outcome rests on the assumptions below, and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The untreated patients have no anatomical image of the second session, so that of the first is used.
+- claim: s2-nt-baseline-correlations
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-nt-baseline-correlations
+  measured:
+  - 0.177
+  - 0.338
+  - -0.053
+  - -0.221
+  - 0.265
+  assumed: true
+  notes: Spearman coefficients in the main reading are 5-11 with ZSRDS 0.18 (paper 0.701), p = 0.545,
+    N = 14; 10-12 with ZSRDS 0.34 (paper 0.630), p = 0.237, N = 14; 3-17 with BDI -0.05 (paper -0.637),
+    p = 0.857, N = 14; 7-11 with BDI -0.22 (paper -0.677), p = 0.449, N = 14; 14-16 with BDI 0.26 (paper
+    -0.598), p = 0.361, N = 14. Directly from the functional image they are 0.20 (p = 0.500), -0.20 (p
+    = 0.486), -0.20 (p = 0.496), -0.36 (p = 0.207), 0.00 (p = 0.994). Over the 40 readings the anatomical
+    route gives 16 not reproduced, 4 partially reproduced, and the direct route 10 not reproduced, 10
+    partially reproduced. The outcome is the same under the five ICA seeds, and the measured values agree
+    to within 0.01. The readings of the open details differ, so the outcome rests on the assumptions below,
+    and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The untreated patients have no anatomical image of the second session, so that of the first is used.
+- claim: s2-cbt-baseline-correlation
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-cbt-baseline-correlation
+  measured:
+  - 0.316
+  assumed: true
+  notes: Spearman coefficients in the main reading are 3-17 with ZSRDS 0.32 (paper -0.949), p = 0.604,
+    exact p = 0.667, N = 5. Directly from the functional image they are -0.79 (p = 0.111). Over the 40
+    readings the anatomical route gives 20 not reproduced, and the direct route 12 not reproduced, 8 reproduced.
+    The outcome is the same under the five ICA seeds, and the measured values agree to within 0.01. The
+    readings of the open details differ, so the outcome rests on the assumptions below, and the authors
+    are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - Exact permutation p-values are given beside the t approximation, which decides the outcome (O10 a).
+- claim: s2-cbt-no-change-correlations
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-cbt-no-change-correlations
+  notes: '2 of 36 tests are significant in the main reading, where chance gives 1.8: 7-11 with ZSRDS 0.95
+    (p = 0.014, exact p = 0.067, N = 5); 1-3 with ZSRDS 0.95 (p = 0.014, exact p = 0.067, N = 5). The
+    paper prints one coefficient, 3-17 with ZSRDS (-0.158); here it is -0.47. All 40 readings give this
+    outcome. With 5 or 6 patients and 36 tests the t approximation is expected to cross 0.05 about twice,
+    and no tests have an exact permutation p below 0.05, so this outcome is about the test and no evidence
+    that the changes are related. The outcome is the same under the five ICA seeds.'
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - Exact permutation p-values are given beside the t approximation, which decides the outcome (O10 a).
+- claim: s2-nfb-change-correlations
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-nfb-change-correlations
+  measured:
+  - 0.5
+  - -0.7
+  - -0.5
+  - 0.5
+  assumed: true
+  notes: Spearman coefficients in the main reading are 1-3 with ZSRDS 0.50 (paper 1.0), p = 0.391, exact
+    p = 0.450, N = 5; 5-13 with ZSRDS -0.70 (paper 0.9), p = 0.188, exact p = 0.233, N = 5; 3-17 with
+    MADRS -0.50 (paper -1.0), p = 0.667, exact p = 1.000, N = 3; 7-17 with MADRS 0.50 (paper -1.0), p
+    = 0.667, exact p = 1.000, N = 3. Directly from the functional image they are -0.10 (p = 0.873), -0.20
+    (p = 0.747), 0.50 (p = 0.667), 1.00 (p < 0.0001). Over the 40 readings the anatomical route gives
+    16 not reproduced, 4 partially reproduced, and the direct route 20 not reproduced. The outcome is
+    the same under the five ICA seeds, and the measured values agree to within 0.01. The readings of the
+    open details differ, so the outcome rests on the assumptions below, and the authors are asked about
+    them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - Exact permutation p-values are given beside the t approximation, which decides the outcome (O10 a).
+  - The scores of ds002748 sub-51 and ds003007 sub-28 are identical although the two are different people.
+    Both are kept; a variant without them is in the notebook.
+- claim: s2-nfb-baseline-correlations
+  outcome: partially_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-nfb-baseline-correlations
+  measured:
+  - -0.7
+  - 0.5
+  - 1.0
+  assumed: true
+  notes: Spearman coefficients in the main reading are 1-3 with ZSRDS -0.70 (paper -0.9), p = 0.188, exact
+    p = 0.233, N = 5; 5-11 with MADRS 0.50 (paper -1.0), p = 0.667, exact p = 1.000, N = 3; 10-12 with
+    MADRS 1.00 (paper 1.0), p < 0.0001, exact p = 0.333, N = 3. Directly from the functional image they
+    are 0.10 (p = 0.873), -1.00 (p < 0.0001), 0.50 (p = 0.667). Over the 40 readings the anatomical route
+    gives 16 partially reproduced, 4 not reproduced, and the direct route 10 partially reproduced, 10
+    not reproduced. The one coefficient that meets the criterion, 10-12 with MADRS, rests on 3 patients.
+    Three ranks give exactly 1 or -1 by chance once in three, and the t approximation then gives p = 0,
+    so it carries almost no evidence. The outcome is the same under the five ICA seeds, and the measured
+    values agree to within 0.01. The readings of the open details differ, so the outcome rests on the
+    assumptions below, and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - Exact permutation p-values are given beside the t approximation, which decides the outcome (O10 a).
+  - The scores of ds002748 sub-51 and ds003007 sub-28 are identical although the two are different people.
+    Both are kept; a variant without them is in the notebook.
+- claim: s2-nfb-smn-unrelated-to-outcome
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-nfb-smn-unrelated-to-outcome
+  assumed: true
+  notes: The coefficients of pair 13-14 are baseline with MADRS -1.00 (p < 0.0001, exact p = 0.333, N
+    = 3); baseline with BDI 0.29 (p = 0.577, exact p = 0.600, N = 6); baseline with ZSRDS 0.30 (p = 0.624,
+    exact p = 0.683, N = 5); change with MADRS 0.50 (p = 0.667, exact p = 1.000, N = 3); change with BDI
+    -0.93 (p = 0.008, exact p = 0.017, N = 6); change with ZSRDS -0.60 (p = 0.285, exact p = 0.350, N
+    = 5). Over the 40 readings the anatomical route gives 20 not reproduced, and the direct route 12 not
+    reproduced, 8 reproduced. Two are significant by the paper's test. The MADRS one rests on 3 patients
+    and is exactly -1. That of the change with BDI over 6 patients is significant by the exact test too,
+    so the outcome stays without MADRS in the main reading; by the direct route it does not (18 of 20
+    readings reproduced without MADRS). Without the scores of sub-28, which are in doubt, that coefficient
+    is -0.87 with p = 0.054 (N = 5). The outcome is the same under the five ICA seeds. The readings of
+    the open details differ, so the outcome rests on the assumptions below, and the authors are asked
+    about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - Exact permutation p-values are given beside the t approximation, which decides the outcome (O10 a).
+  - The scores of ds002748 sub-51 and ds003007 sub-28 are identical although the two are different people.
+    Both are kept; a variant without them is in the notebook.
+- claim: s2-tr-change-correlations
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-tr-change-correlations
+  measured:
+  - 0.269
+  - 0.616
+  - 0.494
+  - 0.279
+  assumed: true
+  notes: Spearman coefficients in the main reading are 1-3 with BDI 0.27 (paper 0.615), p = 0.424, N =
+    11; 1-3 with ZSRDS 0.62 (paper 0.774), p = 0.058, N = 10; 5-11 with ZSRDS 0.49 (paper 0.640), p =
+    0.147, N = 10; 10-12 with MADRS 0.28 (paper -0.734), p = 0.468, N = 9. Directly from the functional
+    image they are 0.20 (p = 0.564), 0.45 (p = 0.197), 0.44 (p = 0.204), 0.05 (p = 0.897). Over the 40
+    readings the anatomical route gives 16 not reproduced, 4 partially reproduced, and the direct route
+    12 not reproduced, 8 partially reproduced. The outcome is the same under the five ICA seeds, and the
+    measured values agree to within 0.01. The readings of the open details differ, so the outcome rests
+    on the assumptions below, and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The scores of ds002748 sub-51 and ds003007 sub-28 are identical although the two are different people.
+    Both are kept; a variant without them is in the notebook.
+- claim: s2-tr-baseline-correlations
+  outcome: partially_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-tr-baseline-correlations
+  measured:
+  - 0.051
+  - 0.203
+  - 0.671
+  assumed: true
+  notes: Spearman coefficients in the main reading are 7-17 with MADRS 0.05 (paper -0.672), p = 0.897,
+    N = 9; 10-12 with MADRS 0.20 (paper 0.716), p = 0.601, N = 9; 10-12 with ZSRDS 0.67 (paper 0.646),
+    p = 0.034, N = 10. Directly from the functional image they are 0.13 (p = 0.746), -0.03 (p = 0.948),
+    0.30 (p = 0.402). Over the 40 readings the anatomical route gives 16 partially reproduced, 4 not reproduced,
+    and the direct route 20 not reproduced. One of three relations is found, that of 10-12 with ZSRDS,
+    and only by the anatomical route. IC12 of study 2 has no real counterpart here (template r 0.01),
+    so this one coefficient does not concern the paper's within-DMN pair. Without the scores of sub-28,
+    which are in doubt, it is 0.55 with p = 0.128 (N = 9). The outcome is the same under the five ICA
+    seeds, and the measured values agree to within 0.01. The readings of the open details differ, so the
+    outcome rests on the assumptions below, and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - The scores of ds002748 sub-51 and ds003007 sub-28 are identical although the two are different people.
+    Both are kept; a variant without them is in the notebook.
+- claim: s2-dmn-ecn-unrelated-to-outcome
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-dmn-ecn-unrelated-to-outcome
+  assumed: true
+  notes: In the combined treatment group the coefficients of pair 11-16 are baseline with MADRS 0.25 (p
+    = 0.511, N = 9); baseline with BDI -0.12 (p = 0.719, N = 11); baseline with ZSRDS 0.54 (p = 0.105,
+    N = 10); change with MADRS -0.51 (p = 0.164, N = 9); change with BDI 0.18 (p = 0.601, N = 11); change
+    with ZSRDS -0.26 (p = 0.475, N = 10). In the neurofeedback group they are baseline with MADRS 1.00
+    (p < 0.0001, exact p = 0.333, N = 3); baseline with BDI 0.06 (p = 0.913, exact p = 0.933, N = 6);
+    baseline with ZSRDS 0.70 (p = 0.188, exact p = 0.233, N = 5); change with MADRS -0.50 (p = 0.667,
+    exact p = 1.000, N = 3); change with BDI 0.17 (p = 0.742, exact p = 0.750, N = 6); change with ZSRDS
+    0.10 (p = 0.873, exact p = 0.950, N = 5). Over the 40 readings the anatomical route gives 20 not reproduced,
+    and the direct route 16 not reproduced, 4 reproduced. The only significant one in the main reading
+    is a coefficient of exactly 1 over the 3 neurofeedback patients with MADRS at both times, where the
+    exact p is 0.333. Without it the main reading gives reproduced, so the outcome comes from the t approximation
+    at N = 3 and is no evidence of a relation. The outcome is the same under the five ICA seeds. The readings
+    of the open details differ, so the outcome rests on the assumptions below, and the authors are asked
+    about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+  - Exact permutation p-values are given beside the t approximation, which decides the outcome (O10 a).
+  - The scores of ds002748 sub-51 and ds003007 sub-28 are identical although the two are different people.
+    Both are kept; a variant without them is in the notebook.
+- claim: s2-untreated-mostly-improve
+  outcome: reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-untreated-mostly-improve
+  notes: 10 of 14 patients improve on BDI, 10 of 14 on ZSRDS and 8 of 14 on both, so readings (a) and
+    (b) both hold. One of the 15 untreated patients has no second scores.
+- claim: s2-symptoms-improve-both-conditions
+  outcome: reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:s2-symptoms-improve-both-conditions
+  notes: Every mean score falls. Untreated, BDI -4.1 (95% CI -9.1 to 0.8, N = 14) and ZSRDS -3.3 (95%
+    CI -8.1 to 1.5, N = 14); treated, BDI -10.1 (95% CI -18.3 to -1.9, N = 11), ZSRDS -4.3 (95% CI -9.5
+    to 0.9, N = 10), MADRS -13.0 (95% CI -17.3 to -8.7, N = 9). The criterion asks for the direction only.
+    The intervals of both scales in the untreated group and of ZSRDS in the treated group include zero.
+  deviations:
+  - The paper reports no test or post-course score. The means are over patients with both scores.
+- claim: two-pairs-shared-between-studies
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:two-pairs-shared-between-studies
+  measured:
+  - 0.97
+  - -0.09
+  - -0.38
+  - 0.91
+  notes: In the main reading the map correlations are 0.97, -0.09, -0.38 and 0.91 (paper 0.85, 0.41, 0.57,
+    0.63) and by the direct route 0.81, -0.01, -0.05 and 0.95. The DMN components (IC1 with IC10) and
+    the executive control ones (IC13 with IC11) do correspond between the studies; the counterparts of
+    IC16 and IC11 of study 1 do not correspond to those of IC12 and IC16. Neither pair 1-16 nor 11-13
+    is significant in study 1 in the main reading, and by the direct route 11-13 is but 11-16 does not
+    change in study 2. All 320 readings give this outcome. The outcome is the same under the five ICA
+    seeds, and the measured values agree to within 0.01.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+- claim: no-result-survives-correction
+  outcome: not_reproduced
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: claim:no-result-survives-correction
+  assumed: true
+  notes: In the main reading one between-group test of study 1 passes the bound, IC5 with IC20, p = 0.00105
+    against 0.05/36 = 0.00139. No test of study 2 does (smallest p 0.0108 untreated, 0.0342 treated, 0.0331
+    CBT, 0.1099 neurofeedback), nor any correlation (smallest 0.0125 in study 1 and 0.0033 in study 2,
+    with coefficients of exactly 1 or -1 judged on the exact p, 0.333). By the direct route the smallest
+    p of study 1 is 0.0141 (bound 0.0011) and one test in the treated group passes, p = 0.00131 against
+    0.00238. Over 160 readings, 94 give not reproduced, 66 give reproduced. The bound follows the number
+    of pairs accepted here, as the criterion says. Under the paper's own bounds, 0.05/55 and 0.05/78,
+    no test of either route passes in the main lag reading, so the outcome is close to the line. The outcome
+    is the same under the five ICA seeds. The readings of the open details differ, so the outcome rests
+    on the assumptions below, and the authors are asked about them in the findings.
+  deviations:
+  - SPM12, GIFT 3.0a and the FNC toolbox need MATLAB. Their steps are re-implemented in Python from the
+    source of SPM12 and GIFT, and ANTs does the normalisation in place of SPM12.
+  - Assumed, normalisation through the anatomical image (O2 a), which the paper calls "the reference anatomical
+    image" (Methods 2.3, paragraph 1). The direct route from the functional image is the other reading.
+  - Assumed, time courses detrended as GIFT does by default (DETRENDNUMBER 3). The paper does not mention
+    it. With it the motion rule keeps 84.0% of data units and without it 9.0%, where the paper kept 85.8%
+    (Methods 2.3, paragraph 5). This was settled after results without detrending had been seen; they
+    stay among the readings.
+  - Assumed, a time shift of up to 3 s (O6 a), the value GIFT's defaults file gives as the same as in
+    the FNC toolbox. The paper gives no bound (Methods 2.3, paragraph 4), and the toolbox is no longer
+    served.
+  - Each of the paper's components is given its best match whatever its quality (O5), since the paper
+    gives no lower bound. A lower bound that would have blocked claims was tried while preparing and dropped
+    after connectivity had been seen.
+  - The ICA is shared by all claims of a study, so its seeds are those of the study's component claim
+    and not of this one. The registrations use the fixed seed 1.
+findings:
+- kind: metadata_error
+  severity: critical
+  datasets: &id001
+  - openneuro-ds002748
+  - openneuro-ds003007
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: finding-sub51-sub28
+  statement: ds002748 sub-51 and ds003007 sub-28 have identical values in 15 of the 16 participant columns
+    the two tables share (sex, IQ, diagnosis and all questionnaire scores, among them ZSRDS 53 and BDI
+    33), but their images are of different people. After rigid registration the fine detail of their anatomical
+    images correlates at 0.41 and 0.36, as between different people (0.21 to 0.47), where two sessions
+    of one person give 0.72 to 0.96. The one column that differs is age, 29 and 27. The other 28 patients
+    of ds003007 all have their first recording in ds002748, with rows equal in every shared column. So
+    one of these two rows carries another person's scores, or one set of images is filed under the wrong
+    number. Which of the two could not be told, and nothing in the files points to it.
+- kind: identifier_missing
+  severity: major
+  datasets: *id001
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: finding-same-recordings
+  statement: 26 first-session runs of ds003007 are byte-identical to runs of ds002748, and two more hold
+    the same voxels. The subject numbers differ for all but sub-06 (ds003007 sub-01 is ds002748 sub-18,
+    sub-02 is sub-08, and so on). Neither dataset says that its recordings are also in the other, or gives
+    a table of the numbers. Someone who pools the two counts these people twice.
+- kind: metadata_error
+  severity: minor
+  datasets: *id001
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: finding-headers-differ
+  statement: Two recordings that are in both datasets have the same voxels but different position headers
+    (ds002748 sub-41 and ds003007 sub-24, moved by up to 0.4 mm and turned by 0.3 degrees; ds002748 sub-40
+    and ds003007 sub-25, moved by up to 0.2 mm). Which header is right is not stated.
+- kind: data_missing
+  severity: minor
+  datasets:
+  - openneuro-ds003007
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: finding-no-second-t1
+  statement: The 15 untreated patients (sub-01 to sub-15) have no anatomical image of the second session,
+    while the 14 treated ones do. The dataset does not say so. The image of the first session can stand
+    in for it.
+- kind: data_missing
+  severity: minor
+  datasets:
+  - openneuro-ds003007
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: finding-madrs-missing
+  statement: Only 3 of the 6 neurofeedback patients have MADRS scores at both times, where the paper's
+    Table 9 has 4 to 6 patients. Coefficients of 0.8, 0.2 and -0.4 in its MADRS columns cannot come from
+    3 patients. In the combined treatment group 9 patients have both, where Table 10 has 10 to 11.
+- kind: metadata_insufficient
+  severity: minor
+  datasets: *id001
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: finding-stripped-and-length
+  statement: The anatomical images are skull-stripped (86 to 90% of voxels are exactly zero), and neither
+    README says so or names the method. A pipeline that expects whole heads aligns them badly.
+- kind: other
+  about: data
+  severity: minor
+  datasets: *id001
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: finding-stripped-and-length
+  statement: Each run has 100 volumes at a TR of 2.5 s, 250 s in all, where the paper says participants
+    lay still for 6 minutes (Methods 2.2).
+- kind: other
+  about: data
+  severity: minor
+  datasets:
+  - openneuro-ds002748
+  notebook: reproduce_bezmaternykh_2021.ipynb
+  output: sanity
+  statement: The diagnosis column of ds002748 differs from the paper in two of 51 patients. It has one
+    F34.1 (dysthymia), as the paper says, one F34.9 and one n/a, where the paper lists only F32.0, F32.1
+    and one F34.1.
+- kind: methods_unavailable
+  statement: Question for the authors. Were the images normalised through the anatomical image or directly
+    from the functional ones, and with which slice order? The paper says "normalization of the images
+    to MNI space" and "the default settings were used" (Methods 2.3, paragraph 1), and SPM12 has a default
+    for neither. The two routes give different components, and several claims change outcome between them
+    (11-13 in study 1, 5-13 in study 2). The route through the anatomical image was assumed, with the
+    slice times of the dataset.
+- kind: methods_unavailable
+  statement: Question for the authors. Were the component time courses detrended or filtered before they
+    were correlated with each other and with head motion? The paper does not say. With GIFT's default
+    detrending the motion rule keeps 84.0% of data units and without it 9.0%, where the paper reports
+    85.8%, so detrending was assumed.
+- kind: methods_unavailable
+  statement: Question for the authors. What was the largest time shift in the FNC toolbox, and its step?
+    The paper says only that the shift was chosen to maximise the absolute correlation (Methods 2.3, paragraph
+    4). The toolbox can no longer be downloaded. 3 s, the default in GIFT's own copy, was assumed; 1 and
+    2 TR were run as well.
+- kind: methods_unavailable
+  statement: Question for the authors. Which tissue masks were used to accept components, were the correlations
+    signed, and which ICASSO and data reduction settings were used? None is given. The accepted counts
+    here run from 4 to 10 of 20 and from 5 to 8 of 17 with the choices tried, where the paper has 11 and
+    13. The group maps themselves would settle the matching of components.
+- kind: methods_unavailable
+  statement: Question for the authors. Are the 51 patients those left after the two exclusions (head movement,
+    artifacts), and what was the limit of 2 mm and 2 degrees measured from? No deposited run moves more
+    than that from its first volume, and one, ds002748 sub-09, spans 2.07 mm. All 51 were used.
+- kind: methods_unavailable
+  statement: The Stanford functional ROIs that the paper uses to name IC11 and IC17 of study 1 are no
+    longer served at the address it gives (access is refused), so those two components were matched by
+    the regions the paper describes.
+- kind: paper_inconsistency
+  statement: By the values printed in Tables 2 and 5, the rule of the Methods (drop a component that correlates
+    with white matter or CSF more than with grey matter) accepts 14 components in each study, leaving
+    out the one dropped by eye in study 1, where the paper has 11 and 13.
+- kind: paper_inconsistency
+  statement: The text says seven pairs differ in study 1 and five survive the motion exclusion. Table
+    3 lists eight, of which 5-17 is significant only after the exclusion, which the text does not mention.
+    For pair 11-17 the printed means and SDs give t near -1.7, not the printed -2.13.
+- kind: paper_inconsistency
+  statement: The Discussion contradicts the tables in places. It says that connectivity between the default
+    mode and executive control networks is decreased in depression (4.2, paragraph 2) where Table 3 has
+    it increased, and that the connection of the occipital pole and superior parietal components increased
+    without treatment (4.2, paragraph 3) where Table 6 has it falling. The abstract relates the within-DMN
+    baseline to MADRS in the untreated group too, which had no MADRS.
+- kind: other
+  about: paper
+  statement: Table 9 marks coefficients of exactly 1 and -1 with p < 0.01 in a group of 4 to 6 patients.
+    For 4 patients the exact two-sided p-value of a perfect rank correlation is 2/24 = 0.083, so those
+    marked in the MADRS columns, whose other values fit 4 patients, are not significant. The t approximation
+    gives p = 0 for any perfect correlation.
