@@ -43,7 +43,7 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 - `behaviour.ipynb`: the checks of the dataset, the effect of run on behaviour, and the NeuroSynth
   look-up. About two minutes.
 - `imaging.ipynb`: the fMRI analysis from the raw images to the group maps, for every reading of the
-  model. About 50 minutes on four processors.
+  model. About 55 minutes on four processors.
 - `bart.py`: reading the snapshot, FSL 4.1.6, preprocessing, first level, group level, and the
   matching to Table 2. Other notebooks on this dataset can import it.
 - `flame1.py`: the group fit of FSL 4.1.6 (FLAME 1 with outlier de-weighting), compiled with numba.
