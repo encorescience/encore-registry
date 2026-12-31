@@ -1,0 +1,431 @@
+schema_version: 3
+id: mascalchi-2018-01
+datasets:
+  - archive: openneuro
+    id: ds001378
+    version: '00003'
+    doi: 10.18112/openneuro.ds001378.v00003
+    relation: primary
+paper: doi:10.1371/journal.pone.0200258
+date: '2026-12-31'
+entry: mascalchi-2018
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52885568211
+inputs:
+  - what: Weights of the segmentation network SynthSeg 2.0 robust (synthseg_robust_2.0.h5), used in place
+      of FreeSurfer 5.3. Software, not measurements.
+    source: FreeSurfer's file server (surfer.nmr.mgh.harvard.edu, repo/annex.git), the file that github.com/freesurfer/freesurfer
+      names in mri_synthseg/, SHA-256 7bc30bf5c3d204f20c4a6cb5a283aedbcab6af1de927cda783f59b67d19cb01c
+  - what: The T1w.json sidecar, which the archive does not serve, read to show the finding on it. No claim
+      uses it.
+    source: https://github.com/OpenNeuroDatasets/ds001378 at tag 00003
+outcomes:
+  - claim: baseline-bc-diffusivity-medians
+    outcome: partially_reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:baseline-bc-diffusivity-medians
+    measured:
+      - 0.851
+      - 1.34
+      - 1.089
+      - 1.546
+      - 0.755
+      - 1.236
+    notes: All three medians are higher in SCA2, with a corrected p below 0.001 in the three families
+      of the correction. None of the six values is within tolerance under any deciding reading, and all
+      are above the paper's. Without CSF-like voxels in the masks five of six are within tolerance (MD
+      0.824 and 1.063, AD 1.061 and 1.284, RD 0.724 and 0.970), so the excess goes with CSF inside the
+      automatic labels. The outcome is the same under every reading and variant.
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+  - claim: baseline-bc-fa-median
+    outcome: reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:baseline-bc-fa-median
+    measured:
+      - 0.192
+      - 0.141
+    notes: Corrected p below 0.001 in every family. The same outcome under every reading and variant (controls
+      0.183 to 0.199, SCA2 0.134 to 0.157).
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+  - claim: baseline-bc-mo-median
+    outcome: reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:baseline-bc-mo-median
+    measured:
+      - 0.38
+      - 0.212
+    notes: Corrected p 0.007, 0.002 and 0.017 in families a, b and c, so the paper's p < 0.001 after correction
+      is not reached in the main reading. The same outcome under every reading and variant.
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+  - claim: baseline-bc-diffusivity-peak-locations
+    outcome: reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:baseline-bc-diffusivity-peak-locations
+    measured:
+      - 0.707
+      - 0.859
+      - 0.909
+      - 1.111
+      - 0.606
+      - 0.808
+    assumed: true
+    notes: The six values are within tolerance under every deciding reading. The tests depend on voxels
+      with no value. Left out of the diffusivity histograms (M5 c, adopted), the corrected p is below
+      0.01 for all three indices in every family, and it is 0.0003, 0.003 and 0.0008 for MD, AD and RD
+      in family a; M5 b also gives all three. Counted as zeros (M5 a), one patient's highest bin is the
+      one at 0, and AD fails in families a and c (p 0.073 and 0.19), which would be partially reproduced.
+      Question for the authors, were voxels with no diffusion value counted in the histograms and medians,
+      and over which comparisons was the Holm-Bonferroni correction made?
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+      - Assumed that voxels with no value are left out of the MD, AD and RD histograms (reading c of M5).
+        The Methods say only that histograms are normalized over the total number of voxels (Histogram
+        analysis, paragraph 2), but Figure 3b shows MD and RD empty at 0, where counting them would put
+        2.6% of the controls' voxels for MD. The choice was made after the results of all readings were
+        seen.
+  - claim: baseline-bc-fa-peak-location
+    outcome: reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:baseline-bc-fa-peak-location
+    measured:
+      - 0.152
+      - 0.121
+    notes: Corrected p below 0.001 in every family. The controls' value is one bin below the paper's 0.18,
+      just inside the tolerance. The same outcome under every reading and variant.
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+  - claim: baseline-bc-fa-peak-height
+    outcome: reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:baseline-bc-fa-peak-height
+    measured:
+      - 0.143
+      - 0.185
+    notes: Corrected p below 0.001 in every family. The same outcome under every reading and variant.
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+  - claim: baseline-bc-diffusivity-mo-peak-heights
+    outcome: partially_reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:baseline-bc-diffusivity-mo-peak-heights
+    measured:
+      - 0.1
+      - 0.048
+      - 0.072
+      - 0.041
+      - 0.087
+      - 0.045
+      - 0.092
+      - 0.07
+    notes: All four peaks are lower in SCA2, with a corrected p below 0.001 in every family. The two MO
+      values are within tolerance and the six of MD, AD and RD are below it, so the histograms are flatter
+      than the paper's. Without CSF-like voxels five of eight values are within tolerance. The outcome
+      is the same under every reading and variant.
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+  - claim: baseline-bc-mo-peak-location-same
+    outcome: reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:baseline-bc-mo-peak-location-same
+    measured:
+      - 0.917
+      - 0.917
+    notes: The group medians are equal. The smallest corrected p under any reading is 0.10. The statement
+      also says this is the only one of the 15 metrics that does not differ; in the main reading AD peak
+      location is a second one in families a and c.
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+  - claim: baseline-cerebrum-no-difference
+    outcome: reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:baseline-cerebrum-no-difference
+    notes: None of the 15 metrics is significant after correction in any family, reading or variant (smallest
+      corrected p 0.16). Four or five have an uncorrected p below 0.05. The largest differences are small,
+      for example an MD median of 0.858 in SCA2 and 0.829 in controls.
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+      - Hippocampus, amygdala and ventral diencephalon are counted with the deep gray nuclei in reading
+        a of M1 and left out in reading b, as the claims file sets out.
+  - claim: fig3b-mo-negative-values
+    outcome: reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:fig3b-mo-negative-values
+    notes: SCA2 is higher in all 12 bins below 0, at baseline and at follow-up, under every reading and
+      variant. At baseline these bins sum to 0.352 in SCA2 and 0.286 in controls.
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+  - claim: followup-same-pattern
+    outcome: reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:followup-same-pattern
+    notes: All 14 metrics differ in the expected direction under every reading and variant. In the main
+      reading all 14 are also significant after correction over the 30 comparisons at follow-up (largest
+      corrected p 0.008).
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+      - One patient (sub-SCA206) has 11 diffusion directions at follow-up, where the paper states 15.
+  - claim: rate-bc-md-median
+    outcome: partially_reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:rate-bc-md-median
+    measured:
+      - 0.0035
+      - 0.0251
+    assumed: true
+    notes: The rate is higher in SCA2, with a corrected p of 0.0020, 0.0010 and 0.0033 in families a,
+      b and c (uncorrected 0.00007), and the test holds under every deciding reading. The values are not
+      both within tolerance; the rise in patients is about 2.5 times the paper's. It holds without sub-SCA206
+      (uncorrected p 0.0002) and without three controls whose region is cut at follow-up (0.0003). Without
+      CSF-like voxels both values match the paper (0.001 and 0.011) but the corrected test fails in every
+      family (0.23, 0.11 and 0.36), which would be not reproduced. Question for the authors, could the
+      edited region masks be shared, or the rule for CSF between the folia?
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+      - Assumed that the unedited SynthSeg labels stand in for the paper's hand-edited FreeSurfer labels,
+        because they use the same label numbers and are the segmentation FreeSurfer itself ships. A variant
+        without voxels that look like CSF on the T1 image gives another outcome, stated in the notes.
+      - One patient (sub-SCA206) has 11 diffusion directions at follow-up, where the paper states 15.
+  - claim: rate-other-metrics-no-difference
+    outcome: not_reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:rate-other-metrics-no-difference
+    assumed: true
+    notes: The rates of the AD and RD medians in the brainstem-cerebellum also differ (AD 0.0270 in SCA2
+      and 0.0028 in controls, corrected p 0.023, 0.011 and 0.039; RD 0.0234 and 0.0039, corrected p 0.003,
+      0.001 and 0.005). RD is significant in every family under every deciding reading. The other 27 metrics
+      do not differ. Without CSF-like voxels none is significant in families a and c, and AD is in family
+      b, so the outcome rests on the masks. Table 1 has the same direction for AD and RD without significance.
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+      - Assumed that the unedited SynthSeg labels stand in for the paper's hand-edited FreeSurfer labels,
+        because they use the same label numbers and are the segmentation FreeSurfer itself ships. A variant
+        without voxels that look like CSF on the T1 image gives another outcome, stated in the notes.
+      - One patient (sub-SCA206) has 11 diffusion directions at follow-up, where the paper states 15.
+  - claim: srm-bc-md-median
+    outcome: reproduced
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: claim:srm-bc-md-median
+    measured: 1.191
+    assumed: true
+    notes: Under M5 c (adopted) the SRM is 1.19 for the change and 1.27 for the rate, both within tolerance.
+      The main reading gives 1.34 and 1.43, which would be not reproduced; M4 b (1.31) and M5 b (1.24)
+      are within tolerance for the change, M1 b and M2 are not. Leaving out one patient moves the main
+      value from 1.22 to 1.55. Without CSF-like voxels it is 1.08 and 1.10. The paper gives no formula
+      for the SRM. Question for the authors, is it the mean change over its standard deviation, and of
+      the change or of the yearly rate?
+    deviations:
+      - Regions come from SynthSeg 2.0 robust with no manual editing. The paper used FreeSurfer 5.3 and
+        edited brainstem and cerebellum by hand (S1 Appendix, last sentence of the text), which cannot
+        be repeated from the paper.
+      - Affine registrations use mutual information in SimpleITK in place of FSL FDT and FLIRT, BET is
+        the Python version brainextractor at threshold 0.5, and RESTORE is written in NumPy in place of
+        CAMINO.
+      - The paper does not give the noise level for RESTORE (Methods, DTI processing). The main one is
+        estimated from the residuals of a linear fit in the brain, the second from air; with the second,
+        outliers would be found in 40% of voxels. Both are run.
+      - Assumed that voxels with no value are left out of the MD, AD and RD histograms (reading c of M5).
+        The Methods say only that histograms are normalized over the total number of voxels (Histogram
+        analysis, paragraph 2), but Figure 3b shows MD and RD empty at 0, where counting them would put
+        2.6% of the controls' voxels for MD. The choice was made after the results of all readings were
+        seen.
+      - Assumed that the unedited SynthSeg labels stand in for the paper's hand-edited FreeSurfer labels,
+        because they use the same label numbers and are the segmentation FreeSurfer itself ships. A variant
+        without voxels that look like CSF on the T1 image gives another outcome, stated in the notes.
+      - One patient (sub-SCA206) has 11 diffusion directions at follow-up, where the paper states 15.
+      - The SRM is the mean change divided by its standard deviation, the usual definition; the paper
+        names it and gives no formula.
+  - claim: rate-clinical-no-correlation
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The dataset holds no triplet number, disease duration, IACRS or ICARS. participants.tsv has
+      group, age, gender and the days between visits only. The paper and its supplement give group means,
+      not values per patient.
+  - claim: srm-md-between-clinical-scales
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The IACRS and ICARS scores at the two visits are not in the dataset, nor per patient in the
+      paper or its supplement. The SRM of the MD median is in srm-bc-md-median.
+findings:
+  - kind: data_missing
+    severity: major
+    statement: 'The clinical data of the patients are not in the dataset: number of triplets, disease
+      duration, and the IACRS and ICARS scores at the two visits. participants.tsv has only group, age,
+      gender and the days between visits. Two of the paper''s findings cannot be tested.'
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: finding-no-clinical-data
+  - kind: other
+    about: data
+    severity: major
+    statement: The diffusion images of the two visits are not equivalent, which matters for any longitudinal
+      use. At the first visit part of the weighted signal in and around the head is cut to exactly zero
+      (median 11% of voxels in a central block have a zero, against 0.07% at the second), the weighted
+      signal of CSF relative to tissue is lower (0.35 against 0.42), and the MD of CSF is higher in 24
+      of 25 subjects, by 0.18 x 10^-3 mm2/s on average. The repetition time in the headers also varies
+      more at the first visit (9.15 to 9.70 s, against 9.37 to 9.50 s). Both groups show it. The README
+      and the paper describe one protocol, and the cause is not documented.
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: finding-visits-differ
+  - kind: data_missing
+    severity: minor
+    statement: The follow-up diffusion scan of sub-SCA206 has 11 weighted volumes, where every other scan,
+      the README and the paper have 15. Nothing in the dataset notes it.
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: finding-missing-directions
+  - kind: other
+    about: data
+    severity: minor
+    statement: The intervals between visits in participants.tsv do not give the paper's summary. Patients
+      have 3.40 +/- 0.56 years (2.11 to 4.01) where the paper states 3.6 +/- 0.7 (2.2 to 4.0), and controls
+      1.64 to 4.61 where it states 1.9 to 4.7. Three patients share an interval of 1372 days and two one
+      of 1169 days. Rates of change divide by these values.
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: finding-intervals
+  - kind: format_error
+    severity: minor
+    statement: The 50 T1w.json sidecars are one identical file that is not valid UTF-8 (a degree sign
+      stored as the byte 0xb0), so it is not valid JSON, and the archive's address for it answers with
+      an error 500. The file can be read from the archive's GitHub mirror. The diffusion images have no
+      sidecar.
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: finding-sidecars
+  - kind: other
+    about: data
+    severity: minor
+    statement: The diffusion images of three controls at follow-up do not cover the bottom of the cerebellum.
+      They miss 11% (sub-control07), 5% (sub-control03) and 4% (sub-control16) of the brainstem and cerebellum
+      seen on the T1 image, and 1% or less at baseline.
+    notebook: reproduce_mascalchi_2018.ipynb
+    output: finding-field-of-view
+  - kind: methods_unavailable
+    statement: The region masks, edited by hand, are neither shared nor described well enough to repeat,
+      and they decide the longitudinal results. With unedited automatic masks the MD, AD and RD medians
+      all rise faster in patients; with CSF-like voxels removed the baseline values come close to Table
+      1 but the faster rise of MD is no longer significant after correction. Could the authors share the
+      masks, or say how CSF between the cerebellar folia was treated?
+  - kind: methods_unavailable
+    statement: The paper does not say whether voxels of a region with no diffusion value are counted in
+      the histograms and medians. The Methods suggest that all are, and Figure 3b shows MD and RD empty
+      at 0. The choice decides the peak location tests and the SRM here. Which was done?
+  - kind: methods_unavailable
+    statement: The paper does not say over which comparisons the Holm-Bonferroni correction was made,
+      what noise level RESTORE was given, or how the standardised response mean was computed (from the
+      change or the yearly rate). Could the authors confirm these?
+  - kind: paper_inconsistency
+    statement: The abstract gives the peak heights of the diffusivities a unit of 10^-3 mm2/s/year. A
+      height of a normalized histogram is a fraction of voxels, as Figure 3 and Table 1 have it.
