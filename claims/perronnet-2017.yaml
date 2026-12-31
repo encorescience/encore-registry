@@ -41,6 +41,8 @@
 #   freedom of a one-way repeated measures ANOVA on 9 participants.
 # - The Figure 4 legend prints "p > 0.05" for the threshold the text gives as p < 0.05.
 # - The Results cite "Figure 5" for the post-hoc fMRI comparison that Figure 6 shows.
+# - The Discussion (paragraph 3) says the change of the NF features between consecutive NF runs was not
+#   significant, but the Results and Figure 9 give fMRI laterality in NF1 against NF3 as p = 0.0103.
 # - Figure 9 labels the laterality features "online"; the Methods say they are offline indices.
 # - The Methods say PSC values were standardized for the EEG tests too; the Figure 8 legend says ERD.
 #
@@ -67,6 +69,7 @@ claims:
   - test: second-level GLM, TASK > REST
     p: 0.05
     p_relation: "<"
+    corrected: family-wise error (FWE)
     n: 9 participants (after the exclusion in Offline analysis)
   criterion: >-
     Group map of TASK > REST for the MLOC run. From Methods, fMRI data analysis: SPM8-based pipeline
@@ -89,6 +92,27 @@ claims:
     depends on, is also not stated; the SPM8 default of 2 mm is a standard choice, and the acquired
     voxel size is shown as a variant.
   data: dataset
+- id: fig4-execution-imagery-similar
+  statement: >-
+    Motor execution and motor imagery in the three NF conditions activate similar networks at group
+    level.
+  source: >-
+    Results, fMRI data analysis, paragraph 1
+  quote: >-
+    Whole brain analysis of the contrast TASK revealed similar networks of activations during motor
+    execution and motor imagery with the unimodal and bimodal NF conditions.
+  criterion: >-
+    Group maps, participants, threshold, open details and their readings as in fig4-motor-execution,
+    for the MLOC run and each NF condition (Methods, fMRI data analysis). The paper gives no measure
+    of similarity and no test. The only evidence it prints is its lists of activated regions
+    (Results, fMRI data analysis, paragraph 2), in which the premotor cortex is the one region named
+    for motor execution and for all three NF conditions. Reproduced when the premotor cortex holds
+    suprathreshold voxels in all four maps; partially reproduced when it does in the MLOC map and in
+    one or two of the NF maps; not reproduced otherwise. This rule is a reading of the word
+    "similar", and an outcome under it is marked as resting on an assumption. The overlap of the
+    MLOC map with each NF map, and the activation of M1, SMA and cerebellum in each map, are
+    reported and do not decide the outcome.
+  data: dataset
 - id: fig4-all-nf-premotor-sma
   statement: >-
     Motor imagery with neurofeedback activates the left and right premotor cortex and the left and
@@ -102,6 +126,7 @@ claims:
   - test: second-level GLM, TASK > REST
     p: 0.05
     p_relation: "<"
+    corrected: family-wise error (FWE)
     n: 9 participants
   criterion: >-
     Group maps, participants, threshold, open details and their readings as in fig4-motor-execution,
@@ -125,6 +150,7 @@ claims:
   - test: second-level GLM, TASK > REST
     p: 0.05
     p_relation: "<"
+    corrected: family-wise error (FWE)
     n: 9 participants
   criterion: >-
     Group maps, participants, threshold, open details and their readings as in fig4-motor-execution,
@@ -167,8 +193,8 @@ claims:
   data: dataset
 - id: fig4-bimodal-more-widespread
   statement: >-
-    Group activations are larger and more widespread during EEG-fMRI-NF than during EEG-NF or
-    fMRI-NF.
+    Judged by eye on the group maps, activations are larger and more widespread during EEG-fMRI-NF
+    than during EEG-NF or fMRI-NF.
   source: >-
     Figure 4 legend
   quote: >-
@@ -266,6 +292,9 @@ claims:
     (Methods, fMRI data analysis). Reproduced when none is significant, not reproduced when any is.
     The mean differences, the standard deviation of each condition and the repeated measures ANOVA
     the Methods name are reported.
+    The paper gives no measure or limit for "high variability". In Figure 5 the standard deviation
+    is larger than the mean in each condition, so whether that holds is reported, and it does not
+    decide the outcome.
   data: dataset
 - id: fig5-eeg-nf-right-m1-negative
   statement: >-
@@ -324,15 +353,17 @@ claims:
   criterion: >-
     Post-hoc fMRI measure, from Methods, fMRI data analysis. For each participant a GLM is run on
     the concatenation of MI_pre, the three NF runs and MI_post (only the NF runs for a participant
-    without MI_pre), and the ROI is a 3 x 3 x 3 voxel box around the maximum of the T-map (TASK >
-    REST, p < 0.05 FWE corrected, k > 10), constrained to the left motor area. In each run the
+    without MI_pre), and the ROI is a 3 x 3 x 3 box around the maximum of the T-map (TASK > REST, p <
+    0.05 FWE corrected, k > 10), constrained to the left motor area. The paper prints no unit for
+    the box; it is read as voxels, the unit of the M1 ROI in Methods, Protocol. In each run the
     registered signal is high-pass filtered (100 s), averaged in the ROI and turned into percent
     signal change (Broi(v) - m)/m, with m the mean of Broi over the run, then averaged over the last
     six volumes of each task block and over blocks. The test is a one-way repeated measures ANOVA
     over A, B and C on 9 participants. Reproduced when p < 0.05 for the condition effect; partially
     reproduced when p is from 0.05 to below 0.1 (the band Figure 9 calls a tendency); not reproduced
     otherwise. The printed p fits degrees of freedom (2, 16), those of this design, and not the
-    printed (2, 8). Open details. (1) The excluded participant, readings as in fig4-motor-execution.
+    printed (2, 8). It is also the p without a sphericity correction, and the paper mentions none, so
+    none is applied. Open details. (1) The excluded participant, readings as in fig4-motor-execution.
     (2) The left motor area. Readings are (a) the left precentral gyrus, (b) the left precentral
     gyrus with the left premotor cortex and left SMA, as the group maps peak there. (3) Spatial
     smoothing of the signal averaged in the ROI, called only "registered". Readings are (a)
@@ -342,8 +373,9 @@ claims:
     (b) within each participant over that participant's runs. Standardizing within each condition is
     not a reading, as it would make every condition mean zero. (5) The model of the concatenated
     runs. A separate baseline and high-pass filter for each run, with the regressors of the
-    first-level GLM, is a standard choice. A participant with no voxel above the threshold takes the
-    unthresholded maximum in the same area, and is reported.
+    first-level GLM, is a standard choice. (6) A participant with no voxel above the threshold. The
+    paper does not mention the case. If it occurs, the unthresholded maximum in the same area is
+    used, which is a choice the paper does not make, and the participant is reported.
   data: dataset
 - id: fig6-bimodal-above-eeg-nf
   statement: >-
@@ -546,8 +578,9 @@ claims:
     meant, and the measure is the mean of NF3 minus that of NF1, which has the sign of the linear
     trend over three runs. The tests are the two-sided paired t-tests between the runs at p < 0.05
     (Methods, EEG data analysis). Reproduced when NF3 is above NF1 and no pair of runs differs
-    significantly; partially reproduced when NF3 is significantly above NF1; not reproduced
-    otherwise. Figure 9 gives NF1 against NF2 as a tendency (p < 0.1), which is reported.
+    significantly; partially reproduced when NF3 is above NF1 and any pair of runs differs
+    significantly; not reproduced otherwise. Figure 9 gives NF1 against NF2 as a tendency (p < 0.1),
+    which is reported.
   data: dataset
 - id: fig7-eeg-laterality-no-condition-difference
   statement: >-
@@ -567,6 +600,9 @@ claims:
     Reproduced when none is significant, not reproduced when any is. The mean differences, the
     standard deviation of each condition and the repeated measures ANOVA the Methods name are
     reported.
+    The paper gives no measure or limit for "high variability". In Figure 7 the standard deviation
+    is larger than the mean in each condition, so whether that holds is reported, and it does not
+    decide the outcome.
   data: dataset
 - id: discussion-asymmetric-tendency
   statement: >-
@@ -617,7 +653,8 @@ claims:
     Post-hoc EEG measure, from Methods, EEG data analysis. The EEG is cleaned as in
     fig7-eeg-laterality-nf2. For each participant CSP filters that best separate mu power between
     rest and NF blocks are computed on the concatenation of MI_pre, the three NF runs and MI_post
-    (only the NF runs for a participant without MI_pre), on 18 channels (C3, C4, FC1, FC2, CP1, CP2,
+    (only the NF runs for a participant without MI_pre, and so also for the one whose MI_pre and
+    MI_post EEG was lost, a case the paper does not describe), on 18 channels (C3, C4, FC1, FC2, CP1, CP2,
     FC5, FC6, CP5, CP6, C1, C2, FC3, FC4, CP3, CP4, C5, C6). If the eigenvalue of the filter that
     maximizes rest power is greater than the inverse of the eigenvalue of the filter that maximizes
     NF power, the first filter is used and the measure is (REST - bandpower)/REST; otherwise the
@@ -634,7 +671,9 @@ claims:
     of the claims that use this measure, readings as in fig6-anova-condition. The eigenvalues are
     read as ratios of rest to NF variance, the only form in which one is compared with the inverse
     of the other. Normalizing each block's covariance by its trace or not is a detail the paper
-    leaves out; the unnormalized average is used as a standard choice and the other is shown.
+    leaves out; the unnormalized average is used as a standard choice and the other is shown. (5)
+    The length of data each periodogram is taken on. Readings are (a) each 1 s segment of the
+    cleaned data, the only length the offline Methods give, (b) the 2 s window of the online index.
   data: dataset
 - id: fig8-posthoc-eeg-no-difference
   statement: >-
@@ -863,7 +902,8 @@ claims:
 - id: questionnaire-equal-attention
   statement: >-
     Eight of ten participants paid the same attention to both dimensions of the bimodal feedback,
-    and the other two looked more at the one that was harder for them to control.
+    and the other two looked more at the one that was harder for them to control (EEG for one, fMRI
+    for the other).
   source: >-
     Results, Questionnaire
   quote: >-
@@ -880,7 +920,9 @@ claims:
     tolerance: 0
     unit: participants
   criterion: >-
-    Reproduced when both counts match; partially reproduced when one does. Counted from the
+    Reproduced when both counts match; partially reproduced when one does. Which dimension each of
+    the two looked at more (EEG for one, fMRI for the other in the paper) is reported and does not
+    decide the outcome. Counted from the
     questionnaire answers of all 10 participants (Results, Questionnaire). The counts are whole
     numbers of people, so the tolerance is zero. The paper gives neither the wording of the
     questions nor the answer scale. If the dataset holds answers on a scale, the readings for a
@@ -905,3 +947,44 @@ claims:
     answers on a scale, the readings for a "yes" are (a) any answer on that side of the midpoint,
     (b) the scale's own label for it.
   data: dataset
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the equations in the article's XML at PubMed Central and the images of
+    Figures 4 to 9 there. Every t and p in Figure 9 that the file records was confirmed, including the
+    eight the checker does not find in the text, and so were the bar heights the criteria quote.
+  - Opening comment, added a slip that was not listed. The Discussion says no change of the NF features
+    between runs was significant, against p = 0.0103 for fMRI laterality in NF1 against NF3.
+  - fig4-execution-imagery-similar, new claim. The first finding of the Results (similar networks for
+    execution and imagery) had none.
+  - fig4-motor-execution, fig4-all-nf-premotor-sma and fig4-fmri-feedback-right-network, the FWE
+    correction the paper prints with p < 0.05 was missing from the statistics; added.
+  - fig4-bimodal-more-widespread, the statement left out that the paper judges this by eye ("visually");
+    added.
+  - fig5-fmri-laterality-no-condition-difference and fig7-eeg-laterality-no-condition-difference, the
+    statement includes high variability but the criterion did not say how it counts. It now says the
+    paper gives no measure and that it does not decide the outcome.
+  - fig6-anova-condition, the box was given in voxels as if printed, but the paper gives no unit; said so.
+    The fallback for a participant with no voxel above the threshold is not in the paper; now marked as
+    a choice. Noted that no sphericity correction is mentioned and that the printed p fits none.
+  - fig7-eeg-laterality-improves-ns, a rise from NF1 to NF3 with another pair of runs differing
+    significantly counted as not reproduced although the direction holds; now partially reproduced.
+  - fig9-posthoc-eeg-nf-above-zero, the length of data for the periodogram is open in the Methods and was
+    not named; added with readings. Also said which runs the CSP uses for the participant whose MI_pre
+    and MI_post EEG was lost, which the paper does not describe.
+  - questionnaire-equal-attention, added that the harder dimension was EEG for one participant and fMRI
+    for the other, as the Results say.
+  - Not settled, fig4-execution-imagery-similar, the paper gives no measure of similarity, so the decision
+    rule is a reading of its region lists.
+  - Not settled, fig5-fmri-laterality-nf1, the Results and Figure 9 give t(8) = 4.4832 and the Figure 5
+    legend t(8) = 4.1067. Both are recorded, and both are significant.
+  - Not settled, fig7-eeg-laterality-nf2, the printed p = 0.0441 does not belong to t(8) = 2.3389, whose
+    two-sided p is 0.048. Both are below 0.05.
+  - Not settled, the bipolar derivation, the rule for removing motion segments, the scope of the
+    z-scoring, the left motor area and the group model are open in the paper. The criteria name the
+    readings.
+  - Not claimed, Figure 9 also gives the post-hoc EEG and fMRI values of NF1, NF2 and NF3 as each above
+    zero. The text does not state it, and these are the same runs as in the two claims by condition.
