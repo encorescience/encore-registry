@@ -23,7 +23,7 @@ four sound categories in six training blocks, 30 with an information-integration
 | No region differs between the groups in overall feedback activation | Reproduced |
 | Correct feedback activates the bilateral putamen and head of the caudate more than incorrect feedback in both groups | Reproduced |
 | No region differs between the groups in the correct minus incorrect feedback contrast | Reproduced |
-| The change of feedback activation over blocks differs between the groups in a corticostriatal network of frontal, parietal, occipital and striatal regions | Reproduced (assumption) |
+| The change of feedback activation over blocks differs between the groups in a corticostriatal network of frontal, parietal, occipital and striatal regions | Partially reproduced (assumption) |
 | Feedback activation in the bilateral STG, IPL and PreCG decreases over training blocks in both groups | Partially reproduced (assumption) |
 | The change of feedback activation over blocks differs between the groups in the caudate, putamen, IFG, IPL and PreCG | Partially reproduced (assumption) |
 | No ROI shows a main effect of group in feedback activation | Reproduced (assumption) |
@@ -35,11 +35,11 @@ four sound categories in six training blocks, 30 with an information-integration
 | The neural representation of perceptual category distance changes over blocks, across groups, in bilateral frontoparietal regions, the SMA and the PCC | Not reproduced |
 | The left dorsal PreCG and left anterior IPL represent perceptual category distance more robustly in II than in RB learners across blocks | Reproduced |
 | The change of neural representation over blocks differs between the groups in the left STG and the left triangular IFG | Not reproduced |
-| In the left STG and left triangular IFG the representation increases over training in II learners and decreases in RB learners | Reproduced (assumption) |
+| In the left STG and left triangular IFG the representation increases over training in II learners and decreases in RB learners | Partially reproduced (assumption) |
 | Representations in the left STG and left IFG emerge faster (steeper slope over block pairs) in II than in RB learners | Not reproduced |
-| In II learners stronger neural representations in the left STG and left triangular IFG go with higher accuracy in the middle and late blocks | Not reproduced (assumption) |
+| In II learners stronger neural representations in the left STG and left triangular IFG go with higher accuracy in the middle and late blocks | Partially reproduced (assumption) |
 | The correlation between neural representation and accuracy in II learners grows over training | Partially reproduced (assumption) |
-| In RB learners the neural representations in the left STG and left triangular IFG are not correlated with accuracy | Reproduced (assumption) |
+| In RB learners the neural representations in the left STG and left triangular IFG are not correlated with accuracy | Not reproduced (assumption) |
 | In II learners the neural representation of perceptual category distance increases over training, like the learning curve, in a fronto-temporoparietal network | Not reproduced (assumption) |
 | In II learners no region shows a decreasing or an inverted-U pattern of neural representation | Reproduced |
 | In RB learners the neural representation of perceptual category distance decreases over training in the bilateral STG and the left middle occipital cortex | Not reproduced |
@@ -50,16 +50,17 @@ four sound categories in six training blocks, 30 with an information-integration
 
 The behaviour gives the paper's accuracy statistics exactly. The activation maps agree in the main. Of the
 similarity analysis, the group difference in the left precentral and parietal cortex is found, and the changes over training
-mostly do not survive the cluster correction. The deposited maps use cluster extents far below what that correction asks for here.
+mostly do not survive the cluster correction. The deposited maps use cluster extents that 23 to 80% of null datasets reach here.
+Coverage of the group mask explains a few of the missing regions; in most the effect is weak.
 The reasons and the differences from the paper's method are in
 [`attempts/feng-2021-01.yaml`](../../attempts/feng-2021-01.yaml).
 
 Checks of the data that passed. All 420 images are present and none is deposited twice. The events files agree with the
 behaviour table, each block holds every sound once, accuracy follows from response and category, the sound parameters follow from
-the authors' generator, and the images and events share a clock.
+the authors' generator, and the images and events share a clock. The normalized images overlap the template evenly over participants and groups.
 
-- `reproduce_feng_2021.ipynb`: the analysis, from the raw images. It takes about 45 minutes on four CPUs and up to 2 GB per process.
+- `reproduce_feng_2021.ipynb`: the analysis, from the raw images. It takes about 20 minutes on four CPUs and up to 2 GB per process.
 - `ds003764.py`: streaming the pinned snapshot, the events, the sounds, the atlas and the template.
 - `behaviour.py`: the mixed model, the perceptual distances and the strategy models.
 - `imaging.py`: realignment to single-trial maps and the searchlight, compiled with numba.
-- `groupstats.py`: factorial models, cluster correction by random-field theory and the region rule.
+- `groupstats.py`: factorial models, cluster correction by random-field theory, its check by permutation, and the region rule.

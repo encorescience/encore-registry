@@ -7,6 +7,9 @@
   (290 for six blocks, 232 for five windows; O6a). subject=False has group and block cells only (O6b).
 - Both error models test the group effect on the same error as the block effect, which is not an error between
   participants. OneSample with g is the two-sample t-test on participants' means.
+- permuted: the largest cluster of each effect when group labels are permuted or participants' changes over blocks
+  change sign. It gives the extent for cluster FWER 0.05 without the random-field formula, and keeps the variation
+  between participants. A check of the correction, not the paper's method.
 - The region rule (claims file, header) uses AAL2. The names map to AAL2 regions as REG lists. IFG is the opercular,
   triangular and orbital parts (IFG_Orb_2), MFG is Frontal_Mid_2, medial SFG/ACC is Frontal_Sup_Medial and
   Cingulate_Ant, dmPFC is Frontal_Sup_Medial. A Table 1 cluster is the AAL2 region that holds, or is nearest to, its peak."""
@@ -113,18 +116,18 @@ class Atlas:
     def name(s, c): return s.names[int(s.vol[tuple(s.near[(slice(None), *c["peak"])])])]
     def mm(s, c): return tuple(int(v) for v in np.round(ap(GA, np.array([c["peak"]], float))[0]))
     def hits(s, clusters, key, sign=None):
-        """Regions with voxels in a surviving cluster. sign: a map whose mean must be positive over the overlap."""
-        o = []
+        """Regions with voxels in a surviving cluster, with their number. sign: a map whose mean must be positive over the overlap."""
+        o = {}
         for n, ks in s.regions(key).items():
-            r = np.isin(s.vol, ks)
-            if any((c["vox"] & r).any() and (sign is None or sign[c["vox"] & r].mean() > 0) for c in clusters): o.append(n)
+            r = np.isin(s.vol, ks); k = [int((c["vox"] & r).sum()) for c in clusters if (c["vox"] & r).any() and (sign is None or sign[c["vox"] & r].mean() > 0)]
+            if k: o[n] = sum(k)
         return o
     def line(s, tag, clusters, key=None, sign=None):
-        """Print a row: surviving clusters, their sizes and the regions of the rule that were found."""
-        h = s.hits(clusters, key, sign) if key else []; t = f"  {tag:<44s} clusters {len(clusters):2d}, voxels {[c['k'] for c in clusters][:5]}"
-        print(t+(f"; {len(h)}/{len(s.regions(key))} {' '.join(h)}" if key else "")); return h
-    def table(s, clusters, n=6):
-        for c in clusters[:n]: print(f"      {c['k']:5d} voxels, cluster p {c['p']:.4f}, peak {c['stat']:.2f} at {s.mm(c)} {s.name(c)}")
+        """Print a row: surviving clusters, their sizes and the regions found, each with its number of overlapping voxels."""
+        h = s.hits(clusters, key, sign) if key else {}; t = f"  {tag:<44s} clusters {len(clusters):2d}, voxels {[c['k'] for c in clusters][:5]}"
+        print(t+(f"; {len(h)}/{len(s.regions(key))} {' '.join(f'{n}({k})' for n, k in h.items())}" if key else "")); return h
+    def table(s, clusters, n=6, key=None):
+        for c in clusters[:n]: h = s.hits([c], key) if key else {}; print(f"      {c['k']:5d} voxels, cluster p {c['p']:.4f}, peak {c['stat']:.2f} at {s.mm(c)} {s.name(c)}"+("; overlap "+" ".join(f"{a}({b})" for a, b in h.items()) if h else ""))
 class Group:
     """Maps of all participants with the voxels that enter the group tests. maps(Y): Y participants x ... x template
     brain voxels, returned on the mask: "complete" (voxels with data in all 60, main) or "54+" (at least 54, a
@@ -138,6 +141,28 @@ class Group:
                 m = np.nanmean(Y[s.g == a], 0)
                 for i in np.flatnonzero(s.g == a): q = ~np.isfinite(Y[i]); Y[i][q] = m[q]
         M = np.zeros(int(np.prod(GSH)), bool); M[s.br[k]] = 1; return Y, M.reshape(GSH)
+def permuted(Y, g, mask, what, p, seed, n=500, w=None, subject=True):
+    """The largest cluster of each of n null datasets. what: "group", "inter" and "slope" permute the group labels,
+    "block" and "pattern" (one group, t of weights w) flip the sign of participants' deviations from their own mean."""
+    rng = np.random.default_rng(seed); N, K, V = Y.shape; Y = Y.astype(np.float32); m = Y.mean(1); W = Y-m[:, None]; ssw = (W**2).sum((0, 1)); W = W.reshape(N, -1); o = np.zeros(n, int); g = np.asarray(g)
+    w = None if w is None else np.asarray(w, float); lo = [slice(a.min(), a.max()+1) for a in np.nonzero(mask)]; box = mask[tuple(lo)]; v = np.zeros(box.shape)
+    if what == "slope": C = np.tensordot(Y, w/(w@w), (1, 0)); sc = (C**2).sum(0)
+    for i in range(n):
+        flip = what in ("block", "pattern"); q = g if flip else rng.permutation(g); s = rng.choice([-1., 1.], N) if flip else np.ones(N)
+        if what == "pattern":
+            M = (s@W/N).reshape(K, V); df = (N-1)*K; ms = (ssw-N*(M**2).sum(0)+K*((m-m.mean(0))**2).sum(0))/df; st = w@M/np.sqrt(ms*(w@w)/N); u = stats.t.isf(p, df)
+        else:
+            A = np.stack([(q == a)/np.sum(q == a) for a in (0, 1)]); k = np.bincount(q); r = (1/k).sum()
+            if what == "slope":
+                c = A@C; st = (c[0]-c[1])/np.sqrt((sc-(k[:, None]*c**2).sum(0))/(N-2)*r); u = stats.t.isf(p, N-2)
+            else:
+                M = ((A*s)@W).reshape(2, K, V); e = ssw-(k[:, None, None]*M**2).sum((0, 1)); df = (N-2)*(K-1); gm = A@m
+                if not subject: e = e+K*((m-gm[q])**2).sum(0); df = (N-2)*K
+                ms = e/df; u = stats.f.isf(p, 1, df)
+                if what == "group": st = (gm[0]-gm[1])**2/(ms*r/K)
+                else: c = np.tensordot(w, M.mean(0) if what == "block" else (M[0]-M[1])/2, 1); st = c*c/(ms*r/4*(w@w))
+        v[box] = st; l, z = ndi.label(v > u, G18); o[i] = np.bincount(l.ravel())[1:].max() if z else 0
+    return o
 def volume(v, m): o = np.zeros(m.shape); o[m] = v; return o
 def roi_anova(Y, g, subject):
     """Group x block ANOVA of a participants x 6 table with F on 348 residual df. Not used for the mixed model."""

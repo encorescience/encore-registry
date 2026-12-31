@@ -3,7 +3,8 @@
 Where the methods come from:
 - lme: fixed effects group, block (factor of six levels) and interaction, F tests with 348 residual degrees of
   freedom (claims file, Behavioural LME). REML. The random effects are open (O2): an intercept, or an intercept and
-  a block slope, per participant.
+  a block slope, per participant. numeric=True takes the block as the centred number 1 to 6, the Methods' coding, with
+  356 residual degrees of freedom.
 - perceptual_rdm: standardized Euclidean distance on the two modulation frequencies. log=True is the Methods'
   (Behavioral data modeling, paragraph 2); log=False is what the deposited RDM_II.mat and RDM_RB.mat hold.
 - strategies: Methods, Model-Based Analyses. Each trial's percept is the stimulus plus isotropic Gaussian noise
@@ -34,12 +35,13 @@ def perceptual_rdm(sounds, log=True):
     """Condensed distances (780 pairs) between a structure's 40 sounds."""
     x = sounds[["spectral", "temporal"]].values; return pdist(np.log(x) if log else x, "seuclidean")
 
-def lme(Y,g,slope=False,coding="sum"):
+def lme(Y,g,slope=False,coding="sum",numeric=False):
     """Y sub x 6, g 0/1. REML LME, F with 348 residual df."""
     n,k=Y.shape; t=np.arange(1,k+1)-(k+1)/2
     Z=np.c_[np.ones(k),t] if slope else np.ones((k,1))
     C=np.eye(k)[:,1:].copy()
-    if coding=="sum": C=np.vstack([np.eye(k-1),-np.ones(k-1)])
+    if numeric: C=t[:,None]
+    elif coding=="sum": C=np.vstack([np.eye(k-1),-np.ones(k-1)])
     G=(np.where(g==1,-1.,1.) if coding=="sum" else (g==1).astype(float))
     X=np.stack([np.c_[np.ones(k),np.full(k,a),C,a*C] for a in G]); p=X.shape[2]
     def parts(th):
@@ -52,7 +54,7 @@ def lme(Y,g,slope=False,coding="sum"):
         return ll,be,A,s2
     best=min((minimize(lambda th:parts(th)[0],x0,method="Nelder-Mead",options=dict(maxiter=4000,xatol=1e-7,fatol=1e-9)) for x0 in (([-.5,0,-1.5],[0,0,-3],[0,-.1,-1]) if slope else ([-.5],[0.]))),key=lambda r:r.fun)
     _,be,A,s2=parts(best.x); cov=np.linalg.inv(A)*s2; out={}
-    for nme,ix in (("group",[1]),("block",range(2,k+1)),("inter",range(k+1,2*k))):
+    for nme,ix in (("group",[1]),("block",range(2,2+C.shape[1])),("inter",range(2+C.shape[1],p))):
         ix=list(ix); F=be[ix]@np.linalg.solve(cov[np.ix_(ix,ix)],be[ix])/len(ix); out[nme]=(F,stats.f.sf(F,len(ix),n*k-p))
     return out
 
@@ -121,6 +123,8 @@ def likelihood(m,p,x,y,r,GX,GW,K):
         A=np.array([[a1,-a2],[a1,a2],[-a1,-a2],[-a1,a2]]); B=np.array([[-1.,1.],[-1.,-1.],[1.,1.],[1.,-1.]]); C=np.array([[-b1,b2],[-b1,-b2],[b1,b2],[b1,-b2]])
         return nll_poly(x,y,r,A,B,C,s,GX,GW)
     if m==7: U=np.array([[p[0],p[1]],[p[2],p[3]],[p[4],p[5]],[p[6],p[7]]]); s=math.exp(p[8])
+    elif m==10: U=np.array([[.26,.505],[p[0],p[1]],[p[2],p[3]],[.76,.505]]); s=math.exp(p[4])
+    elif m==11: U=np.array([[.33,.68],[p[0],p[1]],[p[2],p[3]],[.68,.33]]); s=math.exp(p[4])
     elif m==8: U=np.array([[.26,.505],[p[0],p[1]],[p[2],p[3]],[.76,p[4]]]); s=math.exp(p[5])
     else: U=np.array([[.33,.68],[p[0],p[1]],[p[2],p[3]],[.68,p[4]]]); s=math.exp(p[5])
     U[:,1]*=K
@@ -184,6 +188,14 @@ def fit_block(x, y, r, group, stretch):
     """Every model's (-2 ln L, parameters, BIC) for one learner and block. x temporal and y spectral coordinates (0 to
     1), r responses 1 to 4. `group` only sets the unit that the MDC holds fixed and its starting points."""
     return fit_all(x, y, r, ORDERS, "rb" if group else "ii", stretch)
+def mdc(x, y, r, unit, stretch=1., five=False):
+    """Variants of the minimum distance model, (-2 ln L, parameters, BIC). unit "ii" or "rb": the structure whose category
+    means place the fixed unit. five: two units fixed, which leaves five parameters, as many as the deposited fit table
+    gives its Grid/SPC model."""
+    U = {"ii": np.array([[.26,.505],[.505,.75],[.505,.26],[.76,.505]]), "rb": np.array([[.33,.68],[.68,.68],[.33,.33],[.68,.33]])}[unit]
+    cen = np.array([[np.mean(x[r==k]), np.mean(y[r==k])] if (r==k).any() else [.5,.5] for k in (1,2,3,4)]); y = y*stretch
+    S = [[*u.ravel()[2:6], *([] if five else [u[3,1]]), s] for u in (U, cen) for s in SG]+[[.6,.6,.6,.4,*([] if five else [.5]),s0],[.4,.6,.4,.4,*([] if five else [.5]),s0]]
+    v = best((10 if five else 8)+(unit == "rb"), S, x, y, r, 700, stretch); k = 5 if five else 6; return v, k, v+k*math.log(len(r))
 def strategy(fit, legend=False):
     k = min((k for k in fit if not (legend and k in NOT_IN_LEGEND)), key=lambda k: fit[k][2]); return CLASS.get(k, "RB"), k
 def multinomial(counts):

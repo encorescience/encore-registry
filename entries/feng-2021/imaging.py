@@ -13,7 +13,10 @@ The paper used SPM12 (MATLAB). Each step below follows the Methods, with an equi
   trial's sound and one for all other events (Methods, stRSA, paragraph 2, "LSS").
 - Searchlight: the t maps of a sound averaged over the two blocks of a window, radius 3 voxels, 1 - Pearson, Spearman
   with the perceptual RDM, Fisher z. The averaging and the radius are those of the authors' code in the dataset,
-  derivatives/stRSA_codes/stRSA_sl_LSS.m (O7a, O8a).
+  derivatives/stRSA_codes/stRSA_sl_LSS.m (O7a, O8a). Radius 3 is also the radius whose mean count is nearest the
+  paper's 90 (O8b), which subject() checks against 8 and 10 as the squared radius. Two readings are returned beside it:
+  all 80 trials of a window with the perceptual RDM repeated, same-sound pairs at distance 0 (O7b), and single blocks
+  in place of windows (O6d).
 - Assumptions: the gray-matter mask is P(GM) > 0.2. The scan-to-scan composite movement is the largest displacement of
   six points on the head's box (as the ART toolbox does). Global mean and SD are taken per run.
 - Standard choices that cannot change a result: 16 bins per TR, sampling at bin 8 (SPM defaults), optimizer settings.
@@ -24,6 +27,7 @@ import math, resource, time, warnings
 from concurrent.futures import ThreadPoolExecutor
 import nibabel as nib
 import numpy as np
+import pandas as pd
 from numba import njit
 from scipy import ndimage as ndi
 from scipy.optimize import minimize
@@ -251,7 +255,7 @@ def segment(t, P):
         if it in (3, 6, 9):
             e = np.zeros(t.shape, np.float32); e[b] = (post*mu[:, None]).sum(0); q = np.zeros_like(e); q[b] = 1/sd.mean()**2
             B = gf(X*e)/np.maximum(gf(e*e*b), 1e-6); B = np.clip(B, .3, 3); B[~b] = 1
-    o = np.zeros_like(P); o[:, b] = post*np.minimum(P[:, b].sum(0), 1); return o, mu
+    o = np.zeros_like(P); o[:, b] = post*np.minimum(P[:, b].sum(0), 1); return o, mu, X/B
 
 # ---------------------------------------------------------------- first level
 def hrf(dt):
@@ -329,6 +333,7 @@ def searchlight(T, idx, ijk, off, M):
             out[w, :, c] = np.arctanh(rdm_fit(P, M))
     return out, size
 def ball(r): q = np.arange(-int(r), int(r)+1); g = np.stack(np.meshgrid(q, q, q, indexing="ij"), -1).reshape(-1, 3); return g[(g**2).sum(1) <= r*r+1e-9]
+def ball_volume(q): g = np.indices((7, 7, 7))-3; return ((g**2).sum(0) <= q).astype(int)
 def nconv(v, m, c, thr=.5):
     """Trilinear samples of a masked map, renormalized by the mask; NaN where the mask covers less than thr."""
     w = tri(m, c); s = tri(v, c)
@@ -353,7 +358,10 @@ def subject(s, links, ev, rdm, tp, gmthr=.2, zs=False):
     T=np.asarray(im[6].dataobj,dtype="f4"); aT=im[6].affine; A=affine_fit(tp["F3"],A3,tp["W"],T,aT); u=diffeo(tp["F3"],A3,tp["W"],T,aT,A)
     us=lambda x: x+np.stack([tri(u[...,a],ap(np.linalg.inv(A3),x)) for a in range(3)],1)
     B=tp["B3"]>.5; n3=tri(ndi.gaussian_filter(T,1.2),ap(np.linalg.inv(aT)@A,us(G3))).reshape(SH3); q0=np.corrcoef(n3[B],tp["F3"][B])[0,1]
-    g2=grid(tp["sh"],tp["a"]); t2=tri(T,ap(np.linalg.inv(aT)@A,us(g2))).reshape(tp["sh"]); post,mu=segment(t2,tp["P"])
+    g2=grid(tp["sh"],tp["a"]); t2=tri(T,ap(np.linalg.inv(aT)@A,us(g2))).reshape(tp["sh"]); post,mu,t2=segment(t2,tp["P"])
+    # agreement with the template, from intensity alone (no tissue prior): gray and white matter cut midway between the class means
+    b2=tp["P"].sum(0)>.5; cut=(mu[2]+mu[0])/2,(mu[0]+mu[1])/2; dice=lambda a,b: float(2*(a&b).sum()/(a.sum()+b.sum()))
+    dg,dw=dice(b2&(t2>cut[0])&(t2<cut[1]),b2&(tp["P"][0]>.5)),dice(b2&(t2>=cut[1]),b2&(tp["P"][1]>.5))
     affs=[i.affine for i in im[:6]]; ae=affs[0]; runs=[np.asarray(i.dataobj) for i in im[:6]]; R=realign(runs,affs)
     a1=aT.copy(); a1[:3,:3]*=2; T2=ndi.gaussian_filter(T,.8,truncate=2.5)[::2,::2,::2]; Tb=T2*(tri(tp["B3"],ap(np.linalg.inv(A3),invert(u,A3,ap(np.linalg.inv(A),grid(T2.shape,a1))))).reshape(T2.shape)>.4)
     C,nmi,cx,zfit=coreg(runs[0][...,::8].mean(3).astype("f4"),ae,Tb,a1,zscale=zs)
@@ -361,6 +369,9 @@ def subject(s, links, ev, rdm, tp, gmthr=.2, zs=False):
     xe=grid(runs[0].shape[:3],ae); y=invert(u,A3,ap(np.linalg.inv(A)@C,xe)); ia=np.linalg.inv(tp["a"])
     gm=tri(ndi.gaussian_filter(post[0],3.5/2.3548/2),ap(ia,y)).reshape(runs[0].shape[:3]); br=tri(ndi.gaussian_filter(tp["P"].sum(0),.7),ap(ia,y)).reshape(gm.shape)>.5
     c3=ap(np.linalg.inv(ae)@np.linalg.inv(C)@A,us(GX3))
+    # normalized mean EPI, and its own brain mask (intensity) against the template's inside the EPI's field of view
+    me=np.mean([r[...,::8].mean(3) for r in runs[:1]],0).astype("f4"); em=ndi.binary_fill_holes(ndi.binary_opening(prep_epi(me)>.3)); view=tri(np.ones(me.shape,"f4"),c3)>.5
+    de=dice((tri(em.astype("f4"),c3)>.5)&view,(tp["bm"]>.5)&view); look=[tri(me,c3).reshape(GSH),tri(ndi.gaussian_filter(T,1.),ap(np.linalg.inv(aT)@A,us(GX3))).reshape(GSH)]
     sh=gm.shape; fw=6/2.3548/np.linalg.norm(ae[:3,:3],axis=0); dil=ndi.binary_dilation(br,iterations=4); Ys=[];Yu=[];gl=[]; ref=None
     nb=int(br.sum()); mn=np.full(nb,1e9,"f4"); av=np.zeros(nb)
     for r,(d,a) in enumerate(zip(runs,affs)):
@@ -387,14 +398,16 @@ def subject(s, links, ev, rdm, tp, gmthr=.2, zs=False):
         tr,_=lss(Yu[r][:,inb]*g0,on,np.r_[on,fb],N); tt.append(tr[np.argsort(e["item"])])   # sound order 1 to 40
     tt=np.array(tt); bad=~np.isfinite(tt).all((0,1)); tt[:,:,bad]=0
     W5=np.stack([(tt[w]+tt[w+1])/2 for w in range(5)]); Mo=np.stack([rdm[k] for k in ("log","raw")]).astype("f4"); z5,size=searchlight(np.ascontiguousarray(W5.transpose(2,0,1)).astype(np.float32),idx,ijk,ball(3),Mo)
+    W80=np.stack([np.concatenate([tt[w],tt[w+1]]) for w in range(5)]); M80=np.stack([rdm[k] for k in ("log80","raw80")]).astype("f4"); z80,_=searchlight(np.ascontiguousarray(W80.transpose(2,0,1)).astype(np.float32),idx,ijk,ball(3),M80)
+    z6,_=searchlight(np.ascontiguousarray(tt.transpose(2,0,1)).astype(np.float32),idx,ijk,ball(3),Mo); radii={q: float(np.mean(ndi.convolve(M.astype(int),ball_volume(q),mode="constant")[M])) for q in (8,9,10)}
     mm=M.astype("f4")
     def tomni(v): f=np.zeros(sh,"f4"); f[M]=v; return nconv(f,mm,c3,.3)
-    BE=np.stack([[tomni(np.nan_to_num(v)) if np.isfinite(v).any() else np.full(len(c3),np.nan,"f4") for v in b] for b in beta]); RS=np.stack([[tomni(v) for v in w] for w in z5])
+    BE=np.stack([[tomni(np.nan_to_num(v)) if np.isfinite(v).any() else np.full(len(c3),np.nan,"f4") for v in b] for b in beta]); RS,R80,R6=(np.stack([[tomni(v) for v in w] for w in z]) for z in (z5,z80,z6))
     # one neural RDM per region from the voxels whose nearest group voxel lies in it
     gp=np.round(ap(np.linalg.inv(GA),y[M.ravel()])).astype(int); ok=((gp>=0)&(gp<np.array(GSH))).all(1); fit={}
     for k,m in tp["regions"].items():
         q=np.zeros(len(gp),bool); q[ok]=m[tuple(gp[ok].T)]; fit[k]=np.array([np.arctanh(rdm_fit(np.ascontiguousarray(W5[w][:,q].T),Mo)) for w in range(5)]) if q.sum()>9 else np.full((5,2),np.nan)
-    return dict(beta=BE[...,tp["br"]],rs=RS[...,tp["br"]],fit=fit,gl=gl,comp=comp,rot=np.degrees(np.abs(params(C)[3:])).max(),rho=rhos,q=q0,nmi=nmi,zfit=zfit,sphere=size.mean(),nvox=len(ijk),roi=np.array(roi),
+    return dict(beta=BE[...,tp["br"]],rs=RS[...,tp["br"]],rs80=R80[...,tp["br"]],rs6=R6[...,tp["br"]],look=look,dice=(dg,dw,de),radii=radii,fit=fit,gl=gl,comp=comp,rot=np.degrees(np.abs(params(C)[3:])).max(),rho=rhos,q=q0,nmi=nmi,zfit=zfit,sphere=size.mean(),nvox=len(ijk),roi=np.array(roi),
                 peak_gb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6,seconds=time.time()-t0)
 
 PEAKS = {"L.STG": (-60, -37, 13), "L.IFGtri": (-48, 14, 7)}   # the paper's peaks of the stRSA interaction (Results; Figure 4A)
@@ -402,8 +415,8 @@ def ranked(d):
     r = rankdata(d); r -= r.mean(); return r/np.sqrt((r**2).sum())
 def prepare(snap, trials, sounds):
     """What every participant's processing needs: template, atlas, regions, ranked RDMs, event timings.
-    The regions of Figures 4B and 4C are the two clusters of the deposited interaction map (dep) and, as a variant,
-    9 mm spheres on the paper's peaks (sph)."""
+    The regions of Figures 4B and 4C are the two clusters of the deposited interaction map (dep) and, as variants,
+    9 mm spheres on the paper's peaks (sph) and the whole AAL2 regions (aal), which no result of these data chose."""
     tp = template(); tp["lab"], tp["laba"], names = aal2(); number = {v: k for k, v in names.items()}; tp["names"] = names
     tp["rois"] = [[number[f"{r}_{h}"] for r in R for h in "LR"] for R in (["Heschl", "Temporal_Sup"], ["Calcarine", "Occipital_Mid", "Occipital_Inf"])]   # for the clock check
     tp["br"] = np.flatnonzero(tp["bm"] > .4)
@@ -412,7 +425,11 @@ def prepare(snap, trials, sounds):
     for k, p in PEAKS.items():
         near = q[((ap(GA, q.astype(float))-p)**2).sum(1).argmin()]; tp["regions"]["dep", k] = lab == lab[tuple(near)]
         tp["regions"]["sph", k] = (((GX3-p)**2).sum(1) <= 81.1).reshape(GSH)
+        q3 = np.round(ap(np.linalg.inv(tp["laba"]), GX3)).astype(int); ok = ((q3 >= 0) & (q3 < tp["lab"].shape)).all(1); f = np.zeros(len(q3), int); f[ok] = tp["lab"][tuple(q3[ok].T)]
+        tp["regions"]["aal", k] = (f == number[{"L.STG": "Temporal_Sup_L", "L.IFGtri": "Frontal_Inf_Tri_L"}[k]]).reshape(GSH)
     rdm = {g: {n: ranked(perceptual_rdm(sounds[g], n == "log")) for n in ("log", "raw")} for g in (0, 1)}
+    for g in (0, 1):
+        for n in ("log", "raw"): two = pd.concat([sounds[g]]*2, ignore_index=True); rdm[g][n+"80"] = ranked(perceptual_rdm(two, n == "log"))
     ev = {s: [dict(on=e.onset.values, fb=e.feedback.values, acc=e.acc.values, resp=e.resp.values, item=e.item.values) for _, e in d.groupby("block")] for s, d in trials.groupby("sub")}
     return tp, rdm, ev
 def all_subjects(snap, trials, prepared, spacing=(), jobs=4):
