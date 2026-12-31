@@ -6,14 +6,15 @@ fits on the squared error take another path, which moved results between runs. T
 with AVX2 the same code, and fix the number of threads. The choice of AVX2 is a standard one: it is what the processors of
 the usual runners share. Worker processes inherit the settings.
 
-Known problem: on an AMD EPYC 9V74 (with AVX-512) OPENBLAS_CORETYPE="Haswell" ends in a segmentation fault in QR and singular
-value decompositions, here in temporal signal space separation. Without it the code runs there and rounds differently."""
+OpenBLAS 0.3.34 (in numpy 2.5.2 and later) can crash with the Haswell kernels on AMD Zen 4 and 5 processors, such as the EPYC
+9V74, unless it is given an L2 size other than 1024 KB (OpenMathLib/OpenBLAS#6021). OPENBLAS_L2_SIZE does this. It has no effect
+on other processors."""
 import os
 import sys
 
 if "numpy" in sys.modules:
     raise RuntimeError("import arithmetic before numpy")
-os.environ.update(OPENBLAS_CORETYPE="Haswell", OPENBLAS_NUM_THREADS="4", NUMBA_CPU_NAME="haswell", NUMBA_NUM_THREADS="4",
+os.environ.update(OPENBLAS_CORETYPE="Haswell", OPENBLAS_L2_SIZE="2048", OPENBLAS_NUM_THREADS="4", NUMBA_CPU_NAME="haswell", NUMBA_NUM_THREADS="4",
                   NPY_DISABLE_CPU_FEATURES="X86_V4,AVX512_ICL,AVX512_SPR")
 
 

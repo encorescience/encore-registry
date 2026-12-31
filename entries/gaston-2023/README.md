@@ -64,9 +64,8 @@ value dominate it.
   another edge detector. It took 42 minutes.
 - `continuous_speech.ipynb`: the predictors, timing and maps of the audiobook. It took 45 minutes.
 - `arithmetic.py`: fixes the instruction set and the number of threads, so that runs on
-  different x86 processors with AVX2 should give the same numbers. On an AMD EPYC 9V74, which has AVX-512,
-  the OpenBLAS setting ends in a segmentation fault during signal space separation, so the notebooks do not
-  run there as they are. Without that setting they run, with slightly different numbers.
+  different x86 processors with AVX2 should give the same numbers. It also sets an L2 size for OpenBLAS,
+  which avoids a crash of OpenBLAS 0.3.34 on AMD Zen 4 and 5 processors (OpenMathLib/OpenBLAS#6021).
 - `meg.py`: reads KIT recordings in FIF from OpenNeuro as a stream, cleans them (temporal signal space
   separation, filter, ICA) and builds the source space and inverse operator on the FreeSurfer average
   brain.
