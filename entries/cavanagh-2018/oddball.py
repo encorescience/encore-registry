@@ -24,6 +24,10 @@ G and O1 to O9 are the shared methods and open details of claims/cavanagh-2018.y
   of the model.
 - Blink components (O1): `veog` and `template` are the two rules in APPLE_PDDys. The components the
   authors picked by eye are numbered for their own decomposition and cannot be followed.
+  Three more removals are checks and not readings of the paper. `band` is the VEOG rule with the
+  VEOG and the components filtered to 1 to 20 Hz, where blinks are, because the raw VEOG drifts.
+  `start1` and `start2` are the VEOG rule on ICAs started from random rotations, which show how much
+  a result depends on the solution the ICA ends in.
 - Filters: eegfilt.m (least-squares low-pass of order 75, run forward and backward) and eegfiltfft.m
   (Fourier coefficients up to the cutoff set to zero), both over the joined epochs, as Step2 calls
   them. Component removal is a fixed mixing of the channels, so it commutes with the filters and
@@ -41,10 +45,14 @@ import zlib
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 
-for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
-    os.environ.setdefault(_v, "1")
+# One thread per process, and the same machine code everywhere: OpenBLAS, numba and numpy otherwise
+# pick their kernels by the processor, the rounding differs, and the ICA of a few recordings then ends in
+# another solution. Needs a processor with AVX2.
+for _k, _v in {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "NUMBA_NUM_THREADS": "1",
+               "OPENBLAS_CORETYPE": "Haswell", "NUMBA_CPU_NAME": "haswell", "NUMBA_CPU_FEATURES": "+avx2,+fma,+bmi,+bmi2",
+               "NPY_DISABLE_CPU_FEATURES": "AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"}.items():
+    os.environ.setdefault(_k, _v)
 
-import numba
 import numpy as np
 import pandas as pd
 import requests
@@ -66,6 +74,7 @@ FREQS = np.logspace(0, np.log10(50), 50)       # Methods: 1 to 50 Hz, 50 logarit
 FREQS_CODE = np.logspace(.01, 1.7, 50)         # Step2
 CLASS_T = np.arange(250, 1001, 10)             # ms, 76 samples at 100 Hz (G)
 BLINK = ["veog", "template"]                   # the two readings of O1
+CHECKS = ["band", "start1", "start2"]          # further removals, as checks (see above)
 PAPER = "cavanagh-2018"
 
 
@@ -190,33 +199,36 @@ def interpolate(x, bad, xyz):
     return x
 
 
-@numba.njit(cache=False, fastmath=True)
 def _pass(w, x, chunk=2048):
     """Mean log cosh, tanh(y) y' and tanh'(y) (y^2)' over all samples, a cache-sized block at a time."""
     n, t = x.shape
     g, h, loss = np.zeros((n, n)), np.zeros((n, n)), 0.
+    y, a, v, p = (np.empty((n, chunk), np.float32) for _ in range(4))
     for i in range(0, t, chunk):
-        y = np.dot(w, x[:, i:min(i + chunk, t)].copy())
-        p, d = np.empty_like(y), np.empty_like(y)
-        for a in range(n):
-            s = np.float32(0)
-            for b in range(y.shape[1]):
-                v = np.exp(np.float32(-2) * np.abs(y[a, b]))
-                q = (np.float32(1) - v) / (np.float32(1) + v)
-                p[a, b] = q if y[a, b] > 0 else -q
-                d[a, b] = np.float32(1) - q * q
-                s += np.abs(y[a, b]) + np.log1p(v)
-            loss += s
-        g += np.dot(p, y.T)
+        m = min(chunk, t - i)
+        if m < chunk:
+            y, a, v, p = (np.empty((n, m), np.float32) for _ in range(4))
+        np.dot(w, np.ascontiguousarray(x[:, i:i + m]), out=y)
+        np.abs(y, out=a)
+        np.multiply(a, -2, out=v)
+        np.exp(v, out=v)
+        v += 1                                    # 1 + exp(-2|y|)
+        np.divide(2, v, out=p)
+        p -= 1                                    # tanh |y|
+        loss += float(a.sum(dtype=np.float64)) + float(np.log(v, out=v).sum(dtype=np.float64))
+        np.multiply(p, p, out=v)
+        np.subtract(1, v, out=v)                  # derivative of tanh
+        np.copysign(p, y, out=p)
+        g += p @ y.T
         y *= y
-        h += np.dot(d, y.T)
+        h += v @ y.T
     return loss / t, g / t, h / t
 
 
-def _ica(x, tol=1e-4, max_iter=300, memory=7):
+def _ica(x, tol=1e-4, max_iter=300, memory=7, start=None):
     """Picard (Ablin et al. 2018): L-BFGS on relative updates, preconditioned by the block Hessian."""
     n = x.shape[0]
-    eye, w = np.eye(n), np.eye(n)
+    eye, w = np.eye(n), np.eye(n) if start is None else start
     f = lambda m: _pass(m.astype(np.float32), x)
     loss, g, h = f(w)
     obj, g = loss, g - eye
@@ -257,32 +269,51 @@ def _ica(x, tol=1e-4, max_iter=300, memory=7):
     return w, it, float(np.abs(g).max())
 
 
-def infomax(x):
-    """Unmixing W and mixing A (channel space) of logistic infomax ICA at the data's rank."""
+def infomax(x, restarts=0):
+    """Unmixing W and mixing A (channel space) of logistic infomax ICA at the data's rank.
+
+    The first solution starts from the identity. Each restart begins at a random rotation (seeded by
+    the claim on the group difference), is fitted to every 16th sample and then to every second one."""
     x = x - x.mean(1, keepdims=True)
     s, u = np.linalg.eigh(x @ x.T / x.shape[1])
     keep = s > s.max() * 1e-9
     k = u[:, keep] / np.sqrt(s[keep])
     y = np.ascontiguousarray((k.T @ x[:, ::2]).astype(np.float32))
-    w, it, grad = _ica(y)
-    return w @ k.T, (u[:, keep] * np.sqrt(s[keep])) @ np.linalg.inv(w), (it, grad)
+    back = u[:, keep] * np.sqrt(s[keep])
+    out = []
+    for i in range(restarts + 1):
+        start = None
+        if i:
+            g = rng_for("fig2a-pd-ctl-change-differs", 1000 * i, second=9).standard_normal((len(y), len(y)))
+            start = _ica(np.ascontiguousarray(y[:, ::8]), tol=1e-3, start=np.linalg.qr(g)[0])[0]
+        w, it, grad = _ica(y, start=start)
+        out.append((w @ k.T, back @ np.linalg.inv(w), (it, grad)))
+    return out
 
 
-def blink_components(w, a, x, veog, xyz):
-    """The two rules of APPLE_PDDys: correlation with the VEOG, or with a frontopolar template."""
+def _over3(r):
+    """Step of APPLE_PDDys: those with |z| > 3, or the largest when there is none."""
+    hit = np.abs(stats.zscore(r, ddof=1)) > 3
+    if not hit.any():
+        hit[np.argmax(np.abs(r))] = True
+    return np.flatnonzero(hit)
+
+
+def blink_components(w, a, x, veog, xyz, band=True):
+    """The two rules of APPLE_PDDys, correlation with the VEOG or with a frontopolar template, and the
+    first one again at 1 to 20 Hz. Also what describes each component: its correlation with the VEOG,
+    raw and at 1 to 20 Hz, that of its map with the template, and its rank by variance."""
     s = w @ x
-    r = np.abs(np.corrcoef(np.vstack([s, veog]))[-1, :-1])
-    by_veog = np.abs(stats.zscore(r, ddof=1)) > 3
-    if not by_veog.any():
-        by_veog[np.argmax(r)] = True
+    corr = lambda m, v: np.abs((m - m.mean(1, keepdims=True)) @ (v - v.mean()) / (m.std(1) * v.std() * v.size))
+    r = corr(s, veog)
+    rank = np.argsort(np.argsort(-(a**2).sum(0) * s.var(1))) + 1
+    r_band = r if not band else corr(highpass(lowpass(s), FS, 1.), highpass(lowpass(veog[None]), FS, 1.)[0])
     front = np.flatnonzero(np.isclose(xyz[:, 0], xyz[:, 0].max()))
     d2 = ((xyz[:, None] - xyz[front][None])**2).sum(2)
     tpl = np.exp(-d2 / (2 * 30.**2)).mean(1)
     c = np.array([np.corrcoef(a[:, i], tpl)[0, 1] for i in range(a.shape[1])])
-    by_tpl = np.abs(stats.zscore(c, ddof=1)) > 3
-    if not by_tpl.any():
-        by_tpl[np.argmax(np.abs(c))] = True
-    return {"veog": np.flatnonzero(by_veog), "template": np.flatnonzero(by_tpl)}, r
+    return ({"veog": _over3(r), "template": _over3(c), "band": _over3(r_band)},
+            dict(raw=r, band=r_band, template=c, rank=rank))
 
 
 # ---------------------------------------------------------------- filters
@@ -401,15 +432,22 @@ def process(files, stem, pos, want_raw=False):
     x = e.reshape(60, -1)
     del e
 
-    w, a, n_iter = infomax(x)
-    comps, r = blink_components(w, a, x, veog, pos["xyz"])
+    fits = infomax(x, restarts=2)
+    w, a, n_iter = fits[0]
+    comps, about = blink_components(w, a, x, veog, pos["xyz"])
+    r = about["raw"]
     P = {k: np.eye(60) - a[:, c] @ w[c] for k, c in comps.items()}
+    for i, (w_, a_, _it) in enumerate(fits[1:], 1):
+        c = blink_components(w_, a_, x, veog, pos["xyz"], band=False)[0]["veog"]
+        P[f"start{i}"] = np.eye(60) - a_[:, c] @ w_[c]
 
     where = {c: np.flatnonzero(cond == c) for c in CONDS}
     out = dict(stem=stem, bad=[pos["names"][i] for i in np.flatnonzero(bad)], n_all=n_all,
                n_epochs=int(rej.size), n_rejected=int(rej.sum()), rank=w.shape[0], n_iter=n_iter,
                n_removed={k: len(c) for k, c in comps.items()}, top_veog_r=float(r.max()),
                same_components=set(comps["veog"]) == set(comps["template"]),
+               blink={k: {q: [float(v) for v in about[q][c]] for q in about} for k, c in comps.items()},
+               same_band=set(comps["veog"]) == set(comps["band"]),
                n={c: len(k) for c, k in where.items()},
                order={c: order[k] for c, k in where.items()},
                P={k: p.astype(np.float32) for k, p in P.items()},
@@ -430,6 +468,8 @@ def process(files, stem, pos, want_raw=False):
             m = {"before": np.eye(60), **P}
             out["blink_r"] = {k: float(np.abs(np.corrcoef((p[fp] @ y.reshape(60, -1)).mean(0), eye)[0, 1]))
                               for k, p in m.items()}
+            front = {k: (p[fp] @ y.reshape(60, -1)).mean(0) for k, p in m.items() if k not in ("start1", "start2")}
+            out["eye"] = {k: (float(v.std()), float(stats.kurtosis(v))) for k, v in {"VEOG": eye, **front}.items()}
         for (c, part), k in sets.items():
             if cut == 1. and (c, part) != ("novel", "all"):
                 continue
@@ -448,7 +488,8 @@ def process(files, stem, pos, want_raw=False):
     for k, p in P.items():
         f = p[fcz] @ x
         out["itpc"][k, "paper"] = itpc(f, sel, n_t, FREQS, s_paper)
-        out["itpc"][k, "code"] = itpc(f, sel, n_t, FREQS_CODE, s_code)
+        if k in BLINK:
+            out["itpc"][k, "code"] = itpc(f, sel, n_t, FREQS_CODE, s_code)
 
     # 100 Hz epochs, 250 to 1000 ms, before component removal: trial x channel x time
     y = to_100hz(x.reshape(60, n_e, n_t).transpose(0, 2, 1)).transpose(0, 2, 1)

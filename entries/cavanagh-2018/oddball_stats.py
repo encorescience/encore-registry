@@ -17,10 +17,7 @@ Methods and their sources (letters and O-numbers as in claims/cavanagh-2018.yaml
 
 from __future__ import annotations
 
-import os
-
-for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
-    os.environ.setdefault(_v, "1")
+import oddball  # noqa: F401  (first: it fixes the threads and the machine code of the libraries)
 
 import numba
 import numpy as np
@@ -182,6 +179,18 @@ def temporal_pca(rows, n_keep=7):
 
 # ---------------------------------------------------------------- classification (G)
 
+@numba.njit(fastmath={"nnan", "nsz"})     # lets the maxima use vector instructions; no value changes
+def _first_max(x):
+    """The largest value of x (above -inf) and the first place that holds it."""
+    m = -np.inf
+    for t in range(x.size):
+        m = x[t] if x[t] > m else m
+    for t in range(x.size):
+        if x[t] == m:
+            return m, t
+    return m, -1
+
+
 @numba.njit
 def _smo(k, y, alpha, c, tol, max_iter):
     """Dual of the linear SVM from a feasible start; alpha is updated in place. Returns the bias."""
@@ -193,32 +202,40 @@ def _smo(k, y, alpha, c, tol, max_iter):
             if alpha[j] > 0:
                 s += alpha[j] * y[j] * k[i, j]
         g[i] = y[i] - s
+    # flags as numbers, and the gains of all partners in one array, so that the loops can use vector instructions
+    diag, can_up, can_down, gain = np.empty(n), np.empty(n), np.empty(n), np.empty(n)
+    for t in range(n):
+        diag[t] = k[t, t]
+        can_up[t] = (y[t] > 0 and alpha[t] < c) or (y[t] < 0 and alpha[t] > 0)
+        can_down[t] = (y[t] > 0 and alpha[t] > 0) or (y[t] < 0 and alpha[t] < c)
     up, lo = 0., 0.
     for _ in range(max_iter):
-        up, lo, i = -np.inf, np.inf, -1
         for t in range(n):
-            if (y[t] > 0 and alpha[t] < c) or (y[t] < 0 and alpha[t] > 0):
-                if g[t] > up:
-                    up, i = g[t], t
-        best, j = -1., -1
+            gain[t] = g[t] if can_up[t] > 0 else -np.inf
+        up, i = _first_max(gain)
+        ki, kii = k[i], k[i, i]           # k is symmetric; rows lie together in memory
         for t in range(n):
-            if (y[t] > 0 and alpha[t] > 0) or (y[t] < 0 and alpha[t] < c):
-                if g[t] < lo:
-                    lo = g[t]
-                d = up - g[t]
-                if d > 0:
-                    q = max(k[i, i] + k[t, t] - 2 * k[i, t], 1e-12)
-                    if d * d / q > best:
-                        best, j = d * d / q, t
-        if up - lo < tol or j < 0:
+            d = up - g[t]
+            q = kii + diag[t] - 2 * ki[t]
+            q = q if q > 1e-12 else 1e-12
+            gain[t] = d * d / q if (can_down[t] > 0) & (d > 0) else -1.
+        best, j = _first_max(gain)
+        for t in range(n):
+            gain[t] = -g[t] if can_down[t] > 0 else -np.inf
+        lo = -_first_max(gain)[0]
+        if up - lo < tol or best < 0:
             break
-        step = (up - g[j]) / max(k[i, i] + k[j, j] - 2 * k[i, j], 1e-12)
+        step = (up - g[j]) / max(kii + diag[j] - 2 * ki[j], 1e-12)
         step = min(step, c - alpha[i] if y[i] > 0 else alpha[i])
         step = min(step, alpha[j] if y[j] > 0 else c - alpha[j])
         alpha[i] += y[i] * step
         alpha[j] -= y[j] * step
+        for t in (i, j):
+            can_up[t] = (y[t] > 0 and alpha[t] < c) or (y[t] < 0 and alpha[t] > 0)
+            can_down[t] = (y[t] > 0 and alpha[t] > 0) or (y[t] < 0 and alpha[t] < c)
+        kj = k[j]
         for t in range(n):
-            g[t] -= step * (k[t, i] - k[t, j])
+            g[t] -= step * (ki[t] - kj[t])
     return (up + lo) / 2
 
 
@@ -265,11 +282,16 @@ def _reduce(z, y, order, points=False):
     alpha = np.zeros((f, n - 2))
     full = _accuracy(_score(k, y, alpha))
     k2, a2 = np.empty_like(k), np.empty_like(alpha)
+    zt = np.empty((p, f, n))              # the same values with each feature's lying together
+    for j in range(p):
+        zt[j] = z[:, :, j]
     for j in order:
         for i in range(f):
+            v = zt[j, i]
             for a in range(n):
+                row, old, za = k2[i, a], k[i, a], v[a]
                 for b in range(n):
-                    k2[i, a, b] = k[i, a, b] - z[i, a, j] * z[i, b, j]
+                    row[b] = old[b] - za * v[b]
         a2[:] = alpha
         acc = _accuracy(_score(k2, y, a2))
         if (acc >= full - .05 - 1e-9) if points else (acc / full >= .95):

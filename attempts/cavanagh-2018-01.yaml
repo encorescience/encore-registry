@@ -46,18 +46,25 @@ outcomes:
   - 100
   - 95.8
   - 91.7
-  notes: Reading (a), people within one in both blocks, gives ON 100% (13 people), CTL 95.8% (23 of 24)
+  notes: 'Reading (a), people within one in both blocks, gives ON 100% (13 people), CTL 95.8% (23 of 24)
     and OFF 91.7% (11 of 12); (b) blocks 100, 97.9 and 95.8%; (c) mean count 100, 95.8 and 91.7%, total
     count 100, 91.7 and 91.7%. ON and OFF match under each and CTL under none. The CTL value fails on
     one entry, 75 for participant 892 in block 1 (15 targets were played); with it read as 15, CTL is
-    100%. The criterion names no partial outcome; two of its three values match, so the effect holds in
-    part.
+    100%. If the counts were from the second visit, ON would be 91.7% and OFF 100%, and the outcome not
+    reproduced. All patients together have 96.0% (24 of 25). Question for the authors: from which visit
+    are the target counts in PDDys_4BIDS.xlsx?'
   deviations:
   - The criterion lists three readings of the percentage; none matches all three values, and all three
     match ON and OFF.
   - Counts are in the dataset for each patient's first visit only, so ON is of 13 people and OFF of 12,
     where the paper does not say so.
   - One control (896) has no counts and is left out.
+  - Assumed is that the counts are from the first visit, because their columns follow the one on the medication
+    at the first visit in PDDys_4BIDS.xlsx, and because ON and OFF then match the paper. The sheet does
+    not say it. Counts of the second visit would give not reproduced.
+  - The criterion does not say when the outcome is partial. Two of three values matching is the rule used
+    here.
+  assumed: true
 - claim: updrs-no-medication-change
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
@@ -79,14 +86,16 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig1-standard-enhanced-in-pd
-  notes: ON against CTL, a cluster from 262 to 1500 ms with PD larger (mass 1933, threshold 290, p = 0.002).
-    OFF against CTL, no significant cluster (largest mass 36, threshold 238, p = 0.18), although the mean
-    from 400 to 700 ms is larger by 1.15 (t = 1.96; ON 1.52, t = 3.20). Under the five seeds the thresholds
-    are 230 to 290 (ON) and 193 to 300 (OFF), p 0.001 to 0.002 and 0.175 to 0.183, and the outcome is
-    the same.
+  notes: ON against CTL, a cluster from 262 to 1500 ms with PD larger (mass 1928, threshold 287, p = 0.002).
+    OFF against CTL, no significant cluster (largest mass 32, threshold 245, p = 0.195), although the
+    mean from 400 to 700 ms is larger by 1.15 (t = 1.95; ON 1.51, t = 3.18). Under the five seeds the
+    thresholds are 228 to 287 (ON) and 195 to 298 (OFF), p 0.001 to 0.002 and 0.187 to 0.197, and the
+    outcome is the same. The three checks (VEOG at 1 to 20 Hz, two ICA restarts) agree.
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Session 1 of sub-009 (ON) holds 63 of 200 trials, as the second file that Step1 merges for it is not
@@ -97,13 +106,15 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig1-novel-enhanced-on
-  notes: ON against CTL, clusters from 1050 to 1500 ms (mass 538, threshold 215, p = 0.014) and 130 to
-    296 ms, PD larger. OFF against CTL, none (largest mass 111, threshold 218, p = 0.095); over the time
-    of the ON clusters the mean difference is 2.10 ON and 1.34 OFF. Over the five seeds p is 0.014 to
-    0.017 (ON) and 0.083 to 0.105 (OFF), same outcome.
+  notes: ON against CTL, clusters from 1048 to 1500 ms (mass 542, threshold 211, p = 0.014) and 130 to
+    296 ms, PD larger. OFF against CTL, none (largest mass 111, threshold 219, p = 0.095); over the time
+    of the ON clusters the mean difference is 2.11 ON and 1.34 OFF. Over the five seeds p is 0.014 to
+    0.017 (ON) and 0.084 to 0.104 (OFF), same outcome. The three checks agree.
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Session 1 of sub-009 (ON) holds 63 of 200 trials, as the second file that Step1 merges for it is not
@@ -114,22 +125,26 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig1-topography-frontal-midline
-  notes: 'Positive at both sites in 6 of 6 contrasts. ON significant at FCz for standards (t = 3.20, p
-    = 0.002), targets (2.37, 0.022) and novels (3.01, 0.004). OFF not significant at either site (FCz
-    standards p = 0.056, Fz targets p = 0.078). With the template rule for blinks OFF targets at Fz have
-    p = 0.047 and the outcome is reproduced; the other readings give the same as the main one. PD is larger
-    at central sites near the midline (CP1, C1, CPz, C3, CP3, Cz) as well. Question for the authors: which
-    components were removed from each recording, and what did they look like (Step1 lists them by number
-    only)?'
+  notes: 'Positive at both sites in 6 of 6 contrasts. ON significant at FCz for standards (t = 3.18, p
+    = 0.003), targets (2.36, 0.022) and novels (3.03, 0.004). OFF not significant at either site (FCz
+    standards p = 0.057, Fz targets p = 0.076). With the template rule for blinks OFF targets at Fz have
+    p = 0.045 and the outcome is reproduced; the other readings give the same as the main one. Of the
+    checks, the VEOG at 1 to 20 Hz gives reproduced too (OFF targets at Fz p = 0.043), and the two ICA
+    restarts agree with the main result. PD is larger at central sites near the midline (CP1, C1, CPz,
+    C3, CP3, Cz) as well. Question for the authors: which components were removed from each recording,
+    and what did they look like (Step1 lists them by number only)?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it, and they give different
     outcomes. Assumed is the rule on the correlation with the VEOG (z over 3, or the largest), because
-    it is listed first and uses a direct recording of the eye. It was fixed before any result was seen.
-    Both rules bring the median correlation of Fp1 and Fp2 with the VEOG from 0.92 to 0.08; it stays above
-    0.5 in 5 recordings under this rule and in 8 under the other.
+    it uses a direct recording of the eye and is listed first in the claims file, written before the data
+    were opened. It uses the raw VEOG, as the script does. The median correlation of Fp1 and Fp2 with
+    the VEOG falls from 0.92 to 0.08 (0.07 under the other rule); it stays above 0.5 in 5 recordings under
+    this rule and in 8 under the other.
   - Session 1 of sub-009 (ON) holds 63 of 200 trials, as the second file that Step1 merges for it is not
     in the dataset. It is kept in averages over all trials; leaving it out gives the same outcome.
   - The dataset disagrees with itself on which session of sub-018 (820) was ON. participants.tsv is followed;
@@ -139,11 +154,14 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:p3a-trend-larger-in-pd
-  notes: ON t(48) = 1.59, p = 0.12, difference 0.91; OFF t(48) = 1.00, p = 0.32, difference 0.68. The
-    paper has 1.90 and 1.56. With the mean from 324 to 376 ms (Step3) 1.48 and 0.81.
+  notes: ON t(48) = 1.62, p = 0.11, difference 0.93; OFF t(48) = 0.99, p = 0.32, difference 0.68. The
+    paper has 1.90 and 1.56. With the mean from 324 to 376 ms (Step3) 1.51 and 0.81. The three checks
+    agree.
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Session 1 of sub-009 (ON) holds 63 of 200 trials, as the second file that Step1 merges for it is not
@@ -154,12 +172,14 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:p3a-highpass-1hz-reverses-trend
-  notes: ON t = 0.36, p = 0.72, OFF t = 0.65, p = 0.52, against 1.59 and 1.00 at 0.1 Hz; the paper has
-    -.25 and -.75. The trend goes away and does not reverse. With the mean from 324 to 376 ms 0.21 and
-    0.30.
+  notes: ON t = 0.37, p = 0.71, OFF t = 0.65, p = 0.52, against 1.62 and 0.99 at 0.1 Hz; the paper has
+    -.25 and -.75. The trend goes away and does not reverse. With the mean from 324 to 376 ms 0.22 and
+    0.29. The three checks agree.
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Session 1 of sub-009 (ON) holds 63 of 200 trials, as the second file that Step1 merges for it is not
@@ -172,13 +192,15 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:no-on-off-eeg-differences
-  notes: 'Largest cluster mass and threshold: standard FCz 0 and 195, novel FCz 21 and 196, target POz
-    0 and 189, change at Fz 20 and 122, change at Fz with the Laplacian 0 and 314. The nearest to significance
-    under any reading is the change at Fz with the code''s medication labels (97 against 126, p = 0.088).
-    Over the five seeds the p values move by at most 0.014.'
+  notes: 'Largest cluster mass and threshold: standard FCz 0 and 195, novel FCz 22 and 199, target POz
+    0 and 188, change at Fz 18 and 123, change at Fz with the Laplacian 0 and 309. The nearest to significance
+    under any reading is the change at Fz with the code''s medication labels (94 against 126, p = 0.092).
+    Over the five seeds the p values move by at most 0.018. The three checks agree.'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Session 1 of sub-009 (ON) stops after 63 of 200 trials and has no last third of the task, so it is
@@ -192,15 +214,17 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig2a-controls-habituate
-  notes: 'Mean from 400 to 700 ms, last minus first third, +0.85 (t(24) = 1.48, p = 0.153). No significant
-    cluster (largest mass 42, threshold 122, p = 0.24; over five seeds thresholds 121 to 135, p 0.241
-    to 0.255, same outcome). Template rule for blinks +1.30, t = 2.44, p = 0.022, largest mass 128 against
-    139. The sign is opposite to the claim''s; Step3 computes first minus last, so the paper''s words
-    and its computation may disagree. Question for the authors: is Figure 2A first minus last third, as
-    the Methods and Step3 have it, or last minus first, as its legend says?'
+  notes: 'Mean from 400 to 700 ms, last minus first third, +0.86 (t(24) = 1.50, p = 0.146). No significant
+    cluster (largest mass 42, threshold 123, p = 0.245; over five seeds thresholds 120 to 135, p 0.241
+    to 0.259, same outcome). Template rule for blinks +1.31, t = 2.48, p = 0.021, largest mass 132 against
+    140. The three checks agree. The sign is opposite to the claim''s; Step3 computes first minus last,
+    so the paper''s words and its computation may disagree. Question for the authors: is Figure 2A first
+    minus last third, as the Methods and Step3 have it, or last minus first, as its legend says?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - The change is last minus first third, the sign that fits the words of the Results (O2). The Methods,
@@ -211,16 +235,18 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig2a-on-sensitization
-  notes: 'A cluster from 650 to 826 ms with the last third lower (mass 284, threshold 135, p = 0.010;
-    over five seeds thresholds 124 to 135, p 0.009 to 0.011). Mean from 700 to 900 ms -1.95, t(23) = -2.98,
-    p = 0.007 (lower in 17 of 24 people, Wilcoxon p = 0.011; without the lowest value p = 0.009). The
+  notes: 'A cluster from 650 to 826 ms with the last third lower (mass 282, threshold 134, p = 0.009;
+    over five seeds thresholds 125 to 134, p 0.009 to 0.011). Mean from 700 to 900 ms -1.93, t(23) = -2.96,
+    p = 0.007 (lower in 17 of 24 people, Wilcoxon p = 0.011; without the lowest value p = 0.010). The
     timing is the paper''s and the direction is opposite to its words, which is the partial outcome the
-    criterion names. OFF has no cluster (mass 46 against 106; mean -0.73, p = 0.165). Question for the
-    authors: is Figure 2A first minus last third, as the Methods and Step3 have it, or last minus first,
-    as its legend says?'
+    criterion names. The three checks agree. OFF has no cluster (mass 47 against 106; mean -0.73, p =
+    0.164). Question for the authors: is Figure 2A first minus last third, as the Methods and Step3 have
+    it, or last minus first, as its legend says?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Session 1 of sub-009 (ON) stops after 63 of 200 trials and has no last third of the task, so it is
@@ -235,23 +261,29 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig2a-pd-ctl-change-differs
-  notes: 'ON against CTL, a cluster from 578 to 732 ms with PD lower (mass 197, threshold 145, p = 0.031);
-    OFF against CTL none (mass 80, threshold 122, p = 0.109). Mean from 400 to 700 ms at Fz -2.08 (t =
-    -2.54, p = 0.015) and -1.62 (t = -2.44, p = 0.018); FCz t = -0.67 and 0.17. Over five seeds p is 0.030
-    to 0.033 and 0.103 to 0.121, same outcome. With the template rule both have clusters of opposite sign
-    (454 to 738 and 410 to 666 ms) and the outcome is partially reproduced. Question for the authors:
-    which components were removed from each recording, and what did they look like (Step1 lists them by
-    number only)? Question for the authors: is Figure 2A first minus last third, as the Methods and Step3
-    have it, or last minus first, as its legend says?'
+  notes: 'ON against CTL, a cluster from 578 to 732 ms with PD lower (mass 197, threshold 144, p = 0.031);
+    OFF against CTL none (mass 83, threshold 122, p = 0.100). Mean from 400 to 700 ms at Fz -2.08 (t =
+    -2.55, p = 0.014) and -1.63 (t = -2.47, p = 0.017); FCz t = -0.66 and 0.17. The voltage rises over
+    the task in controls and falls in PD, so this is not less habituation in PD. Over five seeds p is
+    0.029 to 0.034 and 0.099 to 0.114, same outcome. With the template rule both have clusters of opposite
+    sign (454 to 738 and 410 to 666 ms) and the outcome is partially reproduced. Checks: ICA restart 1
+    gives partially reproduced (OFF p = 0.021), restart 2 and the VEOG at 1 to 20 Hz not reproduced (with
+    the latter ON p = 0.102, OFF 0.111). Question for the authors: which components were removed from
+    each recording, and what did they look like (Step1 lists them by number only)? Question for the authors:
+    is Figure 2A first minus last third, as the Methods and Step3 have it, or last minus first, as its
+    legend says?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it, and they give different
     outcomes. Assumed is the rule on the correlation with the VEOG (z over 3, or the largest), because
-    it is listed first and uses a direct recording of the eye. It was fixed before any result was seen.
-    Both rules bring the median correlation of Fp1 and Fp2 with the VEOG from 0.92 to 0.08; it stays above
-    0.5 in 5 recordings under this rule and in 8 under the other.
+    it uses a direct recording of the eye and is listed first in the claims file, written before the data
+    were opened. It uses the raw VEOG, as the script does. The median correlation of Fp1 and Fp2 with
+    the VEOG falls from 0.92 to 0.08 (0.07 under the other rule); it stays above 0.5 in 5 recordings under
+    this rule and in 8 under the other.
   - Session 1 of sub-009 (ON) stops after 63 of 200 trials and has no last third of the task, so it is
     left out of analyses of change over trials (24 ON sessions, where the paper has 25). Keeping it gives
     the same outcome.
@@ -264,12 +296,16 @@ outcomes:
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig2b-laplacian-frontal-midline
   notes: The sign in voltage is negative (PD lower) for both. ON, no significant cluster at Fz, map at
-    Fz t = -2.32, p = 0.025; significant sites Fz and, with opposite sign, P3. OFF, a cluster from 374
-    to 710 ms at Fz, map t = -3.28, p = 0.002; significant sites Fz and, with opposite sign, PO3 and AF4.
-    FCz is not significant (p = 0.73 and 0.74). The five seeds give the same clusters and outcome.
+    Fz t = -2.31, p = 0.025; significant sites Fz and, with opposite sign, P3. OFF, a cluster from 374
+    to 712 ms at Fz, map t = -3.29, p = 0.002; significant sites Fz and, with opposite sign, PO3 and AF4.
+    FCz is not significant (p = 0.73 and 0.74). The five seeds give the same clusters and outcome, and
+    the three checks agree. Reproduced here means that the difference found in this attempt is local to
+    Fz. Its direction is opposite to the paper's words, so it does not support less habituation in PD.
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Session 1 of sub-009 (ON) stops after 63 of 200 trials and has no last third of the task, so it is
@@ -286,22 +322,28 @@ outcomes:
   - 0.32
   notes: 'First minus last third, rho = 0.39, p = 0.054 (n = 25); without the outlier (20 years) 0.32,
     p = 0.132. Last minus first gives the same values with a negative sign. A positive correlation (first
-    minus last) means that more years go with a larger drop of the voltage at Fz, not with less habituation.
-    Template rule 0.41 (p = 0.044) and 0.33; code''s medication labels 0.40 (p = 0.049) and 0.32; both
-    partially reproduced. The result is close to the threshold in every reading. Question for the authors:
-    which components were removed from each recording, and what did they look like (Step1 lists them by
-    number only)? Question for the authors: is Figure 2A first minus last third, as the Methods and Step3
-    have it, or last minus first, as its legend says? Question for the authors: in which session was patient
-    820 ON medication, and which label did the published analysis use?'
+    minus last) means that more years go with a larger drop of the voltage at Fz in the last third, not
+    with less habituation. Template rule 0.41 (p = 0.044) and 0.33; code''s medication labels 0.40 (p
+    = 0.049) and 0.32; both partially reproduced. Checks: VEOG at 1 to 20 Hz 0.40 (p = 0.048) and ICA
+    restart 1 0.40 (p = 0.045), both partially reproduced; restart 2 0.38 (p = 0.059), not reproduced.
+    The run the verifier read, on another processor, had 0.40 and p = 0.048. The result sits on the threshold
+    in every reading, and none is within 0.05 of .50. Question for the authors: which components were
+    removed from each recording, and what did they look like (Step1 lists them by number only)? Question
+    for the authors: is Figure 2A first minus last third, as the Methods and Step3 have it, or last minus
+    first, as its legend says? Question for the authors: in which session was patient 820 ON medication,
+    and which label did the published analysis use?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it, and they give different
     outcomes. Assumed is the rule on the correlation with the VEOG (z over 3, or the largest), because
-    it is listed first and uses a direct recording of the eye. It was fixed before any result was seen.
-    Both rules bring the median correlation of Fp1 and Fp2 with the VEOG from 0.92 to 0.08; it stays above
-    0.5 in 5 recordings under this rule and in 8 under the other.
+    it uses a direct recording of the eye and is listed first in the claims file, written before the data
+    were opened. It uses the raw VEOG, as the script does. The median correlation of Fp1 and Fp2 with
+    the VEOG falls from 0.92 to 0.08 (0.07 under the other rule); it stays above 0.5 in 5 recordings under
+    this rule and in 8 under the other.
   - The dataset disagrees with itself on which session of sub-018 (820) was ON. Assumed is participants.tsv,
     because it agrees with PDDys_4BIDS.xlsx and with the paper's 13 patients who were ON first. The label
     in the paper's ONOFF_4Oddball.mat gives a different outcome.
@@ -311,10 +353,13 @@ outcomes:
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig2c-on-no-correlation
   notes: rho = 0.29 (first minus last), p = 0.171, n = 24; with the cut recording 0.29, p = 0.154, n =
-    25. The paper has .10. The OFF value is 0.39, and the difference between the states is not tested.
+    25. The paper has .10. The three checks agree (0.32 to 0.38, smallest p = 0.067). The OFF value is
+    0.39, and the difference between the states is not tested.
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Session 1 of sub-009 (ON) stops after 63 of 200 trials and has no last third of the task, so it is
@@ -328,20 +373,24 @@ outcomes:
   output: claim:fig2c-off-correlation-frontal-midline
   notes: 'Sign first minus last. Highest rho at C5 (0.46); significant positive C5 and PO7, negative P4
     and C2; Fz 0.39 (p = 0.054), FCz 0.06. With the template rule Fz, C5 and PO7 are significant and the
-    highest is PO7 (0.46); with the code''s medication labels likewise; both partially reproduced. Readings
-    (a) and (b) of the criterion hold under none. Question for the authors: which components were removed
-    from each recording, and what did they look like (Step1 lists them by number only)? Question for the
-    authors: in which session was patient 820 ON medication, and which label did the published analysis
-    use?'
+    highest is PO7 (0.46); with the code''s medication labels likewise; both partially reproduced. Checks:
+    the VEOG at 1 to 20 Hz and ICA restart 1 bring Fz to p = 0.048 and 0.045 (partially reproduced), restart
+    2 does not (p = 0.059). Readings (a) and (b) of the criterion hold under none. Question for the authors:
+    which components were removed from each recording, and what did they look like (Step1 lists them by
+    number only)? Question for the authors: in which session was patient 820 ON medication, and which
+    label did the published analysis use?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it, and they give different
     outcomes. Assumed is the rule on the correlation with the VEOG (z over 3, or the largest), because
-    it is listed first and uses a direct recording of the eye. It was fixed before any result was seen.
-    Both rules bring the median correlation of Fp1 and Fp2 with the VEOG from 0.92 to 0.08; it stays above
-    0.5 in 5 recordings under this rule and in 8 under the other.
+    it uses a direct recording of the eye and is listed first in the claims file, written before the data
+    were opened. It uses the raw VEOG, as the script does. The median correlation of Fp1 and Fp2 with
+    the VEOG falls from 0.92 to 0.08 (0.07 under the other rule); it stays above 0.5 in 5 recordings under
+    this rule and in 8 under the other.
   - The dataset disagrees with itself on which session of sub-018 (820) was ON. Assumed is participants.tsv,
     because it agrees with PDDys_4BIDS.xlsx and with the paper's 13 patients who were ON first. The label
     in the paper's ONOFF_4Oddball.mat gives a different outcome.
@@ -353,20 +402,25 @@ outcomes:
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:habituation-novel-only
   notes: 'Reading (a), Fz for both, no significant cluster in ten tests; the largest relative to its threshold
-    is CTL standards (116 against 130, p = 0.058; over five seeds p 0.055 to 0.068, never significant).
-    Reading (b), FCz and POz, none in ten. With the template rule for blinks CTL standards at Fz (1058
-    to 1374 ms, p = 0.013) and ON targets at POz (1412 to 1500 ms, p = 0.042) are significant and the
-    outcome is not reproduced. Question for the authors: which components were removed from each recording,
-    and what did they look like (Step1 lists them by number only)?'
+    is CTL standards (72 against 126, p = 0.111; over five seeds p 0.097 to 0.116). Reading (b), FCz and
+    POz, none in ten (nearest ON targets at POz, p = 0.099). With the template rule for blinks CTL standards
+    at Fz (1060 to 1374 ms, p = 0.015) and ON targets at POz (1412 to 1500 ms, p = 0.041) are significant
+    and the outcome is not reproduced. Checks: both ICA restarts give a significant change of CTL standards
+    at Fz (p = 0.016), which is not reproduced; the VEOG at 1 to 20 Hz gives p = 0.051, reproduced. The
+    outcome is fragile. Question for the authors: which components were removed from each recording, and
+    what did they look like (Step1 lists them by number only)?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it, and they give different
     outcomes. Assumed is the rule on the correlation with the VEOG (z over 3, or the largest), because
-    it is listed first and uses a direct recording of the eye. It was fixed before any result was seen.
-    Both rules bring the median correlation of Fp1 and Fp2 with the VEOG from 0.92 to 0.08; it stays above
-    0.5 in 5 recordings under this rule and in 8 under the other.
+    it uses a direct recording of the eye and is listed first in the claims file, written before the data
+    were opened. It uses the raw VEOG, as the script does. The median correlation of Fp1 and Fp2 with
+    the VEOG falls from 0.92 to 0.08 (0.07 under the other rule); it stays above 0.5 in 5 recordings under
+    this rule and in 8 under the other.
   - Session 1 of sub-009 (ON) stops after 63 of 200 trials and has no last third of the task, so it is
     left out of analyses of change over trials (24 ON sessions, where the paper has 25). Keeping it gives
     the same outcome.
@@ -379,11 +433,13 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig3a-novel-low-frequency-itpc
-  notes: Controls, maximum 0.483 at 2.41 Hz and 350 ms; all sessions 0.444 at 2.41 Hz and 302 ms; code's
-    wavelet width 0.487 at 2.45 Hz and 0.448 at 2.26 Hz.
+  notes: Controls, maximum 0.483 at 2.41 Hz and 348 ms; all sessions 0.444 at 2.41 Hz and 302 ms; code's
+    wavelet width 0.487 at 2.45 Hz and 0.448 at 2.26 Hz. The three checks agree (2.41 to 2.61 Hz).
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Session 1 of sub-009 (ON) holds 63 of 200 trials, as the second file that Step1 merges for it is not
@@ -394,12 +450,15 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig3b-controls-itpc-declines
-  notes: Cluster from 1.4 to 4.2 Hz, 0 to 1072 ms, first third higher, mass 10450, threshold 4151, p =
-    0.003; over five seeds thresholds 3922 to 4178, p 0.002 to 0.005. A cluster of opposite sign, 2.1
-    to 4.9 Hz and 934 to 1486 ms, has p = 0.082. Each third holds 9 or 10 trials in every person.
+  notes: Cluster from 1.4 to 4.6 Hz, 0 to 1072 ms, first third higher, mass 10363, threshold 4115, p =
+    0.003; over five seeds thresholds 3879 to 4167, p 0.002 to 0.005. A cluster of opposite sign, 2.1
+    to 4.9 Hz and 934 to 1484 ms, has p = 0.083. The three checks agree. Each third holds 9 or 10 trials
+    in every person.
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - The paired permutations shuffle all rows without keeping the pairs, as Run_Thresh_2D.m does; flipping
@@ -408,11 +467,13 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig3b-pd-itpc-no-change
-  notes: ON largest mass 928, threshold 3830, p = 0.550 (five seeds 0.542 to 0.560); OFF 492, 3738, p
-    = 0.857 (0.852 to 0.858).
+  notes: ON largest mass 922, threshold 3850, p = 0.549 (five seeds 0.543 to 0.566); OFF 482, 3737, p
+    = 0.864 (0.860 to 0.864). The three checks agree.
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Session 1 of sub-009 (ON) stops after 63 of 200 trials and has no last third of the task, so it is
@@ -426,21 +487,25 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig3c-ctl-off-itpc-change
-  notes: 'Cluster from 1.5 to 3.3 Hz, 14 to 750 ms, controls higher, mass 4224, threshold 3382, p = 0.028
-    (five seeds 0.026 to 0.031). Code''s width p = 0.017, code''s paired test p = 0.019. Template rule
-    for blinks p = 0.055 and code''s medication labels p = 0.068, both partially reproduced. Question
-    for the authors: which components were removed from each recording, and what did they look like (Step1
-    lists them by number only)? Question for the authors: in which session was patient 820 ON medication,
-    and which label did the published analysis use?'
+  notes: 'Cluster from 1.5 to 3.3 Hz, 12 to 750 ms, controls higher, mass 4215, threshold 3381, p = 0.029
+    (five seeds 0.026 to 0.031). Code''s width p = 0.018, code''s paired test p = 0.019. Template rule
+    for blinks p = 0.056 and code''s medication labels p = 0.069, both partially reproduced. The three
+    checks agree with the main result (p 0.031 to 0.038). Question for the authors: which components were
+    removed from each recording, and what did they look like (Step1 lists them by number only)? Question
+    for the authors: in which session was patient 820 ON medication, and which label did the published
+    analysis use?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it, and they give different
     outcomes. Assumed is the rule on the correlation with the VEOG (z over 3, or the largest), because
-    it is listed first and uses a direct recording of the eye. It was fixed before any result was seen.
-    Both rules bring the median correlation of Fp1 and Fp2 with the VEOG from 0.92 to 0.08; it stays above
-    0.5 in 5 recordings under this rule and in 8 under the other.
+    it uses a direct recording of the eye and is listed first in the claims file, written before the data
+    were opened. It uses the raw VEOG, as the script does. The median correlation of Fp1 and Fp2 with
+    the VEOG falls from 0.92 to 0.08 (0.07 under the other rule); it stays above 0.5 in 5 recordings under
+    this rule and in 8 under the other.
   - The dataset disagrees with itself on which session of sub-018 (820) was ON. Assumed is participants.tsv,
     because it agrees with PDDys_4BIDS.xlsx and with the paper's 13 patients who were ON first. The label
     in the paper's ONOFF_4Oddball.mat gives a different outcome.
@@ -449,11 +514,16 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig3d-ctl-on-itpc-uncorrected
-  notes: 420 of 6759 points in the 2 to 4 Hz band with p <= 0.05 and controls higher (highest t 2.57);
-    largest cluster 1.9 to 2.2 Hz, mass 469, threshold 3607, p = 0.861 (five seeds 0.857 to 0.865).
+  notes: 315 of 6759 points in the 2 to 4 Hz band with p <= 0.05 and controls higher (highest t 2.49);
+    largest cluster 4.6 to 5.3 Hz, mass 400, threshold 3612, p = 0.913 (five seeds 0.909 to 0.916). The
+    three checks agree. The uncorrected part is weak evidence. With the labels of controls and ON patients
+    shuffled 2000 times, 72% of shuffles have at least one such point, which is all the criterion asks,
+    and 18% have as large a share as the 4.7% found.
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Session 1 of sub-009 (ON) stops after 63 of 200 trials and has no last third of the task, so it is
@@ -467,10 +537,13 @@ outcomes:
   output: claim:fig4ab-pca-factors
   notes: Of seven factors (24.2, 21.8, 7.0, 6.3, 4.0, 3.1 and 2.3% of variance), factor 2 peaks at 364
     ms with its map largest at FCz, factor 3 at 510 ms with Fz, factor 1 at 680 ms with Pz. With ten factors,
-    as in Step7, the peaks are 352, 510 and 678 ms with the same sites.
+    as in Step7, the peaks are 352, 510 and 678 ms with the same sites. The three checks agree. Without
+    the limit of 1000 ms on the late factors the same factors are matched under every reading.
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Session 1 of sub-009 (ON) holds 63 of 200 trials, as the second file that Step1 merges for it is not
@@ -484,21 +557,25 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig4c-habituation-not-one-component
-  notes: 'PD minus CTL at Fz: novelty-P3-like factor ON t = -2.66, p = 0.011, OFF t = -2.80, p = 0.007;
-    P3b-like factor ON t = -3.04, p = 0.004, OFF t = -1.93, p = 0.060; P3a-like factor ON t = 0.32, OFF
-    t = 0.26. The signs are those of the voltage. With the template rule the P3b-like factor (peak 784
-    ms) does not hold and the outcome is partially reproduced. Ten factors give the same as seven. Question
-    for the authors: which components were removed from each recording, and what did they look like (Step1
-    lists them by number only)?'
+  notes: 'PD minus CTL at Fz: novelty-P3-like factor ON t = -2.68, p = 0.010, OFF t = -2.82, p = 0.007;
+    P3b-like factor ON t = -3.02, p = 0.004, OFF t = -1.92, p = 0.061; P3a-like factor ON t = 0.29, OFF
+    t = 0.23. The signs are those of the voltage, opposite to the paper''s words, so reproduced means
+    only that a difference exists in both factors and not that PD habituates less. With the template rule
+    the P3b-like factor (peak 784 ms) does not hold and the outcome is partially reproduced. The three
+    checks and ten factors give the main outcome. Question for the authors: which components were removed
+    from each recording, and what did they look like (Step1 lists them by number only)?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it, and they give different
     outcomes. Assumed is the rule on the correlation with the VEOG (z over 3, or the largest), because
-    it is listed first and uses a direct recording of the eye. It was fixed before any result was seen.
-    Both rules bring the median correlation of Fp1 and Fp2 with the VEOG from 0.92 to 0.08; it stays above
-    0.5 in 5 recordings under this rule and in 8 under the other.
+    it uses a direct recording of the eye and is listed first in the claims file, written before the data
+    were opened. It uses the raw VEOG, as the script does. The median correlation of Fp1 and Fp2 with
+    the VEOG falls from 0.92 to 0.08 (0.07 under the other rule); it stays above 0.5 in 5 recordings under
+    this rule and in 8 under the other.
   - Session 1 of sub-009 (ON) stops after 63 of 200 trials and has no last third of the task, so it is
     left out of analyses of change over trials (24 ON sessions, where the paper has 25). Keeping it gives
     the same outcome.
@@ -513,13 +590,16 @@ outcomes:
   output: claim:fig5b-max-accuracy
   measured: 84.0
   notes: 'Total accuracy 84% (sensitivity 80, specificity 88; binomial p against 50% below 0.0001). Five
-    seeds 84, 80, 84, 84 and 82%. Others under the claim''s seed: ON standard 56, ON target 56, ON novel
-    68, OFF standard 80, OFF target 72. OFF novelty is the highest in all readings and in four of the
-    five seeds (under seed + 4000 OFF standard has 84). Squared amplitude 80%, template rule 86%, both
-    together 80%. Matched trials per condition are 27 to 29 (paper 23 to 29).'
+    seeds 84, 82, 82, 82 and 82%. Others under the claim''s seed: ON standard 56, ON target 56, ON novel
+    66, OFF standard 80, OFF target 74. OFF novelty is the highest in all readings; under seed + 4000
+    OFF standard ties with it at 82. Squared amplitude 82%, template rule 86%, both together 80%; checks
+    80 to 84%. Matched trials per condition are 27 to 29 (paper 23 to 29), so epoch rejection is lighter
+    here than the authors'' was.'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Open detail O3. The Methods say power, the code takes twice the absolute value of the FFT coefficient.
@@ -537,12 +617,15 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig5a-novelty-best-condition
-  notes: ON standard 58, target 54, novelty 68%; OFF 78, 74 and 80%. Novelty is highest in both and the
-    states differ by 12 points (criterion 8.2). Over five seeds the difference is 12 to 18 points, over
-    the readings 12 to 22.
+  notes: ON standard 58, target 54, novelty 68%; OFF 76, 76 and 82%. Novelty is highest in both and the
+    states differ by 14 points (criterion 8.2). Over five seeds the difference is 12 to 18 points, over
+    the readings 14 to 18, in the checks 12 to 14. With the code's medication labels ON novelty only equals
+    ON targets (66%).
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Open detail O3. The Methods say power, the code takes twice the absolute value of the FFT coefficient.
@@ -558,22 +641,29 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig5c-confidence-years-dx-on-only
-  notes: 'Spearman, ON novel 0.42 (p = 0.038), standard 0.37 (0.068), target 0.25 (0.223); OFF novel 0.22
-    (0.297), standard 0.38 (0.064), target 0.34 (0.092). Reproduced under Spearman with readings (a) and
-    (b); not under Pearson (ON novel 0.30, p = 0.143). Without the patient with most years ON novel is
-    0.43 (p = 0.038). ON novel over the five seeds 0.42, 0.42, 0.39, 0.39 and 0.42 (p 0.036 to 0.054),
-    reproduced, reproduced, not, not, reproduced. Squared amplitude gives partially reproduced (OFF also
-    significant). The signed score gives nothing (ON novel 0.09). Question for the authors: which correlation
+  notes: 'Spearman, ON novel 0.43 (p = 0.033), standard 0.39 (0.054), target 0.25 (0.220); OFF novel 0.23
+    (0.271), standard 0.31 (0.127), target 0.34 (0.092). Reproduced under Spearman with readings (a) and
+    (b); not under Pearson (ON novel 0.30, p = 0.149). Without the patient with most years ON novel is
+    0.44 (p = 0.032) and OFF novel 0.30 (0.153). ON novel over the five seeds 0.43, 0.39, 0.39, 0.38 and
+    0.41 (p 0.033, 0.057, 0.051, 0.058, 0.043), reproduced, not, not, not, reproduced. Of 100 further
+    draws of the trials 75% give reproduced, 3% partially and 22% not. A paired bootstrap of ON minus
+    OFF gives a 95% interval of -0.33 to 0.70, so the states are not shown to differ. Squared amplitude
+    with the template rule gives partially reproduced (OFF also significant). Checks: VEOG at 1 to 20
+    Hz not reproduced (ON novel 0.39, p = 0.057), both ICA restarts reproduced. The signed score gives
+    nothing (ON novel 0.10). The evidence for the claim is weak. Question for the authors: which correlation
     was used, and is the feature the amplitude or its square?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Open detail O3. The Methods say power, the code takes twice the absolute value of the FFT coefficient.
-    Assumed is the amplitude, because the paper's code computes it; its square gives partially reproduced.
-  - Open detail O6. The correlation is not named. Reproduced under Spearman, which Step3 uses with years
-    since diagnosis, and not under Pearson.
+    Assumed is the amplitude, because the paper's code computes it; its square gives the same outcome,
+    and with the template rule for blinks partially reproduced.
+  - Open detail O6. The correlation is not named, and the criterion is met when one reading meets it.
+    Reproduced under Spearman, which Step3 uses with years since diagnosis, and not under Pearson.
   - The pair of the cut recording (sub-009, session 1) is matched without it, and its ON contrast is cut
     to its few trials apart; it is left out of the analyses of thirds (24 pairs ON). Step4 read literally
     would cut the whole matched set to 9 trials per condition, which is shown as a variant.
@@ -587,14 +677,16 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig6b-tertiles-lower-difference-lowest
-  notes: 'ON all 68, first 65, middle 62, last 54, difference 42; OFF all 80, first 64, middle 74, last
-    80, difference 42; means 74, 64, 68, 67 and 42%. Over five seeds the mean for the difference is 40
-    to 45% and the outcome is the same. O7(b), spectrum of trial differences, gives 72% and O7(c), spectrum
-    of the averaged difference, 65% for the difference; both partially reproduced. Question for the authors:
-    how was the difference between thirds formed for classification?'
+  notes: 'ON all 68, first 65, middle 67, last 54, difference 38; OFF all 80, first 64, middle 76, last
+    80, difference 42; means 74, 64, 71, 67 and 40%. Over five seeds the mean for the difference is 39
+    to 45% and the outcome is the same; the three checks agree. O7(b), spectrum of trial differences,
+    gives 72% and O7(c), spectrum of the averaged difference, 66% for the difference; both partially reproduced.
+    Question for the authors: how was the difference between thirds formed for classification?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Open detail O3. The Methods say power, the code takes twice the absolute value of the FFT coefficient.
@@ -616,16 +708,21 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig6b-accuracy-increases-over-tertiles
-  notes: Mean 63, 70 and 71% (reading b). OFF 64, 74 and 84; ON 62, 67 and 58 (reading a fails). Mean
+  notes: 'Mean 63, 69 and 71% (reading b). OFF 64, 72 and 84; ON 62, 67 and 58 (reading a fails). Mean
     of the last third over the five seeds 68 to 71%; seed + 3000 gives 65, 68 and 68 (partially reproduced),
-    the others reproduced. With the code's trial order both states rise (ON 56, 60, 65; OFF 64, 70, 80).
+    the others reproduced. Of 100 further draws of the trials 48% give a mean that rises steadily. Squared
+    amplitude 64, 66 and 65 (partially reproduced). Checks: VEOG at 1 to 20 Hz 66, 69 and 68 (partially
+    reproduced), both ICA restarts reproduced. With the code''s trial order both states rise (ON 58, 60,
+    65; OFF 64, 72, 80). Question for the authors: is the feature the amplitude or its square?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Open detail O3. The Methods say power, the code takes twice the absolute value of the FFT coefficient.
-    Both are run and agree.
+    Assumed is the amplitude, because the paper's code computes it; its square gives partially reproduced.
   - Trials are put in order of time before they are split in thirds, as the Methods say. Step4 leaves
     the trials of a set that was cut to size in shuffled order (O8); the code's order gives the same outcome.
   - The pair of the cut recording (sub-009, session 1) is matched without it, and its ON contrast is cut
@@ -637,27 +734,34 @@ outcomes:
     1), in place of MATLAB's fitcsvm.
   - The legend does not say whether the rise is in each state or in their mean. Reproduced under the mean
     (b), not under each (a).
+  assumed: true
   seed_sensitive: true
 - claim: fig6c-off-correlation-grows
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig6c-off-correlation-grows
-  notes: 'Spearman 0.14, 0.35 and 0.52 (p = 0.497, 0.085, 0.007), difference 0.12 (p = 0.559); Pearson
-    0.04, 0.37 and 0.69, difference 0.13. Last third over the five seeds 0.50 to 0.52; seed + 4000 gives
-    0.30, 0.28 and 0.50 (partially reproduced), the others reproduced. Squared amplitude 0.18, -0.03 and
-    0.53 (partially reproduced). Difference measure under O7(b) 0.53, under O7(c) 0.06. Code''s trial
-    order 0.42, 0.17, 0.36 and -0.05 (not reproduced). Questions for the authors: were the thirds of Figure
-    6 in order of time (Step4 leaves cut sets shuffled), which correlation was used, and is the feature
-    the amplitude or its square?'
+  notes: 'Spearman 0.20, 0.35 and 0.52 (p = 0.346, 0.083, 0.008), difference 0.14 (p = 0.502); Pearson
+    0.02, 0.36 and 0.70, difference 0.13. Over the five seeds the last third is 0.48 to 0.53 and the difference
+    0.14 to 0.44, all reproduced. Of 100 further draws of the trials 93% give reproduced and 7% partially
+    (Pearson 96 and 4%). The bootstrap 95% interval of last minus first third is -0.26 to 0.86, and of
+    the difference measure -0.28 to 0.54. The three checks agree; their difference measure is 0.02 to
+    0.11, close to zero, and it was -0.02 in the run the verifier read, on another processor. Squared
+    amplitude 0.20, -0.01 and 0.52 (partially reproduced), also with the template rule. Difference measure
+    under O7(b) 0.53, under O7(c) 0.17. Code''s trial order 0.44, 0.19, 0.33 and -0.15 (not reproduced).
+    Questions for the authors: were the thirds of Figure 6 in order of time (Step4 leaves cut sets shuffled),
+    which correlation was used, and is the feature the amplitude or its square?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Open detail O3. The Methods say power, the code takes twice the absolute value of the FFT coefficient.
     Assumed is the amplitude, because the paper's code computes it; its square gives partially reproduced.
-  - Open detail O6. Assumed is Spearman, which Step3 uses with years since diagnosis; Pearson gives the
-    same outcome under the main reading.
+  - Open detail O6. The criterion asks for Spearman and Pearson and does not say which decides, unlike
+    that of fig5c-confidence-years-dx-on-only, which is met by either. Assumed is Spearman, which Step3
+    uses with years since diagnosis; Pearson gives the same outcome.
   - Open detail O7. The difference of mean spectra is used; both other readings give the same outcome.
   - Trials are put in order of time before they are split in thirds, as the Methods say. Step4 leaves
     the trials of a set that was cut to size in shuffled order (O8); that order gives not reproduced,
@@ -670,26 +774,31 @@ outcomes:
   - The support vector machine is solved with an own implementation of the standard dual (box constraint
     1), in place of MATLAB's fitcsvm.
   assumed: true
-  seed_sensitive: true
 - claim: fig6c-on-correlation-falls
   outcome: partially_reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig6c-on-correlation-falls
-  notes: 'Spearman 0.31, 0.33 and 0.16 (p = 0.143, 0.121, 0.467), difference 0.41 (p = 0.048); Pearson
-    0.38, 0.20 and 0.03, difference 0.43. Last third over the five seeds 0.07 to 0.24; seeds + 1000 and
-    + 2000 give reproduced (0.48, 0.43, 0.07 and 0.40, 0.39, 0.24), the others partially reproduced. Pearson,
-    the code''s medication labels and the strict matching give reproduced; squared amplitude (0.18, 0.45,
-    0.27) and the code''s trial order (0.20, 0.02, 0.52) not reproduced. Questions for the authors: as
-    for fig6c-off-correlation-grows. Question for the authors: in which session was patient 820 ON medication,
-    and which label did the published analysis use?'
+  notes: 'Spearman 0.33, 0.34 and 0.16 (p = 0.118, 0.103, 0.448), difference 0.43 (p = 0.036); Pearson
+    0.37, 0.20 and 0.01, difference 0.41. Last third over the five seeds 0.10 to 0.24; seed + 1000 gives
+    reproduced (0.47, 0.42, 0.10), the others partially reproduced. Of 100 further draws of the trials
+    12% give reproduced, 87% partially and 1% not (Pearson 34, 66 and 0%). The bootstrap 95% interval
+    of last minus first third is -0.70 to 0.44. Pearson, the code''s medication labels and the strict
+    matching give reproduced; squared amplitude (0.16, 0.42, 0.27) and the code''s trial order (0.20,
+    0.06, 0.49) not reproduced. Checks: both ICA restarts reproduced, VEOG at 1 to 20 Hz partially. Questions
+    for the authors: as for fig6c-off-correlation-grows. Question for the authors: in which session was
+    patient 820 ON medication, and which label did the published analysis use?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Open detail O3. The Methods say power, the code takes twice the absolute value of the FFT coefficient.
     Assumed is the amplitude, because the paper's code computes it; its square gives not reproduced.
-  - Open detail O6. Assumed is Spearman, which Step3 uses with years since diagnosis; Pearson gives reproduced.
+  - Open detail O6. The criterion asks for Spearman and Pearson and does not say which decides, unlike
+    that of fig5c-confidence-years-dx-on-only, which is met by either. Assumed is Spearman, which Step3
+    uses with years since diagnosis; Pearson gives reproduced.
   - Trials are put in order of time before they are split in thirds, as the Methods say. Step4 leaves
     the trials of a set that was cut to size in shuffled order (O8); that order gives not reproduced,
     and the order of time is assumed because the Methods describe it.
@@ -708,21 +817,25 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig7-about-thirty-features
-  measured: 30.0
-  notes: 'Median over 200 repeats 30.0 (reading b); by contrast 16.0 (OFF, all novel), 50.0 (ON, all novel),
-    29.0 (OFF, last third) and 36.5 (ON, last third). Five seeds 30.0, 24.0, 25.0, 26.0 and 31.5; seed
-    + 1000 is partially reproduced, the others reproduced. Median accuracy after removal is 69 to 82%,
-    not below that with all features. Variants 20.0 to 29.5; code''s medication labels 23.0 (not reproduced),
-    template rule with squared amplitude 24.0 and code''s trial order 20.0 (partially reproduced). Question
-    for the authors: in which session was patient 820 ON medication, and which label did the published
-    analysis use?'
+  measured: 29.5
+  notes: 'Median over 200 repeats 29.5 (reading b); by contrast 23.0 (OFF, all novel), 34.5 (ON, all novel),
+    28.5 (OFF, last third) and 33.0 (ON, last third). Five seeds 29.5, 24.0, 21.5, 27.0 and 29.0; seeds
+    + 1000 and + 2000 are not reproduced, the others reproduced. Single contrasts run from 8.0 to 52.5
+    over the seeds. Median accuracy after removal is 71 to 84%, not below that with all features; it is
+    optimistic, because the pairs that measure it also guided the removal. Variants 21.5 to 30.0; code''s
+    medication labels 21.5 (not reproduced), template rule with squared amplitude 24.0 and code''s trial
+    order 24.0 (partially reproduced). Check, VEOG at 1 to 20 Hz 25.5 (reproduced). Question for the authors:
+    in which session was patient 820 ON medication, and which label did the published analysis use?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; alone, both give this outcome.
   - Open detail O3. The Methods say power, the code takes twice the absolute value of the FFT coefficient.
-    Alone, both give this outcome.
+    Assumed is the amplitude, because the paper's code computes it; its square gives the same outcome,
+    and with the template rule for blinks partially reproduced.
   - The dataset disagrees with itself on which session of sub-018 (820) was ON. Assumed is participants.tsv,
     because it agrees with PDDys_4BIDS.xlsx and with the paper's 13 patients who were ON first. The label
     in the paper's ONOFF_4Oddball.mat gives a different outcome.
@@ -735,25 +848,31 @@ outcomes:
   - The support vector machine is solved with an own implementation of the standard dual (box constraint
     1), in place of MATLAB's fitcsvm.
   - The 5% is taken as a ratio, as in Step8. The Methods can also be read as 5 percentage points; that
-    reading gives a median of 26.5 (20 repeats) and the same outcome for all three claims on Figure 7.
+    reading gives a median of 27.0 (20 repeats) and the same outcome for all three claims on Figure 7.
+  - The outcome is that of reading (b), the median over all repeats. Reading (a), each contrast within
+    tolerance, fails for OFF with all novel trials.
   assumed: true
   seed_sensitive: true
 - claim: fig7-delta-most-discriminating
   outcome: reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig7-delta-most-discriminating
-  notes: 'Delta against the next band: OFF all novel 1.18 and 0.60%, ON all novel 2.67 and 2.08%, OFF
-    last third 1.42 and 1.37%, ON last third 1.77 and 1.41%. Delta is highest in 4 of 4 contrasts under
-    all five seeds. In 3 of 4 with the code''s medication labels, the strict matching and the code''s
-    trial order (20 repeats each). Question for the authors: in which session was patient 820 ON medication,
-    and which label did the published analysis use?'
+  notes: 'Delta against the next band: OFF all novel 1.50 and 0.82%, ON all novel 1.84 and 1.68%, OFF
+    last third 1.70 and 1.38%, ON last third 1.53 and 1.42%. Delta is highest in 4 of 4 contrasts under
+    all five seeds. In 3 of 4 (partially reproduced) with squared amplitude, alone and with the template
+    rule, the code''s medication labels and the strict matching (20 repeats each), with bands by true
+    frequency, and in the check with the VEOG at 1 to 20 Hz. The contrast that fails is always ON, last
+    third. Question for the authors: in which session was patient 820 ON medication, and which label did
+    the published analysis use? Question for the authors: is the feature the amplitude or its square?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
     so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
   - Open detail O3. The Methods say power, the code takes twice the absolute value of the FFT coefficient.
-    Both are run and agree.
+    Assumed is the amplitude, because the paper's code computes it; its square gives partially reproduced.
   - The dataset disagrees with itself on which session of sub-018 (820) was ON. Assumed is participants.tsv,
     because it agrees with PDDys_4BIDS.xlsx and with the paper's 13 patients who were ON first. The label
     in the paper's ONOFF_4Oddball.mat gives a different outcome.
@@ -762,7 +881,7 @@ outcomes:
     would cut the whole matched set to 9 trials per condition, which is shown as a variant. It gives partially
     reproduced here.
   - Trials are put in order of time before they are split in thirds, as the Methods say. Step4 leaves
-    the trials of a set that was cut to size in shuffled order (O8); that order gives partially reproduced.
+    the trials of a set that was cut to size in shuffled order (O8); the code's order gives the same outcome.
   - Variants are run with 20 repeats per contrast, the main reading and its seeds with the paper's 50.
   - The three claims on Figure 7 describe one computation, so they share the generator of fig7-about-thirty-features.
   - The support vector machine is solved with an own implementation of the standard dual (box constraint
@@ -772,29 +891,41 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_cavanagh_2018.ipynb
   output: claim:fig7-midline-features
-  notes: 'Midline against other sites: OFF all novel 1.33 and 1.17%, ON all novel 3.33 and 2.59%, OFF
-    last third 1.25 and 1.44%, ON last third 3.17 and 1.62%. Fz 1.00, 2.00, 1.00 and 4.00; Cz 1.00, 4.00,
-    1.50 and 6.00; Pz 0.50, 0.50, 0.50 and 0.00. Contrasts with midline higher over the five seeds 3,
-    4, 4, 1 and 3 (partially, reproduced, reproduced, not, partially). The readings give 2 or 3 of 4;
-    the code''s trial order gives 4 of 4.'
+  notes: 'Midline against other sites: OFF all novel 2.08 and 1.44%, ON all novel 1.75 and 1.85%, OFF
+    last third 1.67 and 1.70%, ON last third 2.83 and 1.39%. Fz 1.00, 1.00, 0.50 and 2.50; Cz 1.00, 2.00,
+    1.50 and 5.50; Pz 2.00, 0.50, 0.50 and 0.50. Contrasts with midline higher over the five seeds 2,
+    4, 3, 2 and 2 (partially, reproduced, partially, partially, partially). Squared amplitude, the template
+    rule and the strict matching give 4 of 4 (reproduced); the other readings and the check with the VEOG
+    at 1 to 20 Hz give 2 or 3. Question for the authors: which components were removed from each recording,
+    and what did they look like (Step1 lists them by number only)? Question for the authors: is the feature
+    the amplitude or its square?'
   deviations:
   - The components are fitted with another optimiser of the same model (logistic infomax by Picard, on
-    every second sample) in place of runica, which the paper's code calls without options.
+    every second sample) in place of runica, which the paper's code calls without options. The numerical
+    libraries are held to one instruction set, because the last digits, and with them the solution for
+    a few recordings, otherwise depend on the processor.
   - Open detail O1. The authors picked blink components by eye, numbered for their own decomposition (Step1),
-    so the two automatic rules in their APPLE_PDDys.m are run in place of it; both give this outcome.
+    so the two automatic rules in their APPLE_PDDys.m are run in place of it, and they give different
+    outcomes. Assumed is the rule on the correlation with the VEOG (z over 3, or the largest), because
+    it uses a direct recording of the eye and is listed first in the claims file, written before the data
+    were opened. It uses the raw VEOG, as the script does. The median correlation of Fp1 and Fp2 with
+    the VEOG falls from 0.92 to 0.08 (0.07 under the other rule); it stays above 0.5 in 5 recordings under
+    this rule and in 8 under the other.
   - Open detail O3. The Methods say power, the code takes twice the absolute value of the FFT coefficient.
-    Both are run and agree.
+    Assumed is the amplitude, because the paper's code computes it; its square gives reproduced.
   - The dataset disagrees with itself on which session of sub-018 (820) was ON. participants.tsv is followed;
     the label in the paper's ONOFF_4Oddball.mat gives the same outcome.
   - The pair of the cut recording (sub-009, session 1) is matched without it, and its ON contrast is cut
     to its few trials apart; it is left out of the analyses of thirds (24 pairs ON). Step4 read literally
-    would cut the whole matched set to 9 trials per condition, which is shown as a variant.
+    would cut the whole matched set to 9 trials per condition, which is shown as a variant. It gives reproduced
+    here, and is not adopted because it discards most trials of three complete recordings.
   - Trials are put in order of time before they are split in thirds, as the Methods say. Step4 leaves
-    the trials of a set that was cut to size in shuffled order (O8); that order gives reproduced.
+    the trials of a set that was cut to size in shuffled order (O8); the code's order gives the same outcome.
   - Variants are run with 20 repeats per contrast, the main reading and its seeds with the paper's 50.
   - The three claims on Figure 7 describe one computation, so they share the generator of fig7-about-thirty-features.
   - The support vector machine is solved with an own implementation of the standard dual (box constraint
     1), in place of MATLAB's fitcsvm.
+  assumed: true
   seed_sensitive: true
 findings:
 - kind: data_missing
@@ -835,8 +966,8 @@ findings:
   notebook: reproduce_cavanagh_2018.ipynb
   output: finding-target-count
   statement: In code/PDDys_4BIDS.xlsx participant 892 has a target count of 75 for block 1, in which 15
-    targets were played (their block 2 count is 16), and participant 896 has none. Counts are given for
-    one visit only, so there are none for the patients' second sessions.
+    targets were played (their block 2 count is 16), and participant 896 has none. There is one pair of
+    counts per person although patients came twice, and the sheet does not say from which visit it is.
 - kind: metadata_insufficient
   about: data
   severity: minor
@@ -875,15 +1006,18 @@ findings:
 - kind: paper_inconsistency
   about: paper
   statement: The Results give the accuracy of target counts for ON, OFF and CTL as if for all sessions.
-    In the dataset counts exist for first visits only, and 100% ON and 92% OFF match the 13 and 12 patients
-    who had that state first.
+    The dataset has one pair of counts per person and does not say from which visit. Taken as first visits
+    they give 100% ON and 91.7% OFF, in the 13 and 12 patients who had that state first, which match the
+    paper; taken as second visits they do not. The published values then seem to rest on one visit per
+    patient.
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors on O1. Blink components were chosen by eye and are listed by number
     for a decomposition that is not deposited. Which components were removed from each recording, and
     could the ICA weights be shared? The two automatic rules in APPLE_PDDys.m give different outcomes
-    for seven claims (fig1-topography-frontal-midline, fig2a-pd-ctl-change-differs, fig2c-off-habituation-years-dx,
-    fig2c-off-correlation-frontal-midline, habituation-novel-only, fig3c-ctl-off-itpc-change, fig4c-habituation-not-one-component).
+    for eight claims (fig1-topography-frontal-midline, fig2a-pd-ctl-change-differs, fig2c-off-habituation-years-dx,
+    fig2c-off-correlation-frontal-midline, habituation-novel-only, fig3c-ctl-off-itpc-change, fig4c-habituation-not-one-component,
+    fig7-midline-features).
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors on O2. Do the curves and maps of Figure 2 show the first third minus
@@ -894,9 +1028,364 @@ findings:
     or the power of the FFT? Which correlation relates confidence to years since diagnosis in Figures
     5C and 6C? How was the difference between the last and first thirds formed? Were the thirds in order
     of time? The answers bear on fig5c-confidence-years-dx-on-only, fig6b-tertiles-lower-difference-lowest,
-    fig6c-off-correlation-grows and fig6c-on-correlation-falls.
+    fig6b-accuracy-increases-over-tertiles, fig6c-off-correlation-grows, fig6c-on-correlation-falls and
+    the three claims on Figure 7.
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors on patient 820. In which session was this patient ON medication,
     and which label did the published analysis use? And can the second file of patient 810's first session
     be added to the dataset?
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_cavanagh_2018.ipynb
+  output: finding-veog-channel
+  statement: In 10 of 75 recordings the VEOG channel has little in common with the frontal electrodes.
+    The correlation of the mean of Fp1 and Fp2 with the VEOG at 1 to 20 Hz is below 0.3, where the median
+    over recordings is 0.92 (sub-002, sub-004 in both sessions; session 1 of sub-007, sub-008, sub-018
+    and sub-025; session 2 of sub-006 and sub-022). In sub-002 the VEOG has an SD of about 120, where
+    the median of the other recordings is about 7000. Whether these people blinked little or the channel
+    did not record the blinks cannot be told from the files, and nothing in them flags the channel. Blink
+    removal that relies on this channel should be checked in these recordings.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors on the target counts. From which visit are the counts in PDDys_4BIDS.xlsx,
+    and do the published 100% and 92% for ON and OFF rest on one visit per patient? The answer bears on
+    target-counts-accurate.
+verifications:
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook, both helper modules, the claims file and the paper. The verifier
+    ran the helpers on synthetic data, which showed no fault, and queried the archive's file list and
+    README. It did not download the recordings or the code folder. It agreed with 32 of the 35 outcomes
+    and found no misreading of the paper in the claims file. The executed copy it read was made on another
+    processor than the author's run, and gave other numbers than the record and the text (its point 10),
+    with four outcomes changed. The cause was the ICA of a few recordings. The helper now fixes the instruction
+    set, and the fixed run gives the outcomes of the record. The three disagreements all come from this.
+    In reply to its point 1 and section C the notebook now shows for each recording with a raw correlation
+    below 0.2 whether the removed component holds the blinks. In 12 of 26 it does, by the VEOG at 1 to
+    20 Hz; in 10 of all 75 recordings the VEOG has little in common with Fp1 and Fp2 to begin with, which
+    is a new finding. The rule with the VEOG at 1 to 20 Hz and two restarts of the ICA are run on the
+    claims as checks. They are not readings of the paper and do not decide outcomes. The lines of the
+    paper's scripts that the main choices follow are printed. The text no longer says that the VEOG rule
+    was fixed before any result was seen, since the files cannot show it. Its report is transcripts/cavanagh-2018/verifier-1-report.md.
+  results:
+  - claim: table1-groups-matched
+    agrees: true
+    outcome: reproduced
+    reason: No measure differs (smallest p = 0.20) and there are 16 men per group. Mean ages are 69.68
+      and 69.32 (cell 24).
+    response: No change needed.
+  - claim: target-counts-accurate
+    agrees: true
+    outcome: partially_reproduced
+    reason: ON is 100% and OFF 91.7%. CTL is 95.8% because of one entry of 75, and one control has no
+      count (cell 26). Problem 8. Each patient's single set of counts is assigned to the first visit's
+      medication state. This is not stated as an assumption or checked. OFF is then 11 of 12 people, not
+      25. The rule for a partial outcome (two of three values match) is the author's own, as the criterion
+      gives none.
+    response: Outcome kept, now marked as resting on an assumption. The notebook prints the sheet's columns
+      around the counts, which follow the one on the medication at the first visit, and the result if
+      the counts were of the second visit (ON 91.7%, OFF 100%), which would be not reproduced. Both choices
+      are stated as deviations, and the question which visit the counts are from was added for the authors.
+  - claim: updrs-no-medication-change
+    agrees: true
+    outcome: reproduced
+    reason: t(24) = -1.02, p = 0.32; means 23.36 and 24.80, as printed in the paper.
+    response: No change needed.
+  - claim: years-dx-levodopa-dose
+    agrees: true
+    outcome: reproduced
+    reason: Pearson r = 0.596, p = 0.0017.
+    response: No change needed.
+  - claim: fig1-standard-enhanced-in-pd
+    agrees: true
+    outcome: partially_reproduced
+    reason: ON-CTL has a cluster at 262-1500 ms. OFF-CTL has none (largest mass 32, threshold 242), under
+      every reading and seed.
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set.
+  - claim: fig1-novel-enhanced-on
+    agrees: true
+    outcome: reproduced
+    reason: ON has clusters at 130-296 and 1050-1500 ms. OFF has none, but its difference has the same
+      sign (1.34).
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set.
+  - claim: fig1-topography-frontal-midline
+    agrees: true
+    outcome: partially_reproduced
+    reason: The difference is positive at both sites in 6 of 6 contrasts. No OFF contrast is significant
+      at Fz or FCz (best p = 0.058). Could not be checked. So would a rerun of the Fz claims with that
+      filtered VEOG.
+    response: Outcome kept. The rerun with the VEOG at 1 to 20 Hz was added. It gives reproduced, as the
+      template rule does (OFF targets at Fz p = 0.043 and 0.045), and the text says so. Both ICA restarts
+      give the main outcome.
+  - claim: p3a-trend-larger-in-pd
+    agrees: true
+    outcome: reproduced
+    reason: ON t = 1.62, OFF t = 1.00; both positive and not significant.
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set.
+  - claim: p3a-highpass-1hz-reverses-trend
+    agrees: true
+    outcome: partially_reproduced
+    reason: Both t values fall (0.37 and 0.65) but stay positive, so there is no reversal.
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set.
+  - claim: no-on-off-eeg-differences
+    agrees: true
+    outcome: reproduced
+    reason: None of the five contrasts has a significant cluster under any reading or seed.
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set.
+  - claim: fig2a-controls-habituate
+    agrees: true
+    outcome: not_reproduced
+    reason: No significant cluster. The 400-700 ms change is +0.80, p = 0.18, opposite to the described
+      decline. Problem 2. The data fit the paper's figures if they were plotted as first minus last. Could
+      not be checked. the plotting sign in Step3
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set. The lines of Step3 that set the sign are now printed. They plot the first third minus the last.
+  - claim: fig2a-on-sensitization
+    agrees: true
+    outcome: partially_reproduced
+    reason: There is a significant cluster at 650-826 ms, but the last third is lower. This is the criterion's
+      opposite-sign case. Problem 2. Every PD-CTL difference at Fz is negative for last minus first. Controls
+      rise and ON falls, the reverse of the paper's words.
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set. The lines of Step3 that set the sign are now printed.
+  - claim: fig2a-pd-ctl-change-differs
+    agrees: true
+    outcome: not_reproduced
+    reason: Neither contrast has a significant cluster (p = 0.065 and 0.115), and both differences are
+      negative. The template rule gives partially_reproduced. Problem 2. Every PD-CTL difference at Fz
+      is negative for last minus first. Controls rise and ON falls, the reverse of the paper's words.
+      Problem 1. The outcome changes with the blink rule for fig2a-pd-ctl-change-differs, habituation-novel-only,
+      fig4c, fig6c-off, fig6c-on and fig7-delta.
+    response: Outcome kept. With the instruction set fixed, the ON cluster is significant (p = 0.031)
+      and the OFF one is not (p = 0.100), which is still not reproduced. The first ICA restart gives partially
+      reproduced, the second and the VEOG at 1 to 20 Hz not reproduced. The conclusion now says that the
+      ERP rises over the task in controls and falls in PD, which is not less habituation in PD.
+  - claim: fig2b-laplacian-frontal-midline
+    agrees: true
+    outcome: reproduced
+    reason: Fz is significant in the map for ON (p = 0.023) and OFF (p = 0.002), with the voltage sign
+      the criterion asks for. That sign is opposite to the paper's description. Problem 2. "Reproduced"
+      for fig2b and fig4c means only that a difference exists in the notebook's own direction. It does
+      not support "less habituation in PD".
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set. The conclusion, the notes, the summary and the README now say that reproduced means only that
+      a difference exists, in the direction opposite to the paper's words.
+  - claim: fig2c-off-habituation-years-dx
+    agrees: false
+    outcome: partially_reproduced
+    reason: First minus last gives rho = 0.40, p = 0.048, outside 0.50 ± 0.05. Without the outlier rho
+      = 0.33, p = 0.12. Problem 2. More years since diagnosis go with a larger drop in the last third.
+      Any conclusion must say so.
+    response: Disagreement recorded, outcome kept as not_reproduced. The verifier read a run made on another
+      processor, where p was 0.048. The record and the notebook text held 0.054 from the author's own
+      run. The difference was traced to the ICA of a few recordings, which ended in another solution because
+      the numerical libraries choose their code by the processor. The instruction set is now fixed in
+      oddball.py, so that every machine should give the same numbers, and the main reading then has rho
+      = 0.39, p = 0.054. The criterion asks for p < 0.05 for a partial outcome. The conclusion says that
+      the value sits on the threshold, and that the template rule, the code's medication labels, the VEOG
+      at 1 to 20 Hz and one of two ICA restarts give partially reproduced. It also says that more years
+      go with a larger drop.
+  - claim: fig2c-on-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.16, n = 24. The size of rho is 0.29 against the paper's 0.10.
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set.
+  - claim: fig2c-off-correlation-frontal-midline
+    agrees: false
+    outcome: partially_reproduced
+    reason: Fz is significant, but so are C5 and PO7, and the highest rho is at C5.
+    response: Disagreement recorded, outcome kept as not_reproduced. The verifier read a run made on another
+      processor, where p was 0.048. The record and the notebook text held 0.054 from the author's own
+      run. The difference was traced to the ICA of a few recordings, which ended in another solution because
+      the numerical libraries choose their code by the processor. The instruction set is now fixed in
+      oddball.py, so that every machine should give the same numbers, and the main reading then has rho
+      = 0.39, p = 0.054. Fz is then not significant, and C5 and PO7 are, so neither reading of the criterion
+      nor its partial case holds. The conclusion names the readings and checks that bring Fz under 0.05,
+      which would be partial. All of them leave C5 in the list as well.
+  - claim: habituation-novel-only
+    agrees: true
+    outcome: reproduced
+    reason: 'No cluster under (a) or (b). This is fragile: CTL standards at Fz have p = 0.052, and the
+      template rule gives not_reproduced under both readings. Problem 1. No band-limited VEOG was tried
+      as a check.'
+    response: Outcome kept. The check with the VEOG at 1 to 20 Hz gives reproduced (CTL standards p =
+      0.051). Both ICA restarts give not reproduced (p = 0.016), as the template rule does. In the main
+      reading p is now 0.111. The conclusion calls the result fragile and says that the absence of a change
+      for standards is not firmly shown.
+  - claim: fig3a-novel-low-frequency-itpc
+    agrees: true
+    outcome: reproduced
+    reason: Maximum ITPC is 0.484 at 2.41 Hz in controls, and 2.41 Hz over all sessions.
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set.
+  - claim: fig3b-controls-itpc-declines
+    agrees: true
+    outcome: reproduced
+    reason: Cluster at 1.4-4.6 Hz, 0-1068 ms, first third higher, p = 0.003.
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set.
+  - claim: fig3b-pd-itpc-no-change
+    agrees: true
+    outcome: reproduced
+    reason: Largest clusters have p = 0.54 (ON) and 0.86 (OFF).
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set.
+  - claim: fig3c-ctl-off-itpc-change
+    agrees: true
+    outcome: reproduced
+    reason: Cluster at 1.5-3.3 Hz, CTL higher, p = 0.027. With the .mat medication labels p = 0.067, which
+      is partial. Problem 6. The dataset's files disagree for sub-018. Using participants.tsv is reasonable,
+      since it gives the paper's 13 ON-first patients. The .mat labels change fig3c, fig5c, fig7-about-thirty-features
+      and fig7-delta.
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set. The medication label was already stated as an assumption, and the outcome under the other label
+      is given.
+  - claim: fig3d-ctl-on-itpc-uncorrected
+    agrees: true
+    outcome: reproduced
+    reason: CTL is higher at p <= 0.05 at 315 of 6759 points in the band, and no cluster survives. The
+      evidence is weak (problem 9). Problem 9. Only 4.7% of band points pass, and the largest cluster
+      has p = 0.91. The criterion accepts any single point, so it is easy to meet by chance.
+    response: Outcome kept. A cell was added that shuffles the labels 2000 times. 72% of shuffles have
+      at least one such point and 18% as large a share as found. The conclusion calls the uncorrected
+      part weak evidence. The three checks agree.
+  - claim: fig4ab-pca-factors
+    agrees: true
+    outcome: reproduced
+    reason: Factors peak at 364 ms (FCz), 510 ms (Fz) and 678 ms (Pz), in the required order. Problem
+      11. Late factors must peak by 1000 ms. This is not in the criterion or stated as an assumption.
+      the three required factors are found without it.
+    response: Outcome kept. The conclusion now states the limit as a choice made here, and the notebook
+      prints the matching without it. The same three factors are found under every reading. The three
+      checks agree. The lines of Step7 on the PCA are now printed.
+  - claim: fig4c-habituation-not-one-component
+    agrees: true
+    outcome: reproduced
+    reason: Both late factors meet the criterion, with the sign opposite to the paper's description. The
+      template rule gives partial. Problem 2. "Reproduced" for fig2b and fig4c means only that a difference
+      exists in the notebook's own direction. It does not support "less habituation in PD".
+    response: Outcome kept. The three checks (VEOG at 1 to 20 Hz, two restarts of the ICA) were added
+      and agree. The values moved slightly, because the numerical libraries are now held to one instruction
+      set. The conclusion, the notes, the summary and the README now say that reproduced means only that
+      a difference exists, in the direction opposite to the paper's words.
+  - claim: fig5b-max-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: OFF novelty is 78% (78 to 82% over seeds), within 82 ± 8.2. OFF standard is higher (80%) under
+      the main seed. Problem 13. Matched counts are 27 to 29, against the paper's 23 to 29. This suggests
+      lighter epoch rejection than the authors had.
+    response: Outcome kept. With the instruction set fixed OFF novelty is 84%, 82% under each of the four
+      further seeds, and OFF standards 80%. The lighter rejection is now stated in the data check, the
+      list of differences and the notes. The lines of APPLE_PDDys.m on the bad channels and epochs are
+      printed.
+  - claim: fig5a-novelty-best-condition
+    agrees: true
+    outcome: partially_reproduced
+    reason: Novelty is highest in both states, but ON (64%) and OFF (80%) differ by 16 points. Problem
+      13. Matched counts are 27 to 29, against the paper's 23 to 29.
+    response: Outcome kept. ON is now 68% and OFF 82%. The three checks agree. The trial counts are discussed
+      in the data check.
+  - claim: fig5c-confidence-years-dx-on-only
+    agrees: true
+    outcome: reproduced
+    reason: 'Spearman, novelty: ON 0.45, p = 0.023; OFF 0.34, p = 0.095. This holds under one correlation
+      reading only (problem 5). Problem 5. Pearson gives not_reproduced in the main reading. ON 0.45 and
+      OFF 0.34 are close, and no test compares them. The outcome meets the criterion but should carry
+      these limits. Problem 4. fig5c returns the best of Spearman and Pearson. fig6c_off and fig6c_on
+      return Spearman only (res[0]), and the notebook does not say why. Could not be checked. A paired
+      bootstrap of the difference, and outcome shares over many seeds, would show it.'
+    response: Outcome kept, with the limits now listed in the conclusion. The two outputs asked for were
+      added. The paired bootstrap of ON minus OFF has a 95% interval of -0.33 to 0.70. Of 100 further
+      draws of the trials 75% give reproduced and 22% not. The VEOG at 1 to 20 Hz gives not reproduced
+      (p = 0.057). The notebook now explains the choice of correlation, which here follows the criterion,
+      met when one reading meets it.
+  - claim: fig6b-tertiles-lower-difference-lowest
+    agrees: true
+    outcome: reproduced
+    reason: Means are 72 (all), 62, 68 and 68 (thirds), and 44 (difference). O7(b) and O7(c) give partial;
+      the criterion prefers O7(a).
+    response: Outcome kept. The means are now 74, 64, 71, 67 and 40%. The three checks agree.
+  - claim: fig6b-accuracy-increases-over-tertiles
+    agrees: true
+    outcome: reproduced
+    reason: The mean rises 63, 68, 70 under reading (b). ON alone falls from 62 to 58.
+    response: Outcome kept, now marked as resting on an assumption, because squared amplitude gives partially
+      reproduced (64, 66, 65%). The means are 63, 69 and 71%. The VEOG at 1 to 20 Hz gives partially reproduced,
+      and 48% of 100 further draws of the trials give a steady rise. The conclusion says that ON falls
+      and that the rise is not stable.
+  - claim: fig6c-off-correlation-grows
+    agrees: false
+    outcome: partially_reproduced
+    reason: Spearman rises 0.06, 0.34, 0.54, but the difference measure gives -0.02. Problem 4. For fig6c-off,
+      Pearson gives reproduced under the main seed, with a difference correlation of 0.01. Three of four
+      further seeds also give reproduced. The partial outcome rests on whether a near-zero correlation
+      is above or below zero.
+    response: Disagreement recorded, outcome kept as reproduced. The verifier read a run made on another
+      processor, where the correlation of the difference measure was -0.02. With the instruction set now
+      fixed in oddball.py it is 0.14 and Spearman rises 0.20, 0.35, 0.52, which meets the criterion under
+      all five seeds, in the three checks and in 93% of 100 further draws of the trials. The conclusion
+      says that the difference measure is close to zero and that its sign decides between reproduced and
+      partial, and gives the bootstrap interval of the rise (-0.26 to 0.86). The notebook now explains
+      why Spearman decides for Figure 6C, which is recorded as an assumption. The outcome is no longer
+      marked as depending on the seed.
+  - claim: fig6c-on-correlation-falls
+    agrees: true
+    outcome: partially_reproduced
+    reason: The main seed falls steadily (0.44, 0.24, 0.19). Three of the four other seeds do not, and
+      two readings give not_reproduced (problem 3). Problem 3. The claim's own seed gives reproduced and
+      three of four further seeds give partial. O3(b) and O8 (the code's trial order) give not_reproduced.
+      Reporting only the claim seed overstates the result. Problem 4. fig6c_off and fig6c_on return Spearman
+      only (res[0]), and the notebook does not say why.
+    response: Outcome kept. With the instruction set fixed the claim's own seed gives partially reproduced
+      (0.33, 0.34, 0.16) and one further seed reproduced. Of 100 further draws of the trials 12% give
+      reproduced, 87% partially and 1% not, and these shares are in the conclusion with the bootstrap
+      interval. Why Spearman decides is now explained and recorded as an assumption.
+  - claim: fig7-about-thirty-features
+    agrees: true
+    outcome: reproduced
+    reason: 'The median over all 200 repeats is 33, reading (b). Reading (a) fails: OFF, all trials, is
+      20. Problem 7. The overall median runs from 23 to 33 over seeds, and one seed gives partial. Single-contrast
+      medians run from 11 to 58.5. It passes only under pooled reading (b). Problem 12. They are measured
+      on the same held-out pairs that guided the removal, so they are optimistic.'
+    response: Outcome kept. With the instruction set fixed the median is 29.5 and runs from 21.5 to 29.5
+      over the seeds, two of which give not reproduced. The conclusion now says that the number is not
+      stable, gives the range of the single contrasts (8 to 52.5), that only reading (b) holds, and that
+      the accuracies after removal are optimistic. The check with the VEOG at 1 to 20 Hz gives 25.5, reproduced.
+  - claim: fig7-delta-most-discriminating
+    agrees: true
+    outcome: reproduced
+    reason: Delta is highest in 4 of 4 contrasts under all five seeds. Problem 6. The dataset's files
+      disagree for sub-018. Using participants.tsv is reasonable, since it gives the paper's 13 ON-first
+      patients.
+    response: Outcome kept. The check with the VEOG at 1 to 20 Hz gives three of four contrasts, partially
+      reproduced, and so do four readings. The conclusion says that the lead is small and names the contrast
+      that fails.
+  - claim: fig7-midline-features
+    agrees: true
+    outcome: partially_reproduced
+    reason: Midline is higher in 3 of 4 contrasts, and in 2 to 4 over seeds.
+    response: Outcome kept, now marked as resting on an assumption, because squared amplitude, the template
+      rule and the strict matching give four of four contrasts. In the main reading midline is higher
+      in 2 of 4, and over the seeds in 2 to 4. The check with the VEOG at 1 to 20 Hz gives 3 of 4.

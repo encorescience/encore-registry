@@ -8,7 +8,7 @@ task. All 35 claims could be tested.
 | Claim | Outcome |
 |---|---|
 | Groups matched in sex, age, education, MMSE, NAART and BDI | Reproduced |
-| Target counts within one: ON and CTL 100%, OFF 92% | Partially reproduced |
+| Target counts within one: ON and CTL 100%, OFF 92% | Partially reproduced (assumption) |
 | UPDRS does not differ between ON and OFF | Reproduced |
 | Years since diagnosis correlate with levodopa dose | Reproduced |
 | Late standard ERP larger in PD, ON and OFF | Partially reproduced |
@@ -36,15 +36,19 @@ task. All 35 claims could be tested.
 | Novel sounds classify best, alike ON and OFF | Partially reproduced |
 | Classifier confidence follows years since diagnosis, ON only | Reproduced (assumption) (seed) |
 | Thirds classify less well, their difference worst | Reproduced (assumption) |
-| Accuracy rises from the first to the last third | Reproduced (seed) |
-| OFF, confidence and years: correlation grows over thirds | Reproduced (assumption) (seed) |
+| Accuracy rises from the first to the last third | Reproduced (assumption) (seed) |
+| OFF, confidence and years: correlation grows over thirds | Reproduced (assumption) |
 | ON, the same correlation falls over thirds | Partially reproduced (assumption) (seed) |
 | About 30 of 3000 features are enough | Reproduced (assumption) (seed) |
 | Delta band holds the most discriminating features | Reproduced (assumption) |
-| Midline areas heavily represented | Partially reproduced (seed) |
+| Midline areas heavily represented | Partially reproduced (assumption) (seed) |
 
 "Assumption" marks an outcome that rests on a choice the paper leaves open and that other readings
 would change; "seed" marks one that is not the same under all five seeds.
+
+"Reproduced" for the two claims on the change over novel trials after a Laplacian and in the PCA
+factors means that a group difference exists. Its direction is opposite to the paper's words: the ERP
+at Fz rises over the task in controls and falls in PD.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -55,8 +59,8 @@ timing of the first negative peak after each kind of sound, which supports the 4
 tones. The attempt record, with the reasons, the assumptions and the questions for the paper's
 authors, is [`attempts/cavanagh-2018-01.yaml`](../../attempts/cavanagh-2018-01.yaml).
 
-- `reproduce_cavanagh_2018.ipynb`: the analysis. It takes about 30 minutes on 4 CPUs, half of it
-  streaming and preprocessing the recordings.
+- `reproduce_cavanagh_2018.ipynb`: the analysis. It takes about 50 minutes on 4 CPUs, more
+  than half of it streaming and preprocessing the recordings. It needs a processor with AVX2.
 - `oddball.py`: loading a recording, artifact rejection, ICA, filters, ERPs and phase consistency.
 - `oddball_stats.py`: cluster permutation tests, surface Laplacian, temporal PCA and the classifier.
   Other notebooks on this dataset can import both.
