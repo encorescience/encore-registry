@@ -25,8 +25,8 @@ inputs:
   source: https://github.com/BrainModes/The-Hybrid-Virtual-Brain at commit 84c2b84
 - what: How noise enters the model, from the group's later simulator.
   source: https://github.com/BrainModes/fast_tvb at commit 28ac4b7
-- what: The paper's analysis code (PSE.m, descriptives.R, regression_models.R, SanChecks_ModelFit.R,
-    TVBii_run.sh), for the volumes used, the choice of G, the size correction and the regressions.
+- what: The paper's analysis code (PSE.m, descriptives.R, regression_models.R, SanChecks_ModelFit.R, TVBii_run.sh),
+    for the volumes used, the choice of G, the size correction and the regressions.
   source: https://github.com/haerts/The-Virtual-Brain-Tumor-Patient at commit 0e720ab
 - what: Desikan-Killiany labels of the MNI152NLin2009cAsym template, main atlas for the tumor regions.
   source: https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_res-01_seg-aparcaseg_dseg.nii.gz?versionId=GiN4UR.E3ZDBXbPCkYyAoWs.s8.5WtEm
@@ -45,682 +45,984 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:model-fit-mean
-  measured: 0.264
-  notes: Mean of the highest fit 0.264, SD 0.086, range 0.092 to 0.430. With the other tuning rule 0.297.
-    Under the five seeds, in order, 0.258, 0.257, 0.288, 0.277 and 0.255. 32 of 36 subjects have their
-    optimal G in the top tenth of the range explored.
+  measured: 0.265
+  notes: Mean of the highest fit 0.265, SD 0.088, range 0.092 to 0.434. With the other tuning rule 0.298. Under
+    the five seeds, in order, 0.258, 0.257, 0.288, 0.277 and 0.255. 24 of 36 subjects have their optimal G
+    at the highest value explored (2.995) and 32 in the top tenth of the range. The outcome depends on those
+    high values, as the mean fit at G = 1.5 is 0.191. With G up to 6 the mean of the highest fit is 0.292.
   deviations:
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
 - claim: model-fit-tracks-sc-fc
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:model-fit-tracks-sc-fc
-  measured: 0.815
-  notes: r = 0.815, p = 1.5e-09, just inside the paper's interval (0.45 to 0.82). With the other tuning
-    rule 0.757. Under the five seeds, in order, r is 0.818, 0.835, 0.825, 0.821 and 0.829, so four pass
-    the upper limit. The association is strong under all of them.
+  measured: 0.797
+  notes: r = 0.797, p = 5.8e-09, inside the paper's interval (0.45 to 0.82) and near its upper limit. With
+    the other tuning rule 0.733, with G up to 6 0.711. Under the five seeds, in order, r is 0.818, 0.836, 0.825,
+    0.821 and 0.829, so four pass the upper limit, being stronger than the paper's. The association is strong
+    under all of them.
   deviations:
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
   seed_sensitive: true
 - claim: model-fit-no-group-difference
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:model-fit-no-group-difference
-  notes: Means 0.248 (controls), 0.258 (meningioma), 0.287 (glioma), F = 0.59, p = 0.559. With the other
-    tuning rule p = 0.532. Over five seeds p is 0.386 to 0.577.
+  notes: Means 0.248 (controls), 0.258 (meningioma), 0.290 (glioma), F = 0.68, p = 0.512. With the other tuning
+    rule p = 0.508, with G up to 6 0.519. Over five seeds p is 0.386 to 0.574.
   deviations:
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
 - claim: model-fit-no-lesion-size-effect
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:model-fit-no-lesion-size-effect
-  notes: Slope 0.0001 per cm3, p = 0.868. In patients alone p = 0.881. With the other tuning rule p
-    = 0.308. Over five seeds p is 0.594 to 0.885.
+  notes: Slope 0.0002 per cm3, p = 0.786. In patients alone p = 0.964. With the other tuning rule p = 0.573,
+    with G up to 6 0.594. Over five seeds p is 0.592 to 0.885.
   deviations:
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
 - claim: fig2-optimization-improves-fit
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig2-optimization-improves-fit
-  notes: F = 66.6, p = 8e-27. Mean fits are 0.107 (A), 0.111 (B), 0.249 (C) and 0.264 (D). All nine
-    readings of O4 and O6, both tuning rules and all five seeds agree (largest p over seeds 1.3e-19).
+  notes: F = 65.8, p = 1.3e-26 (the paper has F = 6.34). Mean fits are 0.107 (A), 0.111 (B), 0.249 (C) and
+    0.265 (D). All nine readings of O4 and O6, both tuning rules and all five seeds agree (largest p over seeds
+    1.3e-19).
   deviations:
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
 - claim: fig2-individual-beats-average-parameters
   outcome: not_reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig2-individual-beats-average-parameters
   measured:
-  - 0.156
-  - 0.153
-  notes: D is above A by 0.156 and above B by 0.153 (both Tukey p < 1e-14), more than the paper's 0.063
-    and 0.066 and outside the margin of 0.051. The direction holds and the gain is larger. With an average
-    J per region in A the first difference is 0.060 (p = 0.002), within the margin, which would be partially
-    reproduced; with J tuned to each matrix at the average G it is 0.011 (p = 0.92). Under the five
-    seeds, in order, D minus A is 0.149, 0.148, 0.144, 0.120 and 0.148 and D minus B 0.146, 0.145, 0.140,
-    0.117 and 0.143; the fourth is partially reproduced. The question for the authors is which J values
-    variant A used, one number, one per region, or values tuned to each matrix (O4).
+  - 0.157
+  - 0.154
+  notes: D is above A by 0.157 and above B by 0.154 (both Tukey p < 1e-14), more than the paper's 0.063 and
+    0.066 and outside the margin of 0.051. The direction holds and the gain is larger. With an average J per
+    region in A the first difference is 0.061 (p = 0.002), within the margin, which would be partially reproduced;
+    with J tuned to each matrix at the average G it is 0.012 (p = 0.90). With one J per region in both A and
+    B, a variant, the differences are 0.061 (p = 0.004) and 0.067 (p = 0.001), nearly those the authors' script
+    prints, so the authors may have used region-wise J. It does not decide the outcome, because a comment in
+    PSE.m says that B uses the median J (O5). Under the five seeds, in order, D minus A is 0.149, 0.148, 0.144,
+    0.120 and 0.148 and D minus B 0.146, 0.146, 0.140, 0.117 and 0.143; the fourth is partially reproduced.
+    The question for the authors is which J values variants A and B used, one number, one per region, or values
+    tuned to each matrix (O4, O5).
   deviations:
-  - Assumed. Variant A takes one G and one J for all subjects, the averages over controls, as PSE.m
-    reads a single parameter set for all. The paper says only "average" parameters (O4).
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - Assumed. Variant A takes one G and one J for all subjects, the averages over controls, as PSE.m reads a
+    single parameter set for all. The paper says only "average" parameters (O4).
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
   assumed: true
   seed_sensitive: true
 - claim: fig2-average-sc-as-good
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig2-average-sc-as-good
-  notes: D is above C by 0.015 (Tukey p = 0.741; the paper has 0.007). All nine readings and both tuning
-    rules agree. Over five seeds the difference is 0.006 to 0.015 and p 0.698 to 0.983.
+  notes: D is above C by 0.016 (Tukey p = 0.709; the paper has 0.007). All nine readings and both tuning rules
+    agree. Over five seeds the difference is 0.006 to 0.015 and p 0.699 to 0.983.
   deviations:
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
 - claim: fig3a-j-tumor-more-variable
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig3a-j-tumor-more-variable
-  notes: SD 0.111 (controls), 0.803 (meningioma), 0.622 (glioma), Levene p = 0.00075; with deviations
-    from the mean p = 0.0003. The other tuning rule gives p = 0.003, and five seeds 0.0005 to 0.0008.
-    With the second atlas and mask thresholds of 0.25 or 0.1 the claim is not reproduced (4 of 12 definitions
-    of the tumor regions).
+  notes: SD 0.110 (controls), 0.805 (meningioma), 0.619 (glioma), Levene p = 0.00075; with deviations from
+    the mean p = 0.0003. The other tuning rule gives p = 0.005, and five seeds 0.0005 to 0.0007. With G up
+    to 4.45 p = 0.002, with G up to 6 0.066. With the second atlas and mask thresholds of 0.25 or 0.1 the claim
+    is not reproduced (4 of 12 definitions of the tumor regions, p 0.053 to 0.10).
   deviations:
-  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into
-    each patient's scan with the region centers of that patient's parcellation (centres.txt), and the
-    interpolated masks were cut at 0.5. Other definitions of the tumor regions change the outcome, as
-    the notes say.
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. Other definitions
+    of the tumor regions change the outcome, as the notes say.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
   assumed: true
 - claim: fig3a-j-tumor-mean-trend
   outcome: not_reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig3a-j-tumor-mean-trend
-  notes: Means 1.785 (controls), 2.403 (meningioma), 2.323 (glioma), F = 3.51, p = 0.041. Patients are
-    higher, as in the paper, and here significantly so. The other tuning rule gives p = 0.077 (reproduced),
-    and mask thresholds of 0.25 and 0.1 with the main atlas also give a trend. Under the five seeds,
-    in order, p is 0.0385, 0.0416, 0.0474, 0.0402 and 0.0561, the last reproduced. The difference from
-    the paper is one of significance near 0.05. The question for the authors is how J_i was tuned (O1).
+  notes: Means 1.785 (controls), 2.404 (meningioma), 2.325 (glioma), F = 3.53, p = 0.041. Patients are higher,
+    as in the paper, and here significantly so. The other tuning rule gives p = 0.092 (reproduced), a wider
+    range of G 0.069 (up to 4.45) and 0.244 (up to 6), and mask thresholds of 0.25 and 0.1 with the main atlas
+    0.057 to 0.084. Under the five seeds, in order, p is 0.0385, 0.0440, 0.0461, 0.0402 and 0.0561, the last
+    reproduced. The difference from the paper is one of significance near 0.05. The question for the authors
+    is how J_i was tuned (O1).
   deviations:
-  - Assumed. The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one
-    shown sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the
-    Methods say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm
-    of Deco et al. (2014), gives another outcome.
-  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into
-    each patient's scan with the region centers of that patient's parcellation (centres.txt), and the
-    interpolated masks were cut at 0.5. Other definitions of the tumor regions change the outcome, as
-    the notes say.
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
-  - While preparing (not run in the notebooks), an earlier version of this tuning missed its target
-    rate at high G in about half of the subjects. It was replaced because of the rates, before the recorded
-    run, but after its outcomes had been seen. Under it this claim was reproduced (p = 0.07).
+  - Assumed. The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
+    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say
+    at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al.
+    (2014) run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean
+    rate at the optimal G is then 7.7 Hz. It gives another outcome.
+  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. Other definitions
+    of the tumor regions change the outcome, as the notes say.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
+  - While preparing (not run in the notebooks), an earlier version of this tuning missed its target rate at
+    high G in about half of the subjects. It was replaced because of the rates, before the recorded run, but
+    after its outcomes had been seen. Under it this claim was reproduced (p = 0.07).
   assumed: true
   seed_sensitive: true
 - claim: fig3b-j-nontumor-no-difference
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig3b-j-nontumor-no-difference
-  notes: Means 1.785, 1.846 and 1.838, F = 0.96, p = 0.395. With the other tuning rule p = 0.293. Over
-    five seeds p is 0.287 to 0.615.
+  notes: Means 1.785, 1.846 and 1.841, F = 0.99, p = 0.381. With the other tuning rule p = 0.715, with G up
+    to 6 0.294. Over five seeds p is 0.288 to 0.615.
   deviations:
   - The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
-    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated
-    masks were cut at 0.5. All twelve definitions of the tumor regions tried give this outcome.
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. All twelve definitions
+    of the tumor regions tried give this outcome.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
 - claim: region-strength-size-correlation
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:region-strength-size-correlation
   measured: 0.8
   notes: r = 0.800 over all regions pooled, with size in voxels, the first reading. The mean over subjects
-    is 0.828 and the r of subject means 0.859. With surface area 0.811, 0.852 and 0.888; only the last
-    is outside the margin.
+    is 0.828 and the r of subject means 0.859. With surface area 0.811, 0.852 and 0.888; only the last is outside
+    the margin.
   deviations:
-  - The paper does not say how r is pooled or which measure of size it takes; six readings are shown
-    and five match.
+  - The paper does not say how r is pooled or which measure of size it takes; six readings are shown and five
+    match.
 - claim: tumor-regions-larger
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:tumor-regions-larger
-  notes: Median 246 voxels in 141 tumor regions and 161 in 1559 others, chi2 = 20.5, p = 5.9e-06. All
-    six readings of size and unit agree (largest p 5.2e-05).
+  notes: Median 246 voxels in 141 tumor regions and 161 in 1559 others, chi2 = 20.5, p = 5.9e-06. All six readings
+    of size and unit agree (largest p 5.2e-05).
   deviations:
   - The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
-    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated
-    masks were cut at 0.5. All twelve definitions of the tumor regions tried give this outcome.
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. All twelve definitions
+    of the tumor regions tried give this outcome.
 - claim: tumor-regions-similar-connections
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:tumor-regions-similar-connections
-  notes: Median in-strength 0.463 in tumor regions and 0.368 in others, chi2 = 3.75, p = 0.053. Adding
-    the controls' regions gives p = 0.042 and one mean per patient p = 0.010, both with stronger tumor
-    regions. The number of links, a variant, gives p = 0.44, 0.29 and 0.007. The other eleven definitions
-    of the tumor regions give p of 0.125 or more. The question for the authors is which regions entered
-    the test (O3).
+  notes: Median in-strength 0.463 in tumor regions and 0.368 in others, chi2 = 3.75, p = 0.053. Adding the
+    controls' regions gives p = 0.042 and one mean per patient p = 0.010, both with stronger tumor regions.
+    The number of links, a variant, gives p = 0.44, 0.29 and 0.007. The other eleven definitions of the tumor
+    regions give p of 0.125 or more. The question for the authors is which regions entered the test (O3).
   deviations:
-  - Assumed. The patients' regions are pooled, the reading the criterion names as closest to the words.
-    The other two units of O3 give another outcome.
+  - Assumed. The patients' regions are pooled, the reading the criterion names as closest to the words. The
+    other two units of O3 give another outcome.
   - The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
-    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated
-    masks were cut at 0.5.
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median.
   assumed: true
 - claim: fig3c-corrected-j-tumor-lower
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig3c-corrected-j-tumor-lower
-  notes: Medians 0.555 (controls), -0.086 (meningioma), 0.102 (glioma), KW = 13.2, p = 0.001. With area
-    p = 0.004, with the other tuning rule 0.002, over five seeds 0.0005 to 0.001. The six definitions
-    with the main atlas agree; the six with the second atlas do not reproduce the claim. The size correction
-    has no intercept, as in PSE.m; with an intercept p = 0.197.
+  notes: Medians 0.555 (controls), -0.086 (meningioma), 0.102 (glioma), KW = 13.2, p = 0.001. With area p =
+    0.004, with the other tuning rule 0.0007, over five seeds 0.0005 to 0.001. With G up to 4.45 p = 0.029,
+    with G up to 6 0.053. The six definitions with the main atlas agree. The six with the second atlas do not
+    reproduce the claim with size in voxels (p 0.12 to 0.33), and four of them do with area. The size correction
+    has no intercept, as in PSE.m; with an intercept p = 0.195, and 0.251 with area.
   deviations:
-  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into
-    each patient's scan with the region centers of that patient's parcellation (centres.txt), and the
-    interpolated masks were cut at 0.5. Other definitions of the tumor regions change the outcome, as
-    the notes say.
-  - Region size is the number of voxels in functional space; the surface area gives the same outcome
-    (O2).
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. Other definitions
+    of the tumor regions change the outcome, as the notes say.
+  - Region size is the number of voxels in functional space; the surface area gives the same outcome (O2).
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
   assumed: true
 - claim: fig3c-corrected-j-tumor-more-variable
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig3c-corrected-j-tumor-more-variable
-  notes: SD 0.032 (controls), 0.895 (meningioma), 0.807 (glioma), Levene p = 0.011. With area p = 0.014,
-    with the other tuning rule 0.032, over five seeds 0.013 to 0.018.
+  notes: SD 0.032 (controls), 0.896 (meningioma), 0.806 (glioma), Levene p = 0.011. With area p = 0.014, with
+    the other tuning rule 0.032, over five seeds 0.013 to 0.018, with G up to 6 0.013.
   deviations:
   - The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
-    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated
-    masks were cut at 0.5. All twelve definitions of the tumor regions tried give this outcome.
-  - Region size is the number of voxels in functional space; the surface area gives the same outcome
-    (O2).
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. All twelve definitions
+    of the tumor regions tried give this outcome.
+  - Region size is the number of voxels in functional space; the surface area gives the same outcome (O2).
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
 - claim: fig3d-corrected-j-nontumor-higher
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig3d-corrected-j-nontumor-higher
-  notes: Medians 0.555 (controls), 0.604 (meningioma), 0.592 (glioma), KW = 9.96, p = 0.007. With area
-    p = 0.015, with the other tuning rule 0.005, over five seeds 0.002 to 0.007. The second atlas on
-    the individual parcellation does not reproduce the claim (3 of 12 definitions). The size correction
-    has no intercept, as in PSE.m; with an intercept p = 0.970.
+  notes: Medians 0.555 (controls), 0.604 (meningioma), 0.592 (glioma), KW = 9.99, p = 0.007. With area p =
+    0.017, with the other tuning rule 0.001, over five seeds 0.002 to 0.007, with G up to 6 0.006. With the
+    second atlas p is 0.042 to 0.13, and three of its six definitions do not reproduce the claim with either
+    measure of size. The size correction has no intercept, as in PSE.m; with an intercept p = 0.970, and 0.998
+    with area.
   deviations:
-  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into
-    each patient's scan with the region centers of that patient's parcellation (centres.txt), and the
-    interpolated masks were cut at 0.5. Other definitions of the tumor regions change the outcome, as
-    the notes say.
-  - Region size is the number of voxels in functional space; the surface area gives the same outcome
-    (O2).
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. Other definitions
+    of the tumor regions change the outcome, as the notes say.
+  - Region size is the number of voxels in functional space; the surface area gives the same outcome (O2).
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
   assumed: true
 - claim: fig3e-g-no-difference
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig3e-g-no-difference
-  notes: Means 2.827 (controls), 2.912 (meningioma), 2.957 (glioma), F = 0.82, p = 0.451. With the other
-    tuning rule p = 0.142, over five seeds 0.192 to 0.650. Most values sit at the upper end of the range
-    explored, which leaves little room for a difference.
+  notes: Means 2.829 (controls), 2.914 (meningioma), 2.968 (glioma), F = 0.96, p = 0.394. With the other tuning
+    rule p = 0.540, over five seeds 0.192 to 0.650. 24 of 36 values sit at the upper limit of the range, which
+    leaves little room for a difference. Without that limit p is 0.398 (G up to 4.45) and 0.167 (up to 6).
+    On the main run, ranks give p = 0.79 and a regression that treats the values at the limit as cut off 0.57;
+    the latter gives 0.03 on the coarser grid.
   deviations:
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
 - claim: fig4a-cognition-no-difference
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig4a-cognition-no-difference
-  notes: F = 0.13 (reaction time), 0.35 (sustained attention), 0.17 (planning accuracy) and 0.38 (working
-    memory), p 0.69 to 0.88, with 35, 34, 35 and 35 subjects. The F values are the paper's.
+  notes: F = 0.13 (reaction time), 0.35 (sustained attention), 0.17 (planning accuracy) and 0.38 (working memory),
+    p 0.69 to 0.88, with 35, 34, 35 and 35 subjects. The F values are the paper's.
 - claim: fig4b-participation-coefficient-higher-glioma
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig4b-participation-coefficient-higher-glioma
-  notes: F = 3.73, p = 0.035, Tukey glioma against controls p = 0.030. Over the six readings p is 0.026
-    to 0.042 and Tukey p 0.023 to 0.033. Over five seeds of the partitions p is 0.035 to 0.042 and Tukey
-    p 0.030 to 0.038.
+  notes: F = 3.73, p = 0.035, Tukey glioma against controls p = 0.030. Over the six readings p is 0.026 to
+    0.042 and Tukey p 0.023 to 0.033. Over five seeds of the partitions p is 0.035 to 0.042 and Tukey p 0.030
+    to 0.038.
   deviations:
-  - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b
-    = 0 stands in for it. Motion is estimated from the raw scans. The six readings of the two covariates
-    give the same outcome.
+  - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b = 0 stands
+    in for it. Motion is estimated from the raw scans. The six readings of the two covariates give the same
+    outcome.
 - claim: fig4b-efficiency-modularity-no-difference
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig4b-efficiency-modularity-no-difference
-  notes: Global efficiency F = 0.48, p = 0.622; modularity F = 1.18, p = 0.321. Over five seeds of the
-    partitions the p of modularity is 0.311 to 0.330.
+  notes: Global efficiency F = 0.48, p = 0.622; modularity F = 1.18, p = 0.321. Over five seeds of the partitions
+    the p of modularity is 0.311 to 0.330.
   deviations:
-  - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b
-    = 0 stands in for it. Motion is estimated from the raw scans. The six readings of the two covariates
-    give the same outcome.
+  - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b = 0 stands
+    in for it. Motion is estimated from the raw scans. The six readings of the two covariates give the same
+    outcome.
 - claim: fig5-g-global-efficiency
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig5-g-global-efficiency
-  measured: -0.634
-  notes: Coefficient of global efficiency t = -4.36, p = 0.00012, and r = -0.634. With the other tuning
-    rule there is no association (t = -0.27, p = 0.789, r = -0.05). Under the five seeds, in order,
-    r is -0.605, -0.435, -0.557, -0.417 and -0.593 and p 0.0006, 0.013, 0.001, 0.016 and 0.0003, so
-    four are partially reproduced. The question for the authors is how J_i was tuned (O1).
+  measured: -0.629
+  notes: Under the claim's seed the coefficient of global efficiency has t = -4.36, p = 0.00012, and r = -0.629,
+    which alone would meet the criterion. Under the five seeds with the coarser grid, in order, r is -0.605,
+    -0.461, -0.543, -0.417 and -0.593 and p 0.0006, 0.008, 0.002, 0.016 and 0.0003, so in four only the coefficient
+    holds. G is cut off at the upper limit in 24 of 36 subjects. Within the range the link survives a rank
+    correlation (-0.47, p = 0.004) and a regression that treats values at the limit as cut off (p = 5e-05).
+    Without CON08 r is -0.41. When G may go up to 4.45 or 6, r is -0.07 and -0.08 (p = 0.76 and 0.78). With
+    the other tuning rule r = -0.24 (p = 0.31). The question for the authors is how J_i was tuned (O1).
   deviations:
-  - Assumed. The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one
-    shown sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the
-    Methods say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm
-    of Deco et al. (2014), gives another outcome.
-  - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b
-    = 0 stands in for it. Motion is estimated from the raw scans. The six readings of the two covariates
-    give the same outcome.
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
-  - While preparing (not run in the notebooks), an earlier version of this tuning missed its target
-    rate at high G in about half of the subjects. It was replaced because of the rates, before the recorded
-    run, but after its outcomes had been seen. Under it this claim was partially reproduced (r = -0.51).
+  - Assumed. The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
+    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say
+    at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al.
+    (2014) run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean
+    rate at the optimal G is then 7.7 Hz. It gives another outcome.
+  - The outcome is recorded one step below what the criterion gives under the claim's seed, as the round 1
+    verifier proposed. The size of r leaves the margin under the four other seeds, and the link is gone when
+    G may exceed the paper's limit, where 24 of 36 subjects have their optimum. The range up to 6, the rank
+    correlation and the regression for cut-off values are checks of this attempt, not methods of the paper.
+  - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b = 0 stands
+    in for it. Motion is estimated from the raw scans. The six readings of the two covariates give the same
+    outcome.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
+  - While preparing (not run in the notebooks), an earlier version of this tuning missed its target rate at
+    high G in about half of the subjects. It was replaced because of the rates, before the recorded run, but
+    after its outcomes had been seen. Under it this claim was partially reproduced (r = -0.51).
   assumed: true
   seed_sensitive: true
 - claim: fig5-j-nontumor-global-efficiency
   outcome: not_reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig5-j-nontumor-global-efficiency
-  measured: -0.226
-  notes: Coefficient t = -1.57, p = 0.131, r = -0.226. The sign is the paper's. Over the twelve readings
-    p is 0.116 to 0.422 and r -0.20 to -0.28. With the other tuning rule p = 0.796 and r = -0.01. Over
-    five seeds r is -0.24 to -0.02 and p 0.079 to 0.481.
+  measured: -0.227
+  notes: Coefficient t = -1.55, p = 0.135, r = -0.227. The sign is the paper's. Over the twelve readings p
+    is 0.122 to 0.439 and r -0.20 to -0.28. With the other tuning rule p = 0.635 and r = 0.14, with G up to
+    6 p = 0.392 and r = -0.14. Over five seeds r is -0.24 to -0.02 and p 0.078 to 0.482.
   deviations:
   - The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
-    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated
-    masks were cut at 0.5. All twelve definitions of the tumor regions tried give this outcome.
-  - Region size is the number of voxels in functional space; the surface area gives the same outcome
-    (O2).
-  - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b
-    = 0 stands in for it. Motion is estimated from the raw scans. The six readings of the two covariates
-    give the same outcome.
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. All twelve definitions
+    of the tumor regions tried give this outcome.
+  - Region size is the number of voxels in functional space; the surface area gives the same outcome (O2).
+  - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b = 0 stands
+    in for it. Motion is estimated from the raw scans. The six readings of the two covariates give the same
+    outcome.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
 - claim: j-tumor-not-related-to-efficiency
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:j-tumor-not-related-to-efficiency
-  notes: t = 0.02, p = 0.986. Over the twelve readings p is 0.71 or more, with the other tuning rule
-    0.665, over five seeds 0.899 to 0.965.
+  notes: t = 0.02, p = 0.986. Over the twelve readings p is 0.71 or more, with the other tuning rule 0.772,
+    over five seeds 0.899 to 0.965, with G up to 6 0.756.
   deviations:
   - The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
-    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated
-    masks were cut at 0.5. All twelve definitions of the tumor regions tried give this outcome.
-  - Region size is the number of voxels in functional space; the surface area gives the same outcome
-    (O2).
-  - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b
-    = 0 stands in for it. Motion is estimated from the raw scans. The six readings of the two covariates
-    give the same outcome.
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. All twelve definitions
+    of the tumor regions tried give this outcome.
+  - Region size is the number of voxels in functional space; the surface area gives the same outcome (O2).
+  - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b = 0 stands
+    in for it. Motion is estimated from the raw scans. The six readings of the two covariates give the same
+    outcome.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
 - claim: no-modularity-participation-association
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:no-modularity-participation-association
-  notes: p of modularity and participation coefficient 0.815 and 0.913 for G, 0.877 and 0.706 for J
-    in tumor regions, 0.349 and 0.198 for J outside the tumor. The smallest over the twelve readings
-    is 0.134, over five seeds 0.087. In the variants, uncorrected J in tumor regions gives p = 0.048
-    to 0.053 for the participation coefficient, and 0.029 with the other tuning rule.
+  notes: p of modularity and participation coefficient 0.734 and 0.860 for G, 0.874 and 0.708 for J in tumor
+    regions, 0.375 and 0.213 for J outside the tumor. The smallest over the twelve readings is 0.128, over
+    five seeds 0.087, with the other tuning rule 0.126. In the variants, uncorrected J in tumor regions gives
+    p = 0.049 to 0.053 for the participation coefficient.
   deviations:
   - The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
-    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated
-    masks were cut at 0.5. All twelve definitions of the tumor regions tried give this outcome.
-  - Region size is the number of voxels in functional space; the surface area gives the same outcome
-    (O2).
-  - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b
-    = 0 stands in for it. Motion is estimated from the raw scans. The six readings of the two covariates
-    give the same outcome.
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. All twelve definitions
+    of the tumor regions tried give this outcome.
+  - Region size is the number of voxels in functional space; the surface area gives the same outcome (O2).
+  - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b = 0 stands
+    in for it. Motion is estimated from the raw scans. The six readings of the two covariates give the same
+    outcome.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
 - claim: fig6-reaction-time-j-tumor
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig6-reaction-time-j-tumor
-  notes: t = -5.19, p = 6e-05, partial eta squared 0.54, n = 23. With area t = -4.45, with the other
-    tuning rule t = -5.02, over five seeds -5.22 to -5.02. Without PAT31 t = -3.21, p = 0.005. The second
-    atlas on the individual parcellation does not reproduce the claim (3 of 12 definitions).
+  notes: t = -5.19, p = 6e-05, partial eta squared 0.54, n = 23. With area t = -4.45, with the other tuning
+    rule t = -4.94, over five seeds -5.22 to -5.02, with G up to 6 -4.73. Without PAT31 t = -3.21, p = 0.005.
+    The second atlas on the individual parcellation does not reproduce the claim (3 of 12 definitions, p 0.36
+    to 0.46 with either measure of size).
   deviations:
-  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into
-    each patient's scan with the region centers of that patient's parcellation (centres.txt), and the
-    interpolated masks were cut at 0.5. Other definitions of the tumor regions change the outcome, as
-    the notes say.
-  - Region size is the number of voxels in functional space; the surface area gives the same outcome
-    (O2).
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. Other definitions
+    of the tumor regions change the outcome, as the notes say.
+  - Region size is the number of voxels in functional space; the surface area gives the same outcome (O2).
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
   assumed: true
 - claim: fig6-sustained-attention-j-tumor
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig6-sustained-attention-j-tumor
-  notes: t = -2.11, p = 0.049, n = 23, at the edge of significance. With area p = 0.009, with the other
-    tuning rule 0.013, over five seeds 0.034 to 0.044. Without PAT31 p = 0.061. None of the eleven other
-    definitions of the tumor regions reproduces the claim, so it is fragile. The question for the authors
-    is which regions they took as tumor.
+  notes: t = -2.12, p = 0.048, n = 23, at the edge of significance. With area p = 0.009, with the other tuning
+    rule 0.018, over five seeds 0.034 to 0.044. With G beyond the paper's range p is 0.13 (up to 4.45) and
+    0.16 (up to 6). Without PAT31 p = 0.061. With size in voxels none of the eleven other definitions of the
+    tumor regions reproduces the claim, six of them with p of 0.051 to 0.084. With area eight of the twelve
+    do. The claim is fragile. The question for the authors is which regions they took as tumor.
   deviations:
-  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into
-    each patient's scan with the region centers of that patient's parcellation (centres.txt), and the
-    interpolated masks were cut at 0.5. Other definitions of the tumor regions change the outcome, as
-    the notes say.
-  - Region size is the number of voxels in functional space; the surface area gives the same outcome
-    (O2).
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. Other definitions
+    of the tumor regions change the outcome, as the notes say.
+  - Region size is the number of voxels in functional space; the surface area gives the same outcome (O2).
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
   assumed: true
 - claim: fig6-j-nontumor-no-cognition
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig6-j-nontumor-no-cognition
-  notes: p = 0.110 for reaction time and 0.166 for sustained attention, n = 23. With area 0.427 and
-    0.187. With the other tuning rule reaction time has p = 0.041 with size in voxels (not reproduced)
-    and 0.458 with area. Without PAT31 p is 0.624 and 0.227. Over five seeds the smallest p is 0.075.
-    Three of the twelve definitions of the tumor regions, all with the second atlas, do not reproduce
-    the claim. The question for the authors is how J_i was tuned (O1).
+  notes: p = 0.109 for reaction time and 0.178 for sustained attention, n = 23. With area 0.434 and 0.205.
+    With the other tuning rule, run until it converges, 0.112 and 0.863. Without PAT31 p is 0.628 and 0.242.
+    Over five seeds the smallest p is 0.075, with G up to 6 it is 0.304. Of the twelve definitions of the tumor
+    regions, two do not reproduce the claim with size in voxels and five with area, all with the second atlas
+    (smallest p 0.023). The question for the authors is which regions they took as tumor.
   deviations:
-  - Assumed. The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one
-    shown sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the
-    Methods say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm
-    of Deco et al. (2014), gives another outcome.
-  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into
-    each patient's scan with the region centers of that patient's parcellation (centres.txt), and the
-    interpolated masks were cut at 0.5. Other definitions of the tumor regions change the outcome, as
-    the notes say.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. Other definitions
+    of the tumor regions change the outcome, as the notes say.
   - Region size is the number of voxels in functional space; the surface area is shown too (O2).
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
   assumed: true
 - claim: no-working-memory-association
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:no-working-memory-association
-  notes: p of spatial span 0.875 for G, 0.125 for J in tumor regions and 0.209 for J outside the tumor.
-    With area 0.079 and 0.077 for the two J values. Over five seeds the smallest p is 0.113. Planning
-    accuracy, the measure the sentence may have meant, gives 0.493, 0.115 and 0.853.
+  notes: p of spatial span 0.938 for G, 0.122 for J in tumor regions and 0.222 for J outside the tumor. With
+    area 0.079 and 0.087 for the two J values. Over five seeds the smallest p is 0.113, with the other tuning
+    rule 0.131, with G up to 6 0.260. All twelve definitions of the tumor regions agree with size in voxels;
+    with area seven give a p below 0.05 for one of the two J values (smallest 0.018). Planning accuracy, the
+    measure the sentence may have meant, gives 0.463, 0.114 and 0.870. The question for the authors is which
+    regions they took as tumor.
   deviations:
-  - The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
-    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated
-    masks were cut at 0.5. All twelve definitions of the tumor regions tried give this outcome.
-  - Region size is the number of voxels in functional space; the surface area gives the same outcome
-    (O2).
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
+    scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were
+    cut at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. Other definitions
+    of the tumor regions change the outcome, as the notes say.
+  - Region size is the number of voxels in functional space, the first reading of O2. The surface area gives
+    the same outcome with the tumor regions adopted here (O2).
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
+  assumed: true
 - claim: tr-simulated-fc-similar
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:tr-simulated-fc-similar
   measured: 0.972
-  notes: Mean r 0.972 (SD 0.013) with the duration tied to the repetition time, and 0.956 (SD 0.031)
-    with the subject's own duration. Both match. Over five seeds the first is 0.967 to 0.977.
+  notes: Mean r 0.972 (SD 0.013) with the duration tied to the repetition time, and 0.954 (SD 0.035) with the
+    subject's own duration. Both match. Over five seeds the first is 0.967 to 0.977. With the other tuning
+    rule 0.988 and 0.987.
   deviations:
-  - The paper does not say whether the duration changed with the repetition time; both readings are
-    shown.
-  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations
-    of the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place
-    of 0.1 ms (mean fit 0.180 against 0.172 in a comparison of six settings).
-  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown
-    sets every region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods
-    say at every G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of
-    Deco et al. (2014), gives the same outcome.
-  - The five seeds were run with G in steps of 0.12, where the main analysis has the paper's 0.015.
+  - The paper does not say whether the duration changed with the repetition time; both readings are shown.
+  - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of
+    the Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms.
+    In eight subjects, with J_i tuned at each step, this changes the best fit by 0.01 and moves the optimal
+    G by 0.45 on average, against 0.25 with other noise draws.
+  - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every
+    region's mean rate to 3.06 Hz, the target of the linked C code, and does what the Methods say at every
+    G ("clamp the average firing rate at ~3 Hz"). The other, the published algorithm of Deco et al. (2014)
+    run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current, but the mean rate at
+    the optimal G is then 7.7 Hz. It gives the same outcome.
+  - The five seeds, the other tuning rule and the wider range of G were run with G in steps of 0.12, where
+    the main analysis has the paper's 0.015.
 - claim: modular-decomposition-stable
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
   output: claim:modular-decomposition-stable
   measured: 95.779
-  notes: 95.8% (SD 3.2) for pairs that share a module in the partition with the highest Q, which matches.
-    Over all pairs it is 23.9%, and 98.9% for the more frequent state of each pair; these do not match.
-    Over five seeds the first is 95.6 to 95.9%.
+  notes: 95.8% (SD 3.2) for pairs that share a module in the partition with the highest Q, which matches. Over
+    all pairs it is 23.9%, and 98.9% for the more frequent state of each pair; these do not match. Over five
+    seeds the first is 95.6 to 95.9%.
   deviations:
   - The paper does not say which pairs are averaged; three readings are shown and one matches.
 findings:
 - kind: metadata_error
-  statement: In derivatives/tumor_masks, 20 of the 25 subject folders hold another patient's mask than
-    the folder names. The folder of PAT05, for example, holds the mask of PAT10. The file names are
-    right, as each mask lies on the voxel grid of the T1 scan of the patient the file names. The masks
-    of PAT02, PAT03, PAT05 and PAT06 are not in tumor_masks at all; they are in derivatives/mriqc, in
-    the folders of PAT27, PAT28, PAT29 and PAT31. A user who goes by folder analyses the wrong patient's
-    tumor.
+  statement: In derivatives/tumor_masks, 20 of the 25 subject folders hold another patient's mask than the
+    folder names. The folder of PAT05, for example, holds the mask of PAT10. The file names are right, as each
+    mask lies on the voxel grid of the T1 scan of the patient the file names. The masks of PAT02, PAT03, PAT05
+    and PAT06 are not in tumor_masks at all; they are in derivatives/mriqc, in the folders of PAT27, PAT28,
+    PAT29 and PAT31. A user who goes by folder analyses the wrong patient's tumor.
   about: data
   severity: major
   notebook: reproduce_aerts_2018.ipynb
   output: finding-tumor-mask-folders
 - kind: metadata_error
-  statement: In derivatives/mriqc, none of the 32 subject folders with a functional report holds the
-    report of the subject it names. The folder of control CON04, for example, holds PAT01's report.
-    The file names and the subject written inside the JSON file agree with each other and contradict
-    the folder.
+  statement: In derivatives/mriqc, none of the 32 subject folders with a functional report holds the report
+    of the subject it names. The folder of control CON04, for example, holds PAT01's report. The file names
+    and the subject written inside the JSON file agree with each other and contradict the folder.
   about: data
   severity: major
   notebook: reproduce_aerts_2018.ipynb
   output: finding-mriqc-folders
 - kind: data_missing
-  statement: The file tract_lengths.txt in SC.zip is empty for 35 of 36 subjects. The one of CON01 does
-    not hold lengths; its values are below 0.25, follow the connection weights (r 0.85) and fall with
-    the distance between regions (r -0.38).
+  statement: The file tract_lengths.txt in SC.zip is empty for 35 of 36 subjects. The one of CON01 does not
+    hold lengths; its values are below 0.25, follow the connection weights (r 0.85) and fall with the distance
+    between regions (r -0.38).
   about: data
   severity: major
   notebook: reproduce_aerts_2018.ipynb
   output: finding-tract-lengths
 - kind: data_missing
-  statement: The dataset lacks the FreeSurfer parcellations, the lists of regions counted as tumor,
-    the diffusion intensity normalization factors and the motion estimates, all of which the paper's
-    analysis uses. Without the first two, the tumor regions of glioma patients cannot be determined
-    as in the paper.
+  statement: The dataset lacks the FreeSurfer parcellations, the lists of regions counted as tumor, the diffusion
+    intensity normalization factors and the motion estimates, all of which the paper's analysis uses. Without
+    the first two, the tumor regions of glioma patients cannot be determined as in the paper.
   about: data
   severity: major
   notebook: reproduce_aerts_2018.ipynb
   output: finding-missing-derivatives
 - kind: metadata_insufficient
-  statement: The tumor masks are not binary; they hold interpolated values from 0 to 1, and no file
-    says which threshold to use. Counting every voxel above 0 gives volumes up to nine times those of
-    Table 1 (PAT27, 113.6 against 13.24 cm3). A threshold of 0.5 gives volumes close to the table for
-    most patients.
+  statement: The tumor masks are not binary; they hold interpolated values from 0 to 1, and no file says which
+    threshold to use. Counting every voxel above 0 gives volumes up to nine times those of Table 1 (PAT27,
+    113.6 against 13.24 cm3). A threshold of 0.5 gives volumes close to the table for most patients.
   about: data
   severity: minor
   notebook: reproduce_aerts_2018.ipynb
   output: finding-tumor-mask-folders
 - kind: metadata_insufficient
-  statement: The variables of FC.mat and the matrices in derivatives/TVB are not described. The README
-    of the folder names none of FC_cc_DK68, FC_mi, ROI_ID_table or SCthrAn.
+  statement: The variables of FC.mat and the matrices in derivatives/TVB are not described. The README of the
+    folder names none of FC_cc_DK68, FC_mi, ROI_ID_table or SCthrAn.
   about: data
   severity: minor
   notebook: reproduce_aerts_2018.ipynb
   output: finding-missing-derivatives
 - kind: other
-  statement: The structural matrix of PAT26 has a region without any link (rh_transversetemporal), where
-    the paper says that all networks remained fully connected.
+  statement: The structural matrix of PAT26 has a region without any link (rh_transversetemporal), where the
+    paper says that all networks remained fully connected.
   about: data
   severity: minor
   notebook: reproduce_aerts_2018.ipynb
   output: finding-isolated-region
 - kind: metadata_error
-  statement: The slice times in the functional JSON files run in sequence for all 36 subjects, where
-    the paper says the acquisition was interleaved. The scan of CON09 has 46 slices, where the others
-    and the paper have 42.
+  statement: The slice times in the functional JSON files run in sequence for all 36 subjects, where the paper
+    says the acquisition was interleaved. The scan of CON09 has 46 slices, where the others and the paper have
+    42.
   about: data
   severity: minor
   notebook: reproduce_aerts_2018.ipynb
   output: finding-slice-order
 - kind: metadata_error
-  statement: In participants.tsv the mean five-choice movement time of PAT29 (RTI_fiveMT_mean) is 4405,
-    with a median of 440.5 and an SD of 47.61. It is likely a misplaced decimal point.
+  statement: In participants.tsv the mean five-choice movement time of PAT29 (RTI_fiveMT_mean) is 4405, with
+    a median of 440.5 and an SD of 47.61. It is likely a misplaced decimal point.
   about: data
   severity: minor
   notebook: reproduce_aerts_2018.ipynb
   output: finding-pat29-typo
 - kind: methods_unavailable
-  statement: The program that ran the simulations is not public. TVBii_run.sh calls a binary, and the
-    C code that is public differs from it. Question for the authors. How was J_i tuned (on the mean
-    input current as in Deco et al. 2014, or to a mean rate of 3.06 Hz as in TVBii.c), over what window,
-    for how many rounds, and what is the value 10000 that TVBii_run.sh passes? The answer decides the
-    trend for J in tumor regions, the link between G and global efficiency, and the absence of a link
-    between J outside the tumor and reaction time. In this attempt most subjects have their optimal
-    G at the upper end of the range and J values above the axis of the authors' plot in descriptives.R,
-    so the original program seems to have worked at another point.
+  statement: The program that ran the simulations is not public. TVBii_run.sh calls a binary, and the C code
+    that is public differs from it. Question for the authors. How was J_i tuned (on the mean input current
+    as in Deco et al. 2014, or to a mean rate of 3.06 Hz as in TVBii.c), over what window, for how many rounds,
+    and what is the value 10000 that TVBii_run.sh passes? The answer decides the trend for J in tumor regions
+    and the link between G and global efficiency. In this attempt 24 of 36 subjects have their optimal G at
+    the upper limit of the paper's range, and J values lie above the axis of the authors' plot in descriptives.R,
+    so the original program seems to have worked at another point. How many subjects had their optimal G at
+    the limit of 3 in the paper's own analysis?
   about: paper
 - kind: methods_unavailable
-  statement: Question for the authors. Which regions were counted as tumor in each patient, and above
-    what overlap or mask value? A list of regions per patient would settle the seven claims on J in
-    and outside tumor regions that depend on this here.
+  statement: Question for the authors. Which regions were counted as tumor in each patient, and above what
+    overlap or mask value? A list of regions per patient would settle the eight claims on J in and outside
+    tumor regions that depend on this here.
   about: paper
 - kind: methods_unavailable
-  statement: Question for the authors. For the variant with average control parameters (Figure 2A),
-    was J_i one number, one number per region, or tuned anew for each matrix? The three give a difference
-    from the individual model of 0.156, 0.060 and 0.011 here, and the paper reports 0.063.
+  statement: Question for the authors. For the variant with average control parameters (Figure 2A), was J_i
+    one number, one number per region, or tuned anew for each matrix? The three give a difference from the
+    individual model of 0.157, 0.061 and 0.012 here, and the paper reports 0.063. For the variant with the
+    average matrix (Figure 2B), was J_i the subject's median, as a comment in PSE.m says, or one number per
+    region? The two give 0.154 and 0.067 here, and the paper reports 0.066. Region-wise J in both would match
+    the paper.
   about: paper
 - kind: methods_unavailable
   statement: Question for the authors. In the tests of size and connections of tumor against other regions,
-    did the other regions include those of controls, and were regions pooled or averaged per patient?
-    The outcome for connections depends on it here (p 0.053, 0.042 and 0.010).
+    did the other regions include those of controls, and were regions pooled or averaged per patient? The outcome
+    for connections depends on it here (p 0.053, 0.042 and 0.010).
   about: paper
 - kind: methods_unavailable
-  statement: Details that did not change an outcome here and are not given in the paper. They are the
-    measure of region size (voxels or area), the repetition time used for simulations on the average
-    matrix, the motion measure (relative or absolute), and which pairs of regions the stability of the
-    modules is averaged over.
+  statement: Details that did not change an outcome here and are not given in the paper. They are the measure
+    of region size (voxels or area), the repetition time used for simulations on the average matrix, the motion
+    measure (relative or absolute), and which pairs of regions the stability of the modules is averaged over.
   about: paper
 - kind: code_mismatch
-  statement: The C code linked for the simulator belongs to the group's hybrid model and sets J_NMDA
-    to 0, with the comment that it is replaced by injected input. As it stands it does not run the model
-    the Methods describe, which has J_NMDA at 0.15 nA and no injected input.
+  statement: The C code linked for the simulator belongs to the group's hybrid model and sets J_NMDA to 0,
+    with the comment that it is replaced by injected input. As it stands it does not run the model the Methods
+    describe, which has J_NMDA at 0.15 nA and no injected input.
   about: paper
 - kind: paper_inconsistency
-  statement: The Results give a negative association between reaction time and J in tumor regions, so
-    that slower patients have lower values. The Discussion says that patients who did worse had higher
-    values. This attempt finds the direction of the Results.
+  statement: The Results give a negative association between reaction time and J in tumor regions, so that
+    slower patients have lower values. The Discussion says that patients who did worse had higher values. This
+    attempt finds the direction of the Results.
   about: paper
 - kind: paper_inconsistency
-  statement: The sentence on the cognitive scores without an association names one measure twice, since
-    span length is the working memory score. Planning accuracy may have been meant. Neither is associated
-    with a parameter here.
+  statement: The sentence on the cognitive scores without an association names one measure twice, since span
+    length is the working memory score. Planning accuracy may have been meant. Neither is associated with a
+    parameter here.
   about: paper
 - kind: other
-  statement: The group differences in size-corrected J (Figure 3C and 3D) depend on the regression on
-    region size having no intercept, as PSE.m writes it. With an intercept the medians do not differ
-    between groups in this attempt (p 0.197 and 0.970).
+  statement: The group differences in size-corrected J (Figure 3C and 3D) depend on the regression on region
+    size having no intercept, as PSE.m writes it. With an intercept the medians do not differ between groups
+    in this attempt (p 0.195 and 0.970).
   about: paper
+verifications:
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebooks with the conclusion cells and the summary removed, the helper modules
+    and the claims file, with the paper's full text. The verifier read the archive's file list, README, CHANGES
+    and parcellation text files and the authors' public scripts, and tested helper functions on synthetic inputs.
+    It did not re-run the notebooks or download the imaging data. Its report is transcripts/aerts-2018/verifier-1-report.md.
+    Points not tied to one claim were answered as follows. Rule (a) of the tuning now runs for up to 10,000
+    rounds (B2). The step of 0.1 ms was tested in eight subjects with J_i tuned again (B4). The error of the
+    rebuilt parcellation is measured, and PAT23's 14.8 mm is commented on (B7). p values under every definition
+    of the tumor regions are printed for both measures of size (B8). The lowest J outside the tumor is corrected
+    to 1.55 (B11). The five seeds keep the coarser grid of G, since five runs on the paper's grid do not fit
+    the time limit; the first seed on both grids gives the same outcomes (B3).
+  results:
+  - claim: link-participants
+    agrees: true
+    outcome: reproduced
+    reason: 25 patients and 11 controls. No Table 1 ID is missing, there are no sex, age or group mismatches,
+      and group ages and female counts are identical (cell 17).
+    response: No change to the outcome.
+  - claim: model-fit-mean
+    agrees: true
+    outcome: reproduced
+    reason: Mean is 0.264 (SD 0.086), against 0.33 ± 0.09. Seeds give 0.255 to 0.288 and rule (a) 0.296. It
+      depends on G sitting at its upper limit (B1). At G = 1.495 the mean fit is only 0.191, which would fail.
+    response: No change to the outcome. The notebook and the notes now say that it depends on the high values
+      of G. With G up to 6 the mean is 0.292 (tuning_and_range.ipynb, added).
+  - claim: model-fit-tracks-sc-fc
+    agrees: true
+    outcome: reproduced
+    reason: Fragile. r = 0.816, just under the 0.82 limit. Four of five seeds exceed it (0.821 to 0.835), so
+      they fail for being too strong. Rule (a) gives 0.763. Seed sensitivity is not carried into the main notebook's
+      outcomes (B3).
+    response: No change to the outcome. The main notebook now states the seed sensitivity in this claim's conclusion
+      and in the summary. In the new run r is 0.797.
+  - claim: model-fit-no-group-difference
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.554, and at least 0.386 over the seeds.
+    response: No change to the outcome.
+  - claim: model-fit-no-lesion-size-effect
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.869, n = 36.
+    response: No change to the outcome.
+  - claim: fig2-optimization-improves-fit
+    agrees: true
+    outcome: reproduced
+    reason: p < 1e-16, and D is above A and B in all 9 readings. F is 35 to 70, against 6.34 in the paper.
+    response: No change to the outcome. The conclusion now gives the paper's F beside this one.
+  - claim: fig2-individual-beats-average-parameters
+    agrees: true
+    outcome: not_reproduced
+    reason: 'With one J, D-A = 0.156 and D-B = 0.153, both outside tolerance. Only "A: J per region" gives
+      a partial result (D-A = 0.060). Six readings fail and three are partial. The two region-wise variants,
+      never paired, give 0.060 and 0.066 where the authors'' script prints 0.063 and 0.066. This near match
+      suggests region-wise J may have been used. A comment in PSE.m says median J for B, so the criterion''s
+      outcome stands, but the lead should be reported (B5).'
+    response: No change to the outcome. The pair is now a row of its own with its Tukey test (0.061, p = 0.004,
+      and 0.067, p = 0.001), and the fits of every subject under every variant are printed. The lead is stated
+      in the conclusion and the notes, and the question to the authors now covers variant B.
+  - claim: fig2-average-sc-as-good
+    agrees: true
+    outcome: reproduced
+    reason: Tukey p is 0.57 to 0.99 in all readings.
+    response: No change to the outcome.
+  - claim: fig3a-j-tumor-more-variable
+    agrees: true
+    outcome: reproduced
+    reason: Levene p = 0.0007, and both patient SDs are larger. It fails with the neuroparc atlas at thresholds
+      0.25 and 0.1.
+    response: No change to the outcome. The p values under all twelve definitions are now printed (0.053 to
+      0.10 where it fails). With G up to 6 it also fails (p = 0.066), and the notes say so.
+  - claim: fig3a-j-tumor-mean-trend
+    agrees: true
+    outcome: not_reproduced
+    reason: Means are higher in both patient groups, but p = 0.041, so the criterion fails. This is borderline.
+      One seed, rule (a) (p = 0.096) and TemplateFlow thresholds 0.25 and 0.1 meet it. The disagreement with
+      rule (a) cannot be put down to the reading itself, as that rule was not validly run (B2).
+    response: No change to the outcome. Rule (a) was run again for up to 10,000 rounds and still differs (p
+      = 0.092), so the disagreement is now one between the readings.
+  - claim: fig3b-j-nontumor-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.399.
+    response: No change to the outcome.
+  - claim: region-strength-size-correlation
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.800 for voxels, pooled. Five of six readings are within tolerance. "Voxels" is preferred
+      as the adopted size measure because its pooled r equals the paper's 0.80, which is circular (B6). The
+      surface areas are not checked, and their totals look high (B9).
+    response: No change to the outcome. Voxels are now adopted as the first reading of O2, without reference
+      to the paper's r. A check of the areas was added. The volume over the area is 1.5 to 2.0 mm, so the areas
+      are indeed high. A common factor cannot change a result, and the areas follow the voxel counts (r 0.94
+      to 0.98).
+  - claim: tumor-regions-larger
+    agrees: true
+    outcome: reproduced
+    reason: p ≤ 5.2e-5 in all six readings, and p < 0.006 under all 12 tumor definitions.
+    response: No change to the outcome.
+  - claim: tumor-regions-similar-connections
+    agrees: true
+    outcome: reproduced
+    reason: Fragile. The deciding reading (O3 a) gives p = 0.053. Readings (b) and (c) give 0.042 and 0.010.
+    response: No change to the outcome. It stays marked as resting on an assumption.
+  - claim: fig3c-corrected-j-tumor-lower
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.001 (voxels) and 0.004 (area), with both medians lower. It vanishes with an intercept (p
+      = 0.20 and 0.25) and with the neuroparc atlas.
+    response: No change to the outcome. The p values per definition show that with area four of the six neuroparc
+      definitions do reproduce it. The notes say this, and that p is 0.053 with G up to 6.
+  - claim: fig3c-corrected-j-tumor-more-variable
+    agrees: true
+    outcome: reproduced
+    reason: Levene p = 0.011 and 0.014, and both SDs are larger.
+    response: No change to the outcome.
+  - claim: fig3d-corrected-j-nontumor-higher
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.007 and 0.014, with both medians higher. It vanishes with an intercept (p = 0.97 and 0.99).
+    response: No change to the outcome.
+  - claim: fig3e-g-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.441, but it says little because G is at its ceiling (B1). By the verifier's count 23 of 36
+      subjects have G = 2.995 exactly, and the claim rests on a censored variable.
+    response: No change to the outcome. The number at the ceiling is now printed (24 in the new run). With
+      G up to 4.45 and up to 6 there is no difference either (p = 0.40 and 0.17), nor by ranks or a regression
+      for cut-off values on the main run (0.79 and 0.57).
+  - claim: fig4a-cognition-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: F = 0.128, 0.352, 0.173 and 0.375, which match the paper's values.
+    response: No change to the outcome.
+  - claim: fig4b-participation-coefficient-higher-glioma
+    agrees: true
+    outcome: reproduced
+    reason: ANOVA p is 0.026 to 0.042 and Tukey p 0.023 to 0.033 in all six readings. All five partition seeds
+      agree.
+    response: No change to the outcome.
+  - claim: fig4b-efficiency-modularity-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: All p ≥ 0.244.
+    response: No change to the outcome.
+  - claim: fig5-g-global-efficiency
+    agrees: false
+    outcome: partially_reproduced
+    reason: The preset seed meets the criterion (t = -4.36, r = -0.633). The other four seeds give r of -0.42
+      to -0.59, outside tolerance, though the coefficient stays significant. Rule (a) gives t = -0.63, r =
+      -0.10. G is pinned at its upper limit, so the claim rests on a censored variable, and the notebook discloses
+      the ceiling but does not test its effect (B1).
+    response: Outcome changed to partially_reproduced. The checks the verifier asked for were added, with corrected
+      global efficiency printed per subject. Within the paper's range the link survives a rank correlation
+      (-0.47, p = 0.004) and a regression for cut-off values (p = 5e-05). With G up to 4.45 or 6 it is gone
+      (r = -0.07 and -0.08). Rule (a), now run until it converges, gives r = -0.24, p = 0.31. With the size
+      of r outside the margin under four of five seeds, the full outcome was not tenable.
+  - claim: fig5-j-nontumor-global-efficiency
+    agrees: true
+    outcome: not_reproduced
+    reason: p ≥ 0.120 in all 12 readings. No seed and neither tuning rule gives p < 0.05.
+    response: No change to the outcome.
+  - claim: j-tumor-not-related-to-efficiency
+    agrees: true
+    outcome: reproduced
+    reason: p ≥ 0.709.
+    response: No change to the outcome.
+  - claim: no-modularity-participation-association
+    agrees: true
+    outcome: reproduced
+    reason: All six p values are ≥ 0.05 in every reading; the smallest is 0.132.
+    response: No change to the outcome.
+  - claim: fig6-reaction-time-j-tumor
+    agrees: true
+    outcome: reproduced
+    reason: t = -5.20 and -4.45. It holds without PAT31, for all seeds and for rule (a).
+    response: No change to the outcome.
+  - claim: fig6-sustained-attention-j-tumor
+    agrees: true
+    outcome: reproduced
+    reason: Fragile. p = 0.049 (voxels) and 0.009 (area). It holds for all seeds and rule (a), but in only
+      1 of 12 tumor definitions (voxels).
+    response: No change to the outcome. The p values per definition are now printed for both measures. With
+      voxels six of the eleven failures lie between 0.051 and 0.084, and with area eight of twelve definitions
+      reproduce it. With G beyond the paper's range it fails (p = 0.13 and 0.16).
+  - claim: fig6-j-nontumor-no-cognition
+    agrees: true
+    outcome: reproduced
+    reason: p ≥ 0.111. Rule (a) with voxel size gives p = 0.022 for reaction time. That disagreement cannot
+      be put down to the reading itself (B2).
+    response: No change to the outcome. Rule (a), run until it converges, now agrees (p = 0.112), so the outcome
+      no longer rests on the tuning rule. It still rests on the definition of the tumor regions.
+  - claim: no-working-memory-association
+    agrees: true
+    outcome: reproduced
+    reason: The smallest p is 0.074.
+    response: No change to the outcome. The p values per definition, asked for in C6, show that with size as
+      area seven of the twelve definitions give a p below 0.05. The outcome is now marked as resting on an
+      assumption.
+  - claim: tr-simulated-fc-similar
+    agrees: true
+    outcome: reproduced
+    reason: 0.972 and 0.956, against 0.97 ± 0.025.
+    response: No change to the outcome.
+  - claim: modular-decomposition-stable
+    agrees: true
+    outcome: reproduced
+    reason: Reading (b) gives 95.8%, inside 90.25 ± 7.47. Readings (a) and (c) fail, but the criterion needs
+      only one.
+    response: No change to the outcome.

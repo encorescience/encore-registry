@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 import scipy.io as sio
 from nibabel.affines import apply_affine
-from scipy import ndimage, stats
+from scipy import ndimage, optimize, stats
 from scipy.interpolate import RBFInterpolator
 
 DATASET, TAG = "ds001226", "5.0.1"  # openneuro:ds001226/5.0.1
@@ -167,6 +167,19 @@ def individual_parcellation(centres, atlas, t1mask):
     origin = apply_affine(affine, np.array(data.shape) / 2)
     _moved[key] = RBFInterpolator(c, centres, kernel="thin_plate_spline", smoothing=300)(atlas["xyz"]) + origin
     return _moved[key]
+
+
+def parcellation_error(centres, atlas):
+    """Leave-one-out check of the spline of individual_parcellation: each region center predicted from the 67
+    others. Distances in mm for the spline and for an affine fit, one per region."""
+    c = np.array([atlas["xyz"][atlas["label"] == k].mean(0) for k in range(68)])
+    spline, affine = np.empty(68), np.empty(68)
+    for k in range(68):
+        rest = np.arange(68) != k
+        spline[k] = np.linalg.norm(RBFInterpolator(c[rest], centres[rest], kernel="thin_plate_spline", smoothing=300)(c[[k]])[0] - centres[k])
+        A = np.linalg.lstsq(np.c_[c[rest], np.ones(67)], centres[rest], rcond=None)[0]
+        affine[k] = np.linalg.norm(np.r_[c[k], 1] @ A - centres[k])
+    return spline, affine
 
 
 def tumor_regions(people, con, masks, atlas, threshold=0.5, glioma="individual"):
@@ -373,29 +386,32 @@ def _deco(SC, Gs, noise, seed, window, limit):
     return out, used, open_
 
 
-def tune(SC, noise, seed, rule="current", Gs=GS):
+def tune(SC, noise, seed, rule="current", Gs=GS, nsub=1, limit=10_000):
     """Feedback inhibition control: J_i for every G. Two readings of O1, on the same equations:
     rule="current", O1 (a): the published algorithm of Deco et al. (2014), whom the Methods cite. Windows of 10 s
       (the first second dropped); a region whose mean input current is more than 0.005 nA from b/a - 0.026 nA
       (without noise, about 3 Hz) has its J_i moved by 0.02; repeated until every region is within. J_i starts at
       1 at the lowest G, and each further G starts from the J_i of the one before, as they grow with G ("J_i is
-      increased until the population has this average firing rate", Methods). ASSUMPTION: the 10,000 in
-      TVBii_run.sh is read as these 10 s windows, and at most 60 windows are run per G; the notebook reports
-      where that did not converge.
+      increased until the population has this average firing rate", Methods). ASSUMPTION: the windows are the 10 s
+      of Deco et al. At most `limit` windows are run per G; the default is the 10,000 iterations of
+      TVBii_run.sh (M2). At high G hundreds to thousands are needed, since every region has to be within the
+      margin in the same window. Returns the windows used and the regions still off target at each G.
+      Always in steps of 1 ms.
     rule="rate", O1 (b): the target of TVBii.c, a mean rate of 3.0631 Hz in every region, reached by damped
       Newton steps from the noise-free solution J = 1 + 0.75 G * in-strength, on 26 values of G, with linear
       interpolation between them. The step includes the coupling between regions, M below, without which J_i
       overshoots at high G and the rates leave the target. At most 8 rounds of 120 s, until every region is
-      within 0.12 Hz, the best round kept; above G = 1.8, two more rounds as long as the simulations themselves."""
+      within 0.12 Hz, the best round kept; above G = 1.8, two more rounds as long as the simulations themselves.
+      When Gs goes beyond the paper's range, J is tuned at each of its values. nsub: Euler steps per ms."""
     SC = np.ascontiguousarray(SC, dtype=F4)
     if rule == "current":
-        return _deco(SC, Gs, noise, seed, 10_000, 60)
-    grid = np.unique(np.r_[GS[::8], GS[-1]])
+        return _deco(SC, Gs, noise, seed, 10_000, limit)
+    grid = np.asarray(Gs) if Gs[-1] > GS[-1] else np.unique(np.r_[GS[::8], GS[-1]])
     excess, Js, off = 0.75 * SC.sum(0), [], []  # excess is (J - 1) / G
     gain = 70.0  # Hz per nA of a region near 3 Hz, with its noise; dS_E/dr = 0.0448 and dS_I/dr = 0.0044 there
 
     def step(J, G, T_ms, damp):
-        miss = simulate(SC, G, J.astype(F4), noise, seed, T_ms, BURN, 0)[0] - 3.0631
+        miss = simulate(SC, G, J.astype(F4), noise, seed, T_ms, BURN, 0, nsub)[0] - 3.0631
         M = np.diag(1 - gain * 0.21 * 0.0448 + gain * 0.0044 * J) - gain * 0.15 * 0.0448 * G * SC
         if miss.mean() > 2:  # the network has jumped to its high-activity state: more inhibition everywhere
             return np.abs(miss).max(), J * 1.01 + 0.02
@@ -423,12 +439,12 @@ def tune(SC, noise, seed, rule="current", Gs=GS):
     return np.array([np.interp(Gs, grid, Js[:, k]) for k in range(68)]).T, np.interp(Gs, grid, off), np.zeros(len(Gs))
 
 
-def sweep(SC, J, noise, seed, TR, Gs=GS, T_ms=None):
+def sweep(SC, J, noise, seed, TR, Gs=GS, T_ms=None, nsub=1):
     """Simulated FC (Fisher z, upper triangle) and mean rates for every G."""
     SC = np.ascontiguousarray(SC, dtype=F4)
     fc, rates = np.empty((len(Gs), len(IU[0])), F4), np.empty((len(Gs), 68), F4)
     for i, G in enumerate(Gs):
-        r, _c, b = simulate(SC, G, J[i].astype(F4), noise, seed, T_ms or DURATION[TR], BURN, TR)
+        r, _c, b = simulate(SC, G, J[i].astype(F4), noise, seed, T_ms or DURATION[TR], BURN, TR, nsub)
         fc[i], rates[i] = fcz(b), r
     return fc, rates
 
@@ -443,10 +459,11 @@ def mean_connectome(con, people):
     return np.mean([con[s]["SC"] for s in people.index[people.group == "CON"]], axis=0)  # PSE.m
 
 
-def run_model(con, people, seed, rule="rate", step=1, extras=True, pool=4):
+def run_model(con, people, seed, rule="rate", step=1, extras=True, pool=4, Gs=None):
     """Tuning and parameter exploration for every subject (M2, M3) and, with extras, the simulations behind
-    Figure 2 (O4 to O6) and the comparison of repetition times. The seed gives the noise table and the draws."""
-    noise, Gs = noise_table(seed), GS[::step]
+    Figure 2 (O4 to O6) and the comparison of repetition times. The seed gives the noise table and the draws.
+    Gs: other values of G than every step-th of the paper's."""
+    noise, Gs = noise_table(seed), GS[::step] if Gs is None else Gs
     simulate(np.eye(68, dtype=F4), 1.0, np.ones(68, F4), noise, 1, 100, 10, 50)  # compile once
     TR = people["TR"]
     average = mean_connectome(con, people)
@@ -503,6 +520,17 @@ def run_model(con, people, seed, rule="rate", step=1, extras=True, pool=4):
     extra["C: 2.1 s"], extra["C: 2.4 s"] = top[2100], top[2400]
     out.update(extra=extra, Gc=Gc, Jc_one=Jc_one)
     return out
+
+
+def restrict(run, top):
+    """The same run with the optimal G sought only among the values up to `top` (without the extras)."""
+    n, best = int((run["Gs"] <= top + 1e-9).sum()), {}
+    for s, b in run["best"].items():
+        k = 1 + int(np.argmax(b["fits"][1:n]))
+        best[s] = dict(b, k=k, G=run["Gs"][k], fit=b["fits"][k], J=run["tuned"][s][0][k])
+    keep = {k: v for k, v in run.items() if k not in ("extra", "Gc", "Jc_one")}
+    return dict(keep, best=best, Gs=run["Gs"][:n], G=pd.Series({s: b["G"] for s, b in best.items()}),
+                fit=pd.Series({s: b["fit"] for s, b in best.items()}), J=np.array([b["J"] for b in best.values()]))
 
 
 # ---------------------------------------------------------------- graph metrics and corrected scores (M5, M6)
@@ -654,4 +682,30 @@ def ols(y, X):
     t = beta / np.sqrt(s2 * np.diag(inv))
     out = pd.DataFrame(dict(b=beta, t=t, p=2 * stats.t.sf(abs(t), df), eta2=t ** 2 * s2 / ((b - b.mean()) ** 2).sum()), index=["one", *X.columns]).iloc[1:]
     out.attrs.update(df=df, n=len(b))
+    return out
+
+
+def censored(y, X, top):
+    """Maximum likelihood regression for a y that cannot exceed `top` (Tobit): values at `top` count as "top or
+    higher". Coefficients, the p of each by likelihood ratio, and the p of all of them together. A check of
+    this attempt, not a method of the paper."""
+    y, X = np.asarray(y, float), pd.DataFrame(X).astype(float)
+    at = y >= top - 1e-9
+    Z = (X - X.mean()) / X.std()
+
+    def fit(cols):
+        A = np.c_[np.ones(len(y)), Z[cols].values]
+
+        def loss(q):
+            m, s = A @ q[:-1], np.exp(q[-1])
+            return -(stats.norm.logpdf(y[~at], m[~at], s).sum() + stats.norm.logsf(top, m[at], s).sum())
+        q = np.r_[np.linalg.lstsq(A, y, rcond=None)[0], np.log(y.std())]
+        for _ in range(3):
+            res = optimize.minimize(loss, q, method="Nelder-Mead", options=dict(maxiter=20000, maxfev=20000, xatol=1e-7, fatol=1e-9))
+            q = res.x
+        return res.fun, q
+    cols = list(X)
+    full, q = fit(cols)
+    out = pd.DataFrame({"b": q[1:-1] / X.std().values, "p": [stats.chi2.sf(2 * (fit([k for k in cols if k != c])[0] - full), 1) for c in cols]}, index=cols)
+    out.attrs.update(n_at_top=int(at.sum()), p_all=stats.chi2.sf(2 * (fit([])[0] - full), len(cols)))
     return out

@@ -64,7 +64,7 @@ def fit_claims(run, d, label):
 def figure2(run, label):
     e, rows = run["extra"], {"fig2-optimization-improves-fit": [], "fig2-individual-beats-average-parameters": [], "fig2-average-sc-as-good": []}
     grid = list(itertools.product(["A: one J", "A: J per region", "A: J retuned"], ["B: median J"], ["C: own TR", "C: 2.1 s", "C: 2.4 s"]))
-    grid.append(("A: one J", "B: J per region", "C: own TR"))
+    grid += [("A: one J", "B: J per region", "C: own TR"), ("A: J per region", "B: J per region", "C: own TR")]
     for a, b, c in grid:
         A, B, C, D = (e[k].astype(float).values for k in (a, b, c, "D"))
         F = stats.f_oneway(A, B, C, D)
@@ -191,6 +191,17 @@ def figure5(run, d, label, tumor=None, sizes=("voxels", "area")):
     return {k: table(v) for k, v in out.items()}
 
 
+def coupling(run, d):
+    """Checks of this attempt, not of the paper: G against corrected global efficiency and G by group, by measures that
+    a ceiling on G affects less (ranks, and a regression that counts the values at the highest G as "that or higher")."""
+    m, top = d.metrics["motion relative; DWI factor b0"], run["Gs"][-1]
+    rho, c = stats.spearmanr(run["G"], m.Eglob), tvb.censored(run["G"], m, top)
+    groups = pd.DataFrame({g: (d.people.group == g).astype(float) for g in ("MEN", "GLI")})
+    return dict(at_top=c.attrs["n_at_top"], pearson=np.corrcoef(run["G"], m.Eglob)[0, 1], spearman=rho.statistic, p_spearman=rho.pvalue, censored_b=c.b["Eglob"], p_censored=c.p["Eglob"],
+                p_group_ANOVA=stats.f_oneway(*tvb.by_group(run["G"], d.people)).pvalue, p_group_KW=stats.kruskal(*tvb.by_group(run["G"], d.people)).pvalue,
+                p_group_censored=tvb.censored(run["G"], groups, top).attrs["p_all"])
+
+
 def figure6(run, d, label, tumor=None, sizes=("voxels", "area")):
     keys = ["fig6-reaction-time-j-tumor", "fig6-sustained-attention-j-tumor", "fig6-j-nontumor-no-cognition", "no-working-memory-association"]
     out, pat = {k: [] for k in keys}, d.patients
@@ -235,7 +246,7 @@ def readings(t):
 
 
 # The reading adopted for each open detail, where the readings of a claim have to be reduced to one outcome: region
-# size in voxels (its pooled r with in-strength is the paper's 0.80), motion as relative displacement, the diffusion
+# size in voxels (the first reading of O2; area is shown beside it everywhere), motion as relative displacement, the diffusion
 # factor from b = 0, one J for all regions in variant A (O4 a), own TR on the average matrix (O6 a), pooled regions of
 # the patients (O3 a, as the criterion says). The two claims judged "under one reading" take any.
 ADOPTED = ["size voxels", "motion relative; DWI factor b0", "A: one J; B: median J; C: own TR", "(a) patients' regions", "in-strength"]

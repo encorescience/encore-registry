@@ -28,21 +28,23 @@ matrices are the authors' own; the simulations and all statistics are done anew.
 | Test scores do not differ between groups | Reproduced |
 | The participation coefficient is higher in glioma patients | Reproduced |
 | Global efficiency and modularity do not differ | Reproduced |
-| Higher global efficiency goes with a lower G | Reproduced, on an assumption |
+| Higher global efficiency goes with a lower G | Partially reproduced, on an assumption |
 | Higher global efficiency goes with a lower J outside the tumor | Not reproduced |
 | J in tumor regions is not related to global efficiency | Reproduced |
 | Modularity and participation are not related to the parameters | Reproduced |
 | A longer reaction time goes with a lower J in tumor regions | Reproduced, on an assumption |
 | Better sustained attention goes with a lower J in tumor regions | Reproduced, on an assumption |
 | J outside the tumor is not related to the two scores | Reproduced, on an assumption |
-| Working memory is not related to the parameters | Reproduced |
+| Working memory is not related to the parameters | Reproduced, on an assumption |
 | The two repetition times give similar simulated networks | Reproduced |
 | The modules are stable over runs | Reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 Three things carry the most weight. The authors' simulator is not public, so the model is written here from the
-equations and constants of their group's code, and how its local inhibition is tuned is an assumption. The
+equations and constants of their group's code, and how its local inhibition is tuned is an assumption. With it, two of
+three subjects have their best coupling G at the upper limit of the paper's range; when G may go further, its link with
+global efficiency is gone. The
 parcellations and lists of tumor regions are not in the dataset, so the tumor regions of glioma patients come from an
 atlas moved into each patient's scan. And most folders of tumor masks hold another patient's mask than they
 name; the masks are taken by their file names, which are right.
@@ -50,8 +52,9 @@ name; the masks are taken by their file names, which are right.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/aerts-2018-01.yaml`](../../attempts/aerts-2018-01.yaml).
 
-- `reproduce_aerts_2018.ipynb`: the analysis, claim by claim. It takes about 30 minutes, most of it simulation.
-- `seeds_and_tuning.ipynb`: the claims on simulations under five seeds and under a second tuning rule. It takes about
-  45 minutes.
+- `reproduce_aerts_2018.ipynb`: the analysis, claim by claim. It takes about 25 minutes, most of it simulation.
+- `seeds.ipynb`: the claims on simulations under five seeds. It takes about 30 minutes.
+- `tuning_and_range.ipynb`: the same claims with G beyond the paper's range, under a second tuning rule, and, for eight
+  subjects, with the authors' step of 0.1 ms. It takes about 40 minutes.
 - `tvbtumor.py`: loading the files, tumor regions, covariates, the simulator and the network metrics.
 - `judge.py`: the tests and criteria of the claims, under every reading.
