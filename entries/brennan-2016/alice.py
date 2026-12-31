@@ -7,6 +7,9 @@ cites the paper; "paper" is a passage of the paper):
 
 - point events at word offsets, canonical HRF, orthogonalised to Word Rate, sampled at 0.5 Hz, first
   10 volumes left out: criterion of fig4-cfg-surprisal-all-rois (paper 2.4.1, 2.4.2, Figure 2).
+- word frequency and prosodic breaks: point (4) of the same criterion leaves open whether they were made
+  orthogonal to Word Rate too. Both readings are run through the localizer, the region models and the
+  whole brain model: (a) "asis", not orthogonal, and (b) "orth", orthogonal.
 - HRF: the SPM8 canonical HRF (two gamma functions, peak 6 s, undershoot 16 s, ratio 6, length
   32 s), the standard choice named in the criterion.
 - high-pass at 1/128 Hz: paper 2.4.1. SPM's discrete cosine filter, as SPM8 is the paper's software.
@@ -372,7 +375,10 @@ WHOLE = ["rate", "freq", "2gram.p", "cfg.surp", "mg.td"]     # maps kept from th
 
 
 def orth_controls(D):
-    """Word frequency and prosodic breaks made orthogonal to Word Rate (variant "orth"; see notebook)."""
+    """Word frequency and prosodic breaks made orthogonal to the convolved Word Rate.
+
+    Reading (b) of point (4) in the criterion of fig4-cfg-surprisal-all-rois; reading (a) leaves them.
+    """
     D = D.copy()
     for c in ("freq", "breaks"):
         D[c] = residualise(D, c, ["rate"])
@@ -382,12 +388,14 @@ def orth_controls(D):
 def tables(a, power, onset):
     """Predictor tables for one participant's first-level models (volumes 10 to 371).
 
-    "full": the main reading. "nosconv": sound power not convolved. "orth": frequency and breaks
-    orthogonal to Word Rate as well. "mid": sampled at the middle of each volume (SPM's default).
+    "full": the main reading. "nosconv": sound power not convolved. "orth", "orth_nosconv": the same two
+    with frequency and breaks orthogonal to Word Rate, reading (b) of point (4). "mid", "orth_mid":
+    sampled at the middle of each volume (SPM's default), a variant.
     """
-    D = predictors(a, power, onset)
-    return dict(full=D, nosconv=predictors(a, power, onset, convolve_sound=False), orth=orth_controls(D),
-                mid=predictors(a, power, onset, shift=TR / 2))
+    D, N = predictors(a, power, onset), predictors(a, power, onset, convolve_sound=False)
+    M = predictors(a, power, onset, shift=TR / 2)
+    return dict(full=D, nosconv=N, orth=orth_controls(D), orth_nosconv=orth_controls(N), mid=M,
+                orth_mid=orth_controls(M))
 
 
 def subject(F, sub, P, mask, area, XYZ, centre):
@@ -644,8 +652,10 @@ def to_3mm(vol):
 
 # The main reading: the first the criteria list for every open detail.
 MAIN = dict(loc="full", pick="max", rule50="sum", pole="pole", heschl="centre", mfg="whole",
-            bold="raw", hp=False, sound="conv", corr=True)
-MODEL = ("bold", "hp", "sound", "corr")
+            bold="raw", hp=False, sound="conv", corr=True, ctrl="asis")
+MODEL = ("bold", "hp", "sound", "corr", "ctrl")
+TABLE = {("conv", "asis"): "full", ("raw", "asis"): "nosconv", ("conv", "orth"): "orth",
+         ("raw", "orth"): "orth_nosconv"}      # (sound, ctrl) -> table of tables()
 
 
 def region_keys(roi):
@@ -669,9 +679,9 @@ def main_key(roi):
     return next(k for k in region_keys(roi) if all(v is None or v == MAIN[n] for n, v in k.items()))
 
 
-def select(R, roi, key, sound="conv"):
+def select(R, roi, key, sound="conv", ctrl="asis"):
     """Participants with the region under a reading: list of (sub, centre)."""
-    loc = "nosconv" if (sound == "raw" and key["loc"] == "full") else key["loc"]
+    loc = TABLE[sound, ctrl] if key["loc"] == "full" else key["loc"]
     out = []
     for r in R:
         for q in r["peaks"]:
@@ -683,10 +693,10 @@ def select(R, roi, key, sound="conv"):
 
 def region_job(args):
     """All model readings for one set of timecourses (one process of the grid)."""
-    ys, Dc, Dr, models = args
+    ys, Ds, models = args
     out = []
     for m in models:
-        t = roi_tests(ys, Dc if m["sound"] == "conv" else Dr, m["bold"], m["hp"], m["corr"])
+        t = roi_tests(ys, Ds, m["bold"], m["hp"], m["corr"])
         out.append(t.assign(**m))
     return pd.concat(out)
 
@@ -770,23 +780,27 @@ def prediction_sets(R, a, x, orth=False, **kw):
     return out
 
 
-def grid(R, Dc, Dr, workers=4):
-    """roi_tests under every reading of the region and of the model; one row per predictor."""
+def grid(R, sets, workers=4):
+    """roi_tests under every reading of the region and of the model; one row per predictor.
+
+    sets: (sound, ctrl) -> prediction_sets(). The reading of the control predictors (ctrl) applies to the
+    localizer and to the models together.
+    """
     import multiprocessing as mp
     from itertools import product
     by = {r["sub"]: r for r in R}
     jobs = {}
     for roi in ROIS:
         for k in region_keys(roi):
-            for snd in ("conv", "raw"):
-                jobs.setdefault((roi, tuple(select(R, roi, k, snd)), snd), []).append(k)
-    args = [([by[s]["series"][c] for s, c in sel], [Dc[s] for s, _ in sel], [Dr[s] for s, _ in sel],
-             [dict(bold=b, hp=h, sound=snd, corr=c)
-              for b, h, c in product(("raw", "z"), (False, True), (True, False))]) for _, sel, snd in jobs]
+            for snd, ctrl in sets:
+                jobs.setdefault((roi, tuple(select(R, roi, k, snd, ctrl)), snd, ctrl), []).append(k)
+    args = [([by[s]["series"][c] for s, c in sel], [sets[snd, ctrl][s] for s, _ in sel],
+             [dict(bold=b, hp=h, sound=snd, corr=c, ctrl=ctrl)
+              for b, h, c in product(("raw", "z"), (False, True), (True, False))]) for _, sel, snd, ctrl in jobs]
     with mp.get_context("fork").Pool(workers) as pool:
         res = pool.map(region_job, args, chunksize=2)
     rows = []
-    for ((roi, sel, _), keys), t in zip(jobs.items(), res):
+    for ((roi, sel, *_), keys), t in zip(jobs.items(), res):
         for k in keys:
             rows.append(t.assign(roi=roi, n=len(sel), **{n: v or "-" for n, v in k.items()}))
     return pd.concat(rows, ignore_index=True)
@@ -928,7 +942,7 @@ def grid_outcomes(G):
     rows = []
     opts = dict(loc=("full", "alone"), pick=("max", "pref"), rule50=("sum", "one"), pole=("pole", "nopole"),
                 heschl=("centre", "edge"), mfg=("whole", "half"), bold=("raw", "z"), hp=(False, True),
-                sound=("conv", "raw"), corr=(True, False))
+                sound=("conv", "raw"), corr=(True, False), ctrl=("asis", "orth"))
     for v in product(*opts.values()):
         s = dict(zip(opts, v))
         T = {r: look[(r,) + tuple((s[d] if has[r][d] else ("max" if d == "pick" else "-")) for d in dims)

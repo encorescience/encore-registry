@@ -37,7 +37,10 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The region outcomes depend heavily on details the paper leaves open. The notebook runs every reading and
-gives the share that supports each outcome. The attempt record, with the reasons and the differences
+gives the share that supports each outcome. A reader's answer made one of these details a full reading:
+whether word frequency and prosodic breaks were made orthogonal to Word Rate. The outcomes above take them
+as not orthogonal. If they were, seven outcomes would differ, among them the Word Rate map (reproduced)
+and the Minimalist Grammar effect in LATL (not reproduced); the notebook's summary lists them. The attempt record, with the reasons and the differences
 from the paper's method, is [`attempts/brennan-2016-01.yaml`](../../attempts/brennan-2016-01.yaml).
 
 Checks made: participants, scores and sex against the paper; file integrity; the volumes in the
