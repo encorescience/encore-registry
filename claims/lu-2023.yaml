@@ -1,0 +1,702 @@
+# Claims for Lu & Ku (2023), "Bridging the gap between EEG and DCNNs reveals a fatigue mechanism of
+# facial repetition suppression", iScience 26, doi:10.1016/j.isci.2023.108501, tested on
+# OPENNEURO:ds002718.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-31,
+# protocol as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The full text as served by PubMed Central (PMC10711494, JATS, flattened): main text,
+# STAR Methods, figure legends. The supplement (Document S1, Figures S1 to S3) was read as a PDF.
+# Figures 1, 2 and 4 were read as images from the same PMC article. Of the dataset, only the title
+# on the archive was seen ("Face processing EEG dataset for EEGLAB", snapshot 1.1.0).
+#
+# Code read. OSF project unhzm (https://osf.io/unhzm), files dated 2022-12-26, no version tag. Read:
+# analysis_info.md and the Python scripts in eeg.zip, eeg-dcnn.zip, eeg-model.zip, dcnn-model.zip,
+# plot.zip and pre.zip. The archives also hold derived results (.h5, .txt, images); none was opened.
+# EEGdata.zip (2.2 GB, by its name and by eeg/decoding.py the authors' preprocessed epochs) was not
+# downloaded. stimuli.zip holds 450 images (150 f, 150 u, 150 s); only its file list was seen.
+# NOT deposited, though analysis_info.md lists it: the dcnn/ folder, which held the scripts that
+# extract the VGG features and apply the Fatigue and Sharpening models. There is also no
+# preprocessing script. The scripts call NeuroRA, whose version is not given; its defaults below
+# were read in NeuroRA 1.1.6.4 (PyPI, 2022-06-19), the release before the decoding outputs in
+# eeg.zip (dated 2022-06-25).
+#
+# The data, as the paper reports them. EEG of 18 participants (19 recruited, sub-01 left out by the
+# dataset), from Wakeman & Henson. 70 valid channels, already partly preprocessed and resampled to
+# 250 Hz. 450 grayscale stimuli (150 familiar, 150 unfamiliar, 150 scrambled faces), each shown
+# twice, 900 trials; the repeat comes immediately or after 5 to 15 trials. Nine conditions: familiar
+# (F), unfamiliar (U) or scrambled (S) by new (N, 150 trials each), immediate repeat (I, 75 each)
+# or delayed repeat (D, 75 each). The task was a symmetry judgement.
+#
+# METHODS COMMON TO THE CRITERIA
+#   M1 Preprocessing (Methods, Data and experimental information). Band-pass 0.1 to 30 Hz; ICA in
+#      EEGLAB to remove blinks and eye movements; epochs -500 to 1500 ms from stimulus onset; no
+#      baseline correction. The 70 channels are those left after dropping channels 61 to 64 of the
+#      recording's 74 (eeg/decoding.py).
+#   M2 Decoding (Methods, Time-by-time EEG decoding). Per participant and pair of conditions: average
+#      every five time points (500 to 100 bins of 20 ms); shuffle trials; under-sample to equal
+#      trials per condition; average every five trials; linear SVM, C = 1, tolerance 1e-3, trained
+#      on 2/3 and tested on 1/3, separately per bin; 100 iterations, accuracies averaged. The code
+#      balances the conditions before averaging and splits without stratification or scaling
+#      (NeuroRA ct_decoding_holdout). Bin k (from 0) covers -500 + 20k to -480 + 20k ms.
+#   M3 Cross-temporal decoding (Methods, Cross-temporal EEG decoding). As M2, each classifier tested
+#      on all 100 bins, giving a 100 x 100 matrix (training time by test time).
+#   M4 Cluster test (Methods, Quantification and statistical analysis; Figure 2 and 4 legends).
+#      t values per time point over the 18 participants against chance (0.5) or zero; clusters; the
+#      sum of t in each cluster; 5000 permutations of the maximum cluster statistic. The code
+#      settles the rest: one-sided tests (greater); the printed level (0.01 for decoding, 0.05 for
+#      similarity) is the threshold per time point, and the cluster-level threshold is 0.05; the
+#      permutation shuffles the participants' values with the chance values, independently at each
+#      time point; clusters under 2 bins (time courses) or 4 bins (matrices) are dropped. Two face
+#      conditions are compared by the same test on the difference of accuracies against zero.
+#      Time courses are tested over all 100 bins with results shown from 0 ms; matrices over 0 to
+#      1500 ms.
+#   M5 EEG RDMs (Methods, EEG RDMs). 9 x 9, the decoding accuracy (M2, M3) of each of the 36 pairs of
+#      conditions as dissimilarity, zero diagonal, per bin or per pair of bins.
+#   M6 Model activations (Methods, DCNN models to Modified DCNN RDMs). The 450 images through
+#      VGG-Face and an untrained VGG-16 with random weights; activations of the even layers 2 to 16,
+#      numbered and pooled as in Figure S1A. For repeats, each image's activation vector (before
+#      PCA) is changed by Equation 1 (Fatigue) or Equation 2 (Sharpening, theta 0.5 for immediate and
+#      0.05 for delayed); then PCA keeping components for over 95% of the variance; then 1 minus
+#      Pearson r between all vectors, a 1350 x 1350 RDM per layer, network and model.
+#   M7 Similarity (Methods, RSA between EEG and DCNNs). The 1350 x 1350 RDM averaged within blocks to
+#      9 x 9 (every cell of a 150 x 150 block, diagonal then set to zero, in the code); Spearman
+#      correlation of the 36 upper cells with the EEG RDM, per participant. Valid similarity is the
+#      value for VGG-Face minus that for untrained VGG (Equation 3), tested against zero by M4.
+#
+# HOW A TIME WINDOW IS JUDGED (W). Onset is the start of the first significant bin after 0 ms and
+#   offset the end of the last. Reproduced when both are within tolerance (10% of the reported
+#   time). Partially reproduced when a significant cluster overlaps the reported window and an edge
+#   is out of tolerance. Not reproduced when no significant cluster overlaps it. All significant
+#   intervals are reported. This rule of judgement is the reader's; the paper gives no uncertainty
+#   for the times.
+#
+# WHERE METHODS AND CODE DISAGREE. The Methods are followed; the code is a variant to be shown.
+#   V1 Decoding iterations: 100 in the Methods, 10 in eeg/decoding.py.
+#   V2 SVM tolerance: 1e-3 in the Methods, 1e-4 in NeuroRA.
+#   V3 Permutations: 5000 in the Methods, 1000 in the plotting scripts.
+#   V4 Figure 4A: the legend names the cluster test at p < 0.05. The scripts that draw it
+#      (plot/eeg-dcnn/plot_corrs_valid_fatigure_hotmap.py and plot_corrs_valid_sharpening_hotmap.py)
+#      use a two-sided paired t-test per bin at p < 0.05 with t > 0, with no cluster correction, on
+#      similarities first smoothed over five bins (in place, so later bins use smoothed values).
+#
+# DETAILS LEFT OPEN, with the readings the paper allows. Each is a deviation to record.
+#   O1 ICA. Neither the algorithm, the rule for choosing components, nor their number is given.
+#      Readings: (a) EEGLAB's default algorithm, with components for blinks and eye movements picked
+#      by inspection or by an automatic label; (b) the authors' own preprocessed epochs in
+#      EEGdata.zip at OSF unhzm, which embody their choice (an outside input).
+#   O2 Filter design, and whether filtering and ICA come before epoching. The text's order (filter,
+#      ICA, epoch) is followed with EEGLAB's default filter, a standard choice.
+#   O3 Smoothing of decoding accuracies. The paper mentions none. eeg/decoding.py leaves NeuroRA's
+#      default on, a 5 x 5 bin moving average of each participant's matrix, from whose diagonal the
+#      time courses are taken. Readings: (a) smoothed, as the code; (b) not smoothed, as the text.
+#   O4 What "p < 0.01 (cluster-based permutation test)" bounds. Readings: (a) the threshold per time
+#      point, with 0.05 for clusters, as the code; (b) the p-value of the cluster, as the legend can
+#      be read, with 0.01 per time point too. The same applies to 0.05 for similarity, where the two
+#      coincide.
+#   O5 Fatigue parameters. Equation 1 defines alpha as the maximum fatigue coefficient and beta as the
+#      proportion of nodes attenuated, but Modified DCNN RDMs sets "alpha" to 0.9 as the proportion
+#      and "beta" to 0.5 and 0.05 as the coefficient. Readings: (a) by meaning, proportion 0.9 and
+#      coefficient 0.5 (immediate) or 0.05 (delayed); (b) by symbol, coefficient 0.9 and
+#      proportion 0.5 or 0.05. The sentences explain the meaning, so (a) is the better supported.
+#   O6 The node count in Equations 1 and 2. Readings: (a) nodes with nonzero activation, as Modified
+#      DCNN RDMs says for Fatigue; (b) all n nodes, as the equations are written.
+#   O7 PCA. Readings: (a) fitted once on the 1350 vectors of a layer, network and model; (b) fitted on
+#      the 450 original vectors and applied to the modified ones; (c) fitted per presentation
+#      condition. "Then, we input these vectors into PCA" best supports (a).
+#   O8 Layer output before or after the ReLU, for layers 2 to 14. Equation 1 orders activations down to
+#      zero, which supports after the ReLU. Layer 16 has no ReLU in VGG-16, and how its negative
+#      values are ranked is not said. Readings for layer 16: (a) by signed value; (b) by absolute
+#      value, as the drawing scripts in plot/dcnn/activation_demo do.
+#   O9 VGG-Face weights (which port), image resizing and normalisation, and the random initialisation
+#      and seed of the untrained network, or whether several were averaged. Not given. The port of
+#      the cited VGG-Face with its own preprocessing, and the framework's default initialisation, are
+#      standard choices; the result is to be shown for several seeds, as the baseline depends on
+#      them. The claim layer2-pca-307 checks the choice.
+#   O10 Smoothing of similarities for Figure 4A. The paper mentions none; the scripts do it (V4).
+#      Readings: (a) not smoothed; (b) smoothed over five bins; each followed by the M4 test.
+#   O11 Parameter sets. eeg-dcnn/ has two sets of modified RDMs, "fatigue" and "fatigue_3faces" (and
+#      likewise for sharpening), whose parameters are in the scripts not deposited. The Methods give
+#      one set of values for all three face types, which is followed. The script for Figure 4B
+#      (plot_corrs_valid_ct_ly16.py) uses the set without "_3faces".
+#   Random seeds are not given; any fixed seed is a standard choice.
+schema_version: 2
+paper: doi:10.1016/j.isci.2023.108501
+claims:
+- id: fig2a-new-immediate-faces
+  statement: New and immediately repeated presentations can be decoded from the EEG above chance
+    from 200 to 1500 ms after onset, for familiar and for unfamiliar faces.
+  source: Results, Facial repetition suppression in human brains, paragraph 1, item (1); Figure 2A,
+    left
+  quote: Decoding accuracies for both familiar and unfamiliar faces were consistently above chance
+    levels from 200ms to 1500ms
+  statistics:
+  - about: accuracy against 50%, FN vs. FI and UN vs. UI
+    test: cluster-based permutation test
+    p: 0.01
+    p_relation: "<"
+    n: 18 participants
+  expected:
+  - quantity: onset of above-chance decoding, FN vs. FI
+    value: 200
+    tolerance: 20
+    unit: ms
+  - quantity: offset of above-chance decoding, FN vs. FI
+    value: 1500
+    tolerance: 150
+    unit: ms
+  - quantity: onset of above-chance decoding, UN vs. UI
+    value: 200
+    tolerance: 20
+    unit: ms
+  - quantity: offset of above-chance decoding, UN vs. UI
+    value: 1500
+    tolerance: 150
+    unit: ms
+  criterion: Decoding of FN vs. FI and of UN vs. UI (M1, M2), accuracy tested against 0.5 (M4, 0.01).
+    Each window judged by rule W; the claim takes the weaker of the two outcomes. Open details O1 to
+    O4; variants V1 to V3.
+- id: fig2a-new-immediate-scrambled
+  statement: New and immediately repeated scrambled faces can be decoded above chance from 360 to
+    1500 ms.
+  source: Results, Facial repetition suppression in human brains, paragraph 1, item (1); Figure 2A,
+    left
+  quote: decoding accuracies for scrambled faces exceeded chance levels from 360ms to 1500ms
+  statistics:
+  - about: accuracy against 50%, SN vs. SI
+    test: cluster-based permutation test
+    p: 0.01
+    p_relation: "<"
+    n: 18 participants
+  expected:
+  - quantity: onset of above-chance decoding, SN vs. SI
+    value: 360
+    tolerance: 36
+    unit: ms
+  - quantity: offset of above-chance decoding, SN vs. SI
+    value: 1500
+    tolerance: 150
+    unit: ms
+  criterion: Decoding of SN vs. SI (M1, M2), accuracy tested against 0.5 (M4, 0.01), judged by rule
+    W. The paper gives two offsets. The text says 1500 ms, while the row of squares for scrambled
+    faces in Figure 2A ends at about 1060 ms (read from the image). Readings (a) offset 1500 ms, the
+    text; (b) offset 1060 ms, the figure, tolerance 106 ms. Reproduced when the onset and either
+    offset are within tolerance; say which. Open details O1 to O4; variants V1 to V3.
+- id: fig2a-new-immediate-familiar-over-unfamiliar
+  statement: New vs. immediate decoding is more accurate for familiar than for unfamiliar faces in
+    three intervals, 620 to 800, 880 to 1100 and 1120 to 1220 ms.
+  source: Results, Facial repetition suppression in human brains, paragraph 1, item (1); Figure 2A,
+    left
+  quote: "decoding accuracies for familiar faces surpassed those for unfamiliar faces: from 620ms to
+    800ms, 880ms–1100ms, and 1120ms–1220ms"
+  statistics:
+  - about: accuracy of FN vs. FI against UN vs. UI
+    test: cluster-based permutation test
+    p: 0.01
+    p_relation: "<"
+    n: 18 participants
+  expected:
+  - quantity: onset of the first interval with familiar above unfamiliar
+    value: 620
+    tolerance: 62
+    unit: ms
+  - quantity: offset of the last interval with familiar above unfamiliar
+    value: 1220
+    tolerance: 122
+    unit: ms
+  criterion: Per participant, accuracy of FN vs. FI minus accuracy of UN vs. UI (M1, M2), tested
+    against zero (M4, 0.01). Judged by rule W on the span from the first onset to the last offset;
+    the short gaps between the three intervals are reported and not required. Open details O1 to
+    O4; variants V1 to V3.
+  depends_on:
+  - fig2a-new-immediate-faces
+- id: fig2a-new-immediate-faces-over-scrambled
+  statement: New vs. immediate decoding is more accurate for familiar than for scrambled faces from
+    240 to 1500 ms, and for unfamiliar than for scrambled faces from 240 to 960 ms.
+  source: Results, Facial repetition suppression in human brains, paragraph 1, item (1); Figure 2A,
+    left
+  quote: decoding accuracies for familiar faces were consistently superior to those for scrambled
+    faces from 240ms to 1500ms. Furthermore, decoding accuracies for unfamiliar faces were
+    significantly better than those for scrambled faces from 240ms to 960ms
+  statistics:
+  - about: accuracy of FN vs. FI against SN vs. SI
+    test: cluster-based permutation test
+    p: 0.01
+    p_relation: "<"
+    n: 18 participants
+  - about: accuracy of UN vs. UI against SN vs. SI
+    test: cluster-based permutation test
+    p: 0.01
+    p_relation: "<"
+    n: 18 participants
+  expected:
+  - quantity: onset of familiar above scrambled
+    value: 240
+    tolerance: 24
+    unit: ms
+  - quantity: offset of familiar above scrambled
+    value: 1500
+    tolerance: 150
+    unit: ms
+  - quantity: onset of unfamiliar above scrambled
+    value: 240
+    tolerance: 24
+    unit: ms
+  - quantity: offset of unfamiliar above scrambled
+    value: 960
+    tolerance: 96
+    unit: ms
+  criterion: Per participant, accuracy of FN vs. FI, and of UN vs. UI, minus accuracy of SN vs. SI
+    (M1, M2), each tested against zero (M4, 0.01). Each window judged by rule W; the claim takes the
+    weaker of the two outcomes. Open details O1 to O4; variants V1 to V3.
+  depends_on:
+  - fig2a-new-immediate-faces
+  - fig2a-new-immediate-scrambled
+- id: fig2a-new-delayed-familiar
+  statement: New and delayed presentations of familiar faces can be decoded above chance only in
+    limited intervals, 660 to 780, 860 to 920 and 1100 to 1160 ms.
+  source: Results, Facial repetition suppression in human brains, paragraph 2, item (2); Figure 2A,
+    middle
+  quote: Significant decoding accuracies for familiar faces were detected within limited time
+    intervals, specifically from 660ms to 780ms, 860ms–920ms, and 1100ms–1160ms
+  statistics:
+  - about: accuracy against 50%, FN vs. FD
+    test: cluster-based permutation test
+    p: 0.01
+    p_relation: "<"
+    n: 18 participants
+  expected:
+  - quantity: onset of the first interval of above-chance decoding, FN vs. FD
+    value: 660
+    tolerance: 66
+    unit: ms
+  - quantity: offset of the last interval of above-chance decoding, FN vs. FD
+    value: 1160
+    tolerance: 116
+    unit: ms
+  criterion: Decoding of FN vs. FD (M1, M2), accuracy tested against 0.5 (M4, 0.01). Judged by rule W
+    on the span from the first onset to the last offset; the gaps between the three intervals are
+    reported and not required. Open details O1 to O4; variants V1 to V3.
+- id: fig2a-new-delayed-none-unfamiliar-scrambled
+  statement: New and delayed presentations of unfamiliar faces, and of scrambled faces, are not
+    decoded above chance at any time.
+  source: Figure 2A, middle; Results, Facial repetition suppression in human brains, paragraph 2,
+    item (2)
+  inferred: Read from Figure 2A, where the New vs. Delayed plot has squares above chance for familiar
+    faces only. The Results name familiar faces alone and do not state the absence for the others.
+  criterion: A claim of absence, judged on the paper's test. Decoding of UN vs. UD and of SN vs. SD
+    (M1, M2), accuracy tested against 0.5 (M4, 0.01, code reading of O3 and O4), from 0 to 1500 ms.
+    Reproduced when neither has a significant cluster; not reproduced when either has. The highest
+    group-mean accuracy of each is given either way. Open details O1 and O2; the other readings of
+    O3 and O4 and variants V1 to V3 are shown.
+- id: fig2a-new-delayed-familiar-over-scrambled
+  statement: New vs. delayed decoding is more accurate for familiar than for scrambled faces from 580
+    to 800 ms.
+  source: Results, Facial repetition suppression in human brains, paragraph 2, item (2); Figure 2A,
+    middle
+  quote: during the period from 580ms to 800ms, decoding accuracies for familiar faces were
+    significantly higher than those for scrambled faces
+  statistics:
+  - about: accuracy of FN vs. FD against SN vs. SD
+    test: cluster-based permutation test
+    p: 0.01
+    p_relation: "<"
+    n: 18 participants
+  expected:
+  - quantity: onset of familiar above scrambled
+    value: 580
+    tolerance: 58
+    unit: ms
+  - quantity: offset of familiar above scrambled
+    value: 800
+    tolerance: 80
+    unit: ms
+  criterion: Per participant, accuracy of FN vs. FD minus accuracy of SN vs. SD (M1, M2), tested
+    against zero (M4, 0.01), judged by rule W. Open details O1 to O4; variants V1 to V3.
+- id: fig2a-immediate-delayed-above-chance
+  statement: Immediate and delayed repeats can be decoded above chance from 280 to 1180 ms for
+    familiar faces, 240 to 980 ms for unfamiliar faces and 560 to 900 ms for scrambled faces.
+  source: Results, Facial repetition suppression in human brains, paragraph 3, item (3); Figure 2A,
+    right
+  quote: Decoding accuracies for familiar faces consistently outperformed chance levels from 280ms to
+    1180ms. Similarly, decoding accuracies for unfamiliar faces exceeded chance levels from 240ms to
+    980ms, and those for scrambled faces from 560ms to 900ms
+  statistics:
+  - about: accuracy against 50%, FI vs. FD, UI vs. UD and SI vs. SD
+    test: cluster-based permutation test
+    p: 0.01
+    p_relation: "<"
+    n: 18 participants
+  expected:
+  - quantity: onset of above-chance decoding, FI vs. FD
+    value: 280
+    tolerance: 28
+    unit: ms
+  - quantity: offset of above-chance decoding, FI vs. FD
+    value: 1180
+    tolerance: 118
+    unit: ms
+  - quantity: onset of above-chance decoding, UI vs. UD
+    value: 240
+    tolerance: 24
+    unit: ms
+  - quantity: offset of above-chance decoding, UI vs. UD
+    value: 980
+    tolerance: 98
+    unit: ms
+  - quantity: onset of above-chance decoding, SI vs. SD
+    value: 560
+    tolerance: 56
+    unit: ms
+  - quantity: offset of above-chance decoding, SI vs. SD
+    value: 900
+    tolerance: 90
+    unit: ms
+  criterion: Decoding of FI vs. FD, UI vs. UD and SI vs. SD (M1, M2), accuracy tested against 0.5 (M4,
+    0.01). Each window judged by rule W. Reproduced when all three are; not reproduced when none
+    has a significant cluster overlapping its window; partially reproduced otherwise. Open details
+    O1 to O4; variants V1 to V3.
+- id: fig2a-immediate-delayed-faces-over-scrambled
+  statement: Immediate vs. delayed decoding is more accurate for familiar than for scrambled faces
+    from 440 to 840 ms, and for unfamiliar than for scrambled faces from 440 to 780 ms.
+  source: Results, Facial repetition suppression in human brains, paragraph 3, item (3); Figure 2A,
+    right
+  quote: during the interval from 440ms to 840ms, decoding accuracies for familiar faces were
+    significantly better than those for scrambled faces, while decoding accuracies for unfamiliar
+    faces surpassed those for scrambled faces from 440ms to 780ms
+  statistics:
+  - about: accuracy of FI vs. FD against SI vs. SD
+    test: cluster-based permutation test
+    p: 0.01
+    p_relation: "<"
+    n: 18 participants
+  - about: accuracy of UI vs. UD against SI vs. SD
+    test: cluster-based permutation test
+    p: 0.01
+    p_relation: "<"
+    n: 18 participants
+  expected:
+  - quantity: onset of familiar above scrambled
+    value: 440
+    tolerance: 44
+    unit: ms
+  - quantity: offset of familiar above scrambled
+    value: 840
+    tolerance: 84
+    unit: ms
+  - quantity: onset of unfamiliar above scrambled
+    value: 440
+    tolerance: 44
+    unit: ms
+  - quantity: offset of unfamiliar above scrambled
+    value: 780
+    tolerance: 78
+    unit: ms
+  criterion: Per participant, accuracy of FI vs. FD, and of UI vs. UD, minus accuracy of SI vs. SD (M1,
+    M2), each tested against zero (M4, 0.01). Each window judged by rule W; the claim takes the
+    weaker of the two outcomes. Open details O1 to O4; variants V1 to V3.
+  depends_on:
+  - fig2a-immediate-delayed-above-chance
+- id: fig2b-new-immediate-most-pronounced
+  statement: In cross-temporal decoding, the differences in neural patterns are most pronounced
+    between new and immediately repeated presentations.
+  source: Results, Facial repetition suppression in human brains, paragraph 4; Figure 2B, left column
+  quote: The most pronounced differences in neural patterns were observed between the New and
+    Immediate conditions
+  criterion: Cross-temporal decoding of the nine pairs (M1, M3), each matrix tested against 0.5 (M4,
+    0.01). The paper names no measure of "pronounced" and compares the pairs by eye. Figure 2B shows
+    two quantities, so the readings are (a) the number of significant cells from 0 to 1500 ms on
+    both axes; (b) the group-mean accuracy over those cells of the matrix. Reproduced when, under
+    one reading, New vs. Immediate is the largest of the three presentation pairs for each of the
+    three face types; partially reproduced when it is for one or two face types. Open details O1 to
+    O4; variants V1 to V3.
+- id: fig2b-new-delayed-minimal
+  statement: In cross-temporal decoding there are few significant differences between new and delayed
+    presentations.
+  source: Results, Facial repetition suppression in human brains, paragraph 4; Figure 2B, middle
+    column
+  quote: there were minimal significant differences between the New and Delayed conditions
+  criterion: Cross-temporal decoding of the nine pairs (M1, M3), each matrix tested against 0.5 (M4,
+    0.01). "Minimal" has no threshold in the paper and is set there against the New vs. Immediate
+    pair. The measure is the number of significant cells from 0 to 1500 ms on both axes, the outline
+    of Figure 2B. Reproduced when New vs. Delayed has the fewest of the three presentation pairs
+    for each of the three face types; partially reproduced when it does for one or two. The share
+    of the matrix that is significant is given for each. Open details O1 to O4; variants V1 to V3.
+- id: fig2b-familiar-more-substantial
+  statement: In cross-temporal decoding, the differences between presentation conditions are larger
+    for familiar faces than for unfamiliar and scrambled faces.
+  source: Results, Facial repetition suppression in human brains, paragraph 4; Figure 2B, rows
+  quote: the differences in neural patterns for familiar faces were more substantial compared to those
+    for unfamiliar faces and scrambled faces
+  criterion: The matrices and tests of fig2b-new-immediate-most-pronounced. The paper names no
+    measure and no test between face types here. Readings of the measure are (a) the number of
+    significant cells and (b) the group-mean accuracy, both from 0 to 1500 ms on both axes.
+    Reproduced when, under one reading, familiar is the largest of the three face types for each of
+    the three presentation pairs; partially reproduced when it is for one or two pairs. Open
+    details O1 to O4; variants V1 to V3.
+- id: suppression-diminishes-with-delay
+  statement: The repetition effect in the EEG weakens as the interval between repeats grows; after
+    several trials the response to a repeated image is closer to that of its first presentation.
+  source: Results, Facial repetition suppression in human brains, paragraph 5; Figure 2
+  quote: This suppression effect diminished as the interval between repetitions increased.
+    Consequently, when the same face image was repeatedly shown after several trials, the neural
+    representation became more similar to that of the initial presentation
+  criterion: The paper draws this from Figure 2 and makes no direct test. It rests on New vs. Delayed
+    being decoded less than New vs. Immediate. From the time courses (M1, M2) and their tests against
+    0.5 (M4, 0.01), reproduced when, for each of the three face types, New vs. Delayed has fewer
+    significant bins from 0 to 1500 ms than New vs. Immediate; partially reproduced when that holds
+    for one or two. The group-mean accuracies are given beside the counts. Open details O1 to O4;
+    variants V1 to V3.
+  depends_on:
+  - fig2a-new-immediate-faces
+  - fig2a-new-immediate-scrambled
+  - fig2a-new-delayed-familiar
+  - fig2a-new-delayed-none-unfamiliar-scrambled
+- id: layer2-pca-307
+  statement: The activations of VGG-Face layer 2 to the 450 stimuli reduce to 307 principal components
+    that hold over 95% of the variance.
+  source: Methods, DCNN RDMs, paragraph 1; Figure S1B
+  quote: the dimensionality of layer 2 was trimmed to 307 after PCA
+  expected:
+    quantity: principal components kept for VGG-Face layer 2
+    value: 307
+    tolerance: 30.7
+    unit: components
+  criterion: The 450 images through VGG-Face, layer 2 taken after its max pooling (64 x 112 x 112,
+    Figure S1A), PCA over the 450 vectors, components in descending order kept until they hold over
+    95% of the variance (Methods, DCNN RDMs). Settled by the expected value. It uses no EEG. Open
+    detail O9, for which this number is the paper's only check.
+  data: elsewhere
+  where: OSF unhzm (stimuli.zip, the 450 images); the pretrained VGG-Face weights of the paper's
+    reference 50, for which it gives no address
+- id: fig4a-fatigue-layer16
+  statement: VGG-Face layer 16 modified by the Fatigue model resembles the EEG more than untrained VGG
+    does (valid similarity above zero) from 200 to 1320 ms.
+  source: Results, Comparisons between brains and DCNNs revealing a fatigue mechanism, paragraph 1;
+    Figure 4A, left
+  quote: "We observed significant valid similarities in many layers ... layer 16: 200ms–1320ms"
+  statistics:
+  - about: valid similarity against zero, layer 16, Fatigue
+    test: cluster-based permutation test
+    p: 0.05
+    p_relation: "<"
+    n: 18 participants
+  expected:
+  - quantity: onset of significant valid similarity, layer 16
+    value: 200
+    tolerance: 20
+    unit: ms
+  - quantity: offset of significant valid similarity, layer 16
+    value: 1320
+    tolerance: 132
+    unit: ms
+  criterion: Valid similarity per bin for the Fatigue model at layer 16 (M1, M2, M5 to M7), tested
+    against zero (M4, 0.05), judged by rule W. Open details O1 to O3 and O5 to O11; variants V1 to V4.
+  data: with_inputs
+- id: fig4a-fatigue-layer14
+  statement: VGG-Face layer 14 modified by the Fatigue model shows significant valid similarity with
+    the EEG from 160 to 1000 ms.
+  source: Results, Comparisons between brains and DCNNs revealing a fatigue mechanism, paragraph 1;
+    Figure 4A, left
+  quote: "We observed significant valid similarities in many layers ... layer 14: 160ms–1000ms"
+  statistics:
+  - about: valid similarity against zero, layer 14, Fatigue
+    test: cluster-based permutation test
+    p: 0.05
+    p_relation: "<"
+    n: 18 participants
+  expected:
+  - quantity: onset of significant valid similarity, layer 14
+    value: 160
+    tolerance: 16
+    unit: ms
+  - quantity: offset of significant valid similarity, layer 14
+    value: 1000
+    tolerance: 100
+    unit: ms
+  criterion: As fig4a-fatigue-layer16, at layer 14, judged by rule W. The onset tolerance is under one
+    20 ms bin, so the onset must fall in the same bin.
+  data: with_inputs
+- id: fig4a-fatigue-early-layers
+  statement: The Fatigue model also gives significant valid similarity in early layers, in layer 2 from
+    120 to 640 and 700 to 1420 ms, and in layer 4 from 120 to 460 and 1040 to 1220 ms.
+  source: Results, Comparisons between brains and DCNNs revealing a fatigue mechanism, paragraph 1;
+    Figure 4A, left; Discussion, paragraph 3
+  quote: "We observed significant valid similarities in many layers (layer 2: 120ms–640ms,
+    700ms–1420ms; layer 4: 120ms–460ms, 1040ms–1220ms"
+  statistics:
+  - about: valid similarity against zero, layers 2 and 4, Fatigue
+    test: cluster-based permutation test
+    p: 0.05
+    p_relation: "<"
+    n: 18 participants
+  expected:
+  - quantity: onset of the first significant interval, layer 2
+    value: 120
+    tolerance: 12
+    unit: ms
+  - quantity: offset of the last significant interval, layer 2
+    value: 1420
+    tolerance: 142
+    unit: ms
+  - quantity: onset of the first significant interval, layer 4
+    value: 120
+    tolerance: 12
+    unit: ms
+  - quantity: offset of the last significant interval, layer 4
+    value: 1220
+    tolerance: 122
+    unit: ms
+  criterion: As fig4a-fatigue-layer16, at layers 2 and 4. Each layer is judged by rule W on the span
+    from the first onset to the last offset, with every interval reported; the claim takes the
+    weaker of the two outcomes. The onset tolerance is under one 20 ms bin, so the onset must fall in
+    the same bin.
+  data: with_inputs
+- id: fig4a-fatigue-layers-10-12
+  statement: The Fatigue model gives shorter intervals of significant valid similarity in layer 10 (480
+    to 560 and 1380 to 1500 ms) and layer 12 (260 to 380, 420 to 560 and 1380 to 1500 ms).
+  source: Results, Comparisons between brains and DCNNs revealing a fatigue mechanism, paragraph 1;
+    Figure 4A, left
+  quote: "layer 10: 480ms–560ms, 1380ms–1500ms; layer 12: 260ms–380ms, 420ms–560ms, 1380ms–1500ms"
+  statistics:
+  - about: valid similarity against zero, layers 10 and 12, Fatigue
+    test: cluster-based permutation test
+    p: 0.05
+    p_relation: "<"
+    n: 18 participants
+  expected:
+  - quantity: onset of the early interval, layer 10
+    value: 480
+    tolerance: 48
+    unit: ms
+  - quantity: offset of the early interval, layer 10
+    value: 560
+    tolerance: 56
+    unit: ms
+  - quantity: onset of the first interval, layer 12
+    value: 260
+    tolerance: 26
+    unit: ms
+  - quantity: offset of the second interval, layer 12
+    value: 560
+    tolerance: 56
+    unit: ms
+  - quantity: onset of the late interval, layers 10 and 12
+    value: 1380
+    tolerance: 138
+    unit: ms
+  - quantity: offset of the late interval, layers 10 and 12
+    value: 1500
+    tolerance: 150
+    unit: ms
+  criterion: As fig4a-fatigue-layer16, at layers 10 and 12. In each layer the early activity (layer 12's
+    first two intervals taken as one span) and the late interval are judged apart by rule W.
+    Reproduced when all four are; not reproduced when no significant cluster overlaps any of them;
+    partially reproduced otherwise.
+  data: with_inputs
+- id: fig4a-fatigue-none-layers-6-8
+  statement: The Fatigue model gives no significant valid similarity in layers 6 and 8.
+  source: Figure 4A, left; Results, Comparisons between brains and DCNNs revealing a fatigue mechanism,
+    paragraph 1
+  inferred: Read from Figure 4A, where layers 6 and 8 have no outline, and from the Results' list of
+    significant layers, which leaves them out. No sentence states the absence.
+  criterion: A claim of absence, judged on the paper's test. As fig4a-fatigue-layer16, at layers 6 and
+    8, from 0 to 1500 ms, unsmoothed (O10 a) and by the better supported readings of O5 and O7.
+    Reproduced when neither layer has a significant cluster; not reproduced when either has. The
+    largest mean valid similarity is given either way, and the other readings and V4 are shown.
+  data: with_inputs
+- id: fig4a-sharpening-almost-none
+  statement: The Sharpening model gives almost no significant valid similarity with the EEG in any
+    layer, the only interval being 640 to 680 ms in layer 8.
+  source: Results, Comparisons between brains and DCNNs revealing a fatigue mechanism, paragraph 1;
+    Figure 4A, right
+  quote: DCNN representations modified by the Sharpening model showed almost no significant similarity
+    with human brains. We only found significant valid similarities from 640ms to 680ms in layer 8
+  statistics:
+  - about: valid similarity against zero, layer 8, Sharpening
+    test: cluster-based permutation test
+    p: 0.05
+    p_relation: "<"
+    n: 18 participants
+  expected:
+  - quantity: onset of significant valid similarity, layer 8
+    value: 640
+    tolerance: 64
+    unit: ms
+  - quantity: offset of significant valid similarity, layer 8
+    value: 680
+    tolerance: 68
+    unit: ms
+  criterion: Valid similarity per bin for the Sharpening model at the eight even layers (M1, M2, M5 to
+    M7), tested against zero (M4, 0.05) from 0 to 1500 ms. The claim has two parts, (i) the seven
+    layers other than 8 have no significant cluster, a claim of absence judged on this test
+    unsmoothed (O10 a); (ii) layer 8 meets rule W. Reproduced when both hold; partially reproduced
+    when (i) holds and (ii) does not; not reproduced when (i) fails. Open details O1 to O3 and O6 to
+    O11; variants V1 to V4.
+  data: with_inputs
+- id: fig4b-fatigue-layer16-extensive
+  statement: Across pairs of training and test times, layer 16 modified by the Fatigue model has strong
+    and extensive valid similarity with the EEG.
+  source: Results, Comparisons between brains and DCNNs revealing a fatigue mechanism, paragraph 2;
+    Figure 4B, left
+  quote: When modified by the Fatigue model, the DCNN’s representations exhibited strong and extensive
+    valid similarity with human brains
+  statistics:
+  - about: cross-temporal valid similarity against zero, layer 16, Fatigue
+    test: cluster-based permutation test
+    p: 0.05
+    p_relation: "<"
+    n: 18 participants
+  criterion: Cross-temporal valid similarity for the Fatigue model at layer 16 (M1, M3, M5 to M7),
+    tested against zero (M4, 0.05) from 0 to 1500 ms on both axes. "Strong and extensive" has no
+    threshold in the paper; Figure 4B shows one main cluster along the diagonal from about 200 ms to
+    beyond 1000 ms (read from the image). Reproduced when a significant cluster holds the diagonal
+    without a break from 300 to 1000 ms, which lies inside that outline; partially reproduced when
+    there is a significant cluster that does not. The number of significant cells and the peak
+    group-mean value are given. Open details O1 to O3, O5 to O9 and O11; variants V1 to V3.
+  data: with_inputs
+- id: fig4b-sharpening-layer16-weak
+  statement: Across pairs of training and test times, layer 16 modified by the Sharpening model has only
+    weak similarity with the EEG, less than with the Fatigue model.
+  source: Results, Comparisons between brains and DCNNs revealing a fatigue mechanism, paragraph 2;
+    Figure 4B, right
+  quote: representations of the DCNN modified by the Sharpening model only displayed weak similarities
+    with brain activity
+  statistics:
+  - about: cross-temporal valid similarity against zero, layer 16, Sharpening (small outlined clusters)
+    test: cluster-based permutation test
+    p: 0.05
+    p_relation: "<"
+    n: 18 participants
+  criterion: As fig4b-fatigue-layer16-extensive, for the Sharpening model. "Weak" is not absence, as
+    Figure 4B outlines some small clusters, and the paper sets it against the Fatigue model.
+    Reproduced when Sharpening has both fewer significant cells and a lower peak group-mean valid
+    similarity than Fatigue, from 0 to 1500 ms on both axes; partially reproduced when only one of
+    the two holds. Whether Sharpening has any significant cluster is reported.
+  data: with_inputs
+  depends_on:
+  - fig4b-fatigue-layer16-extensive
+- id: fatigue-over-sharpening
+  statement: Simulating repetition in the network by fatigue gives representations closer to the EEG
+    than simulating it by sharpening, so fatigue is the more likely mechanism of facial repetition
+    suppression.
+  source: Results, Comparisons between brains and DCNNs revealing a fatigue mechanism, paragraph 3;
+    Figure 4
+  quote: the facial repetition suppression effect in face perception is more likely caused by the
+    fatigue mechanism
+  criterion: The paper concludes this from Figure 4, by which model gives more significant valid
+    similarity, and reports no direct test between the models. From the time courses at the eight
+    even layers (M1, M2, M5 to M7; M4 at 0.05), reproduced when Fatigue has more layers with a
+    significant cluster and more significant bins in total from 0 to 1500 ms than Sharpening;
+    partially reproduced when only one of the two holds. Shown as a variant, the direct comparison in
+    the authors' code (plot/eeg-dcnn/plot_corrs_deltavalid_hotmap.py), Fatigue minus Sharpening valid
+    similarity by a two-sided one-sample t-test per bin at p < 0.01, uncorrected, after smoothing over
+    five bins. The outcome bears on the comparison of the two models, not on mechanisms the paper did
+    not model. Open details O1 to O3 and O5 to O11; variants V1 to V4.
+  data: with_inputs
+  depends_on:
+  - fig4a-fatigue-layer16
+  - fig4a-fatigue-layer14
+  - fig4a-fatigue-early-layers
+  - fig4a-fatigue-layers-10-12
+  - fig4a-fatigue-none-layers-6-8
+  - fig4a-sharpening-almost-none
