@@ -1,0 +1,1066 @@
+schema_version: 3
+id: li-2020-01
+datasets:
+- archive: openneuro
+  id: ds005935
+  version: "1.0.0"
+  doi: 10.18112/openneuro.ds005935.v1.0.0
+  relation: primary
+paper: doi:10.1038/s41598-020-67327-5
+date: "2026-12-30"
+entry: li-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52770206861
+inputs:
+- what: The code of enPruneChannels, hmrIntensity2OD, hmrBandpassFilt, hmrOD2Conc, GetExtinctions (with its
+    extinction coefficients at 690 and 830 nm) and hmrDeconvHRF_DriftSS, ported to Python. No data.
+  source: https://github.com/BUNPC/tCCA-GLM at commit e51f1b3e6e6a5ce822de237dfaa2b042bbf9c37b
+- what: The code of hmrR_MotionCorrectSplineSG, hmrR_tInc_baselineshift_Ch_Nirs and hmrR_MotionCorrectSpline,
+    ported to Python. No data.
+  source: https://github.com/BUNPC/Homer3 at commit a2bdfcf65e932478110cd9abdd4f0d1b773c5217
+outcomes:
+- claim: fig4a-exec-right-ifg-pmv
+  outcome: reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig4a-exec-right-ifg-pmv
+  assumed: true
+  notes: 'Execution complex is higher by 26.1 nM (95% CI 5.0 to 47.3, 17 of 21 participants), corrected p 0.036.
+    All six readings that use only trials marked 1 agree (0.002 to 0.036). The paper does not settle this outcome.
+    With all 35 trials five of six readings fail (0.133 at the base). It also depends on who is included: 865
+    of the 1330 sets of 18 participants do not pass, and keeping the trials cut off by the end of the recording
+    gives 0.053. Open for the paper''s authors is whether the trials marked -1 were left out
+    of the GLM. The Methods describe 35 trials per run and exclude only channels and digitizations, while hmrDeconvHRF_DriftSS,
+    which they name, uses only marks equal to 1.'
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: fig4b-exec-bilateral-m1
+  outcome: partially_reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig4b-exec-bilateral-m1
+  assumed: true
+  notes: Execution complex is higher in both, by 49.3 nM in left M1 (corrected p 0.063) and 40.6 nM in right
+    M1 (0.047), so only the right passes. With all 35 trials it is the left that passes (0.035, right 0.091).
+    No reading gives both, and five of twelve give neither, as do 889 of the 1330 sets of 18 participants.
+    The left M1 differences are not normal (Shapiro-Francia p 0.012, right 0.023); the signed-rank test gives
+    the same outcome.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: fig4c-exec-right-ipl
+  outcome: reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig4c-exec-right-ipl
+  assumed: true
+  notes: 'Execution complex is higher by 40.1 nM (95% CI 12.7 to 67.5), corrected p 0.036, and the result holds
+    in all twelve readings (corrected p 0.005 to 0.040). It depends on having all 21 participants: with three left
+    out it stays below 0.05 in 689 of 1330 sets, and the paper may have left three out. All readings agree, so the
+    outcome depends only on which participants are included.'
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: fig4d-exec-right-mog
+  outcome: not_reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig4d-exec-right-mog
+  assumed: true
+  notes: 'Execution complex is higher by 26.1 nM, with a wide interval (-27.1 to 79.2) and corrected p 0.319. No
+    reading gives a corrected p below 0.204, and 26 of the 1330 sets of 18 participants pass. One participant, sub-6107,
+    lowers the mean: -302 nM, from a difference of -1270 nM in run-2, where seven trials are marked -1. The channel''s
+    level there is 81 dB, just above the 80 dB limit, against a median of 109 dB in the others. Without this participant
+    the difference is 42.5 nM and the corrected p 0.063 (0.079 with all 35 trials), still not significant. The signed-rank
+    test does not pass either (0.165). All readings agree, so the outcome depends only on which participants are
+    included.'
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: fig4-exec-left-not-significant
+  outcome: reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig4-exec-left-not-significant
+  assumed: true
+  notes: 'None of the three left regions is significant: IFG/PMv has corrected p 0.129, IPL/SMG 0.063 and MOG
+    0.106. Execution complex is still higher in all three, by 28.6 to 33.9 nM, about as much as in the right
+    regions, so this is absence of significance and not of an effect. Five of six readings with only trials
+    marked 1 agree. The paper does not settle this outcome. With all 35 trials four of six readings find a
+    left region (0.035 for IFG/PMv and IPL/SMG at the base). 188 of the 1330 sets of 18 participants find one
+    too. Open for the paper''s authors is whether the trials marked -1 were left out of the GLM. The Methods
+    describe 35 trials per run and exclude only channels and digitizations, while hmrDeconvHRF_DriftSS, which
+    they name, uses only marks equal to 1.'
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: exec-left-ipl-right-sts-uncorrected
+  outcome: partially_reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:exec-left-ipl-right-sts-uncorrected
+  assumed: true
+  notes: Left IPL/SMG behaves as stated (28.6 nM, p 0.021, corrected 0.063). Right STS is higher too (29.5 nM, p
+    0.017) but survives the correction (0.036). With all 35 trials the two change places. Both behave as stated
+    in two of the twelve readings and in 312 of the 1330 sets of 18 participants. With the signed-rank test in place
+    of the t test both do (right STS 0.058, left IPL/SMG 0.105 after correction), which would be a full reproduction.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: fig5a-obs-control-right-ifg-pmv
+  outcome: reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig5a-obs-control-right-ifg-pmv
+  assumed: true
+  notes: 'Observation complex is higher by 40.4 nM (95% CI 13.5 to 67.3, 15 of 21 participants), corrected
+    p 0.031. All six readings with only trials marked 1 pass (0.030 to 0.045). The paper does not settle this
+    outcome. All six with all 35 trials fail (0.189 at the base). It is also fragile: 711 of the 1330 sets
+    of 18 participants do not pass, nor does the test with the cut-off trials kept (0.066) or the signed-rank
+    test (0.061). Open for the paper''s authors is whether the trials marked -1 were left out of the GLM. The
+    Methods describe 35 trials per run and exclude only channels and digitizations, while hmrDeconvHRF_DriftSS,
+    which they name, uses only marks equal to 1.'
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: fig5b-obs-control-right-m1
+  outcome: not_reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig5b-obs-control-right-m1
+  assumed: true
+  notes: Observation complex is higher by 28.8 nM (95% CI -13.2 to 70.8), corrected p 0.202. No reading passes (smallest
+    corrected p 0.075), and 49 of the 1330 sets of 18 participants do. All readings agree, so the outcome depends
+    only on which participants are included.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: fig5c-obs-control-right-ipl
+  outcome: not_reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig5c-obs-control-right-ipl
+  assumed: true
+  notes: Observation complex is higher by 32.1 nM (95% CI 2.8 to 61.4), p 0.033 before and 0.067 after correction.
+    Eleven of twelve readings fail; the corrected p is 0.045 when channel 14 is added. 225 of the 1330 sets
+    of 18 participants pass.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: fig5-obs-control-left-not-significant
+  outcome: reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig5-obs-control-left-not-significant
+  assumed: true
+  notes: No left region differs in any of the twelve readings (smallest corrected p 0.198). The base differences
+    run from -2.3 to 28.4 nM, the largest in left M1 (p 0.071 uncorrected). 9 of the 1330 sets of 18 participants
+    find a region. All readings agree, so the outcome depends only on which participants are included.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: obs-simple-control-none
+  outcome: reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:obs-simple-control-none
+  assumed: true
+  notes: No region differs in any reading or window (smallest corrected p 0.115). The base differences run from
+    -11.4 to 29.7 nM. 23 of the 1330 sets of 18 participants find a region. All readings agree, so the outcome depends
+    only on which participants are included.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: fig6a-obs-complexity-right-ifg-pmv
+  outcome: not_reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig6a-obs-complexity-right-ifg-pmv
+  notes: Observation complex is higher by 14.7 nM (95% CI -5.0 to 34.3), corrected p 0.406. No reading passes (smallest
+    0.064), and 4 of the 1330 sets of 18 participants do. All readings agree, so the outcome depends only on which
+    participants are included.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+  assumed: true
+- claim: fig6b-obs-complexity-bilateral-m1
+  outcome: not_reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig6b-obs-complexity-bilateral-m1
+  assumed: true
+  notes: Observation complex is higher in left M1 by 29.1 nM (95% CI 4.8 to 53.4, p 0.021), but not after correction
+    (0.128), and right M1 is not significant (16.7 nM, 0.460). All six readings with only trials marked 1 agree.
+    The paper does not settle this outcome. With all 35 trials all six readings pass in left M1 (0.005 at the
+    base) and none in right M1, which is a partial reproduction. 125 of the 1330 sets of 18 participants give
+    the partial outcome too. Open for the paper's authors is whether the trials marked -1 were left out of
+    the GLM. The Methods describe 35 trials per run and exclude only channels and digitizations, while hmrDeconvHRF_DriftSS,
+    which they name, uses only marks equal to 1.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: fig6c-obs-complexity-right-ipl-marginal
+  outcome: not_reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig6c-obs-complexity-right-ipl-marginal
+  assumed: true
+  notes: Observation complex is higher by 24.5 nM (95% CI -4.7 to 53.8), but the corrected p is 0.406 (0.095 uncorrected).
+    No reading comes near 0.05 (smallest 0.314). 12 of the 1330 sets of 18 participants give another outcome. All
+    readings agree, so the outcome depends only on which participants are included.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: fig5d-6d-obs-mog-no-difference
+  outcome: reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig5d-6d-obs-mog-no-difference
+  assumed: true
+  notes: None of the four tests is significant in any reading (smallest corrected p 0.198). The base differences
+    run from -2.9 to 25.9 nM. One of the 1330 sets of 18 participants finds a difference. All readings agree, so
+    the outcome depends only on which participants are included.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: fig7-group-hbo-peak-times
+  outcome: reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:fig7-group-hbo-peak-times
+  measured:
+  - 10.24
+  - 4.24
+  assumed: true
+  notes: The group HbO response in right IPL/SMG peaks at 10.24 s for observation complex and at 4.24 s for execution
+    complex. Every reading puts the two peaks in the paper's ranges (10.08 to 10.48 s and 3.96 to 4.48 s). 50 of
+    the 1330 sets of 18 participants put one of them outside. All readings agree, so the outcome depends only on
+    which participants are included.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: hbo-peaks-earlier-in-execution
+  outcome: reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:hbo-peaks-earlier-in-execution
+  measured:
+  - 10.45
+  - 7.66
+  assumed: true
+  notes: HbO peaks at 7.66 s (SD 4.47) in execution and 10.45 s (SD 2.97) in observation, 2.78 s earlier (95%
+    CI 1.09 to 4.48, p 0.003, 16 of 21 participants). The means are 1.90 s and 0.75 s later than the paper's.
+    The test holds in 12 of 18 readings and in every set of 18 participants. It fails when simple and complex
+    responses are averaged (p 0.350), when all twelve regions are (0.056), and, with all 35 trials, also with
+    the HOMER2 filter (0.057) and with channel 14 added (0.052). It fails as well when the cut-off trials are
+    kept (p 0.061).
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - Assumes the right IPL/SMG, the complex conditions and a search from 0 to 15 s for the times to peak, the
+    claims file's base readings. The Results do not state them.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: hbr-peak-time-no-difference
+  outcome: reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:hbr-peak-time-no-difference
+  measured:
+  - 8.33
+  - 8.05
+  notes: HbR peaks at 8.05 s in execution and 8.33 s in observation, p 0.867, and no reading or set of 18 participants
+    finds a difference (smallest p over the readings 0.210). The execution mean is 1.01 s earlier than the
+    paper's, inside its spread of 2.15 s. The interval of the difference is wide (-3.67 to 3.12 s).
+  deviations:
+  - The base uses only trials marked 1 in the SNIRF files and all 21 participants. No reading and no set of
+    three participants left out changes the outcome.
+  - The times to peak are taken from the right IPL/SMG, the complex conditions and a search from 0 to 15 s,
+    the claims file's base readings. The Results do not state them; the alternatives are shown and agree.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: hbr-lags-hbo-in-execution
+  outcome: not_reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:hbr-lags-hbo-in-execution
+  measured: 0.38
+  assumed: true
+  notes: In execution HbR peaks 0.38 s after HbO, not the paper's 3 s, and the two match worse in observation,
+    where HbR comes 2.12 s before HbO. Eight of nine readings with only trials marked 1 agree; with the runs
+    concatenated the claim holds (2.83 s, against 0.10 s in observation). The paper does not settle this outcome.
+    With all 35 trials eight of nine readings give the direction but not the size (1.32 s against -0.16 s at
+    the base), a partial reproduction. 18 of the 1330 sets of 18 participants give another outcome. Open for
+    the paper's authors is whether the trials marked -1 were left out of the GLM. The Methods describe 35 trials
+    per run and exclude only channels and digitizations, while hmrDeconvHRF_DriftSS, which they name, uses
+    only marks equal to 1.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - Assumes the right IPL/SMG, the complex conditions and a search from 0 to 15 s for the times to peak, the
+    claims file's base readings. The Results do not state them.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: fig8-11-image-peak-windows
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The method registers the head atlas to each participant''s digitized optodes and simulates photon
+    transport on it. The dataset holds no digitized positions: every `optodes.tsv` is the same flat drawing
+    of the probe (`finding-optodes`), and the SNIRF files hold the probe in two dimensions only. Table S1 of
+    the supplement gives only group mean positions, and an approximation from those is not the criterion''s
+    method.'
+- claim: right-handed-only-unchanged
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_li_2020.ipynb
+  output: claim:right-handed-only-unchanged
+  notes: 'The dataset gives no handedness, in its tables or in the SNIRF metadata. The answer depends on who
+    the two are: at the base, 6 of the 210 possible pairs leave all 50 tests on the same side of 0.05, and
+    other pairs move up to seven. The tests that move most often are those of execution in right M1, right
+    IFG/PMv and right STS.'
+- claim: figs2-obs-simple-against-baseline
+  outcome: partially_reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:figs2-obs-simple-against-baseline
+  assumed: true
+  notes: Channel 50 is significant (corrected p 0.047) and channel 53 is not (0.058), while channels 48 and
+    52, not marked in the paper, are. No reading gives channels 50 and 53 alone, and two of ten give neither,
+    as do 988 of the 1330 sets of 18 participants.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: figs3-obs-complex-against-baseline
+  outcome: reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:figs3-obs-complex-against-baseline
+  assumed: true
+  notes: 'All five regions have a significant channel: right MOG (4), left MOG (53), right TPJ (2, 5, 8), left
+    TPJ (48, 52) and right STS (7). Channels 1, 6 and 50 are significant too. Three of five readings with only
+    trials marked 1 agree. The paper does not settle this outcome. With all 35 trials no reading has a channel
+    in left TPJ, a partial reproduction, and 956 of the 1330 sets of 18 participants miss at least one region.
+    Open for the paper''s authors is whether the trials marked -1 were left out of the GLM. The Methods describe
+    35 trials per run and exclude only channels and digitizations, while hmrDeconvHRF_DriftSS, which they name,
+    uses only marks equal to 1.'
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: figs4-exec-simple-against-baseline-none
+  outcome: reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:figs4-exec-simple-against-baseline-none
+  notes: No channel is significant in any reading or set of 18 participants (smallest corrected p over the
+    readings 0.105). The base mean changes run from -19.7 to 39.3 nM.
+  deviations:
+  - The base uses only trials marked 1 in the SNIRF files and all 21 participants. No reading and no set of
+    three participants left out changes the outcome.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: figs5-exec-complex-against-baseline
+  outcome: partially_reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:figs5-exec-complex-against-baseline
+  assumed: true
+  notes: 'Channel 9 in right IPL/SMG is significant (corrected p 0.023). No channel of right IFG/PMv is: 17,
+    18 (the paper''s) and 30 all have 0.074. Channel 16 is significant too. Three of ten readings give both
+    regions. 669 of the 1330 sets of 18 participants give neither.'
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+- claim: figs6-control-against-baseline-none
+  outcome: not_reproduced
+  notebook: reproduce_li_2020.ipynb
+  output: claim:figs6-control-against-baseline-none
+  assumed: true
+  notes: Channel 4 (right MOG) rises by 96.8 nM during the visual control (corrected p 0.009), and it is the
+    only channel that does. Nine of ten readings find at least one channel; with only trials marked 1 and no
+    polynomial drift none does (0.064). 147 of the 1330 sets of 18 participants find none. A response over
+    visual cortex to a video is expected, and the paper's own claim is about the absence of a significant one.
+  deviations:
+  - Assumes that only trials whose SNIRF mark is 1 enter the GLM, which leaves out 197 of 2240. The Methods
+    (Data analysis and statistics) estimate the HRF with "hmrDeconvHRF_DriftSS function in HOMER2", which uses
+    only marks equal to 1, and HOMER writes negative marks for excluded trials. The Methods (Experimental design)
+    give 35 trials per run and report no trial exclusion, which supports the other reading, shown for every
+    test. The base was all 35 trials until the first verification round and was changed with both results known.
+  - Assumes all 21 participants enter the test (R1a). The dataset does not identify the three whose digitization
+    the paper excluded, so the notebook shows the outcome for each of the 1330 sets of three left out.
+  - Assumes the claims file's reading (a) for the filter, the drift order, the combination of runs and, where
+    it applies, the region's channels (R4 to R7), which the Methods leave open. Each alternative is shown.
+  - The HOMER2 steps were ported to Python from the functions at the commits the claims file names, with motion
+    correction parameters from the software's documentation (R3).
+verifications:
+- date: "2026-12-30"
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1: the notebook, the helper module, the claims file, the paper and its supplement. The verifier
+    compared the ports line by line with the HOMER sources and queried the OpenNeuro API; it did not download recordings
+    or re-run the pipeline. Its outcomes are at the base of that version, all 35 trials. It agreed with every outcome,
+    and found the base for the trials marked -1 to be the weaker-supported choice. It asked that the six outcomes
+    which depend on it be stated as undetermined by the paper, not as firm results; it did not ask for the base
+    to be switched. In reply the base was changed, the label of what an outcome rests on was made finer (problem
+    3), a section of checks on every outcome was added (problems 4 to 6), and the ports were run against the HOMER
+    functions in GNU Octave outside the notebook, with agreement to rounding error on three recordings. Problem
+    7 needed no change.'
+  results:
+  - claim: fig4a-exec-right-ifg-pmv
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Corrected p 0.133, +21.5 nM. Reading-dependent: 7 of 12 readings give p < 0.05, including all
+      six with marks = 1 (base 0.036).'
+    response: Problem 1 (the base for the marked trials). The base now leaves out the trials marked -1, the
+      choice the verifier found better supported, and the outcome changes from not_reproduced to reproduced.
+      The conclusion says the paper does not settle it, and gives the number of sets of 18 participants that
+      differ (problem 2).
+  - claim: fig4b-exec-bilateral-m1
+    agrees: true
+    outcome: partially_reproduced
+    reason: Left M1 0.035, right M1 0.091. 5 of 12 readings give not_reproduced. With marks = 1 the significant
+      side is the right (0.047), not the left (0.063).
+    response: The outcome holds with the new base, but the side that passes is now the right (0.047), not the
+      left (0.063). A signed-rank test was added for the failed normality (problem 5) and gives the same outcome.
+  - claim: fig4c-exec-right-ipl
+    agrees: true
+    outcome: reproduced
+    reason: 'p 0.040, +39 nM, and below 0.05 in all 12 readings. Fragile to R1(b): 831 of 1330 sets of 18 participants
+      lose significance.'
+    response: No change of outcome. The conclusion carries the sets of 18 participants that lose significance,
+      641 of 1330 at the new base (problem 2).
+  - claim: fig4d-exec-right-mog
+    agrees: true
+    outcome: not_reproduced
+    reason: p 0.385, and 0.20 to 0.44 across readings. The mean is in the right direction. One participant
+      at about -407 nM weighs heavily.
+    response: No change of outcome. A cell now identifies the outlying participant (sub-6107), shows each run's
+      difference, signal level and motion, and repeats the test without them (corrected p 0.063) and with a
+      signed-rank test (0.165) (problem 5).
+  - claim: fig4-exec-left-not-significant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Left IFG/PMv and left IPL are both 0.035. Reading-dependent: 7 of 12 readings give reproduced,
+      including the marks = 1 base.'
+    response: Problem 1 (the base for the marked trials). The base now leaves out the trials marked -1, the
+      choice the verifier found better supported, and the outcome changes from not_reproduced to reproduced.
+      The conclusion says the paper does not settle it, and gives the number of sets of 18 participants that
+      differ (problem 2).
+  - claim: exec-left-ipl-right-sts-uncorrected
+    agrees: true
+    outcome: partially_reproduced
+    reason: Right STS fits (p 0.032, corrected 0.091). Left IPL survives correction (0.035).
+    response: The outcome holds with the new base, but the region that behaves as stated is now the left IPL/SMG,
+      not the right STS.
+  - claim: fig5a-obs-control-right-ifg-pmv
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Uncorrected p 0.040, corrected 0.189. Reading-dependent: all six marks = 1 readings give 0.030
+      to 0.045.'
+    response: Problem 1 (the base for the marked trials). The base now leaves out the trials marked -1, the
+      choice the verifier found better supported, and the outcome changes from not_reproduced to reproduced.
+      The conclusion says the paper does not settle it, and that most sets of 18 participants, the cut-off
+      trials kept and the signed-rank test each give a corrected p above 0.05.
+  - claim: fig5b-obs-control-right-m1
+    agrees: true
+    outcome: not_reproduced
+    reason: p 0.189, and not significant in any of the 12 readings.
+    response: No change of outcome. The numbers are those of the new base, without the trials marked -1, and
+      the outcome was rechecked with the trigger pulse times, the cut-off trials kept and a signed-rank test.
+  - claim: fig5c-obs-control-right-ipl
+    agrees: true
+    outcome: not_reproduced
+    reason: p 0.251. Only marks = 1 with channel 14 added passes (0.045).
+    response: No change of outcome. The numbers are those of the new base, without the trials marked -1, and
+      the outcome was rechecked with the trigger pulse times, the cut-off trials kept and a signed-rank test.
+  - claim: fig5-obs-control-left-not-significant
+    agrees: true
+    outcome: reproduced
+    reason: Smallest left-hemisphere corrected p is 0.370, and no reading is below 0.05.
+    response: No change of outcome. The numbers are those of the new base, without the trials marked -1, and
+      the outcome was rechecked with the trigger pulse times, the cut-off trials kept and a signed-rank test.
+  - claim: obs-simple-control-none
+    agrees: true
+    outcome: reproduced
+    reason: Smallest corrected p is 0.222. No region is significant in any window or reading.
+    response: No change of outcome. The numbers are those of the new base, without the trials marked -1, and
+      the outcome was rechecked with the trigger pulse times, the cut-off trials kept and a signed-rank test.
+  - claim: fig6a-obs-complexity-right-ifg-pmv
+    agrees: true
+    outcome: not_reproduced
+    reason: p 0.405. No reading or three-participant exclusion passes.
+    response: No change of outcome. The numbers are those of the new base, without the trials marked -1, and
+      the outcome was rechecked with the trigger pulse times, the cut-off trials kept and a signed-rank test.
+  - claim: fig6b-obs-complexity-bilateral-m1
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Left M1 0.005, right M1 0.385. Reading-dependent: all six marks = 1 readings give not_reproduced
+      (left 0.073 to 0.331).'
+    response: Problem 1 (the base for the marked trials). The base now leaves out the trials marked -1, the
+      choice the verifier found better supported, and the outcome changes from partially_reproduced to not_reproduced.
+      The conclusion says the paper does not settle it.
+  - claim: fig6c-obs-complexity-right-ipl-marginal
+    agrees: true
+    outcome: not_reproduced
+    reason: p 0.385, far from the 0.045 to 0.055 band in every reading.
+    response: No change of outcome. The numbers are those of the new base, without the trials marked -1, and
+      the outcome was rechecked with the trigger pulse times, the cut-off trials kept and a signed-rank test.
+  - claim: fig5d-6d-obs-mog-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: The four corrected p values are 0.417 to 0.797. None is below 0.05 in any reading.
+    response: No change of outcome. The numbers are those of the new base, without the trials marked -1, and
+      the outcome was rechecked with the trigger pulse times, the cut-off trials kept and a signed-rank test.
+  - claim: fig7-group-hbo-peak-times
+    agrees: true
+    outcome: reproduced
+    reason: Peaks at 10.16 s and 4.12 s. All 12 readings are inside both intervals.
+    response: No change of outcome. The numbers are those of the new base, without the trials marked -1, and the
+      outcome was rechecked with the trigger pulse times and the cut-off trials kept. The claim has no test, so
+      the signed-rank check does not apply to it.
+  - claim: hbo-peaks-earlier-in-execution
+    agrees: true
+    outcome: reproduced
+    reason: 6.18 s against 9.04 s, p 0.002, both means within tolerance. 6 of 18 readings lose significance,
+      including the twelve-region mean and simple-plus-complex.
+    response: No change of outcome. The peak times were rechecked with the trigger pulse times (problem 6),
+      which changes nothing, and with the cut-off trials kept (problem 4), which gives p 0.061; the conclusion
+      says so.
+  - claim: hbr-peak-time-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: 8.88 s against 7.51 s, p 0.367, both means within tolerance in all 18 readings. The 95% CI is wide
+      (-4.5 to 1.7 s).
+    response: No change of outcome. The numbers are those of the new base, without the trials marked -1, and
+      the outcome was rechecked with the trigger pulse times, the cut-off trials kept and a signed-rank test.
+  - claim: hbr-lags-hbo-in-execution
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The lag is 1.32 s in execution and -0.16 s in observation, so the direction holds but not the
+      3 ± 0.5 s. Reading-dependent: the marks = 1 base gives not_reproduced.'
+    response: Problem 1 (the base for the marked trials). The base now leaves out the trials marked -1, the
+      choice the verifier found better supported, and the outcome changes from partially_reproduced to not_reproduced.
+      The conclusion says the paper does not settle it.
+  - claim: fig8-11-image-peak-windows
+    agrees: true
+    outcome: blocked
+    reason: There are no digitized optode positions. See below.
+    response: The need for MATLAB is no longer given as a ground for blocking (problem 8). The notes say why
+      the group-level approximation is not used.
+  - claim: right-handed-only-unchanged
+    agrees: true
+    outcome: blocked
+    reason: Handedness is not given. See below.
+    response: Every metaDataTags field of the SNIRF files is now listed; none gives handedness. At the new
+      base 6 of the 210 pairs leave all 50 tests unchanged.
+  - claim: figs2-obs-simple-against-baseline
+    agrees: true
+    outcome: partially_reproduced
+    reason: Channel 53 is significant (0.020), channel 50 is not (0.060), and 1, 2, 4, 48 and 52 are also significant.
+      2 of 10 readings give not_reproduced.
+    response: The outcome holds with the new base, but the channel that passes is now 50 (0.047), not 53 (0.058).
+  - claim: figs3-obs-complex-against-baseline
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Four of five regions pass; left TPJ is missing. Reading-dependent: the marks = 1 base gives reproduced.'
+    response: Problem 1 (the base for the marked trials). The base now leaves out the trials marked -1, the
+      choice the verifier found better supported, and the outcome changes from partially_reproduced to reproduced.
+      The conclusion says the paper does not settle it, and that most sets of 18 participants miss a region.
+  - claim: figs4-exec-simple-against-baseline-none
+    agrees: true
+    outcome: reproduced
+    reason: Smallest corrected p is 0.222, with no significant channel in any of 10 readings.
+    response: No change of outcome. The numbers are those of the new base, without the trials marked -1, and
+      the outcome was rechecked with the trigger pulse times, the cut-off trials kept and a signed-rank test.
+  - claim: figs5-exec-complex-against-baseline
+    agrees: true
+    outcome: partially_reproduced
+    reason: Right IPL passes (channel 9, 0.024). In right IFG/PMv, channel 18 is 0.061 and channels 17 and
+      30 are 0.051. 3 of 10 readings give reproduced.
+    response: No change of outcome. The numbers are those of the new base, without the trials marked -1, and
+      the outcome was rechecked with the trigger pulse times, the cut-off trials kept and a signed-rank test.
+  - claim: figs6-control-against-baseline-none
+    agrees: true
+    outcome: not_reproduced
+    reason: Channel 4 (right MOG) is 0.001. 9 of 10 readings find a significant channel.
+    response: No change of outcome. The numbers are those of the new base, without the trials marked -1, and
+      the outcome was rechecked with the trigger pulse times, the cut-off trials kept and a signed-rank test.
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2: the executed notebook with its conclusions, the helper module, the README, the claims file,
+    the attempt record and the paper''s text. The verifier did not download data or re-run anything, and could not
+    render the supplement PDF. Its report is transcripts/li-2020/verifier-2-report.md, and the cell numbers below
+    are those of the notebook, which are unchanged. It agreed with all 26 outcomes, judged the assumptions reasonable
+    and found no misreading in the claims file. General points answered here. The summary said that four mean differences
+    go in the paper''s direction in each reading but do not pass the correction; the notebook now prints the range
+    of every region difference over the readings (all four stay positive), and the summary says that none is significant
+    at the base before correction either. Findings 2, 7 and 8 spoke of every trial or file while their cells showed
+    one recording; the cells now show all 64. Finding 2 called a pooled comparison of motion a within-run one; it
+    now gives the within-run figure and names the pooled one as pooled. The summary now mentions the seven claims
+    it left to the table. The verifier could not check the comparison with the HOMER functions in GNU Octave, as
+    no output shows it; it was run outside the notebook, is said to be so wherever it is mentioned, and decides
+    no outcome.'
+  results:
+  - claim: fig4a-exec-right-ifg-pmv
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, unsettled. Corrected p 0.036; 0.133 with all 35 trials. More than half of the possible sets
+      of 18 give another outcome.
+    response: No change of outcome. It stays labelled as not settled by the paper, and only the authors can say
+      whether the marked trials were used.
+  - claim: fig4b-exec-bilateral-m1
+    agrees: true
+    outcome: partially_reproduced
+    reason: Right 0.047, left 0.063. More than half of the possible sets of 18 give another outcome.
+    response: No change of outcome. The summary, which left the claim to the table, now states it.
+  - claim: fig4c-exec-right-ipl
+    agrees: true
+    outcome: reproduced
+    reason: 0.036, and below 0.05 in all 12 readings. 641 of 1330 sets of 18 give another outcome.
+    response: No change of outcome. The README and the notes now say, as the notebook did, that all readings agree;
+      the README gives the number of sets of 18 participants that differ, in place of the same label as the claims
+      whose readings split.
+  - claim: fig4d-exec-right-mog
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.319. The outlier is sub-6107, and fig4d fails with or without them (cell 39).
+    response: No change of outcome. The README and the notes now say, as the notebook did, that all readings agree;
+      the README gives the number of sets of 18 participants that differ, in place of the same label as the claims
+      whose readings split.
+  - claim: fig4-exec-left-not-significant
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, unsettled. 0.063 to 0.129; 0.035 in two regions with all trials.
+    response: No change of outcome. It stays labelled as not settled by the paper, and only the authors can say
+      whether the marked trials were used.
+  - claim: exec-left-ipl-right-sts-uncorrected
+    agrees: true
+    outcome: partially_reproduced
+    reason: Left IPL 0.063 fits; right STS 0.036 survives correction. It becomes reproduced with the signed-rank
+      test (cell 110). Cell 111 says so, but the claim's conclusion and note do not.
+    response: No change of outcome, since the signed-rank test is a check and not the claim's test. The conclusion
+      and the notes now give its result, and the summary states the claim.
+  - claim: fig5a-obs-control-right-ifg-pmv
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, unsettled. 0.031; 0.189 with all trials. It is the weakest "reproduced". It also fails with
+      the cut-off trials kept (0.066) and with the signed-rank test (0.061), and more than half of the possible
+      sets of 18 give another outcome.
+    response: No change of outcome. It stays labelled as not settled by the paper, and only the authors can say
+      whether the marked trials were used. The conclusion and the notes already gave the two checks that fail and
+      the sets of 18.
+  - claim: fig5b-obs-control-right-m1
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.202.
+    response: No change of outcome. The README and the notes now say, as the notebook did, that all readings agree;
+      the README gives the number of sets of 18 participants that differ, in place of the same label as the claims
+      whose readings split.
+  - claim: fig5c-obs-control-right-ipl
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.067.
+    response: No change of outcome. The summary, which left the claim to the table, now states it.
+  - claim: fig5-obs-control-left-not-significant
+    agrees: true
+    outcome: reproduced
+    reason: Smallest 0.254.
+    response: No change of outcome. The README and the notes now say, as the notebook did, that all readings agree;
+      the README gives the number of sets of 18 participants that differ, in place of the same label as the claims
+      whose readings split.
+  - claim: obs-simple-control-none
+    agrees: true
+    outcome: reproduced
+    reason: Smallest 0.138.
+    response: No change of outcome. The README and the notes now say, as the notebook did, that all readings agree;
+      the README gives the number of sets of 18 participants that differ, in place of the same label as the claims
+      whose readings split.
+  - claim: fig6a-obs-complexity-right-ifg-pmv
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.406.
+    response: No change of outcome. The README and the notes now say, as the notebook did, that all readings agree;
+      the README gives the number of sets of 18 participants that differ, in place of the same label as the claims
+      whose readings split.
+  - claim: fig6b-obs-complexity-bilateral-m1
+    agrees: true
+    outcome: not_reproduced
+    reason: Not reproduced, unsettled. Left 0.128, right 0.460; left 0.005 with all trials.
+    response: No change of outcome. It stays labelled as not settled by the paper, and only the authors can say
+      whether the marked trials were used.
+  - claim: fig6c-obs-complexity-right-ipl-marginal
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.406.
+    response: No change of outcome. The README and the notes now say, as the notebook did, that all readings agree;
+      the README gives the number of sets of 18 participants that differ, in place of the same label as the claims
+      whose readings split.
+  - claim: fig5d-6d-obs-mog-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: Smallest 0.254. The "(assumption)" label rests on 1 set of 1330.
+    response: No change of outcome. The README and the notes now say, as the notebook did, that all readings agree;
+      the README gives the number of sets of 18 participants that differ, in place of the same label as the claims
+      whose readings split.
+  - claim: fig7-group-hbo-peak-times
+    agrees: true
+    outcome: reproduced
+    reason: Peaks at 10.24 s and 4.24 s. The claim has no test, and its check function ignores the signed-rank option
+      (cell 79), so the round-1 response that it was rechecked with a signed-rank test is not supported.
+    response: No change of outcome. The README and the notes now say, as the notebook did, that all readings agree;
+      the README gives the number of sets of 18 participants that differ, in place of the same label as the claims
+      whose readings split. The checks table now says "no test" for this claim, and the round-1 response is corrected.
+  - claim: hbo-peaks-earlier-in-execution
+    agrees: true
+    outcome: reproduced
+    reason: Uncorrected p 0.003; both means within tolerance.
+    response: No change of outcome. The summary now has a line on the claim, with the 12 of 18 readings that give
+      it.
+  - claim: hbr-peak-time-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: Uncorrected p 0.867; both means within tolerance. Correctly without `assumed`, as no reading and no
+      set of 18 changes it (cells 87 and 101).
+    response: No change.
+  - claim: hbr-lags-hbo-in-execution
+    agrees: true
+    outcome: not_reproduced
+    reason: Not reproduced, unsettled. Lag 0.38 s in execution, -2.12 s in observation. The signed-rank column in
+      cell 110 only repeats the base for this claim.
+    response: No change of outcome. It stays labelled as not settled by the paper, and only the authors can say
+      whether the marked trials were used. The checks table now says "no test" for this claim.
+  - claim: fig8-11-image-peak-windows
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). No digitized positions.
+    response: No change.
+  - claim: right-handed-only-unchanged
+    agrees: true
+    outcome: blocked
+    reason: Blocked (metadata_insufficient). 6 of 210 pairs leave all 50 tests unchanged.
+    response: No change.
+  - claim: figs2-obs-simple-against-baseline
+    agrees: true
+    outcome: partially_reproduced
+    reason: Channel 50 0.047, channel 53 0.058. More than half of the possible sets of 18 give another outcome.
+    response: No change of outcome. The summary, which left the claim to the table, now states it.
+  - claim: figs3-obs-complex-against-baseline
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, unsettled. All five regions; left TPJ missing with all trials. More than half of the possible
+      sets of 18 give another outcome.
+    response: No change of outcome. It stays labelled as not settled by the paper, and only the authors can say
+      whether the marked trials were used.
+  - claim: figs4-exec-simple-against-baseline-none
+    agrees: true
+    outcome: reproduced
+    reason: Smallest 0.354. Correctly without `assumed`, as no reading and no set of 18 changes it (cells 87 and
+      101).
+    response: No change.
+  - claim: figs5-exec-complex-against-baseline
+    agrees: true
+    outcome: partially_reproduced
+    reason: Channel 9 0.023; right IFG/PMv 0.074. More than half of the possible sets of 18 give another outcome.
+    response: No change of outcome. The summary, which left the claim to the table, now states it.
+  - claim: figs6-control-against-baseline-none
+    agrees: true
+    outcome: not_reproduced
+    reason: Channel 4 0.009.
+    response: No change of outcome. The summary now has a line on the claim.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Confirmed, and critical is the right rating. Cell 6 shows what the finding states. run-3 equals run-2
+      from sample 24 (0.96 s) on, in all 120 columns, with the same event onsets and trial types; the last 25 samples
+      are also missing. "Nothing in the files says so" is not tested by cell 6. This is one recording deposited
+      as two, and an analysis that takes all runs counts it twice. Snapshot 1.0.0 is the only one, so there is nothing
+      to compare.
+    response: Rating unchanged. The cell now also prints the 25 samples missing at the end, the scans file (both
+      runs, no acquisition time) and CHANGES, and the statement says so.
+  - finding: 3
+    agrees: false
+    severity: critical
+    reason: Rated major in the record reviewed; I would rate it critical. It matches the definition's "signals on
+      different clocks". Cell 11 shows the offset running from +1.04 s to -0.36 s. A user who takes events.tsv as
+      given would not notice; only a comparison with aux1 reveals it. The finding should add that using the pulse
+      times changes no outcome here (cell 110).
+    response: Severity changed from major to critical, the verifier's rating. The cell now also shows which clock
+      is off. The 20 other recordings with the same trial order give the planned intervals; the pulses of this recording
+      keep them (drift 0.00 s) and its event times do not (-1.40 s). The statement says this, and that using the
+      pulse times changes no outcome.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  statement: sub-6110 has one recording deposited as two. run-3 is run-2 without its first 0.96 s and its last 1
+    s (25 samples); all 120 columns are identical and so are the events. Nothing in the files says so (the scans
+    file lists both runs with an empty acquisition time, and there is no README), and an analysis that takes all
+    runs counts that recording twice. The third run is run-4.
+  notebook: reproduce_li_2020.ipynb
+  output: finding-duplicate-run
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: 197 of 2240 trials, in 34 recordings of 15 participants, have amplitude -1 in the stim groups of the
+    SNIRF files, while events.tsv gives value 1 for every trial of every recording and no file explains the mark.
+    HOMER uses negative marks for excluded trials and its GLM function skips them. The marked trials go with motion.
+    Within a run, the chance that a marked trial has more flagged motion than one marked 1 is 0.86 (0.5 is none),
+    and over all recordings pooled 4.06% of the samples of marked trials are flagged against 0.64% for the others.
+    Whether the marked trials are used changes the outcome of six claims at the base readings.
+  notebook: reproduce_li_2020.ipynb
+  output: finding-stim-marks
+- kind: other
+  about: data
+  severity: critical
+  statement: The event times of sub-6101 run-1 are not on the clock of the recording, and nothing in events.tsv
+    shows it. They run from 1.04 s after the trigger pulses in aux1 at the start to 0.36 s before them at the end,
+    and the first event has no pulse. The event times are the ones that are off. Against the median intervals of
+    the 20 other recordings with the same trial order, the pulses drift by 0.00 s from the second to the last trial
+    and the event times by -1.40 s. In the other recordings onsets and pulses agree within 0.1 s, but for one trial
+    of sub-6116 run-2. Taking the times from the pulses changes no outcome here.
+  notebook: reproduce_li_2020.ipynb
+  output: finding-event-clock
+- kind: data_missing
+  about: data
+  severity: major
+  statement: participants.tsv holds only identifiers. Age, sex and handedness, which the paper reports, are
+    missing, so the two left-handed participants cannot be identified and the paper's analysis without them
+    cannot be repeated.
+  notebook: reproduce_li_2020.ipynb
+  output: finding-participants
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The digitized optode positions are missing. All 21 optodes.tsv files are the same flat drawing
+    of the probe (z is 0), with no anatomical landmarks, though optodes.json describes the columns as recorded
+    positions. The image reconstruction cannot be repeated, and the three participants whose digitization the
+    paper excluded are not named.
+  notebook: reproduce_li_2020.ipynb
+  output: finding-optodes
+- kind: format_error
+  about: data
+  severity: minor
+  statement: Three channels hold corrupt values, up to 1e245 in size and some negative. They are channel 26
+    at 690 nm in sub-6110 run-2 (27 samples, also in its copy run-3), and channels 59 and 60 at 830 nm in sub-6112
+    run-2, where the whole recording is affected.
+  notebook: reproduce_li_2020.ipynb
+  output: finding-corrupt-samples
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: events.tsv gives every trial of every recording a duration of 5 s. The paper says trials lasted 4 s,
+    and the shortest time between onsets, 6.04 s, fits a 4 s trial with the paper's shortest interval of 2 s.
+  notebook: reproduce_li_2020.ipynb
+  output: finding-duration
+- kind: format_error
+  about: data
+  severity: minor
+  statement: Each of the 64 SNIRF files holds every stimulus group twice (stim1 to stim5 and stim01 to stim05, with
+    the same content), so a reader that loads all groups counts each trial twice. The measurement date is 2020-08-04,
+    after the paper was published, in every file.
+  notebook: reproduce_li_2020.ipynb
+  output: finding-stim-groups
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: There is no README. The files do not say that the measurement list order gives the paper's channel
+    numbers, which channels are short, which hemisphere each source covers, or that the Easy and Difficult
+    conditions are the paper's simple and complex. The numbering was inferred from the short channels, which
+    fall on the eight numbers absent from the paper's figures.
+  notebook: reproduce_li_2020.ipynb
+  output: sanity
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Were the trials marked -1 in the recordings left out of the GLM? The
+    Methods give 35 trials per run and mention no trial exclusion, but hmrDeconvHRF_DriftSS, the function they
+    name, skips marks other than 1. The marked trials were assumed to be left out. Using them changes six outcomes.
+    It decides fig4a-exec-right-ifg-pmv, fig4-exec-left-not-significant and fig5a-obs-control-right-ifg-pmv,
+    among others.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. What settings were passed to the HOMER2 functions? The Methods do not
+    give the drift order of the GLM, whether the six-order filter is per band edge or in all, how the three
+    runs were combined, or the motion correction parameters. The base readings of the claims file were assumed,
+    and several corrected p-values cross 0.05 between readings.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Which region, which conditions and which search interval give the times
+    to peak in the Results, and were the three participants without usable digitization left out of the region
+    tests? The right IPL/supramarginal gyrus, the complex conditions, 0 to 15 s and all 21 participants were
+    assumed.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Results call the right M1 and right IPL/supramarginal gyrus differences between observation
+    complex and visual control significant at corrected p below 0.05, while Table S3 prints 0.05 for both.
