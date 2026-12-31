@@ -1,0 +1,1249 @@
+schema_version: 3
+id: duncan-2009-01
+datasets:
+- archive: openneuro
+  id: ds000107
+  version: '00001'
+  doi: 10.18112/openneuro.ds000107.v00001
+  relation: primary
+paper: doi:10.1016/j.neuroimage.2009.03.014
+date: '2026-12-30'
+entry: duncan-2009
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52802362490
+inputs:
+- what: FSL's MNI-152 template at 1 mm (whole head and brain mask), the standard space the paper names.
+  source: https://templateflow.s3.amazonaws.com/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_res-01_T1w.nii.gz,
+    version id NzW5B7UVDfPGGb6xHTgg0YYfCMzuvusS, and https://templateflow.s3.amazonaws.com/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_res-01_desc-brain_mask.nii.gz,
+    version id NrTjeufazpyuZm_OD1NIUQeWkaVWM4hr
+- what: Harvard-Oxford cortical atlas on that template, for the gyri named in the mask description, the labels
+    of the object peaks and the extent of the objects over words cluster.
+  source: https://templateflow.s3.amazonaws.com/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_res-01_atlas-HOCPA_desc-th0_dseg.nii.gz,
+    version id oRHEgz_dcZG2deHa4iM8SKR4J8vlI.J6
+- what: FreeSurfer's average surface (fsaverage, left white and pial surfaces) and its Destrieux and Desikan
+    labels, for approximate sulcal and gyral labels of the individual peaks. FreeSurfer is the tool the criterion
+    names; the labels bring in no measurements.
+  source: https://templateflow.s3.amazonaws.com/tpl-fsaverage/, files tpl-fsaverage_hemi-L_den-164k_white.surf.gii
+    (version id AA_medONXBi0Hdml4a6rvtCcbwgkO5p1), _pial.surf.gii (MypxH_gR5jc8Wxr0Ird.LfegEiTWP207), _atlas-Destrieux2009_dseg.label.gii
+    (EtkuI3BUzlhTtYD7QgvLEEU66BSAUexm) and _atlas-Desikan2006_seg-aparc_desc-original_dseg.label.gii (2imFnYak.24iOxhT3.MIDo2USOv9aXKK)
+outcomes:
+- claim: behav-accuracy
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:behav-accuracy
+  measured:
+  - 0.833
+  - 0.011
+  notes: The hit rate is 0.833 (0.791 +/- 0.079) and the false alarm rate 0.0110 (0.011 +/- 0.0011), over 45
+    subjects. The two readings of which press belongs to which trial give the same assignment for every trial,
+    and could not differ, as no recorded time is later than 999 ms. Hit rates run from 0.51 to 0.98 over subjects.
+  deviations:
+  - The 45 subjects with responses in both runs are used. The paper had 39. sub-41's second run is cut off
+    after 339 of 384 trials.
+- claim: behav-dprime-category
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:behav-dprime-category
+  assumed: true
+  notes: 'Category has F(3,132) = 156.9, p = 2.4e-43, and scrambled objects have the lowest d'' (2.35 and 2.37).
+    Words and objects do not differ (difference -0.019, t(44) = -0.31, p = 0.756). The other two treatments
+    of rates of 0 and 1 give the same (p = 0.586 and 0.967 for words against objects). Question for the authors:
+    how were hit and false alarm rates of 0 and 1 treated before d'' was computed?'
+  deviations:
+  - The 45 subjects with responses in both runs are used. The paper had 39. sub-41's second run is cut off
+    after 339 of 384 trials.
+  - Assumed that rates of 0 and 1 are replaced by 1/(2N) and 1 - 1/(2N), as the criterion says. The paper does
+    not give its treatment. The other two readings give the same outcome.
+- claim: behav-dprime-no-run-effect
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:behav-dprime-no-run-effect
+  assumed: true
+  notes: Run has F(1,44) = 0.041, p = 0.841, and the interaction F(3,132) = 0.317, p = 0.813. The mean d' changes
+    by -0.014 from run 1 to run 2. The other treatments, and numbering the runs of sub-42 and sub-49 as their
+    images, leave every p at 0.21 or higher. The questions of rates of 0 and 1 and of run order are put to
+    the authors in the findings.
+  deviations:
+  - The 45 subjects with responses in both runs are used. The paper had 39. sub-41's second run is cut off
+    after 339 of 384 trials.
+  - Assumed that rates of 0 and 1 are replaced by 1/(2N) and 1 - 1/(2N), as the criterion says.
+  - Assumed that run 1 in the files was acquired first. Every subject's run 1 has the same stimulus list, although
+    the paper says half saw it in run 2, and no file gives acquisition times.
+- claim: behav-rt-category
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:behav-rt-category
+  notes: Category has F(3,123) = 6.50, p = 0.00041, in the 42 subjects with a hit in every cell. Scrambled
+    objects are slowest in both runs (611 and 608 ms; paper 599 and 600), as in Table 1.
+  deviations:
+  - The 45 subjects with responses in both runs are used. The paper had 39. sub-41's second run is cut off
+    after 339 of 384 trials.
+  - Three of the 45 subjects (sub-17, sub-24, sub-46) have no hit in some cell and are left out, as the repeated
+    measures design needs every cell.
+- claim: behav-rt-no-run-effect
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:behav-rt-no-run-effect
+  assumed: true
+  notes: Run has F(1,41) = 0.03, p = 0.870, and the interaction F(3,123) = 1.07, p = 0.364. Reaction times
+    change by -1.0 ms from run 1 to run 2. Numbering the runs of sub-42 and sub-49 as their images gives p
+    = 0.735 and 0.239. The question of run order is put to the authors in the findings.
+  deviations:
+  - The 45 subjects with responses in both runs are used. The paper had 39. sub-41's second run is cut off
+    after 339 of 384 trials.
+  - Three of the 45 subjects have no hit in some cell and are left out.
+  - Assumed that run 1 in the files was acquired first. Every subject's run 1 has the same stimulus list, although
+    the paper says half saw it in run 2, and no file gives acquisition times.
+- claim: group-words-ventral-peak
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:group-words-ventral-peak
+  measured:
+  - -43
+  - -51
+  - -15
+  - 8.38
+  notes: The group peak for words is at (-43, -51, -15) with Z = 8.38, against (-42, -50, -20) and 7.7. All
+    four values are within tolerance under all 24 readings, with least squares in place of FLAME, in the 45
+    subjects with responses, and with Z corrected for its spread on noise. About 63% of the choices of 45 of
+    the 49 subjects reproduce the claim.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+- claim: group-objects-ventral-peak
+  outcome: partially_reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:group-objects-ventral-peak
+  measured:
+  - -39
+  - -48
+  - -19
+  - 9.65
+  notes: The peak is at (-39, -48, -19) with Z = 9.65, against (-40, -58, -20) and 7.9. It is significant,
+    but 10 mm in front of the printed peak and higher than the tolerance allows. All 24 readings give this
+    outcome. No choice of 45 of the 49 subjects reproduces the claim.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+- claim: group-ventral-objects-words-equal
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:group-ventral-objects-words-equal
+  assumed: true
+  notes: 'At the group peak for objects the contrast of objects against words has Z = 2.71, below 3.09, and
+    objects have the larger effect (77.9 against 62.2). The outcome is fragile. Only the 6 readings with the
+    100 s filter and 1 mm voxels give it; the other 18 have Z of 3.56 to 3.67 and would not reproduce the claim.
+    It also depends on the place. At the words peak Z is 0.22, but at the printed objects peak (-40, -58, -20)
+    it is 4.56, over the mask''s mean 4.64, and 36% of the mask''s voxels exceed 3.09. The criterion judges
+    it at the peak found here, 10 mm from the printed one. About two thirds of the choices of 45 of the 49
+    subjects reproduce the claim. That share is approximate, as FLAME was run only at the eight voxels that
+    least squares ranks highest. Question for the authors: what test gave no significant difference, and where
+    in the region?'
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - The paper names neither the test nor the place. The criterion's choices are followed, with the words peak
+    and the mask mean as variants.
+  - 'Assumed where the readings of M1, M2 and M4 disagree: a 100 s high-pass filter, FSL''s default, as "Data
+    processing was carried out using FSL 4.0" (Methods, Functional imaging, paragraph 2); 1 mm voxels, as the
+    printed peaks have odd coordinates; the gyri named under Regions-of-interest; grey matter from the standard
+    template, as the masks "were drawn in standard space". The choice was made on the paper''s text. The first
+    author run reported making it before scoring, and no dated record shows that. All 24 combinations are shown.'
+- claim: group-objects-lateral-peak
+  outcome: partially_reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:group-objects-lateral-peak
+  measured:
+  - -41
+  - -77
+  - -3
+  - 8.86
+  notes: The peak is at (-41, -77, -3) with Z = 8.86, against (-41, -78, -9) and 7.5. The place is within tolerance.
+    Z is higher than the 8.25 the tolerance allows. All 24 readings (12 different ones in the lateral mask,
+    where both outlines hold the same voxels) give this outcome. No choice of 45 of the 49 subjects reproduces
+    the claim.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+- claim: group-words-lateral-peak
+  outcome: partially_reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:group-words-lateral-peak
+  measured:
+  - -35
+  - -89
+  - -5
+  - 8.56
+  notes: The peak is at (-35, -89, -5) with Z = 8.56, against (-37, -84, -11) and 6.9. The place is within
+    tolerance, though it lies on the back edge of the mask (Y = -89). Z is higher than the 7.59 allowed. Words
+    and objects are comparable here (8.56 and 8.86), as the paper says. All 24 readings (12 different ones
+    in the lateral mask) give this outcome. No choice of 45 of the 49 subjects reproduces the claim.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+- claim: group-lateral-objects-over-words
+  outcome: partially_reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:group-lateral-objects-over-words
+  measured: 7.99
+  notes: 'Objects exceed words in the lateral mask with Z = 7.99 at the highest voxel and 7.21 at the objects
+    peak, both above the 5.31 to 6.49 the claim allows. All 24 readings (12 different ones in the lateral mask)
+    give Z of 7.03 or more. The cluster above Z 3.09 is large and on both sides, as claimed: it covers 63 and
+    69% of the left and right occipital regions of the atlas and 22 and 40% of the inferior temporal ones.
+    With Z brought down for its spread on noise it is 7.99 and 7.23. About 4% of the choices of 45 of the 49
+    subjects bring Z within the tolerance.'
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - The cluster is measured on the 2 mm grid, against the Harvard-Oxford atlas's occipital and inferior temporal
+    regions.
+- claim: words-over-consonants-group-only
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:words-over-consonants-group-only
+  assumed: true
+  notes: The group map has Z = 5.27 in the ventral mask. At Z > 3.09, 19 of 49 subjects have no active voxel
+    for words over consonants while all have one for words over fixation, and the overlap between runs is 0.02
+    against 0.54. Thresholds up to 4.0 agree under all 24 readings, and with Z corrected for its spread on
+    noise. The outline with label 23, the 45 subjects with responses and every choice of 45 subjects give the
+    same outcome at p < 0.001. At Z > 5 the group map is not active under 12 of them. The open details of the
+    method are put to the authors in the findings.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - Assumed the threshold p < 0.001, the only group level the paper prints (legend of Figure 2D). The other
+    thresholds are shown.
+- claim: inter-words-all-have-peak
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:inter-words-all-have-peak
+  measured: 3.24
+  notes: 'The lowest peak over 49 subjects is Z = 3.24 (sub-08), above the 3.15 allowed. The next lowest is
+    5.63. The mean is 9.1 and the SD 2.1 (paper 8.8 and 2.5). All 24 readings give this outcome (lowest 3.24
+    to 3.85). It depends on the scale of Z: divided by its spread on noise, sub-08''s peak is at 2.83 and the
+    claim would be partially reproduced. Without the filter the peak stays above the limit after the same correction
+    (3.60). Every choice of 45 of the 49 subjects reproduces the claim.'
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+- claim: inter-words-rostrocaudal-spread
+  outcome: partially_reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:inter-words-rostrocaudal-spread
+  measured:
+  - 5.19
+  - 6.44
+  - 5.66
+  assumed: true
+  notes: The SDs of the peaks are 5.2, 6.4 and 5.7 mm in X, Y and Z, against 5, 7 and 5. Y is the largest,
+    and Z is 0.2 mm outside its tolerance. 20 of 24 readings agree, and four reproduce the claim, as do 9%
+    of the choices of 45 of the 49 subjects. The open details of the method are put to the authors in the findings.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - 'Assumed where the readings of M1, M2 and M4 disagree: a 100 s high-pass filter, FSL''s default, as "Data
+    processing was carried out using FSL 4.0" (Methods, Functional imaging, paragraph 2); 1 mm voxels, as the
+    printed peaks have odd coordinates; the gyri named under Regions-of-interest; grey matter from the standard
+    template, as the masks "were drawn in standard space". The choice was made on the paper''s text. The first
+    author run reported making it before scoring, and no dated record shows that. All 24 combinations are shown.'
+- claim: inter-words-peak-anatomy
+  outcome: blocked
+  blocked_by: not_runnable
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:inter-words-peak-anatomy
+  notes: 'The criterion asks for each peak''s place by eye or by an automatic sulcal and gyral labelling of
+    the subject''s scan, such as FreeSurfer''s. A notebook that computes every result cannot label by eye.
+    FreeSurfer is not a Python package, cannot be locked in the entry''s environment and needs hours per scan.
+    An approximation was run: FreeSurfer''s sulcal atlas (Destrieux) on its average surface, fitted to each
+    scan. The surface does not follow the subjects'' folds well enough to tell a sulcus from the crest beside
+    it. It fits better in its place than 6 mm to either side in 30 of 48 subjects (62%, where 80% was asked),
+    and the nonlinear fit does not bring it closer. Its counts are 10.1, 29.4 and 5.5 per 45, against 20, 18
+    and 7. All 24 readings, the outline with label 23, Z brought down and every choice of 45 subjects would
+    fail the criterion, but moving the surface by up to 4 mm takes the sulcus count from 4.6 to 13.8, so they
+    are not taken as a test.'
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - The approximate counts use an average surface in place of a surface made from each subject's scan. sub-21,
+    who has no scan of their own, takes the template's labels.
+- claim: inter-words-distance-to-group
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:inter-words-distance-to-group
+  notes: 'The mean distance is 13.736 mm to the printed group peak, just above the 13.7 mm that the tolerance
+    allows, and 12.2 mm, outside it, to the one found here, against 15.2 +/- 1.5. All 24 readings and the 12
+    with the inferior lateral occipital region added to the ventral outline (13.5 and 15.5 mm with the rest
+    as adopted) reproduce the claim, and 56% of the choices of 45 of the 49 subjects do. Individual distances
+    span 5.7 to 23.8 mm (paper 5.7 to 23.9). The first version had 13.695 mm and was not reproduced; the change
+    comes from sub-43''s events, as the notebook shows by processing that subject both ways (cell tagged sub-43-events).
+    Question for the authors: what was the drawn outline of the ventral mask, and which image was segmented
+    for grey matter? Methods, Regions-of-interest, gives only its limits and the 20% rule.'
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  measured: 13.736
+- claim: inter-objects-all-have-peak
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:inter-objects-all-have-peak
+  measured: 3.2
+  notes: The lowest peak over 49 subjects is Z = 3.20 (sub-28), above the 2.43 allowed. The mean is 8.1 and
+    the SD 2.4 (paper 7.1 and 2.4). All 24 readings (12 different ones in the lateral mask) agree, with a lowest
+    peak of 3.05 or more, and so do the corrections of Z for its spread on noise (2.79 or more). So does every
+    choice of 45 of the 49 subjects.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+- claim: inter-objects-peak-anatomy
+  outcome: partially_reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:inter-objects-peak-anatomy
+  measured:
+  - 42.2
+  - 2.8
+  assumed: true
+  notes: 46 of 49 peaks are in lateral occipital cortex and 3 in fusiform cortex (42.2 and 2.8 per 45), against
+    26 and 19. Most peaks are lateral occipital, as claimed, but far more than in the paper. FreeSurfer's gyral
+    atlas (Desikan) on the average surface gives 37.7 and 7.3 and the same outcome. The border between the
+    two regions may differ from the authors'. All 24 readings (12 different ones in the lateral mask) give
+    2 or 3 fusiform peaks. Z brought down leaves the counts as they are, and no choice of 45 of the 49 subjects
+    brings both within tolerance. The authors are asked in the findings how the peaks were labelled.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - Assumed that the Harvard-Oxford atlas, fitted to each subject's scan, can stand in for labels by eye or
+    by FreeSurfer (reading b). FreeSurfer is not a Python package and could not be run here. Its lateral occipital
+    region is the inferior division of the atlas's lateral occipital cortex.
+  - sub-21, who has no scan of their own, takes the template's labels.
+- claim: inter-objects-distance-to-group
+  outcome: partially_reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:inter-objects-distance-to-group
+  assumed: true
+  notes: The mean distance is 10.8 mm to the group peak found here and 10.5 mm to the printed one, against
+    9.2 +/- 1.0. It is smaller than for words under the same readings (12.2 and 13.7 mm). With 2 mm voxels
+    the mean is 9.5 to 10.0 mm to the peak found here and all 12 readings reproduce the claim. The open details
+    of the method are put to the authors in the findings.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - 'Assumed where the readings of M1, M2 and M4 disagree: a 100 s high-pass filter, FSL''s default, as "Data
+    processing was carried out using FSL 4.0" (Methods, Functional imaging, paragraph 2); 1 mm voxels, as the
+    printed peaks have odd coordinates; the gyri named under Regions-of-interest; grey matter from the standard
+    template, as the masks "were drawn in standard space". The choice was made on the paper''s text. The first
+    author run reported making it before scoring, and no dated record shows that. All 24 combinations are shown.'
+- claim: intra-peak-distance
+  outcome: not_reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:intra-peak-distance
+  measured:
+  - 8.57
+  - 7.43
+  assumed: true
+  notes: 'The run peaks are 8.57 mm apart for words (7.4 +/- 0.74, so at most 8.14) and 7.43 mm for objects
+    (8.3 +/- 0.83, so at least 7.47). Objects miss the tolerance by 0.04 mm and words by 0.43 mm. The outcome
+    is not robust: the adopted reading is the only one of the 24 that gives it, 21 reproduce both values and
+    2 one of them. 4% of the choices of 45 of the 49 subjects reproduce the claim under the adopted reading.
+    The 45 subjects with responses and the outline with label 23 give a partial outcome. The first version
+    had 7.51 mm for objects and a partial outcome; the change comes from sub-43''s events, as the notebook
+    shows by processing that subject both ways (cell tagged sub-43-events). The open details of the method
+    are put to the authors in the findings.'
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - 'Assumed where the readings of M1, M2 and M4 disagree: a 100 s high-pass filter, FSL''s default, as "Data
+    processing was carried out using FSL 4.0" (Methods, Functional imaging, paragraph 2); 1 mm voxels, as the
+    printed peaks have odd coordinates; the gyri named under Regions-of-interest; grey matter from the standard
+    template, as the masks "were drawn in standard space". The choice was made on the paper''s text. The first
+    author run reported making it before scoring, and no dated record shows that. All 24 combinations are shown.'
+- claim: intra-peaks-same-place
+  outcome: partially_reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:intra-peaks-same-place
+  measured:
+  - 16.5
+  - 16.5
+  assumed: true
+  notes: 'Per 45 subjects, 16.5 for words and 16.5 for objects have run peaks within 3 mm on each axis (reading
+    b), against 17 +/- 1.7 and 11 +/- 1.1. By distance (reading a) the counts are 9.2 and 8.3. The readings
+    divide: 4 reproduce the claim, 9 do so in part and 11 do not. With label 23 in the ventral outline and
+    the rest as adopted the claim is not reproduced (20.2 for words and 16.5 for objects). The open details
+    of the method are put to the authors in the findings.'
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - 'Assumed where the readings of M1, M2 and M4 disagree: a 100 s high-pass filter, FSL''s default, as "Data
+    processing was carried out using FSL 4.0" (Methods, Functional imaging, paragraph 2); 1 mm voxels, as the
+    printed peaks have odd coordinates; the gyri named under Regions-of-interest; grey matter from the standard
+    template, as the masks "were drawn in standard space". The choice was made on the paper''s text. The first
+    author run reported making it before scoring, and no dated record shows that. All 24 combinations are shown.'
+- claim: intra-peaks-far-apart
+  outcome: partially_reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:intra-peaks-far-apart
+  measured:
+  - 12.9
+  - 7.3
+  assumed: true
+  notes: Per 45 subjects, 12.9 for words and 7.3 for objects have run peaks more than 12 mm apart, against
+    12 +/- 1.2 for each. 6 of 24 readings reproduce the claim, 10 do so in part and 8 do not. The 45 subjects
+    with responses (14 and 8) do not either, nor does the outline with label 23 with the rest as adopted (9.2
+    and 7.3). The open details of the method are put to the authors in the findings.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - 'Assumed where the readings of M1, M2 and M4 disagree: a 100 s high-pass filter, FSL''s default, as "Data
+    processing was carried out using FSL 4.0" (Methods, Functional imaging, paragraph 2); 1 mm voxels, as the
+    printed peaks have odd coordinates; the gyri named under Regions-of-interest; grey matter from the standard
+    template, as the masks "were drawn in standard space". The choice was made on the paper''s text. The first
+    author run reported making it before scoring, and no dated record shows that. All 24 combinations are shown.'
+- claim: fig3a-overlap-lowest-threshold
+  outcome: partially_reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:fig3a-overlap-lowest-threshold
+  measured:
+  - 0.706
+  - 0.75
+  notes: At Z > 1.64 the mean ratio is 0.706 for words, above 0.64 +/- 0.059, and 0.750 for objects, above
+    0.60 +/- 0.078. Both are the highest of their five. The regions differ by 0.045 or less at every threshold.
+    All readings give this outcome, also with Z divided by its spread on noise (0.678 and 0.717).
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+- claim: fig3a-overlap-falls-with-threshold
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:fig3a-overlap-falls-with-threshold
+  assumed: true
+  notes: The mean ratio falls at every step, from 0.706 to 0.284 for words and from 0.750 to 0.280 for objects.
+    This holds in all 24 readings when subjects without activation in either run are excluded. When those without
+    it in one run are excluded too, it holds in the 12 readings with the filter, and the 12 without have a
+    rise at one step for one region, objects from Z > 4 to Z > 5. The open details of the method are put to
+    the authors in the findings.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - Assumed that a subject lacks activation when neither run has an active voxel (M6 reading a), which is when
+    the ratio is undefined. The other reading is shown.
+- claim: fig3a-overlap-highest-thresholds
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:fig3a-overlap-highest-thresholds
+  measured:
+  - 0.381
+  - 0.28
+  assumed: true
+  notes: 'For objects (reading c) the ratio is 0.381 at Z > 4 (0.30 +/- 0.098, so within 0.398) and 0.280 at
+    Z > 5 (0.21 +/- 0.098). The mean of the two regions (reading a) is 0.401 and 0.282, just outside at Z >
+    4, and words (reading b) 0.421 and 0.284. All 24 readings agree when subjects without activation in either
+    run are excluded. When those without it in one run are excluded too, the ratios for objects are 0.426 and
+    0.360 and the claim is not reproduced. Question for the authors: was a subject excluded at a threshold
+    when one run lacked active voxels, or only when both did? The legend of Figure 3 says only that subjects
+    were excluded "due to lack of activation at that threshold".'
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - The paper does not say which region the two values are for. The values recorded are those for objects,
+    the reading that matches.
+  - Assumed that a subject lacks activation when neither run has an active voxel (M6 reading a), which is when
+    the ratio is undefined. The other reading is shown.
+- claim: froi-missing-at-highest-threshold
+  outcome: partially_reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:froi-missing-at-highest-threshold
+  measured:
+  - 2.8
+  - 11.9
+  notes: 'No voxel exceeds Z 5 in either run in 2.8 of 45 subjects for words and 11.9 for objects. In at least
+    one run it is 12.9 and 19.3, of which the second is within tolerance. The paper has 8 and 18, between the
+    two readings. More subjects lack a region for objects than for words, and none does at Z > 1.64. All 24
+    readings give this outcome. The counts depend on the scale of Z: divided by its spread on noise, it gives
+    8.3 and 19.3 with no voxel in either run, which would reproduce the claim.'
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+- claim: fig4-fewer-and-separate-voxels
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:fig4-fewer-and-separate-voxels
+  notes: From Z > 1.64 to Z > 5 the voxels active per run fall to 13% for words and 15% for objects. In subjects
+    active in both runs, the share of the smaller run's voxels common to both falls from 0.91 to 0.72 and from
+    0.93 to 0.61, and the centers of the two runs' voxels move apart, from 1.8 to 4.0 mm and from 1.6 to 5.5
+    mm. Both measures give this under all 24 readings. So does every choice of 45 of the 49 subjects.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - The paper shows this in two subjects it does not name. It is judged over all subjects, with the criterion's
+    two measures, neither of them the paper's own.
+- claim: fig3b-contiguous-lowest-threshold
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:fig3b-contiguous-lowest-threshold
+  measured:
+  - 0.441
+  - 0.528
+  notes: The mean ratio of the contiguous region at Z > 1.64 is 0.441 for words (0.50 +/- 0.098) and 0.528
+    for objects (0.45 +/- 0.098), each the highest of its five. All readings of the masks, of the exclusion
+    and of the contiguous region agree.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+- claim: fig3b-contiguous-highest-threshold
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:fig3b-contiguous-highest-threshold
+  measured:
+  - 0.186
+  - 0.224
+  assumed: true
+  notes: At Z > 5 the ratio of the contiguous region is 0.186 for words (0.27 +/- 0.098, so at least 0.172)
+    and 0.224 for objects (0.21 +/- 0.118), both below their values at Z > 1.64. All eight readings of the
+    contiguous region agree, and 36 of 48 readings of masks and exclusion; the other 12, with 2 mm voxels and
+    subjects without activation in one run excluded, are partial. With Z divided by its spread on noise the
+    value for words is 0.126 with the filter and 0.162 without it, and the claim would be partially reproduced
+    under both. The open details of the method are put to the authors in the findings.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - Assumed that a subject lacks activation when neither run has an active voxel (M6 reading a), which is when
+    the ratio is undefined. The other reading is shown.
+  - Assumed that the cluster is formed first and then cut at 9 mm, inside the mask, with 26 neighbours (M7).
+    The paper says "contiguous active voxels ... that included the peak voxel and were within a 9 mm radius"
+    (Results, Intra-subject variability, paragraph 3) and leaves these open. All eight readings are shown and
+    agree.
+- claim: fig3b-similar-to-fig3a
+  outcome: partially_reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:fig3b-similar-to-fig3a
+  notes: Both methods have their highest ratio at Z > 1.64 and a lower one at Z > 5 in both regions, so they
+    agree in quality. They differ by 0.265 for words and 0.223 for objects at Z > 1.64, more than the 0.165
+    allowed, and by 0.097 and 0.055 at Z > 5. All readings give this outcome. No choice of 45 of the 49 subjects
+    reproduces the claim.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+- claim: active-voxels-threshold-effect
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:active-voxels-threshold-effect
+  notes: Threshold has F(4,192) = 446.5 for words and 328.3 for objects, with p of 1.2e-84 or less. Every reading,
+    and every choice of 45 of the 49 subjects, gives p below 1e-73. The number of voxels cannot rise with the
+    threshold, so this result was to be expected.
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+- claim: active-voxels-no-run-effect
+  outcome: reproduced
+  notebook: reproduce_duncan_2009.ipynb
+  output: claim:active-voxels-no-run-effect
+  assumed: true
+  notes: 'Run has p = 0.293 for words and 0.654 for objects, and Run by Threshold p = 0.670 and 0.060. The
+    lowest p of any reading is 0.060, for the interaction for objects, and correcting Z for its spread on noise
+    does not lower it. That interaction depends on the subjects. It falls below 0.05 in 34% of the choices
+    of 45 of the 49, and 65% of the choices show no effect in either region. The 45 subjects with responses
+    show none (p of 0.243 or more). For words run 2 has fewer active voxels at every threshold (241 fewer of
+    about 3000 at Z > 2.33), for objects the sign varies. If the runs are numbered by list and not by time,
+    this compares the lists. Question for the authors: were the lists counterbalanced over runs, and which
+    run did each subject do first?'
+  deviations:
+  - FSL 4.0 is replaced by its published algorithms written in Python, with ANTs for registration (localiser.py).
+    First level Z values on simulated noise are 11 to 15% too spread with the filter and 4 to 7% without, so
+    absolute Z values and counts above a threshold are approximate. The notebook shows each imaging claim with
+    Z brought down for this.
+  - All 49 subjects of the dataset are used. The paper reports 45 and does not say which. For sub-43, whose
+    events files hold two passes, the pass that fits the images better is used, set to its own start.
+  - Assumed that run 1 in the files was acquired first. Every subject's run 1 has the same stimulus list, although
+    the paper says half saw it in run 2, and no file gives acquisition times.
+findings:
+- kind: metadata_error
+  severity: critical
+  statement: In every events file with stimulus names, three of the four trial_type labels are on the wrong
+    condition. Trials labelled Objects (code 2) show consonant strings, those labelled Scrambled objects (code
+    3) show names of objects, and those labelled Consonant strings (code 4) show scrambled pictures (scram_1
+    and so on). Words are right. Hit rates agree with the stimuli; the condition with the low rate that the
+    paper reports for scrambled objects is code 4. An analysis that uses trial_type gets the wrong contrasts.
+    The stimulus column shows the error to a user who reads it, but its header is only "0" and no file describes
+    it.
+  notebook: reproduce_duncan_2009.ipynb
+  output: finding-condition-labels
+- kind: metadata_error
+  severity: critical
+  statement: In sub-42 and sub-49 the events files of runs 1 and 2 are exchanged with respect to the images.
+    Each run's images are explained about twice as well by the other run's events (0.51 to 0.59 of the variance
+    of the best voxels, against 0.23 to 0.34). In the other 47 subjects both runs fit their own events best
+    (cell tagged swapped-runs-all-subjects). In sub-23 run 1 the margin is only 0.010, but that subject's run
+    2 fits its own events by 0.204.
+  notebook: reproduce_duncan_2009.ipynb
+  output: finding-swapped-runs
+- kind: metadata_error
+  severity: critical
+  statement: sub-16 and sub-21 have the same T1 file (same MD5). It fits sub-16's functional images. It fits
+    sub-21's hardly better than its own mirror image does (mutual information 0.109 against 0.102; the ratio
+    is 1.33 or more in every other subject). sub-21's own scan is missing.
+  notebook: reproduce_duncan_2009.ipynb
+  output: finding-shared-t1
+- kind: format_error
+  severity: major
+  statement: sub-43's two events files hold 768 rows each, two overlapping passes of the list with onsets from
+    -75.1 to 815.7 s, and have no stimulus or response columns. The pass that starts at 0 is not the one that
+    fits the images. The other pass, set to its own start, explains more of their variance in both runs (0.53
+    against 0.44, and 0.52 against 0.36). sub-41's run 2 events file stops after 339 of 384 trials in the middle
+    of a word.
+  notebook: reproduce_duncan_2009.ipynb
+  output: finding-broken-events
+- kind: format_error
+  severity: major
+  statement: The BOLD files of sub-13 run 1 and sub-18 run 2 fail their gzip checksum, so common readers refuse
+    them, although they match the archive's own checksums. In sub-13 run 1, 13 voxel values at volumes near
+    133 are impossible (-32767 to 30720). In sub-18 run 2 the damage could not be located.
+  notebook: reproduce_duncan_2009.ipynb
+  output: finding-corrupt-files
+- kind: metadata_insufficient
+  severity: major
+  statement: Run 1 has the same stimulus list in the same order in all 48 subjects with stimulus names, and
+    run 2 the other. The paper says half of the subjects saw the first list in run 2. Either the runs are numbered
+    by list or the lists were not counterbalanced. No file gives acquisition times, and the image headers hold
+    none, so effects of run order cannot be told from effects of the list.
+  notebook: reproduce_duncan_2009.ipynb
+  output: finding-run-order
+- kind: metadata_insufficient
+  severity: minor
+  statement: The dataset holds 49 subjects and the paper reports 45, and nothing says which 45. There is no
+    participants.tsv, so age and sex are missing. 45 subjects have responses in both runs, where the paper
+    has 39 with usable ones. sub-09 has none, sub-03 and sub-29 none in run 2, and sub-43 no response columns.
+  notebook: reproduce_duncan_2009.ipynb
+  output: finding-responses
+- kind: metadata_insufficient
+  severity: minor
+  statement: The events columns named 0, 1, 2 and 3 have no description. Their values show that they are the
+    stimulus, the condition code, the key pressed and the reaction time in ms. Runs have 163 to 166 volumes,
+    where the paper says 164.
+  notebook: reproduce_duncan_2009.ipynb
+  output: finding-condition-labels
+- kind: methods_unavailable
+  statement: 'The paper does not give the high-pass filter, the voxel size in standard space, the outline of
+    the two masks beyond their limits, or the image segmented for the 20% grey matter rule. The outcomes of
+    six claims depend on them. Question for the authors: what were they?'
+- kind: methods_unavailable
+  statement: 'The paper does not say how hit and false alarm rates of 0 and 1 were treated before d'' was computed.
+    The two usual corrections cannot give the d'' of Table 1. Question for the authors: which treatment was
+    used?'
+- kind: methods_unavailable
+  statement: 'It is not clear when a subject was excluded for lack of activation (Figure 3 legend), when one
+    run or when both runs had no active voxel. Under the adopted reading the mean ratios at Z > 4 and Z > 5
+    match the paper under the second for objects, while words and the mean of the regions miss at Z > 4. Under
+    the first none of them matches. Nor are the details of the contiguous region given (cut before or after
+    clustering, inside the mask or not, which neighbours). Question for the authors: what was done?'
+- kind: methods_unavailable
+  statement: 'The paper does not name the test, or the place in the region, for the statement that objects
+    and words do not differ in ventral cortex. Here they do not differ at the group peaks but do on average
+    over the mask. Question for the authors: what was tested?'
+- kind: methods_unavailable
+  statement: 'The paper does not say how each peak was assigned to a sulcus or gyrus of the subject''s scan,
+    or where lateral occipital cortex was taken to end and posterior fusiform cortex to begin. Question for
+    the authors: were the labels made by eye, and by what rule?'
+- kind: paper_inconsistency
+  statement: The paper says that subjects viewed fixation for 16 s between blocks. The recorded onsets have
+    four blocks back to back and then about 16 s of fixation, which is the only timing that fits the printed
+    run length.
+verifications:
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper
+    module, the claims file and the paper. The verifier tested helper functions on synthetic input and did
+    not download the dataset or re-run the notebook; segment, register and warp_atlas were not tested. Its
+    report is transcripts/duncan-2009/verifier-1-report.md, and its cell numbers are those of the notebook
+    it was given. It gave the same outcome as the record for all 32 claims. In reply, the check it asked for
+    on sub-43''s events (problem 8) showed that the wrong one of two passes had been used. Correcting this
+    changed the outcomes of inter-words-distance-to-group and intra-peak-distance, and most imaging numbers
+    slightly. Added output: most imaging claims with Z corrected for its spread on noise (problem 4), with
+    label 23 in the ventral outline (problem 2) and over all choices of 45 of the 49 subjects (round 2 found
+    the claims without them, and they were then added), images of the registration of four subjects, the image
+    header fields, and the runs that the timing checks single out. Not done: the order of the runs and the
+    time at which the adopted reading was chosen cannot be shown from any file, and the text now says so. The
+    verifier found no misreading of the paper in the claims file, so no question was added for a reader. In
+    this round `agrees` means agreement with the outcomes the record had then. The outcomes of inter-words-distance-to-group
+    and intra-peak-distance changed afterwards and were reviewed in round 2.'
+  results:
+  - claim: behav-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: Hit rate is 0.833 (limit 0.870) and false alarm rate 0.0110, both within tolerance (cell 24).
+    response: No change. The notebook now says that the two response windows cannot differ.
+  - claim: behav-dprime-category
+    agrees: true
+    outcome: reproduced
+    reason: F(3,132) = 156.9 and scrambled is lowest. Words against objects gives p = 0.756 under (a), and
+      0.586 and 0.967 under (b) and (c).
+    response: No change.
+  - claim: behav-dprime-no-run-effect
+    agrees: true
+    outcome: reproduced
+    reason: Given as "reproduced, conditional". Run p = 0.841 and interaction p = 0.813, and all variants are
+      non-significant. This holds only if run number is scan order (B1). Run order is unverified. "Run" may
+      mean list, not time. All three no-run-effect claims depend on this.
+    response: No change of outcome. The image headers of all 147 images are now printed. They hold no date
+      or time, so run order stays unknown. The outcome is marked as resting on the assumption that run 1 came
+      first, and the text now says that three claims depend on it.
+  - claim: behav-rt-category
+    agrees: true
+    outcome: reproduced
+    reason: F(3,123) = 6.50, p = 0.0004, in 42 subjects.
+    response: No change.
+  - claim: behav-rt-no-run-effect
+    agrees: true
+    outcome: reproduced
+    reason: Given as "reproduced, conditional". p = 0.870 and 0.364. Same condition as above (B1).
+    response: No change of outcome. The image headers of all 147 images are now printed. They hold no date
+      or time, so run order stays unknown. The outcome stays marked as resting on that assumption.
+  - claim: group-words-ventral-peak
+    agrees: true
+    outcome: reproduced
+    reason: (-43, -51, -15), Z 8.41 against a limit of 8.47. It holds in all 24 readings.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected.
+  - claim: group-objects-ventral-peak
+    agrees: true
+    outcome: partially_reproduced
+    reason: (-39, -48, -19), Z 9.54. Y is 10 mm off and Z is too high, but the peak is significant.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected.
+  - claim: group-ventral-objects-words-equal
+    agrees: true
+    outcome: reproduced
+    reason: Given as "reproduced, fragile". Z = 2.67 at the objects peak, with objects 77.0 against words 61.5.
+      All 12 no-filter readings give Z 3.50 to 3.62, which is not reproduced (B5). The mask-mean variant gives
+      Z = 4.60, and 36% of mask voxels exceed 3.09. The test voxel is 10 mm from the printed peak, and the
+      contrast at the printed peak is not shown.
+    response: 'No change of outcome, as the criterion places the test at the peak found here. The contrast
+      at the printed peak is added: Z = 4.56 with the filter and 4.71 without. With sub-43''s events corrected,
+      the readings with 2 mm voxels no longer reproduce the claim, so 6 of 24 do. The conclusion calls the
+      outcome fragile.'
+  - claim: group-objects-lateral-peak
+    agrees: true
+    outcome: partially_reproduced
+    reason: (-41, -77, -3) is within 6 mm, but Z 8.67 exceeds 8.25.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected. The text says that
+      the lateral mask has 12 different readings, not 24.
+  - claim: group-words-lateral-peak
+    agrees: true
+    outcome: partially_reproduced
+    reason: (-35, -89, -5), Z 8.56. Z is outside tolerance, and the peak sits on the mask's Y = -89 edge.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected. The text says that
+      the peak is on the edge of the mask, and that this mask has 12 different readings.
+  - claim: group-lateral-objects-over-words
+    agrees: true
+    outcome: partially_reproduced
+    reason: Z is 7.93 under (a) and 7.11 under (b), against 5.31 to 6.49. It is significant, and the cluster
+      is bilateral.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected.
+  - claim: words-over-consonants-group-only
+    agrees: true
+    outcome: reproduced
+    reason: Group Z is 5.23. At Z > 3.09, 20 of 49 subjects have no active voxel, against 0 for words over
+      fixation. R is 0.02 against 0.52. At Z > 5, 12 of 24 readings fail.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected. The outcome with
+      Z corrected for its spread on noise is added and is the same at p < 0.001.
+  - claim: inter-words-all-have-peak
+    agrees: true
+    outcome: reproduced
+    reason: Given as "reproduced, narrow". The lowest peak is 3.24 (sub-08) against a limit of 3.15 (B4). Dividing
+      sub-08's 3.24 by 1.14 gives about 2.8, which would make inter-words-all-have-peak partial. The no-filter
+      readings lessen this concern.
+    response: No change of outcome. The claim is now shown with Z divided by its spread on noise, where the
+      lowest peak is 2.83 and the claim partial, and with the degrees of freedom lowered for the filter, where
+      it is 3.20 and reproduced. Without the filter it is 3.60 after the first correction. The conclusion says
+      so.
+  - claim: inter-words-rostrocaudal-spread
+    agrees: true
+    outcome: partially_reproduced
+    reason: SDs are 5.21, 6.45 and 5.67. Y is largest, but Z exceeds 5.5.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected. Four readings,
+      not two, now reproduce the claim.
+  - claim: inter-words-peak-anatomy
+    agrees: true
+    outcome: blocked
+    reason: 'Given as "blocked (other: labelling method)". The T1 data exist. The atlas used has no sulci (B6).
+      The same TemplateFlow bucket the notebook reads serves the Destrieux 2009 atlas on fsaverage, with surfaces.
+      An approximate test was therefore possible, though it would not be FreeSurfer on each subject''s scan.'
+    response: Kept blocked. The approximate test with the Destrieux atlas was run. A check, whose limits the
+      author reported setting before the counts were seen, showed that the average surface does not follow
+      the subjects' folds closely enough, so the counts (10.1, 29.4 and 5.5 per 45) are shown and not used.
+      The reason for the block now says this.
+  - claim: inter-words-distance-to-group
+    agrees: true
+    outcome: not_reproduced
+    reason: Given as "not_reproduced, not robust". 12.17 and 13.695 mm against a lower limit of 13.7. It misses
+      by 0.005 mm, and 22 of 24 readings reproduce (B2). The claims file's stated rule, 1.96 x 5.2 / sqrt(45),
+      gives 1.52, not the printed 1.5. With 1.52 the limit is 13.68 and the adopted 13.695 passes. The adopted
+      ventral outline leaves out Harvard-Oxford label 23 (inferior lateral occipital). All 12 box readings
+      reproduce. A "not reproduced" conclusion must say it is not robust.
+    response: Changed to reproduced, by a narrow margin. In answer to the point on sub-43's events, both passes
+      in its files were compared with the images, and the pass used before was the wrong one. With the other,
+      the mean distance to the printed peak is 13.736 mm, and all 24 readings reproduce the claim. The outline
+      with label 23 was run and gives 15.5 mm. The tolerance of 1.5 stays as the claims file has it; the 1.52
+      of its rule does not matter now. 56% of the choices of 45 subjects reproduce the claim.
+  - claim: inter-objects-all-have-peak
+    agrees: true
+    outcome: reproduced
+    reason: The lowest peak is 3.20 against 2.43. Two of 24 readings are partial, at 2.378.
+    response: No change of outcome. With sub-43's events corrected all 24 readings agree, so the outcome no
+      longer rests on an assumption.
+  - claim: inter-objects-peak-anatomy
+    agrees: true
+    outcome: partially_reproduced
+    reason: Scaled to 45, 42.2 lateral occipital and 2.8 fusiform, against 26 and 19. Only the direction holds.
+      sub-21's gyral label uses sub-16's anatomy. One peak cannot change 46 against 3.
+    response: No change of outcome. sub-21 now takes the template's labels, and this is stated. FreeSurfer's
+      gyral atlas is added as a variant (37.7 and 7.3 per 45) and gives the same outcome.
+  - claim: inter-objects-distance-to-group
+    agrees: true
+    outcome: partially_reproduced
+    reason: 10.77 and 10.46 mm exceed 10.2 but are below words. All twelve 2 mm readings reproduce.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected.
+  - claim: intra-peak-distance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Words 8.67 (limit 8.14) is out and objects 7.51 is in. 17 of 24 readings reproduce.
+    response: Changed to not reproduced, by a narrow margin. With sub-43's events corrected, objects are at
+      7.43 mm, just under the lowest value allowed (7.47), and words at 8.57 mm stay outside. The adopted reading
+      was kept, although 21 of 24 readings reproduce the claim, and the conclusion says that the outcome is
+      not robust.
+  - claim: intra-peaks-same-place
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under (b), words 15.6 is in and objects 16.5 is out. The other readings span all three outcomes.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected.
+  - claim: intra-peaks-far-apart
+    agrees: true
+    outcome: partially_reproduced
+    reason: Words 12.9 is in and objects 8.3 is out. The other readings span all three outcomes.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected.
+  - claim: fig3a-overlap-lowest-threshold
+    agrees: true
+    outcome: partially_reproduced
+    reason: Words 0.699 is at the limit and objects 0.741 exceeds 0.678. Both are the highest of their five.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected. Words are now outside
+      the tolerance too, and both ratios stay the highest of their five.
+  - claim: fig3a-overlap-falls-with-threshold
+    agrees: true
+    outcome: reproduced
+    reason: The mean falls at every step in both regions. 18 of 48 readings are partial.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected. 12 of 48 readings
+      are now partial.
+  - claim: fig3a-overlap-highest-thresholds
+    agrees: true
+    outcome: reproduced
+    reason: Given as "reproduced, narrow". The region mean is 0.396 (limit 0.398) and 0.278; objects also pass.
+      M6(b) gives not reproduced.
+    response: No change of outcome. With sub-43's events corrected the mean of the regions is 0.401 at Z >
+      4, just outside, and the reading that matches is the one for objects (0.381 and 0.280).
+  - claim: froi-missing-at-highest-threshold
+    agrees: true
+    outcome: partially_reproduced
+    reason: (a) 2.8 and 12.9, (b) 13.8 and 20.2, against 8 and 18. More subjects lack an fROI for objects,
+      and none lack one at 1.64. Inflation also pushes missing-fROI counts down, and probably overlap up. Both
+      deviate from the paper in that direction (B4).
+    response: 'No change of outcome. The effect of the inflated Z is now shown: divided by its spread on noise,
+      it gives 8.3 and 19.3, which would reproduce the claim.'
+  - claim: fig4-fewer-and-separate-voxels
+    agrees: true
+    outcome: reproduced
+    reason: The shared fraction falls (0.91 to 0.71, 0.93 to 0.63). Center distance rises (1.8 to 4.0 mm, 1.5
+      to 5.5 mm).
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected.
+  - claim: fig3b-contiguous-lowest-threshold
+    agrees: true
+    outcome: reproduced
+    reason: 0.434 and 0.518 are within tolerance and highest, under every reading run.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected.
+  - claim: fig3b-contiguous-highest-threshold
+    agrees: true
+    outcome: reproduced
+    reason: Given as "reproduced, fragile". Words 0.172 is exactly at the lower limit. Five of the eight M7
+      readings under M6(a) are partial (B3). The adopted M7 reading is not declared as an assumption. This
+      choice decides fig3b-contiguous-highest-threshold.
+    response: No change of outcome. The reading of the contiguous region is declared in the notebook's header,
+      with the passage it rests on. With sub-43's events corrected the value for words is 0.186, and all eight
+      readings agree under the adopted exclusion.
+  - claim: fig3b-similar-to-fig3a
+    agrees: true
+    outcome: partially_reproduced
+    reason: The qualitative part holds. The gaps at Z > 1.64 are 0.265 and 0.223, above 0.165.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected.
+  - claim: active-voxels-threshold-effect
+    agrees: true
+    outcome: reproduced
+    reason: F(4,192) = 459.0 and 293.4.
+    response: No change of outcome. The numbers are new, as sub-43's events were corrected.
+  - claim: active-voxels-no-run-effect
+    agrees: true
+    outcome: reproduced
+    reason: Given as "reproduced, conditional". All four adopted p values are at least 0.155, and the smallest
+      over readings is 0.096. It depends on scan order (B1).
+    response: No change of outcome. The image headers of all 147 images are now printed. They hold no date
+      or time, so run order stays unknown. The conclusion now says that the test may compare the lists. With
+      sub-43's events corrected the smallest p is 0.060.
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with its conclusions, the README and the attempt record after
+    the first revision. The report is transcripts/duncan-2009/verifier-2-report.md, and its cell numbers are
+    those of the notebook it was given. It agreed with all 32 outcomes and with the three critical ratings,
+    and found no misreading of the paper in the claims file, so no question was added for a reader. No outcome
+    changed in reply and none is proposed to change. In reply to its list of sentences the outputs did not
+    support, the text was corrected (cells 0, 50, 70, 89 and 126 of that notebook, and findings 9 and 11),
+    and output was added. The checks of round 1 (Z corrected, label 23, choices of 45 subjects) now cover every
+    imaging claim. The choices of 45 are approximate for the group maps, where FLAME was run at the eight voxels
+    that least squares ranks highest. For the ventral peak for objects this matched FLAME over the whole mask
+    in 11 of 12 choices checked. The notebook also prints a comparison of the two passes of sub-43's events,
+    the steps at which the overlap rises, the start of each pass and the memory used. Not done, as no file
+    can show it, were the order of the runs, the 45 subjects the paper used and the time at which the adopted
+    reading was chosen.
+  results:
+  - claim: behav-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values.
+    response: No change.
+  - claim: behav-dprime-category
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values.
+    response: No change.
+  - claim: behav-dprime-no-run-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. Run 1
+      acquired first is stated, but weakly supported. Cell 20 shows one fixed list per run number, where the
+      paper describes counterbalancing. The three no-run-effect outcomes are conditional on it.
+    response: No change of outcome. Nothing in the files can settle the order of the runs. The outcome stays
+      marked as resting on that assumption, and the authors are asked in the findings.
+  - claim: behav-rt-category
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values.
+    response: No change.
+  - claim: behav-rt-no-run-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. Run 1
+      acquired first is stated, but weakly supported. Cell 20 shows one fixed list per run number, where the
+      paper describes counterbalancing. The three no-run-effect outcomes are conditional on it.
+    response: No change of outcome. Nothing in the files can settle the order of the runs. The outcome stays
+      marked as resting on that assumption, and the authors are asked in the findings.
+  - claim: group-words-ventral-peak
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. The choices
+      of 45 are not printed for the group claims.
+    response: No change of outcome. They are added, and about 63% reproduce the claim.
+  - claim: group-objects-ventral-peak
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. The choices
+      of 45 are not printed for the group claims.
+    response: No change of outcome. They are added, and none reproduces the claim.
+  - claim: group-ventral-objects-words-equal
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, but fragile (cell 49). It holds in 6 of 24 readings, all with the same Z of 2.71. At the
+      printed peak Z is 4.56, which would fail. The sentence "In most other places objects do exceed words"
+      is contradicted or overstated. Cell 49 shows only 36% of mask voxels above 3.09, and Z = 0.22 at the
+      words peak. "On average over the mask, and at the printed peak" would be supported.
+    response: No change of outcome. The sentence now says that objects exceed words on average over the mask
+      and at the printed peak, and the response of round 1 no longer repeats it. The choices of 45 subjects
+      are added. About two thirds reproduce the claim.
+  - claim: group-objects-lateral-peak
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. The choices
+      of 45 are not printed for the group claims.
+    response: No change of outcome. They are added, and none reproduces the claim.
+  - claim: group-words-lateral-peak
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. The choices
+      of 45 are not printed for the group claims.
+    response: No change of outcome. They are added, and none reproduces the claim.
+  - claim: group-lateral-objects-over-words
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. Cell 58
+      prints no corrected result, no choices of 45 and no label-23 outline.
+    response: No change of outcome. Z corrected (7.99 and 7.23), the extent of the cluster with Z corrected,
+      and the choices of 45 (about 4% within tolerance) are added. The lateral outline already holds label
+      23, which the data check now shows.
+  - claim: words-over-consonants-group-only
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. The label-23
+      outline and the choices of 45 are not printed.
+    response: No change of outcome. Both are added and give the same outcome at p < 0.001.
+  - claim: inter-words-all-have-peak
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, but fragile (cell 65). It becomes partial (2.83) when Z is divided by its spread on noise.
+      The choices of 45 are not printed.
+    response: No change of outcome. The conclusion already says so. The choices of 45 are added, and all reproduce
+      the claim.
+  - claim: inter-words-rostrocaudal-spread
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values.
+    response: No change.
+  - claim: inter-words-peak-anatomy
+    agrees: true
+    outcome: blocked
+    reason: I agree. The approximation was run and failed its own check, with 30 of 48 subjects against the
+      80% asked (cell 71). For "these limits were set before the counts were seen" there is no dated record.
+      The cell prints no corrected result, no label-23 outline and no choices of 45.
+    response: Kept blocked. The text now says that no dated record shows when the limits were set. The three
+      missing variants are added, and all would fail the criterion.
+  - claim: inter-words-distance-to-group
+    agrees: true
+    outcome: reproduced
+    reason: Outcome changed since round 1. I agree. 13.736 mm is inside the 13.7 limit, and all 24 readings
+      and all 12 label-23 readings pass (cell 74). It is narrow, as 56% of the choices of 45 subjects pass.
+      That the difference is sub-43's events is plausible, but the notebook prints no before-and-after comparison.
+    response: No change of outcome. The comparison is added. With the events first used for sub-43 the distance
+      is 13.695 mm and the claim is not reproduced, and with nothing else changed it is 13.736 mm.
+  - claim: inter-objects-all-have-peak
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. The choices
+      of 45 are not printed.
+    response: No change of outcome. They are added, and all reproduce the claim.
+  - claim: inter-objects-peak-anatomy
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. Cell 80
+      prints no corrected result, no choices of 45 and no label-23 outline.
+    response: No change of outcome. Z corrected leaves the counts as they are, and no choice of 45 brings both
+      counts within tolerance. The lateral outline already holds label 23.
+  - claim: inter-objects-distance-to-group
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values.
+    response: No change.
+  - claim: intra-peak-distance
+    agrees: true
+    outcome: not_reproduced
+    reason: Outcome changed since round 1. I agree under the adopted reading, with 8.57 and 7.43 mm (cell 88).
+      It is the only one of 24 readings that gives this. 21 readings reproduce the claim. The 45 subjects with
+      responses and the label-23 outline give partial. "Both are just outside" is true of objects (0.04 mm).
+      Words are 0.43 mm outside. The hundredths decide between not reproduced and partial, not whether the
+      claim is reproduced. The notebook prints no before-and-after comparison for sub-43's events.
+    response: No change of outcome. The conclusion and the summary now give both distances from the limits,
+      and the conclusion names the two partial variants. The comparison is added. With the events first used
+      for sub-43 the distances are 8.67 and 7.51 mm and the outcome partial.
+  - claim: intra-peaks-same-place
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed, but fragile (cell 91). Readings span all three outcomes, and the label-23 outline gives
+      not reproduced. The notes omit the label-23 result.
+    response: No change of outcome. The notes and the conclusion now give the label-23 result.
+  - claim: intra-peaks-far-apart
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed, but fragile (cell 94). Readings span all three outcomes, and the label-23 outline gives
+      not reproduced. The notes omit the label-23 result.
+    response: No change of outcome. The notes and the conclusion now give the label-23 result.
+  - claim: fig3a-overlap-lowest-threshold
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values.
+    response: No change.
+  - claim: fig3a-overlap-falls-with-threshold
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. That "there
+      is a rise at one step for one region" is not shown. Cell 100 prints only outcomes and elementwise ranges
+      for those 12 readings.
+    response: No change of outcome. The cell now prints where the ratio rises. In all 12 readings it is objects,
+      from Z > 4 to Z > 5.
+  - claim: fig3a-overlap-highest-thresholds
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, but fragile (cell 103). It now passes only for objects. The region mean (0.401) and words
+      (0.421) are outside the tolerance at Z > 4.
+    response: No change of outcome. The conclusion now gives the values for words too, and finding 11 is corrected.
+  - claim: froi-missing-at-highest-threshold
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. The scale
+      of first-level Z decides it.
+    response: No change of outcome. The conclusion already says so. The reason of round 1 now includes the
+      point on Z inflation that it had left out.
+  - claim: fig4-fewer-and-separate-voxels
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. The choices
+      of 45 are not printed.
+    response: No change of outcome. They are added, and all reproduce the claim.
+  - claim: fig3b-contiguous-lowest-threshold
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values.
+    response: No change.
+  - claim: fig3b-contiguous-highest-threshold
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, but fragile (cell 115). It becomes partial after the noise correction, both with the filter
+      (0.126) and without it (0.162). The note gives only the first.
+    response: No change of outcome. The note and the conclusion now give both.
+  - claim: fig3b-similar-to-fig3a
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. The choices
+      of 45 are not printed.
+    response: No change of outcome. They are added, and none reproduces the claim.
+  - claim: active-voxels-threshold-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. The choices
+      of 45 and the label-23 outline are not printed.
+    response: No change of outcome. Both are added and give the same outcome.
+  - claim: active-voxels-no-run-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes, applying the claims file's criteria to the printed values. Run 1
+      acquired first is stated, but weakly supported. Cell 20 shows one fixed list per run number, where the
+      paper describes counterbalancing. The three no-run-effect outcomes are conditional on it. The choices
+      of 45 and the label-23 outline are not printed.
+    response: No change of outcome. Both are added. With label 23 every p is 0.149 or more. In 34% of the choices
+      of 45 subjects the interaction for objects falls below 0.05, which the conclusion now says. The outcome
+      stays marked as resting on the order of the runs.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Shown. The crosstab has no exceptions. `critical` is right, with a caveat. An analysis that uses
+      `trial_type` silently gets the wrong contrasts. The stimulus column does reveal the error to someone
+      who reads it, but that column is undocumented (finding 8). The finding should say so.
+    response: The finding now says so.
+  - finding: 2
+    agrees: true
+    reason: Shown for the two subjects. The other run's events explain 0.51 to 0.59 of the variance, against
+      0.23 to 0.34. The sentence on the other 47 subjects is shown in cell 12, not in the named cell. One of
+      those runs, sub-23 run 1, is decided by only 0.010. The finding should cite cell 12 and mention this.
+      `critical` is right. Only a comparison with the images reveals it.
+    response: The finding now names the cell that shows the other 47 subjects, which has a tag of its own,
+      and gives the margin of sub-23 run 1.
+  - finding: 3
+    agrees: true
+    reason: Shown. The MD5 is identical. Mutual information against the mirror image is 0.240 to 0.135 for
+      sub-16 and 0.109 to 0.102 for sub-21. That sub-21's own scan is missing is a sound inference. `critical`
+      is right. One recording is deposited as two subjects, and nothing in the files flags it.
+    response: No change.
