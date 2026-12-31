@@ -1,0 +1,438 @@
+schema_version: 3
+id: reteig-2022-01
+datasets:
+- archive: openneuro
+  id: ds001810
+  version: 1.1.0
+  doi: 10.18112/openneuro.ds001810.v1.1.0
+  relation: primary
+paper: doi:10.1371/journal.pone.0262718
+date: 2026-12-31
+entry: reteig-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52887372783
+inputs:
+- what: Accuracies per participant of study 1 (London & Slagter 2021), AB-tDCS_study1.txt, version 1,
+    sha256 22097c239fdd139a3019ef6d8127d45e6f4a353f092a256e24a142342f32d0e0.
+  source: doi:10.17605/OSF.IO/Y6HSF
+- what: Side effect questionnaire, tDCS_AE.csv, version 1, sha256 07604f1cd326922fec6aad2d74ae8c6972848e7042ef0e5029dd8ae44f5f260a.
+  source: doi:10.17605/OSF.IO/Y6HSF
+- what: Task logs of study 2 (AB_S*.txt, version 1 of each), used to check the event codes and to show
+    what the differences from the paper come from. No outcome rests on them.
+  source: doi:10.17605/OSF.IO/Y6HSF
+- what: The paper's analysis code, read for the exclusions, sample sizes and loading of files. Not run.
+  source: https://github.com/lcreteig/AB-tDCS at commit 0afabfbe0e078c357c4538c9b9f8dc3780ad12d0
+- what: Functions for the replication Bayes factor, read for the densities and the default prior. Not
+    run.
+  source: https://osf.io/v7nux
+outcomes:
+- claim: trial-counts
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:trial-counts
+  measured: [129.62, 64.98]
+  notes: Lag 3 has 129.6 trials per block (SD 17.5, range 78 to 162) and lag 8 has 65.0 (SD 8.7, range
+    39 to 86), over 240 blocks. The paper prints SD 17, range 78 to 163, and SD 9, range 39 to 87. The
+    authors' logs give 130.5 and 65.4 with the printed ranges.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+- claim: table1-t2-accuracy
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:table1-t2-accuracy
+  measured: [0.396, 0.485, 0.47, 0.422, 0.825, 0.819, 0.854, 0.855, 0.414, 0.451, 0.46, 0.444, 0.788,
+    0.82, 0.83, 0.849, 0.438, 0.452, 0.453, 0.448, 0.783, 0.825, 0.84, 0.848]
+  notes: All 24 means are within tolerance and at most 0.0022 from the printed ones. SDs differ by at
+    most 0.0020. From the authors' logs all 24 means equal the printed ones to three decimals.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+- claim: t2-lag-effect
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:t2-lag-effect
+  notes: F(1, 38) = 432.55, p = 2.3e-22, generalized eta squared 0.633. T2|T1 accuracy is 0.445 at lag
+    3 and 0.830 at lag 8, higher at lag 8 in 40 of 40 participants. T1 accuracy at lag 8 is 0.830, so
+    the legend's remark that the two are on par fits.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The ANOVA is computed in Python (type III sums of squares, sum-to-zero contrasts), not with afex.
+    On the authors' logs it gives the F values of Tables 2 and 3 to within 0.02, except for Lag on T2|T1
+    accuracy (432.33 against 432.11).
+- claim: t2-no-group-tdcs-effect
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:t2-no-group-tdcs-effect
+  notes: Block x Stimulation x Lag, F(1.75, 66.64) = 2.66, p = .084, generalized eta squared .001.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The ANOVA is computed in Python (type III sums of squares, sum-to-zero contrasts), not with afex.
+    On the authors' logs it gives the F values of Tables 2 and 3 to within 0.02, except for Lag on T2|T1
+    accuracy (432.33 against 432.11).
+- claim: t2-four-way-interaction
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:t2-four-way-interaction
+  notes: F(1.75, 66.64) = 7.11, p = .0024, generalized eta squared .003.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The ANOVA is computed in Python (type III sums of squares, sum-to-zero contrasts), not with afex.
+    On the authors' logs it gives the F values of Tables 2 and 3 to within 0.02, except for Lag on T2|T1
+    accuracy (432.33 against 432.11).
+- claim: t2-learning-across-sessions
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:t2-learning-across-sessions
+  notes: The interaction has F(1, 38) = 5.95, p = .020. Reading (b), the baseline block, matches, with
+    lag 3 accuracy up by 0.067 and lag 8 down by 0.003 from the first to the second session. The fall
+    at lag 8 is very small (19 of 40 participants). Under reading (a), the mean of the three blocks, lag
+    3 rises by 0.034 and lag 8 rises by 0.005, which alone would be partially reproduced. AB magnitude
+    falls under both (0.069 and 0.029).
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The ANOVA is computed in Python (type III sums of squares, sum-to-zero contrasts), not with afex.
+    On the authors' logs it gives the F values of Tables 2 and 3 to within 0.02, except for Lag on T2|T1
+    accuracy (432.33 against 432.11).
+  - The criterion names readings the paper leaves open. All are shown in the notebook.
+- claim: t2-learning-stronger-anodal-first
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:t2-learning-stronger-anodal-first
+  notes: At baseline AB magnitude falls by 0.096 in the anodal-first and 0.048 in the cathodal-first group,
+    and lag 3 accuracy rises by 0.090 and 0.048. Over three blocks lag 3 accuracy rises by 0.047 and 0.023,
+    and AB magnitude falls by 0.024 and 0.032, against the claim. The largest difference between the anodal
+    and cathodal session is in the baseline block with both measures (0.096 and 0.090, anodal first).
+    Three of the four combinations fit.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The criterion names readings the paper leaves open. All are shown in the notebook.
+- claim: t2-session-order-by-stimulation
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:t2-session-order-by-stimulation
+  notes: Session order x Stimulation, F(1, 38) = 5.61, p = .023. Main effects of Session order p = .568,
+    Block p = .378, Stimulation p = .119.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The ANOVA is computed in Python (type III sums of squares, sum-to-zero contrasts), not with afex.
+    On the authors' logs it gives the F values of Tables 2 and 3 to within 0.02, except for Lag on T2|T1
+    accuracy (432.33 against 432.11).
+- claim: t1-mean-accuracy
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:t1-mean-accuracy
+  measured: 81.88
+  notes: 81.9% (by participant 64.2 to 96.5%). It is 81.8% when T1 is taken from every trial with a T1
+    code.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+- claim: t1-lag-effect
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:t1-lag-effect
+  notes: F(1, 38) = 28.62, p = 4.4e-06. T1 accuracy is 0.807 at lag 3 and 0.830 at lag 8, a difference
+    of 0.023, and lower at lag 3 in 33 of 40 participants.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The ANOVA is computed in Python (type III sums of squares, sum-to-zero contrasts), not with afex.
+    On the authors' logs it gives the F values of Tables 2 and 3 to within 0.02, except for Lag on T2|T1
+    accuracy (432.33 against 432.11).
+- claim: t1-block-effect
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:t1-block-effect
+  notes: F(1.87, 70.95) = 6.51, p = .003. T1 accuracy is 0.833 at baseline, 0.814 during and 0.809 after
+    tDCS, so both readings hold.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The ANOVA is computed in Python (type III sums of squares, sum-to-zero contrasts), not with afex.
+    On the authors' logs it gives the F values of Tables 2 and 3 to within 0.02, except for Lag on T2|T1
+    accuracy (432.33 against 432.11).
+  - The criterion names readings the paper leaves open. All are shown in the notebook.
+- claim: t1-decrease-across-sessions
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:t1-decrease-across-sessions
+  notes: F(1, 38) = 11.11, p = .002. Mean T1 accuracy is 0.837 in the first and 0.801 in the second session,
+    lower in the second in 30 of 40 participants.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The ANOVA is computed in Python (type III sums of squares, sum-to-zero contrasts), not with afex.
+    On the authors' logs it gives the F values of Tables 2 and 3 to within 0.02, except for Lag on T2|T1
+    accuracy (432.33 against 432.11).
+- claim: t1-no-group-tdcs-effect
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:t1-no-group-tdcs-effect
+  notes: Block x Stimulation, F(1.93, 73.45) = 0.24, p = .776. Block x Stimulation x Lag, F(1.86, 70.75)
+    = 0.30, p = .724. Main effect of Stimulation p = .983, not judged.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The ANOVA is computed in Python (type III sums of squares, sum-to-zero contrasts), not with afex.
+    On the authors' logs it gives the F values of Tables 2 and 3 to within 0.02, except for Lag on T2|T1
+    accuracy (432.33 against 432.11).
+- claim: t1-order-block-stimulation
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:t1-order-block-stimulation
+  notes: F(1.93, 73.45) = 10.05, p = .0002, generalized eta squared .007.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The ANOVA is computed in Python (type III sums of squares, sum-to-zero contrasts), not with afex.
+    On the authors' logs it gives the F values of Tables 2 and 3 to within 0.02, except for Lag on T2|T1
+    accuracy (432.33 against 432.11).
+- claim: fig4-no-correlation-tdcs
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:fig4-no-correlation-tdcs
+  measured: 0.0726
+  notes: r(37) = .07, p = .661, 95% CI -.25 to .38. It is positive and within tolerance but does not round
+    to the printed .02. With the authors' logs r = .02, p = .888. The difference is spread over many participants.
+    Leaving out one participant at a time, r runs from -.06 to .14 and p stays above .39.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+- claim: fig4-no-correlation-post
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:fig4-no-correlation-post
+  measured: 0.091
+  notes: r(37) = .09, p = .582, 95% CI -.23 to .40. With the authors' logs r = .08, p = .611.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+- claim: no-signal-inconsistent
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:no-signal-inconsistent
+  notes: The 95% CI is -.25 to .38 with n = 39 and -.24 to .38 with n = 40. Both include 0 and exclude
+    -.45.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The interval uses n = 39, as the paper's code does (M5). The text gives 40, shown as a variant.
+- claim: study1-negative-correlation
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:study1-negative-correlation
+  measured: -0.4454
+  notes: r(31) = -.445, p = .0094, 95% CI -.68 to -.12, from 34 participants. Not a test of the dataset,
+    which does not hold study 1.
+- claim: equivalence-inferiority
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:equivalence-inferiority
+  measured: 0.2673
+  notes: r33% = .267, one-sided p = .019, 90% CI -.20 to .33. The paper prints p = .038, and the authors'
+    logs give .037. With n of 34 and 40, r33% = .263 and p = .019.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - Sample sizes are 33 and 39, as in the paper's code (M5). The variant with 34 and 40, the numbers in
+    the text, is shown.
+  - Computed in Python from the formulas of the R package the paper used, not with the package.
+- claim: prediction-interval
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:prediction-interval
+  measured: [-0.8243, -0.052]
+  notes: The 95% PI is -.824 to -.052, and the study 2 correlation of .073 is outside. With n of 34 and
+    40 it is -.819 to -.058. The bounds rest on study 1 (OSF) and the sample sizes, not on the dataset's
+    values.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - Sample sizes are 33 and 39, as in the paper's code (M5). The variant with 34 and 40, the numbers in
+    the text, is shown.
+  - Computed in Python from the formulas of the R package the paper used, not with the package.
+  - The correlation of study 1 comes from the study 1 data on OSF.
+- claim: replication-bayes-factor
+  outcome: partially_reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:replication-bayes-factor
+  measured: 13.6
+  notes: BF0r = 13.6, outside the tolerance (8.69 to 10.63) and above 3, in the paper's direction and
+    stronger. The difference comes from the dataset's side. The study 2 correlation is .073 from the event
+    codes and .023 from the authors' logs, and with the latter the same code gives 9.81. The study 1 correlation
+    is the printed one. The cause is the trials without an answer code. With n of 34 and 40 BF0r is 14.6.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - Sample sizes are 33 and 39, as in the paper's code (M5). The variant with 34 and 40, the numbers in
+    the text, is shown.
+  - Computed in Python from the formulas of the R package the paper used, not with the package.
+  - The correlation of study 1 comes from the study 1 data on OSF.
+- claim: meta-analysis
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:meta-analysis
+  measured: -0.1762
+  notes: r = -.18, 95% CI -.40 to .06, p = .148. The paper prints -.20, -.42 to .04 and .094. The authors'
+    logs give -.20, -.42 to .04 and .096. With n of 34 and 40 p = .140.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - Sample sizes are 33 and 39, as in the paper's code (M5). The variant with 34 and 40, the numbers in
+    the text, is shown.
+  - Computed in Python from the formulas of the R package the paper used, not with the package.
+  - The correlation of study 1 comes from the study 1 data on OSF.
+- claim: pooled-correlation
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:pooled-correlation
+  measured: -0.1555
+  notes: r(71) = -.16 over 74 participants, 95% CI -.37 to .08 (n = 73). It is smaller in size than the
+    study 1 correlation (-.45) and than the meta-analytic estimate (-.18). The authors' logs give -.18.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The interval uses n = 73, as the paper's code does. With 74 it is the same to two decimals (-.37 to
+    .08).
+- claim: pooled-lag3-comparable
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:pooled-lag3-comparable
+  measured: [0.654, 0.6374]
+  notes: Only reading (b), both lags together, matches, with M = 0.654 (SD 0.260) in study 1 and 0.637
+    (SD 0.242) in study 2. The printed numbers are therefore not lag 3 accuracy. At lag 3 alone, reading
+    (a), the means are 0.428 (SD 0.151) and 0.445 (SD 0.175), 0.017 apart, so the studies are close there
+    too. Measured values are those of reading (b).
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The paper says lag 3, but its numbers match only the mean over both lags. Both readings are shown.
+- claim: fig5-larger-spread-study1
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:fig5-larger-spread-study1
+  notes: SD of the change scores, study 1 against study 2, is 0.110 and 0.085 for the anodal session and
+    0.103 and 0.079 for the cathodal one. The range is 0.434 and 0.380, and 0.481 and 0.387. Both readings
+    hold in both sessions.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+  - The criterion names readings the paper leaves open. All are shown in the notebook.
+- claim: overall-not-replicated
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:overall-not-replicated
+  notes: All six decisions hold. Study 2 correlation p = .661, inferiority p = .019, r outside the prediction
+    interval, BF0r 13.6 above 1, meta-analysis p = .148, pooled 95% CI -.37 to .08.
+  deviations:
+  - Behaviour is read from the event codes of the EEG files, not from the task logs the paper used. A
+    trial counts when both of its answers have a code, as the task program writes a line once both answers
+    are given (M1). 293 answered trials of the logs are left out for lack of a code.
+- claim: s1-side-effects
+  outcome: reproduced
+  notebook: reproduce_reteig_2022.ipynb
+  output: claim:s1-side-effects
+  measured: [35, 38]
+  notes: Tingling was reported in 35 of 46 anodal and 38 of 43 cathodal sessions, the highest count in
+    both. Pain (5 and 6), dizziness (3 and 3) and nausea (3 and 2) are the three lowest. Not a test of
+    the dataset, which does not hold the questionnaire.
+findings:
+- kind: data_missing
+  statement: 311 of 51144 letter streams (0.6%) lack the code for one or both answers, in 223 of 264 blocks.
+    200 of them are the last stream of their block and 111 come earlier. In the 240 blocks analysed the
+    authors' task logs hold 293 more answered trials than the event codes. The dataset does not mention
+    it. Means and ANOVAs barely change, but the correlation between the effects of anodal and cathodal
+    tDCS is .07 from the codes and .02 from the logs.
+  severity: minor
+  notebook: reproduce_reteig_2022.ipynb
+  output: finding-missing-answer-codes
+- kind: data_missing
+  statement: The recording of sub-39, ses-anodalpre, starts after the task did. It has no start code and
+    lacks the first 37 of 199 trials in the authors' task log, in the source BDF file as well as in the
+    event file. The event file of sub-23, ses-cathodaltDCS, lacks two trials that are in the log. Neither
+    is noted in the README.
+  severity: minor
+  notebook: reproduce_reteig_2022.ipynb
+  output: finding-recording-starts-late
+- kind: data_missing
+  statement: sub-07, ses-cathodalpost, has no BIDS files, as the README says. Its source file sourcedata/S07/S07_2D_post.bdf
+    can be read, and its Status channel gives 224 letter streams, as many as the authors' task log.
+  severity: minor
+  notebook: reproduce_reteig_2022.ipynb
+  output: finding-block-without-bids-files
+- kind: metadata_error
+  statement: acq_time in the sessions files is wrong for sub-04, ses-anodalpre (2015-05-18, where the
+    source recording's header says 2015-02-24) and for sub-22, ses-cathodalpre (18:02, after the two later
+    blocks, where the header says 15:40). In the other sessions it is a median of about 21 minutes after
+    the start time in the source header, so it is near the end of a recording and not its start.
+  severity: minor
+  notebook: reproduce_reteig_2022.ipynb
+  output: finding-acq-time
+- kind: selection_undocumented
+  statement: The dataset holds 47 of the 48 participants (S14 is absent) and does not mark the seven who
+    are not in the paper's sample of 40. Six of them have one visit. sub-03 has both visits, though the
+    paper says those excluded were excluded after the first session, and can be told apart only by its
+    T1 accuracy of 53% at the first visit. The README counts 40 participants with complete data, where
+    41 have both visits.
+  about: data
+  severity: minor
+  notebook: reproduce_reteig_2022.ipynb
+  output: finding-exclusions-not-marked
+- kind: metadata_insufficient
+  statement: dataset_description.json does not name the paper. HowToAcknowledge reads 'Please cite this
+    paper [FIXME] PUBLICATION LINK HERE' in place of a reference.
+  severity: minor
+  notebook: reproduce_reteig_2022.ipynb
+  output: finding-paper-link-missing
+- kind: paper_inconsistency
+  statement: The Results give T2|T1 accuracy 'at lag 3' as 0.65 (SD 0.26) in study 1 and 0.64 (SD 0.24)
+    in study 2. These are the means over both lags. At lag 3 alone they are 0.43 and 0.45, in line with
+    Table 1.
+- kind: paper_inconsistency
+  statement: The Results explain the Session order x Stimulation x Lag interaction, which has no Block
+    factor, by lag 3 accuracy improving and lag 8 accuracy declining from the first to the second session.
+    Averaged over the three blocks lag 8 accuracy rises by 0.005. It falls only in the baseline block,
+    by 0.003.
+- kind: code_mismatch
+  statement: The text gives the sample sizes of the replication statistics as 34 and 40. The paper's code
+    enters 33 and 39, one less for the covariate. No conclusion depends on it.
