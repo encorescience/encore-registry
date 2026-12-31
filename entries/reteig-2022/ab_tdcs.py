@@ -11,7 +11,8 @@ Where the methods come from (M1 to M6 are in the head of claims/reteig-2022.yaml
 paper and its code, github.com/lcreteig/AB-tDCS at 0afabfbe0e078c357c4538c9b9f8dc3780ad12d0):
 
 - Accuracy, `cells`: M1. A trial counts when both answers have a code, as the task program writes
-  a line once both answers are given.
+  a line once both answers are given (task/mainTask.sce, lines 341 to 408). The shares are those of
+  load_data_study2 (src/func/behavioral_analysis.R, lines 62 to 70).
 - `anova`: M2. Type III sums of squares, sum-to-zero contrasts, Greenhouse-Geisser correction,
   generalized eta squared with every factor manipulated (the afex defaults).
 - `change_scores`, `partial_correlation`, `fisher_ci`: M3 and M4.
@@ -19,21 +20,28 @@ paper and its code, github.com/lcreteig/AB-tDCS at 0afabfbe0e078c357c4538c9b9f8d
 - `inferiority_p`: the lower bound of TOSTr (R package TOSTER), Fisher z, one-sided.
 - `prediction_interval`, `replication_bf0r`, `meta_analysis`: the claims prediction-interval,
   replication-bayes-factor and meta-analysis. The densities are those of osf.io/v7nux
-  (estimationPosteriorU, repPosteriorU) with its default uniform prior.
+  (estimationPosteriorU, lines 132 to 137, and repPosteriorU, lines 176 to 182) with its default
+  uniform prior (priorRho with alpha = 1, lines 18 to 23).
+- `study1_cells`: the columns and codes of the study 1 file, as its codebook gives them (README.md of
+  the OSF data folder; src/func/load_data.Rmd, lines 61 to 81) and as format_study2 reads them
+  (src/func/behavioral_analysis.R, lines 94 to 107).
+- `align`: not from the paper. It serves only the check of the event codes against the task logs.
 - Polarity codes of the source files and OSF logs: B anodal and D cathodal up to S21, D anodal and
   I cathodal from S22 (sourcedata/README of the dataset).
 
 Outside data come from the authors' OSF project (doi:10.17605/OSF.IO/Y6HSF, component rju7f), each
 file at its version 1: the study 1 accuracies, the side effect questionnaire, and the task logs of
-study 2, which serve only to check the event codes.
+study 2, which serve only to check the event codes and the exclusions.
 """
 
 from __future__ import annotations
 
+import hashlib
 import io
 import itertools
 import re
 import time
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -46,6 +54,7 @@ OSF = "https://files.osf.io/v1/resources/rju7f/providers/osfstorage/"
 OFFSET = 61440
 BLOCKS, STIMS, LAGS = ["pre", "tDCS", "post"], ["anodal", "cathodal"], [3, 8]
 KEYS = ["sub", "stim", "block"]
+LOG_NAME = re.compile(r"AB_S\d+_\d([BDI])_(pre|tDCS|post)\d*\.txt")
 _http = requests.Session()
 
 
@@ -148,6 +157,40 @@ def complete(t: pd.DataFrame) -> pd.DataFrame:
     return t[t["T1"].notna() & t["T2"].notna()]
 
 
+def align(coded: pd.DataFrame, log: pd.DataFrame) -> list[tuple]:
+    """Pair the letter streams of a block with the lines of its task log, in order, at least cost.
+
+    A stream or line with no partner costs 10, and so does a pair that differs in lag, T1 or T2. An
+    answer without a code differs from nothing. An unlogged stream costs 9 at the start or end of a log
+    file, where the task program was started or stopped. This only decides between places that are
+    otherwise equal, when neighbouring trials look the same. Returns (stream, line, differs), with None
+    for a missing partner.
+    """
+    a, b = (t[["lag", "T1", "T2"]].to_numpy(float) for t in (coded, log))
+    differs = ((a[:, None] != b[None]) & ~np.isnan(a)[:, None]).any(axis=2).astype(int)
+    n, m = differs.shape
+    file = log["file"].to_numpy()
+    skip = np.where(np.r_[True, file[1:] != file[:-1], True], 9, 10)
+    cost, steps = np.zeros((n + 1, m + 1), int), 10 * np.arange(m + 1)
+    cost[0] = steps
+    for i in range(n):
+        best = cost[i] + skip
+        best[1:] = np.minimum(best[1:], cost[i, :-1] + 10 * differs[i])
+        cost[i + 1] = np.minimum.accumulate(best - steps) + steps
+    pairs, i, j = [], n, m
+    while i or j:
+        if i and cost[i, j] == cost[i - 1, j] + skip[j]:
+            i -= 1
+            pairs.append((i, None, False))
+        elif i and j and cost[i, j] == cost[i - 1, j - 1] + 10 * differs[i - 1, j - 1]:
+            i, j = i - 1, j - 1
+            pairs.append((i, j, bool(differs[i, j])))
+        else:
+            j -= 1
+            pairs.append((None, j, False))
+    return pairs[::-1]
+
+
 # --- the authors' OSF project ---------------------------------------------------
 
 def _osf_folder(path: str, tries: int = 7) -> list[dict]:
@@ -164,51 +207,76 @@ def osf_text(item: dict, tries: int = 12) -> str:
     return get(OSF + item["path"].lstrip("/") + "?version=1", tries).text
 
 
+def _unzip(content: bytes, items: list[dict]) -> dict[str, str]:
+    """The files of a zipped OSF folder that are at version 1 and have the listed sha256."""
+    archive = zipfile.ZipFile(io.BytesIO(content))
+    held = {n.rsplit("/", 1)[-1]: n for n in archive.namelist()}
+    out = {}
+    for item in items:
+        data = archive.read(held[item["name"]]) if item["name"] in held else b""
+        if item["extra"]["version"] == 1 and hashlib.sha256(data).hexdigest() == item["extra"]["hashes"]["sha256"]:
+            out[item["name"]] = data.decode()
+    return out
+
+
 def osf_logs(listing: dict, subjects, minutes: float = 12) -> tuple[pd.DataFrame, list]:
     """The task logs of study 2, and the blocks whose log could not be fetched.
 
-    Files of one block are joined, as the paper's loader does. OSF limits the rate of requests, so
-    this waits and asks again, for at most `minutes` in all. The logs only check the dataset, so a
+    Files of one block are joined, as the paper's loader does, and `file` tells them apart. OSF limits
+    the rate of requests, so each participant's folder is read as one zip file, whose files are checked
+    against the listed sha256. A file that fails the check is asked for on its own, at version 1. A
+    refused request is made again, for at most `minutes` in all. The logs only check the dataset, so a
     log that cannot be had does not stop the run.
     """
     deadline = time.time() + minutes * 60
 
-    def patient(function, item):
+    def patient(function, *args):
         while time.time() < deadline:
             try:
-                return function(item, 1)
-            except OSError:
+                return function(*args)
+            except (OSError, zipfile.BadZipFile):
                 time.sleep(4)
         return None
 
-    names = [f"S{s:02d}" for s in sorted(subjects)]
+    def folder(s):
+        path = listing[f"S{s:02d}"]["path"]
+        items = patient(_osf_folder, path, 1)
+        if items is None:
+            return None
+        items = sorted((a for a in items if LOG_NAME.fullmatch(a["name"])), key=lambda a: a["name"])
+        texts = patient(lambda: _unzip(get(OSF + path.lstrip("/") + "?zip=", 1).content, items)) or {}
+        return [(a["name"], texts.get(a["name"]) or patient(osf_text, a, 1)) for a in items]
+
+    subjects, found, texts, missing = sorted(subjects), [], [], []
     with ThreadPoolExecutor(4) as pool:
-        folders = list(pool.map(lambda n: patient(_osf_folder, listing[n]["path"]), names))
-        found, missing = [], []
-        for s, items in zip(sorted(subjects), folders):
-            if items is None:
+        for s, logs in zip(subjects, pool.map(folder, subjects)):
+            if logs is None:
                 missing += [(s, stim, block) for stim in STIMS for block in BLOCKS]
-            for item in sorted(items or [], key=lambda a: a["name"]):
-                m = re.fullmatch(r"AB_S\d+_\d([BDI])_(pre|tDCS|post)\d*\.txt", item["name"])
-                if m:
-                    anodal = "B" if s <= 21 else "D"
-                    found.append(((s, "anodal" if m[1] == anodal else "cathodal", m[2]), item))
-        texts = list(pool.map(lambda f: patient(osf_text, f[1]), found))
+            for name, text in logs or []:
+                m = LOG_NAME.fullmatch(name)
+                anodal = "B" if s <= 21 else "D"
+                found.append(((s, "anodal" if m[1] == anodal else "cathodal", m[2]), name))
+                texts.append(text)
     missing += [block for (block, _), text in zip(found, texts) if text is None]
     parts = []
-    for (block, _), text in zip(found, texts):
+    for number, ((block, _), text) in enumerate(zip(found, texts)):
         if block in missing:
             continue
         d = pd.read_csv(io.StringIO(text), sep="\t")
         if len(d):
             parts.append(pd.DataFrame({"sub": block[0], "stim": block[1], "block": block[2],
                                        "lag": d.lag.astype(int), "T1": d.T1acc.astype(float),
-                                       "T2": d.T2acc.astype(float)}))
+                                       "T2": d.T2acc.astype(float), "file": number}))
     return pd.concat(parts, ignore_index=True), sorted(set(missing))
 
 
 def study1_cells(text: str) -> tuple[pd.DataFrame, pd.Series]:
-    """Study 1, T2|T1 accuracy per cell on trials without a prime, and the session order (1 or 2)."""
+    """Study 1, T2|T1 accuracy per cell on trials without a prime, and the session order.
+
+    Columns are named block, polarity, target, lag, prime. Blocks: v before, t during, n after tDCS.
+    Polarity: b anodal, d cathodal. Target NB is T2|T1 accuracy. NP is no prime. First_Session is 1
+    for anodal first and 2 for cathodal first. Sources in the head of this file.
+    """
     d = pd.read_csv(io.StringIO(text), sep="\t", decimal=",").set_index("fileno")
     parts = [pd.DataFrame({"sub": d.index, "stim": stim, "block": block, "lag": lag,
                            "T2T1": d[f"{b}{s}_NB_{lag}_NP"].to_numpy()})

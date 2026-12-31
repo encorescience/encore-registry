@@ -21,20 +21,21 @@ reasoning and the differences from the paper's method.
 
 The Bayes factor differs because 0.6% of the trials have no answer code in the event files. That moves
 the correlation of study 2 from .02 to .07, and the Bayes factor changes fast with it. With the
-authors' own task logs the same code gives 9.81.
+authors' own task logs the same code gives 9.81. So this outcome reflects the archived data and is not a
+failure of the paper's analysis.
 
 Checks made: the event codes against the task's timing and against the authors' task logs, trial by
-trial (no trial with both codes disagrees); the polarity and order of the visits across four sources; the
+trial (no trial that both hold with both answers disagrees); the polarity and order of the visits across four sources; the
 paper's exclusion rule, which keeps the paper's 40 participants; and the sample's sex and age.
 
 Data from outside the dataset come from the authors' OSF project,
 [doi:10.17605/OSF.IO/Y6HSF](https://doi.org/10.17605/OSF.IO/Y6HSF): the accuracies of study 1, the side
-effect questionnaire, and the task logs of study 2, which only check the event codes.
+effect questionnaire, and the task logs of study 2, which only check the event codes and the exclusions.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/reteig-2022-01.yaml`](../../attempts/reteig-2022-01.yaml).
 
-- `reproduce_reteig_2022.ipynb`: the analysis. It takes about eight minutes, six of them for the task
-  logs, as OSF limits the rate of requests.
+- `reproduce_reteig_2022.ipynb`: the analysis. It takes about three minutes, most of them for the
+  task logs, as OSF limits the rate of requests.
 - `ab_tdcs.py`: reading the event codes (from the event files, or from the Status channel of a source
   BDF file), the accuracies, the ANOVA and the replication statistics.
