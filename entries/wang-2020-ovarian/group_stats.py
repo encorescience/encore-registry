@@ -15,7 +15,7 @@ from scipy import ndimage as ndi
 from scipy import stats
 from scipy.special import gamma, gammaln
 
-from midbrain_fc import GRID, SHAPE, grid_xyz
+from midbrain_fc import GRID, SHAPE, grid_xyz, masks
 
 EDGE = ndi.generate_binary_structure(3, 2)      # 18 neighbours, as spm_clusters
 
@@ -30,13 +30,13 @@ def group_test(d, v):
 
 
 def correlation(x, y, control=None):
-    """Pearson r and p, or partial with one control variable (n - 3 degrees of freedom)."""
+    """Pearson r and p, or partial with control variables (each takes one degree of freedom)."""
     x, y = np.asarray(x, float), np.asarray(y, float)
     df = len(x) - 2
     if control is not None:
         Z = np.column_stack([np.ones(len(x)), control])
         x, y = (v - Z @ np.linalg.lstsq(Z, v, rcond=None)[0] for v in (x, y))
-        df -= 1
+        df -= Z.shape[1] - 1
     r = np.corrcoef(x, y)[0, 1]
     t = r * np.sqrt(df / (1 - r ** 2))
     return r, 2 * stats.t.sf(abs(t), df)
@@ -48,7 +48,7 @@ def moderation(d, y, at=(7.210, 100.965, 220.105, 339.244)):
     m = sm.OLS(np.asarray(y, float), X).fit()
     cond = pd.DataFrame([dict(PROG=v, effect=c.effect.item(), t=c.tvalue.item(), p=float(c.pvalue))
                          for v in at for c in [m.t_test(np.array([0, 1, 0, v]))]])
-    return dict(b_E2=m.params[1], p_E2=m.pvalues[1], b_int=m.params[3], F=m.tvalues[3] ** 2, p=m.pvalues[3],
+    return dict(b_E2=m.params[1], p_E2=m.pvalues[1], b_int=m.params[3], se_int=m.bse[3], F=m.tvalues[3] ** 2, p=m.pvalues[3],
                 df=int(m.df_resid), conditional=cond)
 
 
@@ -130,7 +130,13 @@ def cluster_table(t, e, df, mask, p_voxel=0.001):
                              peak_T=float(vol[pk]), x=int(xyz[(0,) + pk]), y=int(xyz[(1,) + pk]), z=int(xyz[(2,) + pk])))
     T = pd.DataFrame(rows, columns=["sign", "label", "k", "p_fwe", "peak_T", "x", "y", "z"])
     T["sig"] = T.p_fwe < 0.05
-    return T.sort_values("p_fwe").reset_index(drop=True), maps, dict(fwhm_mm=fwhm * 3, resels=R[3], u=u, df=df, t=vol)
+    return T.sort_values("p_fwe").reset_index(drop=True), maps, dict(fwhm_mm=fwhm * 3, resels=R, u=u, df=df, t=vol)
+
+
+def extent_needed(info):
+    """Smallest cluster whose parametric corrected p is below 0.05."""
+    k = np.arange(1, 1000)
+    return int(k[extent_p(k, info["u"], info["df"], info["resels"], info["fwhm_mm"] / 3) < 0.05][0])
 
 
 def at_printed(table, maps, sign, peaks, radius=6.0):
@@ -143,11 +149,12 @@ def at_printed(table, maps, sign, peaks, radius=6.0):
 
 
 def in_regions(table, maps, sign, regions, atlas):
-    """Significant clusters of this sign with a voxel in one of the named AAL regions."""
+    """Significant clusters of this sign that lie in the named AAL regions: their peak, or at least half of their voxels,
+    is inside. (One shared voxel would also count clusters that belong to a neighbouring region.)"""
     lab, names = atlas
-    want = [k for k, v in names.items() if v in regions]
-    hit = set(np.unique(maps[sign][np.isin(lab, want)])) - {0}
-    return table[(table.sign == sign) & table.sig & table.label.isin(hit)]
+    inside = np.isin(lab, [k for k, v in names.items() if v in regions])
+    own = table[(table.sign == sign) & table.sig]
+    return own[[bool(inside[maps[sign] == c.label].mean() >= .5 or value_at(inside, (c.x, c.y, c.z))) for c in own.itertuples()]]
 
 
 def value_at(vol, xyz):
@@ -157,14 +164,15 @@ def value_at(vol, xyz):
 
 # ---------------------------------------------------------------- the readings, run together
 
-LEAD = "44"
+LEAD = "44"                                     # deciding where a claim needs the front of the brain
+BACK = "47 (cut runs kept)"                     # deciding where all printed places have signal in the cut runs too
 CUT = ["sub-117", "sub-121", "sub-238"]         # defacing removed part of the brain (shown in the notebook)
 PAIR = ["sub-223", "sub-232"]                   # one recording under two women (shown in the notebook)
 
 
 def subsets(d):
-    """Which participants the image analyses use. The deciding one leaves out the three runs with part of the brain cut
-    away, and both women of the duplicated recording, as it cannot be told whose it is. The others are shown beside it."""
+    """Which participants the image analyses use. The deciding sample leaves out both women of the duplicated recording, as
+    it cannot be told whose it is, and, where a claim needs a part of the brain they lack, the three cut runs."""
     s = d["sub"]
     return {LEAD: d[~s.isin(CUT + PAIR)], "45 (pair as 223)": d[~s.isin(CUT + ["sub-232"])],
             "45 (pair as 232)": d[~s.isin(CUT + ["sub-223"])], "47 (cut runs kept)": d[~s.isin(PAIR)], "49 (all files)": d}
@@ -188,16 +196,53 @@ def two_groups(R, d, norm, seed, cov, mask, p_voxel):
     return cluster_table(t, e, df, mask, p_voxel)
 
 
-def readings(d, hormone=None):
+def common_mask(R, d, norm):
+    """Analysis mask of a sample: SPM's brain prior where every participant of the sample has signal, as SPM's implicit
+    mask. With a cut run in the sample, the part of the brain it lacks is outside the mask."""
+    return masks()["brain"] & np.all([R[s][norm]["covered"] for s in d["sub"]], 0)
+
+
+def readings(d, hormone=None, lead=LEAD):
     """Every combination of O1 (voxel threshold), O2 (normalisation), O3 (covariates; hormones only) and of the
-    participants used, the deciding one (claims file, D1) first; and the 0.01 to 0.08 Hz variant (O6)."""
+    participants used, the deciding one (claims file, D1, with the sample `lead`) first; then variants of the deciding one:
+    the 0.01 to 0.08 Hz filter (O6), spheres of 27 voxels, and the global signal partialled out."""
     covs = {"age + other hormone": ["age", {"PROG": "E2", "E2": "PROG"}[hormone]], "age": ["age"]} if hormone else {
         "age": ["age"]}
-    out = [dict(n=n, d=s, norm=norm, p=p, covariates=c, cov=v, band="main")
-           for n, s in subsets(d).items() for norm in "abc" for p in (0.001, 0.005) for c, v in covs.items()]
+    S = subsets(d)
+    out = [dict(n=n, d=S[n], norm=norm, p=p, covariates=c, cov=v, band="main")
+           for n in sorted(S, key=lambda n: n != lead) for norm in "abc" for p in (0.001, 0.005) for c, v in covs.items()]
     first = next(iter(covs))
-    return out + [dict(n=LEAD, d=subsets(d)[LEAD], norm="a", p=0.001, covariates=first, cov=covs[first],
-                       band="0.01-0.08")]
+    return out + [dict(n=lead, d=S[lead], norm="a", p=0.001, covariates=first, cov=covs[first], band=b)
+                  for b in ("0.01-0.08", "27 voxels", "no global")]
+
+
+def _null_extents(args):
+    """Largest cluster of one sign in each of n random reorderings of the residuals (Freedman and Lane 1983)."""
+    Y, X, mask, sign, u, seed, n = args
+    rng = np.random.default_rng(seed)
+    Z = X[:, 1:]
+    E = (Y - Z @ (np.linalg.pinv(Z) @ Y)).astype(np.float32)
+    total, df = (E ** 2).sum(0), len(X) - np.linalg.matrix_rank(X)
+    Qz = np.linalg.qr(Z)[0]
+    x = X[:, 0] - Qz @ (Qz.T @ X[:, 0])
+    Q = np.column_stack([x / np.linalg.norm(x), Qz]).astype(np.float32)
+    vol, out = np.zeros(SHAPE, bool), []
+    for _ in range(n):
+        b = Q[rng.permutation(len(X))].T @ E                 # reordering the design is the same as reordering the residuals
+        t = b[0] / np.sqrt((total - (b ** 2).sum(0)).clip(1e-12) / df)
+        vol[mask] = sign * t > u
+        out.append(np.bincount(ndi.label(vol, structure=EDGE)[0].ravel())[1:].max(initial=0))
+    return np.array(out)
+
+
+def permutation_extent(jobs, n=400, workers=4):
+    """Null distributions of the largest cluster for each job (Y, X with the tested variable first, mask, sign, u, seed),
+    under the seed and the seed plus 1000 to 4000. A check on the parametric correction, with no assumption on smoothness."""
+    import multiprocessing as mp
+    tasks = [(Y, X, m, sign, u, seed + 1000 * i, n) for Y, X, m, sign, u, seed in jobs for i in range(5)]
+    with mp.get_context("spawn").Pool(workers) as pool:
+        out = pool.map(_null_extents, tasks, chunksize=1)
+    return [out[5 * i:5 * i + 5] for i in range(len(jobs))]
 
 
 def describe(rows, atlas, limit=6):

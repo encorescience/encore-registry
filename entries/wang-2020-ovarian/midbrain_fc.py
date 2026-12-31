@@ -48,7 +48,9 @@ GRID = np.array([[-3., 0, 0, 90], [0, 3, 0, -126], [0, 0, 3, -72], [0, 0, 0, 1]]
 SHAPE = (61, 73, 61)
 SEEDS = {"VTA": (0, -15, -12), "R SN": (12, -12, -12), "L SN": (-12, -12, -12)}
 TARGETS = {"L OFC": (-3, 51, -6), "R dlPFC": (45, 42, 27)}
-BANDS = {"main": (0.001, 0.08), "0.01-0.08": (0.01, 0.08)}
+# The deciding series and its variants: another filter band, smaller spheres, and the global signal partialled out. The
+# paper names no global signal regression; the last is a check on how specific an effect is, not a reading of the paper.
+BANDS = {"main": (0.001, 0.08), "0.01-0.08": (0.01, 0.08), "27 voxels": (0.001, 0.08), "no global": (0.001, 0.08)}
 
 
 # ---------------------------------------------------------------- reading
@@ -116,9 +118,11 @@ def masks():
                 wide=ndi.binary_dilation(p["brain"] > 0.5, iterations=3))
 
 
-def sphere(centre, radius=6.0):
+def sphere(centre, radius=6.0, edge=True):
+    """Voxels within the radius: 33 of the 3 mm grid, or 27 without those whose centre is exactly at 6 mm (edge=False).
+    The paper prints 28, which no sphere centred on a voxel of this grid holds."""
     d = np.linalg.norm(grid_xyz() - np.array(centre, float)[:, None], axis=0)
-    return (d <= radius + 1e-6).reshape(SHAPE)
+    return (d <= radius + 1e-6 if edge else d < radius - 1e-6).reshape(SHAPE)
 
 
 @functools.lru_cache
@@ -393,13 +397,19 @@ def connectivity(y, aff, M, q, xyz, bands=("main",)):
     out = dict(covered=np.zeros(SHAPE, bool), mean=np.zeros(SHAPE, np.float32), z={}, roi={})
     out["covered"][mk["wide"]], out["mean"][mk["wide"]] = covered, mean
     std = lambda a: (a - a.mean(0)) / a.std(0).clip(1e-12)
-    ball = {k: sphere(c)[mk["wide"]] & covered for k, c in {**SEEDS, **TARGETS}.items()}
     for b in bands:
+        ball = {k: sphere(c, edge=b != "27 voxels")[mk["wide"]] & covered for k, c in {**SEEDS, **TARGETS}.items()}
         F = bandpass(Y, *BANDS[b])
         S = {k: F[:, w].mean(1) if w.any() else np.full(n, np.nan) for k, w in ball.items()}   # nan: no signal there
         Fz = std(F)
+        whole = std(F[:, mk["brain"].ravel()[wide] & covered].mean(1))      # the global signal
+        rg = whole @ Fz / n
         for s in SEEDS:
-            z = np.arctanh(np.clip(std(S[s]) @ Fz / n, -0.999999, 0.999999))
+            r = std(S[s]) @ Fz / n
+            if b == "no global":                                            # partial correlation given the global signal
+                sg = whole @ std(S[s]) / n
+                r = (r - sg * rg) / np.sqrt((1 - sg ** 2) * (1 - rg ** 2)).clip(1e-6)
+            z = np.arctanh(np.clip(r, -0.999999, 0.999999))
             vol = np.zeros(SHAPE, np.float32)
             vol[mk["wide"]] = z
             out["z"][b, s] = vol
@@ -505,10 +515,10 @@ def second_pass(args):
 
 def run_all(subs, workers=4):
     """Every reading of O2 for these participants, {sub: {"a", "b", "c": connectivity, "q": motion, ...}}, the
-    template fit, and two participants again with another seed for the registrations."""
+    template fit, and one participant again with another seed for the registrations."""
     import multiprocessing as mp
     with mp.get_context("spawn").Pool(workers, maxtasksperchild=6) as pool:
-        first = pool.starmap(first_pass, [(s,) for s in subs] + [(s, REG_SEED + 1000) for s in subs[1:3]], chunksize=1)
+        first = pool.starmap(first_pass, [(s,) for s in subs] + [(s, REG_SEED + 1000) for s in subs[1:2]], chunksize=1)
         results, again = first[:len(subs)], first[len(subs):]
         gm, _, parameters, centre = group_template(results, pool)
         R = {r["sub"]: r for r in results}

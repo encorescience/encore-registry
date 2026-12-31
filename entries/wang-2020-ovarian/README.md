@@ -21,7 +21,7 @@ and resting-state fMRI of 49 women.
 | rsfc-no-group-difference | Reproduced, on an assumption |
 | tab4-prog-rsn-parietal-positive | Not reproduced, on an assumption |
 | tab4-e2-vta-ifg-negative | Reproduced, on an assumption |
-| tab4-e2-rsn-negative | Not reproduced, on an assumption |
+| tab4-e2-rsn-negative | Partially reproduced, on assumptions |
 | tab4-opposite-hormone-parietal | Not reproduced, on an assumption |
 | tab5-bas-drive-vta-reward | Not reproduced |
 | tab5-bas-reward-rsn-negative | Not reproduced |
@@ -35,12 +35,14 @@ and resting-state fMRI of 49 women.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 Two problems in the images bear on the results. sub-223 and sub-232 hold the same recording, and in sub-117, sub-121 and sub-238 part of the
-front of the brain was removed with the face. The deciding analysis of the images leaves these five out; the notebook shows the others too.
+front of the brain was removed with the face. The deciding analyses of the images leave out the first two, and the other three where a claim needs the part they lack
+(47 or 44 women); the notebook shows every sample. One outcome, tab4-e2-rsn-negative, depends on this choice.
 
 Checks made: group sizes, ages and score ranges against the paper; image dimensions, TR and run length; motion against the paper's limits; identical
-recordings; voxels without signal; alignment of every normalised image; and the effect of the registrations' random seed.
+recordings; voxels without signal; alignment of every normalised image and the place of the seeds in it; the cluster-level correction against a permutation test; whether the effects of
+estradiol are specific or general; and the effect of the registrations' random seed in one participant.
 
-- `reproduce_wang_2020_ovarian.ipynb`: the analysis, about 50 minutes on 4 CPUs, most of it preprocessing.
+- `reproduce_wang_2020_ovarian.ipynb`: the analysis, about 55 minutes on 4 CPUs, most of it preprocessing.
 - `midbrain_fc.py`: reading the snapshot, preprocessing, the three normalisations and seed connectivity.
 - `group_stats.py`: the behavioural tests, voxelwise regression and cluster inference after SPM.
 
