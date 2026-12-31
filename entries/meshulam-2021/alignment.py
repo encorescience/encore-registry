@@ -105,7 +105,7 @@ def test_between(x, score, rng, n_perm=N_PERM):
     return r, np.where(np.isfinite(r), (count + 1) / (n_perm + 1), np.nan)
 
 
-def test_within(a, score, rng):
+def test_within(a, score, rng, n_perm=N_PERM):
     """Mean over students of the correlation, across questions, of alignment a (student, question, voxel) with score
     (student, question). The null shuffles each student's scores; its mean over students is compared (Methods,
     Neural alignment to experts during the exam). Returns r, p, the p of the opposite sign, and r per student."""
@@ -113,11 +113,11 @@ def test_within(a, score, rng):
     n_s, n_q, n_v = u.shape
     each = np.einsum("sqv,sq->sv", u, y)
     z = np.arctanh(each).mean(0)
-    null_y = np.stack([[y[s][rng.permutation(n_q)] for _ in range(N_PERM)] for s in range(n_s)])
+    null_y = np.stack([[y[s][rng.permutation(n_q)] for _ in range(n_perm)] for s in range(n_s)])
     up, down = np.zeros(n_v), np.zeros(n_v)
 
     def work(c):
-        null = np.zeros((N_PERM, c.stop - c.start), np.float32)
+        null = np.zeros((n_perm, c.stop - c.start), np.float32)
         for s in range(n_s):
             null += np.arctanh(np.clip(null_y[s] @ u[s][:, c], -0.999999, 0.999999))
         null /= n_s
@@ -125,7 +125,7 @@ def test_within(a, score, rng):
         down[c] = (null <= z[c] + 1e-6).sum(0)
     _over_voxels(work, n_v)
     bad = ~np.isfinite(z)
-    p, q = ((np.where(bad, np.nan, k) + 1) / (N_PERM + 1) for k in (up, down))
+    p, q = ((np.where(bad, np.nan, k) + 1) / (n_perm + 1) for k in (up, down))
     return np.tanh(z), p, q, each
 
 
@@ -236,7 +236,9 @@ def knowledge_one(p, e, each_expert, keep, out):
         1, to class, template the mean of the other students' matrices (reading b, the code);
         2, to experts, both matrices against the expert template (the Methods);
         3, to experts, the student's matrix against the class template and the mean of the experts' matrices against
-           the expert template (the code)."""
+           the expert template (the code);
+        4, as 1 with the other students' matrices averaged through Fisher's z. The code averages them as they are
+           (np.mean, ROI_alignment_during_exam.ipynb), and so does 1; the Methods average through Fisher's z (M6)."""
     ns, nq, nv = p.shape
     total = np.zeros((nq, nv), np.float32)
     for s in range(ns):
@@ -255,9 +257,13 @@ def knowledge_one(p, e, each_expert, keep, out):
         _rows(mats[s], own, out[0, s])
         _cross(x, en, k)
         _rows(k, ex, out[2, s])
-    summed = np.zeros((nq, nq))
+    summed, zs = np.zeros((nq, nq)), np.zeros((ns, nq, nq))
     for s in range(ns):
         summed += mats[s]
+        for i in range(nq):
+            for c in range(nq):
+                zs[s, i, c] = np.arctanh(max(min(mats[s, i, c], 0.9999999), -0.9999999))
+    zall = zs.sum(0)
     zsum, n = np.zeros((nq, nq)), np.zeros(nq)
     for j in range(each_expert.shape[0]):
         _normalise(each_expert[j], x)
@@ -273,10 +279,11 @@ def knowledge_one(p, e, each_expert, keep, out):
     for s in range(ns):
         _rows(mats[s], (summed - mats[s]) / (ns - 1), out[1, s])
         _rows(mats[s], ex, out[3, s])
+        _rows(mats[s], np.tanh((zall - zs[s]) / (ns - 1)), out[4, s])
 
 
 def knowledge_roi(p, e, each_expert, keep):
-    out = np.empty((4, p.shape[0], p.shape[1]))
+    out = np.empty((5, p.shape[0], p.shape[1]))
     f = np.ascontiguousarray
     knowledge_one(f(p, np.float32), f(e, np.float32), f(each_expert, np.float32), np.asarray(keep), out)
     return out
@@ -369,7 +376,7 @@ def _light_knowledge(p, e, each_expert, keep, table, out):
                     for s in range(each_expert.shape[0]):
                         x[s, q, k] = each_expert[s, q, v]
                     b[q, k] = e[q, v]
-        r = np.empty((4, ns, nq))
+        r = np.empty((5, ns, nq))
         knowledge_one(a, b, x, keep, r)
         out[:, :, :, c] = r
 
@@ -410,7 +417,7 @@ class Searchlight:
             at = self.centre[:, None] + o[None]
             self.table = index[at[..., 0], at[..., 1], at[..., 2]]
         f = lambda a: np.ascontiguousarray(a[..., self.sel], np.float32)
-        out = np.empty((4, p.shape[0], p.shape[1], len(self)), np.float32)
+        out = np.empty((5, p.shape[0], p.shape[1], len(self)), np.float32)
         _light_knowledge(f(p), f(e), f(each_expert), np.asarray(keep), self.table, out)
         return out
 
@@ -430,7 +437,7 @@ def segment_alignment(light, patterns, students, inside_only=False):
     return out
 
 
-def stable_index(per_segment, score, rng, alpha):
+def stable_index(per_segment, score, rng, alpha, n_perm=N_PERM):
     """The stable prediction index (Methods, Power analysis across lectures): the number of segments, in order of
     showing, from which the correlation of the running mean alignment with the score is significant and stays so.
     per_segment: segment, student, voxel. Returns the index (0 when never stable), r and p after each segment."""
@@ -438,8 +445,8 @@ def stable_index(per_segment, score, rng, alpha):
     r, p = np.empty((n, nv)), np.empty((n, nv))
     state = rng.bit_generator.state
     for k in range(1, n + 1):
-        rng.bit_generator.state = state                       # the same 1000 shuffles at every step
-        r[k - 1], p[k - 1] = test_between(fisher_mean(per_segment[:k], 0), score, rng)
+        rng.bit_generator.state = state                       # the same shuffles at every step
+        r[k - 1], p[k - 1] = test_between(fisher_mean(per_segment[:k], 0), score, rng, n_perm)
     good = p < alpha
     tail = np.cumprod(good[::-1], 0).sum(0)                   # length of the significant run that reaches the end
     return np.where(tail > 0, n - tail + 1, 0), r, p

@@ -24,15 +24,23 @@ Steps for each run, and where each comes from:
    code (nan_to_num).
 
 The deposited runs hold no filler clips (README), so M3's reading (b), z-score the whole run and then trim, cannot be
-run: only reading (a) can.
+run in full: reading (a) is the main result. The Methods also leave out the first 12 s of each video ("scan data collected
+during fillers, as well as during the first 12 s of each video, were omitted from analysis"). The deposited runs still hold
+them (the notebook's cell finding-video-trim), so the first 6 TRs of each video run are dropped and the rest is z-scored
+again. Two variants are kept: the runs as deposited, and without the first 4 TRs, which matches the values the paper
+published for its students best (the notebook's cell check-published-videos).
 """
 from __future__ import annotations
 
+import ctypes
+import hashlib
 import io
 import json
 import os
+import re
 import time
 import urllib.request
+import zipfile
 
 import nibabel as nib
 import numba as nb
@@ -52,6 +60,10 @@ TF_FILES = {   # S3 object versions; their MD5 are the git-annex keys of templat
     "cortical_atlas": "atlas-HOCPA_res-2_probseg.nii.gz?versionId=N2Ltp9Y7QF4aqnC9dYAOtE7GSc4M1AJV",
 }
 TR = 2.0
+CUT = 6                                         # TRs, the first 12 s of a video (Methods, Participants and stimuli)
+VIDEO = [(0, CUT), (1, CUT), (0, 0), (0, 4)]    # versions of the video runs: (0 affine or 1 warp, TRs dropped at the start)
+SOURCE_DATA = ("https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-021-22202-3/MediaObjects/"
+               "41467_2021_22202_MOESM4_ESM.xlsx", "6e9965ab69758b6b2b61e3a761fd8d3d")      # the paper's Source Data, MD5
 ROI_FILES = {"Angular gyrus": "Angular_G", "ACC": "Cingulate-ant", "Hippocampus": "Hippocampus",
              "Posterior STG": "STG-post", "Precuneus": "Precuneous_C", "Amygdala": "Amygdala",
              "Early auditory": "Heschls_G", "Early visual": "Intracalcarine_C"}      # M2; order of the paper's Table 2
@@ -60,6 +72,8 @@ VIDEOS = [(1, 5), (2, 3), (3, 4), (4, 4), (5, 5)]           # week, number of le
 SEGMENTS = [f"wk{w}_vid{v}" for w, n in VIDEOS for v in range(1, n + 1)]
 RECAPS = [f"wk6_wk{w}recap" for w in range(1, 6)]
 EXAM = "wk6_placement"
+EXAM_SHIFT = -10                                # TRs added to the students' question times (an assumption: the notebook's
+                                                # cells finding-exam-timing-offset and -shift give its basis)
 
 
 # --- reading ------------------------------------------------------------------------------------------------------
@@ -106,6 +120,24 @@ def read_nifti(url: str):
     if np.isfinite(slope) and slope != 0 and (slope, inter) != (1.0, 0.0):      # the T1 images are stored scaled
         data = (data * np.float32(slope) + np.float32(inter)).astype(np.float32)
     return hdr, data
+
+
+def source_data():
+    """The sheets of the paper's Source Data workbook, each {row: {column letter: value}}. Used for comparison only."""
+    raw = get(SOURCE_DATA[0])
+    assert hashlib.md5(raw).hexdigest() == SOURCE_DATA[1], "the Source Data file has changed"
+    z = zipfile.ZipFile(io.BytesIO(raw))
+    read = lambda name: z.read("xl/" + name).decode()
+    words = [re.sub("<.*?>", "", s) for s in re.findall(r"<si>(.*?)</si>", read("sharedStrings.xml"), re.S)]
+    out = {}
+    for k, name in enumerate(re.findall(r'sheet name="(.*?)"', read("workbook.xml")), 1):
+        rows = {}
+        for col, row, attr, body in re.findall(r'<c r="([A-Z]+)(\d+)"(.*?)>(.*?)</c>', read(f"worksheets/sheet{k}.xml"), re.S):
+            v = re.search("<v>(.*?)</v>", body)
+            if v:
+                rows.setdefault(int(row), {})[col] = words[int(v[1])] if 't="s"' in attr else float(v[1])
+        out[name] = rows
+    return out
 
 
 def bold_name(sub, task):
@@ -244,9 +276,10 @@ def template():
     return head_img, brain_img
 
 
-def register_anatomy(files, sub, xyz, nonlinear=True):
-    """T1 to MNI for one participant. Returns the affine (MNI mm to T1 mm), the warped T1 positions of `xyz` under
-    the affine and under affine plus warp, and checks."""
+def register_anatomy(files, sub, space, nonlinear=True):
+    """T1 to MNI for one participant. Returns the affine (MNI mm to T1 mm), the T1 positions of the analysed voxels under
+    the affine and under affine plus warp, and checks, with the T1 on the 3 mm grid."""
+    xyz = space.xyz
     sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(1)
     head, brain = template()
     ses = "wk6" if sub.startswith("s2") else "wk2"         # the 1 mm T1 (README: ses-wk2 students, ses-wk6 experts)
@@ -277,6 +310,8 @@ def register_anatomy(files, sub, xyz, nonlinear=True):
     out = {"sub": sub, "affine": matrix_of(tx)}
     out["r_starts"] = [round(v[0], 3) for v in sorted(fits, key=lambda v: v[1])]
     out["r_affine"] = similarity(tx)
+    grid = to_sitk(np.zeros(space.shape), space.affine)
+    out["t1_grid"] = sitk.GetArrayFromImage(sitk.Resample(t1, grid, tx, sitk.sitkLinear, 0.0)).T
     lps = xyz * [-1, -1, 1]
     out["pos_affine"] = (np.c_[xyz, np.ones(len(xyz))] @ out["affine"].T)[:, :3].astype(np.float32)
     if nonlinear:
@@ -605,6 +640,13 @@ def bins(z, trs):
     return z[:n * trs].reshape(n, trs, -1).mean(1)
 
 
+def again(z):
+    """A series (time by voxel) z-scored once more, after TRs were dropped; voxels without signal stay 0."""
+    z = z - z.mean(0)
+    sd = z.std(0, ddof=1)
+    return np.divide(z, sd, out=np.zeros_like(z), where=sd > 0)
+
+
 def session_reference(data):
     """The motion reference of a session, the middle volume of its first run, and a sharper image for the registration:
     the mean of 40 volumes of that run fitted to it."""
@@ -621,9 +663,9 @@ def session_reference(data):
 
 
 def process_session(files, sub, ses, anat, space):
-    """All runs of one session. Per run: the pattern of each 30 s bin of a video, over the voxels of `space.used` for the
-    affine and over the ROI voxels for the warp; the ROI voxels' series at every TR (affine); each ROI's mean series
-    (both); for lectures also the bins of all voxels for the warp. For the exam, the whole series in place of the patterns, so that the question times can be checked."""
+    """All runs of one session. Per run: the pattern of each 30 s bin of a video, over the voxels of `space.used`, and each
+    ROI's mean series, for every version in VIDEO; the ROI voxels' series at every TR (affine, as deposited). For the exam, the series in place of the bins, so that the question times can be checked: of
+    all voxels for the affine and of the ROI voxels for the warp, with the warp's question patterns over all voxels. The registered functional reference is kept on the whole 3 mm grid, for the overlays."""
     sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(1)
     names = [t for t in SEGMENTS + RECAPS + [EXAM] if t.startswith(ses + "_") and bold_name(sub, t) in files.index]
     out, motion, m = {}, None, np.eye(4)
@@ -642,21 +684,29 @@ def process_session(files, sub, ses, anat, space):
                          for k in ("pos_affine", "pos_warp") if k in anat]
             epi_mni = np.empty(len(positions[0]), np.float32)
             _sample(np.ascontiguousarray(even), np.eye(4), positions[0], epi_mni)
+            whole = np.argwhere(np.ones(space.shape, bool))
+            to_epi = inv @ anat["affine"] @ space.affine
+            epi_grid = np.empty(len(whole), np.float32)
+            _sample(np.ascontiguousarray(even), np.eye(4), (np.c_[whole, np.ones(len(whole))] @ to_epi.T)[:, :3].astype(np.float32), epi_grid)
         else:
             shift = np.linalg.inv(hdr.get_best_affine()) @ aff      # when the grid moved within the session
             m = shift if not np.allclose(shift, np.eye(4), atol=1e-3) else m
         z, par, qc, m = preprocess_run(data, side["SliceTiming"], motion, m, positions)
         del data
         r = {"qc": {**qc, "sub": sub, "task": task, "metric": metric, "start": start, "moved_mm": moved,
-                    "read_s": t1 - t0, "work_s": time.time() - t1}, "epi": epi_mni}
-        r["roi_mean"] = [np.stack([a[:, i].mean(1) for i in space.roi_idx.values()], 1) for a in z]
-        if task in SEGMENTS:
-            r["pattern_warp"] = bins(z[1], 15)
-        z[1] = z[1][:, space.roi_union]
+                    "read_s": t1 - t0, "work_s": time.time() - t1}, "epi": epi_mni, "epi_grid": epi_grid.reshape(space.shape)}
+        means = lambda a: np.stack([a[:, i].mean(1) for i in space.roi_idx.values()], 1)
         if task == EXAM:
-            r["series"] = [a.astype(np.float16) for a in z]
+            r["roi_mean"] = [means(a) for a in z]
+            r["series"] = [z[0].astype(np.float16), z[1][:, space.roi_union].astype(np.float16)]
+            t = read_table(files, "sourcedata/exam_timing.tsv").query("participant_id == @sub").sort_values("question")
+            r["questions_warp"] = question_patterns(z[1], t.response_onset_TR, t.response_offset_TR, EXAM_SHIFT if sub < "s2" else 0)
         else:
-            r["pattern"] = [bins(a, 15) for a in z]
+            r["pattern"], r["roi_mean"] = [], []
+            for w, drop in VIDEO:
+                a = again(z[w][drop:]) if drop else z[w]
+                r["pattern"].append(bins(a, 15).astype(np.float16))
+                r["roi_mean"].append(means(a))
             r["roi_series"] = z[0][:, space.roi_union].astype(np.float16)
         out[task] = r
     return sub, ses, out
@@ -672,7 +722,7 @@ def _init(files, space, anats):
 
 
 def _anatomy(sub):
-    return register_anatomy(_STATE["files"], sub, _STATE["space"].xyz)
+    return register_anatomy(_STATE["files"], sub, _STATE["space"])
 
 
 def _session(job):
@@ -700,17 +750,18 @@ def sessions_of(files, sub):
 
 def assemble(sessions, space, students, experts):
     """The runs of every session as arrays, students first and then, for the recaps, experts; missing runs are NaN.
-    patterns[w][task]: participant, 30 s bin, voxel, for w = 0 (affine, all voxels), 1 (warp, ROI voxels) and, for
-    lectures, 2 (warp, all voxels);
-    roi_mean[w][task]: participant, TR, ROI; roi_series[task]: participant, TR, ROI voxel (affine);
-    exam[participant]: the exam's series for each w, and its ROI means. `sessions` is emptied as it is read."""
-    patterns, roi_mean, roi_series, exam, qc, epi = [{}, {}, {}], [{}, {}], {}, {}, [], {}
+    patterns[v][task]: participant, 30 s bin, voxel, and roi_mean[v][task]: participant, TR, ROI, for version v of VIDEO;
+    roi_series[task]: participant, TR, ROI voxel (affine);
+    exam[participant]: the exam's series for each w, its ROI means and the warp's question patterns; epi: each session's functional reference over the
+    analysed voxels; epi_grid: the same on the whole grid. `sessions` is emptied as it is read."""
+    patterns, roi_mean, roi_series, exam, qc, epi, epi_grid = [{} for _ in VIDEO], [{} for _ in VIDEO], {}, {}, [], {}, {}
     for (s, ses), runs in sessions.items():
-        epi[s, ses] = next(iter(runs.values()))["epi"]
+        first = next(iter(runs.values()))
+        epi[s, ses], epi_grid[s, ses] = first["epi"], first["epi_grid"]
         qc += [r["qc"] for r in runs.values()]
         if EXAM in runs:
             r = runs.pop(EXAM)
-            exam[s] = {"series": r["series"], "roi_mean": r["roi_mean"]}
+            exam[s] = {k: r[k] for k in ("series", "roi_mean", "questions_warp")}
 
     def stack(parts):
         first = next(a for a in parts if a is not None)
@@ -720,13 +771,16 @@ def assemble(sessions, space, students, experts):
         ses = task.split("_")[0]
         people = students + (experts if ses == "wk6" else [])
         runs = [sessions.get((s, ses), {}).pop(task, None) for s in people]
-        for w in (0, 1):
-            patterns[w][task] = stack([None if r is None else r["pattern"][w].astype(np.float32) for r in runs])
-            roi_mean[w][task] = stack([None if r is None else r["roi_mean"][w] for r in runs])
-        if task in SEGMENTS:
-            patterns[2][task] = stack([None if r is None else r["pattern_warp"].astype(np.float32) for r in runs])
+        for v in range(len(VIDEO)):
+            patterns[v][task] = stack([None if r is None else r["pattern"][v] for r in runs])
+            roi_mean[v][task] = stack([None if r is None else r["roi_mean"][v] for r in runs])
         roi_series[task] = stack([None if r is None else r["roi_series"] for r in runs])
-    return patterns, roi_mean, roi_series, exam, pd.DataFrame(qc), epi
+        del runs
+        try:                                            # give the freed memory back, so that both copies are never held (Linux)
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+        except (OSError, AttributeError):
+            pass
+    return patterns, roi_mean, roi_series, exam, pd.DataFrame(qc), epi, epi_grid
 
 
 def question_patterns(series, on, off, shift=0, skip=4):

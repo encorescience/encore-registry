@@ -15,7 +15,7 @@ who watched the lectures of a computer science course and took its exam in the s
 | Across the cortex, lecture alignment predicts exam score in medial areas, angular gyri, temporal and insular cortex | Not reproduced |
 | Bins of 10 s or one TR give similar, somewhat weaker correlations | Partially reproduced |
 | A temporal measure (ISC) also predicts exam score in seven ROIs | Partially reproduced |
-| In the hippocampus, prediction is stable from the fifth segment on | Reproduced |
+| In the hippocampus, prediction is stable from the fifth segment on | Not reproduced |
 | Some regions predict score from few segments, others only from all | Reproduced |
 | In recaps, alignment-to-class goes with alignment-to-experts in all eight ROIs | Partially reproduced |
 | In the exam, alignment-to-class goes with alignment-to-experts in all eight ROIs | Partially reproduced |
@@ -37,16 +37,18 @@ who watched the lectures of a computer science course and took its exam in the s
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The exam results rest on an assumption about the files. The students' deposited exam runs begin about 10 TRs after the start that the timing file counts from, so their question times are moved by 10 TRs. With the times as deposited most exam correlations are absent or negative. The notebook shows both.
+The exam results rest on an assumption about the files. The students' deposited exam runs begin about 10 TRs after the start that the timing file counts from, so their question times are moved by 10 TRs. The authors' alignment values in the paper's Source Data fit this shift best. With the times as deposited most exam correlations are absent or negative. The notebook shows both.
+
+The lecture and recap results leave out the first 12 s of each video, as the paper's Methods say. The deposited runs still hold them. This matters for the lectures: the index of the hippocampus, from which prediction is stable, is segment 17 without the 12 s and segment 5, as in the paper, with them. The authors' published values fit best when 8 s are dropped, which gives segment 10. The notebook shows all three.
 
 **What was found about the dataset.**
 
 - The students' deposited exam runs begin about 10 TRs (20 s) after the start that `exam_timing.tsv` counts from. The experts' runs do not. Used as given, the times turn the exam correlations negative or make them vanish.
 - `response_onset_TR` is the start of the question, not of the answer.
-- Neither the README nor the sidecars say whether the first 12 s of each video, which the paper leaves out, are in the runs.
+- The first 12 s of each video, which the paper leaves out, are still in the lecture and recap runs. Neither the README nor the sidecars say so.
 - The README says a T1 image was taken in every session, but s112 has none in session 6. The T1w sidecars carry the slice times of the functional images. `sourcedata/.txt` is a copy of the timing file.
 
-Checks that passed: the participants, scans, run lengths and score ranges agree with the README and the paper; the videos share a clock across participants (the best lag is 0 for 19 of 20 students in the lectures, 16 of 20 in the recaps and all experts); the images are the same as in version 1.2.0, which the paper cites.
+Checks that passed: the participants, scans, run lengths and score ranges agree with the README and the paper; the videos share a clock across most participants (the best lag is 0 for 19 of 20 students in the lectures, 16 of 20 in the recaps and all experts; one student is off by 4 TRs in the recaps); the images are the same as in version 1.2.0, which the paper cites.
 
 - `preproc.py` reads the images and does the preprocessing. Its docstring gives each step and its source.
 - `alignment.py` holds the alignment measures, the permutation tests and the searchlights.
