@@ -16,6 +16,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "ITK_GL
 import gzip
 import hashlib
 import io
+import itertools
 import re
 import time
 import zipfile
@@ -93,10 +94,32 @@ def load_nii(files, name):
 
 
 def damaged(files, name, n=200_000):
-    """True when the byte 0x20 is absent from the first 200 kB of a gzip file, where about 800 are expected."""
+    """True when the byte 0x20 is absent from the first 200 kB of a gzip file, where hundreds are expected (the
+    notebook's `finding-damaged-gzip` gives the rate in readable files)."""
     r = requests.get(files[name]["urls"][0], headers={"Range": f"bytes=0-{n - 1}"}, timeout=120)
     r.raise_for_status()
     return r.content.count(b" ") == 0
+
+
+def scan(files, name):
+    """Reads a whole file as a stream: its size, how many bytes are 0x20, and whether its MD5 is the one the archive lists."""
+    md5, spaces, size = hashlib.md5(), 0, 0
+    with requests.get(files[name]["urls"][0], stream=True, timeout=300) as r:
+        r.raise_for_status()
+        for x in r.iter_content(1 << 20):
+            md5.update(x)
+            spaces += x.count(b" ")
+            size += len(x)
+    return dict(size=size, spaces=spaces, md5_ok=md5.hexdigest() in files[name]["id"])
+
+
+def header(files, name):
+    """Shape and grid spacing (mm, and the time step in s) from the NIfTI header, which starts the file and can be
+    read in the damaged files too."""
+    r = requests.get(files[name]["urls"][0], headers={"Range": "bytes=0-19999"}, timeout=120)
+    r.raise_for_status()
+    b = zlib.decompressobj(31).decompress(r.content, 400)
+    return tuple(np.frombuffer(b[42:50], "<i2").tolist()), tuple(np.frombuffer(b[80:96], "<f4").round(2).tolist())
 
 
 # ---------------------------------------------------------------- statistics
@@ -319,7 +342,9 @@ class Coregister:
 
 def tissue_contrast(mean_epi, epi_aff, an, aff, E2T):
     """A check of the alignment that it does not optimize: grey minus white matter in the mean EPI, in units of their
-    spread, at EPI voxels that lie well inside each tissue of the T1. T2*-weighted grey matter is the brighter."""
+    spread, at EPI voxels that lie well inside each tissue of the T1. Grey matter is expected to be the brighter in
+    T2*-weighted images, but the two are close, and the difference is negative in some participants even with the
+    alignment used. So it serves to compare alignments of one participant, not to show that one is right."""
     g, w = (sample_t1(ndimage.gaussian_filter(an[k].astype(np.float32), 1), aff, E2T, epi_aff, mean_epi.shape, 1) > 0.8 for k in ("gm", "wm"))
     a, b = mean_epi[g], mean_epi[w]
     return float((a.mean() - b.mean()) / np.sqrt((a.var() + b.var()) / 2))
@@ -496,13 +521,13 @@ def subject_series(sub, files, fsavg):
             if t1 is not None:
                 from_epi = masks[0]
                 an = anats[0]
-                co = Coregister(t1, aff, an["brain"], ea, mean)     # one alignment serves the masks of every seed
+                co = Coregister(t1, aff, an["brain"], ea, mean)     # one alignment serves the masks of every seed, so its error is not in their range
                 E2T, p, spread = co.fit()
                 first_version = [ants_epi_to_t1(mean, ea, t1, aff, anats[i]["brain"], OFFSETS[i]) for i in (0, 1)]
                 w = co.w[::50]
                 far = lambda A, B: float(np.linalg.norm(nib.affines.apply_affine(A, w) - nib.affines.apply_affine(B, w), axis=1).max())
                 out["coreg"] = dict(mi=co.score(E2T), mi_header=co.score(np.eye(4)), mi_ants=[co.score(E) for E in first_version],
-                                    contrast=tissue_contrast(mean, ea, an, aff, E2T),
+                                    contrast=tissue_contrast(mean, ea, an, aff, E2T), contrast_header=tissue_contrast(mean, ea, an, aff, np.eye(4)),
                                     contrast_ants=[tissue_contrast(mean, ea, an, aff, E) for E in first_version],
                                     spread=spread, ants_apart=far(*first_version), from_header=far(E2T, np.eye(4)))
                 to_epi = lambda labels: {a: recall_mask(sample_t1(labels[a], aff, E2T, ea, mean.shape), a) for a in ATLASES}
@@ -513,6 +538,7 @@ def subject_series(sub, files, fsavg):
                 out["dice_epi_t1"] = dice(masks[0]["DK"], from_epi["DK"])
                 del anats, an, co
             out["dice_seeds"] = [min(dice(masks[0][a], m[a]) for a in ATLASES) for m in masks[1:]]
+            out["dice_pairs"] = [min(dice(a[k], b[k]) for k in ATLASES) for a, b in itertools.combinations(masks, 2)]
             union = np.logical_or.reduce([m[a] for m in masks + [zero] for a in ATLASES])
             first = np.logical_or.reduce(list(masks[0].values()))[union]
             vox = np.argwhere(union).T.astype(float)
