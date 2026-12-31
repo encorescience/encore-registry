@@ -46,12 +46,17 @@ Read these before using the outcomes:
 
 - The dataset gives the drug order in two opposite ways. The outcomes use that of
   `Placebo_Sessions.mat`, which the paper's numbers fit. With that of `participants.tsv` the
-  direction of every drug effect is reversed. The files do not show which is true.
+  direction of every drug effect is reversed. The dataset's README, signed by an author, points to
+  `participants.tsv`. The files do not show which is true, so the direction is unresolved.
 - The labels of the correct and incorrect response codes are exchanged in the events files.
 - The paper's values for errors at distractor locations are matched by the probes that were not at a
-  distractor location.
+  distractor location. This is inferred from the match. The claims are tested on the probes that were
+  at one, in 22 people where the paper has 20.
 - The task code takes one away from the hits for each unanswered target probe. The paper's statistics
-  on K are matched with that score. The outcomes count hits as the Methods describe.
+  on K are matched with that score. The outcomes count hits as the Methods describe. With the task
+  code's score, three of the claims not reproduced (`fig2b-group-tests-not-significant`,
+  `fig3a-ospan-kdelta-placebo`, `fig4-partial-correlations`) and `fig3c-ospan-kdeltadd` would be
+  reproduced.
 
 Checks made: counts of people, sessions, conditions and probes; Ospan, sex and age across the
 dataset's tables; response times against the 4 s deadline; duplicate recordings (none); the recovered
@@ -60,7 +65,7 @@ trial order against the triggers and against the onset jitter; the two snapshots
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/broadway-2018-01.yaml`](../../attempts/broadway-2018-01.yaml).
 
-- `reproduce_broadway_2018.ipynb`: the analysis. It takes about a minute.
+- `reproduce_broadway_2018.ipynb`: the analysis. It takes about two minutes.
 - `vswm.py`: loads the task, recovers the trial order of each session, and computes K, d', the
   repeated-measures tests and the tests of correlated correlations. Other notebooks on this dataset
   can import it.
