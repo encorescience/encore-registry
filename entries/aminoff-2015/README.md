@@ -44,7 +44,7 @@ sensitive" means that another seed of the image registration gives another outco
 
 After the first verification the sections of the PPA were limited to voxels that are significant in the localizer, as the paper
 describes. Two outcomes changed: `fig3a-lh-pattern-gradient` (from partially to not reproduced) and `gradient-individual-participants`
-(from reproduced to not reproduced).
+(from reproduced to not reproduced). The new rule was adopted when the results of the earlier one were already known.
 
 Checks of the data: participants, blocks and conditions match the paper; no functional file is deposited twice; the images follow the
 events in visual cortex in all 30 experimental runs; the T1 images match the template after registration.
