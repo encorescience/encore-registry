@@ -402,6 +402,7 @@ def tune(SC, noise, seed, rule="current", Gs=GS, nsub=1, limit=10_000):
       interpolation between them. The step includes the coupling between regions, M below, without which J_i
       overshoots at high G and the rates leave the target. At most 8 rounds of 120 s, until every region is
       within 0.12 Hz, the best round kept; above G = 1.8, two more rounds as long as the simulations themselves.
+      So with the paper's 200 values of G, J is interpolated at 174 of them; the notebook shows the rates at both.
       When Gs goes beyond the paper's range, J is tuned at each of its values. nsub: Euler steps per ms."""
     SC = np.ascontiguousarray(SC, dtype=F4)
     if rule == "current":
@@ -459,21 +460,21 @@ def mean_connectome(con, people):
     return np.mean([con[s]["SC"] for s in people.index[people.group == "CON"]], axis=0)  # PSE.m
 
 
-def run_model(con, people, seed, rule="rate", step=1, extras=True, pool=4, Gs=None):
+def run_model(con, people, seed, rule="rate", step=1, extras=True, pool=4, Gs=None, nsub=1):
     """Tuning and parameter exploration for every subject (M2, M3) and, with extras, the simulations behind
     Figure 2 (O4 to O6) and the comparison of repetition times. The seed gives the noise table and the draws.
-    Gs: other values of G than every step-th of the paper's."""
+    Gs: other values of G than every step-th of the paper's. nsub: Euler steps per ms (rule "rate" only)."""
     noise, Gs = noise_table(seed), GS[::step] if Gs is None else Gs
     simulate(np.eye(68, dtype=F4), 1.0, np.ones(68, F4), noise, 1, 100, 10, 50)  # compile once
     TR = people["TR"]
     average = mean_connectome(con, people)
     jobs = [(s, con[s]["SC"]) for s in people.index] + ([("average", average)] if extras else [])
     _deco(np.eye(68, dtype=F4), Gs[:1], noise, 1, 2000, 1)
-    tuned = dict(zip([j[0] for j in jobs], ThreadPoolExecutor(pool).map(lambda j: tune(j[1], noise, seed, rule, Gs), jobs)))
+    tuned = dict(zip([j[0] for j in jobs], ThreadPoolExecutor(pool).map(lambda j: tune(j[1], noise, seed, rule, Gs, nsub), jobs)))
     J = {s: t[0] for s, t in tuned.items()}
 
     def explore(s):
-        fc, rates = sweep(con[s]["SC"], J[s], noise, seed, TR[s], Gs)
+        fc, rates = sweep(con[s]["SC"], J[s], noise, seed, TR[s], Gs, nsub=nsub)
         fits = corr_rows(fc.astype(float), con[s]["fcz"])
         k = 1 + int(np.argmax(fits[1:]))  # PSE.m skips the first G
         return dict(fits=fits, k=k, G=Gs[k], fit=fits[k], J=J[s][k], rates=rates, fc=fc[k])
@@ -490,7 +491,7 @@ def run_model(con, people, seed, rule="rate", step=1, extras=True, pool=4, Gs=No
     cont = lambda a: np.ascontiguousarray(a, dtype=F4)
 
     def one_fit(s, SC, G, J_):
-        return np.corrcoef(fcz(simulate(cont(SC), G, np.broadcast_to(np.asarray(J_, F4), 68).copy(), noise, seed, DURATION[TR[s]], BURN, TR[s])[2]), con[s]["fcz"])[0, 1]
+        return np.corrcoef(fcz(simulate(cont(SC), G, np.broadcast_to(np.asarray(J_, F4), 68).copy(), noise, seed, DURATION[TR[s]], BURN, TR[s], nsub)[2]), con[s]["fcz"])[0, 1]
 
     def subject_extras(s):
         SC, b, d = con[s]["SC"], best[s], {}
@@ -500,7 +501,7 @@ def run_model(con, people, seed, rule="rate", step=1, extras=True, pool=4, Gs=No
         d["B: median J"] = one_fit(s, average, b["G"], np.median(b["J"]))
         d["B: J per region"] = one_fit(s, average, b["G"], b["J"])
         d["D"] = b["fit"]
-        f = lambda T_ms, tr: simulate(cont(SC), b["G"], b["J"].astype(F4), noise, seed, T_ms, BURN, tr)[2]
+        f = lambda T_ms, tr: simulate(cont(SC), b["G"], b["J"].astype(F4), noise, seed, T_ms, BURN, tr, nsub)[2]
         own = DURATION[TR[s]]
         x21, x24, y21, y24 = f(420_000, 2100), f(480_000, 2400), f(own, 2100), f(own, 2400)
         d["TR: tied"] = np.corrcoef(fcz(x21), fcz(x24))[0, 1]
@@ -510,7 +511,7 @@ def run_model(con, people, seed, rule="rate", step=1, extras=True, pool=4, Gs=No
 
     def chunk(a):
         tr, part = a
-        return tr, part, sweep(average, J["average"][part], noise, seed, tr, Gs[part])[0]
+        return tr, part, sweep(average, J["average"][part], noise, seed, tr, Gs[part], nsub=nsub)[0]
     parts = [(tr, np.arange(len(Gs))[i::pool]) for tr in (2100, 2400) for i in range(pool)]
     fc = {tr: np.empty((len(Gs), len(IU[0]))) for tr in (2100, 2400)}
     for tr, part, f in ThreadPoolExecutor(pool).map(chunk, parts):

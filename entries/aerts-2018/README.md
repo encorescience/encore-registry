@@ -45,16 +45,21 @@ Three things carry the most weight. The authors' simulator is not public, so the
 equations and constants of their group's code, and how its local inhibition is tuned is an assumption. With it, two of
 three subjects have their best coupling G at the upper limit of the paper's range; when G may go further, its link with
 global efficiency is gone. The
-parcellations and lists of tumor regions are not in the dataset, so the tumor regions of glioma patients come from an
+simulations take steps of 1 ms for speed. With the authors' step of 0.1 ms three outcomes differ, and the attempt record
+proposes these changes for a third verification round: the link between global efficiency and G to not reproduced, the
+trend for J in tumor regions to reproduced, and the link between the fit and the agreement of structure and function to
+not reproduced, as it is stronger than the paper's. The parcellations and lists of tumor regions are not in the dataset, so the tumor regions of glioma patients come from an
 atlas moved into each patient's scan. And most folders of tumor masks hold another patient's mask than they
 name; the masks are taken by their file names, which are right.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/aerts-2018-01.yaml`](../../attempts/aerts-2018-01.yaml).
 
-- `reproduce_aerts_2018.ipynb`: the analysis, claim by claim. It takes about 25 minutes, most of it simulation.
-- `seeds.ipynb`: the claims on simulations under five seeds. It takes about 30 minutes.
-- `tuning_and_range.ipynb`: the same claims with G beyond the paper's range, under a second tuning rule, and, for eight
-  subjects, with the authors' step of 0.1 ms. It takes about 40 minutes.
+- `reproduce_aerts_2018.ipynb`: the analysis, claim by claim. It takes 15 to 25 minutes, most of it simulation.
+- `seeds.ipynb`: the claims on simulations under five seeds. It takes 15 to 25 minutes.
+- `tuning_and_range.ipynb`: the same claims with G beyond the paper's range and under a second tuning rule. It takes
+  15 to 25 minutes.
+- `fine_step.ipynb`: the claims on fit and parameters with the authors' step of 0.1 ms, in all subjects. It takes about
+  45 minutes.
 - `tvbtumor.py`: loading the files, tumor regions, covariates, the simulator and the network metrics.
 - `judge.py`: the tests and criteria of the claims, under every reading.

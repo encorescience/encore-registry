@@ -263,3 +263,26 @@ def adopted(claim, t):
         hit = t[t.index.str.contains(text, regex=False)]
         t = hit if len(hit) else t
     return t.outcome.iloc[0], t.iloc[0]
+
+
+# The numbers that decide each claim on simulations, for comparisons between runs.
+KEY = {"model-fit-mean": ["mean"], "model-fit-tracks-sc-fc": ["r"], "model-fit-no-group-difference": ["p_anova"], "model-fit-no-lesion-size-effect": ["p"], "fig2-optimization-improves-fit": ["p"],
+       "fig2-individual-beats-average-parameters": ["D_minus_A", "D_minus_B"], "fig2-average-sc-as-good": ["D_minus_C", "p_DC"], "fig3a-j-tumor-more-variable": ["p_levene"], "fig3a-j-tumor-mean-trend": ["p_anova"],
+       "fig3b-j-nontumor-no-difference": ["p_anova"], "fig3c-corrected-j-tumor-lower": ["p_kw"], "fig3c-corrected-j-tumor-more-variable": ["p_levene"], "fig3d-corrected-j-nontumor-higher": ["p_kw"],
+       "fig3e-g-no-difference": ["p_anova"], "fig5-g-global-efficiency": ["p", "r"], "fig5-j-nontumor-global-efficiency": ["p", "r"], "j-tumor-not-related-to-efficiency": ["p"],
+       "no-modularity-participation-association": ["G Q", "G PC", "Jtumor Q", "Jtumor PC", "Jnon Q", "Jnon PC"], "fig6-reaction-time-j-tumor": ["t", "p"], "fig6-sustained-attention-j-tumor": ["t", "p"],
+       "fig6-j-nontumor-no-cognition": ["p_RTI", "p_RVP"], "no-working-memory-association": ["p_G", "p_Jtumor", "p_Jnon"], "tr-simulated-fc-similar": ["mean"]}
+SHORT = {"reproduced": "yes", "partially_reproduced": "part", "not_reproduced": "no"}
+
+
+def compare(runs, data, mark="DIFFERS"):
+    """Outcome and key numbers of every claim on simulations, one value per run."""
+    tables = {k: simulator_claims(r, data, k) for k, r in runs.items()}
+    for claim, cols in KEY.items():
+        if not all(claim in t for t in tables.values()):
+            continue
+        got = [adopted(claim, t[claim]) for t in tables.values()]
+        print(f"{claim}: {[SHORT[o] for o, _ in got]}{'' if len({o for o, _ in got}) == 1 else '   ' + mark}")
+        for c in cols:
+            print(f"    {c}: " + ", ".join(f"{row[c]:.3g}" for _, row in got))
+    return tables
