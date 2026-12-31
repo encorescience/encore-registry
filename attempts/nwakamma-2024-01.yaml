@@ -1,0 +1,686 @@
+schema_version: 3
+id: nwakamma-2024-01
+datasets:
+- archive: openneuro
+  id: ds003522
+  version: 1.1.0
+  doi: 10.18112/openneuro.ds003522.v1.1.0
+  relation: primary
+paper: doi:10.1089/neur.2024.0004
+date: 2026-12-31
+entry: nwakamma-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52951864508
+outcomes:
+- claim: table1-cohort-matched
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:table1-cohort-matched
+  measured:
+  - 58
+  - 32
+  - 29.6
+  - 29.59
+  - 22
+  - 16
+  - 10.21
+  notes: On the sheet, age 29.60 against 29.59 years (Welch p = 0.997) and 22 against 16 women (corrected
+    chi-squared p = 0.375); every count and mean is within tolerance. Days since injury run from 1 to
+    16, where the paper says 3 to 14. Among participants with EEG in the snapshot, 44 and 26, p = 0.446
+    and 0.289, but 44 is outside the tolerance of 56, which would be partially reproduced.
+  deviations:
+  - 58 mTBI and 32 control participants from code/BigAgg_4BIDS.xlsx, where the paper has 56 and 32. Three
+    people the sheet lists as disenrolled at the first visit are left out; the one of them with demographics
+    (3053) had several earlier TBIs, which the paper's criteria exclude (Methods, Participants).
+- claim: table1-education-differs
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:table1-education-differs
+  measured:
+  - 13.48
+  - 14.78
+  notes: Welch p = 0.023, CI -2.413 to -0.184; pooled p = 0.015. Without participants 3116 and 3120, p
+    = 0.024; among those with EEG, 13.23 against 14.73 years, p = 0.025.
+  deviations:
+  - 58 mTBI and 32 control participants from code/BigAgg_4BIDS.xlsx, where the paper has 56 and 32. Three
+    people the sheet lists as disenrolled at the first visit are left out; the one of them with demographics
+    (3053) had several earlier TBIs, which the paper's criteria exclude (Methods, Participants).
+- claim: supptable1-preprocessing-quality
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:supptable1-preprocessing-quality
+  measured:
+  - 119.65
+  - 117.35
+  - 61.2
+  - 59.15
+  - 95.63
+  - 92.43
+  notes: Welch p = 0.338 for file length and 0.169 for good channels and their percentage. No reading
+    gives p below 0.05. One rest period alone gives a file length of about 60 s, so the paper's 120 s
+    supports joining both. The control percentage is lowered by sub-024, with 26 good channels of 64.
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+- claim: suppfig1-model-fit
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:suppfig1-model-fit
+  assumed: true
+  measured:
+  - 0.992
+  - 0.991
+  - 0.992
+  - 0.99
+  notes: 'No participant is below 0.95 (lowest 0.958, whole brain). With spectra averaged over single
+    segments one whole-brain fit is (0.925), which would be partially reproduced; one is with either rest
+    period alone, and two with one fit per channel. Under the five seeds the means are the same to 0.0004
+    and none is below 0.95. Question for the authors: was Welch run over the joined segments or within
+    each?'
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+  - Assumed that Welch runs over the kept segments joined end to end (header B2). The Methods give "a
+    2-sec Hamming window and 50% window overlap", and an overlap has no effect inside a 2 s segment.
+  - Assumed that the eyes closed data are both rest periods joined (header A1, reading i). The Methods
+    say only that rest was "extracted from the first and last 2 min"; the file length of about 120 s in
+    Supplementary Table 1 fits this reading, and one period gives about 60 s.
+- claim: aperiodic-whole-brain-no-difference
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:aperiodic-whole-brain-no-difference
+  notes: Offset log odds 0.90 (-0.61 to 3.02), p = 0.334; exponent 1.46 (-1.23 to 4.42), p = 0.304. The
+    paper's log odds are negative (-0.83 and -0.93). Not significant under any reading (smallest p = 0.118).
+    Under the five seeds p is 0.292 to 0.344 and 0.302 to 0.350.
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+- claim: aperiodic-fp-no-difference
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:aperiodic-fp-no-difference
+  notes: Offset log odds 0.59 (-0.88 to 2.51), p = 0.477; exponent 0.83 (-2.17 to 3.97), p = 0.591. The
+    paper's log odds are negative. Not significant under any reading (smallest p = 0.239). Under the five
+    seeds p is 0.440 to 0.489 and 0.566 to 0.643.
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+- claim: peak-counts
+  outcome: not_reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:peak-counts
+  assumed: true
+  measured:
+  - 2.86
+  - 2.65
+  - 3.23
+  - 3.04
+  notes: 'One of four means is within tolerance (whole-brain controls). On the 0.5 Hz grid the counts
+    are 3.61, 3.73, 4.27 and 3.88, with two within tolerance, which would be partially reproduced. Every
+    other reading has one. Under the five seeds the counts are 2.84 to 2.89, 2.69 to 2.73, 3.18 to 3.25
+    and 3.04 to 3.12. Question for the authors: how was the 1 Hz resolution reached from a 2 s window?'
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+  - Assumed that power is taken at whole frequencies (header B1). The Methods say "at a resolution of
+    1 Hz".
+- claim: group-peaks-alpha-beta1
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:group-peaks-alpha-beta1
+  notes: Reading (a), mean centre frequencies 9.97 and 20.72 Hz in mTBI and 10.39 and 20.13 Hz in controls,
+    under every reading of the spectra within 9.8 to 10.7 and 19.9 to 20.8 Hz. Reading (b), a fit to the
+    mean spectrum, gives 6.84 and 10.00 Hz as the two highest peaks in mTBI and a single peak (10.27 Hz)
+    in controls, so it does not show the claim.
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+  - The paper does not say how the group-level peaks were found; both readings of the criterion are shown
+    and the claim holds under one.
+- claim: table2-whole-brain-periodic-no-difference
+  outcome: not_reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:table2-whole-brain-periodic-no-difference
+  assumed: true
+  notes: 'Beta bandwidth differs (Gaussian SD 3.26 against 4.18 Hz, log odds 0.444, CI 0.081 to 0.851,
+    p = 0.022; 40 mTBI and 22 control participants have a beta peak). The paper''s means go the same way,
+    and its interval implies p of about 0.12. The other five have p of 0.062 to 0.682. With single segments
+    the alpha frequency is significant (p = 0.048) and the bandwidth is not (0.088); with 63 channels
+    or CPz restored both are; with one fit per channel the alpha frequency is; none is with one rest period
+    alone, on the 0.5 Hz grid or with the mean of log power. Under the five seeds the bandwidth p is 0.015
+    to 0.022. One of six uncorrected tests at p = 0.022 is weak evidence of a difference. Question for
+    the authors: which Welch and frequency settings were used, and what are the right values of the beta
+    rows of Table 2?'
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+  - Assumed that the eyes closed data are both rest periods joined (header A1, reading i). The Methods
+    say only that rest was "extracted from the first and last 2 min"; the file length of about 120 s in
+    Supplementary Table 1 fits this reading, and one period gives about 60 s.
+  - Assumed that power is taken at whole frequencies (header B1). The Methods say "at a resolution of
+    1 Hz".
+  - The mean of linear power over channels is the main reading (header B3); the mean of log power would
+    give no difference.
+- claim: fig2-fp-alpha-frequency-slower
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:fig2-fp-alpha-frequency-slower
+  assumed: true
+  measured:
+  - 9.837
+  - 10.476
+  - 0.699
+  notes: 'Log odds CI 0.158 to 1.374, p = 0.023, in 44 mTBI and 25 control participants (one has no alpha
+    peak). Eight of nine other readings agree (p = 0.015 to 0.043). With the second rest period alone
+    it is 0.259, p = 0.223, which would be partially reproduced. Under the five seeds the log odds are
+    0.686 to 0.698 and p 0.023 to 0.024. No participant is influential (Cook''s distance at most 0.30),
+    and without the noisy recording sub-024 p = 0.023. Question for the authors: were both eyes closed
+    periods used?'
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+  - Assumed that the eyes closed data are both rest periods joined (header A1, reading i). The Methods
+    say only that rest was "extracted from the first and last 2 min"; the file length of about 120 s in
+    Supplementary Table 1 fits this reading, and one period gives about 60 s.
+- claim: table2-fp-other-periodic-no-difference
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:table2-fp-other-periodic-no-difference
+  notes: p = 0.549 (alpha power), 0.518 (alpha bandwidth), 0.665, 0.934 and 0.721 (beta frequency, power,
+    bandwidth). Not significant under any reading (smallest p = 0.220) or seed (smallest 0.520).
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+- claim: suppfig3-frontal-electrodes-drive
+  outcome: not_reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:suppfig3-frontal-electrodes-drive
+  assumed: true
+  notes: 'Main reading, frontal 9.73 against 10.11 Hz, p = 0.161, and parietal 9.97 against 10.49 Hz,
+    p = 0.044, the reverse of the claim. With single segments (0.017 and 0.160) or the first rest period
+    alone (0.032 and 0.075) it would be reproduced; with 63 channels, CPz restored or the 0.5 Hz grid
+    neither is significant. mTBI participants are slower in both ROIs under every reading, so the data
+    do not settle which ROI drives the difference. Under the five seeds p is 0.162 to 0.169 and 0.042
+    to 0.045. Question for the authors: which electrodes and which test were used, and how was Welch run?'
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+  - Assumed that Welch runs over the kept segments joined end to end (header B2). The Methods give "a
+    2-sec Hamming window and 50% window overlap", and an overlap has no effect inside a 2 s segment.
+  - Assumed that the eyes closed data are both rest periods joined (header A1, reading i). The Methods
+    say only that rest was "extracted from the first and last 2 min"; the file length of about 120 s in
+    Supplementary Table 1 fits this reading, and one period gives about 60 s.
+  - The supplement does not list the electrodes of the ROIs or name the test; the criterion's reading
+    is used.
+- claim: alpha-slowing-outside-canonical-band
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:alpha-slowing-outside-canonical-band
+  notes: Below 8 Hz are 3 mTBI and 0 control participants in the FP-ROI (7.77, 5.16 and 7.98 Hz), 4 and
+    1 in the frontal ROI, and 1 and 0 in the whole brain. Every reading has 4 mTBI participants in the
+    frontal ROI.
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+- claim: supp-theta-power-increased
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:supp-theta-power-increased
+  measured:
+  - 0.161
+  - 0.122
+  - 0.167
+  - 0.125
+  notes: With summed power, log odds -12.6 (p = 0.023) in the whole brain and -11.6 (p = 0.023) in the
+    FP-ROI. p is below 0.05 in both under every reading (largest 0.038) and seed. The control means are
+    0.013 and 0.010 below the paper's, the first just outside its tolerance. With trapezoidal integrals
+    the means are 0.129, 0.099, 0.131 and 0.099.
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+- claim: supp-fp-beta1-power-decreased
+  outcome: partially_reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:supp-fp-beta1-power-decreased
+  measured:
+  - 0.104
+  - 0.123
+  - 4.344
+  notes: Log odds CI -7.6 to 17.0, p = 0.480 with summed power; 4.36, p = 0.527 with integrals. Positive
+    and within tolerance under every reading (1.3 to 8.0), with p of 0.264 to 0.823. Under the five seeds
+    the log odds are 4.05 to 4.76.
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+- claim: supp-other-relative-power-no-difference
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:supp-other-relative-power-no-difference
+  notes: Smallest p of nine is 0.295 (whole-brain gamma) with summed power and 0.317 with integrals. Smallest
+    under any reading 0.078 (first rest period alone).
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+- claim: supp-canonical-alpha-peak-slower
+  outcome: not_reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:supp-canonical-alpha-peak-slower
+  assumed: true
+  measured:
+  - 9.864
+  - 10.231
+  - 9.909
+  - 10.231
+  notes: 'Over 8 to 12 Hz, whole brain log odds 0.485, p = 0.081, and FP 0.399, p = 0.143; over 9 to 12
+    Hz p = 0.218 and 0.274. All four means and both log odds are close to the paper''s and inside its
+    intervals, so the smaller sample may explain the miss. On the 0.5 Hz grid over 8 to 12 Hz p = 0.032
+    and 0.030, which would be reproduced; with the first rest period alone the FP-ROI is significant (p
+    = 0.025), which would be partially reproduced. The seeds change nothing. Question for the authors:
+    how was the canonical alpha peak found, and on which frequency grid?'
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+  - Assumed that power is taken at whole frequencies (header B1). The Methods say "at a resolution of
+    1 Hz".
+  - Assumed that the eyes closed data are both rest periods joined (header A1, reading i). The Methods
+    say only that rest was "extracted from the first and last 2 min"; the file length of about 120 s in
+    Supplementary Table 1 fits this reading, and one period gives about 60 s.
+  - Alpha peak frequency is the frequency of highest power in the band; both bands of the criterion are
+    run.
+- claim: whole-brain-alpha-difference-disappears
+  outcome: not_reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:whole-brain-alpha-difference-disappears
+  assumed: true
+  notes: Canonical 0.367 Hz, p = 0.081 (8 to 12 Hz) or 0.247 Hz, p = 0.218 (9 to 12 Hz); parameterized
+    0.421 Hz, p = 0.062. The first half of the claim fails, and the difference is not smaller after parameterization.
+    On the 0.5 Hz grid over 8 to 12 Hz p = 0.032 and 0.064, the paper's pattern, with 0.452 and 0.586
+    Hz. Under the five seeds the parameterized p is 0.059 to 0.063.
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+  - Assumed that power is taken at whole frequencies (header B1). The Methods say "at a resolution of
+    1 Hz".
+- claim: fp-alpha-slowing-more-pronounced
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:fp-alpha-slowing-more-pronounced
+  notes: FP-ROI 0.640 Hz parameterized against 0.322 Hz (8 to 12 Hz) or 0.201 Hz (9 to 12 Hz) canonical,
+    and log odds 0.699 against 0.399 or 0.351. The difference in Hz is larger under every reading; the
+    log odds are too, except with the first rest period alone. In the whole brain 0.421 against 0.367
+    Hz, so the excess is not confined to the FP-ROI here.
+  deviations:
+  - 44 mTBI and 26 control participants, where the paper has 56 and 32; the other recordings are not in
+    the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+  - The paper does not say how the two slowings are compared; both readings of the criterion are shown.
+- claim: fig3-composite-lower
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:fig3-composite-lower
+  measured:
+  - 0.608
+  - 0.968
+  - 1.068
+  notes: Log odds CI 0.084 to 2.147, p = 0.040. Without 3116 and 3120, p = 0.036. Without 3020 and 3023,
+    whose scores are identical, p = 0.029. Among participants with EEG in the snapshot 0.896, p = 0.125.
+  deviations:
+  - 58 mTBI and 32 control participants from code/BigAgg_4BIDS.xlsx, where the paper has 56 and 32. Three
+    people the sheet lists as disenrolled at the first visit are left out; the one of them with demographics
+    (3053) had several earlier TBIs, which the paper's criteria exclude (Methods, Participants).
+- claim: fig3-fluency-lower
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:fig3-fluency-lower
+  measured:
+  - 0.455
+  - 0.867
+  - 0.851
+  notes: Log odds CI 0.071 to 1.684, p = 0.037. Without 3116 and 3120, p = 0.023. Without 3020 and 3023,
+    p = 0.031. Among participants with EEG in the snapshot 0.874, p = 0.064.
+  deviations:
+  - 58 mTBI and 32 control participants from code/BigAgg_4BIDS.xlsx, where the paper has 56 and 32. Three
+    people the sheet lists as disenrolled at the first visit are left out; the one of them with demographics
+    (3053) had several earlier TBIs, which the paper's criteria exclude (Methods, Participants).
+- claim: table3-control-memory-no-difference
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:table3-control-memory-no-difference
+  notes: Cognitive control 0.781 against 1.030, log odds 0.523, p = 0.234. Working memory 0.295 against
+    0.517, log odds 0.389, p = 0.292. Neither is significant in any of the four samples shown.
+  deviations:
+  - 58 mTBI and 32 control participants from code/BigAgg_4BIDS.xlsx, where the paper has 56 and 32. Three
+    people the sheet lists as disenrolled at the first visit are left out; the one of them with demographics
+    (3053) had several earlier TBIs, which the paper's criteria exclude (Methods, Participants).
+- claim: fig4-alpha-by-time-composite
+  outcome: partially_reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:fig4-alpha-by-time-composite
+  assumed: true
+  measured:
+  - 0.023
+  - 0.807
+  notes: '0.023 per session (-0.036 to 0.082), p = 0.436, 44 participants and 100 sessions; 0.0115 per
+    month, the same p. One participant is influential (sub-009, alpha 5.16 Hz, Cook''s distance 1.14);
+    without them 0.087 (0.000 to 0.173), p = 0.050. With a random intercept only 0.020, p = 0.502. With
+    the first rest period alone 0.078, p = 0.038, which would be reproduced; the other readings have p
+    of 0.068 to 0.505. Under the five seeds it is 0.023, p 0.434 to 0.437. Question for the authors: how
+    was time coded, and were influential participants removed?'
+  deviations:
+  - 44 mTBI participants, where the paper has 56; the other recordings are not in the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+  - Assumed that the eyes closed data are both rest periods joined (header A1, reading i). The Methods
+    say only that rest was "extracted from the first and last 2 min"; the file length of about 120 s in
+    Supplementary Table 1 fits this reading, and one period gives about 60 s.
+  - The random slope fit is singular; a random intercept only is shown beside it (header F2). REML with
+    Satterthwaite degrees of freedom is a standard choice (header F3).
+  - Assumed that influential participants stay in the model (header D). The Methods say they were "checked".
+- claim: fig4-simple-slopes
+  outcome: partially_reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:fig4-simple-slopes
+  assumed: true
+  measured:
+  - 0.131
+  - 0.158
+  - 0.104
+  notes: 'Corrected p = 0.0012 at the mean, 0.0037 at +1 SD and 0.034 at -1 SD, where the paper''s last
+    is 0.06. The sizes are per session. The mean and SD (9.84 and 1.17 Hz) are over participants; over
+    rows the result is the same (p = 0.037 at -1 SD). The slope at -1 SD is not significant with the first
+    rest period alone (p = 0.51), on the 0.5 Hz grid (0.064), with one fit per channel (0.25) or without
+    sub-009 (0.38), which would each be reproduced. Under the five seeds p at -1 SD is 0.034. Question
+    for the authors: how do slopes of 0.10, 0.12 and 0.20 come from one linear interaction?'
+  deviations:
+  - 44 mTBI participants, where the paper has 56; the other recordings are not in the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+  - Assumed that the eyes closed data are both rest periods joined (header A1, reading i). The Methods
+    say only that rest was "extracted from the first and last 2 min"; the file length of about 120 s in
+    Supplementary Table 1 fits this reading, and one period gives about 60 s.
+  - Assumed that power is taken at whole frequencies (header B1). The Methods say "at a resolution of
+    1 Hz".
+  - The random slope fit is singular; a random intercept only is shown beside it (header F2). REML with
+    Satterthwaite degrees of freedom is a standard choice (header F3).
+  - Assumed that influential participants stay in the model (header D). The Methods say they were "checked".
+- claim: fluency-no-interaction
+  outcome: reproduced
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: claim:fluency-no-interaction
+  notes: -0.002 per session (-0.089 to 0.085), p = 0.957; -0.001 per month. Conditional R2 0.711 (paper
+    0.654). Not significant under any reading (smallest p = 0.247) or seed. No participant is influential.
+  deviations:
+  - 44 mTBI participants, where the paper has 56; the other recordings are not in the snapshot.
+  - HAPPE's steps (MATLAB) are rewritten in Python from its code at commit 80a389a. MATLAB's closed wdenoise
+    is replaced by the empirical Bayes thresholding its documentation cites, with a Cauchy prior and symmetric
+    extension.
+  - The 64 channels submitted are the 63 scalp channels and VEOG, as the recordings hold 63 scalp channels,
+    VEOG and EKG and only EKG has no position. Methods, "All channels in both cohorts were identified
+    as the 'EEG channel subset'". 63 channels, and 63 with CPz restored, are shown as variants.
+  - The random subsets in HAPPE's bad channel detection use the stream its code fixes (MATLAB's default
+    generator), and not a seed from the claim. Five seeds made from the seed of fig2-fp-alpha-frequency-slower
+    are run beside it for all EEG claims.
+  - The random slope fit is singular; a random intercept only is shown beside it (header F2). REML with
+    Satterthwaite degrees of freedom is a standard choice (header F3).
+findings:
+- kind: metadata_error
+  statement: sub-027 and sub-028 are one recording filed as two participants. Their session 1 EEG files
+    have the same checksum, and both rows of participants.tsv have Original_ID 3013, sex, age and group
+    alike. Their URSI differ by two swapped digits (M87138342 and M87138432); the sheet has 38432, that
+    of sub-028, which also holds sessions 2 and 3. An analysis by participant_id counts this control twice.
+  severity: critical
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: finding-duplicate-recording
+- kind: other
+  about: data
+  statement: In code/BigAgg_4BIDS.xlsx, participants 3020 (mTBI, sub-032) and 3023 (control, sub-031)
+    have the same eight EXAMINER values at session 1, to six decimals, while their other tests of that
+    visit differ. The scores of one appear to have been entered for the other; the files do not show whose
+    they are.
+  severity: critical
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: finding-duplicate-scores
+- kind: data_missing
+  statement: Session 1 EEG is in the snapshot for 44 mTBI and 26 control participants, where the paper
+    reports 56 and 32 from this dataset. The sheet lists 14 mTBI (3094 to 3120) and 6 control participants
+    (3055 to 3065) with scores and no recording.
+  severity: major
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: finding-eeg-missing
+- kind: other
+  about: data
+  statement: The second rest period lies between the two halves of the oddball task in every file, with
+    at least 116 tones after it, and not in the last 2 min as the paper says. Taking the last 2 min of
+    a file would give task data. The triggers S1 to S4 locate rest correctly.
+  severity: minor
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: finding-rest-position
+- kind: data_missing
+  statement: Three session 1 files have short eyes closed data. sub-063 has one block of 60 s and no other,
+    sub-016 has 50 and 60 s, and sub-035 has 43 and 60 s, where the others have two of 60 s.
+  severity: minor
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: finding-rest-position
+- kind: other
+  about: data
+  statement: The session 1 recording of sub-024 (control) is of poor quality. 38 of 64 channels are found
+    bad by HAPPE's rules, and its typical channel SD is 301 microvolts against a median of 23. Nothing
+    in the BIDS files marks it.
+  severity: minor
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: finding-noisy-recording
+- kind: metadata_insufficient
+  statement: channels.tsv gives n/a for the type and units of every channel, and the EEG sidecar counts
+    64 EEG and 65 other channels and no EOG or ECG, where a file holds 63 scalp channels, VEOG and EKG.
+    participants.json does not say which sex is 1; the sheet's column FemaleEquals1 does. The tones have
+    codes S8, S9 and S10 in the session 1 files of sub-040 and sub-060 and S200 to S202 in the others,
+    without a note.
+  severity: minor
+  notebook: reproduce_nwakamma_2024.ipynb
+  output: finding-sidecars
+- kind: selection_undocumented
+  about: paper
+  statement: The paper's 56 mTBI participants match the sheet's 58 without 3116 and 3120, whose removal
+    gives the means of Tables 1 and 3 to within one unit of the last digit. The paper does not say why
+    two were left out. The 56 include people outside its stated criteria, two without loss of consciousness
+    (3004, 3056), one with an earlier TBI (3024), and five seen 1, 1, 15, 15 and 16 days after injury
+    where it states 3 to 14. The sheet lists six of these eight as excluded.
+- kind: methods_unavailable
+  statement: The paper does not say how eyes closed data were taken from the two rest periods. Were both
+    used, joined? The main result does not hold with the second period alone.
+- kind: methods_unavailable
+  statement: The paper does not say whether Welch's method ran over the joined segments or within each
+    2 s segment, or how a resolution of 1 Hz was reached from a 2 s window. Which was it? The number of
+    peaks, the whole-brain bandwidth, the frontal and parietal pattern and the canonical alpha peak depend
+    on it.
+- kind: methods_unavailable
+  statement: The paper says influential outliers were checked with Cook's distance above 0.5 and not what
+    was done with them. Were they removed? Here one participant decides the size of the time by alpha
+    frequency interaction. How time was coded is not stated either.
+- kind: methods_unavailable
+  statement: The supplement does not define the canonical alpha peak frequency, or name the electrodes
+    and the test of the frontal and parietal ROIs. What were they?
+- kind: paper_inconsistency
+  statement: The simple slopes printed for the composite score (0.10, 0.12 and 0.20 at -1 SD, the mean
+    and +1 SD) are not equally spaced, which one linear interaction requires. The abstract says slowing
+    went with improvement, where the Results and the first paragraph of the Discussion say a higher frequency
+    did.
+- kind: paper_inconsistency
+  statement: In Table 2 the log odds of whole-brain beta power and bandwidth and of FP beta power lie
+    outside their own intervals and equal rows of the supplement's relative power table, and the FP control
+    mean of beta power (1.131) equals that of alpha power.
