@@ -24,17 +24,18 @@ reasoning and the differences from the paper's method.
 
 Anyone using this dataset should know that the images of sub-04 are copies of sub-14's, and that left
 and right are reversed in the headers of the functional images, compared with the T1 images. That the T1 headers
-are the right ones is an inference.
+are the right ones is an inference. In snapshots 00001 and 00002 the events files do not give the condition of a block, and
+the sform of nearly all functional files is all zero. Snapshot 00003 repairs both.
 
 Checks made: the design (blocks, pictures, durations) against the paper, the condition codes against S1
 Table, the clock of the events against the task response in every run, movement against the paper's limit,
-the orientation of the functional images in every participant, the fit of every normalized T1 to the template,
-the coverage of the ROIs, and copies of images between participants.
+the orientation of the functional images in every participant, the headers of the functional images in all
+three snapshots, the fit of every normalized T1 to the template, the coverage of the ROIs, and copies of images between participants.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/tso-2018-01.yaml`](../../attempts/tso-2018-01.yaml).
 
-- `reproduce_tso_2018.ipynb`: the analysis. It takes about nine minutes, most of it preprocessing.
+- `reproduce_tso_2018.ipynb`: the analysis. It takes about eight minutes, most of it preprocessing.
 - `prep.py`: slice timing, realignment, coregistration and normalization in numpy and scipy.
 - `tso.py`: loading, first and second level models, cluster inference, the NeuroSynth map, ROI values and
   Bayes factors. Other notebooks on this dataset can import both.

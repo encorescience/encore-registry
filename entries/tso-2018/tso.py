@@ -30,10 +30,12 @@ TEMPLATE = f"{RAW}/neurosynth/{NS_CODE}/neurosynth/resources/MNI152_T1_2mm_brain
 
 
 # ---- files -----------------------------------------------------------------------------------------------------
-def fetch(url, tries=5):
+def fetch(url, tries=5, span=None):
+    """A file's bytes, or only those from span[0] up to span[1]."""
+    head = {"Range": f"bytes={span[0]}-{span[1] - 1}"} if span else None
     for i in range(tries):
         try:
-            r = requests.get(url, timeout=180)
+            r = requests.get(url, headers=head, timeout=180)
             r.raise_for_status()
             return r.content
         except requests.RequestException:
