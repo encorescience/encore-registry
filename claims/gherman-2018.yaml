@@ -68,7 +68,8 @@
 #    delta-e is the absolute difference of L and R at that time. Grid: sigma 0.6 to 1 by 0.1, theta 55
 #    to 97 by 7, nDT 250 to 450 by 50, r 1.2 to 1.6 by 0.05; 500 trials per point. The point chosen per
 #    subject maximises log(KS) - ((accuracy of data - accuracy of model)/0.1)^2, with KS the p-value
-#    of the two-sample Kolmogorov-Smirnov test on RTs, error RTs made negative (equation 4).
+#    of the two-sample Kolmogorov-Smirnov test on RTs, error RTs made negative (equation 4, which the
+#    text supplied garbles; accuracies are fractions from 0 to 1).
 #
 # M6 fMRI (Methods, fMRI preprocessing, fMRI analysis, GLM analysis). FSL FEAT: first 10 and last 13
 #    volumes dropped (771 kept), MCFLIRT, slice timing, BET, 8 mm FWHM smoothing, 100 s high-pass,
@@ -469,7 +470,7 @@ claims:
   criterion: Stimulus duration is the RT, cut at 1.2 s, when the dots went off (Methods, Main task,
     paragraph 1). Correlation over trials per subject (O1), averaged. Reproduced when within
     tolerance under one reading. Partially reproduced when it is outside but negative and weaker than
-    the -0.27 found between ratings and RT.
+    the -0.27 found between ratings and RT (a limit of this file for "weak", as the paper gives none).
   depends_on:
   - fig2a-peak-time
 - id: component-autocorrelation
@@ -539,13 +540,17 @@ claims:
     corrected: Bonferroni
     n: 24 subjects
   criterion: Per subject, y_CONF in three equal bins. Within each bin the excess of correct or error
-    trials is removed at random, 500 times, and the probability that the next choice is the same is
-    averaged over the 500 draws (Methods). One-way repeated measures ANOVA over bins, then paired
-    t-tests with Bonferroni correction for three pairs (the post-hoc test is not named). Open, with
-    readings. The bins are made (a) over all valid trials or (b) over the trials followed by the same
-    direction only. A pair is (i) two adjacent presented trials of a run, both valid, or (ii) two
-    consecutive valid trials of a run. Reproduced when the ANOVA has p < 0.05 and High exceeds
-    Low with corrected p < 0.05; partially reproduced when only the ANOVA holds with High above Low.
+    trials is removed at random, 500 times (Methods), and the probability that the next choice is the
+    same is averaged over the 500 draws. The Methods say that "average y CONF values" are reported; the
+    code's P_repeat field, bins by permutations, shows that the probability is averaged. One-way
+    repeated measures ANOVA over bins, then paired t-tests with Bonferroni correction for three
+    pairs (the post-hoc test is not named). Open, with readings. The bins are made (a) over all
+    valid trials or (b) over the trials followed by the same direction only. A pair is (i) two
+    adjacent presented trials of a run, both valid, or (ii) two consecutive valid trials of a run.
+    With (a), correct and error trials are made equal in number (1) among the trials of the bin
+    that enter the probability or (2) among all trials of the bin, before those followed by the
+    same direction are taken. Reproduced when the ANOVA has p < 0.05 and High exceeds Low with
+    corrected p < 0.05; partially reproduced when only the ANOVA holds with High above Low.
   depends_on:
   - fig2a-peak-time
 - id: repeat-no-overall-effect
@@ -555,8 +560,9 @@ claims:
   quote: we observed no overall significant links between y CONF and subsequent choice behaviour when
     considering the entire data set
   criterion: A claim of absence, judged on the ANOVA of fig2g-repeat-same-direction over all pairs of
-    trials, whatever the next direction, with adjacent valid pairs (reading i). Reproduced when p
-    > 0.05, not reproduced when p < 0.05. Reading ii is a variant. The paper prints no statistic.
+    trials, whatever the next direction, with adjacent valid pairs (reading i) and equal numbers among
+    the trials that enter (reading 1). Reproduced when p > 0.05, not reproduced when p < 0.05.
+    Reading ii is a variant. The paper prints no statistic.
   depends_on:
   - fig2a-peak-time
 - id: repeat-no-effect-opposite-direction
@@ -566,9 +572,9 @@ claims:
   quote: we did not find any modulatory effect of y CONF on choice repetition/alternation behaviour
     when motion on the current trial was in the opposite direction from that of the previous trial
   criterion: A claim of absence, judged on the ANOVA of fig2g-repeat-same-direction over pairs whose
-    directions differ, with bins over all valid trials (reading a) and adjacent valid pairs (reading
-    i). Reproduced when p > 0.05, not reproduced when p < 0.05. The other readings are variants. The
-    paper prints no statistic.
+    directions differ, with bins over all valid trials (reading a), adjacent valid pairs (reading i)
+    and equal numbers among the trials that enter (reading 1). Reproduced when p > 0.05, not
+    reproduced when p < 0.05. The other readings are variants. The paper prints no statistic.
   depends_on:
   - fig2a-peak-time
 - id: fig3b-model-accuracy
@@ -682,16 +688,17 @@ claims:
   - fig2a-peak-time
 - id: fig4a-ratings-positive-decision
   statement: In the decision phase the BOLD response rises with reported confidence in the striatum,
-    lateral orbitofrontal cortex, anterior cingulate, right anterior middle frontal gyrus and visual
-    areas.
+    lateral orbitofrontal cortex, ventral anterior cingulate, right anterior middle frontal gyrus,
+    amygdala/hippocampus and visual association areas.
   source: Figure 4A; Supplementary file 1A (Supplementary Table 1); Results, fMRI correlates of
     behavioural confidence reports
   quote: We found that the BOLD response increased with reported confidence in the striatum, lateral
     orbitofrontal cortex (OFC), the ventral anterior cingulate cortex (ACC) ... as well as the right
     anterior middle frontal gyrus, amygdala/hippocampus, and visual association areas
   statistics:
-  - about: clusters with Z above 2.57 and at least 162 voxels
+  - about: the 12 listed peaks, each in a cluster that passes the correction
     test: cluster threshold from 200 permutations of the y_CONF regressor
+    statistic: peak Z from 3.13 to 4.64
     p: 0.05
     p_relation: "<"
     corrected: whole brain, cluster size
@@ -706,28 +713,31 @@ claims:
   - fig2a-peak-time
 - id: ratings-negative-decision
   statement: In the decision phase the BOLD response rises as reported confidence falls in the right
-    supplementary motor area, dorsomedial prefrontal cortex and right inferior frontal gyrus.
+    supplementary motor area, dorsomedial prefrontal cortex, right inferior frontal gyrus and
+    anterior insula/frontal operculum.
   source: Supplementary file 1A (Supplementary Table 1); Results, fMRI correlates of behavioural
     confidence reports
   quote: Negative activations (i.e., regions showing increasing BOLD response with decreasing reported
     confidence) were found in the right supplementary motor area, dorsomedial prefrontal cortex, right
     inferior frontal gyrus (IFG), anterior insula/frontal operculum
   statistics:
-  - about: clusters with Z below -2.57 and at least 162 voxels
+  - about: the 5 listed peaks, each in a cluster that passes the correction
     test: cluster threshold from 200 permutations of the y_CONF regressor
+    statistic: peak Z from 3.46 to 5.62 (printed without sign)
     p: 0.05
     p_relation: "<"
     corrected: whole brain, cluster size
     n: 24 subjects
   criterion: As fig4a-ratings-positive-decision, negative effect. The 5 peaks are [14 12 64], [-6 12
     52], [50 16 2], [50 4 46] and [-44 2 38]. Reproduced when at least 4 are found, partially
-    reproduced for 3, not reproduced below 3.
+    reproduced for 3, not reproduced below 3. The anterior insula/frontal operculum, in the text but
+    without a peak of its own in the table, is reported apart.
   depends_on:
   - fig2a-peak-time
 - id: fig4b-ratings-negative-rating-phase
   statement: In the rating phase the BOLD response rises as reported confidence falls in a wide network
-    with the rostrolateral prefrontal cortex, frontal gyri, angular gyrus, precuneus and posterior
-    cingulate cortex.
+    with the rostrolateral prefrontal cortex, frontal gyri, angular gyrus, precuneus, posterior
+    cingulate cortex, and occipital and middle temporal regions.
   source: Figure 4B; Supplementary file 1B (Supplementary Table 2); Results, fMRI correlates of
     behavioural confidence reports, second paragraph
   quote: we found negative correlations with confidence ratings in extended networks ... which included
@@ -736,8 +746,9 @@ claims:
     cortex), orbital regions of the IFG, angular gyrus, precuneus, posterior cingulate cortex (PCC),
     and regions of the occipital and middle temporal cortices
   statistics:
-  - about: clusters with Z below -2.57 and at least 162 voxels
+  - about: the 25 listed peaks, each in a cluster that passes the correction
     test: cluster threshold from 200 permutations of the y_CONF regressor
+    statistic: peak Z from 3.19 to 5.87 (printed without sign)
     p: 0.05
     p_relation: "<"
     corrected: whole brain, cluster size
@@ -758,8 +769,9 @@ claims:
   quote: positive correlations were observed in the striatum and amygdala/hippocampus, as well as motor
     cortices
   statistics:
-  - about: clusters with Z above 2.57 and at least 162 voxels
+  - about: the 5 listed peaks, each in a cluster that passes the correction
     test: cluster threshold from 200 permutations of the y_CONF regressor
+    statistic: peak Z from 3.04 to 4.16
     p: 0.05
     p_relation: "<"
     corrected: whole brain, cluster size
@@ -778,7 +790,7 @@ claims:
     striatum ... where the BOLD response correlated positively with the EEG-derived confidence
     discriminating component
   statistics:
-  - about: clusters with Z above 2.57 and at least 162 voxels
+  - about: the VMPFC cluster passes the correction (no Z or size is printed)
     test: cluster threshold from 200 permutations of the y_CONF regressor
     p: 0.05
     p_relation: "<"
@@ -797,7 +809,7 @@ claims:
   quote: and a smaller cluster in the right precentral gyrus (peak MNI coordinates [30 -20 64]), where
     the BOLD response correlated positively with the EEG-derived confidence discriminating component
   statistics:
-  - about: clusters with Z above 2.57 and at least 162 voxels
+  - about: the right precentral cluster passes the correction (no Z or size is printed)
     test: cluster threshold from 200 permutations of the y_CONF regressor
     p: 0.05
     p_relation: "<"
@@ -816,21 +828,24 @@ claims:
     pass statistical thresholding
   criterion: A claim of absence, judged on the paper's threshold (M7), in two models, that of M6 and the
     same without y_CONF. Amplitudes demeaned (O10 a), no derivatives (O12 a), other readings as
-    variants. Reproduced when, in both models, no cluster of the positive Ratings_DEC effect that
-    passes the threshold overlaps the VMPFC cluster of fig5-vmpfc (if that is not found, an 8 mm
-    sphere at [-8 40 -14]). Not reproduced when one does in either model. The highest Z and the
-    number of overlapping voxels are reported.
+    variants. Reproduced when, in both models, no cluster of the Ratings_DEC effect, of either
+    sign, that passes the threshold overlaps the VMPFC cluster of fig5-vmpfc (if that is not found,
+    an 8 mm sphere at [-8 40 -14]). Not reproduced when one does in either model. The highest
+    absolute Z, the number of overlapping voxels and where they lie are reported, as the paper has
+    the VMPFC cluster reach the ventral striatum, where ratings have an effect of their own
+    (Supplementary Table 1).
   depends_on:
   - fig5-vmpfc
 - id: fig5s1-pcc-without-ratings
   statement: When reported confidence in the decision phase is left out of the model, the EEG-derived
-    signal also explains activity in the precuneus and posterior cingulate cortex, which it does not in
-    the full model.
+    signal explains activity in further regions, including the precuneus and posterior cingulate
+    cortex, which it does not in the full model.
   source: Figure 5, figure supplement 1; Results, fMRI correlates of confidence, paragraph on the control
     GLM without Ratings_DEC
   quote: we ran a separate control GLM analysis where the confidence ratings regressor (Ratings DEC )
-    was removed, and found that with this model the y CONF regressor explained additional variability of
-    the BOLD signal within several regions, including precuneus/PCC regions of the parietal cortex
+    was removed, and found that with this model the y CONF regressor explained additional
+    variability of the BOLD signal within several regions, including precuneus/PCC regions of the
+    parietal cortex
   criterion: GLM of M6 without Ratings_DEC, regressor y_CONF, positive effect, M7, readings O10 to O12.
     No coordinates are given, so the region is the posterior cingulate and precuneus of the atlas in
     M7. Reproduced when a cluster that passes the threshold has voxels there and none does in the full
@@ -846,9 +861,13 @@ claims:
   criterion: A claim of absence, judged on the paper's threshold (M7). A GLM with regressors at the time
     of rating only (Results), that is regressors 7 to 9 of M6 and y_CONF locked to the rating prompt
     (0.1 s), with the rest breaks and motion parameters. O10 a, O11 a and O12 a, other readings as
-    variants. Reproduced when no cluster of the y_CONF effect, of either sign, that passes the threshold
-    overlaps the VMPFC cluster of fig5-vmpfc (if that is not found, an 8 mm sphere at [-8 40 -14]). Not
-    reproduced when one does. The highest absolute Z there is reported.
+    variants. Reproduced when no cluster of the y_CONF effect, of either sign, that passes the
+    threshold overlaps the VMPFC cluster of fig5-vmpfc (if that is not found, an 8 mm sphere at [-8
+    40 -14]). Not reproduced when one does. The highest absolute Z there, the number of overlapping
+    voxels and where they lie are reported, as the paper has the VMPFC cluster reach the ventral
+    striatum and finds a putamen/pallidum effect in this model. The paper says that the model "only
+    included regressors at the time of rating"; keeping the rest breaks and motion parameters is
+    this file's reading.
   depends_on:
   - fig5-vmpfc
 - id: fig5s2-rating-phase-clusters
@@ -868,7 +887,7 @@ claims:
   depends_on:
   - fig2a-peak-time
 - id: fig5s3-regressor-correlation
-  statement: The two ratings regressors, locked to the decision and to the rating phase, are only weakly
+  statement: The two ratings regressors, locked to the decision and to the rating phase, are not highly
     correlated after convolution (mean R = -.13).
   source: Figure 5, figure supplement 3; Methods, GLM analysis, paragraph 3
   quote: We computed the correlation between the convolved regressors, separately for each subject and
@@ -879,9 +898,9 @@ claims:
     tolerance: 0.013
   criterion: Pearson R (corr in the code) between regressors 2 and 7 of M6 after convolution, per
     subject and run, then the mean over the 48 runs. Readings O10 a and c (scaling does not change
-    R). The high-pass filter is (i) not applied, or (ii) applied to the regressors, as the paper does not
-    say. Reproduced when within tolerance under one reading; partially reproduced when outside but with
-    an absolute value below 0.3 (a limit of this file for "not highly correlated").
+    R). The high-pass filter is (i) not applied, or (ii) applied to the regressors, as the paper
+    does not say. Reproduced when within tolerance under one reading; partially reproduced when
+    outside but with an absolute value below 0.3 (a limit of this file for "not highly correlated").
 - id: regressor-vif
   statement: The regressors of the model are not highly collinear (mean variance inflation factor 3.57,
     spread 1.83).
@@ -907,19 +926,20 @@ claims:
     B and C ) remained largely identical to those observed with our original GLM model which included
     predictors for both stages of the trial
   criterion: Two GLMs, one with the decision-phase regressors of M6 (1 to 6) and one with the
-    rating-phase regressors (7 to 9), each with rest breaks and motion parameters; M7, readings O10 to
-    O12. "Largely identical" has no measure in the paper. This file asks for three results. (A) The
-    VMPFC peak of fig5-vmpfc is found for y_CONF. (B) At least 9 of the 12 peaks of
-    fig4a-ratings-positive-decision are found for Ratings_DEC. (C) At least 19 of the 25 peaks of
-    fig4b-ratings-negative-rating-phase are found for the ratings at the rating prompt.
-    Reproduced when all three hold, partially reproduced when A and one other do.
+    rating-phase regressors (7 to 9); M7, readings O10 to O12. The paper says that only the regressors
+    of one phase were included. The rest breaks and motion parameters belong to neither phase, and
+    keeping them in both is this file's reading. "Largely identical" has no measure in the paper.
+    This file asks for three results. (A) The VMPFC peak of fig5-vmpfc is found for y_CONF. (B) At
+    least 9 of the 12 peaks of fig4a-ratings-positive-decision are found for Ratings_DEC. (C) At
+    least 19 of the 25 peaks of fig4b-ratings-negative-rating-phase are found for the ratings at
+    the rating prompt. Reproduced when all three hold, partially reproduced when A and one other do.
   depends_on:
   - fig5-vmpfc
   - fig4a-ratings-positive-decision
   - fig4b-ratings-negative-rating-phase
 - id: fig5s5-out-of-sample-regressor
-  statement: The VMPFC result is the same when the EEG regressor is built from out-of-sample component
-    amplitudes.
+  statement: The fMRI results for the EEG-derived signal are the same when its regressor is built from
+    out-of-sample component amplitudes.
   source: Figure 5, figure supplement 5; Methods, Simultaneous EEG-fMRI analysis, paragraph 1
   quote: Positive parametric modulation of the BOLD signal by EEG-derived measures of confidence
     resulting from a leave-one-trial-out cross validation procedure (shown in pink). Our results remain
@@ -937,9 +957,9 @@ claims:
   quote: Note that including an additional unmodulated regressor locked to the time of the behavioural
     response did not alter our results
   criterion: The GLM of fig5-vmpfc with one more regressor, unmodulated and locked to the response. Its
-    duration is not given; 0.1 s, as for the RT regressor. "Our results" is read as the main result, the
-    y_CONF effect. Reproduced when the regions with peaks [-8 40 -14] and [30 -20 64] are both found;
-    partially reproduced when only the VMPFC is.
+    duration is not given; 0.1 s, as for the RT regressor. "Our results" is read as the main
+    result, the y_CONF effect. Reproduced when the regions with peaks [-8 40 -14] and [30 -20 64]
+    are both found; partially reproduced when only the VMPFC is.
   depends_on:
   - fig5-vmpfc
 - id: fig6-ppi
@@ -951,7 +971,7 @@ claims:
     prefrontal cortex (dlPFC; peak MNI: [48 22 30]) ( Figure 6 ) showed increased negative correlation
     with VMPFC activation during the perceptual decision"
   statistics:
-  - about: interaction clusters with Z below -2.57 and at least 162 voxels
+  - about: the four negative interaction clusters pass the correction (no Z or size is printed)
     test: cluster threshold from 200 permutations of the y_CONF regressor
     p: 0.05
     p_relation: "<"
@@ -963,11 +983,42 @@ claims:
     in M6, negative effect of the interaction, M7. Reproduced when all four regions, with peaks [16 18
     -16], [-28 28 -20], [-40 46 4] and [48 22 30], are found; partially reproduced for two or three.
     Open, with readings. The seed comes from the group VMPFC cluster of fig5-vmpfc, brought to each
-    subject's functional space. The paper keeps the voxels with "the strongest correlation" and
-    does not say how many or with what. The readings are (a) the whole cluster; (b) its
-    voxels with the subject's own y_CONF Z above 2.57; (c) the 162 voxels of the cluster with the
-    highest y_CONF Z in the subject. The interaction is the product of the demeaned seed time course
-    with the convolved boxcar, which is (i) centred midway between its lowest and highest value, or (ii)
-    demeaned. The unmodulated regressor lasts 0.1 s, as in the main GLM.
+    subject's functional space. The paper keeps "the voxels exhibiting the strongest correlation with
+    the VMPFC region of interest" and does not say how many, or by what measure. The readings are (a)
+    the whole cluster; (b) its voxels with the subject's own y_CONF Z above 2.57; (c) the 162 voxels
+    of the cluster with the highest y_CONF Z in the subject; (d) the 162 voxels of the cluster whose
+    time courses correlate most with the cluster's mean time course in the subject. The count in (c)
+    and (d) is this file's, the paper's smallest cluster. The interaction is the product of the
+    demeaned seed time course with the convolved boxcar, which is (i) centred midway between its
+    lowest and highest value, or (ii) demeaned. The paper gives no centring and no duration for the
+    unmodulated regressor, which is given 0.1 s, as in the main GLM.
   depends_on:
   - fig5-vmpfc
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - fig4a-ratings-positive-decision. The statement left out the amygdala/hippocampus, which the quoted sentence names, and shortened "ventral anterior cingulate" and "visual association areas"; it now follows the sentence. The criterion already reports the amygdala/hippocampus apart, as the table lacks it.
+  - ratings-negative-decision. The statement left out the anterior insula/frontal operculum, which the quoted sentence names; added, and the criterion reports it apart, as the table has no peak of that name.
+  - fig4b-ratings-negative-rating-phase. The statement left out the occipital and middle temporal regions of the quoted sentence; added.
+  - fig4a-ratings-positive-decision, ratings-negative-decision, fig4b-ratings-negative-rating-phase, ratings-positive-rating-phase. The statistics described the cluster threshold only; they now say which peaks passed it and give the range of peak Z printed in Supplementary Tables 1 and 2.
+  - fig5-vmpfc, fig5-precentral, fig6-ppi. The statistics described the cluster threshold; they now name the clusters that passed it and say that no Z or size is printed.
+  - vmpfc-not-in-ratings. The criterion looked for a positive effect only; the paper says that the correlation of Ratings_DEC failed to pass the threshold, with no sign, so either sign now counts, as in rating-phase-no-vmpfc.
+  - vmpfc-not-in-ratings, rating-phase-no-vmpfc. The place of any overlap is now reported, because the paper's own VMPFC cluster reaches the ventral striatum, near effects the paper reports there.
+  - fig5s1-pcc-without-ratings. The paper says "several regions, including precuneus/PCC"; the statement named only these and now says they are among further regions.
+  - fig5s3-regressor-correlation. "Only weakly correlated" is not in the paper, which asks whether the regressors were "highly correlated"; the statement now says not highly.
+  - fig5s5-out-of-sample-regressor. The legend says "our results remain unchanged", not the VMPFC result alone; the statement now matches it and the criterion, which already tests both clusters.
+  - component-stimulus-duration. The limit of -0.27 for a partial result is not the paper's; now said to be this file's.
+  - fig2g-repeat-same-direction. The Methods say average y_CONF values are reported, while the criterion averages the probability of repeating and cited the Methods for it; the code's P_repeat field supports the criterion and is now cited, with the disagreement stated.
+  - fig2g-repeat-same-direction, repeat-no-overall-effect, repeat-no-effect-opposite-direction. Which trials are made equal in correct and error number is open when bins are made over all trials; named with two readings, and the absence claims fix the first, which serves the stated purpose of the step.
+  - rating-phase-no-vmpfc, fig5s4-separate-phase-glms. The paper says these models held only the regressors of one phase; keeping the rest breaks and motion parameters is now said to be this file's reading.
+  - fig6-ppi. The criterion said the paper does not say with what the seed voxels correlate; it says "with the VMPFC region of interest". The passage is now quoted and a reading by time course correlation (d) added; the 162 voxel count and the regressor duration are said to be this file's.
+  - M5 in the opening comment. Said that accuracies are fractions, which the divisor 0.1 implies, and that equation 4 is garbled in the text supplied.
+  - Checked, unchanged. All other quotes, sources, values and tolerances against the text; every peak against Supplementary file 1; details cited to the code against plot_code_Sep2018.m (Zenodo record 4976944, md5 as stated). DATA.mat and the group maps were not opened.
+  - Open. No PDF was supplied, so equation 4 and all figures could not be seen; the square in equation 4 is read as applying to the accuracy difference divided by 0.1.
+  - Open. The paper prints no p-value per cluster, only the corrected threshold (p = 0.05); the p < 0.05 entries of the fMRI claims are that bound, kept because passing it is the reported result.
+  - Open. The overlap rule of vmpfc-not-in-ratings and rating-phase-no-vmpfc is this file's. The paper does not say whether its "relevant VMPFC cluster" includes the ventral striatal part, so an overlap found only there would not clearly contradict it.
+  - Open. The 8 mm margin, the three quarters and one half rules for tables of peaks, and the atlas regions are this file's choices, as it says; the paper gives none.
+  - Open. The permutations behind the 162 voxel limit used positive correlations only (Methods, Resampling procedure), while the paper applies the limit to negative effects too; the criteria follow the paper.
