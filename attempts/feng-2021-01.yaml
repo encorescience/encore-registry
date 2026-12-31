@@ -1,0 +1,860 @@
+schema_version: 3
+id: feng-2021-01
+datasets:
+- archive: openneuro
+  id: ds003764
+  version: "1.0.5"
+  doi: 10.18112/openneuro.ds003764.v1.0.5
+  relation: primary
+paper: doi:10.1016/j.neuroimage.2021.118565
+date: 2026-12-31
+entry: feng-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52992731876
+inputs:
+- what: The AAL2 atlas, the ROI atlas the Methods cite (Rolls et al., 2015), for the region rule and the
+    ROI analysis. MD5 0a913bcc934dfa2d571b3f27e6bbf48d.
+  source: https://www.gin.cnrs.fr/wp-content/uploads/aal2_for_SPM12.tar.gz
+- what: The MNI152NLin2009cAsym template at 2 mm with its tissue priors and brain mask, for normalization
+    and segmentation. The five files are pinned by MD5 in ds003764.py.
+  source: https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym/
+- what: The git mirror of the snapshot, for its file list, checksums and small text files. The archive's
+    API lists this snapshot wrongly. The images and tables are read from the archive.
+  source: https://github.com/OpenNeuroDatasets/ds003764 at tag 1.0.5
+outcomes:
+- claim: fig1c-accuracy-increases
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig1c-accuracy-increases
+  measured:
+  - 0.314
+  - 0.46
+  - 0.282
+  - 0.45
+  notes: With trials without a response counted as wrong, accuracy rises from 0.314 to 0.460 in II learners
+    (t(29) = 5.38, p = 8.8e-06) and from 0.282 to 0.450 in RB learners (t(29) = 6.60, p = 3.1e-07). The
+    four means and both t values are the paper's. Without those trials both tests stay below 0.001, but
+    the block 1 means are 0.351 and 0.311, out of tolerance.
+  deviations:
+  - The paper does not say how trials without a response were scored. Counted as wrong they give its values;
+    left out, two means are out of tolerance.
+- claim: accuracy-main-effect-block
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:accuracy-main-effect-block
+  notes: The block effect is F(5,348) = 26.64 with an intercept per participant and trials without a response
+    as wrong, the paper's value. It is below p = 0.001 under all four readings (F 15.6 to 26.6), and accuracy
+    is higher in block 6.
+  deviations:
+  - Trials without a response count as wrong in the main result; both readings of O1 and O2 are shown
+    and agree.
+- claim: accuracy-no-group-difference
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:accuracy-no-group-difference
+  notes: Neither the group effect (F(1,348) = 1.434, p = 0.232) nor the interaction (F(5,348) = 0.716,
+    p = 0.612) is significant, with the paper's values, and none is under any reading. II learners are
+    0.028 more accurate on average.
+  deviations:
+  - Trials without a response count as wrong in the main result; both readings of O1 and O2 are shown
+    and agree.
+- claim: rt-increases-over-blocks
+  outcome: not_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:rt-increases-over-blocks
+  measured:
+  - 1278
+  - 1238
+  notes: Over answered trials the mean response time falls from 1278 to 1238 ms and the block effect is
+    not significant (F(5,348) = 1.65, p = 0.147). Over correct trials it falls from 1267 to 1214 ms (F
+    = 2.90, p = 0.014), the opposite direction. The paper's numbers (1146 and 1201 ms, F = 3.406, p =
+    0.005) come out exactly when the trials without a response are averaged in with the RT of 0 that the
+    files give them. There are 237 of them in block 1 and 72 in block 6, so the rise reflects fewer missed
+    responses, not slower ones.
+  deviations:
+  - The paper does not say that trials without a response enter its response times. They are left out
+    here, as the claims file says; with them as 0 the paper's numbers come out.
+- claim: rt-rb-slower
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:rt-rb-slower
+  measured:
+  - 1293
+  - 1206
+  notes: 'RB learners are slower: 1293 against 1206 ms over answered trials (F(1,348) = 7.44, p = 0.007)
+    and 1263 against 1185 ms over correct trials (F = 6.34, p = 0.012), all within tolerance. The random
+    effects do not change this, and a t-test on participants'' means agrees (p = 0.008). The paper''s
+    own means, 1219 and 1155 ms, include trials without a response as 0.'
+  deviations:
+  - The paper does not say that trials without a response enter its response times. They are left out
+    here, as the claims file says; with them as 0 the paper's numbers come out.
+- claim: rt-no-interaction
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:rt-no-interaction
+  notes: The interaction is not significant under any reading (p = 0.155 and 0.42 over answered trials,
+    0.75 and 0.77 over correct trials), and all are above the paper's bound of 0.1.
+  deviations:
+  - The paper does not say that trials without a response enter its response times. They are left out
+    here, as the claims file says; with them as 0 the paper's numbers come out.
+- claim: brsa-increases-over-blocks
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:brsa-increases-over-blocks
+  notes: The correlation with the perceptual distances rises from 0.087 to 0.249 in II and from 0.067
+    to 0.193 in RB learners, and the block effect is F(5,348) = 30.7 (30.2 with Fisher z), p < 0.001.
+    This holds with a random slope (F = 20.0), the raw RDM (F = 29.5) and missing responses kept (F =
+    33.1). The paper reports 24.2.
+  deviations:
+  - Pairs with a missing response are left out (a standard choice; 90.8% of pairs are used). Keeping them
+    is shown and gives the same outcome.
+- claim: brsa-no-group-difference
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:brsa-no-group-difference
+  notes: Neither the group effect (F(1,348) = 2.38, p = 0.124) nor the interaction (F(5,348) = 0.67, p
+    = 0.64) is significant, nor under any variant (smallest p 0.104). The group F is larger than the paper's
+    0.070; the mean correlation is 0.186 in II and 0.145 in RB learners.
+  deviations:
+  - Pairs with a missing response are left out (a standard choice; 90.8% of pairs are used). Keeping them
+    is shown and gives the same outcome.
+- claim: rdm-ii-rb-correlation
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:rdm-ii-rb-correlation
+  measured: 0.9965
+  notes: On log frequencies, as the Methods say, the two RDMs correlate at 0.9965 (Pearson) and 0.9963
+    (Spearman), within tolerance. On raw frequencies the values are 0.965 and 0.966, which round to the
+    paper's 0.97, in line with the deposited RDMs being raw.
+  deviations:
+  - The sounds of the two structures are paired by item number, which the check of the 45 degree rotation
+    supports.
+- claim: fig3a-ii-learners-use-ii-strategies
+  outcome: partially_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig3a-ii-learners-use-ii-strategies
+  measured: 20.933
+  assumed: true
+  notes: On the normalized space II strategies are the most frequent (86 of 180 against 58 RB and 36 random,
+    chi-square 20.9, p = 2.8e-05), but the chi-square is below the tolerance of 23.2 to 28.3; with the
+    legend's models it is 29.1, above it. On log frequencies RB strategies are the most frequent, so the
+    outcome rests on the normalized space. The deposited fits give the paper's counts exactly. On log
+    frequencies the counts are 58 II, 85 RB and 37 random with all models (65, 78 and 37 with the legend's),
+    which would not reproduce the claim. Question for the authors, in which space were the models fitted,
+    and what are the bounds of each model?
+  deviations:
+  - Assumed the form of the models, whose diagrams are in Figure S3 (not supplied). The unidimensional
+    models take the response orders of the category means, and the minimum distance model fixes three
+    of its eight coordinates so that it has the six parameters of the Methods.
+  - Assumed the normalized 0 to 1 space for the fits, on which the authors' sound generator (codes/generate_sounds)
+    defines the sounds. The log frequencies are shown.
+- claim: fig3a-rb-learners-use-rb-strategies
+  outcome: partially_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig3a-rb-learners-use-rb-strategies
+  measured: 14.933
+  assumed: true
+  notes: RB strategies are the most frequent under every reading (84 of 180 with all models on the normalized
+    space, p = 0.00057, and about 100 on log frequencies). The chi-square is 11.2 to about 43, below the
+    paper's 70.5. The minimum distance model, an II strategy, wins 42 RB learner blocks here, while the
+    deposited fits have 14 II strategies in all. Question for the authors, in which space were the models
+    fitted, and what are the bounds of each model?
+  deviations:
+  - Assumed the form of the models, whose diagrams are in Figure S3 (not supplied). The unidimensional
+    models take the response orders of the category means, and the minimum distance model fixes three
+    of its eight coordinates so that it has the six parameters of the Methods.
+  - The fits on the log modulation frequencies are shown and give the same outcome.
+- claim: fig3a-strategy-group-difference
+  outcome: partially_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig3a-strategy-group-difference
+  measured:
+  - 0.873
+  - 0.704
+  - -0.17
+  assumed: true
+  notes: II learners use II strategies more, relative to RB (b = 0.873, p = 0.00036) and to random strategies
+    (b = 0.704, p = 0.014), and RB against random does not differ (b = -0.170, p = 0.55). The first two
+    hold at p < 0.05 under every reading, but the coefficients are about a third of the paper's 2.718
+    and 2.239. From the deposited counts the paper's coefficients follow, with an SE of 0.350 where it
+    prints 0.391. Question for the authors, in which space were the models fitted, and what are the bounds
+    of each model?
+  deviations:
+  - Assumed the form of the models, whose diagrams are in Figure S3 (not supplied). The unidimensional
+    models take the response orders of the category means, and the minimum distance model fixes three
+    of its eight coordinates so that it has the six parameters of the Methods.
+  - The fits on the log modulation frequencies are shown and give the same outcome.
+- claim: outlier-scans
+  outcome: partially_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:outlier-scans
+  measured:
+  - 0.9
+  - 0.92
+  - 0.89
+  notes: 'The groups do not differ under any combination (p 0.49 to 0.87). The means do not match: 0.90%
+    (II 0.92, RB 0.89) for scan-to-scan movement and intensity within a run, 0.41% with intensity over
+    all runs, and about 12% for movement from the first scan, against the paper''s 1.75%.'
+  deviations:
+  - The composite movement is the largest displacement of six points on the head's box, as in the ART
+    toolbox. The Methods do not define it.
+  - Realignment is this entry's own code in place of SPM12.
+- claim: figs4a-feedback-activation
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:figs4a-feedback-activation
+  assumed: true
+  notes: All seven regions are found in both groups at p 0.005 and at 0.001 when feedback after no response
+    has its own regressor. With it unmodelled the left MTG is missing in II learners at p 0.001 (6 of
+    7), so the outcome rests on that regressor or on the 0.005 threshold of the deposited maps. Question
+    for the authors, how was feedback after no response modelled?
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - Assumed that feedback after no response has a regressor of its own. The paper does not say how it
+    was modelled; a regressor of no interest is standard practice. Leaving it unmodelled is shown.
+  - The voxel threshold is p 0.005, which the Figure 5 legend gives and the headers of the deposited maps
+    show for Figures 3B to 6. p 0.001 is shown.
+- claim: feedback-no-group-difference
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:feedback-no-group-difference
+  notes: 'No cluster survives in either direction under any reading; the largest has 39 voxels (p = 0.84).
+    RB learners have the larger extent, as the paper says: 1375 against 1062 active frontoparietal voxels
+    at p < 0.001.'
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The voxel threshold is p 0.005, which the Figure 5 legend gives and the headers of the deposited maps
+    show for Figures 3B to 6. p 0.001 is shown.
+  - Feedback after no response has a regressor of its own; leaving it unmodelled is shown and gives the
+    same outcome.
+- claim: figs4b-feedback-valence-striatum
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:figs4b-feedback-valence-striatum
+  notes: Correct feedback activates the left and right putamen and caudate more than incorrect feedback
+    in both groups, at both thresholds, with both masks and both ways to model no response (4 of 4 each
+    time). Only about a third of the putamen is inside the complete mask.
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The voxel threshold is p 0.005, which the Figure 5 legend gives and the headers of the deposited maps
+    show for Figures 3B to 6. p 0.001 is shown.
+  - Feedback after no response has a regressor of its own; leaving it unmodelled is shown and gives the
+    same outcome.
+- claim: feedback-valence-no-group-difference
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:feedback-valence-no-group-difference
+  notes: No cluster survives in either direction under any reading; the largest has 94 voxels (RB above
+    II, p = 0.19).
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The voxel threshold is p 0.005, which the Figure 5 legend gives and the headers of the deposited maps
+    show for Figures 3B to 6. p 0.001 is shown.
+  - Feedback after no response has a regressor of its own; leaving it unmodelled is shown and gives the
+    same outcome.
+- claim: fig3b-feedback-group-by-block
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig3b-feedback-group-by-block
+  assumed: true
+  notes: With a linear interaction contrast (1 degree of freedom) and a subject factor, all nine regions
+    are found at p 0.005 (8 of 9 with no response unmodelled) and 6 of 9 at 0.001. This model rests on
+    the deposited map, whose threshold of 8.001 is F(1,290) at p 0.005. The interaction F test with five
+    degrees of freedom finds 3 of 9, and without a subject factor at most 2 of 9 on the complete mask.
+    Correct minus incorrect shows no cluster. The linear interaction is stronger inside the deposited
+    clusters (mean F 7.60) than elsewhere (2.54). Question for the authors, which contrast weights over
+    the six blocks does the map of Figure 3B use?
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - Assumed a linear contrast over the blocks for the interaction. The deposited map's threshold is that
+    of an F test with 1 degree of freedom, but its weights are not given. The F test with 5 degrees of
+    freedom that the text implies is shown and finds 3 of 9 regions.
+  - The main factorial model has a subject factor, as the degrees of freedom in the headers of the deposited
+    maps show. The model without one is shown.
+  - The voxel threshold is p 0.005, which the Figure 5 legend gives and the headers of the deposited maps
+    show for Figures 3B to 6. p 0.001 is shown.
+  - Feedback against baseline is the dependent variable, reading (a) of the criterion. Correct minus incorrect
+    shows nothing.
+- claim: fig3c-roi-main-effect-block
+  outcome: partially_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig3c-roi-main-effect-block
+  assumed: true
+  notes: In the mixed model the block effect survives FDR in the STG (F = 4.31, q = 0.005, falling from
+    -2.26 to -3.49) and not in the IPL (F = 2.60, q = 0.075) or PreCG (F = 2.35, q = 0.092), though all
+    three fall. With group and block cells only, the STG has q = 0.055 with the regressor for no response,
+    so the outcome rests on the mixed model. The fall in IPL and PreCG is in II learners only; RB learners
+    rise (2.63 to 3.20 and 0.21 to 0.98). Question for the authors, which model and error term gave the
+    F(5,348) of the ROI ANOVAs?
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Assumed the mixed model with an intercept per participant for the ROI ANOVAs. It has the paper's 348
+    residual degrees of freedom and is the model of its behavioural analyses. An ANOVA with group and
+    block cells only has the same degrees of freedom and gives another outcome; it is shown.
+  - Feedback after no response has a regressor of its own; leaving it unmodelled is shown and gives the
+    same outcome.
+  - IFG is the opercular, triangular and orbital parts of AAL2. The first two parts alone are shown and
+    change no outcome.
+- claim: fig3c-roi-interaction
+  outcome: partially_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig3c-roi-interaction
+  assumed: true
+  notes: 'In the mixed model three of five regions meet their threshold: IPL (q = 0.018), PreCG (q = 0.001)
+    and the putamen (uncorrected p = 0.047). The IFG (q = 0.092) and caudate (q = 0.157) do not. With
+    no response unmodelled the IFG does too (q = 0.043). With cells only, one region or none does, so
+    the outcome rests on the mixed model. Question for the authors, which model and error term gave the
+    F(5,348) of the ROI ANOVAs?'
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Assumed the mixed model with an intercept per participant for the ROI ANOVAs. It has the paper's 348
+    residual degrees of freedom and is the model of its behavioural analyses. An ANOVA with group and
+    block cells only has the same degrees of freedom and gives another outcome; it is shown.
+  - Feedback after no response has a regressor of its own; leaving it unmodelled is shown and gives the
+    same outcome.
+  - IFG is the opercular, triangular and orbital parts of AAL2. The first two parts alone are shown and
+    change no outcome.
+- claim: fig3c-roi-no-group-effect
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig3c-roi-no-group-effect
+  assumed: true
+  notes: In the mixed model no region has a group effect (smallest p 0.109, q 0.178), above the paper's
+    bound of 0.1. With group and block cells only and the regressor for no response, the PreCG has q =
+    0.047, so the outcome rests on the mixed model, whose group test uses the variation between participants.
+    Question for the authors, which model and error term gave the F(5,348) of the ROI ANOVAs?
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Assumed the mixed model with an intercept per participant for the ROI ANOVAs. It has the paper's 348
+    residual degrees of freedom and is the model of its behavioural analyses. An ANOVA with group and
+    block cells only has the same degrees of freedom and gives another outcome; it is shown.
+  - Feedback after no response has a regressor of its own; leaving it unmodelled is shown and gives the
+    same outcome.
+  - IFG is the opercular, triangular and orbital parts of AAL2. The first two parts alone are shown and
+    change no outcome.
+- claim: fig3c-direction-of-change
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig3c-direction-of-change
+  notes: In RB learners the change is above zero in all four regions by the slope (caudate 0.204, putamen
+    0.448, IFG 0.039, IPL 0.091) and by block 6 minus block 1. In II learners no region rises significantly
+    (the putamen slope is 0.122, p = 0.132), and the IFG and IPL fall. Every variant agrees. In RB learners
+    only the striatal slopes differ from zero; those of the IFG and IPL do not (p = 0.61 and 0.40).
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Feedback after no response has a regressor of its own; leaving it unmodelled is shown and gives the
+    same outcome.
+  - IFG is the opercular, triangular and orbital parts of AAL2. The first two parts alone are shown and
+    change no outcome.
+- claim: figs5a-sound-activation-ii
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:figs5a-sound-activation-ii
+  notes: All 15 regions are found under every reading, in one cluster of about 10,000 voxels.
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The voxel threshold is p 0.005, which the Figure 5 legend gives and the headers of the deposited maps
+    show for Figures 3B to 6. p 0.001 is shown.
+- claim: figs5b-sound-activation-decreases-ii
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:figs5b-sound-activation-decreases-ii
+  assumed: true
+  notes: With a subject factor, clusters with lower activation in block 6 lie in the STG and in SMG/IPL/PreCG
+    at p 0.005 for both the five-degree test and a falling line. Without a subject factor at most one
+    of the two is found. The outcome rests on the subject factor, which the deposited two-group maps have.
+    The largest cluster is in medial frontal cortex, outside the pathway. Question for the authors, which
+    model gave the block effect within one group?
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - Assumed a subject factor in the one-group model, as the deposited two-group maps have one. Without
+    it at most one of the two parts is found.
+  - The voxel threshold is p 0.005, which the Figure 5 legend gives and the headers of the deposited maps
+    show for Figures 3B to 6. p 0.001 is shown.
+- claim: figs5cd-sound-activation-rb
+  outcome: partially_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:figs5cd-sound-activation-rb
+  assumed: true
+  notes: 'The first part holds: all 15 regions are active in RB learners. The second does not hold in
+    full: with the complete mask at most two of dorsal medial prefrontal cortex, SMG and middle temporal
+    cortex show the decrease. With the 54+ mask and a falling line all three do, so the outcome rests
+    on the mask. The decrease is not restricted to them; the largest clusters are in the precuneus, fusiform
+    and parahippocampal gyrus. Question for the authors, which group mask and which model gave Figure
+    S5D?'
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Assumed the complete mask, voxels where all 60 participants have data. With voxels of at least 54
+    participants and a falling line, all three regions are found and the claim would be reproduced.
+  - The main factorial model has a subject factor, as the degrees of freedom in the headers of the deposited
+    maps show. The model without one is shown.
+  - The voxel threshold is p 0.005, which the Figure 5 legend gives and the headers of the deposited maps
+    show for Figures 3B to 6. p 0.001 is shown.
+- claim: sound-activation-no-group-difference
+  outcome: not_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:sound-activation-no-group-difference
+  notes: 'The paper''s ANOVA finds surviving clusters for the group effect under every reading: nine at
+    p 0.005 with a subject factor (the largest 1857 voxels at the SMA) and three without. No interaction
+    survives. This ANOVA tests the group effect against variation that is not between participants. The
+    two-sample t-test on participants'' means finds no cluster (largest 31 voxels, p = 0.94), so the data
+    do not show a reliable group difference; the outcome is a property of the test the criterion names.'
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The voxel threshold is p 0.005, which the Figure 5 legend gives and the headers of the deposited maps
+    show for Figures 3B to 6. p 0.001 is shown.
+  - The main factorial model has a subject factor, as the degrees of freedom in the headers of the deposited
+    maps show. The model without one is shown.
+- claim: fig4a-rsa-main-effect-block
+  outcome: not_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig4a-rsa-main-effect-block
+  notes: At cluster FWER 0.05 at most four of nine regions are found (left IFG, MFG, PreCG and IPL, one
+    cluster of 546 voxels, linear contrast), and none with the four-degree F test on log frequencies and
+    the complete mask. At the 60-voxel extent of the deposited map the raw RDM gives 5 of 9, but a cluster
+    near that extent (64 voxels) has a corrected p of 0.73 here. No right-hemisphere region or PCC is
+    found.
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The searchlight follows the Methods (stRSA, paragraphs 2 and 3), with the log-transformed RDM. The
+    radius of 3 voxels and the averaging of a sound's t maps over the two blocks are those of the authors'
+    script derivatives/stRSA_codes/stRSA_sl_LSS.m. The raw RDM, which that script uses, is shown.
+  - The main factorial model has a subject factor, as the degrees of freedom in the headers of the deposited
+    maps show. The model without one is shown.
+  - The voxel threshold is p 0.005, which the Figure 5 legend gives and the headers of the deposited maps
+    show for Figures 3B to 6. p 0.001 is shown.
+  - The deposited maps of these effects have 1 degree of freedom, with weights that are not given. A linear
+    contrast over the five windows is shown beside the F test with 4 degrees of freedom.
+- claim: fig4a-rsa-main-effect-group
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig4a-rsa-main-effect-group
+  notes: Clusters with a better fit in II learners lie in the left PreCG and left IPL under every reading
+    (962 voxels at p 0.005 with a subject factor). The two-sample t-test on participants' means also finds
+    the cluster (420 voxels, p = 0.023). The mean fit is 0.035 against 0.025 in the left PreCG and 0.034
+    against 0.023 in the left IPL.
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The searchlight follows the Methods (stRSA, paragraphs 2 and 3), with the log-transformed RDM. The
+    radius of 3 voxels and the averaging of a sound's t maps over the two blocks are those of the authors'
+    script derivatives/stRSA_codes/stRSA_sl_LSS.m. The raw RDM, which that script uses, is shown.
+  - The main factorial model has a subject factor, as the degrees of freedom in the headers of the deposited
+    maps show. The model without one is shown.
+  - The voxel threshold is p 0.005, which the Figure 5 legend gives and the headers of the deposited maps
+    show for Figures 3B to 6. p 0.001 is shown.
+- claim: fig4a-rsa-interaction
+  outcome: not_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig4a-rsa-interaction
+  notes: No surviving cluster lies in the left STG or the left triangular IFG under any reading. The largest
+    linear cluster reaching the deposited extent of 80 voxels has a corrected p of 0.09 and its peak is
+    postcentral. The interaction is stronger inside the deposited clusters than elsewhere (mean F 5.26
+    against 1.44), so the direction agrees while the corrected test fails. The strongest voxel in the
+    left STG is 40 mm from the paper's peak, in the IFG 10 mm.
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The searchlight follows the Methods (stRSA, paragraphs 2 and 3), with the log-transformed RDM. The
+    radius of 3 voxels and the averaging of a sound's t maps over the two blocks are those of the authors'
+    script derivatives/stRSA_codes/stRSA_sl_LSS.m. The raw RDM, which that script uses, is shown.
+  - The main factorial model has a subject factor, as the degrees of freedom in the headers of the deposited
+    maps show. The model without one is shown.
+  - The voxel threshold is p 0.005, which the Figure 5 legend gives and the headers of the deposited maps
+    show for Figures 3B to 6. p 0.001 is shown.
+  - The deposited maps of these effects have 1 degree of freedom, with weights that are not given. A linear
+    contrast over the five windows is shown beside the F test with 4 degrees of freedom.
+- claim: fig4b-rsa-profiles
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig4b-rsa-profiles
+  assumed: true
+  notes: With one neural RDM per region, as the Methods describe, the slope is positive in II and negative
+    in RB learners in the left STG (+0.0033, -0.0031) and the left triangular IFG (+0.0076, -0.0023),
+    and also with the raw RDM and with spheres. With the mean over spheres the RB slope in the IFG is
+    slightly positive (+0.0007), one region of two. The regions are the authors' own interaction clusters,
+    chosen on these data for this effect, so the profiles are not independent evidence. Question for the
+    authors, are the ROI fits one RDM per region or the mean of the searchlight map, and in which voxels?
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - The searchlight follows the Methods (stRSA, paragraphs 2 and 3), with the log-transformed RDM. The
+    radius of 3 voxels and the averaging of a sound's t maps over the two blocks are those of the authors'
+    script derivatives/stRSA_codes/stRSA_sl_LSS.m. The raw RDM, which that script uses, is shown.
+  - Assumed reading (b) of O10, one neural RDM from the voxels of the region, because the Methods (stRSA,
+    paragraph 3) describe the ROI-based RSA that way. The mean over spheres is shown and gives another
+    outcome.
+  - Assumed as regions the two clusters of the deposited interaction map (derivatives/Brain_maps, Figure
+    4A), since no cluster survived here. 9 mm spheres on the paper's peaks are shown.
+- claim: rsa-slope-ii-faster
+  outcome: not_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:rsa-slope-ii-faster
+  notes: No cluster survives under any reading. Clusters of 20 voxels or more touch the left STG/SMG and
+    left IFG on log frequencies (98 and 23 voxels among them), far below the 301 voxels needed, and none
+    does with the raw RDM.
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The searchlight follows the Methods (stRSA, paragraphs 2 and 3), with the log-transformed RDM. The
+    radius of 3 voxels and the averaging of a sound's t maps over the two blocks are those of the authors'
+    script derivatives/stRSA_codes/stRSA_sl_LSS.m. The raw RDM, which that script uses, is shown.
+  - The voxel threshold is p 0.005, which the Figure 5 legend gives and the headers of the deposited maps
+    show for Figures 3B to 6. p 0.001 is shown.
+- claim: fig4c-ii-brain-behaviour
+  outcome: not_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig4c-ii-brain-behaviour
+  measured:
+  - -0.049
+  - 0.372
+  - -0.033
+  - 0.072
+  assumed: true
+  notes: With one neural RDM per region, the correlation is positive with p < 0.05 only in the left STG
+    for blocks 5-6 (r = 0.372, p = 0.043; 0.530 with accuracy over all blocks). In the IFG the values
+    are near zero (-0.033 and 0.072). With the mean over spheres in the deposited clusters, one correlation
+    or more in each region is significant (STG blocks 5-6 0.473, IFG 0.377 and 0.409), which would be
+    a partial reproduction. No reading gives the STG correlation of blocks 3-4 (0.52 in the paper; at
+    most 0.173 here). Question for the authors, are the ROI fits one RDM per region or the mean of the
+    searchlight map, in which voxels, over which blocks is accuracy taken, and which coefficient is reported?
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - The searchlight follows the Methods (stRSA, paragraphs 2 and 3), with the log-transformed RDM. The
+    radius of 3 voxels and the averaging of a sound's t maps over the two blocks are those of the authors'
+    script derivatives/stRSA_codes/stRSA_sl_LSS.m. The raw RDM, which that script uses, is shown.
+  - Assumed reading (b) of O10, one neural RDM from the voxels of the region, because the Methods (stRSA,
+    paragraph 3) describe the ROI-based RSA that way. The mean over spheres is shown and gives another
+    outcome.
+  - Assumed as regions the two clusters of the deposited interaction map (derivatives/Brain_maps, Figure
+    4A), since no cluster survived here. 9 mm spheres on the paper's peaks are shown.
+  - Pearson and Spearman correlations, and accuracy over the same two blocks or all blocks, are all shown
+    (criterion).
+- claim: fig4c-ii-correlation-grows
+  outcome: partially_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig4c-ii-correlation-grows
+  assumed: true
+  notes: With one neural RDM per region, the correlation grows from blocks 1-2 to 5-6 in the left STG
+    (0.170 to 0.372; 0.169 to 0.530 with accuracy over all blocks) and not in the IFG (0.086 to 0.072;
+    0.163 to 0.157). With the mean over spheres and Pearson's r in the deposited clusters it grows in
+    both. Question for the authors, are the ROI fits one RDM per region or the mean of the searchlight
+    map, in which voxels, over which blocks is accuracy taken, and which coefficient is reported?
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - The searchlight follows the Methods (stRSA, paragraphs 2 and 3), with the log-transformed RDM. The
+    radius of 3 voxels and the averaging of a sound's t maps over the two blocks are those of the authors'
+    script derivatives/stRSA_codes/stRSA_sl_LSS.m. The raw RDM, which that script uses, is shown.
+  - Assumed reading (b) of O10, one neural RDM from the voxels of the region, because the Methods (stRSA,
+    paragraph 3) describe the ROI-based RSA that way. The mean over spheres is shown and gives another
+    outcome.
+  - Assumed as regions the two clusters of the deposited interaction map (derivatives/Brain_maps, Figure
+    4A), since no cluster survived here. 9 mm spheres on the paper's peaks are shown.
+  - Pearson and Spearman correlations, and accuracy over the same two blocks or all blocks, are all shown
+    (criterion).
+- claim: fig4c-rb-no-brain-behaviour
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig4c-rb-no-brain-behaviour
+  assumed: true
+  notes: With one neural RDM per region and the log RDM, none of the six correlations is significant (the
+    closest is the IFG at blocks 1-2, r = -0.359, p = 0.051). With the raw RDM that one reaches p = 0.020,
+    and with the mean over spheres the IFG at blocks 3-4 has r = 0.429, p = 0.018, so the outcome rests
+    on the reading. Question for the authors, are the ROI fits one RDM per region or the mean of the searchlight
+    map, in which voxels, over which blocks is accuracy taken, and which coefficient is reported?
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - The searchlight follows the Methods (stRSA, paragraphs 2 and 3), with the log-transformed RDM. The
+    radius of 3 voxels and the averaging of a sound's t maps over the two blocks are those of the authors'
+    script derivatives/stRSA_codes/stRSA_sl_LSS.m. The raw RDM, which that script uses, is shown.
+  - Assumed reading (b) of O10, one neural RDM from the voxels of the region, because the Methods (stRSA,
+    paragraph 3) describe the ROI-based RSA that way. The mean over spheres is shown and gives another
+    outcome.
+  - Assumed as regions the two clusters of the deposited interaction map (derivatives/Brain_maps, Figure
+    4A), since no cluster survived here. 9 mm spheres on the paper's peaks are shown.
+  - Pearson and Spearman correlations, and accuracy over the same two blocks or all blocks, are all shown
+    (criterion).
+- claim: fig5a-ii-increasing
+  outcome: not_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig5a-ii-increasing
+  assumed: true
+  notes: With the one-group model that the deposited map's degrees of freedom show, no region is found,
+    with the log or the raw RDM; the largest t is 3.43 against peaks of 3.75 to 5.04 in the paper. With
+    a subject factor up to two of seven are found, and five of seven in one of 16 combinations (raw RDM,
+    two groups, 54+ mask). Question for the authors, which model and which cluster extent gave Figure
+    5A?
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The searchlight follows the Methods (stRSA, paragraphs 2 and 3), with the log-transformed RDM. The
+    radius of 3 voxels and the averaging of a sound's t maps over the two blocks are those of the authors'
+    script derivatives/stRSA_codes/stRSA_sl_LSS.m. The raw RDM, which that script uses, is shown.
+  - Assumed the model of one group without a subject factor, whose t(145) the deposited maps' thresholds
+    show. The two-group models and a subject factor are shown.
+- claim: fig5a-ii-no-other-pattern
+  outcome: reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig5a-ii-no-other-pattern
+  notes: No cluster survives for the decreasing or the inverted-U pattern under any reading, nor for the
+    two other inverted-U functions. On the main reading the largest decreasing cluster has 89 voxels (p
+    = 0.69). As the increasing pattern is not found either, the absence says little.
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The searchlight follows the Methods (stRSA, paragraphs 2 and 3), with the log-transformed RDM. The
+    radius of 3 voxels and the averaging of a sound's t maps over the two blocks are those of the authors'
+    script derivatives/stRSA_codes/stRSA_sl_LSS.m. The raw RDM, which that script uses, is shown.
+  - Assumed the model of one group without a subject factor, whose t(145) the deposited maps' thresholds
+    show. The two-group models and a subject factor are shown.
+- claim: fig6a-rb-decreasing
+  outcome: not_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig6a-rb-decreasing
+  notes: No cluster survives under any reading. At the deposited extent of 60 voxels one cluster (124
+    voxels, corrected p = 0.40) reaches the left STG, and none the left MOG or the right STG.
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The searchlight follows the Methods (stRSA, paragraphs 2 and 3), with the log-transformed RDM. The
+    radius of 3 voxels and the averaging of a sound's t maps over the two blocks are those of the authors'
+    script derivatives/stRSA_codes/stRSA_sl_LSS.m. The raw RDM, which that script uses, is shown.
+  - Assumed the model of one group without a subject factor, whose t(145) the deposited maps' thresholds
+    show. The two-group models and a subject factor are shown.
+- claim: fig6b-rb-inverted-u
+  outcome: not_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig6b-rb-inverted-u
+  notes: No cluster survives on the complete mask with the log RDM. Other readings find at most the right
+    PreCG, one of five. At the deposited extent of 60 voxels clusters lie at the right PreCG and right
+    ACC, two of five, with corrected p of 0.55 and 0.76.
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The searchlight follows the Methods (stRSA, paragraphs 2 and 3), with the log-transformed RDM. The
+    radius of 3 voxels and the averaging of a sound's t maps over the two blocks are those of the authors'
+    script derivatives/stRSA_codes/stRSA_sl_LSS.m. The raw RDM, which that script uses, is shown.
+  - Assumed the model of one group without a subject factor, whose t(145) the deposited maps' thresholds
+    show. The two-group models and a subject factor are shown.
+- claim: fig6c-rb-increasing
+  outcome: not_reproduced
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig6c-rb-increasing
+  notes: No surviving cluster lies in any of the three regions under any reading. At the deposited extent
+    of 60 voxels none is found on the complete mask, and two of three on the 54+ mask with the log RDM.
+  deviations:
+  - The images were processed with this entry's own code in place of SPM12, with an affine and diffeomorphic
+    normalization to the MNI152NLin2009cAsym template in place of SPM's unified segmentation. The other
+    steps follow the Methods (Univariate activation analysis, paragraphs 1 and 2).
+  - Group tests use the voxels where all 60 participants have gray-matter data (30,116 of 68,870), which
+    leaves out much of the pallidum, putamen and superior parietal cortex. A mask of voxels with at least
+    54 participants is shown as a variant.
+  - The searchlight follows the Methods (stRSA, paragraphs 2 and 3), with the log-transformed RDM. The
+    radius of 3 voxels and the averaging of a sound's t maps over the two blocks are those of the authors'
+    script derivatives/stRSA_codes/stRSA_sl_LSS.m. The raw RDM, which that script uses, is shown.
+  - Assumed the model of one group without a subject factor, whose t(145) the deposited maps' thresholds
+    show. The two-group models and a subject factor are shown.
+findings:
+- kind: metadata_insufficient
+  severity: minor
+  statement: stim.RT is 0 and stim.ACC is 0 for the 693 trials without a response, and the sidecar explains
+    only the 0 of stim.RESP. Averaged as they stand they lower the mean response time, most in the first
+    block, which has 237 of them.
+  notebook: reproduce_feng_2021.ipynb
+  output: finding-rt-zero
+- kind: other
+  about: data
+  severity: minor
+  statement: The image headers give a slice spacing of 3.5 mm, while the paper gives 3.5 mm slices with
+    a 1.1 mm gap (4.6 mm). Fitted to the T1 the spacing is 0.89 to 0.99 times the header's in six participants,
+    so the headers are consistent with the data and the described gap is not. No sidecar gives the slice
+    thickness or spacing.
+  notebook: reproduce_feng_2021.ipynb
+  output: finding-slice-spacing
+- kind: metadata_error
+  severity: minor
+  statement: Every event has a duration of 0 in all 360 events files, though the sidecar describes the
+    column as the duration of the sound or feedback. The paper gives 0.5 s and 0.75 s.
+  notebook: reproduce_feng_2021.ipynb
+  output: finding-durations
+- kind: metadata_insufficient
+  severity: minor
+  statement: There is no participants.tsv. Group, sex and age are only in sourcedata/Participant_info.xlsx,
+    and the group also in the structure column of the events files.
+  notebook: reproduce_feng_2021.ipynb
+  output: finding-participants
+- kind: other
+  about: data
+  severity: minor
+  statement: The folder metadata/ holds the same 17 files as derivatives/, with the same checksums and
+    nothing to say which is meant.
+  notebook: reproduce_feng_2021.ipynb
+  output: finding-duplicate-folders
+- kind: paper_inconsistency
+  statement: The paper's response times (1146 and 1200 ms in blocks 1 and 6, 1219 and 1155 ms by group,
+    F(5,348) = 3.41, F(1,348) = 4.58) come out exactly when trials without a response are averaged in
+    with a response time of 0. Without them response time does not rise over blocks (1278 to 1238 ms).
+    The Results call the values mean RT and do not mention this.
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:rt-increases-over-blocks
+- kind: code_mismatch
+  statement: The Methods say the perceptual RDMs use log-transformed modulation frequencies. The deposited
+    RDM_II.mat and RDM_RB.mat equal the distances on raw frequencies, the authors' script stRSA_sl_LSS.m
+    uses raw values too, and the paper's correlation of 0.97 between them matches raw (0.965) and not
+    log (0.997).
+  notebook: reproduce_feng_2021.ipynb
+  output: finding-rdm-raw
+- kind: other
+  about: paper
+  statement: The deposited stRSA maps are thresholded at 60 or 80 voxels at p 0.005 and are described
+    as cluster-level FWER 0.05. By random-field theory the extents needed are 234 (two groups), 341 (II)
+    and 281 (RB) voxels at the smoothness found here. Smoothness of the authors' own maps could differ,
+    but not all of the deposited clusters reach such extents. Which correction and which mask gave the
+    extents of 60, 70 and 80 voxels?
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig4a-rsa-interaction
+- kind: other
+  about: paper
+  statement: The flexible factorial and the F(1,348) of the behavioural and ROI tests put the group effect
+    of 60 participants on hundreds of residual degrees of freedom. For the sound activation this makes
+    a group effect significant in nine clusters where a t-test on participants' means finds none, although
+    the paper reports no group effect there.
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:sound-activation-no-group-difference
+- kind: paper_inconsistency
+  statement: The multinomial regression of the deposited strategy counts gives SE = 0.350 for II against
+    random strategies, where the paper prints 0.391 beside b = 2.239 and t = 6.391. The printed b and
+    t agree with 0.350.
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig3a-strategy-group-difference
+- kind: code_mismatch
+  statement: The deposited table of strategy fits (4cat_fitsummary.xlsx) gives the minimum distance model
+    (Grid/SPC) five parameters, where the Methods give six. Its two unidimensional models are both named
+    for one dimension (Three Criteria Length 32 and 34), where the Methods describe one per dimension.
+    BIC, and so the winning model, depends on both.
+  notebook: reproduce_feng_2021.ipynb
+  output: claim:fig3a-ii-learners-use-ii-strategies
+- kind: methods_unavailable
+  statement: How was feedback after no response modelled in the univariate GLM? A regressor of its own
+    is assumed. Left unmodelled, the left MTG is missing in II learners at p 0.001 (Figure S4A).
+- kind: methods_unavailable
+  statement: Which contrasts are the effects of block and the interactions of Figures 3B and 4A? The deposited
+    maps have thresholds of F(1,290) and F(1,232), so 1 degree of freedom, while the text describes ANOVA
+    effects with 5 and 4. A linear contrast is assumed for Figure 3B; the F test finds 3 of 9 regions.
+- kind: methods_unavailable
+  statement: Which model and error term gave the F(5,348) and F(1,348) of the ROI ANOVAs of Figure 3C?
+    A mixed model with an intercept per participant is assumed. A model with group and block cells only
+    has the same degrees of freedom and gives other outcomes.
+- kind: methods_unavailable
+  statement: Which group mask and which model, with or without a subject factor, gave the block effects
+    within one group (Figures S5B and S5D) and the patterns of Figures 5 and 6? The outcomes of figs5b,
+    figs5cd and fig5a-ii-increasing depend on it.
+- kind: methods_unavailable
+  statement: For Figures 4B and 4C, is the model fit of a region one neural RDM from its voxels, as the
+    Methods describe the ROI-based RSA, or the mean of the searchlight map over it? Which voxels form
+    the regions, over which blocks is accuracy taken, and is r Pearson's or Spearman's? One RDM per region
+    is assumed. The mean over spheres changes the outcomes of four claims.
+- kind: methods_unavailable
+  statement: In which stimulus space were the decision-bound models fitted, with which start values, and
+    what are the response assignments of the two unidimensional and two CC* models and the fixed coordinates
+    of the minimum distance model? The normalized space is assumed. The rebuilt models agree with the
+    deposited winners in about 70% of the 360 blocks and give RB learners more II strategies.
