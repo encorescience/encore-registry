@@ -40,6 +40,7 @@ os.environ.setdefault("ANTS_RANDOM_SEED", "1")
 import nibabel as nib
 import numpy as np
 import pandas as pd
+from scipy import fft as sfft
 from scipy import ndimage as ndi
 
 STUDY1, STUDY2 = ("ds002748", "1.0.5"), ("ds003007", "1.0.1")
@@ -234,11 +235,29 @@ def _coords(chain, fixed):
                                            interpolator="linear").numpy().ravel() for c in range(3)])
 
 
+def _placed_r(vol, aff, tpl, name):
+    """Correlation of a volume with a template over the brain when only the headers place it."""
+    m = np.linalg.inv(aff) @ tpl["affine"]
+    v = ndi.affine_transform(np.asarray(vol, np.float32), m[:3, :3], m[:3, 3], output_shape=tpl["shape"], order=1)
+    return float(np.corrcoef(v[tpl["brain"]], tpl[name][tpl["brain"]])[0, 1])
+
+
+PLANES = (45, 42, 56)        # voxel indices of the sagittal and two axial planes kept for the registration figure
+
+
+def _planes(vol):
+    x, z1, z2 = PLANES
+    return [np.asarray(q, np.float32) for q in (vol[x], vol[:, :, z1], vol[:, :, z2])]
+
+
 def normalise(mean_epi, aff, t1_url, tpl):
     """For each reading of O2, world coordinates in the functional image of each MNI voxel."""
     import ants
     epi = _ants(mean_epi, aff)
-    out, qc = {}, {}
+    b = tpl["brain"]
+    # how well the headers alone place the images, before any registration
+    qc = {"epi_before_r": _placed_r(mean_epi, aff, tpl, "epi")}
+    out = {}
     if t1_url:
         img = nifti(t1_url)
         d = np.nan_to_num(np.squeeze(np.asarray(img.dataobj, np.float32)))
@@ -250,7 +269,8 @@ def normalise(mean_epi, aff, t1_url, tpl):
         syn = ants.registration(fixed, t1, type_of_transform="SyN", syn_metric="mattes",
                                 reg_iterations=(40, 20, 5), random_seed=1)
         out["t1"] = _coords(syn["fwdtransforms"] + rig["fwdtransforms"], fixed)
-        b = tpl["brain"]
+        qc["t1_before_r"] = _placed_r(d, img.affine, tpl, "t1")
+        qc["t1_slices"] = _planes(syn["warpedmovout"].numpy())
         qc["t1_stripped"] = float((d <= 0).mean())
         qc["t1_template_r"] = float(np.corrcoef(syn["warpedmovout"].numpy()[b], tpl["t1"][b])[0, 1])
     fixed = _ants(tpl["epi"], tpl["affine"])
@@ -298,6 +318,9 @@ def session(job):
             Y[i] = w[brain]
         m = Y.mean(0)
         qc[f"{name}_epi_template_r"] = float(np.corrcoef(m, tpl["epi"][brain])[0, 1])
+        whole = np.zeros(brain.shape, np.float32)
+        whole[brain] = m
+        qc[f"{name}_epi_slices"] = _planes(whole)
         ok = first[brain] & (m > 0)
         full = np.zeros(brain.shape, bool)
         full[brain] = ok
@@ -366,18 +389,20 @@ def _entropy_rate(x):
     """Entropy rate of a volume, as entrate_sp in icatb_estimate_dimension.m, with the correlation by FFT."""
     n = np.array(x.shape)
     x = x / max(x.std(ddof=1), 1e-10)
-    full = 2 * n - 1
-    size = [int(s) for s in full]
-    f = np.fft.rfftn(x, size)
-    xc = np.fft.fftshift(np.fft.irfftn(np.abs(f) ** 2, size))
+    full = [int(k) for k in 2 * n - 1]
+    size = [sfft.next_fast_len(k, real=True) for k in full]           # any size from 2n - 1 gives the same lags
+    xc = sfft.irfftn(np.abs(sfft.rfftn(x, size)) ** 2, size)
+    xc = xc[np.ix_(*[np.arange(-(k - 1), k) for k in n])]
     for ax, k in enumerate(n):
         lag = np.abs(np.arange(-(k - 1), k))
         M = int(np.ceil(k / 10))
         w = np.zeros(2 * k - 1)
         w[k - 1 - M:k + M] = _parzen(2 * M + 1)
         xc = xc * (w / (k - lag)).reshape([-1 if a == ax else 1 for a in range(3)])
-    s = np.maximum(np.abs(np.fft.fftn(xc)), 1e-4)
-    return 0.5 * np.log(2 * np.pi * np.e) + np.log(s).sum() / 2 / s.sum()
+    s = np.maximum(np.abs(sfft.rfftn(xc)), 1e-4)                      # half of the spectrum; its other half is equal
+    both = np.full(s.shape[2], 2.0)
+    both[0] = 1
+    return 0.5 * np.log(2 * np.pi * np.e) + (np.log(s) @ both).sum() / 2 / (s @ both).sum()
 
 
 def mdl(data, mask):
@@ -595,12 +620,33 @@ TARGETS = {
         13: (["sensorimotor"], _B("MPrG", "MPoG"), 0.66), 14: ([], _B("SMC"), None),
         15: (["left frontoparietal"], None, 0.75), 16: (["DMN"], _B("PCu", "AnG"), 0.39), 17: ([], _B("SPL"), None)}}
 LOWEST = 0.31        # the best template correlation of the paper's weakest named component (Table 5, IC12)
+# Assumption, made in reply to the first verification round, after the results had been seen. A best match that correlates
+# below this with the paper's template (or, without a template, with the described region) is not the paper's component,
+# and a significant result on it is not counted as support. The matches of the main reading fall at 0.02 or less, or at 0.20
+# or more, so any bound between those gives the same outcomes there.
+RECOVERED = 0.1
 
 
 def _corr(a, b):
     a = a - a.mean(1, keepdims=True)
     b = b - b.mean(1, keepdims=True)
     return (a @ b.T) / np.sqrt((a ** 2).sum(1)[:, None] * (b ** 2).sum(1)[None])
+
+
+def _regions(regions, mask, tpl):
+    """The described regions as a map over the mask, and their label numbers."""
+    b = tpl["brain"]
+    lab = tpl["labels"][b][mask]
+    z = (tpl["affine"][2, :3] @ np.indices(tpl["shape"])[:, b][:, mask] + tpl["affine"][2, 3])
+    names = [r for r in regions if r != "sup"]
+    want = [i for n, i in tpl["label_names"].items() if any(n.startswith(r + " ") for r in names)]
+    assert len(want) == len(names), names
+    return np.isin(lab, want) & ((z >= 40) if "sup" in regions else True), want
+
+
+def region_r(maps, mask, study, ic, tpl):
+    """Correlation of every component's map with the regions the paper describes for its component ic."""
+    return _corr(maps, _regions(TARGETS[study][ic][1], mask, tpl)[0][None].astype(float))[:, 0]
 
 
 def match(maps, mask, study, tpl, reading="anatomy"):
@@ -616,8 +662,6 @@ def match(maps, mask, study, tpl, reading="anatomy"):
     b = tpl["brain"]
     R = _corr(maps, np.stack([x[b][mask] for x in tpl["rsn"]]))
     lab = tpl["labels"][b][mask]
-    z = (tpl["affine"][2, :3] @ np.indices(tpl["shape"])[:, b][:, mask] + tpl["affine"][2, 3])
-    ids = tpl["label_names"]
     big = [i for i in np.unique(lab) if i and (lab == i).sum() >= 100]
     means = np.stack([maps[:, lab == i].mean(1) for i in big], 1)
     rows = {}
@@ -628,10 +672,7 @@ def match(maps, mask, study, tpl, reading="anatomy"):
             t = pick.mean(1) if (study, ic) == (2, 12) else pick.max(1)
         a, top = np.full(len(maps), np.nan), np.zeros(len(maps), bool)
         if regions:
-            names = [r for r in regions if r != "sup"]
-            want = [i for n, i in ids.items() if any(n.startswith(r + " ") for r in names)]
-            assert len(want) == len(names), (ic, names)
-            roi = np.isin(lab, want) & ((z >= 40) if "sup" in regions else True)
+            roi, want = _regions(regions, mask, tpl)
             a = _corr(maps, roi[None].astype(float))[:, 0]
             top = np.array([bool(set(np.array(big)[np.argsort(-m)[:3]]) & set(want)) for m in means])
         score = a if not temp else t if reading == "template" or not regions else (t + a) / 2
@@ -644,10 +685,16 @@ def match(maps, mask, study, tpl, reading="anatomy"):
         k = int(np.where(free, w["score"], -np.inf).argmax())
         free[k] = False
         left.remove(ic)
-        out.append(dict(ic=ic, component=k, template=" / ".join(w["temp"]) or "none", template_r=w["t"][k],
+        quality = w["t"][k] if w["temp"] else w["a"][k]
+        out.append(dict(ic=ic, component=k, quality=quality, recovered=bool(quality >= RECOVERED), template=" / ".join(w["temp"]) or "none", template_r=w["t"][k],
                         printed_r=w["printed"], region_r=w["a"][k],
                         found=bool(w["t"][k] >= LOWEST if w["temp"] else w["top"][k])))
     return pd.DataFrame(out).set_index("ic").sort_index()
+
+
+def template_table(maps, mask, tpl):
+    """Correlation of every component's map with each of the ten FMRIB maps."""
+    return pd.DataFrame(_corr(maps, np.stack([x[tpl["brain"]][mask] for x in tpl["rsn"]])), index=range(1, len(maps) + 1), columns=RSN)
 
 
 def tissue(maps, mask, tpl):
@@ -667,7 +714,8 @@ def accepted(r, reading="signed"):
 # reading: (largest shift, detrending of the time courses, 0.15 Hz low-pass). "fnc" is 3 s in 25 steps. "no shift" is a
 # variant only (O6), and is not counted among the readings.
 LAGS = {"3 s": ("fnc", True, False), "1 TR": (1, True, False), "2 TR": (2, True, False),
-        "3 s, low-pass": ("fnc", True, True), "3 s, not detrended": ("fnc", False, False), "no shift": (0, True, False)}
+        "3 s, low-pass": ("fnc", True, True), "3 s, not detrended": ("fnc", False, False),
+        "1 TR, not detrended": (1, False, False), "2 TR, not detrended": (2, False, False), "no shift": (0, True, False)}
 MAIN_LAG = "3 s"
 
 
@@ -781,6 +829,11 @@ class Study:
         v = self.fc[norm, lag, seed][:, m.component[i], m.component[j]]
         return np.arctanh(v) if scale == "z" else v, bool(m.found[i] and m.found[j])
 
+    def grade(self, i, j, norm="t1", how="anatomy", seed=None):
+        """Quality of the worse of the two matches: its correlation with the template, or the region without one."""
+        m = self.match[norm, how, self.seeds[0] if seed is None else seed]
+        return float(min(m.quality[i], m.quality[j]))
+
     def clean(self, i, j, norm="t1", how="anatomy", seed=None, motion="absolute", lag=MAIN_LAG):
         """True for sessions kept by the motion rule for the pair i-j (M9)."""
         seed = self.seeds[0] if seed is None else seed
@@ -812,7 +865,7 @@ def between(st, i, j, scales=("r", "z"), exclude=()):
                     t, p = ttest(v[hc & use], v[~hc & use], var == "Student")
                     t2, p2 = ttest(v[hc & k], v[~hc & k], var == "Student")
                     rows.append(dict(norm=norm, match=how, lag=lag, seed=seed - st.seeds[0], scale=scale, var=var,
-                                     motion=mo, found=found, HC=v[hc & use].mean(), DEP=v[~hc & use].mean(), t=t, p=p,
+                                     motion=mo, found=found, quality=st.grade(i, j, norm, how, seed), HC=v[hc & use].mean(), DEP=v[~hc & use].mean(), t=t, p=p,
                                      kept_HC=int((hc & k).sum()), kept_DEP=int((~hc & k).sum()), t_clean=t2, p_clean=p2))
     return pd.DataFrame(rows)
 
@@ -827,7 +880,8 @@ def change(st, i, j, groups, scales=("r", "z")):
         for scale in scales:
             v, found = st.pair(i, j, norm, how, lag, seed, scale)
             t, p = paired(v[pre], v[post])
-            rows.append(dict(norm=norm, match=how, lag=lag, seed=seed - st.seeds[0], scale=scale, found=found, n=int(pre.sum()),
+            rows.append(dict(norm=norm, match=how, lag=lag, seed=seed - st.seeds[0], scale=scale, found=found,
+                             quality=st.grade(i, j, norm, how, seed), n=int(pre.sum()),
                              pre=v[pre].mean(), post=v[post].mean(), t=t, p=p))
     return pd.DataFrame(rows)
 
@@ -907,9 +961,10 @@ def correlations(st, items, groups, clean=(False,), exact=False):
             for (i, j), scale, kind in items:
                 for sc in ("r", "z"):                       # a baseline is the same rank under both
                     x, y = scores(st, i, j, scale, groups, kind, sc == "z", cl, norm=norm, how=how, lag=lag, seed=seed)
-                    r, p, n, pe = spearman(x, y, exact and sc == "r")
+                    r, p, n, pe = spearman(x, y, exact)
                     rows.append(dict(norm=norm, match=how, lag=lag, seed=seed - st.seeds[0], scale=sc, clean=cl, pair=f"{i}-{j}",
-                                     score=scale, kind=kind, r=r, p=p, n=n, p_exact=pe))
+                                     score=scale, kind=kind, r=r, p=p, n=n, p_exact=pe, found=st.pair(i, j, norm, how, lag, seed)[1],
+                                     quality=st.grade(i, j, norm, how, seed)))
     return pd.DataFrame(rows)
 
 
@@ -934,6 +989,58 @@ def tally(df, by, rule):
         if col in s:
             s = s[s[col] == first]
     print("Main reading under the five seeds:", s.outcome.tolist())
+    if core.outcome.nunique() > 1:
+        print("Readings by outcome (R reproduced, P partially, N not):")
+        short = core.outcome.map({R: "R", P: "P", N: "N"})
+        for col in ["lag", "match", "scale", "var", "motion", "clean"]:
+            if col in core and (col in ("lag", "match") or pd.crosstab(core[col], short).drop_duplicates().shape[0] > 1):
+                t = pd.crosstab([core.norm, core[col]], short)
+                print(f"  {col}:", {a: {str(b): " ".join(f"{k}{v}" for k, v in t.loc[(a, b)].items() if v) for b in t.loc[a].index} for a in NORMS})
+    return lab
+
+
+LOG = []             # one row for each conclusion, for the table of what the outcomes rest on
+
+
+def _routes(d, by, rule):
+    """The outcome of `rule` in the main reading of each normalisation, and its counts over the readings."""
+    lab = d.groupby(by, sort=False).apply(rule, include_groups=False).rename("outcome").reset_index()
+    q = main(lab)
+    if "clean" in q:
+        q = q[~q.clean]
+    core = lab[(lab.seed == 0) & (lab.lag != "no shift")]
+    return dict(zip(q.norm, q.outcome)), core.outcome.value_counts().to_dict()
+
+
+def conclude(d, by, rule, name, support=True, exact=False):
+    """tally() for a claim, and what its outcome rests on.
+
+    support: the claim is of an effect, so a significant result counts only where both components were recovered
+    (RECOVERED). Two variants are printed, one that counts every match, which is the criterion's words alone, and one that
+    counts only matches of fair quality (`found`). A claim of absence is judged on the paper's test as it is.
+    exact: the outcome with the exact permutation p in place of the t approximation (O10 b) is printed too."""
+    def judged(x, ok):
+        if "raw" in x:
+            return x.assign(hit=x.raw & ok), rule
+        return x.assign(ok=ok), lambda g: rule(g) if g.ok.all() else N
+    row = dict(claim=name)
+    every = pd.Series(True, d.index)
+    ok = d.quality >= RECOVERED if support else every
+    lab = tally(*(lambda a, b: (a, by, b))(*judged(d, ok)))
+    row["main"], row["direct"] = (_routes(*(lambda a, b: (a, by, b))(*judged(d, ok)))[0][k] for k in NORMS)
+    if support:
+        for key, use, words in (("any match", every, "Counting every match, whatever its quality"), ("fair only", d.found, "Counting only matches of fair quality")):
+            o, c = _routes(*(lambda a, b: (a, by, b))(*judged(d, use)))
+            print(f"{words}: anatomical route {o['t1']}; direct route {o['epi']}; over the readings {c}")
+            row[key], row[key + ", direct"] = o["t1"], o["epi"]
+    if exact:
+        e = d.assign(p=d.p_exact.where(d.p_exact.notna(), d.p))
+        if "raw" in e:
+            e["raw"] = (np.sign(e.r) == np.sign(e.paper)) & (e.p < 0.05)
+        o, c = _routes(*(lambda a, b: (a, by, b))(*judged(e, ok)))
+        print(f"With the exact permutation p (O10 b): anatomical route {o['t1']}; direct route {o['epi']}; over the readings {c}")
+        row["exact p"], row["exact p, direct"] = o["t1"], o["epi"]
+    LOG.append(row)
     return lab
 
 
@@ -961,16 +1068,16 @@ def show_between(st, i, j, paper, rule):
     d = d.drop(columns=["HC", "DEP"]).merge(raw.reset_index(), on=["norm", "match", "lag", "seed", "var", "motion"])
     d["means_ok"] = (d.HC - paper[0]).abs().le(paper[1]) & (d.DEP - paper[2]).abs().le(paper[3])
     print("Both means within tolerance, main readings:", dict(zip(main(d).norm, main(d).means_ok)))
-    tally(d, BY + ["var", "motion"], lambda g: rule(g.iloc[0]))
+    conclude(d, BY + ["var", "motion"], lambda g: rule(g.iloc[0]), f"study 1, {i}-{j}")
     return d
 
 
 def _q(m):
     return ", ".join(f"component {r.component + 1} (template r {r.template_r:.2f}, paper {r.printed_r}, region r {r.region_r:.2f}"
-                     f"{'' if r.found else ', a poor match'})" for r in m.itertuples())
+                     f"{'' if r.found else ', a poor match' if r.recovered else ', not recovered'})" for r in m.itertuples())
 
 
-def show_change(st, i, j, groups, paper, rule):
+def show_change(st, i, j, groups, paper, rule, name=""):
     """A study 2 pair claim. paper is (first mean, tolerance, second mean, tolerance)."""
     m = st.match["t1", "anatomy", st.seeds[0]].loc[[i, j]]
     e = st.match["epi", "anatomy", st.seeds[0]].loc[[i, j]]
@@ -992,7 +1099,7 @@ def show_change(st, i, j, groups, paper, rule):
     d = d.drop(columns=["pre", "post"]).merge(raw.reset_index(), on=BY[:4])
     d["means_ok"] = (d.pre - paper[0]).abs().le(paper[1]) & (d.post - paper[2]).abs().le(paper[3])
     print("Both means within tolerance, main readings:", dict(zip(main(d).norm, main(d).means_ok)))
-    tally(d, BY, lambda g: rule(g.iloc[0]))
+    conclude(d, BY, lambda g: rule(g.iloc[0]), f"{name} {i}-{j}")
     return d
 
 
@@ -1010,10 +1117,12 @@ def show_correlations(st, items, groups, clean=(False,), exact=False):
     d = correlations(st, [i[:3] for i in items], groups, clean, exact)
     want = {(f"{i}-{j}", s, k): (r, tol) for (i, j), s, k, r, tol in items}
     d["paper"] = [want[a, b, c][0] for a, b, c in zip(d.pair, d.score, d.kind)]
-    d["hit"] = (np.sign(d.r) == np.sign(d.paper)) & (d.p < 0.05)
+    d["raw"] = (np.sign(d.r) == np.sign(d.paper)) & (d.p < 0.05)
+    d["hit"] = d.raw & (d.quality >= RECOVERED)
+    d["recovered"] = d.quality >= RECOVERED
     d["close"] = [(abs(r - want[a, b, c][0]) <= want[a, b, c][1] + 1e-9) for a, b, c, r in zip(d.pair, d.score, d.kind, d.r)]
     m = main(d)
-    print(m[["norm", "clean", "pair", "score", "kind", "n", "paper", "r", "p"] + (["p_exact"] if exact else []) + ["hit", "close"]]
+    print(m[["norm", "clean", "pair", "score", "kind", "n", "paper", "r", "p"] + (["p_exact"] if exact else []) + ["recovered", "raw", "hit", "close"]]
           .round(4).to_string(index=False))
     s = d[(d.norm == "t1") & (d["match"] == "anatomy") & (d.lag == MAIN_LAG) & (d.scale == "r") & ~d.clean]
     print("Range of r over five seeds, main reading:", s.groupby(["pair", "score", "kind"], sort=False, dropna=False).r.agg(["min", "max"]).round(3).to_dict("index"))
@@ -1023,7 +1132,7 @@ def show_correlations(st, items, groups, clean=(False,), exact=False):
 
 
 def corr_rule(g):
-    """Criterion of the study 2 correlation claims."""
+    """Criterion of the study 2 correlation claims. A hit has the printed sign, p < 0.05 and both components recovered."""
     return R if (g.hit & g.close).all() else P if g.hit.any() else N
 
 
