@@ -355,12 +355,13 @@ def by_threshold(study, claim, design, auditory, thresholds=(3.0, 3.5, 4.0), spa
     return pd.DataFrame(rows)
 
 
-def outcome(study, claim, design="impulse", excluded="assumed"):
+def outcome(study, claim, design="impulse", excluded="assumed", auditory="sum"):
     """A claim's outcome under the (a) readings of O1 to O5, for another first-level design (such as
-    another event shift) or another choice of left-out runs, with the numbers behind it."""
+    another event shift), another choice of left-out runs or another auditory score, with the numbers
+    behind it."""
     if claim in PRESENCE:
         run, contrast, u, kind, regions = PRESENCE[claim]
-        result = study.test(run, contrast, kind, design, "SRI24", excluded=excluded)
+        result = study.test(run, contrast, kind, design, "SRI24", auditory=auditory, excluded=excluded)
         if u == FWE:
             u = spm.voxel_threshold(0.05, result["df"], result["resels"], int(result["mask"].sum()))
         found = match_regions(study, result, u, "SRI24", regions)
@@ -369,7 +370,7 @@ def outcome(study, claim, design="impulse", excluded="assumed"):
     run, contrasts, kind = ABSENCE[claim]
     lowest = 1.0
     for contrast in contrasts:
-        table = study.cluster_table(study.test(run, contrast, kind, design, "SRI24", excluded=excluded), 3.0, "SRI24")
+        table = study.cluster_table(study.test(run, contrast, kind, design, "SRI24", auditory=auditory, excluded=excluded), 3.0, "SRI24")
         lowest = min([lowest, *table.p_FWE])
     return ("not_reproduced" if lowest < 0.05 else "reproduced"), f"p {lowest:.2g}"
 
@@ -379,7 +380,8 @@ def _outcome_job(job):
 
 
 def outcomes(study, claims, settings, processes=4):
-    """outcome() for each claim (rows) and each setting, a dict name -> (design, excluded) (columns)."""
+    """outcome() for each claim (rows) and each setting, a dict name -> (design, excluded) or
+    (design, excluded, auditory) (columns)."""
     _context["study"] = study
     jobs = [(c, *setting) for c in claims for setting in settings.values()]
     with get_context("fork").Pool(processes) as pool:

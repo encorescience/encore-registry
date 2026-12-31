@@ -17,7 +17,8 @@ Where the parameters come from:
 - Assumption, EVENT_SHIFT: the event times are used 4 s earlier than the files give them, as if two
   volumes were missing before the first stored one. The images fit events of 3.5 s best there, and
   impulses 1 to 3 s earlier (the notebook's cell `finding-event-clock`), so the size of the shift is
-  not settled. The analysis with other shifts, and with the times as given, is run as well.
+  not settled, and it is not the best one for the impulse model that decides. The analysis with other
+  shifts, and with the times as given, is run as well.
 - Assumption, DROP_VOLUMES: five, which with the two taken as missing makes the seven of the Methods.
   A variant keeps the paper's 263 volumes.
 - Standard choices that cannot change a result: SPM8's defaults, named in spmlike.py.

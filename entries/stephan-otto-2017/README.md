@@ -57,10 +57,12 @@ The dataset describes the non-verbal items as "related to auditory hallucination
 probably not the score the paper used.
 
 The files' event times are too late for the images. They are used 4 s earlier, the shift that fits
-events of 3.5 s best. Impulses fit best 1 to 3 s earlier, and equally well, so the size of the shift is an
-assumption. The files do not say which runs the paper left out, so they are inferred. The notebook shows
-every image claim at six shifts, with the paper's 263 volumes kept, and for every choice of left-out runs.
-Several outcomes change with these, table3-recall-pp-pw most of all.
+events of 3.5 s best. Impulses, the model that decides, fit best 1 to 3 s earlier, and equally well, so
+-4 s is not the best fit for them and the size of the shift is an assumption. With impulses at -3 s eight
+of the 22 image outcomes would differ. The notebook's summary lists them. The files do not say which runs
+the paper left out, so they are inferred. The notebook shows every image claim at six shifts, with the
+paper's 263 volumes kept, and for every choice of left-out runs. table3-recall-pp-pw depends on these
+choices most of all.
 
 Checks made: scores, counts and subgroup sizes against the paper; event labels against
 `participants.tsv`; duplicate images and event files; matrix, voxel size and TR; the clock of the
