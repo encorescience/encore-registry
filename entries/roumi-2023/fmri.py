@@ -318,6 +318,18 @@ def read_run(packed, slice_time, where, extra, realign, voxel):
     return np.array(out, "f4"), np.array(raw, "f4"), np.array(moves)
 
 
+def motion(packed):
+    """The motion of a recording against its own first volumes (mm, rad), without reading its values."""
+    voxel = np.linalg.norm(nib.Nifti1Header.from_fileobj(gzip.GzipFile(fileobj=io.BytesIO(packed))).get_best_affine()[:3, :3], axis=0)
+    realign = Realign(first_volumes(packed))
+    c = 2 * realign.centre + 0.5
+    out = []
+    for v in volumes(packed):
+        m = realign(np.ascontiguousarray(v))
+        out.append(np.r_[(apply(m, c[None])[0] - c) * voxel, _angles(m)])
+    return np.array(out)
+
+
 def _angles(m):
     from scipy.spatial.transform import Rotation
 
@@ -440,6 +452,9 @@ def prepare(subject, files, tpl):
     else:
         # the recordings have the phase encoding of the file named "ap" (JSON files: both "j")
         mean = {q: (m.get_fdata().mean(3) if m.ndim == 4 else m.get_fdata()).astype("f4") for q, m in maps.items()}
+        for q in maps:  # a recording is distorted like the field map with the same phase encoding
+            at = apply(np.linalg.inv(maps[q].affine) @ affine, ijk).T
+            log[f"ref_r_dir-{q}"] = float(np.corrcoef(ndimage.map_coordinates(mean[q], at, order=1), reference.ravel())[0, 1])
         shift, log["fmap_r_before"], log["fmap_r_after"] = distortion(mean["ap"], mean["pa"])
         back = np.linalg.inv(maps["ap"].affine) @ affine
         shift = ndimage.map_coordinates(shift, apply(back, ijk).T, order=1, mode="nearest").reshape(reference.shape)

@@ -105,8 +105,10 @@ def dprime(hits, n_dev, fas, n_std):
 # paper calls a press outside the 0.2 to 2.5 s after a deviant a false alarm (Methods, Behavioral data
 # analysis) and sets hits against the "false-alarm rate on standard no-violation trials" (Results).
 # "every": all presses of the sequence that are not a hit (assumption; the first press in the
-# interval is the hit, so a second one counts). "standard": those in trials without a deviant.
+# interval is the hit, so a second one counts). "outside": the same without those second presses, which
+# is the Methods' wording. "standard": those in trials without a deviant.
 READINGS = {"d_a_every": ("fa_every", "subject"), "d_b_every": ("fa_every", "seq"),
+            "d_a_outside": ("fa_outside", "subject"), "d_b_outside": ("fa_outside", "seq"),
             "d_a_standard": ("fa_standard", "subject"), "d_b_standard": ("fa_standard", "seq")}
 
 
@@ -139,8 +141,9 @@ def summarise(trials):
     out = out.join(seen.rename(columns=lambda c: c + "_hit"))
     out = out.join(std.groupby(keys).fa.agg(fa_standard="sum", n_std="size"))
     out = out.join(trials.groupby(keys).fa.sum().rename("fa_every"))
+    out["fa_outside"] = out.fa_every - trials.groupby(keys).again.sum()
     out = out.join(std.assign(any=std.fa > 0).groupby(keys)["any"].mean().mul(100).rename("fa_percent")).reset_index()
-    for c in ("fa_standard", "fa_every", "n_std"):
+    for c in ("fa_standard", "fa_every", "fa_outside", "n_std"):
         out[c + "_whole"] = out.groupby("subject")[c].transform("sum")
     for reading in READINGS:
         out[reading] = sensitivity(out.hits, out.n_dev, out, reading)

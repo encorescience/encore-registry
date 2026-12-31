@@ -280,7 +280,7 @@ def cut(data, onsets, window):
 QUANTILES = np.r_[np.linspace(0.02, 0.98, 97), 0.985, 0.99, 0.995, 1.0]
 
 
-def rejection(clean, data, remove, window, base, step):
+def rejection(clean, data, remove, window, base, step, package=False):
     """Which epochs pass autoreject's global peak-to-peak thresholds, one per channel type (M3).
 
     The threshold minimises the score of autoreject.get_rejection_threshold: over five consecutive
@@ -288,6 +288,9 @@ def rejection(clean, data, remove, window, base, step):
     threshold and the median of the test epochs. autoreject searches it with at most 16 trials of a
     Bayesian optimiser; here it is computed at 101 quantiles of the epochs' peak-to-peak
     amplitudes, on all epochs, with the means and medians compared at every fourth sample (standard). Sensors are read a few at a time to save memory.
+
+    With `package` the thresholds of the autoreject package itself, whose search is run on every
+    fourth sample (its own `decim`), are applied to the same amplitudes as a check, and returned too.
     """
     from sklearn.model_selection import KFold
 
@@ -296,7 +299,7 @@ def rejection(clean, data, remove, window, base, step):
     u, sv, vt = np.linalg.svd(np.eye(len(remove)) - remove)
     k = 3
     left, sources = (u[:, :k] * sv[:k]).astype("f4"), {r: vt[:k].astype("f4") @ d for r, d in data.items()}
-    good, limit = None, {}
+    good, limit, checked, theirs = None, {}, None, {}
     for kind, sensors in (("mag", np.where(~grad)[0]), ("grad", np.where(grad)[0])):
         blocks = [sensors[k : k + 6] for k in range(0, len(sensors), 6)]
 
@@ -312,6 +315,9 @@ def rejection(clean, data, remove, window, base, step):
             return np.concatenate(parts)
 
         size = np.max([np.ptp(read(b), axis=2).max(1) for b in blocks], 0)
+        if package:
+            theirs[kind] = package_threshold(np.concatenate([read(b, 4) for b in blocks], 1), kind)
+            checked = size <= theirs[kind] if checked is None else checked & (size <= theirs[kind])
         tries = np.quantile(size, QUANTILES, method="lower")
         folds = list(KFold(5).split(size))
         order = [train[np.argsort(size[train])] for train, _ in folds]
@@ -320,16 +326,26 @@ def rejection(clean, data, remove, window, base, step):
         for b in blocks:
             e = read(b, 4)
             count += e.shape[1] * e.shape[2]
+            wide = e.astype(float)
             for f, (_, test) in enumerate(folds):
-                median, total, last = np.median(e[test], 0), 0.0, 0
+                # the test epochs of one sensor and sample side by side in memory, for speed
+                median, total, last = np.median(np.ascontiguousarray(e[test].transpose(1, 2, 0)), 2), 0.0, 0
                 for k, n in enumerate(until[f]):
                     if n > last:
-                        total = total + e[order[f][last:n]].sum(0, dtype=float)
+                        total = total + wide[order[f][last:n]].sum(0)
                         last = n
                     sse[f, k] += ((total / max(n, 1) - median) ** 2).sum() if n else np.inf
         limit[kind] = float(tries[np.sqrt(sse / count).mean(0).argmin()])
         good = size <= limit[kind] if good is None else good & (size <= limit[kind])
-    return good, limit
+    return good, limit, checked, theirs
+
+
+def package_threshold(epochs, kind):
+    """The threshold of autoreject.get_rejection_threshold for the epochs of one channel type."""
+    from autoreject import get_rejection_threshold
+
+    info = mne.create_info(epochs.shape[1], SFREQ / 4, kind)
+    return float(get_rejection_threshold(mne.EpochsArray(epochs, info), ch_types=kind, verbose=False)[kind])
 
 
 def clean_subject(files, subject, ica_seeds):
@@ -343,6 +359,7 @@ def clean_subject(files, subject, ica_seeds):
         raw, onsets[r] = load_run(files, subject, r)
         data[r], infos[r] = raw.get_data().astype("f4"), raw.info
         del raw
+    log["header_highpass"] = [round(float(infos[r]["highpass"]), 3) for r in runs]
     log["bads"] = {r: [c for c in infos[r]["bads"] if c.startswith("MEG")] for r in runs}
     # signal space separation, every run brought to the average head position
     heads = [infos[r]["dev_head_t"] for r in runs]
@@ -379,12 +396,12 @@ def clean_subject(files, subject, ica_seeds):
     return {"data": data, "clean": clean, "info": mne.pick_info(infos[runs[0]], meg), "onsets": onsets, "labels": labels, "log": log}
 
 
-def epoch_subject(clean, start=0, highpass=None, reject=True):
+def epoch_subject(clean, start=0, highpass=None, package=False):
     """Epochs on sounds and on whole sequences, on 102 virtual magnetometers (M2 to M4).
 
     Returns the epochs on sounds (`item`, epochs x sensors x samples), those on whole sequences
-    (`full`), their labels, and which pass autoreject. Without `reject` all epochs on sounds pass, and
-    none are made on whole sequences.
+    (`full`), their labels, and which pass autoreject. With `package` those that pass the autoreject
+    package's thresholds are returned too, under `package`.
     """
     matrix, info = to_magnetometers(clean["info"])
     remove = clean["clean"][start]
@@ -399,21 +416,19 @@ def epoch_subject(clean, start=0, highpass=None, reject=True):
         offset += d.shape[1]
         labels.append(lab)
     for name, window, base, step in (("item", ITEM, 13, 1), ("full", FULL, 51, 16)):
-        if reject:
-            good, limit = rejection(clean, data, remove, window, base, step)
-        elif name == "full":
-            continue
+        good, limit, checked, theirs = rejection(clean, data, remove, window, base, step, package)
         epochs, labs = [], []
         for lab, (r, d) in zip(labels, data.items()):
             e, ok = cut(matrix @ d, clean["onsets"][r][::step], window)
             epochs.append(e - e[:, :, :base].mean(2, keepdims=True))  # M2; Methods, Epoching parameters
             labs.append(lab[::step][ok])
         out[name] = np.concatenate(epochs)
-        if not reject:
-            good, limit = np.ones(len(out[name]), bool), {}
         out[name + "_lab"] = pd.concat(labs, ignore_index=True)
         out[name + "_good"] = good
         log[name] = {"n": len(good), "dropped": float(1 - good.mean()), **limit}
+        if package:
+            out.setdefault("package", {})[name + "_good"] = checked
+            log[name] |= {"dropped_package": float(1 - checked.mean()), "package": theirs}
     out["log"] = log
     return out
 
@@ -433,7 +448,10 @@ def fit_ica(joined, random_state):
     best = np.abs(np.atleast_2d(scores)).max(0)
     eog = [i for i in sorted(eog, key=lambda i: -best[i]) if i not in ecg][:2]
     ica.exclude = [int(i) for i in ecg + eog]
-    return ica, {"components": int(ica.n_components_), "ecg": len(ecg), "eog": len(eog),
+    maps = ica.get_components()[mne.pick_types(ica.info, meg="mag")]
+    rows = [("heart", abs(score[i]), maps[:, i]) for i in ecg] + [("eyes", best[i], maps[:, i]) for i in eog]
+    removed = [{"what": w, "r": float(q), "map": m.astype("f4")} for w, q, m in rows]
+    return ica, {"removed": removed, "components": int(ica.n_components_), "ecg": len(ecg), "eog": len(eog),
                  "ecg_r": float(np.abs(score).max()), "eog_r": float(best.max())}
 
 
@@ -444,13 +462,16 @@ def fold_betas(x, y, strata):
     """Least squares in four unshuffled folds stratified by sequence and position, averaged (M6)."""
     from sklearn.model_selection import StratifiedKFold
 
-    flat = y.reshape(len(y), -1)
-    out = 0
+    # the average over the folds is linear in the data, so it is one matrix, applied once
+    weights = np.zeros((x.shape[1], len(y)))
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")  # a class with fewer than four members
         for train, _ in StratifiedKFold(4).split(np.zeros(len(y)), strata):
-            out = out + np.linalg.pinv(x[train]) @ flat[train]
-    return (out / 4).reshape(x.shape[1], *y.shape[1:])
+            weights[:, train] += np.linalg.pinv(x[train]) / 4
+    flat, out = y.reshape(len(y), -1), 0
+    for a in range(0, len(y), 500):  # a few epochs at a time, to save memory
+        out = out + weights[:, a : a + 500] @ flat[a : a + 500].astype(float)
+    return out.reshape(x.shape[1], *y.shape[1:])
 
 
 TYPES = ["habituation", "standard", "deviant"]
@@ -702,7 +723,7 @@ def reduce_subject(args):
         rng = lambda k: np.random.default_rng([seed("fig7a-decoding-by-sequence", k), number])
         # each seed has its own start of the ICA and its own folds of the decoder
         for i, k in enumerate(seeds):
-            sub = epoch_subject(clean, i)
+            sub = epoch_subject(clean, i, package=i == 0)
             res = {"log": sub["log"], "evoked": evokeds(sub), "beta": regressions(sub), "decode": decode(sub, rng(k))}
             out["seeds"].append(res)
             if i == 0:
@@ -718,14 +739,16 @@ def reduce_subject(args):
                     [(t, s, int(m.sum()), int((m & good).sum())) for t, s, m in rows],
                     columns=["type", "seq", "n", "kept"],
                 )
+                # checks on the same epochs: the autoreject package's thresholds, and no epoch rejected
+                every = {k: np.ones(len(sub[k]), bool) for k in ("item_good", "full_good")}
+                for name, passed in (("package", sub["package"]), ("all", every)):
+                    v = {k: q for k, q in sub.items() if k != "hab_smooth"} | passed
+                    out[name] = {"evoked": evokeds(v), "beta": regressions(v), "decode": decode(v, rng(k))}
+                    del v
             del sub
         # the second reading: a high-pass filter at the 0.1 Hz of the Methods, under the first seed
         sub = epoch_subject(clean, 0, highpass=HIGHPASS)
         out["high"] = {"log": sub["log"], "evoked": evokeds(sub), "beta": regressions(sub), "decode": decode(sub, rng(seeds[0]))}
-        del sub
-        # no epoch rejected, under the first seed: how much the rejection matters
-        sub = epoch_subject(clean, 0, reject=False)
-        out["all"] = {"evoked": evokeds(sub), "beta": regressions(sub)}
         del sub
         out["log"] |= {"total_s": time.time() - t0,
                        "peak_gb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6}
