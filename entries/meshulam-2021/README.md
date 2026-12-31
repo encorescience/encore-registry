@@ -7,7 +7,7 @@ who watched the lectures of a computer science course and took its exam in the s
 |---|---|
 | Scores rise from 0 to a median of 53.1 (s.d. 17.1, range 22 to 76) | Reproduced |
 | Answers last 31.9 s on average (s.d. 24.7) | Reproduced |
-| Experts' median 85.4, s.d. 14.2, range 69 to 100, 6 of 64 answers below 2 | Partially reproduced |
+| Experts' median 85.4, s.d. 14.2, range 69 to 100, 6 of 64 answers below 2 | Reproduced |
 | Lecture alignment is strongest in visual, auditory and language regions and parts of default mode and attention networks | Not reproduced |
 | Lecture alignment-to-class predicts exam score in seven ROIs | Partially reproduced |
 | Lecture alignment in the amygdala does not predict exam score | Reproduced |
