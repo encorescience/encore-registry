@@ -123,9 +123,10 @@ claims:
     atlas, in the superior, middle or inferior temporal gyrus anterior to Heschl's gyrus (LATL,
     RATL); the left superior or middle temporal gyrus posterior to Heschl's gyrus (LPTL); the left
     inferior frontal gyrus (LIFG); the left angular or supramarginal gyrus (LIPL); or the posterior
-    part of the left middle frontal gyrus (LPreM). Among several similar peaks, the anterior
-    temporal regions prefer the more anterior one (temporal pole included) that is not contiguous
-    with posterior temporal activity, and LIFG prefers the one nearest the pars opercularis.
+    part of the left middle frontal gyrus (LPreM). Among several peaks with similar statistical
+    values, the anterior temporal regions prefer the more anterior one (temporal pole included) that
+    is not contiguous with posterior temporal activity. Among several peaks that fit, similar or not,
+    LIFG prefers the one nearest the pars opercularis.
     Reproduced when all six counts are within tolerance, partially reproduced when some are.
     Open, first, the covariates of the single-participant localizer model. The readings are (a) Word
     Rate with the other non-syntactic predictors of Methods 2.6 (sound power, word frequency,
@@ -135,7 +136,14 @@ claims:
     anterior, or nearest the pars opercularis) among all peaks of t at least 2.0; for LPTL, LIPL and
     LPreM the paper gives no preference, so the highest t is used. Open, third, where the posterior
     part of the middle frontal gyrus begins; the readings are the whole gyrus, and its posterior half
-    along the y axis. Supplementary Table S1 lists the centres the authors chose, and was not
+    along the y axis. Open, fourth, how the 50% rule applies where a region names several gyri, each
+    split into parts in the atlas; the readings are (a) the probabilities of the named parts summed,
+    and (b) one part alone above 50%. Open, fifth, whether the atlas's separate temporal pole label
+    counts for LATL and RATL; the readings are (a) it does, as the text includes the temporal pole
+    when it ranks peaks, and (b) it does not, as the text names only the three gyri. Open, sixth,
+    where "anterior to" and "posterior to" Heschl's gyrus begin; the readings are (a) its centre along
+    the y axis, and (b) its anterior edge for LATL and RATL and its posterior edge for LPTL.
+    Supplementary Table S1 lists the centres the authors chose, and was not
     supplied.
 - id: predictor-correlations
   statement: The predictors are correlated with each other. 2gram.p and 3gram.p correlate at 0.84;
@@ -197,8 +205,10 @@ claims:
     timecourse; the readings are (a) as extracted, since only predictors are said to be z-scored,
     and (b) standardised within participant. (3) Whether the predictors were high-pass filtered at
     1/128 Hz like the data; the readings are (a) not, as none is described, and (b) filtered. (4)
-    Whether sound power was convolved with the HRF; the readings are (a) convolved, like the word
-    predictors, and (b) not. (5) Whether the random intercept and slope may correlate; the readings
+    How the control predictors were built. The paper describes convolution with the HRF only for the
+    syntactic predictors and Word Rate. Word frequency and prosodic breaks are taken as events at
+    word offsets, convolved in the same way, which is an assumption. For sound power the readings are
+    (a) convolved, and (b) not. (5) Whether the random intercept and slope may correlate; the readings
     are (a) correlated and (b) independent. (6) Serial correlation of the residuals is not
     mentioned, so none is modelled; a model with first-order autocorrelation is a variant only.
     (7) The word values themselves. The text gives the training corpus, tools and parsing
@@ -348,7 +358,8 @@ claims:
   depends_on:
   - table1-roi-timecourse-counts
   criterion: The nested comparison of table1-latl-markov, readings (a) and (b), at corrected p < 0.05.
-    Reproduced when, in RATL, the additions of 2gram.p and cfg.surp are significant and the other
+    The absence half is judged on reading (a) alone, as in table1-lifg-no-hierarchical, with (b) shown
+    as a variant. Reproduced when, in RATL, the additions of 2gram.p and cfg.surp are significant and the other
     seven are not. Partially reproduced when both are significant but another is too, or when only
     one of the two is.
 - id: table1-lifg-markov
@@ -499,7 +510,8 @@ claims:
   depends_on:
   - table1-roi-timecourse-counts
   criterion: The nested comparison of table1-latl-markov, readings (a) and (b), at corrected p < 0.05.
-    Reproduced when, in both regions, the addition of cfg.surp is significant and the other eight are
+    The absence half is judged on reading (a) alone, as in table1-lifg-no-hierarchical, with (b) shown
+    as a variant. Reproduced when, in both regions, the addition of cfg.surp is significant and the other eight are
     not. Partially reproduced when cfg.surp is significant in both regions but another predictor is
     too, or when the whole pattern holds in one region only.
 - id: table1-mg-absent-outside-left-temporal
@@ -615,7 +627,9 @@ claims:
     threshold; the readings are (a) 50 voxels, the paper's only stated extent, and (b) none.
     Reproduced when both clusters are found and both have corrected p above 0.05, partially
     reproduced when one is found, or when a cluster found is significant after correction. The
-    corrected p-values are reported beside the paper's 0.423 and 0.277.
+    corrected p-values are reported beside the paper's 0.423 and 0.277. The text prints them only as
+    "p corrected"; that they are cluster-level values by Random Field Theory is read from Methods 2.6,
+    and Table S8, which would confirm it, was not supplied.
 - id: whole-brain-mg-no-clusters-liberal
   statement: Even at a liberal threshold, top-down Minimalist Grammar node counts give no coherent
     cluster of activation across the whole brain.
@@ -637,3 +651,32 @@ claims:
     frontal gyrus of the Harvard-Oxford atlas (pars triangularis and pars opercularis), and not
     reproduced otherwise. The text does not give the sign, so both signs are tested and the sign is
     reported. The n-gram half of the sentence is tested in table1-lifg-markov.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text in PubMed Central. Statements, quotes, sources, expected values and
+    p-values agree with it, and the cells of Table 1 have only the column placement given in the
+    opening comment. No statement, quote, expected value or statistic was changed.
+  - table1-roi-timecourse-counts, the preference for the pars opercularis was limited to similar peaks;
+    Methods 2.4.3 applies it whenever several peaks fit, so the wording is corrected.
+  - table1-roi-timecourse-counts, three details that can change the counts were not named as open and
+    now have readings (the 50% rule over several gyri, the temporal pole label, and the boundary at
+    Heschl's gyrus).
+  - fig4-cfg-surprisal-all-rois, point (4) took it as given that all word predictors were convolved; the
+    paper says so only for the syntactic predictors and Word Rate, so for word frequency and
+    prosodic breaks it is now marked as an assumption.
+  - table1-ratl-pos-bigram-cfg-surprisal and table1-lipl-lprem-cfg-surprisal-only, the absence half
+    could be met under either order of comparison; the protocol judges absence on one test, so it now
+    uses reading (a), as table1-lifg-no-hierarchical does.
+  - fig5-cfg-surprisal-uncorrected-trends, the text does not say what kind of correction the two
+    printed p-values have; the criterion now says this is read from Methods 2.6.
+  - Not settled, the supplement was not supplied. Tables S1, S2, S3 and S8 and Section S.3 could settle
+    the region centres, the comparison order, the kind of corrected p-value and the sign of the
+    whole brain effects, and could add claims on the reversed order and the region size.
+  - Not settled, no figure was seen, so the readings of fig4-cfg-node-counts-latl-lptl and
+    fig4-mg-node-counts-four-rois (each predictor or at least one) could not be checked in Figure 4.
+  - Not settled, whole-brain-mg-no-clusters-liberal rests on 50 voxels as the size of a coherent
+    cluster, which the paper does not say; the criterion marks it as an assumption.
