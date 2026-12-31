@@ -40,7 +40,11 @@
 # M5 Cluster test (Methods, Statistical analyses). A p-value at each time point; contiguous points
 #    with p < 0.05 form a cluster, its size the summed p-values; 1000 permutations, each comparing two
 #    random samples of twenty epochs drawn from the pooled baseline and response epochs and keeping
-#    the largest cluster; clusters larger than 95% of these are kept.
+#    the largest cluster; clusters larger than 95% of these are kept. The Methods say twice that the
+#    summed quantity is the p-value, so that is the test. A sum of p-values is small when the effect
+#    is strong, and the article cited for the method (reference 34, Maris and Oostenveld 2007) sums
+#    the test statistic. The same test with the summed statistic is shown as a variant and does not
+#    decide an outcome.
 # M6 Direction. Shaded epochs are those where similarity is "above chance" (Figure 6 legend), so only
 #    clusters where the response exceeds baseline count.
 #
@@ -92,9 +96,18 @@
 #    PPC-DLPFC. See fig6-common-epochs.
 #  - The Conclusions say reproducibility decays monotonically. The curves in Figure 5 have local
 #    peaks near 125 to 140 ms and 230 ms.
+#  - The Results say the maps stay highly similar until approximately 300 ms. In Figure 4 the six
+#    maps at 300 ms differ visibly. See fig4-topographies-converge.
+#  - The Conclusions say later responses become progressively more similar between conditions. The
+#    Results say similarity returns to baseline by 263 ms, and Figure 6 shows it. See
+#    fig6-similarity-decay and early-components-site-specific.
+#  - The Results give a maximum of four comparisons overlapping before 80 ms. In Figure 6 three
+#    overlap, and four only if the bands of active M1-PPC and M1 active-sham, which meet near 54 ms,
+#    share a time point. See fig6-no-common-early-epoch.
 #
-# Not claimed. Figure 2 (maps from two sets of 75 trials) is a display of consistency with no
-# finding stated in the Results.
+# Not claimed. Figure 2 (maps from two sets of 75 trials) and the bottom of Figure 5 (maps from two
+# sets of 50 trials of one participant) are displays of consistency with no finding stated in the
+# Results.
 schema_version: 2
 paper: doi:10.1371/journal.pone.0216185
 claims:
@@ -166,8 +179,9 @@ claims:
     correlation across channels; (b) the cosine between the signs of the average-referenced
     voltages. Reproduced when, under one reading, similarity at each of 100, 150 and 200 ms exceeds
     that at each of 20, 40 and 60 ms, and that at 80 ms exceeds the mean of 20, 40 and 60 ms;
-    partially reproduced when only the first part holds. The value at 300 ms, where the paper says
-    "approximately", is reported and not judged. The maps are shown.
+    partially reproduced when only the first part holds. The value at 300 ms is reported and not
+    judged, because the paper says "approximately" and the maps of Figure 4 at 300 ms differ
+    visibly. The maps are shown.
 - id: fig5-repeatability-peaks-early
   statement: Within-condition repeatability of the TEP is highest immediately after the pulse at all
     three sites and then decays to pre-stimulus values.
@@ -189,13 +203,6 @@ claims:
     1; Figure 5, top
   quote: Significant differences from baseline started at 15 ms (the end of interpolation) and extended
     to 381 ms for M1, 318 ms for PPC, and 339 ms for DLPFC active stimulation
-  statistics:
-  - about: repeatability against pre-stimulus baseline, each site
-    test: cluster-based permutation test
-    p: 0.05
-    p_relation: "<"
-    corrected: cluster-based, 1000 permutations
-    n: 20 participants
   expected:
   - quantity: start of significant repeatability, each site
     value: 15
@@ -241,8 +248,9 @@ claims:
     maximum that precedes the largest fall of the curve between 80 and 250 ms, since the
     Discussion contrasts components before 136 ms with later ones; (b) the time of steepest
     fall in that window, with the slope taken over 20 ms. The window and the slope span are not
-    in the paper and are standard choices made to hold the drop drawn in Figure 5 (peaks at
-    about 125 to 140 ms, troughs at about 170 to 190 ms). Reproduced when, under one reading, the
+    in the paper. They are this file's choices, made to hold the drop drawn in Figure 5 (peaks at
+    about 125 to 140 ms, troughs at about 170 to 190 ms), and the outcome is marked as resting on
+    them. Reproduced when, under one reading, the
     mean over sites is within tolerance and at every site mean repeatability from 15 ms to the drop
     exceeds that from the drop to the end of significance; partially reproduced when only the
     second part holds. Open details O3 to O5 apply.
@@ -253,13 +261,6 @@ claims:
   quote: Two epochs of significantly increased similarity from baseline were common to all six
     between-site and between-stimulation comparisons ( Fig 6 ). The first was between 126 ms and 152
     ms, and the second was between 230 ms and 233 ms, after the TMS pulse.
-  statistics:
-  - about: similarity against pre-stimulus baseline, each of six comparisons
-    test: cluster-based permutation test
-    p: 0.05
-    p_relation: "<"
-    corrected: cluster-based, 1000 permutations
-    n: 20 participants
   expected:
   - quantity: start of the first common epoch
     value: 126
@@ -317,19 +318,11 @@ claims:
   source: Results, Between-site and between-stimulation similarity, paragraph 1; Figure 6
   quote: Significant between-condition similarity was present prior to 80 ms after the TMS pulse in all
     but the active M1-DLPFC and DLPFC-PPC comparisons.
-  statistics:
-  - about: similarity against pre-stimulus baseline before 80 ms, the four comparisons where it is
-      present
-    test: cluster-based permutation test
-    p: 0.05
-    p_relation: "<"
-    corrected: cluster-based, 1000 permutations
-    n: 20 participants
   criterion: Clusters as in fig6-common-epochs, looking at time points from 15 to 80 ms. Reproduced
     when active M1-PPC and the three active-sham comparisons each have a significant point there
     and active M1-DLPFC and PPC-DLPFC have none. Partially reproduced when the two named
     comparisons have none but one of the other four has none as well. Not reproduced when either
-    named comparison has one. The half about absence is judged on the paper's test with the main
+    named comparison has one, or when two or more of the other four have none. The half about absence is judged on the paper's test with the main
     readings of O1 to O5; the other readings and the mean similarity from 15 to 80 ms of each
     comparison are reported.
 - id: fig6-no-common-early-epoch
@@ -352,7 +345,7 @@ claims:
     comparisons that are significant. The mean is printed as a whole number, so its tolerance is
     the rounding, 0.5. It can be read as (a) the mean over all time points from 15 to 80 ms or (b)
     the mean over those where at least one comparison is significant; Figure 6 gives about 1.9 and
-    2.2. The finding that no epoch is common to all six is a claim of absence, judged on the
+    2.2, and a maximum of three, or four if two bands that meet near 54 ms share a time point. The finding that no epoch is common to all six is a claim of absence, judged on the
     main readings of O1 to O5. Reproduced when no time point has all six and both numbers are within
     tolerance under one reading; partially reproduced when no time point has all six but a
     number is outside its tolerance; not reproduced when any time point has all six.
@@ -381,7 +374,7 @@ claims:
     locations; (b) the text as printed, active-to-active at 30 ms and active-to-sham at 89 ms.
     Reading (a) is the better supported. Reproduced when, under one reading and one combination of O1
     to O5, both means are within tolerance; partially reproduced when the order of the two
-    types is that of (a) but a mean is outside its tolerance. The result states which reading it
+    types is that of (a) but a mean is outside its tolerance; not reproduced otherwise. The result states which reading it
     matches, and a match with (b) alone contradicts Figure 6 and is said to do so.
 - id: fig6-similarity-decay
   statement: Similarity between conditions returns to baseline by 263 ms on average over the six
@@ -401,13 +394,6 @@ claims:
   statement: Responses to active M1 and active PPC stimulation are similar from 30 to 54 ms.
   source: Discussion, paragraph 1; Figure 6, Active M1-PPC
   quote: TEPs from active M1 TMS were similar to active PPC TEPs from 30–54 ms
-  statistics:
-  - about: active M1-PPC similarity against pre-stimulus baseline
-    test: cluster-based permutation test
-    p: 0.05
-    p_relation: "<"
-    corrected: cluster-based, 1000 permutations
-    n: 20 participants
   expected:
   - quantity: start of the first significant epoch, active M1-PPC
     value: 30
@@ -460,9 +446,9 @@ claims:
   statement: Only TEP components before about 80 ms differ between stimulation sites and between active
     and sham TMS; later components are similar across conditions.
   source: Abstract; Conclusions, paragraph 1; Figure 6
-  quote: our results show that early components best reflect site and condition-specific responses to
-    cortical stimulation. In contrast, later responses become progressively more similar between
-    stimulation conditions
+  quote: Only TEP components occurring before approximately 80 ms differed across stimulation sites and
+    between active and sham, indicating site and condition-specific responses. ... later responses
+    become progressively more similar between stimulation conditions
   depends_on:
   - fig6-common-epochs
   - fig6-no-common-early-epoch
@@ -472,3 +458,44 @@ claims:
     fig6-common-epochs. Reproduced when no time point from 15 to 80 ms is significant in all six
     comparisons and at least one epoch after 80 ms is, under the main readings of O1 to O5;
     not reproduced otherwise. The other readings are shown. The 80 ms bound is the paper's.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the publisher's images of Figures 1, 3, 4, 5 and 6. The shaded bands
+    of Figures 5 and 6 were measured again in pixels and agree with the epochs in the opening comment
+    to about 2 ms. The publisher's XML has no supplement, code link or correction.
+  - fig5-repeatability-duration, fig6-common-epochs, fig6-early-similarity-by-comparison and
+    fig6-m1-ppc-early-similarity, statistics. Removed. Each held only p < 0.05, but the 0.05 in the
+    Methods is the pointwise threshold that forms clusters, and the paper prints no p-value or
+    interval for any result. The test and its 95% cluster criterion stay in M5, which the criteria cite.
+  - Opening comment, M5. Added that the Methods sum p-values although the article they cite sums the
+    test statistic. The test stays as written, with the summed statistic as a variant that does not
+    decide.
+  - Opening comment, disagreements. Added three the list lacked, the maps at 300 ms in Figure 4, the
+    later responses said to grow more similar although similarity ends by 263 ms, and the maximum
+    of four overlapping comparisons.
+  - Opening comment, not claimed. Added the maps at the bottom of Figure 5, which were not mentioned.
+  - fig4-topographies-converge, criterion. The reason for not judging 300 ms now includes that the maps
+    of Figure 4 differ there.
+  - fig5-repeatability-drop, criterion. The search window and slope span were called standard choices.
+    They are this file's own and can change the outcome, so it is now marked as resting on them.
+  - fig6-early-similarity-by-comparison, criterion. Two or more of the four comparisons lacking early
+    similarity had no outcome; now not reproduced.
+  - fig6-no-common-early-epoch, criterion. Added the maximum that Figure 6 shows, three or four.
+  - fig6-first-onset-by-comparison-type, criterion. Added the missing outcome, not reproduced otherwise.
+  - early-components-site-specific, quote. The quote did not contain the 80 ms bound or the word "only"
+    of the statement; the sentence of the Abstract that states both was added.
+  - Not settled. Whether the authors summed p-values, as written, or the test statistic (M5).
+  - Not settled. The pointwise test, the baseline value it uses, the Hjorth neighbours and the treatment
+    of removed channels (O1 to O4) are not in the paper, and no code is linked. The readings are this
+    file's.
+  - Not settled. The components rejected by eye in the second ICA round (O5) are not reported, so the
+    preprocessing cannot be repeated exactly.
+  - Not settled. Which type of comparison has the 30 ms onset. The text and Figure 6 disagree, and both
+    readings are kept.
+  - Not settled. The 112 ms of the Discussion for active M1-DLPFC, where Figure 6 shows about 123 ms.
+  - Not settled. How the latencies of 136 ms (drop) and of 90 and 196 ms (rises) were taken. The readings
+    in the criteria are this file's.
