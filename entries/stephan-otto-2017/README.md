@@ -53,19 +53,26 @@ it used, so the sum decides. No outcome changed. With only the score changed to 
 table2-imagery-correct-none and encoding-delusion-none would be reproduced, and table2-imagery-wp-pp
 and table4-imagery-wp-ww partially reproduced.
 
-The event times are used 4 s earlier than the files give them, since the images respond at that
-shift. The files do not say which runs the paper left out, so they are inferred. Both choices are
-also run the other way.
+The dataset describes the non-verbal items as "related to auditory hallucinations", so the sum is very
+probably not the score the paper used.
+
+The files' event times are too late for the images. They are used 4 s earlier, the shift that fits
+events of 3.5 s best. Impulses fit best 1 to 3 s earlier, and equally well, so the size of the shift is an
+assumption. The files do not say which runs the paper left out, so they are inferred. The notebook shows
+every image claim at six shifts, with the paper's 263 volumes kept, and for every choice of left-out runs.
+Several outcomes change with these, table3-recall-pp-pw most of all.
 
 Checks made: scores, counts and subgroup sizes against the paper; event labels against
 `participants.tsv`; duplicate images and event files; matrix, voxel size and TR; the clock of the
-events against the images; atlas labels and template warp against the printed coordinates.
+events against the images, by run length; the normalisation on known deformations and on the
+participants' images; the voxels tested around each printed peak; atlas labels and template
+warp against the printed coordinates.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/stephan-otto-2017-01.yaml`](../../attempts/stephan-otto-2017-01.yaml).
 
-- `reproduce_stephan_otto_2017.ipynb`: the analysis. It takes 10 to 16 minutes on 4 CPUs, most of it
-  realigning and normalising the 52 runs.
+- `reproduce_stephan_otto_2017.ipynb`: the analysis. It takes about 15 minutes on 4 CPUs, most of it
+  realigning and normalising the 52 runs, once and again for the 263-volume variant.
 - `falsememory.py`: loading the dataset and the templates, the event clock check, and the
   first-level analysis.
 - `grouptests.py`: the paper's group tests and the rules that decide whether a region is found.

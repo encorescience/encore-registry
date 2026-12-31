@@ -32,7 +32,9 @@ import spmlike as spm
 # subgroup sizes for hallucination and delusion proneness leave the candidates below; sub-02's
 # recall run is cut short. The first option is the assumption, the second the variant.
 EXCLUDED = {"01": {"assumed": ["sub-23"], "other candidate": ["sub-20"]},
-            "02": {"assumed": ["sub-02", "sub-21"], "other candidate": ["sub-02", "sub-24"]}}
+            "02": {"assumed": ["sub-02", "sub-21"], "other candidate": ["sub-02", "sub-24"],
+                   # the four pairs that fit the subgroup sizes and keep sub-02's short run
+                   **{f"{a}, {b}": [a, b] for a in ("sub-21", "sub-24") for b in ("sub-25", "sub-26")}}}
 AUDITORY = {"sum": ["LSHSvoice_items4910", "LSHSaudit_items57"], "verbal": ["LSHSvoice_items4910"],
             "non-verbal": ["LSHSaudit_items57"]}
 CONTRASTS = {
@@ -267,6 +269,14 @@ def verdict(claim, found, how):
     return ("reproduced" if n == total else "partially_reproduced" if n else "not_reproduced"), n, total
 
 
+def loc_sides(found):
+    """The sides that count for table1-encoding-pictures-loc, and the reading of "bilateral" each meets:
+    the left must pass FWE; the right counts (a) with any cluster, as in Table 1, or (b) when it passes."""
+    right = found["LOC R"]
+    return (["left, FWE p < 0.05"] if found["LOC L"]["b"] else []) + (
+        ["right, bilateral (a) and (b)"] if right["b"] else ["right, bilateral (a) only"] if np.isfinite(right["near_p"]) else [])
+
+
 _context = {}
 
 
@@ -289,7 +299,7 @@ def _presence_job(job):
                      "O3 variance": variance or "", "O5 auditory": auditory or "", "O4 matching": how,
                      "T": round(float(u), 2), "n": "/".join(map(str, result["n_groups"])), "df": result["df"],
                      "found": f"{n}/{total}", "outcome": outcome,
-                     "regions": ", ".join(r for r in found if found[r][how]),
+                     "regions": ", ".join(loc_sides(found) if claim == "table1-encoding-pictures-loc" else [r for r in found if found[r][how]]),
                      "near_p": {r: found[r]["near_p"] for r in found}})
     return rows
 
@@ -340,5 +350,61 @@ def by_threshold(study, claim, design, auditory, thresholds=(3.0, 3.5, 4.0), spa
     for u in sorted({*thresholds, *([own] if own != FWE else [])}):
         found = match_regions(study, result, u, space, regions)
         rows.append({"O1 duration": design, "O5 auditory": auditory if kind else "", "T": u, "the paper's T": u == own,
-                     **{f"found, O4 ({h})": "{1}/{2}".format(*verdict(claim, found, h)) for h in ("a", "b")}})
+                     **{f"found, O4 ({h})": "{1}/{2}".format(*verdict(claim, found, h)) for h in ("a", "b")
+                        if not (h == "a" and claim == "table1-encoding-pictures-loc")}})
+    return pd.DataFrame(rows)
+
+
+def outcome(study, claim, design="impulse", excluded="assumed"):
+    """A claim's outcome under the (a) readings of O1 to O5, for another first-level design (such as
+    another event shift) or another choice of left-out runs, with the numbers behind it."""
+    if claim in PRESENCE:
+        run, contrast, u, kind, regions = PRESENCE[claim]
+        result = study.test(run, contrast, kind, design, "SRI24", excluded=excluded)
+        if u == FWE:
+            u = spm.voxel_threshold(0.05, result["df"], result["resels"], int(result["mask"].sum()))
+        found = match_regions(study, result, u, "SRI24", regions)
+        name, n, total = verdict(claim, found, "b" if claim == "table1-encoding-pictures-loc" else "a")
+        return name, f"{n}/{total}"
+    run, contrasts, kind = ABSENCE[claim]
+    lowest = 1.0
+    for contrast in contrasts:
+        table = study.cluster_table(study.test(run, contrast, kind, design, "SRI24", excluded=excluded), 3.0, "SRI24")
+        lowest = min([lowest, *table.p_FWE])
+    return ("not_reproduced" if lowest < 0.05 else "reproduced"), f"p {lowest:.2g}"
+
+
+def _outcome_job(job):
+    return outcome(_context["study"], *job)
+
+
+def outcomes(study, claims, settings, processes=4):
+    """outcome() for each claim (rows) and each setting, a dict name -> (design, excluded) (columns)."""
+    _context["study"] = study
+    jobs = [(c, *setting) for c in claims for setting in settings.values()]
+    with get_context("fork").Pool(processes) as pool:
+        out = pool.map(_outcome_job, jobs, chunksize=2)
+    short = {"reproduced": "yes", "partially_reproduced": "part", "not_reproduced": "no"}
+    cells = [f"{short[name]} ({detail})" for name, detail in out]
+    n = len(settings)
+    return pd.DataFrame([cells[i * n:(i + 1) * n] for i in range(len(claims))], index=claims, columns=list(settings))
+
+
+def coverage(study, claim, radius=8.0):
+    """How much of the sphere around each printed SRI24 peak is in the claim's group mask, and how
+    many participants' own masks hold the peak voxel."""
+    run, contrast, _, kind, regions = PRESENCE[claim]
+    result = study.test(run, contrast, kind, "impulse", "SRI24")
+    subjects = study.sample(run)
+    if kind:
+        g = study.groups(subjects, kind)
+        subjects = list(g[g.notna()].index)
+    masks = {s: np.isin(np.arange(result["mask"].size), study.runs[s, run]["spaces"]["SRI24"]["voxels"]) for s in subjects}
+    mm = np.stack(np.meshgrid(*fm.GRID, indexing="ij")).reshape(3, -1)
+    rows = []
+    for name, _, sri, _ in regions:
+        distance = np.linalg.norm(mm - np.array(sri, float)[:, None], axis=0)
+        ball, centre = distance <= radius, int(distance.argmin())
+        rows.append({"claim": claim, "region": name, "peak": sri, "analysed": int((ball & result["mask"].ravel()).sum()), "of": int(ball.sum()),
+                     "peak in mask": bool(result["mask"].ravel()[centre]), "participants with the peak": f"{sum(bool(m[centre]) for m in masks.values())}/{len(masks)}"})
     return pd.DataFrame(rows)

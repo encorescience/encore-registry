@@ -14,9 +14,12 @@ Where the parameters come from:
   DROP_VOLUMES.
 - The claims file: the 3 mm grid, the readings O1 (event duration 0 or 3.5 s) and O2 (SRI24 or MNI
   template).
-- Assumption, EVENT_SHIFT: the event times are used 4 s earlier than the files give them, because
-  the images respond as if two volumes were missing before the first stored one (the notebook's
-  cell `finding-event-clock`). The analysis with the times as given is run as well.
+- Assumption, EVENT_SHIFT: the event times are used 4 s earlier than the files give them, as if two
+  volumes were missing before the first stored one. The images fit events of 3.5 s best there, and
+  impulses 1 to 3 s earlier (the notebook's cell `finding-event-clock`), so the size of the shift is
+  not settled. The analysis with other shifts, and with the times as given, is run as well.
+- Assumption, DROP_VOLUMES: five, which with the two taken as missing makes the seven of the Methods.
+  A variant keeps the paper's 263 volumes.
 - Standard choices that cannot change a result: SPM8's defaults, named in spmlike.py.
 """
 
@@ -55,6 +58,10 @@ DROP_VOLUMES = 5                                    # with the two missing ones,
 CONDITIONS = {"hit": "PP", "omiss": "PW", "cor_rejec": "WW", "false_alarm": "WP"}
 DESIGNS = {"impulse": (EVENT_SHIFT, 0.0), "3.5 s": (EVENT_SHIFT, STIMULUS_S),
            "impulse, times as given": (0.0, 0.0), "3.5 s, times as given": (0.0, STIMULUS_S)}
+# Impulse models at other event shifts (s), fitted in SRI24 space only, to show what the shift decides.
+OTHER_SHIFTS = (-6.0, -5.0, -3.0, -2.0)
+SHIFT_DESIGNS = {f"impulse, {s:+.0f} s": (s, 0.0) for s in OTHER_SHIFTS}
+KEPT_VOLUMES = 263                                  # Methods: 270 collected, the first seven discarded
 
 # The grid of the paper's printed SRI24 coordinates: x = 3k, y = 3k + 2, z = 3k + 2 mm.
 GRID = [np.arange(-78, 79, 3.0), np.arange(-112, 78, 3.0), np.arange(-70, 87, 3.0)]
@@ -214,12 +221,17 @@ def design(events, shift, duration, n_scans, drop):
     return out, counts
 
 
-def process_run(files, events, templates, subject, run, designs=DESIGNS, drop=DROP_VOLUMES):
+def process_run(files, events, templates, subject, run, designs=None, drop=DROP_VOLUMES):
     """Realign, normalise to each template, smooth and fit each design. Returns, per template, the
     voxels analysed (SPM's implicit mask: above 0.8 of the global mean in every volume) and the
-    canonical estimates of each event type in percent of the global mean."""
+    canonical estimates of each event type in percent of the global mean. `drop` is the number of
+    stored volumes left out at the start; None leaves out as many as keep the paper's 263 (DROP_VOLUMES
+    in the one run with fewer)."""
+    designs = designs or {**DESIGNS, **SHIFT_DESIGNS}
     data, affine = read_bold(files, subject, run)
     n_all = data.shape[3]
+    if drop is None:
+        drop = n_all - KEPT_VOLUMES if n_all >= KEPT_VOLUMES else DROP_VOLUMES
     head = data.mean(3)
     head = head > 0.8 * spm.spm_global(head)
     signal = data[head].mean(0)                      # of all stored volumes, for the quality check
@@ -232,7 +244,7 @@ def process_run(files, events, templates, subject, run, designs=DESIGNS, drop=DR
     for t in range(0, data.shape[3], 4):             # mean of the realigned series, every fourth volume
         mean += _read_at(data[..., t], None, spm.apply(transforms[t], grid)).reshape(mean.shape)
     confounds = motion - motion.mean(0)
-    result = {"subject": subject, "run": run, "n_volumes": n_all, "motion_mm": float(np.ptp(motion[:, :3], axis=0).max()),
+    result = {"subject": subject, "run": run, "n_volumes": n_all, "dropped": drop, "motion_mm": float(np.ptp(motion[:, :3], axis=0).max()),
               "signal": 100 * signal / np.median(signal),
               "spaces": {}}
     fits = {name: design(events[subject, run], *spec, n_all, drop) for name, spec in designs.items()}
@@ -252,6 +264,8 @@ def process_run(files, events, templates, subject, run, designs=DESIGNS, drop=DR
         entry = {"voxels": np.flatnonzero(mask), "fit": sn["correlation"], "betas": {}, "ar": {},
                  "mean": (series.mean(0) / level.mean()).astype(np.float16)}
         for name, (columns, _) in fits.items():
+            if name in SHIFT_DESIGNS and space != "SRI24":
+                continue
             beta, _, ar, _ = spm.fit_first_level(y.astype(float), columns, confounds, TR, HIGHPASS_S)
             entry["betas"][name], entry["ar"][name] = beta, ar
         result["spaces"][space] = entry
@@ -262,12 +276,12 @@ _shared = {}
 
 
 def _worker(key):
-    return process_run(_shared["files"], _shared["events"], _shared["templates"], *key)
+    return process_run(_shared["files"], _shared["events"], _shared["templates"], *key, **_shared["options"])
 
 
-def process_all(files, events, templates, keys, processes=4):
-    """process_run over (subject, run) keys in parallel processes."""
-    _shared.update(files=files, events=events, templates={
+def process_all(files, events, templates, keys, processes=4, **options):
+    """process_run over (subject, run) keys in parallel processes; options go to process_run."""
+    _shared.update(files=files, events=events, options=options, templates={
         s: {k: t[k] for k in ("template", "affine")} for s, t in templates.items()})
     with get_context("fork").Pool(processes) as pool:
         return {(r["subject"], r["run"]): r for r in pool.imap_unordered(_worker, keys)}
@@ -280,13 +294,21 @@ SHIFTS = np.arange(-16, 17, 1.0)
 
 
 def clock_curve(files, events, subject, run, more, less, shifts=SHIFTS):
-    """T of a contrast between two sets of event types as a function of a shift of all event times.
+    """T as a function of a shift of all event times, for two questions asked of one run.
 
-    The contrast (pictures against words at encoding; "with picture" against "without picture"
-    answers at recall) varies from trial to trial without a pattern, so, unlike the response to any
-    event, it cannot repeat at the trial interval. Voxels: the posterior 30% of the head in native
-    space, smoothed by 8 mm; the value is the mean T of the 100 highest voxels at each shift, which
-    is above zero by selection, so only its peak against the other shifts means something."""
+    "contrast": T between two sets of event types (pictures against words at encoding; "with
+    picture" against "without picture" answers at recall). It varies from trial to trial without a
+    pattern, so, unlike the response to any event, it cannot repeat at the trial interval.
+    "all trials": T of all answered trials together against the baseline. This response is much
+    stronger, and the varied trial intervals (5.4 to 8.0 s) tell a shift from the same shift plus one trial.
+
+    Both are fitted with events of 3.5 s, the time an item was shown, and again ("..., impulse") with
+    impulses. An event of 3.5 s has its middle 1.75 s after its onset, so the best shift of an impulse
+    is later by about that much, and the shift found depends on how long the response is taken to last.
+
+    Voxels: the posterior 30% of the head in native space, smoothed by 8 mm; the value is the mean T
+    of the 100 highest voxels at each shift, which is above zero by selection, so only its peak
+    against the other shifts means something."""
     data, affine = read_bold(files, subject, run)
     motion, mean = spm.realign(data, affine), data.mean(3)
     mask = mean > 0.8 * spm.spm_global(mean)
@@ -297,17 +319,21 @@ def clock_curve(files, events, subject, run, more, less, shifts=SHIFTS):
     q = np.linalg.qr(np.hstack([motion, spm.highpass_basis(n, TR, HIGHPASS_S), np.ones((n, 1))]))[0]
     y -= q @ (q.T @ y)
     table = events[subject, run]
-    out, c = [], np.array([1.0, -1.0])
-    for shift in shifts:
-        x = np.stack([spm.event_regressors(table.onset[table.event_type.isin(kinds)] + shift, STIMULUS_S, n, TR)[:, 0]
-                      for kinds in (more, less)], 1)
-        x -= q @ (q.T @ x)
-        pinv = np.linalg.pinv(x)
-        beta = pinv @ y
-        variance = ((y - x @ beta) ** 2).sum(0) / (n - q.shape[1] - 2)
-        t = (c @ beta) / np.sqrt(variance * (c @ pinv @ pinv.T @ c))
-        out.append(np.sort(t)[-100:].mean())
-    return np.array(out)
+    out = {}
+    questions = (("contrast", (more, less), np.array([1.0, -1.0])), ("all trials", ([*more, *less],), np.array([1.0])))
+    for (name, sets, c), duration in ((q_, d) for d in (STIMULUS_S, 0.0) for q_ in questions):
+        values = []
+        for shift in shifts:
+            x = np.stack([spm.event_regressors(table.onset[table.event_type.isin(kinds)] + shift, duration, n, TR)[:, 0]
+                          for kinds in sets], 1)
+            x -= q @ (q.T @ x)
+            pinv = np.linalg.pinv(x)
+            beta = pinv @ y
+            variance = ((y - x @ beta) ** 2).sum(0) / (n - q.shape[1] - x.shape[1])
+            t = (c @ beta) / np.sqrt(variance * (c @ pinv @ pinv.T @ c))
+            values.append(np.sort(t)[-100:].mean())
+        out[name if duration else name + ", impulse"] = np.array(values)
+    return out
 
 
 def _clock_worker(key):
@@ -315,8 +341,51 @@ def _clock_worker(key):
 
 
 def clock_curves(files, events, run, more, less, processes=4):
-    """clock_curve for every participant: participants x shifts."""
+    """clock_curve for every participant: for each question, participants x shifts."""
     _shared.update(files=files, events=events)
     with get_context("fork").Pool(processes) as pool:
         curves = pool.map(_clock_worker, [(s, run, more, less) for s in SUBJECTS], chunksize=1)
-    return pd.DataFrame(curves, index=SUBJECTS, columns=SHIFTS)
+    return {k: pd.DataFrame([c[k] for c in curves], index=SUBJECTS, columns=SHIFTS) for k in curves[0]}
+
+
+# ---------------------------------------------------------------------------------------------
+# Does the normalisation find a known deformation?
+# ---------------------------------------------------------------------------------------------
+def normalisation_test(template, affine, seed, size_mm=4.0):
+    """Deforms SPM8's EPI template by a known affine and smooth warp, resamples it on the grid of the
+    study's images with noise, normalises it with spm.normalise, and returns the distance (mm) between
+    where each brain voxel of the template should be read and where it is read: before (the affine and
+    warp left in, centres of mass matched) and after.
+
+    The affine has a turn of up to 6 degrees, a shift of up to 10 mm and zooms of up to 10%; the warp
+    is a sum of the lowest 4 x 4 x 4 cosines with an sd of `size_mm` per axis in the brain; the noise has
+    an sd of 5% of the mean. These sizes are choices of this check and enter no result."""
+    rng = np.random.default_rng(seed)
+    p = np.concatenate([rng.uniform(-10, 10, 3), rng.uniform(-0.1, 0.1, 3), rng.uniform(0.9, 1.1, 3), np.zeros(3)])
+    m = spm.spm_matrix(p)                            # template mm to source mm, before the warp
+    shape = np.array(template.shape)
+    vox = np.stack(np.meshgrid(*[np.arange(n) for n in shape], indexing="ij")).reshape(3, -1).astype(float)
+    mm = spm.apply(affine, vox)
+    brain = template.ravel() > 0.8 * spm.spm_global(template)
+    basis = [spm.dct_basis(n, 4) for n in shape]
+    warp = np.stack([np.einsum("abc,ia,jb,kc->ijk", rng.normal(size=(4, 4, 4)), *basis, optimize=True).ravel() for _ in range(3)])
+    warp *= size_mm / warp[:, brain].std(1, keepdims=True)
+    truth = spm.apply(m, mm + warp)                  # source position of each template voxel
+    # The source image at y is the template at the x with truth(x) = y, found by fixed-point steps.
+    src_affine = np.array([[3.75, 0, 0, -120], [0, 3.75, 0, -135], [0, 0, 5.0, -60], [0, 0, 0, 1.0]])
+    src_shape = (64, 64, 26)
+    grid = np.stack(np.meshgrid(*[np.arange(n) for n in src_shape], indexing="ij")).reshape(3, -1).astype(float)
+    target = spm.apply(np.linalg.inv(m), spm.apply(src_affine, grid))
+    x, inverse = target.copy(), np.linalg.inv(affine)
+    for _ in range(30):
+        at = np.clip(spm.apply(inverse, x), 0, shape[:, None] - 1.001)
+        x = target - np.stack([spm.sample(w.reshape(template.shape), at) for w in warp])
+    image = _read_at(template, affine, x).reshape(src_shape)
+    image = image + rng.normal(0, 0.05 * spm.spm_global(template), src_shape)
+    sn = spm.normalise(image, src_affine, template, affine)
+    axes = [affine[i, i] * np.arange(n) + affine[i, 3] for i, n in enumerate(shape)]
+    found = spm.apply(src_affine, spm.warp_grid(sn, axes).reshape(3, -1))
+    in_view = spm.inside(spm.apply(np.linalg.inv(src_affine), truth), src_shape) & brain
+    offset = (truth - mm)[:, in_view].mean(1, keepdims=True)
+    return (np.linalg.norm((mm + offset - truth)[:, in_view], axis=0), np.linalg.norm((found - truth)[:, in_view], axis=0),
+            mm[:, in_view], sn["correlation"])
