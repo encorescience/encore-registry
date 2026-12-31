@@ -135,9 +135,10 @@ def bdf_codes(file: dict) -> tuple[np.ndarray, np.ndarray]:
     return code[change], change / (n_samples[status] / float(head[244:252]))
 
 
-def bdf_start(file: dict) -> pd.Timestamp:
+def bdf_times(file: dict) -> tuple[pd.Timestamp, float]:
+    """Start of a BDF recording and its length in minutes, from the header."""
     head = get(file["urls"][0], headers={"Range": "bytes=0-255"}).content
-    return pd.to_datetime(head[168:184].decode(), format="%d.%m.%y%H.%M.%S")
+    return pd.to_datetime(head[168:184].decode(), format="%d.%m.%y%H.%M.%S"), int(head[236:244]) * float(head[244:252]) / 60
 
 
 def trials(codes: np.ndarray, onsets: np.ndarray, block: tuple[int, str, str]) -> pd.DataFrame:
