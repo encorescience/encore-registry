@@ -1,0 +1,455 @@
+# Claims for Mascalchi et al. (2018), "Histogram analysis of DTI-derived indices reveals
+# pontocerebellar degeneration and its progression in SCA2", PLOS ONE, doi:10.1371/journal.pone.0200258.
+#
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-31,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the full text as served by PubMed Central (PMC6042729, JATS flattened to text), with
+# the Methods, Table 1 and the legends, and the supplement S1 Appendix (gray and white matter
+# segmentation). No PDF was supplied, so Figures 1, 2 and 3 were read as images on the publisher's
+# site. S1 Fig (an example segmentation in one patient) was not supplied and not seen; no claim
+# rests on it. The dataset was not looked at beyond its title and description on OpenNeuro
+# ("SCA2 Diffusion Tensor Imaging", which repeats the subjects and the MRI protocol).
+#
+# Code: the paper links no code. It names FreeSurfer 5.3, FSL 5.0.8, CAMINO, DTI-TK 2.3.1 and
+# "in-house Bash shell scripts", which are not shared. Nothing below is settled by code.
+#
+# Data the paper used
+# - 9 patients with genetically determined SCA2 (3 women, 6 men; 48.7 +/- 12.9 years) and 16 healthy
+#   controls (7 women, 9 men; 50.3 +/- 18.8 years).
+# - Each examined twice on one 1.5 T Philips Intera, patients 3.6 +/- 0.7 years apart (range 2.2 to
+#   4.0), controls 3.3 +/- 1.0 years apart (range 1.9 to 4.7). So 50 sessions.
+# - Each session: sagittal 3D T1 (1 mm slices, 160 slices) and axial diffusion-weighted EPI
+#   (128 x 128, 50 slices of 3 mm, 15 directions at b = 1000 s/mm2 and a b = 0 image, 3 excitations).
+# - Clinical data, patients only: number of triplets in the longer allele (40.6 +/- 1.4), disease
+#   duration at baseline (12.8 +/- 7.3 years), IACRS (17.2 +/- 4.3 at baseline, 21.3 +/- 6.1 at
+#   follow-up) and ICARS (39.7 +/- 14.3, then 44.3 +/- 14.5).
+# - The rates of change need each subject's own time between the two examinations.
+# All of these are the paper's own recordings; the paper uses no outside data.
+#
+# Shared methods, cited by the criteria as M1 to M7. A detail marked "open" is fixed by neither the
+# text, the legends, the figures nor the supplement. For each, the first reading is the main one;
+# the others are run one at a time, with everything else at its main reading.
+#
+# M1 Regions (Methods, Gray and white matter segmentation; S1 Appendix; Figure 1). FreeSurfer 5.3 on
+#    the T1 image. Cerebrum is the union of the cerebral GM and WM masks; brainstem-cerebellum is the
+#    union of the GM and WM masks of brainstem and cerebellum. Surfaces were inspected and corrected
+#    by hand, and brainstem and cerebellum were edited by hand (S1 Appendix); the edits are not
+#    described well enough to repeat, so an automatic segmentation is a deviation to record.
+#    Open: which labels make up cerebral GM. Readings: (a) cortex, cerebral WM and the deep gray
+#    nuclei, as S1 Appendix speaks of "subcortical WM and deep GM volumetric structures"; (b) cortex
+#    and cerebral WM only. The paper names no labels, so hippocampus, amygdala and the ventral
+#    diencephalon are not placed by it; they go with the deep gray nuclei in (a) and are left out in
+#    (b), a choice to record. Ventricles are neither GM nor WM and are left out.
+# M2 Diffusion processing (Methods, DTI processing). Head motion and eddy current correction with
+#    FSL FDT by an affine transformation (the paper does not name the reference image; the b0 image
+#    is a standard choice); BET; b-matrix rotated by the rotational part of that transformation;
+#    tensor fit by RESTORE in CAMINO.
+#    Open: the BET threshold and the noise level given to RESTORE. The paper prints neither. The
+#    BET default is a standard choice. For RESTORE the noise level is estimated from the subject's
+#    own images, a choice to record. An ordinary linear or weighted fit is not a reading of the
+#    paper, which names RESTORE; it may be shown as a variant and does not decide an outcome.
+# M3 Indices (Methods, DTI processing). MD is the mean of the three eigenvalues (the paper says
+#    proportional to the trace), FA the normalized standard deviation of the eigenvalues, AD the
+#    largest eigenvalue, RD the mean of the other two, MO the mode of anisotropy, from -1 to 1.
+#    The paper computed them with DTI-TK 2.3.1, FSL tools and its own scripts.
+#    Diffusivities are in 10^-3 mm2/s.
+# M4 Regions to diffusion space (Methods, Histogram analysis, paragraph 1). Segmentations taken from
+#    FreeSurfer space to native T1 space; the T1 image registered to the b0 image with FSL FLIRT,
+#    12 degrees of freedom; that transformation applied to the segmentations, GM and WM already
+#    merged (Figure 1).
+#    Open: how the masks are interpolated. Readings: (a) nearest neighbour; (b) trilinear, kept
+#    at 0.5 or more. The FLIRT cost function is not given; its default is a standard choice.
+# M5 Histogram and its three metrics (Methods, Histogram analysis, paragraph 2; legend of Figure 3;
+#    Figures 2 and 3). For each subject, session, region and index, the voxel counts are divided by
+#    the total number of voxels in the region. Peak location is the most frequent value and peak
+#    height the histogram's value there. The median is that of the data sample, so of the voxel
+#    values, not of the bins.
+#    Bins: the legend of Figure 3 gives widths of 0.05 x 10^-3 mm2/s for MD, AD and RD, 0.03 for FA
+#    and 0.08 for MO. Their placement is read from Figures 2 and 3 and Table 1: bins centered on
+#    equally spaced points that include both ends of 0 to 5 (MD, AD, RD), 0 to 1 (FA) and -1 to 1
+#    (MO), the MO end bins being about half height. 100 points give the printed locations 0.71,
+#    0.76, 0.81, 0.91, 0.96, 1.01 and 1.11; 34 points give 0.09, 0.12 and 0.18; 25 points give 0.92.
+#    The printed 0.63 of RD is no such point; it is the midpoint of 0.61 and 0.66, which a median
+#    over the 16 controls, an even number, can give.
+#    This is a reading of the printed values, not a statement of the paper. Values beyond the ends
+#    are open; counting them in the end bins is a standard choice and cannot move a peak.
+#    Open: whether voxels of the region with no diffusion value (zero, outside the brain mask) are
+#    counted, in the histogram and in the median. Readings: (a) all voxels of the region, for every
+#    index, as "normalized over the total number of voxels" says; (b) only voxels with a tensor;
+#    (c) all voxels for FA and MO, only voxels above zero for MD, AD and RD. Figure 3b suggests (c):
+#    the controls have about 0.01 of the voxels at FA = 0 and a bump at MO = 0, but MD and RD are
+#    empty at 0, where (a) would put the same voxels.
+# M6 Group tests (Methods, Data analysis). Mann-Whitney test of SCA2 patients against controls, on
+#    the baseline value or on the rate of change, which is the follow-up value minus the
+#    baseline value, divided by the time to follow-up in years. "For each test, the Holm-Bonferroni
+#    correction for multiple comparisons was applied (significance threshold of 0.05)". The paper
+#    prints p < 0.001 for its significant results, after correction (footnote of Table 1);
+#    the threshold that decides is 0.05 after
+#    correction, and whether p < 0.001 is also met is reported.
+#    Open: one-sided or two-sided. "Any difference" is read as two-sided. Exact or approximate
+#    p-values are not stated; exact where there are no ties is a standard choice.
+#    Open: the family of the correction. Readings: (a) the 30 comparisons of one analysis (5 indices,
+#    3 metrics, 2 regions), baseline and rate of change apart; (b) the 15 comparisons of one region in
+#    one analysis; (c) all 60 comparisons made with the Mann-Whitney test.
+# M7 Standardised response mean (Methods, Data analysis). The paper names it (SRM) and gives no
+#    formula. It is by its usual definition the mean change divided by the standard deviation of the
+#    change, over the 9 patients. Open: the change used. Readings: (a) follow-up minus baseline;
+#    (b) the rate of change per year. The sample standard deviation (n - 1) is a standard choice.
+#
+# Expected values and tolerances. Table 1 prints medians with the interquartile range in brackets.
+# The tolerance is that printed range, the paper's own stated spread. For a peak location whose
+# printed range is smaller than one histogram bin (0.05 x 10^-3 mm2/s, 0.03 for FA or 0.08 for MO), the
+# tolerance is one bin, as a location is known no better than that. SRM values have
+# no stated spread, so 10%.
+schema_version: 2
+paper: doi:10.1371/journal.pone.0200258
+claims:
+- id: baseline-bc-diffusivity-medians
+  statement: At baseline, the median values of MD, AD and RD in the brainstem-cerebellum are higher
+    in SCA2 patients (1.11, 1.30 and 1.03 x 10^-3 mm2/s) than in controls (0.80, 1.00 and 0.70).
+  source: Results, paragraph on baseline differences (after Figure 3); Table 1, Brainstem-cerebellum
+  quote: In particular, median values of MD/AD/RD and FA/MO were significantly (p<0.001) higher and
+    lower, respectively, in SCA2 patients than controls
+  statistics:
+  - about: MD, AD and RD medians, each SCA2 against controls
+    test: Mann Whitney test
+    p: 0.001
+    p_relation: "<"
+    corrected: Holm-Bonferroni
+    n: 9 SCA2 patients and 16 controls
+  expected:
+  - {quantity: "MD median, controls", value: 0.80, tolerance: 0.03, unit: 10^-3 mm2/s}
+  - {quantity: "MD median, SCA2", value: 1.11, tolerance: 0.12, unit: 10^-3 mm2/s}
+  - {quantity: "AD median, controls", value: 1.00, tolerance: 0.05, unit: 10^-3 mm2/s}
+  - {quantity: "AD median, SCA2", value: 1.30, tolerance: 0.12, unit: 10^-3 mm2/s}
+  - {quantity: "RD median, controls", value: 0.70, tolerance: 0.03, unit: 10^-3 mm2/s}
+  - {quantity: "RD median, SCA2", value: 1.03, tolerance: 0.11, unit: 10^-3 mm2/s}
+  criterion: Regions, indices and medians as in M1 to M5, tests as in M6 (Methods, Data analysis).
+    Each value is the median over the subjects of a group. Reproduced when, for all three
+    indices, the corrected Mann-Whitney test has p < 0.05 with SCA2 higher and all six values are
+    within tolerance. Partially reproduced when all three tests hold but a value is out of
+    tolerance, or when one or two of the tests hold. The open details of M1, M2, M4, M5 and M6
+    are run as listed there.
+- id: baseline-bc-fa-median
+  statement: At baseline, the median value of FA in the brainstem-cerebellum is lower in SCA2
+    patients (0.14) than in controls (0.20).
+  source: Results, paragraph on baseline differences (after Figure 3); Table 1, Brainstem-cerebellum
+  quote: In particular, median values of MD/AD/RD and FA/MO were significantly (p<0.001) higher and
+    lower, respectively, in SCA2 patients than controls
+  statistics:
+  - test: Mann Whitney test
+    p: 0.001
+    p_relation: "<"
+    corrected: Holm-Bonferroni
+    n: 9 SCA2 patients and 16 controls
+  expected:
+  - {quantity: "FA median, controls", value: 0.20, tolerance: 0.02}
+  - {quantity: "FA median, SCA2", value: 0.14, tolerance: 0.02}
+  criterion: As for baseline-bc-diffusivity-medians (M1 to M6), for FA. Reproduced when the
+    corrected Mann-Whitney test has p < 0.05 with SCA2 lower and both values are within
+    tolerance; partially reproduced when only the test holds.
+- id: baseline-bc-mo-median
+  statement: At baseline, the median value of MO in the brainstem-cerebellum is lower in SCA2
+    patients (0.19) than in controls (0.41).
+  source: Results, paragraph on baseline differences (after Figure 3); Table 1, Brainstem-cerebellum
+  quote: In particular, median values of MD/AD/RD and FA/MO were significantly (p<0.001) higher and
+    lower, respectively, in SCA2 patients than controls
+  statistics:
+  - test: Mann Whitney test
+    p: 0.001
+    p_relation: "<"
+    corrected: Holm-Bonferroni
+    n: 9 SCA2 patients and 16 controls
+  expected:
+  - {quantity: "MO median, controls", value: 0.41, tolerance: 0.11}
+  - {quantity: "MO median, SCA2", value: 0.19, tolerance: 0.13}
+  criterion: As for baseline-bc-diffusivity-medians (M1 to M6), for MO. Reproduced when the
+    corrected Mann-Whitney test has p < 0.05 with SCA2 lower and both values are within
+    tolerance; partially reproduced when only the test holds.
+- id: baseline-bc-diffusivity-peak-locations
+  statement: At baseline, the histogram peak locations of MD, AD and RD in the brainstem-cerebellum
+    are at higher values in SCA2 patients (0.91, 1.11 and 0.81 x 10^-3 mm2/s) than in controls
+    (0.71, 0.91 and 0.63).
+  source: Results, paragraph on baseline differences (after Figure 3); Table 1, Brainstem-cerebellum;
+    Figure 3b
+  quote: Also, peak location values of MD/AD/RD and FA were significantly (p<0.001) higher and lower,
+    respectively, in SCA2 patients than controls
+  statistics:
+  - about: MD, AD and RD peak locations, each SCA2 against controls
+    test: Mann Whitney test
+    p: 0.001
+    p_relation: "<"
+    corrected: Holm-Bonferroni
+    n: 9 SCA2 patients and 16 controls
+  expected:
+  - {quantity: "MD peak location, controls", value: 0.71, tolerance: 0.05, unit: 10^-3 mm2/s}
+  - {quantity: "MD peak location, SCA2", value: 0.91, tolerance: 0.1, unit: 10^-3 mm2/s}
+  - {quantity: "AD peak location, controls", value: 0.91, tolerance: 0.05, unit: 10^-3 mm2/s}
+  - {quantity: "AD peak location, SCA2", value: 1.11, tolerance: 0.18, unit: 10^-3 mm2/s}
+  - {quantity: "RD peak location, controls", value: 0.63, tolerance: 0.05, unit: 10^-3 mm2/s}
+  - {quantity: "RD peak location, SCA2", value: 0.81, tolerance: 0.13, unit: 10^-3 mm2/s}
+  criterion: Peak location as in M5, with the bin widths of the Figure 3 legend, and tests as in M6.
+    Reproduced when, for all three indices, the corrected Mann-Whitney test has p < 0.05 with
+    SCA2 higher and all six values are within tolerance. Partially reproduced when all three
+    tests hold but a value is out of tolerance, or when one or two of the tests hold. The open
+    details of M1, M2, M4, M5 and M6 are run as listed there.
+- id: baseline-bc-fa-peak-location
+  statement: At baseline, the histogram peak location of FA in the brainstem-cerebellum is at a lower
+    value in SCA2 patients (0.12) than in controls (0.18).
+  source: Results, paragraph on baseline differences (after Figure 3); Table 1, Brainstem-cerebellum;
+    Figure 3b
+  quote: Also, peak location values of MD/AD/RD and FA were significantly (p<0.001) higher and lower,
+    respectively, in SCA2 patients than controls
+  statistics:
+  - test: Mann Whitney test
+    p: 0.001
+    p_relation: "<"
+    corrected: Holm-Bonferroni
+    n: 9 SCA2 patients and 16 controls
+  expected:
+  - {quantity: "FA peak location, controls", value: 0.18, tolerance: 0.03}
+  - {quantity: "FA peak location, SCA2", value: 0.12, tolerance: 0.03}
+  criterion: As for baseline-bc-diffusivity-peak-locations (M1 to M6), for FA. Reproduced when the
+    corrected Mann-Whitney test has p < 0.05 with SCA2 lower and both values are within
+    tolerance; partially reproduced when only the test holds.
+- id: baseline-bc-fa-peak-height
+  statement: At baseline, the histogram peak of FA in the brainstem-cerebellum is higher in SCA2
+    patients (0.20) than in controls (0.15).
+  source: Results, paragraph on baseline differences (after Figure 3); Table 1, Brainstem-cerebellum;
+    Figure 3b
+  quote: Peak height values of FA and MD/AD/RD/MO were significantly (p<0.001) higher and lower,
+    respectively, in SCA2 patients than controls
+  statistics:
+  - test: Mann Whitney test
+    p: 0.001
+    p_relation: "<"
+    corrected: Holm-Bonferroni
+    n: 9 SCA2 patients and 16 controls
+  expected:
+  - {quantity: "FA peak height, controls", value: 0.15, tolerance: 0.02, unit: fraction of voxels}
+  - {quantity: "FA peak height, SCA2", value: 0.20, tolerance: 0.03, unit: fraction of voxels}
+  criterion: Peak height as in M5, with the 0.03 bin width of the Figure 3 legend, and the test as in
+    M6. Reproduced when the corrected Mann-Whitney test has p < 0.05 with SCA2 higher and both
+    values are within tolerance; partially reproduced when only the test holds. The open details
+    of M1, M2, M4, M5 and M6 are run as listed there.
+- id: baseline-bc-diffusivity-mo-peak-heights
+  statement: At baseline, the histogram peaks of MD, AD, RD and MO in the brainstem-cerebellum are
+    lower in SCA2 patients (0.07, 0.06, 0.07 and 0.07) than in controls (0.14, 0.11, 0.12 and 0.09).
+  source: Results, paragraph on baseline differences (after Figure 3); Table 1, Brainstem-cerebellum;
+    Figure 3b
+  quote: Peak height values of FA and MD/AD/RD/MO were significantly (p<0.001) higher and lower,
+    respectively, in SCA2 patients than controls
+  statistics:
+  - about: MD, AD, RD and MO peak heights, each SCA2 against controls
+    test: Mann Whitney test
+    p: 0.001
+    p_relation: "<"
+    corrected: Holm-Bonferroni
+    n: 9 SCA2 patients and 16 controls
+  expected:
+  - {quantity: "MD peak height, controls", value: 0.14, tolerance: 0.02, unit: fraction of voxels}
+  - {quantity: "MD peak height, SCA2", value: 0.07, tolerance: 0.02, unit: fraction of voxels}
+  - {quantity: "AD peak height, controls", value: 0.11, tolerance: 0.02, unit: fraction of voxels}
+  - {quantity: "AD peak height, SCA2", value: 0.06, tolerance: 0.01, unit: fraction of voxels}
+  - {quantity: "RD peak height, controls", value: 0.12, tolerance: 0.02, unit: fraction of voxels}
+  - {quantity: "RD peak height, SCA2", value: 0.07, tolerance: 0.01, unit: fraction of voxels}
+  - {quantity: "MO peak height, controls", value: 0.09, tolerance: 0.02, unit: fraction of voxels}
+  - {quantity: "MO peak height, SCA2", value: 0.07, tolerance: 0.01, unit: fraction of voxels}
+  criterion: Peak height as in M5, with the bin widths of the Figure 3 legend, and tests as in M6. The
+    abstract prints a diffusivity unit after these values, but a normalized histogram's height is a
+    fraction of voxels (Figures 2 and 3). Reproduced when, for all four indices, the corrected
+    Mann-Whitney test has p < 0.05 with SCA2 lower and all eight values are within tolerance.
+    Partially reproduced when all four tests hold but a value is out of tolerance, or when one to
+    three of the tests hold. The open details of M1, M2, M4, M5 and M6 are run as listed there.
+- id: baseline-bc-mo-peak-location-same
+  statement: At baseline, the peak location of MO in the brainstem-cerebellum does not differ between
+    SCA2 patients and controls (0.92 in both), the only one of its 15 metrics without a difference.
+  source: Table 1, Brainstem-cerebellum, MO peak location
+  inferred: Read from Table 1, where this is the only baseline brainstem-cerebellum row without the
+    asterisk of a significant difference; no sentence states it, the Results only leave MO out of
+    the list of peak locations that differ.
+  expected:
+  - {quantity: "MO peak location, controls", value: 0.92, tolerance: 0.08}
+  - {quantity: "MO peak location, SCA2", value: 0.92, tolerance: 0.08}
+  criterion: A claim of absence, judged on the paper's test, the Mann-Whitney test at 0.05 after
+    Holm-Bonferroni correction (M6), on the peak location of MO (M5, bin width 0.08). Reproduced
+    when the test is not significant and both group medians are within one bin of 0.92 (the
+    printed interquartile range is 0.00, less than a bin). Partially reproduced when the test is
+    not significant but a median is further from 0.92. Not reproduced when the test is
+    significant. The size of the difference is given either way. The open details of M1, M2, M4,
+    M5 and M6 are run as listed there.
+- id: baseline-cerebrum-no-difference
+  statement: At baseline, no histogram metric of any DTI-derived index differs between SCA2 patients
+    and controls in the cerebrum; the differences are confined to the brainstem-cerebellum.
+  source: Results, paragraph on baseline differences (after Figure 3); Table 1, Cerebrum
+  quote: At baseline, significant differences between SCA2 patients and controls were confined to
+    brainstem-cerebellum.
+  criterion: A claim of absence, judged on the paper's test, the Mann-Whitney test at 0.05 after
+    Holm-Bonferroni correction (M6), for the 15 baseline metrics of the cerebrum (5 indices by
+    median, peak location and peak height). Reproduced when none is significant; not reproduced
+    when any is. The family of the correction is open (M6, readings a to c), and so is the
+    make-up of cerebral GM (M1, readings a and b); each is run, and the outcome is the one they
+    all give. The open details of M2, M4 and M5 are run as listed there. The group medians are
+    shown beside those of Table 1, without deciding the outcome.
+    The differences in the brainstem-cerebellum are judged in their own claims.
+- id: fig3b-mo-negative-values
+  statement: In the brainstem-cerebellum the MO histogram of SCA2 patients is higher than that of
+    controls at negative values of MO, a shift from linear towards planar anisotropy.
+  source: Discussion, paragraph 5; Figure 3b, MO panel
+  quote: In case of MO, the peak height is reduced, and the histogram values are higher for negative
+    values of MO, meaning that the mode of anisotropy tends to change from linear anisotropy (MO = 1)
+    to planar anisotropy (MO = -1).
+  criterion: The paper reports no test. The group histogram is the median over subjects, bin by bin,
+    of the normalized histograms of MO (legend of Figure 3; M5, bin width 0.08). Reproduced when
+    the SCA2 group histogram is above that of the controls in every bin that lies wholly below
+    0, as Figure 3b shows. Partially reproduced when that fails in some bins but the sum over
+    those bins is still higher in SCA2 (a rule set here, not by the paper); not reproduced
+    otherwise. The open details of M1, M2, M4 and M5 are run as listed there. Figure 3 does
+    not say which examination it shows; its
+    peaks agree with the baseline columns of Table 1, so baseline is the main reading and
+    follow-up is the other. The peak height is judged in baseline-bc-diffusivity-mo-peak-heights.
+- id: followup-same-pattern
+  statement: The differences of the histogram metrics between SCA2 patients and controls seen at
+    baseline are also present at follow-up, with FA shifted to lower values and MD, AD and RD
+    to higher values.
+  source: Discussion, paragraph 5
+  quote: The modifications of the histogram metrics and distribution of DTI-derived indexes in SCA2
+    patients, as compared to control subjects, at baseline (and follow-up) are in line with the
+    general features of DTI changes in neurodegenerative diseases
+  criterion: The paper prints no values and no test for follow-up, so the claim is judged on
+    direction. For the 14 brainstem-cerebellum metrics that differ at baseline in Table 1
+    (all but MO peak location), the group medians at follow-up are compared (M1 to M5).
+    Equal group medians count as no difference.
+    Reproduced when all 14 differ in the direction Table 1 gives for baseline; partially
+    reproduced when 8 to 13 do (more than half, a cut-off set here, not by the paper); not
+    reproduced otherwise. The corrected
+    Mann-Whitney tests of M6 at follow-up are shown as well, without deciding the outcome.
+- id: rate-bc-md-median
+  statement: The median value of MD in the brainstem-cerebellum rises faster in SCA2 patients (0.010
+    x 10^-3 mm2/s per year) than in controls (-0.003), so it can track the progression of the
+    degeneration.
+  source: Results, paragraph on rates of change (second after Figure 3); Table 1, Brainstem-cerebellum,
+    Rate of change; for the tracking of progression, Discussion, last paragraph
+  quote: The rate of change of MD median values was significantly (p<0.001) higher (i.e., increased)
+    in SCA2 patients than controls in the brainstem-cerebellum
+  statistics:
+  - test: Mann Whitney test
+    p: 0.001
+    p_relation: "<"
+    corrected: Holm-Bonferroni
+    n: 9 SCA2 patients and 16 controls
+  expected:
+  - {quantity: "MD median rate of change, controls", value: -0.003, tolerance: 0.006, unit: 10^-3 mm2/s per year}
+  - {quantity: "MD median rate of change, SCA2", value: 0.010, tolerance: 0.014, unit: 10^-3 mm2/s per year}
+  criterion: Rate of change per subject and its test as in M6 (Methods, Data analysis), on the MD
+    median of M5. Each value is the median over the subjects of a group. Reproduced when the
+    corrected Mann-Whitney test has p < 0.05 with SCA2 higher and both values are within
+    tolerance; partially reproduced when only the test holds. The tolerances are wide, so the
+    values alone never carry the claim. The family of the correction can decide this claim (M6,
+    readings a to c); each is run, and the uncorrected p-value is shown. The other open details of
+    M1, M2, M4 and M5 are run as listed there.
+- id: rate-other-metrics-no-difference
+  statement: No other histogram metric changes at a different rate in SCA2 patients and controls,
+    neither the other metrics in the brainstem-cerebellum nor any metric in the cerebrum.
+  source: Results, paragraph on rates of change (second after Figure 3); Table 1, Rate of change
+  quote: No other significant difference in rates of change of histogram metrics of MD and other
+    DTI-derived indices between SCA2 patients and controls was found.
+  criterion: A claim of absence, judged on the paper's test, the Mann-Whitney test at 0.05 after
+    Holm-Bonferroni correction (M6), for the rates of change of the 29 metrics other than the MD
+    median of the brainstem-cerebellum, which stays in the family of the correction. Reproduced
+    when none is significant; not reproduced when any is. The family is open (M6, readings a to
+    c); each is run, and the outcome is the one they all give. The open details of M1, M2, M4 and
+    M5 are run as listed there. The group medians are shown beside those of
+    Table 1, without deciding the outcome.
+- id: rate-clinical-no-correlation
+  statement: In SCA2 patients the rates of change of the histogram metrics do not correlate with
+    disease duration, number of triplets, or the rate of change of the IACRS or ICARS scores.
+  source: Results, paragraph on correlations (third after Figure 3)
+  quote: No significant correlation between the rate of change of histogram metrics of DTI-derived
+    indices and disease duration, number of triplets or rate of change of the IACRS or ICARS scores
+    was observed.
+  criterion: A claim of absence, judged on the paper's test, the Pearson coefficient over the 9
+    patients at 0.05 after Holm-Bonferroni correction (Methods, Data analysis). The rates of
+    the 30 metrics (5 indices, 3 metrics, 2 regions) are each correlated with the number of
+    triplets in the longer allele, the disease duration at baseline, and the rates of change of
+    IACRS and ICARS. Reproduced when none is significant; not reproduced when any is. The family
+    of the correction is open. The readings are (a) all 120 correlations; (b) the 60 of one region;
+    (c) the 30 with one clinical variable. Each is run, and the outcome is the one they all give.
+    A metric that does not change in any patient has no coefficient and is left out, and is named.
+    The p-value of the coefficient is two-sided, a standard choice. The open details of M1, M2, M4
+    and M5 are run as listed there. The largest coefficients and their
+    uncorrected p-values are given either way.
+- id: srm-bc-md-median
+  statement: The standardised response mean of the MD median in the brainstem-cerebellum of SCA2
+    patients is 1.2.
+  source: Results, last paragraph
+  quote: The SRM of the median MD in cerebellum-brainstem was intermediate (SRM = 1.2) between that of
+    ICARS (SRM = 1.0) and IACRS (SRM = 1.3).
+  expected:
+  - {quantity: "SRM of the MD median, brainstem-cerebellum, SCA2", value: 1.2, tolerance: 0.12}
+  criterion: SRM as in M7 over the 9 patients, on the MD median of M5. The paper gives no formula. The
+    readings are (a) the change from baseline to follow-up; (b) the rate of change per year.
+    Reproduced when the value is within tolerance under either, not reproduced otherwise. The open
+    details of M1, M2, M4 and M5 are run as listed there.
+- id: srm-md-between-clinical-scales
+  statement: The sensitivity to change of the MD median lies between those of the two clinical
+    scales, ICARS (SRM 1.0) and IACRS (SRM 1.3).
+  source: Results, last paragraph
+  quote: The SRM of the median MD in cerebellum-brainstem was intermediate (SRM = 1.2) between that of
+    ICARS (SRM = 1.0) and IACRS (SRM = 1.3).
+  depends_on:
+  - srm-bc-md-median
+  expected:
+  - {quantity: "SRM of ICARS, SCA2", value: 1.0, tolerance: 0.1}
+  - {quantity: "SRM of IACRS, SCA2", value: 1.3, tolerance: 0.13}
+  criterion: SRM as in M7 over the same 9 patients, for the ICARS and IACRS scores at the two
+    examinations, with the same reading (change, or rate per year) for all three measures.
+    Reproduced when, under either reading, both scale values are within tolerance and the SRM of
+    the MD median lies between them. Partially reproduced when only the order holds; not
+    reproduced when it does not.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, S1 Appendix and Figures 1 to 3 (images on the publisher's site). Every
+    value, tolerance and p-value agrees with Table 1 and the Results; none was changed.
+  - Opening comment, M1, the paper names no FreeSurfer labels, so where hippocampus, amygdala and ventral
+    diencephalon go was open and not said; added to readings (a) and (b).
+  - Opening comment, M2, the b0 image as reference of the motion correction was given as the paper's;
+    the paper does not name it, so it is now a standard choice. The paper rotates the b-matrix.
+  - Opening comment, M2, an ordinary tensor fit was listed as a reading, but the paper names RESTORE; it is
+    now a variant that decides nothing.
+  - Opening comment, M3 and M4, added the software named for the indices, and that GM and WM are merged
+    before registration (Figure 1).
+  - Opening comment, M5, the bumps at FA = 0 and MO = 0 in Figure 3b were given as support for counting all
+    voxels for every index, but MD and RD are empty at 0 in the same figure; corrected, and reading (c)
+    added. It is also said that the choice applies to the median.
+  - Opening comment, M5, the printed RD peak location 0.63 does not fit the inferred bin centers and this
+    was not said; explained as the midpoint of two centers.
+  - Opening comment, M6, added that p < 0.001 is after correction (footnote of Table 1).
+  - Opening comment, tolerances, the 0.08 bin of MO was used in a claim and not listed; added.
+  - baseline-bc-mo-peak-location-same, a test without significance and a median away from 0.92 had no
+    outcome; now partially reproduced.
+  - fig3b-mo-negative-values, the rule for a partial outcome is not the paper's and is now marked so; the
+    outcome otherwise is stated.
+  - followup-same-pattern, equal group medians, likely for binned peak locations, had no rule; they count
+    as no difference.
+  - rate-bc-md-median, the statement said the median tracks the disease; the paper says it is capable to
+    track the degeneration. Reworded, and the Discussion added to the source.
+  - rate-clinical-no-correlation, the sidedness of the p-value is not in the paper; marked as a standard
+    choice.
+  - srm-bc-md-median and srm-md-between-clinical-scales, the outcome otherwise is stated.
+  - baseline-bc-fa-peak-height, baseline-bc-mo-peak-location-same, baseline-cerebrum-no-difference,
+    fig3b-mo-negative-values, rate-other-metrics-no-difference, rate-clinical-no-correlation and
+    srm-bc-md-median did not say that the open details of the shared methods are run; added.
+  - Not settled, M5, which voxels are counted. The text supports (a) and Figure 3b suggests (c).
+  - Not settled, M5, the bin centers are inferred from the printed values and the figures.
+  - Not settled, M6, the family of the Holm-Bonferroni correction is not stated. It can decide
+    rate-bc-md-median and the claims of absence.
+  - Not settled, M1, the manual edits of brainstem and cerebellum cannot be repeated from the paper.
+  - Not settled, M7, the paper gives no formula for the SRM.
+  - Not settled, followup-same-pattern, the paper prints no values or test at follow-up, so the direction
+    rule and its cut-off are the reader's.
