@@ -464,11 +464,11 @@ def lme_performance(df, value, hemisphere=False, code=1.0):
     return LMM(df[value].to_numpy(float), X, Z, df["sub"].to_numpy(), names)
 
 
-def lme_without(df, value, sub):
+def lme_without(df, value, sub, hemisphere=False):
     """Table of the mixed model with one participant left out (for parallel calls)."""
     from threadpoolctl import threadpool_limits
     with threadpool_limits(1):
-        return lme_performance(df[df["sub"] != sub], value).table()
+        return lme_performance(df[df["sub"] != sub], value, hemisphere).table()
 
 
 def split_half_alpha(items, check_keys=True):

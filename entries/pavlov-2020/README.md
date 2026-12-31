@@ -39,10 +39,12 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 Two participants (`sub-146` and `sub-149`) hold the same recording, so 155 are analysed. The dataset has
 no record of the ocular components and epochs the paper removed by eye, so these are chosen by a stated
-rule. Every EEG outcome rests on that assumption, and on a baseline averaged over the trials of a condition.
+rule. Every EEG outcome rests on that assumption, and every outcome on power also on a baseline averaged over the
+trials of a condition.
 Three trials of `sub-038` above 500 microvolts decide two of the beta outcomes, the two interactions with Task. The first
-rule kept them; since the first verification round it does not, and these two outcomes became reproduced. Several
-theta and beta outcomes near the paper's 0.005 level change with the cleaning, and the notebook shows how.
+rule kept them; since the first verification round it does not, and these two outcomes became reproduced. Thirteen
+outcomes on theta, alpha and beta change with the cleaning or with the trials and participants taken, and a table in the notebook lists
+the readings that give another outcome for each claim.
 
 Checks made on the data: number, sex and age of the participants, trials per condition, marker times against
 the task's timing, accuracies against the response markers, copies of recordings, amplitude of the EEG, and the
