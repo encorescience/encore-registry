@@ -1,0 +1,855 @@
+schema_version: 3
+id: lu-2023-01
+datasets:
+  - archive: openneuro
+    id: ds002718
+    version: 1.1.0
+    doi: 10.18112/openneuro.ds002718.v1.1.0
+    relation: primary
+paper: doi:10.1016/j.isci.2023.108501
+date: '2026-12-31'
+entry: lu-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52924223231
+inputs:
+  - what: Weights of VGG-Face (Parkhi et al. 2015, the paper's reference 50), PyTorch port vgg_face_dag, SHA-256
+      f070b241e3faf17a08c78f8700d334413230bac5de7fbcfd01b3cf05ce10de1a
+    source: https://huggingface.co/KenjieDec/Time-Travel-Rephotography_vgg_face_dag at commit ce9845a20cb9eebb00ac79bd4a7cdba14e37b8c2
+  - what: The authors' own preprocessed epochs, EEGdata.zip, SHA-256 bc5bca889d9f52860bdcdc8e4f7f4d5a2a4a21c5a8a4ad53ded750cdbbad487b,
+      used as a second reading of the preprocessing and to check the recordings
+    source: https://osf.io/unhzm, file u6xwv, version 1
+  - what: The authors' code, read for method details (decoding and plotting scripts, add_border.py). Not run
+    source: https://osf.io/unhzm, files dated 2022-12-26
+  - what: NeuroRA 1.1.6.4, read for the smoothing and the cluster test that the authors' code calls. Not run
+    source: https://pypi.org/project/neurora/1.1.6.4/
+outcomes:
+  - claim: fig2a-new-immediate-faces
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-immediate-faces
+    measured:
+      - 260
+      - 1500
+      - 200
+      - 1500
+    assumed: true
+    notes: Familiar faces are decoded from 260 to 1500 ms and unfamiliar faces from 200 to 1500 ms. The familiar
+      onset is 60 ms later than reported, outside the tolerance of 20 ms; the other three edges match. All five
+      seeds give the same intervals. Mean accuracy over 200 to 1500 ms is 0.617 for familiar and 0.594 for unfamiliar
+      faces, above 0.5 in 18 of 18 participants for both. With the authors' epochs the familiar onset is 220 ms
+      and the claim is reproduced. Question for the paper's authors, were eye components removed from the data behind
+      Figure 2, and if so how were they chosen? The deposited epochs match the dataset's recordings with no component
+      removed.
+    deviations:
+      - ASSUMPTION (O1). The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks
+        and eye movements. Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal
+        of the components that ICLabel calls eye with a probability of at least 0.9, one or two per participant,
+        a standard automatic choice. The authors' own epochs (OSF unhzm, EEGdata.zip), another rule based on the
+        EOG channels, and no ICA are shown as other readings.
+      - O2. Filter design is not given. A zero-phase FIR filter with EEGLAB's default transition widths is applied
+        to each run before ICA, in the order of the text (filter, ICA, epoch), a standard choice.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-new-immediate-scrambled
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-immediate-scrambled
+    measured:
+      - 280
+      - 1060
+    notes: Scrambled faces are decoded from 280 to 1060 ms, the same under all five seeds. The onset is 80 ms earlier
+      than reported (tolerance 36 ms). The offset does not match reading (a), 1500 ms in the text, and equals reading
+      (b), about 1060 ms in Figure 2A. The outcome is the same under both readings and under every reading of O1,
+      O3 and O4, where the onset is 280 or 300 ms.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. The authors' own epochs (OSF unhzm, EEGdata.zip), another rule based on the EOG channels, and no
+        ICA are shown as other readings. All readings give this outcome.
+      - O2. Filter design is not given. A zero-phase FIR filter with EEGLAB's default transition widths is applied
+        to each run before ICA, in the order of the text (filter, ICA, epoch), a standard choice.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-new-immediate-familiar-over-unfamiliar
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-immediate-familiar-over-unfamiliar
+    measured:
+      - 680
+      - 1000
+    notes: Familiar is above unfamiliar from 680 to 800 and from 900 to 1000 ms. The first onset is within tolerance
+      and the last offset is 220 ms early (tolerance 122 ms). Over the five seeds the first onset is 680 to 740
+      ms and the last offset 1000 to 1040 ms. The mean difference over 620 to 1220 ms is 0.046, positive in 12 of
+      18 participants (d = 0.59). Every reading gives this outcome.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. The authors' own epochs (OSF unhzm, EEGdata.zip), another rule based on the EOG channels, and no
+        ICA are shown as other readings. All readings give this outcome.
+      - O2. Filter design is not given. A zero-phase FIR filter with EEGLAB's default transition widths is applied
+        to each run before ICA, in the order of the text (filter, ICA, epoch), a standard choice.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-new-immediate-faces-over-scrambled
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-immediate-faces-over-scrambled
+    measured:
+      - 420
+      - 1500
+      - 280
+      - 1500
+    notes: Familiar is above scrambled from 420 to 1500 ms, an onset 180 ms late. Unfamiliar is above scrambled
+      from 280 to 920, 1060 to 1240 and 1380 to 1500 ms. Its onset is 40 ms late (tolerance 24 ms), and by the last
+      significant bin its offset is 1500 ms and not 960 ms. Over the five seeds the onsets are 420 to 440 ms and
+      260 to 300 ms and the offsets do not change. Every reading gives this outcome. The authors' epochs give 260
+      to 1500 ms and 240 to 920 ms, both within tolerance, with two later intervals for unfamiliar faces that the
+      paper does not report and rule W counts.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. The authors' own epochs (OSF unhzm, EEGdata.zip), another rule based on the EOG channels, and no
+        ICA are shown as other readings. All readings give this outcome.
+      - O2. Filter design is not given. A zero-phase FIR filter with EEGLAB's default transition widths is applied
+        to each run before ICA, in the order of the text (filter, ICA, epoch), a standard choice.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-new-delayed-familiar
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-delayed-familiar
+    measured:
+      - 680
+      - 900
+    seed_sensitive: true
+    notes: Familiar faces, new against delayed, are decoded from 680 to 740 and from 840 to 900 ms. The first onset
+      is within tolerance and the last offset is 260 ms early (tolerance 116 ms). The effect is at the edge of detection.
+      Over the five seeds the intervals are 680 to 740 and 840 to 900 ms, 680 to 900 ms, 680 to 820 and 840 to 900
+      ms, none, and 700 to 760 ms, so one seed gives not reproduced. The group mean peaks at 0.539, and over 660
+      to 1160 ms it is 0.527, above 0.5 in 14 of 18 participants. The readings of O1, O3 and O4 that the claims
+      file names all give this outcome (authors' epochs 640 to 920 ms). No interval is found with the usual sign-flip
+      cluster test, with the EOG rule for components, or with no ICA.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. The authors' own epochs (OSF unhzm, EEGdata.zip), another rule based on the EOG channels, and no
+        ICA are shown as other readings. The authors' epochs and the adopted choice both give this outcome.
+      - O2. Filter design is not given. A zero-phase FIR filter with EEGLAB's default transition widths is applied
+        to each run before ICA, in the order of the text (filter, ICA, epoch), a standard choice.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-new-delayed-none-unfamiliar-scrambled
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-delayed-none-unfamiliar-scrambled
+    notes: Neither unfamiliar nor scrambled faces have a significant cluster between new and delayed presentations
+      from 0 to 1500 ms, under any of the five seeds, readings or variants. The highest group-mean accuracy is 0.511
+      (unfamiliar, 1040 ms) and 0.495 (scrambled, 40 ms).
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. The authors' own epochs (OSF unhzm, EEGdata.zip), another rule based on the EOG channels, and no
+        ICA are shown as other readings. All readings give this outcome.
+      - O2. Filter design is not given. A zero-phase FIR filter with EEGLAB's default transition widths is applied
+        to each run before ICA, in the order of the text (filter, ICA, epoch), a standard choice.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-new-delayed-familiar-over-scrambled
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-delayed-familiar-over-scrambled
+    measured:
+      - 460
+      - 1160
+    assumed: true
+    notes: Familiar is above scrambled from 460 to 1160 ms, which contains the reported 580 to 800 ms and is longer
+      at both ends (tolerances 58 and 80 ms). Over the five seeds the onset is 460 ms and the offset 1160 to 1220
+      ms. The mean difference over the reported window is 0.052, positive in 16 of 18 participants. The authors'
+      epochs give 560 to 900 ms, and without smoothing 560 to 740 and 840 to 880 ms, the one combination of readings
+      that reproduces the claim. Question for the paper's authors, were eye components removed from the data behind
+      Figure 2, and if so how were they chosen? The deposited epochs match the dataset's recordings with no component
+      removed.
+    deviations:
+      - ASSUMPTION (O1). The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks
+        and eye movements. Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal
+        of the components that ICLabel calls eye with a probability of at least 0.9, one or two per participant,
+        a standard automatic choice. The authors' own epochs (OSF unhzm, EEGdata.zip), another rule based on the
+        EOG channels, and no ICA are shown as other readings.
+      - O2. Filter design is not given. A zero-phase FIR filter with EEGLAB's default transition widths is applied
+        to each run before ICA, in the order of the text (filter, ICA, epoch), a standard choice.
+      - ASSUMPTION (O3). Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-immediate-delayed-above-chance
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-immediate-delayed-above-chance
+    measured:
+      - 280
+      - 1160
+      - 240
+      - 1500
+      - 520
+      - 600
+    assumed: true
+    notes: Familiar faces are decoded from 280 to 1160 ms, which matches. Unfamiliar faces are decoded from 240
+      to 1220 and from 1360 to 1500 ms, so the onset matches and the offset is late. Scrambled faces are decoded
+      from 520 to 600 ms only, where 560 to 900 ms is reported. Over the five seeds the familiar window is 280 or
+      300 to 1160 or 1180 ms, the unfamiliar offset 1220 or 1500 ms, and the scrambled onset 500 to 540 and offset
+      580 or 600 ms. With the authors' epochs all three windows match (260 to 1140, 240 to 1000 and 540 to 900 ms)
+      and the claim is reproduced. Question for the paper's authors, were eye components removed from the data behind
+      Figure 2, and if so how were they chosen? The deposited epochs match the dataset's recordings with no component
+      removed.
+    deviations:
+      - ASSUMPTION (O1). The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks
+        and eye movements. Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal
+        of the components that ICLabel calls eye with a probability of at least 0.9, one or two per participant,
+        a standard automatic choice. The authors' own epochs (OSF unhzm, EEGdata.zip), another rule based on the
+        EOG channels, and no ICA are shown as other readings.
+      - O2. Filter design is not given. A zero-phase FIR filter with EEGLAB's default transition widths is applied
+        to each run before ICA, in the order of the text (filter, ICA, epoch), a standard choice.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-immediate-delayed-faces-over-scrambled
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-immediate-delayed-faces-over-scrambled
+    measured:
+      - 440
+      - 1160
+      - 400
+      - 1200
+    assumed: true
+    notes: Familiar is above scrambled from 440 to 980 and 1060 to 1160 ms, unfamiliar from 400 to 840, 880 to 980
+      and 1080 to 1200 ms. Both onsets match and both last offsets are late (reported 840 and 780 ms). Over the
+      five seeds the familiar onset is 440 ms and its offset 960 to 1160 ms, the unfamiliar onset 260 to 400 ms
+      and its offset 1200 to 1500 ms. Without smoothing the offsets are 900 and 800 ms and the claim is reproduced.
+      Question for the paper's authors, were the accuracies of Figure 2A smoothed over 5 x 5 bins, as the deposited
+      code does?
+    deviations:
+      - ASSUMPTION (O1). The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks
+        and eye movements. Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal
+        of the components that ICLabel calls eye with a probability of at least 0.9, one or two per participant,
+        a standard automatic choice. The authors' own epochs (OSF unhzm, EEGdata.zip), another rule based on the
+        EOG channels, and no ICA are shown as other readings.
+      - O2. Filter design is not given. A zero-phase FIR filter with EEGLAB's default transition widths is applied
+        to each run before ICA, in the order of the text (filter, ICA, epoch), a standard choice.
+      - ASSUMPTION (O3). Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2b-new-immediate-most-pronounced
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2b-new-immediate-most-pronounced
+    notes: Under both readings New vs. Immediate is the largest pair for all three face types. (a) Significant cells
+      of 5625, New vs. Immediate, New vs. Delayed, Immediate vs. Delayed, are 2454, 39, 1202 for familiar, 2142,
+      0, 1634 for unfamiliar and 659, 0, 47 for scrambled faces. (b) Mean accuracies are 0.537, 0.496, 0.518; 0.532,
+      0.493, 0.523; 0.508, 0.481, 0.496. All five seeds and every reading of O1, O3 and O4 agree.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. The authors' own epochs (OSF unhzm, EEGdata.zip), another rule based on the EOG channels, and no
+        ICA are shown as other readings. All readings give this outcome.
+      - O2. Filter design is not given. A zero-phase FIR filter with EEGLAB's default transition widths is applied
+        to each run before ICA, in the order of the text (filter, ICA, epoch), a standard choice.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2b-new-delayed-minimal
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2b-new-delayed-minimal
+    notes: New vs. Delayed has the fewest significant cells for all three face types, 39 of 5625 (0.7%) for familiar
+      and none for unfamiliar and scrambled faces. Over the five seeds the familiar count is 0 to 98. With the authors'
+      epochs it is 311 (5.5%), still the fewest.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. The authors' own epochs (OSF unhzm, EEGdata.zip), another rule based on the EOG channels, and no
+        ICA are shown as other readings. All readings give this outcome.
+      - O2. Filter design is not given. A zero-phase FIR filter with EEGLAB's default transition widths is applied
+        to each run before ICA, in the order of the text (filter, ICA, epoch), a standard choice.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2b-familiar-more-substantial
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2b-familiar-more-substantial
+    assumed: true
+    notes: Familiar is the largest face type for New vs. Immediate and New vs. Delayed, by cells and by mean accuracy.
+      For Immediate vs. Delayed unfamiliar is larger (1634 cells against 1202, mean 0.523 against 0.518). All five
+      seeds give this outcome. With the authors' epochs familiar has the most cells in all three pairs (859 against
+      688 for Immediate vs. Delayed) and the claim is reproduced under reading (a). Question for the paper's authors,
+      were eye components removed from the data behind Figure 2, and if so how were they chosen? The deposited epochs
+      match the dataset's recordings with no component removed.
+    deviations:
+      - ASSUMPTION (O1). The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks
+        and eye movements. Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal
+        of the components that ICLabel calls eye with a probability of at least 0.9, one or two per participant,
+        a standard automatic choice. The authors' own epochs (OSF unhzm, EEGdata.zip), another rule based on the
+        EOG channels, and no ICA are shown as other readings.
+      - O2. Filter design is not given. A zero-phase FIR filter with EEGLAB's default transition widths is applied
+        to each run before ICA, in the order of the text (filter, ICA, epoch), a standard choice.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: suppression-diminishes-with-delay
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:suppression-diminishes-with-delay
+    notes: Significant bins of 75, New vs. Delayed against New vs. Immediate, are 6 against 62 for familiar, 0 against
+      65 for unfamiliar and 0 against 39 for scrambled faces. Group-mean accuracies are 0.510 against 0.601, 0.498
+      against 0.583 and 0.478 against 0.533. Over the five seeds the first count is 0 to 11 and the others do not
+      change. Every reading agrees. The test compares pooled conditions, as the paper does, and not each image with
+      its own first presentation.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. The authors' own epochs (OSF unhzm, EEGdata.zip), another rule based on the EOG channels, and no
+        ICA are shown as other readings. All readings give this outcome.
+      - O2. Filter design is not given. A zero-phase FIR filter with EEGLAB's default transition widths is applied
+        to each run before ICA, in the order of the text (filter, ICA, epoch), a standard choice.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: layer2-pca-307
+    outcome: not_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:layer2-pca-307
+    assumed: true
+    measured: 214
+    notes: 214 components hold over 95% of the variance of VGG-Face layer 2, against 307. Other image preparations
+      give 200 (short side 256, central crop), 221 (nearest neighbour), 152 (0 to 255, no mean removed), 215 (ImageNet
+      normalisation), 199 (with the coloured border of the authors' script) and 215 (before the ReLU). The first
+      307 components hold 97.8 to 98.9% of the variance. The images are those of the dataset, identical to those
+      in the authors' deposit, so the difference comes from the weights, the image preparation or the PCA. Question
+      for the paper's authors, which port of VGG-Face was used, and how were the images resized and normalised?
+    deviations:
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - The images are read from the dataset, which holds them, and not from OSF unhzm as the claims file says.
+  - claim: fig4a-fatigue-layer16
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4a-fatigue-layer16
+    assumed: true
+    measured:
+      - 120
+      - 460
+    notes: Significant from 120 to 460 ms (reported 200 to 1320 ms). Over the five seeds the onset is 120 ms and
+      the offset 440 to 460 ms. The mean over the reported window is 0.025, above zero in 11 of 18 participants.
+      The formal readings give onsets of 120 or 140 ms and offsets of 440 to 980 ms, except plain initialisation
+      without dropout, which gives no interval and not reproduced. The claim's shorter duration does not come from
+      the EEG preprocessing, since the authors' epochs give 120 to 480 ms. Questions for the paper's authors are
+      in the findings (weights, image preparation, untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is preprocessed and decoded as for the Figure 2 claims (ICA with automatic selection of
+        eye components, an assumption; accuracies smoothed as in the authors' code). The authors' own epochs and
+        unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on. Figure S2B shows grain over the RDMs of layers 14 and 16 only, which dropout
+        produces here and evaluation mode does not. PyTorch's plain layer initialisation and no dropout are shown
+        as other readings.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05), which Figure S3A also fits. The reading
+        by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU (Equation 1). Layer 16 is ranked by absolute value,
+        because only then does its Sharpening RDM look like that of layer 14, as in Figure S3B. Signed ranking is
+        shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4a-fatigue-layer14
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4a-fatigue-layer14
+    assumed: true
+    measured:
+      - 120
+      - 440
+    notes: Significant from 120 to 440 ms (reported 160 to 1000 ms). Over the five seeds the offset is 440 to 460
+      ms. The mean over the reported window is 0.027, above zero in 11 of 18 participants. Plain initialisation
+      without dropout gives no interval and not reproduced; every other reading gives this outcome. Questions for
+      the paper's authors are in the findings (weights, image preparation, untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is preprocessed and decoded as for the Figure 2 claims (ICA with automatic selection of
+        eye components, an assumption; accuracies smoothed as in the authors' code). The authors' own epochs and
+        unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on. Figure S2B shows grain over the RDMs of layers 14 and 16 only, which dropout
+        produces here and evaluation mode does not. PyTorch's plain layer initialisation and no dropout are shown
+        as other readings.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05), which Figure S3A also fits. The reading
+        by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU, as Equation 1 orders activations down to zero.
+        Before the ReLU is shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4a-fatigue-early-layers
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4a-fatigue-early-layers
+    assumed: true
+    measured:
+      - 160
+      - 1320
+      - 120
+      - 440
+    seed_sensitive: true
+    notes: Layer 2 is significant from 160 to 260 and 380 to 1320 ms, layer 4 from 120 to 440 ms. The last offset
+      of layer 2 and the first onset of layer 4 are within tolerance. The effect is small (group mean at most 0.036
+      and 0.039) and depends on the untrained network drawn. The other four seeds give, for layers 2 and 4, none
+      and none (not reproduced); 180 to 260 and 400 to 1060 ms, and 280 to 360 ms; 160 to 240 ms, and 280 to 340
+      ms; 180 to 220 ms, and 280 to 340 ms. Coefficient 0.9 (O5 b), alone or with all nodes, and activations before
+      the ReLU give not reproduced. Questions for the paper's authors are in the findings (weights, image preparation,
+      untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is preprocessed and decoded as for the Figure 2 claims (ICA with automatic selection of
+        eye components, an assumption; accuracies smoothed as in the authors' code). The authors' own epochs and
+        unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on. Figure S2B shows grain over the RDMs of layers 14 and 16 only, which dropout
+        produces here and evaluation mode does not. PyTorch's plain layer initialisation and no dropout are shown
+        as other readings.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05), which Figure S3A also fits. The reading
+        by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU, as Equation 1 orders activations down to zero.
+        Before the ReLU is shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4a-fatigue-layers-10-12
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4a-fatigue-layers-10-12
+    assumed: true
+    notes: Layer 10 is significant from 120 to 440 ms and layer 12 from 120 to 460 ms. Of the four windows, only
+      the early one of layer 12 (260 to 560 ms) is overlapped. The early window of layer 10 (480 to 560 ms) and
+      both late windows (1380 to 1500 ms) are not, and in the late window the mean is -0.086 and -0.097. No single
+      value answers to the late windows, so none is given under measured. Over the five seeds the offsets are 440
+      to 460 ms. Every reading gives this outcome. Questions for the paper's authors are in the findings (weights,
+      image preparation, untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is preprocessed and decoded as for the Figure 2 claims (ICA with automatic selection of
+        eye components, an assumption; accuracies smoothed as in the authors' code). The authors' own epochs and
+        unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on. Figure S2B shows grain over the RDMs of layers 14 and 16 only, which dropout
+        produces here and evaluation mode does not. PyTorch's plain layer initialisation and no dropout are shown
+        as other readings.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05), which Figure S3A also fits. The reading
+        by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU, as Equation 1 orders activations down to zero.
+        Before the ReLU is shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4a-fatigue-none-layers-6-8
+    outcome: not_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4a-fatigue-none-layers-6-8
+    assumed: true
+    notes: Layers 6 and 8 are both significant from 120 to 440 ms, with largest mean valid similarities of 0.126
+      (300 ms) and 0.293 (180 ms). All five seeds and every reading find a significant cluster in both layers, and
+      so does the usual cluster test. Questions for the paper's authors are in the findings (weights, image preparation,
+      untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is preprocessed and decoded as for the Figure 2 claims (ICA with automatic selection of
+        eye components, an assumption; accuracies smoothed as in the authors' code). The authors' own epochs and
+        unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on. Figure S2B shows grain over the RDMs of layers 14 and 16 only, which dropout
+        produces here and evaluation mode does not. PyTorch's plain layer initialisation and no dropout are shown
+        as other readings.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05), which Figure S3A also fits. The reading
+        by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU, as Equation 1 orders activations down to zero.
+        Before the ReLU is shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4a-sharpening-almost-none
+    outcome: not_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4a-sharpening-almost-none
+    assumed: true
+    measured:
+      - 140
+      - 280
+    notes: Part (i) fails. Layers 10 and 12 are significant from 140 to 280 ms, layer 14 from 140 to 300 ms, and
+      layer 16, ranked by signed value as the criterion fixes, from 120 to 560, 860 to 980 and 1100 to 1240 ms (by
+      absolute value 120 to 200 and 280 to 360 ms). Part (ii) fails too. Layer 8 is significant from 140 to 280
+      ms, under one seed of five, and at 640 to 680 ms its mean is -0.262. All five seeds and every reading give
+      this outcome. With the usual cluster test no layer from 2 to 14 is significant, nor layer 16 by absolute value.
+      Questions for the paper's authors are in the findings (weights, image preparation, untrained network, ranking
+      at layer 16).
+    deviations:
+      - O1 to O3. The EEG is preprocessed and decoded as for the Figure 2 claims (ICA with automatic selection of
+        eye components, an assumption; accuracies smoothed as in the authors' code). The authors' own epochs and
+        unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on. Figure S2B shows grain over the RDMs of layers 14 and 16 only, which dropout
+        produces here and evaluation mode does not. PyTorch's plain layer initialisation and no dropout are shown
+        as other readings.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU (Equation 1). For layer 16 the signed ranking fixed
+        by the criterion decides the outcome. Absolute ranking is adopted for the other claims, because only then
+        does its Sharpening RDM look like that of layer 14, as in Figure S3B. Both are shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4b-fatigue-layer16-extensive
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4b-fatigue-layer16-extensive
+    assumed: true
+    notes: 1463 of 5625 cells are significant (26%), with a peak group mean of 0.356. The diagonal is significant
+      from 120 to 460 ms, 8 of the 35 bins from 300 to 1000 ms. The cluster lies along training or test times of
+      about 200 to 500 ms and spreads to later times off the diagonal. Over the five seeds there are 1391 to 1687
+      cells and 7 or 8 bins. Plain initialisation gives 2697 cells and 25 bins; without dropout as well it gives
+      none, and not reproduced. Questions for the paper's authors are in the findings (weights, image preparation,
+      untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is preprocessed and decoded as for the Figure 2 claims (ICA with automatic selection of
+        eye components, an assumption; accuracies smoothed as in the authors' code). The authors' own epochs and
+        unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on. Figure S2B shows grain over the RDMs of layers 14 and 16 only, which dropout
+        produces here and evaluation mode does not. PyTorch's plain layer initialisation and no dropout are shown
+        as other readings.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05), which Figure S3A also fits. The reading
+        by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU (Equation 1). Layer 16 is ranked by absolute value,
+        because only then does its Sharpening RDM look like that of layer 14, as in Figure S3B. Signed ranking is
+        shown.
+      - V1 (10 iterations) was not run for the matrices of Figure 4B. V3 (1000 permutations) is shown.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4b-sharpening-layer16-weak
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4b-sharpening-layer16-weak
+    assumed: true
+    notes: Sharpening has 97 significant cells against 1463 for Fatigue and a peak of 0.086 against 0.356. It does
+      have small significant clusters. Over the five seeds it has 49 to 345 cells against 1391 to 1687, and peaks
+      of 0.068 to 0.246 against 0.351 to 0.360. With signed ranking it has more cells (2244 against 1057) and a
+      lower peak, and with plain initialisation fewer cells and an equal peak, both partially reproduced. Plain
+      initialisation without dropout gives no cell for either model, and not reproduced. Questions for the paper's
+      authors are in the findings (weights, image preparation, untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is preprocessed and decoded as for the Figure 2 claims (ICA with automatic selection of
+        eye components, an assumption; accuracies smoothed as in the authors' code). The authors' own epochs and
+        unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on. Figure S2B shows grain over the RDMs of layers 14 and 16 only, which dropout
+        produces here and evaluation mode does not. PyTorch's plain layer initialisation and no dropout are shown
+        as other readings.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05), which Figure S3A also fits. The reading
+        by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU (Equation 1). Layer 16 is ranked by absolute value,
+        because only then does its Sharpening RDM look like that of layer 14, as in Figure S3B. Signed ranking is
+        shown.
+      - V1 (10 iterations) was not run for the matrices of Figure 4B. V3 (1000 permutations) is shown.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fatigue-over-sharpening
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fatigue-over-sharpening
+    assumed: true
+    notes: Fatigue has a significant cluster in 8 layers and 166 significant bins, Sharpening in 5 layers and 37
+      bins. Over the five seeds these are 6 to 8 layers and 92 to 166 bins against 4 or 5 layers and 29 to 37 bins.
+      The direct comparison of the authors' code finds Fatigue higher in some interval at every layer and Sharpening
+      at none. Activations before the ReLU give 7 layers and 121 bins for both models, not reproduced; every other
+      reading gives this outcome. VGG-Face alone, without the untrained baseline, also favours Fatigue, by 0.073
+      to 0.118. The layers and times are not those of Figure 4A. Questions for the paper's authors are in the findings
+      (weights, image preparation, untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is preprocessed and decoded as for the Figure 2 claims (ICA with automatic selection of
+        eye components, an assumption; accuracies smoothed as in the authors' code). The authors' own epochs and
+        unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on. Figure S2B shows grain over the RDMs of layers 14 and 16 only, which dropout
+        produces here and evaluation mode does not. PyTorch's plain layer initialisation and no dropout are shown
+        as other readings.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05), which Figure S3A also fits. The reading
+        by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU (Equation 1). Layer 16 is ranked by absolute value,
+        because only then does its Sharpening RDM look like that of layer 14, as in Figure S3B. Signed ranking is
+        shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+findings:
+  - kind: data_missing
+    severity: minor
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: finding-no-participants-table
+    versions:
+      - 1.1.0
+    statement: Snapshot 1.1.0 has no participants.tsv or participants.json. Snapshots 1.0.0 to 1.0.5 have both,
+      with the age and gender of the participants, so these must be taken from an older snapshot.
+  - kind: metadata_insufficient
+    severity: minor
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: finding-events-dictionary
+    statement: task-FaceRecognition_events.json does not match the events tables. It describes a column `value`,
+      which the tables call `trial_value`, gives the unit of onset as milliseconds where the values are seconds,
+      and does not describe duration, sample or response_time, which hold no value in any participant.
+  - kind: metadata_error
+    severity: minor
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: finding-readme-locations
+    versions:
+      - 1.1.0
+    statement: The README warns that the channel locations in the .set files of subjects 8 and 14 are wrong and
+      rotated by 90 degrees, and tells users to take those of electrodes.tsv. In 1.1.0 the two agree within 0.005
+      cm for both, so the warning no longer applies.
+  - kind: metadata_error
+    severity: major
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: finding-readme-locations
+    versions:
+      - 1.0.2
+      - 1.0.3
+      - 1.0.4
+      - 1.0.5
+    fixed_in: 1.1.0
+    statement: In older snapshots electrodes.tsv gives channel positions for sub-008 and sub-014 that are rotated
+      by 90 degrees against those of the other participants (EEG001 at x -4.57, y -7.47 cm in sub-008, and at x
+      -6.62, y 4.17 cm in sub-002), up to 12 and 13 cm from the positions in the .set files. The README names the
+      .set positions as the wrong ones, yet they have the orientation of the other participants, and 1.1.0 changed
+      electrodes.tsv to match them. The analyses here do not use positions, except that ICLabel does, from the .set
+      files.
+  - kind: other
+    about: data
+    severity: minor
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: finding-trial-counts
+    statement: The paper says each of the 450 images was shown twice, 900 trials with 75 per repeat condition. Every
+      participant has 882 to 889 trials, 11 to 18 images shown once, and 60 to 84 trials per repeat condition. Nothing
+      in the dataset says why. The authors' own epochs have the same counts.
+  - kind: code_mismatch
+    output: finding-authors-epochs-no-ica
+    notebook: reproduce_lu_2023_fig2.ipynb
+    statement: The Methods say that ICA removed blinks and eye movements. The epochs the authors deposited (OSF
+      unhzm, EEGdata.zip), which their decoding script reads, equal the dataset's recordings after a band-pass filter
+      alone (gain 0.993 to 1.002, correlation above 0.998 in every participant), and their frontal power is 94 to
+      101% of that without ICA, where removing eye components leaves 3 to 79%. They keep their full rank of 70,
+      which removing a component would lower. They show no sign of a removed component.
+  - kind: methods_unavailable
+    statement: Question for the paper's authors. Were the results of Figures 2 and 4 computed from the deposited
+      epochs, or from others with eye components removed, and which algorithm and rule were used to choose the components?
+      Three claims that are partially reproduced here are reproduced on the deposited epochs.
+  - kind: code_mismatch
+    output: finding-cluster-test
+    notebook: reproduce_lu_2023_fig2.ipynb
+    statement: The cluster-based permutation test that the paper's code calls (NeuroRA) shuffles each time point
+      independently and keeps the observed clusters fixed in every permutation. This ignores the correlation between
+      neighbouring time points. On data with no effect it finds a significant cluster in 13.3% of 300 draws, against
+      5.3% for a test that changes the sign of whole time courses and forms clusters anew.
+  - kind: code_mismatch
+    statement: The Methods state 100 decoding iterations and 5000 permutations, and mention no smoothing. The deposited
+      scripts, whose output matches Figure 2A, use 10 iterations and 1000 permutations and smooth the accuracies
+      over 5 x 5 bins. Question for the paper's authors, which of these are behind the published figures?
+  - kind: paper_inconsistency
+    statement: The Results give 360 to 1500 ms for the decoding of new against immediate scrambled faces, and the
+      markers of Figure 2A end at about 1060 ms. The offset found here is 1060 ms.
+  - kind: paper_inconsistency
+    statement: Equation 1 defines alpha as the largest fatigue coefficient and beta as the proportion of nodes attenuated.
+      Modified DCNN RDMs sets alpha to 0.9 as the proportion and beta to 0.5 and 0.05 as the coefficient. Question
+      for the paper's authors, was the proportion 0.9 and the coefficient 0.5 (immediate) or 0.05 (delayed)?
+  - kind: methods_unavailable
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:layer2-pca-307
+    statement: The authors' deposit lists a dcnn folder that is not in it, with the scripts that extracted and modified
+      the network's activations. Questions for the paper's authors. Which port of VGG-Face was used, and how were
+      images resized and normalised (layer 2 gives 214 components here and 307 in the paper)? How was the untrained
+      VGG-16 initialised, was dropout active, and was one network used or several? How were the negative activations
+      of layer 16 ranked, and were layers 2 to 14 taken after the ReLU?
+  - kind: code_mismatch
+    statement: The legend of Figure 4A names a cluster-based permutation test. The deposited scripts for that plot
+      use a t-test per time bin without cluster correction, on similarities smoothed over five bins, and by the
+      check of the claims file their deposited output is not the published figure. Question for the paper's authors,
+      which test and which data made Figure 4A?
