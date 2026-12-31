@@ -56,7 +56,8 @@
 #   trials ending at -1 would prevent. Readings: (P1) error trials are sign-flipped; (P2) only
 #   correct trials are averaged. Its alignment with the response-locked EEG is also open.
 #   Readings: (L1) the model's decision is placed 100 ms before the response, which is the motor
-#   time the Methods fix and what the shaded windows of Supplementary Fig. 1c and 1d suggest;
+#   time the Methods fix and what the shaded windows of Supplementary Fig. 1c and 1d suggest
+#   (the model trace of Fig. 1c also ends at its peak 100 ms before the response);
 #   (L2) the model's decision is placed at the response.
 # - EEG PRE-PROCESSING (Methods, EEG pre-processing; Eye-movement artifact removal): gradient
 #   template subtraction over 80 volumes, 10 ms median filter, 0.5 to 40 Hz non-causal band-pass,
@@ -66,6 +67,12 @@
 #   response) are excluded.
 # - BEST ELECTRODE: for each participant the electrode of the centroparietal cluster whose average
 #   response-locked trace correlates best with that participant's model EA profile.
+# - AVERAGE SLOPE WINDOW: the window for the linear slope of an average response-locked trace (Fig.
+#   2) is not stated. The Peer Review File (first reply to Reviewer 2) says that the window from 600
+#   to 100 ms before the response is "now only used" to correlate average traces with the model.
+#   Readings: (W1) 600 to 100 ms before the response, the only fixed window the Methods give for
+#   average traces; (W2) the DECISION WINDOW below at the mean RT of the trials averaged, which is
+#   from mean RT - (nDT - 100 ms) before the response to 100 ms before it.
 # - DECISION WINDOW of a trial (Methods, fMRI analyses; Fig. 3a): from nDT - 100 ms after stimulus
 #   onset to 100 ms before the response, nDT being the participant's fitted value.
 # - GLM (Methods, fMRI pre-processing; fMRI analyses; Fig. 3a): FSL FEAT; motion correction,
@@ -96,6 +103,13 @@
 # - Supplementary Table 1 lists three clusters for the EEG regressor; the text discusses one.
 # - The degrees of freedom 83 for 84 points (21 participants by 4 levels) is one more than a
 #   Pearson correlation has.
+# - The P = 0.95 printed for r = -0.06 in short-RT trials does not fit that r. With about 4,200
+#   short-RT trials pooled, r = -0.06 gives P < 0.001, and a mean of -0.06 over 21 participants gives
+#   P = 0.95 only if the participants' values are spread far more widely than about 200 trials each
+#   would make them.
+# - Supplementary Table 1 prints the Z values of the negative VSTIM clusters without a minus sign.
+# - The Methods call the pMFC the only activation of the EEG regressor "as in the main analysis",
+#   though Supplementary Table 1 lists two more for the main analysis.
 #
 # Not written as claims: the parameter recovery analysis (Supplementary Fig. 5c to 5f), which is a
 # check on simulated data, and the lack of correlation between VD and the items' size, luminance
@@ -240,7 +254,7 @@ claims:
     leak do not fit behaviour better than the leaky model, which has the lowest BIC (696.53, against
     709.31 for the boundary, 741.49 for the joint and 836.42 for the core model).
   source: Methods, Sequential sampling modelling, last paragraph; Supplementary Methods, Alternative
-    SSM models
+    SSM models; Supplementary Figure 5a and 5b
   quote: we also tested alternative SSM models ... However, these alternative models did not provide a
     better fit to the data compared to our original model
   depends_on:
@@ -264,10 +278,12 @@ claims:
     lambda), joint (lambda and theta) and core (neither), with theta in 0.5 to 1.5. BICs are summed
     over participants (Peer Review File, second reply to Reviewer 3, point 2). Open: the step of
     theta, for which the paper gives no value (0.1 is used as a plain choice, with 0.05 shown as a
-    variant), and the number of observations in the BIC penalty. Readings of the latter: (a) the
-    participant's trials; (b) the eight fitted terms of equation 2. Reproduced when the leaky model
-    has the lowest summed BIC and the four values are within tolerance under one reading. Partially
-    reproduced when the leaky model has the lowest BIC but values are outside tolerance.
+    variant). The number of observations in the BIC penalty is the participant's trials. The paper
+    does not say so, but the log likelihoods in the same reply (point 3; -101.4 for the leaky and
+    -56.8 for the joint model) give the printed BICs with 4 and 5 parameters, summed over 21
+    participants, only for about 357 to 395 observations each. Reproduced when the leaky model
+    has the lowest summed BIC and the four values are within tolerance under one reading of M.
+    Partially reproduced when the leaky model has the lowest BIC but values are outside tolerance.
 - id: fig1c-centroparietal-cluster
   statement: One cluster of nine midline centroparietal electrodes shows EEG activity before the
     response that follows the accumulation profile predicted by the model.
@@ -288,9 +304,11 @@ claims:
     coefficients are tested over participants with a one-sample two-sided t-test at 0.05 Bonferroni
     corrected for the number of EEG electrodes; clusters need at least three significant
     neighbouring electrodes. Open: how neighbours are defined (adjacent positions of the 10-20 cap
-    layout are used, a standard choice). Reproduced when, under one reading, there is a positive
-    cluster over the midline centroparietal scalp (Figure 1c, inset) and it has nine electrodes.
-    Partially reproduced when there is such a cluster of another size.
+    layout are used, a standard choice). Reproduced when, under one reading, there is one positive
+    cluster, it lies over the midline centroparietal scalp (Figure 1c, inset) and it has nine
+    electrodes. Partially reproduced when there is such a cluster of another size, or other positive
+    clusters beside it. Negative clusters do not follow the predicted rise; they are reported and do
+    not decide.
 - id: fig1c-cluster-correlation
   statement: Across participants and the electrodes of the centroparietal cluster, the average EEG
     trace correlates with the model-predicted accumulation profile at r = 0.68 on average.
@@ -354,10 +372,10 @@ claims:
     Figure 2 legend. Response-locked activity of each participant's BEST ELECTRODE, averaged over
     fast and slow trials split at the median RT, per participant (as Supplementary Figure 3a says
     for its split), then over participants. The measure is the linear slope of the average trace, as
-    in Figure 2c. Its window is not stated for Figure 2; 600 to 100 ms before the response is used,
-    the window of the Methods (EEG data analysis) for average traces. The paper gives no test for
-    this finding and states it "on average", so it is judged on the direction. Reproduced when the
-    slope of the average over participants is larger for fast than for slow trials. A paired t-test
+    in Figure 2c, in the AVERAGE SLOPE WINDOW of the opening comment (readings W1 and W2). The paper
+    gives no test for this finding and states it "on average", so it is judged on the direction.
+    Reproduced when the slope, averaged over participants, is larger for fast than for slow trials
+    under both readings. When they differ, the author decides as the protocol says. A paired t-test
     over participants is shown and does not decide.
 - id: fig2b-slower-accumulation-difficult-trials
   statement: At the best electrodes, accumulation activity rises more slowly on average in
@@ -371,8 +389,9 @@ claims:
     As fig2a-slower-accumulation-slow-trials, with easy and hard trials "defined in terms of the
     median item value difference" (Figure 2 legend), which for four equally frequent levels puts VD 3
     and 4 against VD 1 and 2. The paper gives no test and states the finding "on average".
-    Reproduced when the slope of the average over participants, 600 to 100 ms before the response, is
-    larger for easy than for hard trials. A paired t-test over participants is shown and does not
+    Reproduced when the slope, averaged over participants, is larger for easy than for hard trials
+    under both readings of the AVERAGE SLOPE WINDOW (opening comment). When they differ, the author
+    decides as the protocol says. A paired t-test over participants is shown and does not
     decide.
 - id: fig2ab-rt-modulation-larger-than-vd
   statement: The modulation of accumulation activity is more pronounced along the RT than along the
@@ -384,9 +403,10 @@ claims:
   - fig2b-slower-accumulation-difficult-trials
   criterion: >-
     The paper gives no measure or test beyond the traces of Figure 2. With the slopes of the two
-    claims it depends on, reproduced when the fast minus slow slope difference of the average over
-    participants exceeds the easy minus hard difference, both taken 600 to 100 ms before the
-    response. A paired t-test over participants is shown and does not decide.
+    claims it depends on, reproduced when the fast minus slow slope difference, averaged over
+    participants, exceeds the easy minus hard difference under both readings of the AVERAGE SLOPE
+    WINDOW (opening comment). When they differ, the author decides as the protocol says. A paired
+    t-test over participants is shown and does not decide.
 - id: fig2ab-common-boundary
   statement: Accumulation activity approaches a common level at the time of decision for fast and
     slow trials and for easy and hard trials.
@@ -422,9 +442,9 @@ claims:
     Figure 2c legend. For each participant the linear slope of the average response-locked trace over
     all trials at the BEST ELECTRODE, correlated over the 21 participants with overall accuracy by
     Wilcox's percentage bend correlation, with a 95% bootstrap confidence interval. Open: the slope
-    window (600 to 100 ms before the response is used, the window of the Methods for average traces)
-    and the bend constant (0.2, the usual default of the method; 0.1 is shown as a variant).
-    Reproduced when r is within tolerance and the bootstrap interval excludes zero. Partially
+    window (readings W1 and W2 of the AVERAGE SLOPE WINDOW, opening comment) and the bend constant
+    (0.2, the usual default of the method; 0.1 is shown as a variant). Reproduced when, under one
+    reading of W, r is within tolerance and the bootstrap interval excludes zero. Partially
     reproduced when r is positive and the interval excludes zero but r is outside tolerance.
 - id: suppfig2b-no-accumulation-passive-viewing
   statement: When participants passively view the same item pairs, the centroparietal electrodes no
@@ -432,6 +452,8 @@ claims:
   source: Results, Model-based EEG reveals process of EA, paragraph 4; Supplementary Figure 2a and 2b
   quote: the same sensors capturing a gradual build-up of activity in the value task, no longer
     exhibited accumulation-like dynamics
+  depends_on:
+  - fig1c-centroparietal-cluster
   criterion: >-
     A claim of absence for which the paper names no test; it rests on the traces of Supplementary
     Figure 2b, from the separate EEG experiment with 8 other subjects. Supplementary Methods,
@@ -447,6 +469,8 @@ claims:
   source: Results, Model-based EEG reveals process of EA, paragraph 4; Supplementary Figure 2c and 2d
   quote: when ... we asked participants to perform perceptual judgments (that is, which item is
     larger) we found accumulation activity comparable to that observed during value-based choices
+  depends_on:
+  - fig1c-centroparietal-cluster
   criterion: >-
     The paper names no test; it rests on the traces of Supplementary Figure 2c and 2d, from the
     separate EEG experiment with 8 other subjects. Supplementary Methods, Perceptual task and Passive
@@ -516,7 +540,9 @@ claims:
     the combination that suppfig3a-slopes-weakly-predict-rt adopts; the others are shown. Reproduced
     when the short-RT correlation is not significant, the long-RT correlation is negative and
     significant, and both values are within tolerance. Partially reproduced when the two tests hold
-    but a value is outside tolerance.
+    but a value is outside tolerance, or when both values are within tolerance and the long-RT
+    correlation is significant but the short-RT one is too, since the printed P = 0.95 does not fit
+    the printed r = -0.06 (opening comment, inconsistencies).
 - id: suppfig3b-no-serial-autocorrelation
   statement: Single-trial slopes are not explained by the slopes of the preceding four trials (mean
     R2 = 0.019).
@@ -554,7 +580,9 @@ claims:
     power in the same trial: complex Morlet wavelet, squared absolute values averaged over the 500 ms
     before stimulus onset, at the participant's peak frequency within 8 to 12 Hz, in the
     occipitoparietal sensor with the highest alpha power; R2 averaged over participants. Open: the
-    number of wavelet cycles (a standard choice, 7, with 5 shown as a variant). The paper names no
+    number of wavelet cycles. The legend takes the transform from its reference 2 (Gherman and
+    Philiastides 2015, Neuroimage 106, 134 to 143), whose value is used if it can be read; otherwise
+    7, a standard choice, with 5 shown as a variant. The paper names no
     test or threshold; it calls the explained variance minimal. Reproduced when the mean R2 is at
     most 0.0088, the reported value plus its tolerance.
 - id: fig3c-pmfc-tracks-eeg-accumulation
@@ -625,14 +653,14 @@ claims:
   - fig3c-pmfc-tracks-eeg-accumulation
   criterion: >-
     The regression coefficients of the four regressors of the GLM are averaged over the voxels of the
-    group pMFC cluster for each participant and the EEG coefficient is compared with each other one by
-    a paired t-test, as the Methods (fMRI analyses, last paragraph) describe for the boundary
+    group pMFC cluster for each participant and the EEG coefficient is compared with each other one
+    by a paired t-test, as the Methods (fMRI analyses, last paragraph) describe for the boundary
     regressor. Open: the scale of the regressors, on which a comparison of coefficients depends.
     Readings: (a) coefficients of the regressors as built; (b) coefficients of regressors scaled to
     the same height. Reproduced when all three tests give P < 0.05 with the EEG coefficient higher
     under both readings. Whether a cluster of the other maps overlaps the pMFC cluster is reported
-    and does not decide, because the paper's own Supplementary Table 1 lists a pMFC cluster for VSTIM
-    (MNI -6, -4, 54, Z = 3.81).
+    and does not decide, because the paper's own Supplementary Table 1 lists a pMFC cluster for
+    VSTIM (MNI -6, -4, 54, Z = 3.81).
 - id: methods-pmfc-without-vd-rt-regressors
   statement: With the RT and VD regressors removed from the model, the pMFC is the only activation of
     the EEG-derived regressor.
@@ -767,10 +795,11 @@ claims:
     partially reproduced when at least 7 are. The table's Z of 2.44 at (-50, 28, -4) is below the
     paper's own threshold of 2.57.
 - id: supptable1-rt-map
-  statement: RT correlates positively with activity in occipitotemporal cortex, anterior insula,
-    superior frontal and precentral gyrus, thalamus and lateral prefrontal cortex, and negatively
-    with medial prefrontal cortex including vmPFC, lateral occipital and postcentral cortex, middle
-    temporal gyrus and precuneus.
+  statement: RT correlates positively with activity in occipitotemporal and lateral occipital cortex,
+    lingual gyrus, anterior insula, superior frontal and precentral gyrus, posterior cingulate,
+    superior temporal gyrus, thalamus, lateral prefrontal cortex and brain stem, and negatively with
+    dorsomedial and ventromedial prefrontal cortex, lateral occipital cortex, postcentral and
+    precentral gyrus, middle temporal gyrus and precuneus.
   source: Supplementary Table 1, RT clusters; Results, EEG-informed fMRI reveals source of EA,
     paragraph 4
   inferred: The regions and peaks are listed only in Supplementary Table 1; the Results say in general
@@ -790,7 +819,8 @@ claims:
 - id: supptable1-vstim-map
   statement: Stimulus onset correlates positively with activity in the occipital pole on both sides,
     pMFC and left precentral gyrus, and negatively with superior temporal, inferior and lateral
-    frontal, precuneus, posterior cingulate and dorsomedial prefrontal regions.
+    frontal, precuneus, lateral occipital, posterior insula, posterior cingulate and dorsomedial
+    prefrontal regions.
   source: Supplementary Table 1, VSTIM clusters; Results, EEG-informed fMRI reveals source of EA,
     paragraph 4
   inferred: The regions and peaks are listed only in Supplementary Table 1; the Results say in general
@@ -837,3 +867,46 @@ claims:
     two symbols, from a learning model the paper does not specify. Reproduced when, under one
     reading, a positive cluster of the EEG regressor survives and overlaps the pMFC cluster of
     fig3c-pmfc-tracks-eeg-accumulation.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the Supplementary Information with its figures and tables, the Peer
+    Review File, and equation 2 and Figures 1 to 3 on nature.com. The dataset's data were not
+    opened. Quotes, statistics, expected values and all table peaks agree with them; none was
+    changed.
+  - suppmethods-leaky-model-lowest-bic, removed the reading that the BIC penalty counts the eight
+    terms of equation 2. The log likelihoods in the Peer Review File give the printed BICs only with
+    about 357 to 395 observations per participant, that is, trials. Supplementary Figure 5a and 5b
+    added to the source.
+  - fig2a-slower-accumulation-slow-trials, fig2b-slower-accumulation-difficult-trials,
+    fig2ab-rt-modulation-larger-than-vd and fig2c-slope-predicts-accuracy, the slope window of 600
+    to 100 ms was given as the Methods' window for average traces. The Methods give it for the
+    comparison with the model, and the Peer Review File says it is used only there, so the window is
+    now named as open, with two readings (AVERAGE SLOPE WINDOW, opening comment).
+  - fig1c-centroparietal-cluster, the statement and the Results say one cluster, but the criterion
+    did not ask for one. It now does, and says how other clusters count.
+  - suppfig3a-short-long-rt-slopes, the printed P = 0.95 does not fit the printed r = -0.06, so data
+    that give both printed r values would have been judged not reproduced. That case is now partially
+    reproduced, and the inconsistency is in the opening comment.
+  - suppfig3b-slopes-independent-of-alpha, the legend takes the wavelet transform from a cited
+    paper, which the criterion did not say. It is now named as the first place for the cycles.
+  - suppfig2b-no-accumulation-passive-viewing and suppfig2c-accumulation-perceptual-task, added
+    fig1c-centroparietal-cluster under depends_on, since both use its nine electrodes.
+  - supptable1-rt-map and supptable1-vstim-map, the statements left out regions whose peaks the
+    criteria count (for RT the lingual, superior temporal, posterior cingulate, brain stem and
+    negative precentral clusters; for VSTIM the lateral occipital and posterior insula ones). Added.
+  - Opening comment, added that the model trace of Figure 1c ends 100 ms before the response, which
+    supports reading L1, and two inconsistencies of the paper (unsigned negative VSTIM Z values; the
+    pMFC called the only EEG activation although the table lists three).
+  - Not settled, how the P = 0.95 for short-RT trials was obtained. It is a question for the paper's
+    authors.
+  - Not settled, the paper's tests for the claims that rest on traces alone (Figure 2a and 2b,
+    Supplementary Figures 2b, 2c and 4b). It names none, and the criteria say that theirs are
+    assumptions or judge the direction only.
+  - Not settled, the choices the criteria list as open (slow simulated trials, sign and alignment of
+    the model profile, demeaning and scale of the regressors, voxel size of the 76-voxel threshold,
+    form of the PPI model). Neither the paper, the supplement nor the Peer Review File fixes them,
+    and no code is public.
