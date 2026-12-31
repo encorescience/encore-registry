@@ -17,22 +17,23 @@ once or after a two-minute vocabulary task.
 | Left MFG discriminates them marginally | Not reproduced |
 | Right precentral gyrus does not discriminate them | Reproduced |
 | The hippocampi do not discriminate them | Reproduced (assumption) |
-| Encoding in left DLPFC is classified as the distractor-condition task | Not reproduced (assumption) |
+| Encoding in left DLPFC is classified as the distractor-condition task | Not reproduced (assumption, unstable) |
 | Encoding in PrC is not | Reproduced (assumption) |
 | No rise of that classification over the encoding period | Not reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-Two subjects, sub-07 and sub-11, have identical image files. The recording follows sub-07's task order,
-so sub-11's images are missing and the image analyses use 34 recordings. The paper used SPM8 in MATLAB;
+Two subjects, sub-07 and sub-11, have identical image files. The recording follows sub-07's task order and not sub-11's,
+so sub-11's own images are missing and the image analyses use 34 recordings. The paper used SPM8 in MATLAB;
 here its steps are re-implemented from its source, with ANTs for coregistration and normalization.
 
 Three things to know before using the outcomes. The encoding map result (two of four clusters) depends on
 counting any local maximum as a peak and on the normalization. The null results of the pattern analyses are
-weak evidence of absence, as slow signal change leaves the classifier little power. The two results on
-encoding activity depend on which mean is removed from the encoding volumes and on whether the first 4 are
-dropped, which the paper does not say; for left DLPFC the readings give all three outcomes.
+weak evidence of absence, as slow signal change probably leaves the classifier little power. The two results
+on encoding activity depend on which mean is removed from the encoding volumes, which the paper does not say.
+The one for left DLPFC is unstable: it also depends on whether the first 4 encoding volumes are dropped, and its
+readings give all three outcomes.
 
 Checks made that passed: block counts, order and timing against the paper; every recording fits its own
 subject's task order better than the other one; the blocks and the images share a clock; the normalized
@@ -42,7 +43,7 @@ encoding from vocabulary blocks.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/bursley-2016-01.yaml`](../../attempts/bursley-2016-01.yaml).
 
-- `reproduce_bursley_2016.ipynb`: the analysis. It takes about 17 minutes on 4 CPUs, most of it
-  registration, and streams 3.7 GB.
+- `reproduce_bursley_2016.ipynb`: the analysis. It takes about 20 minutes on 4 CPUs, nearly all of it
+  the processing of the images, of which it streams 3.75 GB.
 - `offline.py`: loading, labelling of the blocks, realignment, normalization, first and second level,
   and the pattern analyses. Other notebooks on this dataset can import it.
