@@ -7,13 +7,16 @@
 # Methods, legends) and the supplement (EMS122731-supplement-Supplementary_Data.docx: Figures S1 to
 # S3, Table S1, ROI definitions). The images of main Figures 1 to 5 were not supplied; what is said of
 # them comes from the text and legends. The supplement is not in the text the quote checker reads, so
-# findings stated only there carry an "inferred" note.
+# findings stated only there carry an "inferred" note, or, where the main text states part of the
+# finding, a quote of that part with the supplement named under source.
 #
 # Code read: git.fmrib.ox.ac.uk/neichert/project_larynx at 844974f (single commit, 2020-07-07):
 # breathing traces, audio scoring, count maps (func_task_surf.sh), individual peaks (func_ROIs.sh),
 # reliability, MPM surface mapping, Figure 5 values (func_plot_MPM_values.py), statistics
 # (mpm_stats.r). It holds no FEAT design files, no ROI masks, no script that reads values out at the
 # peaks, and no discriminant analysis. func_ROIs.sh as published lacks a closing "fi" and does not run.
+# Subject numbers differ between scripts: func_task_surf.sh lists 01 to 21 without 10, the others 01 to
+# 20, so "subject 19" of the Figure 5 code need not be sub-19 of the dataset.
 # Seen of the dataset: its title and the registry's archive record, which names two tasks (ArtVoc and
 # Factorial). No data and no file list. The hand localizer (Judgement in the code) is not named there;
 # whether its data are held is for the author to find.
@@ -27,6 +30,7 @@
 # - Task 2, basic localizer (ArtVoc): 600 volumes, 8 min. Tongue retraction, lip protrusion, vowel /i/,
 #   breathing only; same timing; four blocks per condition.
 # - Hand localizer: a phonological and semantic judgement task of 9 min with right-hand button presses.
+#   The code (timing_file_to_BIDS_events.py) names three conditions: phonological, semantic and visual.
 # - fMRI: 3 T, TR 0.8 s, multiband 6, 2.4 mm, with fieldmap. Structural: T1w and T2w at 1 mm; MPM
 #   (PDw, MTw, T1w multi-echo, with B1 and B0 maps) at 1 mm.
 # - Respiratory belt and pulse (500 Hz); audio recordings in both vocal tasks (22050 Hz).
@@ -51,10 +55,12 @@
 #    Destrieux central sulcus. Dorsal larynx: that ROI between MNI z = 30 and 50. Ventral larynx: a
 #    hand-drawn ROI (O4). Larynx maxima come from the vocalization contrast, with a sphere around the
 #    subject's tongue maximum masked out (O5). The maximum is mapped to the native surface, smoothed at
-#    1 mm and binarized to a small patch.
+#    1 mm FWHM and binarized to a small patch. The code passes 1 to wb_command -metric-smoothing, which
+#    reads it as a sigma in mm (2.4 mm FWHM); that is a variant.
 # M6 Surface maps (Methods, Structural MRI Analysis; MPM_process_maps.sh): HCP pipeline; T1w/T2w, MPM MT,
 #    R1 and R2* (hMRI toolbox; R2s_OLS in the code) mapped with the myelin-style option, and cortical
-#    thickness; all smoothed at 4 mm FWHM on the surface.
+#    thickness; all smoothed at 4 mm FWHM on the surface. The MPM maps are registered to the T1w image
+#    with a rigid-body transform (Methods); the code uses 12 degrees of freedom, a variant.
 # M7 Values at maxima (Methods, Cortical Surface Features): mean of each native map within the patch, per
 #    subject, hemisphere and ROI. z-scores: the text says "in each map and each ROI", which would set
 #    every ROI mean to zero and leave no ROI effect to test. The code z-scores within each map over all
@@ -91,7 +97,10 @@
 #    denominator df of 600 is not explained. The attempt reports its own rows and df.
 # Not made into claims: the absent effect of map in M8 (F < 1), which z-scoring within each map brings
 # about by itself; the spurious white-matter activity; and the assignment of the ventral larynx to
-# premotor cortex (BA 6), which the paper gives as speculation.
+# premotor cortex (BA 6), which the paper gives as speculation. Remarks without a measure of their own
+# are also left out: the vocalization and vowel activations overlap, tongue activity remains in the vowel
+# contrast, and the vowel areas are smaller than those of the articulators (Results, Basic Localizer Task;
+# Discussion).
 schema_version: 2
 paper: doi:10.1093/cercor/bhaa182
 claims:
@@ -114,7 +123,8 @@ claims:
     s, during which breathing was instructed.
   criterion: Belt traces cut into 30 s segments from block onset, demeaned, each divided by its maximum,
     averaged per subject and condition, then over subjects (Figure 1C legend; beh_breathing.py, which
-    also low-pass filters at 50 Hz). Reproduced when the group mean of each of the eight conditions has
+    also low-pass filters at 50 Hz and drops one vowel block of subject 15 in the syllable task, for
+    jumps in the trace). Reproduced when the group mean of each of the eight conditions has
     four peaks in the first 22 s. The paper judged this by eye; the traces are shown.
 - id: fig1c-breathing-shape
   statement: Breathing traces were similar in shape and variability across conditions, with some
@@ -129,8 +139,9 @@ claims:
     For gradual exhalation the readings are (a) the steepest fall of the group mean trace within the
     exhalations and (b) the time it takes to fall from peak to trough. Reproduced when, under both,
     vowel production is the most gradual condition of the basic localizer and each syllable condition
-    is more gradual than each of the other basic localizer conditions; partially reproduced when one of
-    the two differences holds. Similarity is shown and not scored, as the paper sets no limit for it.
+    is more gradual than the mean of the four basic localizer conditions; partially reproduced when one
+    of the two differences holds. The paper compares the syllable conditions with "the basic localizer
+    task" as a whole; the comparison with each of its conditions is reported. Similarity is shown and not scored, as the paper sets no limit for it.
     "The other four conditions" is a slip in the paper, as that task has three others.
 - id: fig2a-vocalization-two-regions
   statement: Vocalization, with breathing and articulation controlled, activates two separate regions
@@ -176,7 +187,8 @@ claims:
   quote: Portions of the superior temporal gyrus were also activated during vocalization.
   criterion: Vocalization contrast, group map at z > 3.5 (M1 to M3). Reproduced when suprathreshold
     voxels lie in the superior temporal gyrus of both hemispheres (Destrieux labels, the atlas the
-    paper uses); partially reproduced when in one only. The text does not name the side.
+    paper uses); partially reproduced when in one only. The text does not name the side; the count map
+    of this contrast in Supplementary Figure S1A shows it in both hemispheres.
 - id: fig2a-articulation-midportion
   statement: Supralaryngeal articulation activates the midportion of the central gyrus, with maxima at
     MNI (-50, -12, 32) and (54, -2, 32).
@@ -220,7 +232,8 @@ claims:
     edges, the maximum count in the strip is lower than for articulation, and the median over subjects
     of the suprathreshold area in the strip is smaller than for articulation. Partially reproduced when
     the overlap and area differences hold but the clusters are not separate or not both present. The
-    strip is that of O2 (a).
+    strip is that of O2 (a). The paper names no statistic for the areas or the overlap; the median and
+    the maximum are standard choices.
 - id: fig3a-lip-tongue-somatotopy
   statement: Lip and tongue movements activate distinct peaks in the midportion of the central sulcus,
     the tongue more ventral than the lips in both hemispheres.
@@ -273,7 +286,7 @@ claims:
   criterion: Group maps of both contrasts at z > 3.5 (M1 to M3). The paper gives no measure of overlap.
     Readings are (a) the suprathreshold regions share voxels in the somatomotor strip and (b) the group
     maximum of each lies inside the suprathreshold region of the other. Reproduced when both hold in
-    both hemispheres; the Dice coefficient is reported.
+    both hemispheres; partially reproduced when only (a) does. The Dice coefficient is reported.
 - id: fig3a-vowel-regions
   statement: Vowel production, against breathing only, activates a central dorsal region, a ventral region
     anterior to the central sulcus and superior temporal cortex in both hemispheres; the dorsal
@@ -284,8 +297,8 @@ claims:
     is found both in the central sulcus and on the precentral gyrus.
   criterion: Vowel against breathing only, group map at z > 3.5 (M1 to M3, O1). Reproduced when both
     hemispheres have suprathreshold voxels in the dorsal strip (z 30 to 50, in both the Destrieux
-    central sulcus and precentral gyrus), in the ventral strip (below z = 30) and in superior temporal
-    cortex. Partially reproduced when the dorsal and ventral regions are present in both hemispheres
+    central sulcus and precentral gyrus), in the ventral strip anterior to the central sulcus (below z =
+    30, in the Destrieux precentral or subcentral gyrus) and in superior temporal cortex. Partially reproduced when the dorsal and ventral regions are present in both hemispheres
     but another part fails.
 - id: fig3a-vowel-connected
   statement: In the group average map for vowel production the dorsal and ventral larynx regions appear
@@ -297,6 +310,8 @@ claims:
   - fig3a-vowel-regions
   criterion: Same map. Connected means that the dorsal and ventral peaks are in one cluster at z > 3.5
     (M3). The text does not say in which hemisphere. Readings are (a) in both and (b) in at least one.
+    Reproduced when either holds, and which one is stated; not reproduced when the peaks are in different
+    clusters in both hemispheres.
 - id: tables1-vowel-peaks
   statement: The group maxima for vowel production are at MNI (-42, -16, 40) and (50, -6, 40) dorsally and
     at (-58, -2, 20) and (58, -4, 18) ventrally.
@@ -319,8 +334,8 @@ claims:
   - {quantity: right ventral z, value: 18, tolerance: 5, unit: mm}
   criterion: Maxima as in O2, tolerance as in O3. Reproduced when all four peaks are within tolerance on
     every axis; partially reproduced when at least two are, or when all four are near (below 10 mm).
-    For the right dorsal peak the paper gives two places, (50, -6, 40) in Table S1 and the sulcal (43,
-    -13, 38) in the Discussion; a match to either counts, and which one is stated.
+    The Discussion gives (43, -13, 38) for the sulcal part of the right dorsal activity; that place is
+    tested in figs1-vowel-gyral-is-breathing and does not count as a match here.
 - id: fig3b-tongue-lip-overlap
   statement: The count maps reach all 20 subjects for tongue movement and 15 for lip movement in the
     midportion of the central sulcus.
@@ -363,8 +378,8 @@ claims:
     paper does not say which group map gave the coordinate, or at what threshold. Readings are (a) the
     volumetric group map of M3 at z > 3.5 and (b) the count maps of M4 at n > 4, with individual maps cut
     at z = 1.96 for breathing only (Figure S1 legend; func_task_surf.sh). Reproduced when, under one
-    reading, both contrasts activate the right dorsal precentral gyrus and the breathing maximum there is
-    within tolerance (O3); partially reproduced when both activate it but the maximum is not.
+    reading, both contrasts activate the right dorsal precentral gyrus (z 30 to 50, as in O2) and the
+    breathing maximum there is within tolerance (O3); partially reproduced when both activate it but the maximum is not.
 - id: figs1-vowel-gyral-is-breathing
   statement: Vowel production shows the dorsal gyral activity only against rest. Against breathing only,
     just the sulcal part of the dorsal activity remains, at MNI (43, -13, 38), which suggests that the
@@ -402,8 +417,8 @@ claims:
   criterion: Group maps (M1 to M3) at z > 3.5, and at z > 2 for the vocalization contrast (Figure S2
     legend). The bounds of the SMA are not given; the Harvard-Oxford supplementary motor cortex label is a
     standard choice. Reproduced when vocalization and vowel production each have one cluster in it, with
-    maxima within tolerance (O3) and higher in y and z than those of lip (-4, -1, 53) and tongue (-5, -1,
-    53). Partially reproduced when the order holds but a maximum is outside tolerance or there is more
+    maxima within tolerance (O3) and higher in y and z than the attempt's own lip and tongue maxima
+    (printed at (-4, -1, 53) and (-5, -1, 53)). Partially reproduced when the order holds but a maximum is outside tolerance or there is more
     than one cluster. The text also puts the lips dorsal to the tongue, but the figure prints the same z for
     both, so that order is reported and not scored.
 - id: figs2-cerebellum-larynx
@@ -614,7 +629,8 @@ claims:
   depends_on:
   - fig5b-ventral-larynx-thinner
   criterion: A claim of absence, judged on the hemisphere effect of the model in fig5b-ventral-larynx-thinner.
-    Reproduced when p is 0.05 or more; not reproduced when below. The estimated difference is given either way.
+    Reproduced when p is 0.05 or more (threshold as in fig5a-dorsal-larynx-like-articulators); not
+    reproduced when below. The estimated difference is given either way.
 - id: clean-ventral-larynx-lower-myelin
   statement: With sensory maxima excluded, the ROI effect on myelin-related values is stronger, and still due
     to lower values at the ventral larynx.
@@ -633,7 +649,8 @@ claims:
   - fig5a-ventral-larynx-lower-myelin
   criterion: Model of M8 on the values left after M9. Reproduced when the ROI effect has p < 0.001, its F
     exceeds that of fig5a-ventral-larynx-lower-myelin, and the ventral larynx is lower than each other ROI
-    (Tukey-adjusted p < 0.05); partially reproduced when all but the rise in F hold.
+    (Tukey-adjusted p < 0.05, as the paper prints no post hoc p-value here; threshold as in
+    fig5a-dorsal-larynx-like-articulators); partially reproduced when all but the rise in F hold.
 - id: clean-right-hemisphere-higher
   statement: With sensory maxima excluded, myelin-related values are still higher in the right hemisphere.
   source: Results, Microstructural Properties at Activation Maxima, paragraph 3
@@ -691,8 +708,9 @@ claims:
     tolerance: 0.094
   criterion: Linear discriminant analysis by singular value decomposition without shrinkage on the z-scored
     T1w/T2w, MT, R1 and R2* values of the dorsal and ventral larynx maxima of both hemispheres, after
-    exclusion of sensory maxima (Methods, last paragraph; M9). The analysis is not in the code, and the paper
-    does not say on which data accuracy was measured. Readings are (a) the data the model was fitted on; (b)
+    exclusion of sensory maxima (Methods, last paragraph; M9). The paper does not say that the hemispheres
+    were pooled; it prints one equation, so one model is fitted to both. The analysis is not in the code, and
+    the paper does not say on which data accuracy was measured. Readings are (a) the data the model was fitted on; (b)
     cross-validation leaving one subject out; (c) stratified 5-fold cross-validation, averaged over folds.
     Reproduced when accuracy is within tolerance under one of them.
 - id: lda-larynx-weights
@@ -708,3 +726,29 @@ claims:
     in size than those of T1w/T2w and R2*; partially reproduced when one of them is the largest and the other
     is not second. The claim rests on the order, so the printed weights carry no tolerance; they are
     reported beside the attempt's.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - tables1-vowel-peaks, criterion. It let a right dorsal peak at (43, -13, 38) count as a match to the Table S1 maximum of (50, -6, 40). The Discussion gives that place for the sulcal part of the activity, not as the group maximum, and figs1-vowel-gyral-is-breathing already tests it. Only the Table S1 value counts now.
+  - fig3a-vowel-regions, criterion. The paper puts the ventral region anterior to the central sulcus; the criterion asked only for voxels below z = 30. The precentral or subcentral gyrus is now required.
+  - fig1c-breathing-shape, criterion. The syllable conditions were compared with each basic localizer condition except the vowel, an exclusion the paper does not make. They are now compared with the mean of the four conditions, as the text speaks of the task as a whole.
+  - fig3a-vowel-connected, criterion. It named two readings and no rule for the outcome. The text names no hemisphere, so either reading reproduces it.
+  - fig3a-tongue-overlaps-articulation, criterion. Added when it is partially reproduced (shared voxels, but maxima outside the other region), which was not said.
+  - lda-larynx-accuracy, criterion. It pooled the hemispheres as if the Methods said so. They do not; the single printed equation is now given as the reason.
+  - figs2-sma-larynx, criterion. Said that the order is judged against the attempt's own lip and tongue maxima; it could be read as the printed coordinates.
+  - fig2b-vocalization-count-map, criterion. The median area and the maximum count are now marked as standard choices, since the paper names no statistic.
+  - fig2a-vocalization-auditory, criterion. Cited Supplementary Figure S1A, which shows the activity in both hemispheres, as the basis for requiring both.
+  - fig1c-four-breathing-cycles, criterion. Added the block of subject 15 that beh_breathing.py drops.
+  - figs1-breathing-dorsal-gyral, criterion. Defined dorsal as z 30 to 50, as in O2.
+  - fig5b-thickness-no-hemisphere-effect and clean-ventral-larynx-lower-myelin, criteria. Said where the 0.05 threshold comes from; the paper prints none for these tests.
+  - Header. Added code variants the file did not name (M5, smoothing of 1 as a sigma; M6, registration with 12 degrees of freedom), the subject numbers that differ between scripts, the three conditions of the hand task, and the remarks left without a claim. Corrected the sentence on "inferred" notes, as the two Figure S2 claims carry a quote.
+  - Not settled, figs1-vowel-gyral-is-breathing. The Results and Table S1 report gyral activity for vowel against breathing only, and the Discussion says only the sulcal part remains. Only the authors can settle it.
+  - Not settled, M7. The Methods describe z-scores per map and ROI, which would remove the ROI effect the paper reports. The code's z-scores per map are followed.
+  - Not settled, M8. The denominator df of 600, 480 and 120 are not explained by the paper or the code.
+  - Not settled, lda-larynx-accuracy. The paper does not say whether 0.94 was measured on the fitted data or by cross-validation. The readings stand.
+  - Not settled, O1, O2 and O4. The haemodynamic model, the bounds of the somatomotor strip and the hand-drawn ventral ROIs are not in the paper or its code. The ventral ROI bears on every claim that uses individual ventral larynx maxima.
+  - Not settled, clean-right-hemisphere-higher. The paper calls the hemisphere effect stronger after exclusion, while its F falls from 43.54 to 20.81. The criterion does not require a rise.
+  - Open. The images of main Figures 1 to 5 were not supplied, so those claims were checked against the text and legends only. Supplementary Figures S1 and S2 were seen and agree with the values recorded.
