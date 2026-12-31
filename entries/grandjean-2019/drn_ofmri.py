@@ -10,8 +10,9 @@ claims/grandjean-2019.yaml, which cite the paper's Methods and supplement):
 - Template and normalisation: Methods, "linearly aligned ..., flipped and merged to generate a
   symmetrical reference template. Linear and non-linear transformations were estimated between the
   anatomical images and the reference template using FLIRT and FNIRT", then applied to the functional
-  images. ANTs (affine, then SyN) stands in for FSL. Its metric samples points at random, so the
-  registration takes a seed (`_seeded`), and the notebook repeats the analysis under four more.
+  images. `_fit_linear` (nine parameters, by correlation) and ANTs SyN stand in for FLIRT and FNIRT.
+  The optic fibre plays no part in the fit and serves to check it (`fibre_track`). Neither draws random numbers. The scan the template starts from is arbitrary, a detail the paper does
+  not give; the notebook draws it at random and repeats the analysis from four others.
 - Regions: M4. No masks are in the dataset, so Allen CCFv3 (2017) structures with the legend's
   names are used, an assumption. `REGIONS` holds the mapping.
 - Smoothing: M1, 0.45 mm. Taken as a Gaussian kernel of 0.45 mm FWHM inside the brain, as the text
@@ -23,6 +24,10 @@ claims/grandjean-2019.yaml, which cite the paper's Methods and supplement):
 - Second level: M5, M6 and BROCCOLI's RandomiseGroupLevel: nuisance covariates are regressed out of
   the data, the design rows are permuted, clusters are formed at t > 2.5 with 26 neighbours, and a
   cluster's p is the share of permutations whose largest cluster is at least as large.
+- Where the defaults stand in BROCCOLI (commit 90da158, under code/): threshold 2.5 and 5000 permutations
+  in Bash_Wrapper/RandomiseGroupLevel.cpp, lines 96 and 97; one direction per contrast ("Data > threshold")
+  in Kernels/kernelClusterize.cpp, line 59; response function in BROCCOLI_LIB/broccoli_lib.cpp, `CreateHRF`,
+  line 17803; four detrending regressors in Bash_Wrapper/FirstLevelAnalysis.cpp, line 96.
 """
 import concurrent.futures
 import gzip
@@ -130,40 +135,149 @@ def prepare_anat(a):
     return b / np.percentile(b, 99)
 
 
-def _seeded(seed):
-    """ANTs draws the points its metrics are sampled at. It reads this variable; the `random_seed`
-    argument of ants.registration has no effect in the pinned version. One thread is needed too."""
-    os.environ["ANTS_RANDOM_SEED"] = str(seed % 2**31)
+def _rotation(deg):
+    a, b, c = np.deg2rad(deg)
+    rx = np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
+    ry = np.array([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]])
+    rz = np.array([[math.cos(c), -math.sin(c), 0], [math.sin(c), math.cos(c), 0], [0, 0, 1]])
+    return rz @ ry @ rx
+
+
+IMAGE_CENTRE = (np.array([120, 14, 120]) - 1) / 2 * np.array(ANAT_SPACING)
+
+
+def _linear(p):
+    """Template mm to scan mm, about the image centre: 3 shifts (mm), 3 rotations (deg), 3 log scales."""
+    m = _rotation(p[3:6]) @ np.diag(np.exp(p[6:9]))
+    return m, IMAGE_CENTRE - m @ IMAGE_CENTRE + p[:3]
+
+
+def _apply_linear(x, p):
+    m, t = _linear(p)
+    s = np.array(ANAT_SPACING)
+    return ndimage.affine_transform(x, m * s / s[:, None], t / s, order=1, mode="constant")
+
+
+def _fit_linear(job):
+    """Nine-parameter fit of a scan to a target by correlation over a box of brain and skull.
+
+    Every front-to-back shift up to 4 slices is tried and the three best are refined. Scales and
+    rotations are pulled weakly to none: the images have thick slices, and without this the fits
+    stretch front to back (ANTs' affine did, by a fifth on average and by half in two sessions).
+    """
+    from scipy.optimize import minimize
+
+    x, target = [ndimage.gaussian_filter(v, (1.2, 0, 1.2)) for v in job]
+    s = np.array(ANAT_SPACING)
+    idx = np.stack(np.meshgrid(np.arange(20, 101, 4), np.arange(1, 13), np.arange(58, 112, 4), indexing="ij"), -1).reshape(-1, 3)
+    ref = target[tuple(idx.T)]
+    idx, ref = idx[ref > 0], ref[ref > 0]
+
+    def cost(p):
+        m, t = _linear(p)
+        q = ((idx * s) @ m.T + t) / s
+        ok = (q[:, 1] >= -0.5) & (q[:, 1] <= x.shape[1] - 0.5)
+        if ok.mean() < 0.6:
+            return 1.0
+        v = ndimage.map_coordinates(x, q[ok].T, order=1, mode="nearest")
+        return 0.002 * (((p[6:9] / 0.05) ** 2).sum() + ((p[3:6] / 5) ** 2).sum()) - np.corrcoef(v, ref[ok])[0, 1]
+
+    first = []
+    for y in np.arange(-4, 4.01, 0.5) * s[1]:
+        r = minimize(lambda q: cost(np.array([q[0], y, q[1], 0, 0, 0, 0, 0, 0])), [0, 0], method="Nelder-Mead",
+                     options=dict(xatol=0.05, fatol=1e-3, maxiter=60, initial_simplex=[[0, 0], [1, 0], [0, 1]]))
+        first.append((r.fun, y, *r.x))
+    starts, best = [], None
+    for _, y, a, b in sorted(first):
+        if len(starts) == 3 or any(abs(y - u) < 1 for u in starts):
+            continue
+        starts.append(y)
+        r = minimize(cost, [a, y, b, 0, 0, 0, 0, 0, 0], method="Powell", options=dict(maxiter=4, xtol=1e-3, ftol=1e-5),
+                     bounds=[(a - 1.5, a + 1.5), (y - 1.3, y + 1.3), (b - 1.5, b + 1.5), (-15, 15), (-10, 10), (-10, 10)] + [(-0.2, 0.2)] * 3)
+        if best is None or r.fun < best.fun:
+            best = r
+    return best.x
+
+
+def _merge(images):
+    """Median of the images that cover each voxel, where at least half do; 0 elsewhere."""
+    v = np.where(np.stack(images) > 0, images, np.nan)
+    few = np.isfinite(v).mean(0) < 0.5
+    v[:, few] = 0
+    return np.nan_to_num(np.nanmedian(v, 0)).astype("float32")
+
+
+def build_template(prep, pool, start, rounds=3):
+    """Symmetric template of the anatomical scans, begun from one of them, and each scan's linear fit to it."""
+    keys, target = list(prep), prep[start]
+    for _ in range(rounds):
+        par = np.array(list(pool.map(_fit_linear, [(prep[k], target) for k in keys], chunksize=1)))
+        par -= par.mean(0)  # mean position and size of the group, so that rounds do not drift
+        t = _merge([_apply_linear(prep[k], p) for k, p in zip(keys, par)])
+        tilt = _fit_linear((t[::-1], t))  # its mirror image: twice the sideways shift, roll and yaw
+        t = _apply_linear(t, -tilt * np.array([1, 0, 0, 0, 1, 1, 0, 0, 0]) / 2)
+        target = _merge([t, t[::-1]])
+    par = list(pool.map(_fit_linear, [(prep[k], target) for k in keys], chunksize=1))
+    return target, dict(zip(keys, par))
+
+
+def _write_affine(m, t, name):
+    f = f"{tempfile.gettempdir()}/{name}_{os.getpid()}.mat"
+    tx = ants.create_ants_transform(transform_type="AffineTransform", dimension=3, matrix=m, translation=tuple(map(float, t)))
+    ants.write_transform(tx, f)
+    return f
 
 
 def _register(job):
-    x, target, kind, seed = job
-    _seeded(seed)
-    r = ants.registration(_img(target), _img(x), type_of_transform=kind)
-    warped = r["warpedmovout"].numpy()
-    # where each template voxel comes from, in functional voxel indices (header origin 0 for both)
+    """Non-linear fit from the linear one. Returns the warped scan and, per template voxel, where it
+    comes from in functional voxel indices (header origin 0 for both); -99 outside the scan."""
+    x, target, par = job
+    init = _write_affine(*_linear(par), "session")
+    inside = _img((target > 0) & (_apply_linear(np.ones_like(x), par) > 0.5))
+    r = ants.registration(_img(target), _img(x), type_of_transform="SyNOnly", initial_transform=init, mask=inside)
+    warped = ants.apply_transforms(_img(target), _img(x), r["fwdtransforms"]).numpy()
     grid = np.meshgrid(*[np.arange(n) * s for n, s in zip(x.shape, ANAT_SPACING)], indexing="ij")
-    where = np.stack([ants.apply_transforms(_img(target), _img(g), r["fwdtransforms"]).numpy() / f
+    where = np.stack([ants.apply_transforms(_img(target), _img(g), r["fwdtransforms"], defaultvalue=-99).numpy() / f
                       for g, f in zip(grid, FUNC_SPACING)], -1).astype("float32")
-    for f in set(r["fwdtransforms"] + r["invtransforms"]):
-        os.remove(f)
+    for f in set(r["fwdtransforms"] + r["invtransforms"] + [init]):
+        if os.path.exists(f):
+            os.remove(f)
     return warped, where
 
 
-def build_template(prep, pool, start, seed):
-    """Symmetric template and, per session, the map from template voxels to functional voxels."""
+def warp_scans(prep, target, linear, pool):
+    """Every scan's map to the template, the warped scans, and their correlation with the template."""
     keys = list(prep)
-    target = prep[start]
-    for _ in range(2):
-        w = [r[0] for r in pool.map(_register, [(prep[k], target, "Affine", seed) for k in keys], chunksize=1)]
-        t = np.median(w, 0)
-        _seeded(seed)
-        r = ants.registration(_img(t), _img(t[::-1]), type_of_transform="Rigid")
-        target = (t + r["warpedmovout"].numpy()) / 2
-    out = list(pool.map(_register, [(prep[k], target, "SyN", seed) for k in keys], chunksize=1))
-    cc = {k: float(np.corrcoef(o[0].ravel(), target.ravel())[0, 1]) for k, o in zip(keys, out)}
-    template = np.mean([o[0] for o in out], 0)
-    return template, {k: o[1] for k, o in zip(keys, out)}, cc
+    out = list(pool.map(_register, [(prep[k], target, linear[k]) for k in keys], chunksize=1))
+    cc = {}
+    for k, (w, _) in zip(keys, out):
+        ok = (w > 0) & (target > 0.3)
+        cc[k] = float(np.corrcoef(w[ok], target[ok])[0, 1])
+    return {k: o[1] for k, o in zip(keys, out)}, {k: o[0] for k, o in zip(keys, out)}, cc
+
+
+def fibre_track(warped, slices=range(4)):
+    """Slice that holds most of the optic fibre and the depth of its tip (template voxel z).
+
+    The fibre is a dark line at the midline. Per depth, darkness is 1 minus the darkest of the 10
+    midline voxels over the mean 1.2 to 2 mm to the sides. The track runs down from the brain's top
+    while darkness is above 0.25.
+    """
+    c, best = warped.shape[0] // 2, (0, None, None)
+    for s in slices:
+        v = ndimage.gaussian_filter(warped[:, s], (0.7, 1))
+        side = (v[c - 12:c - 7].mean(0) + v[c + 7:c + 12].mean(0)) / 2
+        dark = 1 - v[c - 5:c + 5].min(0) / np.maximum(side, 1e-3)
+        run = np.flatnonzero((dark > 0.25) & (side > 0.5) & (np.arange(len(dark)) > 70))
+        if not len(run):
+            continue
+        down = run[::-1]
+        gap = np.flatnonzero(np.diff(down) < -3)
+        track = down[: gap[0] + 1] if len(gap) else down
+        total = float(dark[track].sum())
+        if total > best[0]:
+            best = (total, s, int(track.min()))
+    return best[1], best[2]
 
 
 def read_nrrd(url):
@@ -255,7 +369,7 @@ def _fit_start(job):
     return info(r.x), r.x
 
 
-def register_ccf(template, avg, lab, pool, seed, drn_id=872):
+def register_ccf(template, avg, lab, pool, drn_id=872):
     """CCF labels on the template grid: per voxel, the label at 5 depths through the 0.65 mm slice.
 
     The template is symmetric with thick slices, so the affine part has seven parameters, fitted
@@ -269,7 +383,7 @@ def register_ccf(template, avg, lab, pool, seed, drn_id=872):
     x0 = (len(flat) - 1 + int(np.argmax(prof)) - 40) / 2 * SP[0]  # the symmetry axis
     c = int(round(x0 / SP[0]))
     idx = np.argwhere(np.ones(flat.shape, bool))
-    idx = idx[(np.abs(idx[:, 0] - c) <= 37) & (idx[:, 2] >= 62) & (idx[:, 2] < 117)][::3]
+    idx = idx[(np.abs(idx[:, 0] - c) <= 37) & (idx[:, 2] >= 62) & (idx[:, 2] < 117) & (template > 0).ravel()][::3]
     coarse = ndimage.zoom(ndimage.gaussian_filter(avg, 1), 0.5, order=1)
     starts = (3.0, 3.4, 3.8, 4.2, 4.6, 5.0, 5.4, 5.8)
     fits = list(pool.map(_fit_start, [(x0, y, 88 * SP[2], flat[tuple(idx.T)], idx, coarse) for y in starts]))
@@ -281,12 +395,9 @@ def register_ccf(template, avg, lab, pool, seed, drn_id=872):
     starts_table = pd.DataFrame(rows, columns=["start (mm)", "mutual information", "DRN x", "DRN slice", "DRN z"])
     m, t = _seven(max(fits, key=lambda f: f[0])[1])
     fixed, moving = _img(np.minimum(flat, 1.15)), _img(avg, res)
-    tx = ants.create_ants_transform(transform_type="AffineTransform", dimension=3, matrix=m, translation=tuple(map(float, t)))
-    init = f"{tempfile.gettempdir()}/ccf_init_{os.getpid()}.mat"
-    ants.write_transform(tx, init)
+    init = _write_affine(m, t, "atlas")
     brain = ants.apply_transforms(fixed, _img(lab > 0, res), [init]).numpy() > 0.5
-    rim = _img(ndimage.binary_dilation(brain, np.ones((3, 1, 3)), iterations=3))
-    _seeded(seed)
+    rim = _img(ndimage.binary_dilation(brain, np.ones((3, 1, 3)), iterations=3) & (template > 0))
     chain = ants.registration(fixed, moving, type_of_transform="SyNOnly", initial_transform=init, mask=rim,
                               syn_metric="mattes", flow_sigma=3, total_sigma=0.5, reg_iterations=(40, 40, 20))["fwdtransforms"]
     grid = np.meshgrid(*[np.arange(n) * 0.05 for n in lab.shape], indexing="ij")
@@ -306,13 +417,9 @@ def fraction(sub, ids):
 
 def _rigid(par, shape, spacing):
     """Matrix and offset (voxel units) of a rigid move: 3 shifts (mm), 3 rotations (deg)."""
-    a, b, c = np.deg2rad(par[3:])
-    rx = np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
-    ry = np.array([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]])
-    rz = np.array([[math.cos(c), -math.sin(c), 0], [math.sin(c), math.cos(c), 0], [0, 0, 1]])
     s = np.asarray(spacing)
     centre = (np.asarray(shape) - 1) / 2 * s
-    r = rz @ ry @ rx
+    r = _rotation(par[3:])
     return r * s[None, :] / s[:, None], (centre - r @ centre + par[:3]) / s
 
 
@@ -428,15 +535,15 @@ def resampler(where, mask, shape=(64, 14, 64)):
         vals.append(w[ok])
     m = sparse.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
                           (len(q), int(np.prod(shape))), dtype="float32")
-    s = np.asarray(m.sum(1)).ravel()
-    return sparse.diags(1 / np.where(s > 0, s, 1)).astype("float32") @ m
+    s = np.asarray(m.sum(1)).ravel()  # below a half, the point lies outside the scan's outer slices or edges: left at 0
+    return sparse.diags(np.where(s >= 0.5, 1 / np.maximum(s, 0.5), 0)).astype("float32") @ m
 
 
 def measure_scan(job):
     """Everything the claims need from one functional scan.
 
     `views` lists the registrations to measure it under, each (map, brain mask, region of each brain
-    voxel). Returns the motion parameters and one result per registration: on the template's brain
+    voxel, list of further masks whose time series follow those of the regions). Returns the motion parameters and one result per registration: on the template's brain
     voxels, the baseline signal and the COPE maps, and per region the unsmoothed time series in % of
     baseline (sign inverted for CBV). The first registration also gets the variants of the COPE.
     """
@@ -446,18 +553,18 @@ def measure_scan(job):
     d, par = realign(d)
     d = d.reshape(-1, n)
     out = []
-    for i, (where, mask, region_of) in enumerate(views):
-        out.append(dict(name=name, par=par, n=n, **_measure(resampler(where, mask) @ d, onsets, durations, sign, mask, region_of, n_regions, i == 0)))
+    for i, (where, mask, region_of, more) in enumerate(views):
+        masks = [region_of == r for r in range(n_regions)] + list(more)
+        out.append(dict(name=name, par=par, n=n, **_measure(resampler(where, mask) @ d, onsets, durations, sign, mask, masks, i == 0)))
     return out
 
 
-def _measure(y, onsets, durations, sign, mask, region_of, n_regions, variants):
+def _measure(y, onsets, durations, sign, mask, masks, variants):
     n, out = y.shape[1], {}
     first = int(round(onsets[0] / TR))
     # region traces (M2): mean of the region's voxels, linear detrending, % of baseline, sign
     bright = y.mean(1) > 0.2 * np.median(y.mean(1))
-    tr = np.stack([y[(region_of == r) & bright].mean(0) if ((region_of == r) & bright).any() else np.full(n, np.nan)
-                   for r in range(n_regions)])
+    tr = np.stack([y[r & bright].mean(0) if (r & bright).any() else np.full(n, np.nan) for r in masks])
     u = np.linspace(-1, 1, n)
     slope = (tr - tr.mean(1, keepdims=True)) @ u / (u @ u)
     tr = tr - slope[:, None] * u
@@ -474,7 +581,7 @@ def _measure(y, onsets, durations, sign, mask, region_of, n_regions, variants):
         out[tag] = (sign * 100 * gls[0:12:2].mean(0) / b0).astype("float32")
         if tag == "cope" and variants:
             out["cope_ols"] = (sign * 100 * ols[0:12:2].mean(0) / b0).astype("float32")
-            out["cope_meanbase"] = (sign * 100 * gls[0:12:2].mean(0) / yy.mean(0)).astype("float32")
+            out["cope_meanbase"] = (sign * 100 * gls[0:12:2].mean(0) / np.where(b0 > 0, yy.mean(0), np.nan)).astype("float32")
     return out
 
 
