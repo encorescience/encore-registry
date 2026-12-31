@@ -7997,6 +7997,9 @@ stimulus layout; the helper <code>pvc8.py</code> says where each parameter comes
 <span class="c1"># kernels to one type, so that every x86-64 runner with AVX2 computes the same numbers.</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"NPY_DISABLE_CPU_FEATURES"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"X86_V3 X86_V4 AVX512_ICL AVX512_SPR"</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_CORETYPE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Haswell"</span>
+<span class="c1"># OpenBLAS 0.3.34 (in numpy 2.5.2 and later) can crash with the Haswell kernels on AMD Zen 4 and 5 processors, unless</span>
+<span class="c1"># it is given an L2 size other than 1024 KB (OpenMathLib/OpenBLAS#6021). No effect on other processors.</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_L2_SIZE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"2048"</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span><span class="o">,</span><span class="w"> </span><span class="nn">resource</span><span class="o">,</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
@@ -8126,7 +8129,7 @@ stimulus layout; the helper <code>pvc8.py</code> says where each parameter comes
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>session 10: md5 e632c5e92f650240036b1d1920548a5a matches checksums.md5: True; CRC-32 equals kohn_data.zip member: True
-loaded in 27 s; peak memory 2.9 GB
+loaded in 28 s; peak memory 2.9 GB
 </pre>
 </div>
 </div>
@@ -8191,16 +8194,22 @@ the problems found have cells of their own, tagged <code>finding-...</code>, aft
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>session animal channels INDCENT tuning&gt;0 stim trials ms_on ms_blank  large_px  RF_SPATIAL
       1      1      102      26       25  956     20   106      211       319  present
-      2      2      112      37       37  956     20   106      211       319  present
-      3      2      112      34       32  956     20   106      211       319  present
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>      4      2      105      28       26  956     20   106      211       319  present
-      5      2      121      44       41  956     20   106      211       319  present
+<pre>      2      2      112      37       37  956     20   106      211       319  present
+      3      2      112      34       32  956     20   106      211       319  present
+      4      2      105      28       26  956     20   106      211       319  present
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>      5      2      121      44       41  956     20   106      211       319  present
       6      2       94      16       15  956     20   106      211       319  present
       7      2      111      36       36  956     20   106      211       319  present
 </pre>
@@ -8212,7 +8221,13 @@ the problems found have cells of their own, tagged <code>finding-...</code>, aft
 <pre>      8      3      134      66       45  956     20   105      211       125  NaN
       9      3      150      29       15  956     20   105      211       125  NaN
      10      3      153      76       74  956     20   105      211       125  NaN
-small window diameter (px): 51 ; paper: 50 px = 1.04 deg
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>small window diameter (px): 51 ; paper: 50 px = 1.04 deg
 spike arrays hold 0/1 per ms: True
 centred neurons (INDCENT) in all sessions: 392
 session 01: images identical to session 01: True; session 02: images identical to session 01: True; session 03: images identical to session 01: True; session 04: images identical to session 01: True; session 05: images identical to session 01: True; session 06: images identical to session 01: True; session 07: images identical to session 01: True; session 08: images identical to session 08: True; session 09: images identical to session 08: True; session 10: images identical to session 08: True; 
@@ -8310,7 +8325,13 @@ session 03 population rate (sp/s): [ 4.2  4.1  4.1  7.4 12.7 13.5 15.2 14.2 10.5
            best-worst contrast (sp/s): [ 0.4  0.7  0.8 12.3 23.8 24.2 24.9 21.4 11.9  4.5]
 session 04 population rate (sp/s): [ 3.7  3.8  3.7  8.2 14.7 15.1 16.9 15.4 11.8  6.4]
            best-worst contrast (sp/s): [ 0.3  0.5  0.4 12.5 26.9 26.7 26.3 21.9 13.7  4.9]
-session 05 population rate (sp/s): [ 2.3  2.3  2.3  6.  10.2 11.6 13.5 13.   8.4  2.6]
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>session 05 population rate (sp/s): [ 2.3  2.3  2.3  6.  10.2 11.6 13.5 13.   8.4  2.6]
            best-worst contrast (sp/s): [ 0.6  0.3  0.8 14.2 24.3 24.7 25.3 22.7 11.9  2.6]
 session 06 population rate (sp/s): [ 5.6  5.6  5.8 14.2 23.3 25.  27.6 24.9 16.9  5.6]
            best-worst contrast (sp/s): [ 0.3  0.5  0.6 29.5 50.  46.8 43.4 36.  17.4  2.7]
@@ -8776,13 +8797,7 @@ spont SD, per image             0.594               0.806               0.519   
 resp SD, per image              0.475               0.871               0.255          321   19531
 resp SEM, pooled                0.853               0.923               0.852          391   61934
 non-NaN P_HOMOG                 1.000               1.000               1.000          346   62635
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>per neuron, AUC of the small-image response for non-NaN against NaN images: median 0.988, 10th-90th percentile 0.573-0.999 (341 neurons with both)
+per neuron, AUC of the small-image response for non-NaN against NaN images: median 0.988, 10th-90th percentile 0.573-0.999 (341 neurons with both)
 </pre>
 </div>
 </div>
@@ -9205,13 +9220,7 @@ spont  floor  b43  mean    25830   0.784   [nan, nan]  0.10-2.29   0.009  10.1
 spont  floor  b43  best    25727   0.903   [nan, nan]  0.12-4.00   0.008  16.7
 spont  floor  b71  mean    25830   0.769   [nan, nan]  0.10-3.00   0.007  13.7
 spont  floor  b71  best    24957   1.279   [nan, nan]  0.15-20.70   0.010  785.6
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>resp   drop   a    mean    16022   1.456   [1.450, 1.461]  0.32-4.48   0.012  22.5
+resp   drop   a    mean    16022   1.456   [1.450, 1.461]  0.32-4.48   0.012  22.5
 resp   drop   a    best    15445   2.270   [nan, nan]  0.33-29.89   0.011  102.4
 resp   drop   b43  mean    16022   0.846   [nan, nan]  0.18-2.04   0.009  10.1
 resp   drop   b43  best    16022   0.940   [nan, nan]  0.18-2.50   0.008  10.3
@@ -9398,7 +9407,7 @@ spont  b43  mean  (b) 95% interval : 25626 cases, 5400 significant, 0.223 of the
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>spont  b71  mean  (a) test         : 25626 cases, 5895 significant, 0.271 of them with NMR &gt; 1
 spont  b71  mean  (b) 95% interval : 25626 cases, 6885 significant, 0.249 of them with NMR &gt; 1
-(67 s)
+(76 s)
 readings with fraction within 0.915 +/- 0.0915 (capped at 1) and count within 17,200 +/- 1,720: []
 </pre>
 </div>
@@ -9474,7 +9483,7 @@ them is computed under each reading; the reading with the higher correlation is 
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>filter outputs for 810 images x 12 pyramid configurations in 125 s
+<pre>filter outputs for 810 images x 12 pyramid configurations in 179 s
 </pre>
 </div>
 </div>
@@ -9488,17 +9497,23 @@ bandwidth 1 transition 4: level: 1/peak freq (px/cycle), diameter (px)  {1: (16.
 bandwidth 2 transition 1: level: 1/peak freq (px/cycle), diameter (px)  {1: (4.8, 12.6), 2: (10.7, 25.3), 3: (64.0, 50.6)}
 bandwidth 2 transition 2: level: 1/peak freq (px/cycle), diameter (px)  {1: (8.0, 8.9), 2: (16.0, 17.9), 3: (32.0, 35.8)}
 bandwidth 2 transition 3: level: 1/peak freq (px/cycle), diameter (px)  {1: (11.4, 12.0), 2: (22.9, 24.0), 3: (45.7, 48.0)}
-bandwidth 2 transition 4: level: 1/peak freq (px/cycle), diameter (px)  {1: (16.0, 14.4), 2: (32.0, 28.8), 3: (64.0, 57.7)}
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>bandwidth 3 transition 1: level: 1/peak freq (px/cycle), diameter (px)  {1: (5.3, 16.5), 2: (13.3, 33.0), 3: (16.8, 66.0)}
+<pre>bandwidth 2 transition 4: level: 1/peak freq (px/cycle), diameter (px)  {1: (16.0, 14.4), 2: (32.0, 28.8), 3: (64.0, 57.7)}
+bandwidth 3 transition 1: level: 1/peak freq (px/cycle), diameter (px)  {1: (5.3, 16.5), 2: (13.3, 33.0), 3: (16.8, 66.0)}
 bandwidth 3 transition 2: level: 1/peak freq (px/cycle), diameter (px)  {1: (8.0, 12.6), 2: (16.0, 25.3), 3: (32.0, 50.6)}
 bandwidth 3 transition 3: level: 1/peak freq (px/cycle), diameter (px)  {1: (11.4, 16.0), 2: (22.9, 32.0), 3: (45.7, 64.0)}
-bandwidth 3 transition 4: level: 1/peak freq (px/cycle), diameter (px)  {1: (16.0, 20.0), 2: (32.0, 40.0), 3: (64.0, 81.6)}
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>bandwidth 3 transition 4: level: 1/peak freq (px/cycle), diameter (px)  {1: (16.0, 20.0), 2: (32.0, 40.0), 3: (64.0, 81.6)}
 </pre>
 </div>
 </div>
@@ -9617,15 +9632,15 @@ the centre model, the no-surround model, random gates (5 seeds) and the probabil
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD 'spont': 271 neurons modelled in 705 s; images per neuron median 63; failed cross-validations {'standard': 0, 'flexible': 2, 'nosurround': 0, 'center': 0}
+<pre>SD 'spont': 271 neurons modelled in 816 s; images per neuron median 63; failed cross-validations {'standard': 0, 'flexible': 2, 'nosurround': 0, 'center': 0}
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD 'resp': 229 neurons modelled in 276 s; images per neuron median 45; failed cross-validations {'standard': 0, 'flexible': 3, 'nosurround': 0, 'center': 0}
-elapsed 1217 s; peak memory 5.9 GB
+<pre>SD 'resp': 229 neurons modelled in 320 s; images per neuron median 45; failed cross-validations {'standard': 0, 'flexible': 3, 'nosurround': 0, 'center': 0}
+elapsed 1439 s; peak memory 5.9 GB
 </pre>
 </div>
 </div>
@@ -10112,7 +10127,7 @@ pooled readings within 0.53 +/- 0.07: [('spont', 'a', ('fano', 'sampling', 'larg
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>30 neurons (16 in the main subset), 3153 pairs, refit in 71 s
+<pre>30 neurons (16 in the main subset), 3153 pairs, refit in 83 s
 standard ('fano', 'plain', 'large', 'pooled'): warm start mean 0.3914, grid start mean 0.3882, difference (warm - grid) mean +0.0032, largest |difference| 0.0655
 standard ('fano', 'sampling', 'large', 'pooled'): warm start mean 0.4285, grid start mean 0.4247, difference (warm - grid) mean +0.0037, largest |difference| 0.0779
 standard ('fano', 'plain', 'both', 'pooled'): warm start mean 0.2571, grid start mean 0.2547, difference (warm - grid) mean +0.0024, largest |difference| 0.0450
@@ -10223,32 +10238,44 @@ SD spont sel c ('one', 'plain', 'both', 'pairs'): standard   -5.713 flexible   -
 SD spont sel c ('one', 'sampling', 'large', 'pairs'): standard    0.337 flexible    0.033 improvement -90.3% p=0.8982 n=145
 SD spont sel c ('one', 'sampling', 'both', 'pairs'): standard    0.123 flexible    0.048 improvement -60.9% p=0.5693 n=145
 SD spont sel c ('fano', 'plain', 'large', 'pooled'): standard    0.428 flexible    0.426 improvement -0.4% p=0.5993 n=145
-SD spont sel c ('fano', 'plain', 'both', 'pooled'): standard    0.292 flexible    0.302 improvement +3.4% p=0.1012 n=145
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel c ('fano', 'plain', 'both', 'pooled'): standard    0.292 flexible    0.302 improvement +3.4% p=0.1012 n=145
 SD spont sel c ('fano', 'sampling', 'large', 'pooled'): standard    0.473 flexible    0.471 improvement -0.3% p=0.5687 n=145
-SD spont sel c ('fano', 'sampling', 'both', 'pooled'): standard    0.345 flexible    0.359 improvement +4.1% p=0.0814 n=145
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel c ('fano', 'sampling', 'both', 'pooled'): standard    0.345 flexible    0.359 improvement +4.1% p=0.0814 n=145
 SD spont sel c ('one', 'plain', 'large', 'pooled'): standard    0.428 flexible    0.426 improvement -0.4% p=0.6026 n=145
 SD spont sel c ('one', 'plain', 'both', 'pooled'): standard    0.292 flexible    0.302 improvement +3.4% p=0.1030 n=145
 SD spont sel c ('one', 'sampling', 'large', 'pooled'): standard    0.463 flexible    0.462 improvement -0.4% p=0.5921 n=145
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD spont sel c ('one', 'sampling', 'both', 'pooled'): standard    0.333 flexible    0.346 improvement +3.9% p=0.0952 n=145
+SD spont sel c ('one', 'sampling', 'both', 'pooled'): standard    0.333 flexible    0.346 improvement +3.9% p=0.0952 n=145
 SD spont sel b ('fano', 'plain', 'large', 'pooled'): standard    0.402 flexible    0.398 improvement -0.9% p=0.7272 n=200
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD spont sel a ('fano', 'plain', 'large', 'pooled'): standard    0.416 flexible    0.416 improvement +0.0% p=0.4895 n=156
+SD spont sel a ('fano', 'plain', 'large', 'pooled'): standard    0.416 flexible    0.416 improvement +0.0% p=0.4895 n=156
 SD resp  sel c ('fano', 'plain', 'large', 'pairs'): standard -1178.235 flexible -1058.025 improvement -10.2% p=0.2225 n=118
 SD resp  sel c ('fano', 'plain', 'both', 'pairs'): standard   -3.319 flexible   -3.544 improvement +6.8% p=0.8886 n=118
-SD resp  sel c ('fano', 'sampling', 'large', 'pairs'): standard   -1.270 flexible   -1.221 improvement -3.9% p=0.4188 n=118
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD resp  sel c ('fano', 'sampling', 'large', 'pairs'): standard   -1.270 flexible   -1.221 improvement -3.9% p=0.4188 n=118
 SD resp  sel c ('fano', 'sampling', 'both', 'pairs'): standard   11.477 flexible   11.669 improvement +1.7% p=0.2743 n=118
-SD resp  sel c ('one', 'plain', 'large', 'pairs'): standard -1178.235 flexible -1058.025 improvement -10.2% p=0.2212 n=118
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD resp  sel c ('one', 'plain', 'large', 'pairs'): standard -1178.235 flexible -1058.025 improvement -10.2% p=0.2212 n=118
 SD resp  sel c ('one', 'plain', 'both', 'pairs'): standard   -3.319 flexible   -3.544 improvement +6.8% p=0.8899 n=118
 SD resp  sel c ('one', 'sampling', 'large', 'pairs'): standard 1312263274287.134 flexible 977342143481.247 improvement -25.5% p=0.9167 n=118
 SD resp  sel c ('one', 'sampling', 'both', 'pairs'): standard    0.516 flexible    0.369 improvement -28.3% p=0.7274 n=118
@@ -10259,7 +10286,13 @@ SD resp  sel c ('fano', 'sampling', 'both', 'pooled'): standard    0.240 flexibl
 SD resp  sel c ('one', 'plain', 'large', 'pooled'): standard    0.332 flexible    0.343 improvement +3.2% p=0.3057 n=118
 SD resp  sel c ('one', 'plain', 'both', 'pooled'): standard    0.217 flexible    0.103 improvement -52.5% p=0.8956 n=118
 SD resp  sel c ('one', 'sampling', 'large', 'pooled'): standard    0.345 flexible    0.373 improvement +8.1% p=0.1898 n=118
-SD resp  sel c ('one', 'sampling', 'both', 'pooled'): standard    0.239 flexible    0.120 improvement -49.6% p=0.8603 n=118
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD resp  sel c ('one', 'sampling', 'both', 'pooled'): standard    0.239 flexible    0.120 improvement -49.6% p=0.8603 n=118
 SD resp  sel b ('fano', 'plain', 'large', 'pooled'): standard    0.302 flexible    0.300 improvement -0.7% p=0.5078 n=171
 </pre>
 </div>
@@ -10392,18 +10425,30 @@ paired one-sided bootstrap t-tests on log MR (strong below weak). Splits: median
 SD spont sel c mean split, strong vs weak: 0.646 vs 0.690, n=147 (dropped 0), one-sided p=0.0003
 SD spont sel c +1 SD vs -1 SD: 0.634 vs 0.698, n=145 (dropped 2), one-sided p=0.0016
 SD spont sel b median split, strong vs weak: 0.653 vs 0.695, n=202 (dropped 0), one-sided p=0.0000
-SD spont sel b mean split, strong vs weak: 0.649 vs 0.693, n=202 (dropped 0), one-sided p=0.0000
-SD spont sel b +1 SD vs -1 SD: 0.636 vs 0.692, n=197 (dropped 5), one-sided p=0.0006
-SD spont sel a median split, strong vs weak: 0.656 vs 0.697, n=158 (dropped 0), one-sided p=0.0001
-SD spont sel a mean split, strong vs weak: 0.655 vs 0.693, n=158 (dropped 0), one-sided p=0.0012
-SD spont sel a +1 SD vs -1 SD: 0.645 vs 0.702, n=154 (dropped 4), one-sided p=0.0043
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD resp sel c median split, strong vs weak: 0.678 vs 0.731, n=121 (dropped 0), one-sided p=0.0000
+<pre>SD spont sel b mean split, strong vs weak: 0.649 vs 0.693, n=202 (dropped 0), one-sided p=0.0000
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel b +1 SD vs -1 SD: 0.636 vs 0.692, n=197 (dropped 5), one-sided p=0.0006
+SD spont sel a median split, strong vs weak: 0.656 vs 0.697, n=158 (dropped 0), one-sided p=0.0001
+SD spont sel a mean split, strong vs weak: 0.655 vs 0.693, n=158 (dropped 0), one-sided p=0.0012
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel a +1 SD vs -1 SD: 0.645 vs 0.702, n=154 (dropped 4), one-sided p=0.0043
+SD resp sel c median split, strong vs weak: 0.678 vs 0.731, n=121 (dropped 0), one-sided p=0.0000
 SD resp sel c mean split, strong vs weak: 0.676 vs 0.735, n=121 (dropped 0), one-sided p=0.0000
 SD resp sel c +1 SD vs -1 SD: 0.654 vs 0.747, n=116 (dropped 5), one-sided p=0.0000
 SD resp sel b median split, strong vs weak: 0.681 vs 0.733, n=174 (dropped 0), one-sided p=0.0000
@@ -10414,10 +10459,22 @@ SD resp sel b median split, strong vs weak: 0.681 vs 0.733, n=174 (dropped 0), o
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>SD resp sel b mean split, strong vs weak: 0.680 vs 0.734, n=174 (dropped 0), one-sided p=0.0000
-SD resp sel b +1 SD vs -1 SD: 0.661 vs 0.741, n=166 (dropped 8), one-sided p=0.0000
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD resp sel b +1 SD vs -1 SD: 0.661 vs 0.741, n=166 (dropped 8), one-sided p=0.0000
 SD resp sel a median split, strong vs weak: 0.657 vs 0.707, n=133 (dropped 0), one-sided p=0.0000
 SD resp sel a mean split, strong vs weak: 0.657 vs 0.709, n=133 (dropped 0), one-sided p=0.0000
-SD resp sel a +1 SD vs -1 SD: 0.635 vs 0.727, n=124 (dropped 9), one-sided p=0.0000
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD resp sel a +1 SD vs -1 SD: 0.635 vs 0.727, n=124 (dropped 9), one-sided p=0.0000
 </pre>
 </div>
 </div>
@@ -10517,7 +10574,13 @@ SD spont sel c rule paper/large zero floor: hom vs het: 0.681 vs 0.671, n=120 (d
 SD spont sel c rule script/large zero drop: hom vs het: 0.647 vs 0.682, n=104 (dropped 43), one-sided p=0.0956
 SD spont sel c rule script/large zero floor: hom vs het: 0.647 vs 0.679, n=104 (dropped 43), one-sided p=0.1223
 SD spont sel c rule paper/small zero drop: hom vs het: 0.629 vs 0.660, n=134 (dropped 13), one-sided p=0.0497
-SD spont sel c rule paper/small zero floor: hom vs het: 0.623 vs 0.659, n=134 (dropped 13), one-sided p=0.0246
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel c rule paper/small zero floor: hom vs het: 0.623 vs 0.659, n=134 (dropped 13), one-sided p=0.0246
 </pre>
 </div>
 </div>
@@ -10534,7 +10597,13 @@ SD spont sel b rule script/large zero drop: hom vs het: 0.646 vs 0.679, n=132 (d
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>SD spont sel b rule script/large zero floor: hom vs het: 0.646 vs 0.677, n=132 (dropped 70), one-sided p=0.1303
-SD spont sel b rule paper/small zero drop: hom vs het: 0.644 vs 0.653, n=182 (dropped 20), one-sided p=0.2952
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel b rule paper/small zero drop: hom vs het: 0.644 vs 0.653, n=182 (dropped 20), one-sided p=0.2952
 SD spont sel b rule paper/small zero floor: hom vs het: 0.639 vs 0.651, n=182 (dropped 20), one-sided p=0.2368
 SD spont sel a rule paper/large zero drop: hom vs het: 0.703 vs 0.669, n=124 (dropped 34), one-sided p=0.9625
 SD spont sel a rule paper/large zero floor: hom vs het: 0.700 vs 0.668, n=124 (dropped 34), one-sided p=0.9540
@@ -10546,7 +10615,13 @@ SD spont sel a rule paper/large zero floor: hom vs het: 0.700 vs 0.668, n=124 (d
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>SD spont sel a rule script/large zero drop: hom vs het: 0.666 vs 0.698, n=99 (dropped 59), one-sided p=0.1513
 SD spont sel a rule script/large zero floor: hom vs het: 0.666 vs 0.695, n=99 (dropped 59), one-sided p=0.1754
-SD spont sel a rule paper/small zero drop: hom vs het: 0.639 vs 0.654, n=143 (dropped 15), one-sided p=0.2182
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel a rule paper/small zero drop: hom vs het: 0.639 vs 0.654, n=143 (dropped 15), one-sided p=0.2182
 SD spont sel a rule paper/small zero floor: hom vs het: 0.637 vs 0.651, n=143 (dropped 15), one-sided p=0.2352
 SD resp sel c rule paper/large zero drop: hom vs het: 0.720 vs 0.697, n=97 (dropped 24), one-sided p=0.9008
 SD resp sel c rule paper/large zero floor: hom vs het: 0.720 vs 0.697, n=97 (dropped 24), one-sided p=0.8882
@@ -10558,43 +10633,55 @@ SD resp sel c rule paper/large zero floor: hom vs het: 0.720 vs 0.697, n=97 (dro
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>SD resp sel c rule script/large zero drop: hom vs het: 0.682 vs 0.713, n=78 (dropped 43), one-sided p=0.1695
 SD resp sel c rule script/large zero floor: hom vs het: 0.682 vs 0.713, n=78 (dropped 43), one-sided p=0.1578
-SD resp sel c rule paper/small zero drop: hom vs het: 0.673 vs 0.708, n=105 (dropped 16), one-sided p=0.0607
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD resp sel c rule paper/small zero drop: hom vs het: 0.673 vs 0.708, n=105 (dropped 16), one-sided p=0.0607
 SD resp sel c rule paper/small zero floor: hom vs het: 0.673 vs 0.699, n=105 (dropped 16), one-sided p=0.1560
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD resp sel b rule paper/large zero drop: hom vs het: 0.718 vs 0.694, n=140 (dropped 34), one-sided p=0.9487
+SD resp sel b rule paper/large zero drop: hom vs het: 0.718 vs 0.694, n=140 (dropped 34), one-sided p=0.9487
 SD resp sel b rule paper/large zero floor: hom vs het: 0.717 vs 0.694, n=140 (dropped 34), one-sided p=0.9485
-SD resp sel b rule script/large zero drop: hom vs het: 0.654 vs 0.727, n=102 (dropped 72), one-sided p=0.0042
-SD resp sel b rule script/large zero floor: hom vs het: 0.653 vs 0.727, n=102 (dropped 72), one-sided p=0.0041
-SD resp sel b rule paper/small zero drop: hom vs het: 0.683 vs 0.703, n=150 (dropped 24), one-sided p=0.1307
-SD resp sel b rule paper/small zero floor: hom vs het: 0.683 vs 0.696, n=150 (dropped 24), one-sided p=0.2454
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD resp sel a rule paper/large zero drop: hom vs het: 0.696 vs 0.672, n=102 (dropped 31), one-sided p=0.9044
-SD resp sel a rule paper/large zero floor: hom vs het: 0.695 vs 0.672, n=102 (dropped 31), one-sided p=0.9006
+<pre>SD resp sel b rule script/large zero drop: hom vs het: 0.654 vs 0.727, n=102 (dropped 72), one-sided p=0.0042
+SD resp sel b rule script/large zero floor: hom vs het: 0.653 vs 0.727, n=102 (dropped 72), one-sided p=0.0041
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD resp sel b rule paper/small zero drop: hom vs het: 0.683 vs 0.703, n=150 (dropped 24), one-sided p=0.1307
+SD resp sel b rule paper/small zero floor: hom vs het: 0.683 vs 0.696, n=150 (dropped 24), one-sided p=0.2454
+SD resp sel a rule paper/large zero drop: hom vs het: 0.696 vs 0.672, n=102 (dropped 31), one-sided p=0.9044
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD resp sel a rule paper/large zero floor: hom vs het: 0.695 vs 0.672, n=102 (dropped 31), one-sided p=0.9006
 SD resp sel a rule script/large zero drop: hom vs het: 0.664 vs 0.692, n=72 (dropped 61), one-sided p=0.2029
 SD resp sel a rule script/large zero floor: hom vs het: 0.663 vs 0.692, n=72 (dropped 61), one-sided p=0.2000
-SD resp sel a rule paper/small zero drop: hom vs het: 0.656 vs 0.683, n=110 (dropped 23), one-sided p=0.1362
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD resp sel a rule paper/small zero drop: hom vs het: 0.656 vs 0.683, n=110 (dropped 23), one-sided p=0.1362
 SD resp sel a rule paper/small zero floor: hom vs het: 0.656 vs 0.674, n=110 (dropped 23), one-sided p=0.2494
 main: images per neuron homogeneous median 72.0 , heterogeneous median 5.0 ; neurons with no heterogeneous image: 27
 animal 1: hom 0.628 het 0.612 (n=15)
 animal 2: hom 0.668 het 0.655 (n=92)
 animal 3: hom 0.696 het 0.739 (n=40)
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>all modelled neurons, paper rule: 0.707 vs 0.658, n=219 (dropped 52), one-sided p=0.9998
+all modelled neurons, paper rule: 0.707 vs 0.658, n=219 (dropped 52), one-sided p=0.9998
 readings with both means in tolerance and p &lt; 0.0001: []
 </pre>
 </div>
@@ -10773,9 +10860,21 @@ SD spont sel c mean split rule script: homogeneity +5.3%, drive +9.2%, p=0.7576,
 SD spont sel b median split rule paper: homogeneity -5.6%, drive +7.0%, p=1.0000, n=162
 SD spont sel b median split rule script: homogeneity +5.1%, drive +8.1%, p=0.7336, n=132
 SD spont sel b mean split rule paper: homogeneity -5.6%, drive +7.6%, p=1.0000, n=162
-SD spont sel b mean split rule script: homogeneity +5.1%, drive +8.1%, p=0.7243, n=132
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel b mean split rule script: homogeneity +5.1%, drive +8.1%, p=0.7243, n=132
 SD resp sel c median split rule paper: homogeneity -3.2%, drive +6.5%, p=0.9971, n=97
-SD resp sel c median split rule script: homogeneity +4.5%, drive +6.9%, p=0.6456, n=78
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD resp sel c median split rule script: homogeneity +4.5%, drive +6.9%, p=0.6456, n=78
 SD resp sel c mean split rule paper: homogeneity -3.2%, drive +7.4%, p=0.9986, n=97
 SD resp sel c mean split rule script: homogeneity +4.5%, drive +6.9%, p=0.6442, n=78
 </pre>
@@ -10872,46 +10971,82 @@ SD spont sel c median within class rule script hom: strong vs weak: 0.642 vs 0.6
 SD spont sel c median within class rule script het: strong vs weak: 0.665 vs 0.671, n=91 (dropped 56), one-sided p=0.4442
 SD spont sel c median all images rule paper hom: strong vs weak: 0.645 vs 0.701, n=147 (dropped 0), one-sided p=0.0000
 SD spont sel c median all images rule paper het: strong vs weak: 0.642 vs 0.693, n=70 (dropped 77), one-sided p=0.0645
-SD spont sel c median all images rule script hom: strong vs weak: 0.688 vs 0.724, n=92 (dropped 55), one-sided p=0.0910
-SD spont sel c median all images rule script het: strong vs weak: 0.656 vs 0.671, n=49 (dropped 98), one-sided p=0.3670
-SD spont sel c mean within class rule paper hom: strong vs weak: 0.646 vs 0.694, n=147 (dropped 0), one-sided p=0.0001
-SD spont sel c mean within class rule paper het: strong vs weak: 0.658 vs 0.682, n=102 (dropped 45), one-sided p=0.2178
-SD spont sel c mean within class rule script hom: strong vs weak: 0.644 vs 0.689, n=120 (dropped 27), one-sided p=0.0784
-SD spont sel c mean within class rule script het: strong vs weak: 0.651 vs 0.702, n=91 (dropped 56), one-sided p=0.1017
-SD spont sel c mean all images rule paper hom: strong vs weak: 0.646 vs 0.695, n=147 (dropped 0), one-sided p=0.0000
-SD spont sel c mean all images rule paper het: strong vs weak: 0.626 vs 0.681, n=62 (dropped 85), one-sided p=0.0427
-SD spont sel c mean all images rule script hom: strong vs weak: 0.673 vs 0.705, n=91 (dropped 56), one-sided p=0.1386
-SD spont sel c mean all images rule script het: strong vs weak: 0.656 vs 0.658, n=42 (dropped 105), one-sided p=0.4769
-SD spont sel b median within class rule paper hom: strong vs weak: 0.654 vs 0.699, n=202 (dropped 0), one-sided p=0.0000
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD spont sel b median within class rule paper het: strong vs weak: 0.672 vs 0.645, n=137 (dropped 65), one-sided p=0.8626
-SD spont sel b median within class rule script hom: strong vs weak: 0.642 vs 0.672, n=143 (dropped 59), one-sided p=0.1168
-SD spont sel b median within class rule script het: strong vs weak: 0.674 vs 0.661, n=117 (dropped 85), one-sided p=0.6693
+<pre>SD spont sel c median all images rule script hom: strong vs weak: 0.688 vs 0.724, n=92 (dropped 55), one-sided p=0.0910
+SD spont sel c median all images rule script het: strong vs weak: 0.656 vs 0.671, n=49 (dropped 98), one-sided p=0.3670
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel c mean within class rule paper hom: strong vs weak: 0.646 vs 0.694, n=147 (dropped 0), one-sided p=0.0001
+SD spont sel c mean within class rule paper het: strong vs weak: 0.658 vs 0.682, n=102 (dropped 45), one-sided p=0.2178
+SD spont sel c mean within class rule script hom: strong vs weak: 0.644 vs 0.689, n=120 (dropped 27), one-sided p=0.0784
+SD spont sel c mean within class rule script het: strong vs weak: 0.651 vs 0.702, n=91 (dropped 56), one-sided p=0.1017
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel c mean all images rule paper hom: strong vs weak: 0.646 vs 0.695, n=147 (dropped 0), one-sided p=0.0000
+SD spont sel c mean all images rule paper het: strong vs weak: 0.626 vs 0.681, n=62 (dropped 85), one-sided p=0.0427
+SD spont sel c mean all images rule script hom: strong vs weak: 0.673 vs 0.705, n=91 (dropped 56), one-sided p=0.1386
+SD spont sel c mean all images rule script het: strong vs weak: 0.656 vs 0.658, n=42 (dropped 105), one-sided p=0.4769
+SD spont sel b median within class rule paper hom: strong vs weak: 0.654 vs 0.699, n=202 (dropped 0), one-sided p=0.0000
+SD spont sel b median within class rule paper het: strong vs weak: 0.672 vs 0.645, n=137 (dropped 65), one-sided p=0.8626
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel b median within class rule script hom: strong vs weak: 0.642 vs 0.672, n=143 (dropped 59), one-sided p=0.1168
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel b median within class rule script het: strong vs weak: 0.674 vs 0.661, n=117 (dropped 85), one-sided p=0.6693
 SD spont sel b median all images rule paper hom: strong vs weak: 0.654 vs 0.703, n=202 (dropped 0), one-sided p=0.0000
 SD spont sel b median all images rule paper het: strong vs weak: 0.636 vs 0.678, n=91 (dropped 111), one-sided p=0.0596
-SD spont sel b median all images rule script hom: strong vs weak: 0.691 vs 0.729, n=97 (dropped 105), one-sided p=0.0742
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel b median all images rule script hom: strong vs weak: 0.691 vs 0.729, n=97 (dropped 105), one-sided p=0.0742
 SD spont sel b median all images rule script het: strong vs weak: 0.646 vs 0.655, n=56 (dropped 146), one-sided p=0.4006
 SD spont sel b mean within class rule paper hom: strong vs weak: 0.649 vs 0.699, n=202 (dropped 0), one-sided p=0.0000
 SD spont sel b mean within class rule paper het: strong vs weak: 0.654 vs 0.663, n=137 (dropped 65), one-sided p=0.3694
 SD spont sel b mean within class rule script hom: strong vs weak: 0.641 vs 0.699, n=143 (dropped 59), one-sided p=0.0228
 SD spont sel b mean within class rule script het: strong vs weak: 0.657 vs 0.700, n=117 (dropped 85), one-sided p=0.1014
-SD spont sel b mean all images rule paper hom: strong vs weak: 0.651 vs 0.699, n=202 (dropped 0), one-sided p=0.0000
-SD spont sel b mean all images rule paper het: strong vs weak: 0.626 vs 0.680, n=78 (dropped 124), one-sided p=0.0288
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD spont sel b mean all images rule script hom: strong vs weak: 0.676 vs 0.712, n=95 (dropped 107), one-sided p=0.1028
+<pre>SD spont sel b mean all images rule paper hom: strong vs weak: 0.651 vs 0.699, n=202 (dropped 0), one-sided p=0.0000
+SD spont sel b mean all images rule paper het: strong vs weak: 0.626 vs 0.680, n=78 (dropped 124), one-sided p=0.0288
+SD spont sel b mean all images rule script hom: strong vs weak: 0.676 vs 0.712, n=95 (dropped 107), one-sided p=0.1028
 SD spont sel b mean all images rule script het: strong vs weak: 0.653 vs 0.655, n=45 (dropped 157), one-sided p=0.4697
 SD resp sel c median within class rule paper hom: strong vs weak: 0.683 vs 0.732, n=121 (dropped 0), one-sided p=0.0000
-SD resp sel c median within class rule paper het: strong vs weak: 0.666 vs 0.721, n=71 (dropped 50), one-sided p=0.0352
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD resp sel c median within class rule paper het: strong vs weak: 0.666 vs 0.721, n=71 (dropped 50), one-sided p=0.0352
 </pre>
 </div>
 </div>
@@ -11014,7 +11149,13 @@ SD spont sel b pairs: mostly heterogeneous  share hom 0.54-0.91: standard -21488
 SD spont sel b pairs: balanced              share hom 0.92-0.96: standard -521.597 flexible -504.332 improvement -3.3% p=0.2728 n=67
 SD spont sel b pairs: mostly homogeneous    share hom 0.96-1.00: standard -646.952 flexible -647.317 improvement +0.1% p=0.4685 n=66
 SD resp sel c pooled: mostly heterogeneous  share hom 0.53-0.93: standard 0.314 flexible 0.314 improvement -0.2% p=0.4623 n=39
-SD resp sel c pooled: balanced              share hom 0.93-0.97: standard 0.357 flexible 0.352 improvement -1.4% p=0.6233 n=40
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD resp sel c pooled: balanced              share hom 0.93-0.97: standard 0.357 flexible 0.352 improvement -1.4% p=0.6233 n=40
 SD resp sel c pooled: mostly homogeneous    share hom 0.97-1.00: standard 0.325 flexible 0.363 improvement +11.8% p=0.0187 n=39
 </pre>
 </div>
@@ -11136,16 +11277,22 @@ other grating readings as variants.</p>
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>SD spont sel c grating ('a', 'mean') base a rule script: 26 images, NMR hom 1.402 vs het 1.425, p=0.3779
+SD spont sel c grating ('a', 'mean') base b rule paper: 119 images, NMR hom 1.330 vs het 1.447, p=0.0068
+SD spont sel c grating ('a', 'mean') base b rule script: 88 images, NMR hom 1.238 vs het 1.343, p=0.0352
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD spont sel c grating ('a', 'mean') base b rule paper: 119 images, NMR hom 1.330 vs het 1.447, p=0.0068
-SD spont sel c grating ('a', 'mean') base b rule script: 88 images, NMR hom 1.238 vs het 1.343, p=0.0352
-SD spont sel c grating ('a', 'best') base a rule paper: 45 images, NMR hom 1.913 vs het 2.493, p=0.0000
-SD spont sel c grating ('a', 'best') base b rule paper: 114 images, NMR hom 1.936 vs het 2.487, p=0.0000
+<pre>SD spont sel c grating ('a', 'best') base a rule paper: 45 images, NMR hom 1.913 vs het 2.493, p=0.0000
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>SD spont sel c grating ('a', 'best') base b rule paper: 114 images, NMR hom 1.936 vs het 2.487, p=0.0000
 </pre>
 </div>
 </div>
@@ -11153,22 +11300,22 @@ SD spont sel c grating ('a', 'best') base b rule paper: 114 images, NMR hom 1.93
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>SD spont sel c grating ('b43', 'mean') base a rule paper: 52 images, NMR hom 0.735 vs het 0.779, p=0.0705
+SD spont sel c grating ('b43', 'mean') base b rule paper: 119 images, NMR hom 0.726 vs het 0.776, p=0.0328
+SD spont sel c grating ('b71', 'mean') base a rule paper: 52 images, NMR hom 0.721 vs het 0.683, p=0.9038
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD spont sel c grating ('b43', 'mean') base b rule paper: 119 images, NMR hom 0.726 vs het 0.776, p=0.0328
+<pre>SD spont sel c grating ('b71', 'mean') base b rule paper: 119 images, NMR hom 0.701 vs het 0.673, p=0.8353
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD spont sel c grating ('b71', 'mean') base a rule paper: 52 images, NMR hom 0.721 vs het 0.683, p=0.9038
-SD spont sel c grating ('b71', 'mean') base b rule paper: 119 images, NMR hom 0.701 vs het 0.673, p=0.8353
-SD spont sel b grating ('a', 'mean') base a rule paper: 37 images, NMR hom 1.323 vs het 1.411, p=0.0938
+<pre>SD spont sel b grating ('a', 'mean') base a rule paper: 37 images, NMR hom 1.323 vs het 1.411, p=0.0938
 </pre>
 </div>
 </div>
@@ -11176,22 +11323,22 @@ SD spont sel b grating ('a', 'mean') base a rule paper: 37 images, NMR hom 1.323
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>SD spont sel b grating ('a', 'mean') base b rule paper: 119 images, NMR hom 1.326 vs het 1.416, p=0.0155
+SD spont sel b grating ('a', 'best') base a rule paper: 33 images, NMR hom 1.992 vs het 2.498, p=0.0010
+SD spont sel b grating ('a', 'best') base b rule paper: 115 images, NMR hom 1.946 vs het 2.519, p=0.0000
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD spont sel b grating ('a', 'best') base a rule paper: 33 images, NMR hom 1.992 vs het 2.498, p=0.0010
+<pre>SD spont sel b grating ('b43', 'mean') base a rule paper: 37 images, NMR hom 0.719 vs het 0.761, p=0.0988
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD spont sel b grating ('a', 'best') base b rule paper: 115 images, NMR hom 1.946 vs het 2.519, p=0.0000
-SD spont sel b grating ('b43', 'mean') base a rule paper: 37 images, NMR hom 0.719 vs het 0.761, p=0.0988
-SD spont sel b grating ('b43', 'mean') base b rule paper: 119 images, NMR hom 0.716 vs het 0.762, p=0.0186
+<pre>SD spont sel b grating ('b43', 'mean') base b rule paper: 119 images, NMR hom 0.716 vs het 0.762, p=0.0186
 </pre>
 </div>
 </div>
@@ -11199,21 +11346,15 @@ SD spont sel b grating ('b43', 'mean') base b rule paper: 119 images, NMR hom 0.
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>SD spont sel b grating ('b71', 'mean') base a rule paper: 37 images, NMR hom 0.708 vs het 0.676, p=0.8397
+SD spont sel b grating ('b71', 'mean') base b rule paper: 119 images, NMR hom 0.693 vs het 0.683, p=0.6488
+SD resp sel c grating ('a', 'mean') base a rule paper: 24 images, NMR hom 1.367 vs het 1.385, p=0.4011
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD spont sel b grating ('b71', 'mean') base b rule paper: 119 images, NMR hom 0.693 vs het 0.683, p=0.6488
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SD resp sel c grating ('a', 'mean') base a rule paper: 24 images, NMR hom 1.367 vs het 1.385, p=0.4011
-SD resp sel c grating ('a', 'mean') base b rule paper: 106 images, NMR hom 1.333 vs het 1.405, p=0.0537
+<pre>SD resp sel c grating ('a', 'mean') base b rule paper: 106 images, NMR hom 1.333 vs het 1.405, p=0.0537
 readings with all three values in tolerance and p &lt; 0.0001: []
 </pre>
 </div>
@@ -11490,7 +11631,13 @@ not hold; the gratings-filter row is supp-fig7-grating-filters (blocked).</p>
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>full population             n=271: PQ flexible 0.379 standard 0.383 p=0.7952; MR hom 0.707 het 0.658 p=0.9998; NMR hom 1.373 het 1.445 p=0.0234 (50 images)
-least phase-sensitive half  n= 74: PQ flexible 0.414 standard 0.408 p=0.2676; MR hom 0.701 het 0.705 p=0.4256; NMR hom 1.438 het 1.429 p=0.5530 (53 images)
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>least phase-sensitive half  n= 74: PQ flexible 0.414 standard 0.408 p=0.2676; MR hom 0.701 het 0.705 p=0.4256; NMR hom 1.438 het 1.429 p=0.5530 (53 images)
 </pre>
 </div>
 </div>
@@ -11498,15 +11645,21 @@ least phase-sensitive half  n= 74: PQ flexible 0.414 standard 0.408 p=0.2676; MR
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>most phase-sensitive half   n= 73: PQ flexible 0.439 standard 0.449 p=0.8464; MR hom 0.668 het 0.640 p=0.8306; NMR hom 1.331 het 1.495 p=0.0060 (52 images)
+full population (resp SD)   n=229: PQ flexible 0.306 standard 0.309 p=0.5333; MR hom 0.719 het 0.688 p=0.9890; NMR hom 1.315 het 1.387 p=0.0886 (29 images)
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>full population (resp SD)   n=229: PQ flexible 0.306 standard 0.309 p=0.5333; MR hom 0.719 het 0.688 p=0.9890; NMR hom 1.315 het 1.387 p=0.0886 (29 images)
-least phase-sensitive (resp) n= 61: PQ flexible 0.361 standard 0.354 p=0.3043; MR hom 0.737 het 0.724 p=0.6945; NMR hom 1.554 het 1.461 p=0.8216 (20 images)
-most phase-sensitive (resp) n= 60: PQ flexible 0.325 standard 0.311 p=0.3532; MR hom 0.705 het 0.673 p=0.8710; NMR hom 1.366 het 1.537 p=0.0289 (34 images)
+<pre>least phase-sensitive (resp) n= 61: PQ flexible 0.361 standard 0.354 p=0.3043; MR hom 0.737 het 0.724 p=0.6945; NMR hom 1.554 het 1.461 p=0.8216 (20 images)
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>most phase-sensitive (resp) n= 60: PQ flexible 0.325 standard 0.311 p=0.3532; MR hom 0.705 het 0.673 p=0.8710; NMR hom 1.366 het 1.537 p=0.0289 (34 images)
 </pre>
 </div>
 </div>
@@ -11591,17 +11744,17 @@ centre model ('fano', 'sampling', 'large', 'pooled'): mean 0.437 68% c.i. [0.419
 centre model ('fano', 'plain', 'both', 'pooled'): mean 0.229 68% c.i. [0.212, 0.246] median 0.229 n=147 (dropped 0)
 centre model ('fano', 'plain', 'large', 'pairs'): mean -23847499630322436838260736.000 68% c.i. [-47694999260644873676521472.000, -679.720] median -14.796 n=147 (dropped 0)
 centre model, selection (b): mean 0.382
-surround main: standard 0.428 flexible 0.426 p=0.6013 n=145
-surround _v1: standard 0.413 flexible 0.425 p=0.0777 n=146
-surround _v2: standard 0.440 flexible 0.433 p=0.8638 n=143
-surround _v3: standard 0.419 flexible 0.424 p=0.2012 n=145
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>surround _v4: standard 0.448 flexible 0.436 p=0.9778 n=143
+<pre>surround main: standard 0.428 flexible 0.426 p=0.6013 n=145
+surround _v1: standard 0.413 flexible 0.425 p=0.0777 n=146
+surround _v2: standard 0.440 flexible 0.433 p=0.8638 n=143
+surround _v3: standard 0.419 flexible 0.424 p=0.2012 n=145
+surround _v4: standard 0.448 flexible 0.436 p=0.9778 n=143
 centre model, response SD selection (c): mean 0.309 68% c.i. [0.288, 0.330] n=121
    reading ('fano', 'plain', 'large', 'pooled'): centre 0.309, standard 0.334
    reading ('fano', 'sampling', 'large', 'pooled'): centre 0.331, standard 0.347
@@ -11682,8 +11835,20 @@ an effect. Gates drawn under the claim's seed and four more.</p>
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>shuffle seed +   0: random-gate 0.348 68% c.i. [0.312, 0.385] standard 0.426 p=1.0000 n=145
-shuffle seed +1000: random-gate 0.388 68% c.i. [0.371, 0.404] standard 0.428 p=1.0000 n=146
-shuffle seed +2000: random-gate 0.386 68% c.i. [0.370, 0.402] standard 0.428 p=1.0000 n=146
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>shuffle seed +1000: random-gate 0.388 68% c.i. [0.371, 0.404] standard 0.428 p=1.0000 n=146
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>shuffle seed +2000: random-gate 0.386 68% c.i. [0.370, 0.402] standard 0.428 p=1.0000 n=146
 </pre>
 </div>
 </div>
@@ -11691,15 +11856,15 @@ shuffle seed +2000: random-gate 0.386 68% c.i. [0.370, 0.402] standard 0.428 p=1
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>shuffle seed +3000: random-gate 0.345 68% c.i. [0.311, 0.381] standard 0.428 p=1.0000 n=146
-shuffle seed +4000: random-gate 0.355 68% c.i. [0.331, 0.378] standard 0.428 p=1.0000 n=146
-bern    seed +   0: random-gate 0.398 68% c.i. [0.384, 0.413] standard 0.430 p=1.0000 n=147
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>bern    seed +1000: random-gate 0.383 68% c.i. [0.367, 0.399] standard 0.430 p=1.0000 n=147
+<pre>shuffle seed +4000: random-gate 0.355 68% c.i. [0.331, 0.378] standard 0.428 p=1.0000 n=146
+bern    seed +   0: random-gate 0.398 68% c.i. [0.384, 0.413] standard 0.430 p=1.0000 n=147
+bern    seed +1000: random-gate 0.383 68% c.i. [0.367, 0.399] standard 0.430 p=1.0000 n=147
 bern    seed +2000: random-gate 0.386 68% c.i. [0.370, 0.402] standard 0.430 p=1.0000 n=147
 bern    seed +3000: random-gate 0.381 68% c.i. [0.365, 0.397] standard 0.430 p=1.0000 n=147
 </pre>
@@ -11709,7 +11874,13 @@ bern    seed +3000: random-gate 0.381 68% c.i. [0.365, 0.397] standard 0.430 p=1
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>bern    seed +4000: random-gate 0.388 68% c.i. [0.372, 0.404] standard 0.430 p=1.0000 n=147
-resp SD sel c, shuffle: random-gate 0.292 standard 0.334 p=0.8399 n=120
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>resp SD sel c, shuffle: random-gate 0.292 standard 0.334 p=0.8399 n=120
 </pre>
 </div>
 </div>
@@ -11796,9 +11967,21 @@ justified a binary gate; using the probability itself as the gate did not improv
 <pre>large: 14250 pairs; within 0.1 of 0 or 1: 0.875; within 0.05: 0.832; above 0.5: 0.925
 small: 14250 pairs; within 0.1 of 0 or 1: 0.830; within 0.05: 0.759; above 0.5: 0.535
 histogram of large-image P (10 bins): [  636   152    97    79   107   302   233   272   546 11826]
-probability gate 0.430 vs binary gate 0.426, one-sided p=0.2420, n=145
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>probability gate 0.430 vs binary gate 0.426, one-sided p=0.2420, n=145
 resp SD sel c: 8483 large-image probabilities, within 0.1 of 0 or 1: 0.878; above 0.9: 0.836; below 0.1: 0.043
-resp SD sel c: probability gate 0.360 vs binary gate 0.343, one-sided p=0.0002, n=118
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>resp SD sel c: probability gate 0.360 vs binary gate 0.343, one-sided p=0.0002, n=118
 </pre>
 </div>
 </div>
@@ -11917,13 +12100,7 @@ and large-P limits of Eq. S8.</p>
 P=0.001: log M 9.9296; limit derived from Eq. S8 9.9296; Eq. S11 as printed 21.3665
 P=10000: log M 50.98; first-order limit derived from Eq. S8 50.68; Eq. S12 as printed 136.12
 P=100000: log M 176.86; first-order limit derived from Eq. S8 176.77; Eq. S12 as printed 441.91
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>P from 0.1 to 100 (log grid): share homogeneous under Eq. S8 0.289; agreement of the 0.5 contours at beta = 1.7 alpha 0.723; best ratio 1.63 with agreement 0.741; ratios with agreement &gt; 0.9: 0
+P from 0.1 to 100 (log grid): share homogeneous under Eq. S8 0.289; agreement of the 0.5 contours at beta = 1.7 alpha 0.723; best ratio 1.63 with agreement 0.741; ratios with agreement &gt; 0.9: 0
 </pre>
 </div>
 </div>
@@ -11931,21 +12108,15 @@ P=100000: log M 176.86; first-order limit derived from Eq. S8 176.77; Eq. S12 as
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>P from 1 to 1000 (log grid): share homogeneous under Eq. S8 0.283; agreement of the 0.5 contours at beta = 1.7 alpha 0.855; best ratio 1.69 with agreement 0.859; ratios with agreement &gt; 0.9: 0
+P from 1 to 10000 (log grid): share homogeneous under Eq. S8 0.304; agreement of the 0.5 contours at beta = 1.7 alpha 0.894; best ratio 1.67 with agreement 0.906; ratios with agreement &gt; 0.9: 5
+P from 1 to 1000 (linear grid): share homogeneous under Eq. S8 0.805; agreement of the 0.5 contours at beta = 1.7 alpha 0.985; best ratio 1.69 with agreement 0.990; ratios with agreement &gt; 0.9: 13
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>P from 1 to 10000 (log grid): share homogeneous under Eq. S8 0.304; agreement of the 0.5 contours at beta = 1.7 alpha 0.894; best ratio 1.67 with agreement 0.906; ratios with agreement &gt; 0.9: 5
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>P from 1 to 1000 (linear grid): share homogeneous under Eq. S8 0.805; agreement of the 0.5 contours at beta = 1.7 alpha 0.985; best ratio 1.69 with agreement 0.990; ratios with agreement &gt; 0.9: 13
-alpha 0.5, beta 0.85: correlation of the probability maps 0.723, mean absolute difference 0.276
+<pre>alpha 0.5, beta 0.85: correlation of the probability maps 0.723, mean absolute difference 0.276
 alpha 1.0, beta 1.70: correlation of the probability maps 0.774, mean absolute difference 0.204
 alpha 2.0, beta 3.40: correlation of the probability maps 0.795, mean absolute difference 0.151
 </pre>
@@ -12057,13 +12228,7 @@ one over the same images.</p>
    beta : quartiles 0.0001, 0.0001, 0.0001; share at a bound 0.89
    gamma: quartiles 17.1, 489, 1e+04; share at a bound 0.44
    n    : quartiles 0.101, 0.201, 0.32; share at a bound 0.14
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>   surround share of the large image's denominator, per-neuron median: quartiles 0.680, 0.960, 1.000; neurons with share &lt; 0.05: 0.08
+   surround share of the large image's denominator, per-neuron median: quartiles 0.680, 0.960, 1.000; neurons with share &lt; 0.05: 0.08
    fit error removed by the surround (1 - cost standard / cost gamma = 0): quartiles 0.008, 0.048, 0.118
    geometric mean MR over neurons: model 0.854, measured 0.670; correlation across neurons (log) 0.332
    prediction quality ('fano', 'plain', 'large', 'pooled'): standard 0.430, gamma = 0 0.399, centre 0.397
@@ -12240,7 +12405,7 @@ generator of the claim's seed plus 1000, 2000, 3000 and 4000 (the claim's own se
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>total run time 1372 s; peak memory 5.9 GB
+<pre>total run time 1619 s; peak memory 5.9 GB
 </pre>
 </div>
 </div>

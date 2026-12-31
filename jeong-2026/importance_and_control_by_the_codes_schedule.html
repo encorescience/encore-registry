@@ -7850,6 +7850,9 @@ fig7b-distance-importance-small is low because of the entry's shorter training s
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_NUM_THREADS"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"1"</span>     <span class="c1"># many small fits run in parallel</span>
 <span class="c1"># One code path in the numerical libraries on every x86 machine, so that the digits do not depend on the processor.</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_CORETYPE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Haswell"</span>
+<span class="c1"># OpenBLAS 0.3.34 (in numpy 2.5.2 and later) can crash with the Haswell kernels on AMD Zen 4 and 5 processors, unless</span>
+<span class="c1"># it is given an L2 size other than 1024 KB (OpenMathLib/OpenBLAS#6021). No effect on other processors.</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_L2_SIZE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"2048"</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"NPY_DISABLE_CPU_FEATURES"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"X86_V4 AVX512_ICL AVX512_SPR"</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
@@ -7991,7 +7994,7 @@ on batches and keeps the last weights. Here it is trained by the code's rule in 
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>3021 s
+<pre>1487 s
 </pre>
 </div>
 </div>
@@ -8082,13 +8085,7 @@ the entry's schedule on this fold of all 40 sessions, 632 units:
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>  median 0.625 cm; code over batches 1.158 (95% interval 0.977 to 1.299); scaled by it 0.724 (0.611 to 0.812); the claim allows 0.657 to 0.803
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  95th percentile 1.869 cm; code over batches 0.948 (95% interval 0.918 to 1.119); scaled by it 1.771 (1.716 to 2.093); the claim allows 1.798 to 2.198
+  95th percentile 1.869 cm; code over batches 0.948 (95% interval 0.918 to 1.119); scaled by it 1.771 (1.716 to 2.093); the claim allows 1.798 to 2.198
 </pre>
 </div>
 </div>
@@ -8166,7 +8163,7 @@ five sessions: code's rule 23.24, 1500 steps 23.16, 4500 steps 23.16, the origin
 all 40 sessions: 1500 steps 22.60, 4500 steps 22.60, guessing the median 21.93 cm
   1500 minus 4500 steps: diff -0.001144, t -0.1846, df 39, p 0.8545
 
-notebook 50 min
+notebook 25 min
 </pre>
 </div>
 </div>

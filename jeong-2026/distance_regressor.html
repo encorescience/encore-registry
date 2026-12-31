@@ -7881,6 +7881,9 @@ scored in every session (a time limit), so those errors rest on a fifth of the b
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_NUM_THREADS"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"1"</span>     <span class="c1"># many small fits run in parallel</span>
 <span class="c1"># One code path in the numerical libraries on every x86 machine, so that the digits do not depend on the processor.</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_CORETYPE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Haswell"</span>
+<span class="c1"># OpenBLAS 0.3.34 (in numpy 2.5.2 and later) can crash with the Haswell kernels on AMD Zen 4 and 5 processors, unless</span>
+<span class="c1"># it is given an L2 size other than 1024 KB (OpenMathLib/OpenBLAS#6021). No effect on other processors.</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_L2_SIZE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"2048"</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"NPY_DISABLE_CPU_FEATURES"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"X86_V4 AVX512_ICL AVX512_SPR"</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
@@ -7918,7 +7921,7 @@ scored in every session (a time limit), so those errors rest on a fifth of the b
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>loaded 40 sessions in 2 s
+<pre>loaded 40 sessions in 1 s
 </pre>
 </div>
 </div>
@@ -8142,14 +8145,14 @@ LocationRegressor.py). Then one fold under each of the four further seeds, with 
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>main run 805 s
+<pre>main run 379 s
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>with four further seeds 1255 s
+<pre>with four further seeds 597 s
 not finite predictions in the main run: 0
 </pre>
 </div>
@@ -8578,13 +8581,7 @@ sessions with the F-zone lowest: 30 of 40
       N-F diff 8.792, t 10.34, df 39, p 9.823e-13, p_sidak 2.947e-12
       N-E diff 2.401, t 1.958, df 39, p 0.05743, p_sidak 0.1626
       F-E diff -6.391, t -6.588, df 39, p 7.914e-08, p_sidak 2.374e-07
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>+3000: N, F, E [22.84 14.12 20.48]; F(1.66, 64.92) = 38.61, p = 1.1e-10
++3000: N, F, E [22.84 14.12 20.48]; F(1.66, 64.92) = 38.61, p = 1.1e-10
       N-F diff 8.727, t 10.33, df 39, p 1.01e-12, p_sidak 3.03e-12
       N-E diff 2.36, t 1.92, df 39, p 0.06218, p_sidak 0.1752
       F-E diff -6.367, t -6.558, df 39, p 8.711e-08, p_sidak 2.613e-07
@@ -8935,20 +8932,8 @@ bins shuffled together, +3000: (a) ROUT n 588, r 0.130, p 0.00163 | (b) 1% n 626
 bins shuffled together, +4000: (a) ROUT n 587, r 0.113, p 0.00605 | (b) 1% n 626, r 0.086, p 0.0323 | none left out n 632, r 0.062, p 0.122
 bins shuffled each, +0: (a) ROUT n 584, r 0.147, p 0.000369 | (b) 1% n 626, r 0.088, p 0.028 | none left out n 632, r 0.029, p 0.461
 bins shuffled each, +1000: (a) ROUT n 588, r 0.125, p 0.00242 | (b) 1% n 626, r 0.086, p 0.0306 | none left out n 632, r 0.028, p 0.485
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>bins shuffled each, +2000: (a) ROUT n 589, r 0.140, p 0.000656 | (b) 1% n 626, r 0.097, p 0.0153 | none left out n 632, r 0.036, p 0.372
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>bins shuffled each, +3000: (a) ROUT n 587, r 0.091, p 0.0272 | (b) 1% n 626, r 0.082, p 0.0395 | none left out n 632, r 0.038, p 0.338
+bins shuffled each, +2000: (a) ROUT n 589, r 0.140, p 0.000656 | (b) 1% n 626, r 0.097, p 0.0153 | none left out n 632, r 0.036, p 0.372
+bins shuffled each, +3000: (a) ROUT n 587, r 0.091, p 0.0272 | (b) 1% n 626, r 0.082, p 0.0395 | none left out n 632, r 0.038, p 0.338
 bins shuffled each, +4000: (a) ROUT n 585, r 0.093, p 0.0252 | (b) 1% n 626, r 0.093, p 0.0202 | none left out n 632, r 0.032, p 0.424
 variant, r per session, accuracy score: 38 sessions, mean r 0.168, t-test against zero p 0.00128
 variant, r per session, cross-entropy score (the code's): 40 sessions, mean r 0.097, t-test against zero p 0.101
@@ -9290,7 +9275,7 @@ the nest zone. The deposited file is named <code>bool_distracted.csv</code>, the
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>  retrained without them: 16.56 cm; all data 19.18 cm, scored on the retained bins 17.71 cm
 
-notebook 61 min
+notebook 30 min
 </pre>
 </div>
 </div>

@@ -7822,6 +7822,9 @@ a.anchor-link {
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_NUM_THREADS"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"1"</span>      <span class="c1"># the fits run in parallel processes</span>
 <span class="c1"># One instruction set on every machine. The fits still differ slightly between runners (networks.py).</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">OPENBLAS_CORETYPE</span><span class="o">=</span><span class="s2">"Haswell"</span><span class="p">,</span> <span class="n">NUMBA_CPU_NAME</span><span class="o">=</span><span class="s2">"haswell"</span><span class="p">,</span> <span class="n">NUMBA_CPU_FEATURES</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+<span class="c1"># OpenBLAS 0.3.34 (in numpy 2.5.2 and later) can crash with the Haswell kernels on AMD Zen 4 and 5 processors, unless</span>
+<span class="c1"># it is given an L2 size other than 1024 KB (OpenMathLib/OpenBLAS#6021). No effect on other processors.</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_L2_SIZE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"2048"</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">zlib</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
@@ -7929,7 +7932,7 @@ average input after scaling, largest absolute value: 1.9153550180798883e-05
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>processor of this run: AMD EPYC 9V45 96-Core Processor
+<pre>processor of this run: AMD EPYC 9V74 80-Core Processor
 Adam step as used here: {'vrcpps': 1, 'vrsqrtps': 1, 'vdivps': 0, 'vsqrtps': 0}
 </pre>
 </div>

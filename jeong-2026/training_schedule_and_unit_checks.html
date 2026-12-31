@@ -7854,6 +7854,9 @@ the one pinned. SHA-256 of the files read, from Dryad's file list:</p>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_NUM_THREADS"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"1"</span>     <span class="c1"># many small fits run in parallel</span>
 <span class="c1"># One code path in the numerical libraries on every x86 machine, so that the digits do not depend on the processor.</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_CORETYPE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Haswell"</span>
+<span class="c1"># OpenBLAS 0.3.34 (in numpy 2.5.2 and later) can crash with the Haswell kernels on AMD Zen 4 and 5 processors, unless</span>
+<span class="c1"># it is given an L2 size other than 1024 KB (OpenMathLib/OpenBLAS#6021). No effect on other processors.</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_L2_SIZE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"2048"</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"NPY_DISABLE_CPU_FEATURES"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"X86_V4 AVX512_ICL AVX512_SPR"</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
@@ -7986,7 +7989,7 @@ are the last ones of the deposited <code>FI_rank.csv</code>, as LocationRegresso
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>2070 s
+<pre>1039 s
 error (cm) on one fold; step of the best weights and steps taken by the code's schedule:
                  session           units  error code  best  steps  error batches  batches minus code
 #20JUN1-200814-120239_PL without top 20%       20.52  8497   9498          20.92                0.39
@@ -8369,24 +8372,12 @@ the shuffling, and the classifier and the clusterings are repeated.</p>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>all units | methods, weighted: head-entry groups [397, 100, 94], head-withdrawal groups [414, 120]; Type 1 330 (79.7% of HW1), Type 2 39 (32.5% of HW2), largest overlap [np.True_, np.False_]; PL and IL: Type 1 44.3 and 64.0%, Type 2 8.4 and 2.8%
 all units | code: head-entry groups [366, 189], head-withdrawal groups [380, 147, 62]; Type 1 299 (78.7% of HW1), Type 2 94 (63.9% of HW2), largest overlap [np.True_, np.True_]; PL and IL: Type 1 37.7 and 61.7%, Type 2 19.8 and 7.5%
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>without shared | methods, weighted: head-entry groups [292, 107, 96, 81], head-withdrawal groups [405, 171]; Type 1 265 (65.4% of HW1), Type 2 48 (28.1% of HW2), largest overlap [np.True_, np.False_]; PL and IL: Type 1 34.3 and 60.3%, Type 2 11.5 and 2.6%
+without shared | methods, weighted: head-entry groups [292, 107, 96, 81], head-withdrawal groups [405, 171]; Type 1 265 (65.4% of HW1), Type 2 48 (28.1% of HW2), largest overlap [np.True_, np.False_]; PL and IL: Type 1 34.3 and 60.3%, Type 2 11.5 and 2.6%
 without shared | code: head-entry groups [338, 180], head-withdrawal groups [346, 134, 52]; Type 1 271 (78.3% of HW1), Type 2 92 (68.7% of HW2), largest overlap [np.True_, np.True_]; PL and IL: Type 1 34.9 and 62.1%, Type 2 20.6 and 7.3%
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>without low-rate | methods, weighted: head-entry groups [361, 104, 103], head-withdrawal groups [367, 121, 68]; Type 1 288 (78.5% of HW1), Type 2 43 (35.5% of HW2), largest overlap [np.True_, np.True_]; PL and IL: Type 1 41.2 and 61.4%, Type 2 7.4 and 7.3%
+without low-rate | methods, weighted: head-entry groups [361, 104, 103], head-withdrawal groups [367, 121, 68]; Type 1 288 (78.5% of HW1), Type 2 43 (35.5% of HW2), largest overlap [np.True_, np.True_]; PL and IL: Type 1 41.2 and 61.4%, Type 2 7.4 and 7.3%
 without low-rate | code: head-entry groups [334, 170], head-withdrawal groups [356, 131, 55]; Type 1 278 (78.1% of HW1), Type 2 85 (64.9% of HW2), largest overlap [np.True_, np.True_]; PL and IL: Type 1 39.5 and 59.7%, Type 2 19.3 and 7.3%
 
-notebook 43 min
+notebook 22 min
 </pre>
 </div>
 </div>

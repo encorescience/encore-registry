@@ -7839,6 +7839,9 @@ a.anchor-link {
 <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"OPENBLAS_NUM_THREADS"</span><span class="p">,</span> <span class="s2">"OMP_NUM_THREADS"</span><span class="p">,</span> <span class="s2">"MKL_NUM_THREADS"</span><span class="p">):</span>
     <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"1"</span>  <span class="c1"># many small fits run in parallel processes</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_CORETYPE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Haswell"</span>  <span class="c1"># the same rounding on every x86 processor with AVX2</span>
+<span class="c1"># OpenBLAS 0.3.34 (in numpy 2.5.2 and later) can crash with the Haswell kernels on AMD Zen 4 and 5 processors, unless</span>
+<span class="c1"># it is given an L2 size other than 1024 KB (OpenMathLib/OpenBLAS#6021). No effect on other processors.</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_L2_SIZE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"2048"</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
@@ -7896,7 +7899,7 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[1.0 min] 326 natural image runs listed, 228 of them at 60 Hz read
+<pre>[2.2 min] 326 natural image runs listed, 228 of them at 60 Hz read
 </pre>
 </div>
 </div>
@@ -7968,7 +7971,7 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[2.5 min] 56 movies read, 455800 images
+<pre>[4.7 min] 56 movies read, 455800 images
 </pre>
 </div>
 </div>
@@ -7996,7 +7999,7 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[22.2 min] 96 neurons fitted
+<pre>[27.7 min] 96 neurons fitted
 </pre>
 </div>
 </div>
@@ -8139,15 +8142,15 @@ contrast_normalized    2.0     0.0         105.0            85.5
   BWT + center-surround              bwt_cs      0.31   0.346     0.316    0.172      0.115        1.025          0.975         1.048           0.949
 Difference-of-Gaussians                 dog      0.20   0.269     0.250    0.108      0.073        0.797          0.772         0.655           0.596
                  Pixels              pixels      0.17   0.249     0.219    0.098      0.060        0.738          0.677         0.595           0.496
-     Positive threshold        threshold_aa      0.30   0.332     0.303    0.158      0.105        0.983          0.934         0.965           0.863
-     Positive threshold        threshold_ab      0.30   0.335     0.326    0.164      0.127        0.991          1.006         0.998           1.044
+     Positive threshold        threshold_aa      0.30   0.332     0.303    0.159      0.105        0.983          0.934         0.966           0.863
+     Positive threshold        threshold_ab      0.30   0.335     0.326    0.164      0.127        0.990          1.006         0.996           1.044
      Positive threshold        threshold_ba      0.30   0.333     0.317    0.162      0.115        0.987          0.979         0.984           0.950
      Positive threshold        threshold_bb      0.30   0.339     0.330    0.165      0.130        1.003          1.018         1.003           1.069
           Half-squaring     half_squaring_a      0.10   0.248     0.239    0.099      0.065        0.735          0.738         0.602           0.532
           Half-squaring     half_squaring_b      0.10   0.272     0.261    0.115      0.082        0.805          0.804         0.699           0.675
                  Linear              linear      0.09   0.187     0.169    0.063      0.032        0.554          0.522         0.381           0.262
                Logistic         logistic_aa      0.30   0.327     0.307    0.154      0.112        0.969          0.946         0.938           0.925
-               Logistic         logistic_ab      0.30   0.194     0.175    0.068      0.034        0.573          0.539         0.412           0.278
+               Logistic         logistic_ab      0.30   0.194     0.175    0.068      0.034        0.574          0.539         0.413           0.278
                Logistic         logistic_ba      0.30   0.311     0.314    0.140      0.116        0.919          0.968         0.849           0.951
                Logistic         logistic_bb      0.30   0.204     0.179    0.072      0.036        0.602          0.551         0.436           0.293
         Contrast filter     contrast_filter      0.29   0.340     0.324    0.167      0.122        1.007          1.000         1.014           1.000

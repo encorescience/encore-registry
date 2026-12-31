@@ -8019,6 +8019,9 @@ surgery. control-decoding-above-shuffle and fig2f-control-less-accurate need the
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_NUM_THREADS"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"1"</span>     <span class="c1"># many small fits run in parallel</span>
 <span class="c1"># One code path in the numerical libraries on every x86 machine, so that the digits do not depend on the processor.</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_CORETYPE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Haswell"</span>
+<span class="c1"># OpenBLAS 0.3.34 (in numpy 2.5.2 and later) can crash with the Haswell kernels on AMD Zen 4 and 5 processors, unless</span>
+<span class="c1"># it is given an L2 size other than 1024 KB (OpenMathLib/OpenBLAS#6021). No effect on other processors.</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENBLAS_L2_SIZE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"2048"</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"NPY_DISABLE_CPU_FEATURES"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"X86_V4 AVX512_ICL AVX512_SPR"</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
@@ -8057,7 +8060,7 @@ surgery. control-decoding-above-shuffle and fig2f-control-less-accurate need the
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>loaded 40 Lobsterbot and 9 control sessions in 7 s
+<pre>loaded 40 Lobsterbot and 9 control sessions in 4 s
 </pre>
 </div>
 </div>
@@ -8874,13 +8877,7 @@ attack by a 3 s count.</p>
      21AUG4: bins 2.6 to 3.4 s [3, 9, 8, 14], limit 16.4
      21JAN2: bins 2.6 to 3.4 s [2, 0, 0, 2], limit 5.3
      21JAN5: bins 2.6 to 3.4 s [16, 13, 11, 14], limit 23.4
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>(a) from the first lick, 3 s trials (n 715, 0 outside 0 to 6.2 s): bins 2.6 to 3.4 s [21, 33, 376, 166], mean of the other bins 6.8, limit 22.9
+(a) from the first lick, 3 s trials (n 715, 0 outside 0 to 6.2 s): bins 2.6 to 3.4 s [21, 33, 376, 166], mean of the other bins 6.8, limit 22.9
 (b) from the first beam break, 6 s trials (n 1598, 788 outside 0 to 6.2 s): bins 2.6 to 3.4 s [21, 23, 23, 36], mean of the other bins 26.9, limit 68.9
      20JUN1: bins 2.6 to 3.4 s [2, 6, 9, 11], limit 27.3
      21AUG3: bins 2.6 to 3.4 s [1, 2, 1, 3], limit 6.6
@@ -8959,13 +8956,7 @@ readings over the recording sessions are shown.</p>
 <pre>Lobsterbot recording sessions, avoidance: pooled 49.63% of 2313 trials, mean of sessions 47.96% (paper 65.11, tolerance 6.51)
 Lobsterbot recording sessions, escape: pooled 50.37% of 2313 trials, mean of sessions 52.04% (paper 34.89)
 control recording sessions, licking to gate closure: pooled 74.37% of 515 trials, mean of sessions 73.43% (paper 88.96, tolerance 8.90)
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>by rat, avoidance (%): {'20JUN1': np.float64(51.5), '21AUG3': np.float64(44.5), '21AUG4': np.float64(48.6), '21JAN2': np.float64(29.6), '21JAN5': np.float64(63.4)}
+by rat, avoidance (%): {'20JUN1': np.float64(51.5), '21AUG3': np.float64(44.5), '21AUG4': np.float64(48.6), '21JAN2': np.float64(29.6), '21JAN5': np.float64(63.4)}
 </pre>
 </div>
 </div>
@@ -9606,22 +9597,10 @@ size. Nothing here is random.</p>
 <pre>methods, weighted | head entry, beam break | sizes [373, 177, 40, 18, 12, 7, 4, 1]
      cluster 1 (n 373, 59.02%): peak 1.73 at 125 ms, lowest -0.99 at 1975 ms, mean before 0.12, after -0.42, at the event 1.21
      cluster 2 (n 177, 28.01%): peak 4.19 at 725 ms, lowest -0.35 at -575 ms, mean before -0.08, after 2.12, at the event 0.38
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>methods, weighted | head withdrawal | sizes [414, 120, 49, 13, 12, 9, 8, 7]
+methods, weighted | head withdrawal | sizes [414, 120, 49, 13, 12, 9, 8, 7]
      cluster 1 (n 414, 65.51%): peak 1.70 at -25 ms, lowest -0.81 at -525 ms, mean before -0.63, after -0.21, at the event 1.53
      cluster 2 (n 120, 18.99%): peak 1.28 at -825 ms, lowest -0.46 at 1575 ms, mean before 0.96, after -0.18, at the event 0.92
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>methods, unweighted | head entry, first lick | sizes [267, 125, 83, 67, 63, 16, 6, 5]
+methods, unweighted | head entry, first lick | sizes [267, 125, 83, 67, 63, 16, 6, 5]
      cluster 1 (n 267, 42.25%): peak 1.90 at -375 ms, lowest -1.05 at 1225 ms, mean before 0.53, after -0.88, at the event -0.26
      cluster 2 (n 125, 19.78%): peak 1.32 at 775 ms, lowest -0.54 at -1375 ms, mean before -0.18, after 0.78, at the event -0.05
      cluster 3 (n 83, 13.13%): peak 0.35 at -1975 ms, lowest -1.06 at 1525 ms, mean before -0.19, after -0.76, at the event -0.62
@@ -9637,17 +9616,17 @@ size. Nothing here is random.</p>
      cluster 1 (n 306, 48.42%): peak 1.93 at 725 ms, lowest -0.31 at -725 ms, mean before -0.05, after 0.79, at the event 0.22
      cluster 2 (n 192, 30.38%): peak 3.38 at 125 ms, lowest -1.01 at 1475 ms, mean before 0.16, after -0.17, at the event 2.31
      cluster 3 (n 53, 8.39%): peak 0.59 at 675 ms, lowest -0.42 at 1225 ms, mean before -0.05, after -0.12, at the event -0.08
+methods, unweighted | head withdrawal | sizes [288, 143, 118, 45, 18, 13, 6, 1]
+     cluster 1 (n 288, 45.57%): peak 1.69 at -25 ms, lowest -1.02 at -675 ms, mean before -0.82, after -0.27, at the event 1.42
+     cluster 2 (n 143, 22.63%): peak 1.99 at -25 ms, lowest -0.23 at 1575 ms, mean before 0.91, after 0.00, at the event 1.71
+     cluster 3 (n 118, 18.67%): peak 0.39 at 1325 ms, lowest -0.56 at -1975 ms, mean before -0.36, after -0.08, at the event -0.03
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>methods, unweighted | head withdrawal | sizes [288, 143, 118, 45, 18, 13, 6, 1]
-     cluster 1 (n 288, 45.57%): peak 1.69 at -25 ms, lowest -1.02 at -675 ms, mean before -0.82, after -0.27, at the event 1.42
-     cluster 2 (n 143, 22.63%): peak 1.99 at -25 ms, lowest -0.23 at 1575 ms, mean before 0.91, after 0.00, at the event 1.71
-     cluster 3 (n 118, 18.67%): peak 0.39 at 1325 ms, lowest -0.56 at -1975 ms, mean before -0.36, after -0.08, at the event -0.03
-code | head entry, first lick | sizes [366, 189, 41, 10, 10, 7, 6, 3]
+<pre>code | head entry, first lick | sizes [366, 189, 41, 10, 10, 7, 6, 3]
      cluster 1 (n 366, 57.91%): peak 1.27 at -375 ms, lowest -1.04 at 1425 ms, mean before 0.32, after -0.91, at the event -0.44
      cluster 2 (n 189, 29.91%): peak 5.25 at 25 ms, lowest -0.31 at -1675 ms, mean before 0.66, after 1.66, at the event 4.91
 code | head entry, beam break | sizes [260, 171, 166, 12, 10, 5, 5, 3]
@@ -9855,21 +9834,15 @@ The rule is the claims file's: the mean vectors of HE1 and HE2 within 3 sigma in
 speed over 50 ms gap 500 ms: 10 events, 8 sessions, 130 units | main HE1 largest |z| 1.79 (head entry 1.06) | main HE2 largest |z| 7.99 (head entry 9.86) | code's clusters HE1 largest |z| 2.11 (head entry 1.27) | code's clusters HE2 largest |z| 4.61 (head entry 5.25)
 speed over 50 ms gap 1000 ms: 19 events, 12 sessions, 199 units | main HE1 largest |z| 1.42 (head entry 1.06) | main HE2 largest |z| 6.08 (head entry 9.86) | code's clusters HE1 largest |z| 1.58 (head entry 1.27) | code's clusters HE2 largest |z| 2.87 (head entry 5.25)
 speed over 1000 ms gap 0 ms: 11 events, 10 sessions, 167 units | main HE1 largest |z| 1.63 (head entry 1.06) | main HE2 largest |z| 7.49 (head entry 9.86) | code's clusters HE1 largest |z| 2.25 (head entry 1.27) | code's clusters HE2 largest |z| 2.88 (head entry 5.25)
+speed over 1000 ms gap 500 ms: 833 events, 40 sessions, 632 units | main HE1 largest |z| 0.63 (head entry 1.06) | main HE2 largest |z| 0.88 (head entry 9.86) | code's clusters HE1 largest |z| 0.64 (head entry 1.27) | code's clusters HE2 largest |z| 0.64 (head entry 5.25)
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>speed over 1000 ms gap 500 ms: 833 events, 40 sessions, 632 units | main HE1 largest |z| 0.63 (head entry 1.06) | main HE2 largest |z| 0.88 (head entry 9.86) | code's clusters HE1 largest |z| 0.64 (head entry 1.27) | code's clusters HE2 largest |z| 0.64 (head entry 5.25)
-speed over 1000 ms gap 1000 ms: 946 events, 40 sessions, 632 units | main HE1 largest |z| 0.66 (head entry 1.06) | main HE2 largest |z| 0.71 (head entry 9.86) | code's clusters HE1 largest |z| 0.68 (head entry 1.27) | code's clusters HE2 largest |z| 0.61 (head entry 5.25)
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>code's displacement rule : 2536 events, 40 sessions, 632 units | main HE1 largest |z| 0.38 (head entry 1.06) | main HE2 largest |z| 0.31 (head entry 9.86) | code's clusters HE1 largest |z| 0.41 (head entry 1.27) | code's clusters HE2 largest |z| 0.36 (head entry 5.25)
+<pre>speed over 1000 ms gap 1000 ms: 946 events, 40 sessions, 632 units | main HE1 largest |z| 0.66 (head entry 1.06) | main HE2 largest |z| 0.71 (head entry 9.86) | code's clusters HE1 largest |z| 0.68 (head entry 1.27) | code's clusters HE2 largest |z| 0.61 (head entry 5.25)
+code's displacement rule : 2536 events, 40 sessions, 632 units | main HE1 largest |z| 0.38 (head entry 1.06) | main HE2 largest |z| 0.31 (head entry 9.86) | code's clusters HE1 largest |z| 0.41 (head entry 1.27) | code's clusters HE2 largest |z| 0.36 (head entry 5.25)
 </pre>
 </div>
 </div>
@@ -10269,7 +10242,13 @@ code | head entry, first lick: settings that fail none
     12/25: 4 groups, r 1.00 (other -0.19) and 0.96 (other 0.01)
     12/50: 3 groups, r 1.00 (other -0.19) and 0.96 (other 0.01)
     12/75: 3 groups, r 1.00 (other -0.19) and 0.96 (other 0.01)
-code | head withdrawal: settings that fail none
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>code | head withdrawal: settings that fail none
     6/25: 3 groups, r 1.00 (other -0.32) and 1.00 (other -0.32)
     6/50: 3 groups, r 1.00 (other -0.32) and 1.00 (other -0.32)
     6/75: 2 groups, r 1.00 (other -0.32) and 1.00 (other -0.32)
@@ -10407,21 +10386,15 @@ theoretical chance level (50%) and the shuffled dataset (51.62%).</p>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>+0: original 72.39% (SD 11.35), shuffled 48.63% (SD 8.24); diff 23.77, t 9.691, df 39, p 6.184e-12
 +1000: original 72.39% (SD 11.35), shuffled 49.52% (SD 7.82); diff 22.88, t 10.91, df 39, p 2.031e-13
++2000: original 72.39% (SD 11.35), shuffled 51.89% (SD 7.49); diff 20.5, t 10.94, df 39, p 1.9e-13
++3000: original 72.39% (SD 11.35), shuffled 51.31% (SD 8.27); diff 21.08, t 9.627, df 39, p 7.43e-12
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>+2000: original 72.39% (SD 11.35), shuffled 51.89% (SD 7.49); diff 20.5, t 10.94, df 39, p 1.9e-13
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>+3000: original 72.39% (SD 11.35), shuffled 51.31% (SD 8.27); diff 21.08, t 9.627, df 39, p 7.43e-12
-+4000: original 72.39% (SD 11.35), shuffled 50.85% (SD 8.30); diff 21.54, t 9.987, df 39, p 2.654e-12
+<pre>+4000: original 72.39% (SD 11.35), shuffled 50.85% (SD 8.30); diff 21.54, t 9.987, df 39, p 2.654e-12
 </pre>
 </div>
 </div>
@@ -10430,13 +10403,7 @@ theoretical chance level (50%) and the shuffled dataset (51.62%).</p>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>sessions above 50%: 37 of 40 ; against 50%: p 3.4e-15
 by rat: {'20JUN1': 66.5, '21AUG3': 72.7, '21AUG4': 81.1, '21JAN2': 74.8, '21JAN5': 72.1}
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>variant, the deposited vectors (smoothed over the session): original 72.63%, shuffled 48.95%
+variant, the deposited vectors (smoothed over the session): original 72.63%, shuffled 48.95%
 </pre>
 </div>
 </div>
@@ -10490,13 +10457,7 @@ by rat: {'20JUN1': 66.5, '21AUG3': 72.7, '21AUG4': 81.1, '21JAN2': 74.8, '21JAN5
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>+0: PL 72.81% (shuffled 48.19), IL 71.70% (shuffled 49.35); region {F 0.0001126, df (1, 38), p 0.9916}, interaction {F 0.1982, df (1, 38), p 0.6587}
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>+1000: PL 72.81% (shuffled 48.60), IL 71.70% (shuffled 51.05); region {F 0.08, df (1, 38), p 0.7788}, interaction {F 0.6748, df (1, 38), p 0.4165}
++1000: PL 72.81% (shuffled 48.60), IL 71.70% (shuffled 51.05); region {F 0.08, df (1, 38), p 0.7788}, interaction {F 0.6748, df (1, 38), p 0.4165}
 </pre>
 </div>
 </div>
@@ -10511,13 +10472,7 @@ by rat: {'20JUN1': 66.5, '21AUG3': 72.7, '21AUG4': 81.1, '21JAN2': 74.8, '21JAN5
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>+3000: PL 72.81% (shuffled 52.03), IL 71.70% (shuffled 50.11); region {F 0.4213, df (1, 38), p 0.5202}, interaction {F 0.03097, df (1, 38), p 0.8613}
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>+4000: PL 72.81% (shuffled 51.68), IL 71.70% (shuffled 49.46); region {F 0.4921, df (1, 38), p 0.4873}, interaction {F 0.05968, df (1, 38), p 0.8083}
++4000: PL 72.81% (shuffled 51.68), IL 71.70% (shuffled 49.46); region {F 0.4921, df (1, 38), p 0.4873}, interaction {F 0.05968, df (1, 38), p 0.8083}
 </pre>
 </div>
 </div>
@@ -10907,28 +10862,16 @@ above the 0.065 allowed, so none of them matches both values. The importance is 
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>(a) bins together, +0: original 62.49%, shuffled 50.79% (all units 72.39%); diff 11.69, t 5.476, df 39, p 2.761e-06
 (a) bins together, +1000: original 62.98%, shuffled 48.96% (all units 72.39%); diff 14.02, t 6.156, df 39, p 3.143e-07
+(a) bins together, +2000: original 62.87%, shuffled 50.86% (all units 72.39%); diff 12.01, t 5.157, df 39, p 7.618e-06
+(a) bins together, +3000: original 62.88%, shuffled 52.05% (all units 72.39%); diff 10.84, t 5.121, df 39, p 8.53e-06
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>(a) bins together, +2000: original 62.87%, shuffled 50.86% (all units 72.39%); diff 12.01, t 5.157, df 39, p 7.618e-06
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>(a) bins together, +3000: original 62.88%, shuffled 52.05% (all units 72.39%); diff 10.84, t 5.121, df 39, p 8.53e-06
-(a) bins together, +4000: original 63.01%, shuffled 51.92% (all units 72.39%); diff 11.09, t 5.195, df 39, p 6.751e-06
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>(b) each bin, +0: original 63.94%, shuffled 51.12% (all units 72.39%); diff 12.82, t 5.802, df 39, p 9.755e-07
+<pre>(a) bins together, +4000: original 63.01%, shuffled 51.92% (all units 72.39%); diff 11.09, t 5.195, df 39, p 6.751e-06
+(b) each bin, +0: original 63.94%, shuffled 51.12% (all units 72.39%); diff 12.82, t 5.802, df 39, p 9.755e-07
 </pre>
 </div>
 </div>
@@ -10937,20 +10880,8 @@ above the 0.065 allowed, so none of them matches both values. The importance is 
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>(b) each bin, +1000: original 63.34%, shuffled 49.11% (all units 72.39%); diff 14.22, t 5.827, df 39, p 9.01e-07
 (b) each bin, +2000: original 63.45%, shuffled 49.09% (all units 72.39%); diff 14.36, t 6.658, df 39, p 6.337e-08
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>(b) each bin, +3000: original 63.42%, shuffled 51.60% (all units 72.39%); diff 11.82, t 5.539, df 39, p 2.261e-06
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>(b) each bin, +4000: original 63.66%, shuffled 52.60% (all units 72.39%); diff 11.06, t 4.792, df 39, p 2.407e-05
+(b) each bin, +3000: original 63.42%, shuffled 51.60% (all units 72.39%); diff 11.82, t 5.539, df 39, p 2.261e-06
+(b) each bin, +4000: original 63.66%, shuffled 52.60% (all units 72.39%); diff 11.06, t 4.792, df 39, p 2.407e-05
 </pre>
 </div>
 </div>
@@ -11003,7 +10934,7 @@ above the 0.065 allowed, so none of them matches both values. The importance is 
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>travel distance over 40 Lobsterbot sessions: mean 229.6 m (SD 27.9), range 175.3 to 298.3
 
-notebook 3.1 min
+notebook 1.6 min
 </pre>
 </div>
 </div>
