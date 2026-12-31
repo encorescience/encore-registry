@@ -22,7 +22,9 @@
 # .xlsx files, which hold subjects' values or the hand-made lists of ICA components. The folder also
 # holds later files by other people, which are not the paper's and were not opened.
 # The script of Figure 6 has the patients' disease durations and post-error theta differences typed
-# into it, so the reader saw them. Nothing was computed from them and no value here comes from them.
+# into it, so the reader saw them. Nothing was computed from them and no value here comes from them,
+# except that the check of this file compared the theta values with their own mean, to see how the code
+# filled in missing participants (see fig3j-cue-conflict-theta, Groups). No correlation was computed.
 # No script makes the reaction times and error rates of Figure 1; only a spreadsheet holds them.
 #
 # Data the paper used: 28 people with Parkinson's disease (PD; 17 male, 11 female, 69.8 years) and
@@ -52,9 +54,11 @@
 #
 # Where the Methods and the code disagree (the Methods are followed, the code is a variant):
 #   - Wavelet cycles rise from 3 to 8 in the Methods, from 3 to 10 in the Step2 scripts.
-#   - Epochs are -2000 to 2000 ms in the Methods, -1500 to 5000 ms in Step1_CC_PreProcess_TASK.m.
+#   - Epochs are -2000 to 2000 ms in the Methods, -1500 to 5000 ms in Step1_CC_PreProcess_TASK.m, which
+#     also cuts epochs around the feedback and the stimuli of the test phase and cleans all together.
 #   - The baseline is -300 to -200 ms before the cue; Step2_CC_PostCorrectError_Process.m uses -500 to
-#     -200 ms for the post-error analysis.
+#     -200 ms for the post-error analysis, and there only cues answered correctly. For the ERPs the
+#     Methods give no baseline, so there the code is followed (fig6c-post-error-erp).
 #   - Average reference comes after the ICA in the Methods, before it in APPLE_PDDys_CC.m.
 #   - The Methods list visit number as a factor of the ANOVAs; anova_rm.m has none, and the printed
 #     degrees of freedom (1, 54) are those of the ANOVA without it. That ANOVA is used throughout and
@@ -337,8 +341,9 @@ claims:
     Reproduced when none of the three effects is found; not reproduced when any is. ERP measure, used by
     all ERP claims: the preprocessed data at Cz, low-pass filtered at 20 Hz (Methods; 0.1 Hz is the
     high-pass of the recording), averaged over the trials of a condition; the baseline, which the
-    Methods do not give, is -300 to -200 ms before the event the ERP is locked to (Step2 scripts); the
-    amplitude is the absolute difference between the means in windows of ±25 ms around the two
+    Methods do not give, is -300 to -200 ms before the event the ERP is locked to
+    (Step2_CC_PostProcess_Cue_Resp.m and Step2_CC_PostProcess_CORRECT_Trials.m; the post-error ERPs
+    have their own, see fig6c-post-error-erp); the amplitude is the absolute difference between the means in windows of ±25 ms around the two
     named latencies (Figures3_6_ALL_ERPs_Amplitude_Statistics.m), here 195 and 315 ms. The legend of
     Figure 3C says that the analyses "revealed elevated response to cues in PD", against the text
     and its statistics; the text is followed, and the direction of the group difference is reported.
@@ -386,7 +391,7 @@ claims:
     reproduced when one group does. Open: how labels are permuted within participants, as the Methods
     speak only of group labels. The readings are (a) swapping the two conditions within a
     participant, the exchange a paired test allows; (b) Run_Thresh_2D.m, which shuffles the
-    condition labels over all maps before a paired test.
+    condition labels over the first 50 of the 56 maps before a paired test.
   depends_on:
   - fig3f-cue-theta-alpha-attenuated
 - id: fig3j-cue-conflict-theta
@@ -407,14 +412,18 @@ claims:
     second session of PD participant 824 bad EEG, which the paper does not mention. It is read as the
     OFF session: Figure2_SFFT_TOPO.m gives session 1 for this participant in both states, and only with
     session 1 as ON does its list have the 14 patients ON first of the Methods. The state is to be checked
-    against the dataset's own labels. The degrees of freedom need 28 PD in each state, so for the
+    against the dataset's own labels, as the code also points the other way. The 28 theta differences
+    typed into Figure6_PostError_ERP_TF_TOPO_Corr.m for PD ON hold two equal values (places 23 and 26)
+    that are the mean of the other 26, so two participants were filled in with the group mean; in the
+    order of the scripts' list of participants, place 23 is 824. The degrees of freedom need 28 PD in each state, so for the
     state without a usable session the readings are (a) the participant's cell means are replaced by
     the mean of the PD group in that state (the POWER_ROI_Statistics scripts); (b) the first session
     stands for both states (a comment of Step2_CC_PostProcess_Cue_Resp.m, and Figure2_SFFT_TOPO.m).
     Leaving the participant out is a variant.
 
     Preprocessing (Methods, EEG Recording and Preprocessing): remove FT9, FT10, TP9 and TP10; epoch
-    around stimulus onset, -2000 to 2000 ms; re-create CPz; find bad channels and epochs with FASTER and
+    around the onset of the training cues, -2000 to 2000 ms (the code cleans these together with epochs
+    around feedback and test stimuli, a variant, as the z-scores below depend on the set); re-create CPz; find bad channels and epochs with FASTER and
     pop_rejchan, interpolate the channels and reject the epochs; remove eye blinks after ICA; average
     reference. From APPLE_PDDys_CC.m, where the Methods are open: channels flagged by FASTER (variance or
     Hurst exponent, |z| > 3, with FCz as reference) or by pop_rejchan are interpolated by
@@ -529,8 +538,10 @@ claims:
     n: 28 PD and 28 controls
   criterion: The cluster test of fig3f-cue-theta-alpha-attenuated on response-locked maps of correct
     trials, the average of the congruent and incongruent dB maps (Figure 4 legend;
-    Figure4_Resp_CORRECT_ERPs_TF_TOPO.m), with the pre-cue baseline. Reproduced when significant clusters
-    in which controls exceed PD include points within 4 to 8 Hz and points within 9 to 12 Hz;
+    Figure4_Resp_CORRECT_ERPs_TF_TOPO.m), with the pre-cue baseline. For all response-locked maps, the
+    epochs of the Methods end 2000 ms after the cue, so they do not hold the 1000 ms after a response
+    later than 1000 ms; the data are then taken on to 5000 ms after the cue, as in the code. The region
+    of theta ends at 50 ms and is not affected by this. Reproduced when significant clusters in which controls exceed PD include points within 4 to 8 Hz and points within 9 to 12 Hz;
     partially reproduced when this holds for one band.
   depends_on:
   - fig3f-cue-theta-alpha-attenuated
@@ -737,7 +748,9 @@ claims:
     Figures3_6_ALL_ERPs_Amplitude_Statistics.m). Reproduced when, under one of them, the main effect
     of post-error has p < 0.05 and neither the group effect nor the interaction is found at 0.05;
     partially reproduced when the main effect comes with one of the others. The direction is not
-    stated and is reported. The code's baseline here is -500 to -200 ms, a variant.
+    stated and is reported. The baseline is -500 to -200 ms before the response, as
+    Step2_CC_PostCorrectError_Process.m has it for these ERPs, since the Methods give none for ERPs; the
+    -300 to -200 ms of the other ERP claims is a variant.
   depends_on:
   - fig3c-cue-erp-no-effects
   - fig6e-post-error-theta
@@ -758,7 +771,7 @@ claims:
     (a) the previous response among the epochs kept after cleaning, passing over rejected epochs and
     trials without a response, as Step2_CC_PostCorrectError_Process.m does; (b) the trial shown just
     before in the task. The baseline is that of the Methods, -300 to -200 ms before the cue; the code's
-    -500 to -200 ms is a variant. Reproduced when the main effect of post-error has p < 0.05. The paper
+    -500 to -200 ms, over cues answered correctly only, is a variant. Reproduced when the main effect of post-error has p < 0.05. The paper
     does not state its direction, which is reported. Participants without a post-error trial are treated
     as in fig5f-error-theta.
   depends_on:
@@ -822,7 +835,9 @@ claims:
   criterion: >-
     Spearman correlation (Figure6_PostError_ERP_TF_TOPO_Corr.m; the paper prints rho) over the 28 PD ON
     medication between years since diagnosis (Table 1) and region theta of fig6e-post-error-theta,
-    post-error minus post-correct. Reproduced when rho is positive with p < 0.05 and rounds to 0.4
+    post-error minus post-correct. The code filled in two participants with the group mean
+    (fig3j-cue-conflict-theta, Groups), so participants without a value are filled in the same way, and
+    the correlation without them is a variant. Reproduced when rho is positive with p < 0.05 and rounds to 0.4
     (tolerance 0.05, the rounding of one printed decimal); partially reproduced when it is positive with
     p < 0.05 but outside the tolerance; not reproduced otherwise.
   depends_on:
@@ -897,11 +912,29 @@ claims:
     sounder test. Both readings for participant 824 in fig3j-cue-conflict-theta are run; when they
     disagree, (a), that of the script, is adopted. Reproduced when none of the six effects is found; not reproduced when any is. The
     legend of Figure 8C also reports no main effect of condition for the error contrast, against the
-    effect of errors in Figures 5F and 7C; this effect is reported and not judged.
+    effect of errors in Figures 5F and 7C; that is judged in fig8abc-condition-effects.
   depends_on:
   - fig3j-cue-conflict-theta
   - fig4j-response-conflict-theta
   - fig5f-error-theta
+- id: fig8abc-condition-effects
+  statement: Across PD patients ON and OFF medication, theta power showed a main effect of condition for cue
+    conflict and response conflict, but not for the error contrast.
+  source: Figure 8A to 8C legend
+  quote: Cue- and response-related conflict tasks had significant effects for condition only. C) There were
+    no main effects or interaction effects for the error contrast.
+  statistics:
+  - about: cue conflict and response conflict contrasts
+    test: ANOVA, main effect of condition
+    p: 0.05
+    p_relation: "<"
+    n: 28 PD, ON and OFF
+  criterion: The three ANOVAs of fig8abc-no-medication-effect, ON and OFF as the code enters them, with the
+    same rule for participant 824. Reproduced when the main effect of condition has p < 0.05 for cue
+    conflict and for response conflict and is not found at 0.05 for the error contrast; partially
+    reproduced when two of the three outcomes agree. The legend gives no direction, which is reported.
+  depends_on:
+  - fig8abc-no-medication-effect
 - id: fig8d-post-error-on-against-off
   statement: Post-error theta power was specifically lower in PD patients ON medication than OFF.
   source: Figure 8D legend; Results, Boundary Conditions
@@ -1005,7 +1038,7 @@ claims:
     with the OFF session for the participant without rest ON. Linear SVM (fitcsvm defaults), 500
     repeats, each holding out one random PD and one random control and training on the other 27 of
     each; features z-scored with the training mean and SD of both groups together. Accuracy is the mean
-    over repeats. The seed is not given and cannot matter at 500 repeats beyond about two points. Two
+    over repeats. The seed is not given; at 500 repeats the standard error of an accuracy is about two points. Two
     readings of the numbers: (a) sensitivity is the share of PD classified as PD (69) and
     specificity that of controls (72), as in the Results; (b) the two are the other way round, as the
     Abstract prints a specificity of 69% and a sensitivity of 72%, and Classify_Scalars.m as deposited
@@ -1066,7 +1099,11 @@ claims:
     procedure, medication status and feature details
   criterion: >-
     The supplement was not supplied, so the accuracies of Figure S2 are not known. The variants are those the
-    Methods list, one change at a time from fig9-combined-classification: LASSO in place of SVM; 5-fold,
+    Methods list, one change at a time from fig9-combined-classification: LASSO in place of SVM (lasso defaults on the
+    0 and 1 labels; class 1 when the weighted sum of the z-scored features, without the intercept, is
+    above 0; the penalty is the first in MATLAB's ascending order with the best accuracy on a held-out
+    validation set as large as the test set, and the accuracy is that on the test set, from
+    Classify_Scalars_LASSO.m); 5-fold,
     10-fold, and leave-one-out with the matched control held out together with each patient, where 5-fold
     and 10-fold hold out 20% and 10% of each group at random in each of 500 repeats
     (Classify_Scalars_SVM.m); OFF in place of ON; the conflict or error condition alone in place of
@@ -1078,3 +1115,49 @@ claims:
     PD_CONFLICT_VARS.xlsx; without them it is left out and this is said.
   depends_on:
   - fig9-combined-classification
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and against the scripts in "Scripts used in manuscript" at the paper's link.
+    No recording, .mat or .xlsx file was opened. The later files by other people in the shared folder were
+    listed by name only.
+  - fig6c-post-error-erp, criterion. The baseline of -300 to -200 ms was the main one and the code's -500 to
+    -200 ms a variant. The Methods give no baseline for ERPs, so the code settles it, and its script for
+    these trials uses -500 to -200 ms before the response. Swapped, and the header and
+    fig3c-cue-erp-no-effects made to agree.
+  - fig3j-cue-conflict-theta, criterion. The bad session of participant 824 was read as OFF only. Two of
+    the PD ON values typed into the script of Figure 6 are the mean of the other 26, one of them at the
+    place of 824, which suggests the bad session may be ON. Added; the state is still to be taken from
+    the dataset's labels and both readings stand.
+  - fig3j-cue-conflict-theta, criterion, and header. The code cleans the training cue epochs together with
+    feedback and test phase epochs, which changes the z-scores that reject channels and epochs. Added as
+    a variant; the epochs of the Methods are around the stimulus.
+  - fig3gh-cue-conflict-theta-both-groups, criterion. The code's shuffle covers the first 50 maps, not all.
+  - fig4f-response-theta-alpha-attenuated, criterion. The epochs of the Methods cannot hold 1000 ms after a
+    late response (deadline 1500 ms for five participants); the longer epochs of the code are now named for
+    the response-locked maps.
+  - fig6e-post-error-theta, criterion. The code's baseline variant also uses only cues answered correctly.
+    Added.
+  - fig6g-post-error-theta-disease-duration, criterion. Said how participants without a value enter, as the
+    code's own list holds two filled in with the group mean.
+  - fig8abc-condition-effects. Added. The legend of Figure 8 reports the effects of condition in panels A to
+    C and no claim tested them; the note in fig8abc-no-medication-effect now points to it.
+  - fig9-combined-classification, criterion. The seed was said not to matter beyond about two points; two
+    points is the standard error at 500 repeats, so larger differences can occur.
+  - figs2-classification-robust, criterion. How the LASSO penalty is chosen and how it predicts were not
+    said; added from Classify_Scalars_LASSO.m.
+  - Open. Which session of participant 824 is ON cannot be settled from the paper or the scripts read.
+  - Open. The paper does not say how reaction times are summarised, which trials enter, or the denominator
+    of the error rate; the criteria name the readings.
+  - Open. The blink components were picked by hand; the two automatic rules of the code stand in for them.
+  - Open. The supplement was not supplied, so figs1-itpc-reduced-to-responses and
+    figs2-classification-robust rest on the main text and the code.
+  - Open. The paper contradicts itself on the cue ERP (Figure 3C legend against the text), the latencies
+    of the post-error ERP (Results against the Figure 6C legend), and sensitivity against specificity
+    (Abstract against the Results). The criteria say how each is handled.
+  - Open. "Few", "similar", "central" and "highly stable" have no measure in the paper; the criteria of
+    fig3m-cue-conflict-topography, fig4m-response-conflict-topography, fig5g-error-topography,
+    fig6f-post-error-topography and figs2-classification-robust use the reader's readings and say so.
