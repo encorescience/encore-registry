@@ -11,7 +11,12 @@
 #
 # Code read. OSF project unhzm (https://osf.io/unhzm), files dated 2022-12-26, no version tag. Read:
 # analysis_info.md and the Python scripts in eeg.zip, eeg-dcnn.zip, eeg-model.zip, dcnn-model.zip,
-# plot.zip and pre.zip. The archives also hold derived results (.h5, .txt, images); none was opened.
+# plot.zip and pre.zip. The archives also hold derived results (.h5, .txt, images); the reader opened
+# none. The checker listed models.zip (model RDMs, not used in the paper) and figures.zip as well, and
+# looked at the authors' result images in plot.zip and figures.zip, but at no .h5 or .txt result.
+# Those in plot/eeg/decoding/tbt_results match Figure 2A, so the deposited decoding and plotting
+# scripts are those of Figure 2A. Those in plot/eeg-dcnn (2021-03 and 2022-09, both parameter sets)
+# do NOT match Figure 4A or 4B, so the deposited similarity results are not those of the paper.
 # EEGdata.zip (2.2 GB, by its name and by eeg/decoding.py the authors' preprocessed epochs) was not
 # downloaded. stimuli.zip holds 450 images (150 f, 150 u, 150 s); only its file list was seen.
 # NOT deposited, though analysis_info.md lists it: the dcnn/ folder, which held the scripts that
@@ -46,10 +51,13 @@
 #      settles the rest: one-sided tests (greater); the printed level (0.01 for decoding, 0.05 for
 #      similarity) is the threshold per time point, and the cluster-level threshold is 0.05; the
 #      permutation shuffles the participants' values with the chance values, independently at each
-#      time point; clusters under 2 bins (time courses) or 4 bins (matrices) are dropped. Two face
+#      time point; clusters are not formed anew in a permutation, the sum of t is taken over the bins
+#      of each observed cluster and the largest of these sums is kept (NeuroRA stuff.py,
+#      clusterbased_permutation_1d_1samp_1sided and _2d_); clusters under 2 bins (time courses) or 4 bins (matrices) are dropped. Two face
 #      conditions are compared by the same test on the difference of accuracies against zero.
-#      Time courses are tested over all 100 bins with results shown from 0 ms; matrices over 0 to
-#      1500 ms.
+#      Decoding time courses are tested over all 100 bins with results shown from 0 ms
+#      (plot_tbt_accs_3curves_nel.py); similarity time courses (plot_corrs_valid_tbyt_ly16.py, which
+#      applies this test to layer 16) and all matrices are tested over 0 to 1500 ms.
 #   M5 EEG RDMs (Methods, EEG RDMs). 9 x 9, the decoding accuracy (M2, M3) of each of the 36 pairs of
 #      conditions as dissimilarity, zero diagonal, per bin or per pair of bins.
 #   M6 Model activations (Methods, DCNN models to Modified DCNN RDMs). The 450 images through
@@ -57,7 +65,9 @@
 #      numbered and pooled as in Figure S1A. For repeats, each image's activation vector (before
 #      PCA) is changed by Equation 1 (Fatigue) or Equation 2 (Sharpening, theta 0.5 for immediate and
 #      0.05 for delayed); then PCA keeping components for over 95% of the variance; then 1 minus
-#      Pearson r between all vectors, a 1350 x 1350 RDM per layer, network and model.
+#      Pearson r between all vectors, a 1350 x 1350 RDM per layer, network and model. The flattened
+#      text garbles Equation 1. In the article's MathML the factor on the i-th largest activation is
+#      1 - alpha + (i - 1) alpha / (beta n) for i from 1 to beta n, and 1 beyond.
 #   M7 Similarity (Methods, RSA between EEG and DCNNs). The 1350 x 1350 RDM averaged within blocks to
 #      9 x 9 (every cell of a 150 x 150 block, diagonal then set to zero, in the code); Spearman
 #      correlation of the 36 upper cells with the EEG RDM, per participant. Valid similarity is the
@@ -74,10 +84,12 @@
 #   V1 Decoding iterations: 100 in the Methods, 10 in eeg/decoding.py.
 #   V2 SVM tolerance: 1e-3 in the Methods, 1e-4 in NeuroRA.
 #   V3 Permutations: 5000 in the Methods, 1000 in the plotting scripts.
-#   V4 Figure 4A: the legend names the cluster test at p < 0.05. The scripts that draw it
+#   V4 Figure 4A: the legend names the cluster test at p < 0.05. The deposited scripts for this plot
 #      (plot/eeg-dcnn/plot_corrs_valid_fatigure_hotmap.py and plot_corrs_valid_sharpening_hotmap.py)
 #      use a two-sided paired t-test per bin at p < 0.05 with t > 0, with no cluster correction, on
 #      similarities first smoothed over five bins (in place, so later bins use smoothed values).
+#      Their deposited output is not the published Figure 4A (above), so whether the published
+#      intervals were found this way is not known.
 #
 # DETAILS LEFT OPEN, with the readings the paper allows. Each is a deviation to record.
 #   O1 ICA. Neither the algorithm, the rule for choosing components, nor their number is given.
@@ -99,25 +111,32 @@
 #      coefficient 0.5 (immediate) or 0.05 (delayed); (b) by symbol, coefficient 0.9 and
 #      proportion 0.5 or 0.05. The sentences explain the meaning, so (a) is the better supported.
 #   O6 The node count in Equations 1 and 2. Readings: (a) nodes with nonzero activation, as Modified
-#      DCNN RDMs says for Fatigue; (b) all n nodes, as the equations are written.
+#      DCNN RDMs says for Fatigue; (b) all n nodes, as the equations are written. Methods,
+#      Repetition suppression simulations, paragraph 4, shows both models on "30 active nodes"
+#      (Figure 1E), so (a) is the better supported for both.
 #   O7 PCA. Readings: (a) fitted once on the 1350 vectors of a layer, network and model; (b) fitted on
 #      the 450 original vectors and applied to the modified ones; (c) fitted per presentation
 #      condition. "Then, we input these vectors into PCA" best supports (a).
 #   O8 Layer output before or after the ReLU, for layers 2 to 14. Equation 1 orders activations down to
 #      zero, which supports after the ReLU. Layer 16 has no ReLU in VGG-16, and how its negative
-#      values are ranked is not said. Readings for layer 16: (a) by signed value; (b) by absolute
-#      value, as the drawing scripts in plot/dcnn/activation_demo do.
+#      values are ranked is not said. Readings for layer 16: (a) by signed value, as Equation 1
+#      orders the activations; (b) by absolute value. The scripts in plot/dcnn/activation_demo rank
+#      absolute values, but of layer 16's PCA components for a drawing, not of the activations
+#      before PCA that the Methods modify, so they support (b) only weakly.
 #   O9 VGG-Face weights (which port), image resizing and normalisation, and the random initialisation
 #      and seed of the untrained network, or whether several were averaged. Not given. The port of
 #      the cited VGG-Face with its own preprocessing, and the framework's default initialisation, are
 #      standard choices; the result is to be shown for several seeds, as the baseline depends on
-#      them. The claim layer2-pca-307 checks the choice.
+#      them. The claim layer2-pca-307 checks the choice of weights and images, not the untrained
+#      network. For a claim of absence the outcome is taken from one seed fixed before the analysis,
+#      the others being shown (the reader's rule, not the paper's).
 #   O10 Smoothing of similarities for Figure 4A. The paper mentions none; the scripts do it (V4).
 #      Readings: (a) not smoothed; (b) smoothed over five bins; each followed by the M4 test.
 #   O11 Parameter sets. eeg-dcnn/ has two sets of modified RDMs, "fatigue" and "fatigue_3faces" (and
 #      likewise for sharpening), whose parameters are in the scripts not deposited. The Methods give
 #      one set of values for all three face types, which is followed. The script for Figure 4B
-#      (plot_corrs_valid_ct_ly16.py) uses the set without "_3faces".
+#      (plot_corrs_valid_ct_ly16.py) uses the set without "_3faces". Neither set's deposited images
+#      match the published Figure 4, so neither can be taken as the paper's.
 #   Random seeds are not given; any fixed seed is a standard choice.
 schema_version: 2
 paper: doi:10.1016/j.isci.2023.108501
@@ -434,8 +453,9 @@ claims:
     the three presentation pairs; partially reproduced when it is for one or two pairs. Open
     details O1 to O4; variants V1 to V3.
 - id: suppression-diminishes-with-delay
-  statement: The repetition effect in the EEG weakens as the interval between repeats grows; after
-    several trials the response to a repeated image is closer to that of its first presentation.
+  statement: The repetition suppression effect in the EEG weakens as the interval between repetitions
+    grows; when a face image is repeated after several trials, its neural representation is more
+    similar to that of the initial presentation.
   source: Results, Facial repetition suppression in human brains, paragraph 5; Figure 2
   quote: This suppression effect diminished as the interval between repetitions increased.
     Consequently, when the same face image was repeatedly shown after several trials, the neural
@@ -600,7 +620,8 @@ claims:
   inferred: Read from Figure 4A, where layers 6 and 8 have no outline, and from the Results' list of
     significant layers, which leaves them out. No sentence states the absence.
   criterion: A claim of absence, judged on the paper's test. As fig4a-fatigue-layer16, at layers 6 and
-    8, from 0 to 1500 ms, unsmoothed (O10 a) and by the better supported readings of O5 and O7.
+    8, from 0 to 1500 ms, on decoding accuracies smoothed as in the code (O3 a), similarities
+    unsmoothed (O10 a), and by the better supported readings of O5, O6 and O7 (a in each).
     Reproduced when neither layer has a significant cluster; not reproduced when either has. The
     largest mean valid similarity is given either way, and the other readings and V4 are shown.
   data: with_inputs
@@ -629,7 +650,7 @@ claims:
   criterion: Valid similarity per bin for the Sharpening model at the eight even layers (M1, M2, M5 to
     M7), tested against zero (M4, 0.05) from 0 to 1500 ms. The claim has two parts, (i) the seven
     layers other than 8 have no significant cluster, a claim of absence judged on this test
-    unsmoothed (O10 a); (ii) layer 8 meets rule W. Reproduced when both hold; partially reproduced
+    with O3 a, O6 a, O7 a, O8 a and O10 a; (ii) layer 8 meets rule W. Reproduced when both hold; partially reproduced
     when (i) holds and (ii) does not; not reproduced when (i) fails. Open details O1 to O3 and O6 to
     O11; variants V1 to V4.
   data: with_inputs
@@ -700,3 +721,25 @@ claims:
   - fig4a-fatigue-layers-10-12
   - fig4a-fatigue-none-layers-6-8
   - fig4a-sharpening-almost-none
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, code read. models.zip and figures.zip are in the deposit but were not mentioned; added. The authors' result images were compared with the published figures. Those for Figure 2A match, those for Figure 4A and 4B do not, in either parameter set; now stated, because it bears on how far the code can settle the Figure 4 methods.
+  - Header, M4. The code keeps the observed clusters fixed in every permutation and takes the largest sum of t over them; the file did not say so, and forming clusters anew would give another null distribution. Added from NeuroRA 1.1.6.4.
+  - Header, M4. The file said all time courses are tested over all 100 bins. That holds for decoding; the script that applies the cluster test to the similarity time course (plot_corrs_valid_tbyt_ly16.py) tests 0 to 1500 ms. Corrected.
+  - Header, M6. Equation 1 is garbled in the flattened text (the fraction is lost). Written out from the article's MathML.
+  - Header, V4 and O11. V4 said the deposited scripts draw Figure 4A; their deposited output is not the published figure, so this is now said in both places.
+  - Header, O6. Evidence for reading (a) added, the "30 active nodes" of Figure 1E for both models (Methods, Repetition suppression simulations, paragraph 4).
+  - Header, O8. The file cited the drawing scripts as ranking layer 16 by absolute value; they rank PCA components, not the activations before PCA. Corrected, and reading (a) named as following Equation 1.
+  - Header, O9. layer2-pca-307 was said to check the whole choice; it cannot check the untrained network. A rule for the seed in claims of absence added and named as the reader's.
+  - suppression-diminishes-with-delay, statement. "Response" replaced by the paper's "neural representation", since the paper measures decoding and not response size.
+  - fig4a-fatigue-none-layers-6-8, criterion. A claim of absence needs one fixed test, but the readings of O3 and O6 were not fixed; now O3 a and O6 a.
+  - fig4a-sharpening-almost-none, criterion. The same for part (i); readings of O3, O6, O7 and O8 now fixed.
+  - Checked, no change. All onsets, offsets and p-values against the Results and legends; the figure readings (scrambled offset near 1060 ms, no squares for unfamiliar and scrambled faces in New vs. Delayed, no outline at layers 6 and 8, the Figure 4B clusters) against the published images; the scripts and NeuroRA defaults cited in M2 to M7 and V1 to V4. The stronger effect for familiar faces (Results, paragraph 5; Discussion, paragraph 2) has no claim of its own, being covered by fig2a-new-immediate-familiar-over-unfamiliar, fig2a-new-immediate-faces-over-scrambled and fig2b-familiar-more-substantial.
+  - Open. The Results give 1500 ms as the end of scrambled New vs. Immediate decoding and Figure 2A about 1060 ms. The paper does not settle it; both readings stay in fig2a-new-immediate-scrambled.
+  - Open. The scripts that modify the networks are not deposited and the deposited similarity results are not those of Figure 4, so O5 to O11 cannot be settled from the code. Outcomes of the Figure 4 claims will rest on assumptions.
+  - Open. The Methods state 100 decoding iterations and 5000 permutations, while the deposited scripts, whose images match Figure 2A, use 10 and 1000. The Methods are followed, V1 and V3 are shown.
+  - Open. Rule W, the diagonal span in fig4b-fatigue-layer16-extensive, and the counts used for "pronounced", "minimal", "substantial" and "weak" are the reader's, as the paper gives no measure.
