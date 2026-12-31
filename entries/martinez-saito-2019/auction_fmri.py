@@ -3,7 +3,9 @@
 Preprocessing (paper, Preprocessing): the paper's own realignment parameters (sourcedata/*/func/*_movepars.tsv),
 field-map unwarping, slice timing to TR/2, coregistration to the T1, SPM's own normalization of the T1 (the y_
 deformation fields in sourcedata/), 8 mm smoothing, 128 s high-pass. Realignment, unwarping and normalization are
-combined in one cubic B-spline interpolation, after slice timing.
+combined in one cubic B-spline interpolation, after slice timing. The paper lists slice timing after realignment and
+unwarping, and a bias-field correction of the EPI, which is left out here.
+Event times are in scanner time (auction.scan_clock).
 First level: SPM's canonical HRF, stick events, AR(1) plus white noise by pooled ReML.
 Group level: one-sample t tests, random-field FWE thresholds, clusters with 18-connectivity.
 """
@@ -402,20 +404,28 @@ def coords(mask):
     return np.argwhere(mask) @ GRID[:3, :3].T + GRID[:3, 3]
 
 
-def clock_check(Y, brain, mp, first, V, lags=range(-8, 9)):
-    """Shift (in volumes) of the slider-moving period that best fits the left hand area, for the run and its halves.
+OCCIPITAL = ("OCP", "Calc", "LiG", "IOG", "OFuG")  # visual cortex, for the clock check
 
-    The period is a boxcar from the first button press to the confirming one. If the log and the images share a
-    clock through the run, the best shift stays near 0 in both halves."""
-    y = Y[:, np.linalg.norm(coords(brain) - HAND, axis=1) <= 10].mean(1).astype(float); n = len(y)
-    m = mp - mp.mean(0); N = np.column_stack([m / m.std(0), np.ones(n), dct_basis(n)])
-    v = V[V.won & V.confirm.notna()]; on = v["first"].fillna(v.t_scale); dur = (v.confirm - on).clip(lower=0.1); out = []
-    X = {k: regressor(on + k * TR, 1.0, first, n, dur) for k in lags}
-    for s in (slice(0, n), slice(0, n // 2), slice(n // 2, n)):
-        q = np.linalg.qr(N[s])[0]; r = y[s] - q @ (q.T @ y[s]); c = {}
-        for k, x in X.items():
-            x = x[s] - q @ (q.T @ x[s]); c[k] = x @ r / np.sqrt((x @ x) * (r @ r))
-        b = max(c, key=c.get); out.append((b, round(float(c[b]), 2), round(float(c[0]), 2)))
+
+def clock_check(Y, brain, lab, names, mp, first, V, lags=np.arange(-2.5, 2.01, 0.25)):
+    """Shift of the logged times (in volumes) that best fits visual cortex and the left hand area, for the run and its halves.
+
+    Visual cortex: boxcars of the four screens (market 5 s, lottery 2 s, slider to confirming press, outcome 6 s). Hand area:
+    a boxcar from the first button press to the confirming one. An offset between the log and the images, such as a volume
+    that was dropped, would move both alike, and a clock that runs slow would move the second half against the first."""
+    n = len(Y); L = lab[brain]; m = mp - mp.mean(0); N = np.column_stack([m / m.std(0), np.ones(n), dct_basis(n)]); out = {}
+    occ = np.isin(L, [i for i, k in names.items() if any(c in k.split() for c in OCCIPITAL)])
+    v = V[V.won & V.confirm.notna()]; on = v["first"].fillna(v.t_scale); l, o = V[V.t_lot.notna()], V[V.t_out.notna()]
+    ev = {"visual": (occ, [(V.t_market, 5.0), (l.t_lot, 2.0), (v.t_scale, (v.confirm - v.t_scale).clip(lower=0.1)), (o.t_out, 6.0)]),
+          "hand": (np.linalg.norm(coords(brain) - HAND, axis=1) <= 10, [(on, (v.confirm - on).clip(lower=0.1))])}
+    for r, (sel, E) in ev.items():
+        y = Y[:, sel].mean(1).astype(float); X = [np.column_stack([regressor(a + k * TR, 1.0, first, n, d) for a, d in E]) for k in lags]
+        for h, s in (("run", slice(0, n)), ("half 1", slice(0, n // 2)), ("half 2", slice(n // 2, n))):
+            q = np.linalg.qr(N[s])[0]; yy = y[s] - q @ (q.T @ y[s]); c = []
+            for x in X:
+                x = x[s] - q @ (q.T @ x[s]); b = np.linalg.lstsq(x, yy, rcond=None)[0]
+                c.append(1 - ((yy - x @ b) ** 2).sum() / (yy @ yy) if len(b) > 1 or b[0] > 0 else 0.0)  # a hand response must be positive
+            i = int(np.argmax(c)); out[f"{r}, {h}"] = float(lags[i]); out[f"{r}, {h}, R2"] = float(c[i])
     return out
 
 
@@ -428,18 +438,13 @@ def readout_test(files, sub, readouts=(-0.045, -0.030, -0.015, 0.0, 0.015, 0.030
     return sub, {t: coregister(a, t1.affine, ndi.map_coordinates(mean, [g[0], g[1] + fm * t, g[2]], order=1), M1, seps=(4,))[2] for t in readouts}
 
 
-def analyse(files, V, brain, Y=None, variants=True):
+def analyse(fl, V, rep, variants=True):
     """All first-level models of one subject. V: update rule -> table of trials with the model variables.
 
     Heights are raw. A z-score with one mean and SD for all subjects (P3) then only rescales every subject alike, and
-    a z-score within subject (P4) multiplies the subject's beta by the SD of its modulator, kept in `sd`.
+    a z-score within subject (P4) multiplies the subject's beta by the SD of its modulator, from the moments kept in `sd`.
     """
-    sub = V["M1"]["sub"].iloc[0]
-    Y, ok, mp, idx, rep = Y or preprocess(files, sub, brain)
-    V0 = V["M1"]; on = onsets(V0); rep["lag"] = clock_check(Y, brain, mp, idx[0] - 1, V0)
-    fl = FirstLevel(Y, mp, idx[0] - 1, on); del Y
-    out, sd = {}, {}
-    rep.update(ar=round(float(fl.h[1] / fl.h[0]), 3))
+    V0 = V["M1"]; on = onsets(V0); sub = V0["sub"].iloc[0]; out, sd = {}, {}
     w0 = V0.bid.notna(); out_all = {"OUT": (V0.t_out[w0], 1.0)}
     diff = lambda b, p, q: b[p] - b[q]
 
@@ -449,10 +454,10 @@ def analyse(files, V, brain, Y=None, variants=True):
 
     for M, v in V.items():
         w = v[v.bid.notna()]; to = w.t_out; z = (0.0, 1.0); pb = pbv_mods(v, z)
-        sd[f"{M}|pbv_ch"] = v.pbv[v.won].std(); sd[f"{M}|rpe"] = w.rpe.std()
+        sd[f"{M}|pbv_ch"] = moments(v.pbv[v.won]); sd[f"{M}|rpe"] = moments(w.rpe)
         rpe = {"RPE": (to, centred(w.rpe))}
         for P in ("ds1", "ds2"):
-            sd[f"{M}|{P}"] = w[P].std()
+            sd[f"{M}|{P}"] = moments(w[P])
             X = {**on, **pb, **rpe}
             if P == "ds1":
                 X["DS"] = (to, orth(w[P], w.rpe))
@@ -475,6 +480,10 @@ def analyse(files, V, brain, Y=None, variants=True):
             for k in ("ds1", "ds2", "rpe"):
                 _, r = fl.fit({**out_all, "Q": (to, centred(w[k])), **(rest if full else {})}, rss=True)
                 out[f"lev|{M}|{k}|{full}"] = -0.5 * fl.n * np.log(r)
+        # rejected against accepted outcomes with no modulator at OUTCOME, and with the modulators centred within each outcome
+        out[f"noout|{M}|REJ-ACC"] = diff(fl.fit({**on, **pb}), "REJ", "ACC"); a, r = w[w.accepted == 1], w[w.accepted == 0]
+        b = fl.fit({**on, **pb, "RPE_A": (a.t_out, centred(a.rpe)), "RPE_R": (r.t_out, centred(r.rpe)), "DS_A": (a.t_out, orth(a.ds1, a.rpe))})
+        out[f"within|{M}|REJ-ACC"] = diff(b, "REJ", "ACC")
         # next bid change as modulator of the ACCEPTED and the REJECTED outcome
         for c in ("adj_c", "adj_d"):
             a, r = w[w.accepted == 1], w[w.accepted == 0]
@@ -493,7 +502,11 @@ def analyse(files, V, brain, Y=None, variants=True):
                         "L_PBV": (pb["L_PBV"][0], v.pbv[v.t_lot.notna()]), "CH_PBV": (pb["CH_PBV"][0], v.pbv[v.won])})
             markets(b, "noorth|M1"); out["noorth|M1|REJ-ACC"] = diff(b, "REJ", "ACC"); out["noorth|M1|CH_PBV"] = b["CH_PBV"]
             b = fl.fit(on); out["simple|OUT"] = b["ACC"] + b["REJ"]; out["simple|CH"] = b["CH"]
-    return sub, {k: np.asarray(v, np.float32) for k, v in out.items()}, ok, sd, rep
+    return sub, {k: np.asarray(v, np.float32) for k, v in out.items()}, fl.ok, sd, rep
+
+
+def moments(x):
+    x = np.asarray(x, float); return len(x), x.sum(), (x ** 2).sum(), x.std(ddof=1)
 
 
 # ---------------------------------------------------------------- group summaries
@@ -526,7 +539,8 @@ class Group:
         """Subjects x voxels. sd: modulator whose SD puts the betas in units of its z-score, over all trials (P3) or within subject (P4)."""
         b = np.array([r[1][key][self.ok] for r in self.R], float)
         if sd:
-            s = np.array([r[3][sd] for r in self.R]); b *= s[:, None] if z == "P4" else np.sqrt((s ** 2).mean())
+            n, s1, s2, s = np.array([r[3][sd] for r in self.R]).T
+            b *= s[:, None] if z == "P4" else np.sqrt((s2.sum() - s1.sum() ** 2 / n.sum()) / (n.sum() - 1))
         return b
 
     def region(self, *codes, side=None):
@@ -557,16 +571,27 @@ def release():
         ctypes.CDLL(None).malloc_trim(0)
 
 
+def first_level(pre, V):
+    Y, ok, mp, idx = pre[:4]; fl = FirstLevel(Y, mp, idx[0] - 1, onsets(V)); fl.ok = ok; return fl
+
+
 def subject_maps(a):
     """One subject's maps: the full set with field-map unwarping; rule M1 without unwarping, as a check of the assumed
-    readout time; and rule M1 with the parameters fitted from the other seeds (keys of V that begin with +)."""
-    files, V, brain, sub = a; t = time.time()
-    pre = preprocess(files, sub, brain); release()
-    r = analyse(files, {k: v for k, v in V.items() if k[0] == "M"}, brain, (*pre[:4], dict(pre[4]))); seeds = {}
+    readout time; and rule M1 with the parameters fitted from the other seeds (keys of V that begin with +), with every onset
+    one volume earlier ("-1 TR") and with the log's times taken as they are ("log clock")."""
+    files, V, lab, names, sub = a; brain = lab > 0; t = time.time(); M1 = V["M1"]; more = {}
+    pre = preprocess(files, sub, brain); release(); rep = dict(pre[4]); raw = V["log clock"]
+    rep["lag"] = clock_check(pre[0], brain, lab, names, pre[2], pre[3][0] - 1, M1); rep["lag_raw"] = clock_check(pre[0], brain, lab, names, pre[2], pre[3][0] - 1, raw)
+    mean = pre[0].mean(0); fl = first_level(pre, M1); rep["ar"] = round(float(fl.h[1] / fl.h[0]), 3)
+    r = analyse(fl, {k: v for k, v in V.items() if k[0] == "M"}, rep); r[1]["mean"] = mean
     for k in V:
         if k[0] == "+":
-            q = analyse(files, {"M1": V[k]}, brain, (*pre[:4], dict(pre[4])), variants=False); seeds[k] = q
-    del pre; release()
-    q = analyse(files, {"M1": V["M1"]}, brain, preprocess(files, sub, brain, unwarp=False)); release()
+            more[k] = analyse(fl, {"M1": V[k]}, {}, variants=False)
+    early = M1.copy(); c = [x for x in M1 if x.startswith("t_")]; early[c] -= TR
+    for k, v in (("-1 TR", early), ("log clock", raw)):
+        del fl; release(); fl = first_level(pre, v); more[k] = analyse(fl, {"M1": v}, {}, variants=False)
+    del pre, fl; release()
+    pre = preprocess(files, sub, brain, unwarp=False); fl = first_level(pre, M1); rep0 = dict(pre[4]); del pre; release()
+    q = analyse(fl, {"M1": M1}, rep0); del fl; release()
     r[4].update(seconds=round(time.time() - t), peak_GB=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 1))
-    return r, q, seeds
+    return r, q, more

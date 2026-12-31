@@ -9,7 +9,7 @@ snapshot 1.0.4. The dataset holds the logs and images of 29 subjects who bid as 
 |---|---|
 | Accepted bids: 72% overall, most in SC, fewest in BC | Reproduced |
 | First bids differ between markets | Reproduced |
-| Reaction times are similar across markets | Reproduced (assumption) |
+| Reaction times are similar across markets | Not reproduced (depends on the definition of reaction time) |
 | Bids fall in SC | Reproduced |
 | Bids rise in BC | Reproduced |
 | Bids fall slightly in NC | Reproduced |
@@ -18,17 +18,17 @@ snapshot 1.0.4. The dataset holds the logs and images of 29 subjects who bid as 
 | Better market discrimination goes with more profit | Reproduced |
 | Directional learning (DL) fits better than reinforcement learning (RL) | Reproduced |
 | Parameters of the best DL model | Reproduced |
-| About three quarters of trials comply with DL | Not reproduced, narrowly |
+| About three quarters of trials comply with DL | Not reproduced, by a likely misprint in the paper |
 | Compliance goes with more profit | Reproduced |
 | Simulated DL learns faster and earns more than RL | Partially reproduced |
-| Simulated DL bids resemble human bids | Reproduced (depends on the seed) |
+| Simulated DL bids resemble human bids | Reproduced, but fragile (depends on the seed) |
 | Prerecorded buyers behave like this study's | Blocked: methods underspecified |
 | Losing the lottery has the same response in all markets | Not reproduced, weak evidence |
 | Superior parietal cortex, BC above NC | Not reproduced |
 | Left superior parietal cortex, SC above NC | Reproduced |
-| The parietal response is not value | Partially reproduced |
-| No other market contrast differs | Reproduced (assumption) |
-| Preferred bid value in left superior parietal cortex | Not reproduced |
+| The parietal response is not value | Reproduced (for SC above NC only) |
+| No other market contrast differs | Reproduced (assumption; not with boxcars) |
+| Preferred bid value in left superior parietal cortex | Not reproduced (except with boxcars, a variant) |
 | Market discrimination and prefrontal outcome response | Not reproduced |
 | Bayesian model comparison favours the DL signal | Partially reproduced (assumption) |
 | Directional signature (DS) in putamen and caudate | Partially reproduced |
@@ -45,13 +45,18 @@ paper's method.
 
 The paper used SPM12, which needs MATLAB. Here its steps are done in Python, starting from the authors' own motion parameters and
 normalizations. The readout time that the field maps need is not in the paper or the files and is assumed; every imaging result is
-also computed without unwarping. The attempt record, with the reasons and the differences from the paper's method, is
+also computed without unwarping, except the parietal models without a value modulator. The paper's bias correction of the EPI is left out, and slice timing comes before realignment, where the paper
+lists it after. The results were not compared with SPM12's own output.
+
+In three sessions of one day (two of them analysed) the event clock runs 0.12% slow against the scanner. All event times are put on the scanner's clock; the log's own times give the same outcomes.
+The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/martinez-saito-2019-01.yaml`](../../attempts/martinez-saito-2019-01.yaml).
 
 Checks made on the data: the logs against the authors' table (bids and outcomes), the motion parameters against the image
-headers, the run lengths against the logs, and the clock of the logs against activity of the left hand area.
+headers, the run lengths against the logs, the pulse interval of the logs against the TR, the clock of the logs against activity of visual cortex and the left hand area, the rebuilt
+onsets of the choice stage against the task program, and the mean normalized EPI against the atlas.
 
 - `behaviour_and_models.ipynb`: bids, learning models and simulations. About two minutes.
-- `imaging.ipynb`: preprocessing in memory and the fMRI claims. About 20 minutes with four processes, each using up to about 3 GB.
+- `imaging.ipynb`: preprocessing in memory and the fMRI claims. About 30 minutes with four processes, each using up to about 3 GB.
 - `auction.py`: loading the logs and the authors' table, the bidding models, their fits and simulations.
 - `auction_fmri.py`: preprocessing, first-level and group analysis, and region summaries.

@@ -75,6 +75,21 @@ def procevents(files):
     return pd.read_csv(io.BytesIO(b), sep="\t", index_col=0).reset_index(drop=True)
 
 
+def pulse_interval(text):
+    """Seconds between scanner pulses by the clock of the log: slope of a line through the pulses it holds (the first 90)."""
+    rows = [l.split("\t") for l in text.split("\n")]
+    p = np.array([int(r[4]) for r in rows if len(r) > 4 and r[2] == "Pulse"]) / 1e4
+    return float(np.polyfit(np.arange(len(p)), p, 1)[0])
+
+
+def scan_clock(T):
+    """Trials with their times in scanner time, volumes x TR. The log's clock ran 0.12% slow in three sessions (imaging
+    notebook, finding-log-clock), so its times are multiplied by TR over the pulse interval it measured."""
+    T = T.copy(); c = ["t_market", "t_lot", "t_scale", "first", "confirm", "miss", "t_out"]
+    T[c] = T[c].mul(TR / T.pulse_interval, axis=0)
+    return T
+
+
 def log_trials(files, sub):
     """Trials of one subject from the Presentation log in sourcedata/, times in s from the first scanner pulse.
 
@@ -87,6 +102,7 @@ def log_trials(files, sub):
     rows = [l.rstrip("\r").split("\t") for l in text.split("\n")]
     rows = [r for r in rows if len(r) > 5 and r[2] in ("Picture", "Response", "Nothing")]
     t0 = next(int(r[4]) for r in rows if r[3] == "main_pulse")
+    interval = pulse_interval(text)
     trials, cur = [], None
     for r in rows:
         t, code = (int(r[4]) - t0) / 1e4, r[3]
@@ -107,7 +123,7 @@ def log_trials(files, sub):
             cur["resp"].append(t)
             if code == "3":
                 cur["confirm"] = t
-    T = pd.DataFrame(trials)
+    T = pd.DataFrame(trials).assign(pulse_interval=interval)
     # in five blocks the lottery was due after the trial had ended (its delay is at least dur_tr1), so its screen was
     # never shown: those trials have no LOTTERY event (t_lot is NaN)
     T["won"] = T.won.astype("boolean").fillna(T.t_out.notna()).astype(bool)
