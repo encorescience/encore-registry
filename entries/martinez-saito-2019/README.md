@@ -28,7 +28,7 @@ snapshot 1.0.4. The dataset holds the logs and images of 29 subjects who bid as 
 | Left superior parietal cortex, SC above NC | Reproduced |
 | The parietal response is not value | Reproduced (for SC above NC only) |
 | No other market contrast differs | Reproduced (assumption; not with boxcars) |
-| Preferred bid value in left superior parietal cortex | Not reproduced; a change to reproduced is proposed, on a single voxel |
+| Preferred bid value in left superior parietal cortex | Reproduced by the letter, on a single voxel; opposite sign to Table 2 (assumption) |
 | Market discrimination and prefrontal outcome response | Not reproduced |
 | Bayesian model comparison favours the DL signal | Partially reproduced (assumption) |
 | Directional signature (DS) in putamen and caudate | Partially reproduced |
@@ -45,11 +45,12 @@ paper's method.
 
 The paper used SPM12, which needs MATLAB. Here its steps are done in Python, starting from the authors' own motion parameters and
 normalizations. The readout time that the field maps need is not in the paper or the files and is assumed; the main reading of every
-imaging claim is also computed without unwarping. The paper's bias correction of the EPI is left out, and slice timing comes before realignment, where the paper
+imaging claim is also computed without unwarping, and only the outcome for the preferred bid value changes. The paper's bias correction of the EPI is left out, and slice timing comes before realignment, where the paper
 lists it after. The results were not compared with SPM12's own output.
 
 In three sessions of one day (two of them analysed) the event clock runs 0.12% slow against the scanner. All event times are put on the scanner's clock. The log's own times
-give the same outcomes, but the single voxel behind the proposed change does not pass with them.
+give the same outcomes but one: the single voxel behind the preferred bid value claim does not pass with them, and that claim
+would be not reproduced.
 
 The bids fix the learning rate of the best model only loosely: values from 0.50 to 0.61 fit about equally, and where the optimizer
 stops depends on the processor's linear-algebra kernels. The notebooks fix the kernels, which gives 0.545, and the imaging claims are

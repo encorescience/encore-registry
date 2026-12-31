@@ -360,19 +360,22 @@ outcomes:
         because the paper names its regions with that atlas (Table 2, Note).
     assumed: true
   - claim: fig4b-pbv-ppc
-    outcome: not_reproduced
+    outcome: reproduced
     notebook: imaging.ipynb
     output: claim:fig4b-pbv-ppc
-    notes: The recorded outcome is the one round 1 agreed with; a change is proposed below. With M1, P3
-      one voxel of the left superior parietal lobule passes for the preferred bid, T 3.56 at -18 -66 60
-      (threshold 3.43), about 35 mm from the paper's peak, where T is 0.73. The sign is the reverse of the
-      contrast name in Table 2. The voxel does not pass with P4 (3.22), M2 (2.62), without unwarping, on
-      the log's own clock or with onsets one volume early. It passes for every alpha from 0.50 to 0.61 (T
-      3.55 to 3.57), values that fit the bids about equally, so it does not depend on the fit. For PBV
-      nothing passes on the left (largest T 1.94) and 1 voxel does on the right. With boxcars, a variant
-      and not a listed reading, PBV has 13 voxels in the left lobule (12 in clusters of 10 or more, T
-      4.50) and 112 in the right, although the paper says that boxcars gave no additional effects. With
-      CHOICE at the first button press there is nothing on the left and 16 voxels on the right.
+    notes: By the letter of the criterion, on a single voxel, and close to no evidence for the paper's
+      finding. With M1, P3 and T2, which sets no extent, one voxel of the left superior parietal lobule
+      passes for the preferred bid, T 3.56 at -18 -66 60 (threshold 3.43). It is about 35 mm from the
+      paper's peak, where T for the preferred bid is -0.73 (0.73 for PBV). The sign is the reverse of the
+      contrast name in Table 2. The voxel does not pass with P4 (3.22), M2 (largest T in the lobule 2.62),
+      without unwarping (2.68), on the log's own clock (2.91) or with onsets one volume early (1.65). It
+      can be chance. Under M1 it passes for every alpha from 0.50 to 0.61 (T 3.55 to 3.57), values that
+      fit the bids about equally, so the outcome does not depend on the fitted alpha; it does depend on
+      the update rule, as M2 fails. For PBV nothing passes on the left (largest T 1.94) and 1 voxel does
+      on the right. With boxcars, a variant and not a listed reading, PBV has 13 voxels in the left lobule
+      (12 in clusters of 10 or more, T 4.50) and 112 in the right, although the paper says that boxcars
+      gave no additional effects. With CHOICE at the first button press there is nothing on the left and
+      16 voxels on the right.
     deviations:
       - SPM12 needs MATLAB and cannot be in a locked environment, so slice timing, field-map unwarping,
         coregistration, smoothing, first-level models and group tests were done in Python after SPM's
@@ -381,23 +384,15 @@ outcomes:
         pipeline was left out, and slice timing was done before realignment, where the paper lists it
         after.
       - The EPI readout time and phase-encoding direction are in neither the paper nor the files. -30 ms
-        was assumed; the sign is the one that fits the T1. Without unwarping the single voxel behind the
-        proposed change does not pass.
+        was assumed; the sign is the one that fits the T1. The outcome rests on this
+        assumption, as the single voxel does not pass without unwarping; no other readout time was
+        tested on this claim.
       - The onset of the CHOICE stage is not logged and was rebuilt from the task program's timing
         (code/task-doubleauction.pcl in the dataset).
       - Event times were multiplied by the TR over the pulse interval of the log, which changes sub-21
         and sub-22 by up to 3.6 s. The paper does not mention their clock. With the log's own times the
-        single voxel behind the proposed change does not pass.
-    proposed:
-      outcome: reproduced
-      reason: By the letter of the criterion, which asks for a cluster in the left superior parietal
-        lobule under one reading, with T2 setting no extent and the preferred bid's sign allowed. With M1,
-        P3 one voxel passes for the preferred bid (T 3.56 at -18 -66 60, threshold 3.43), and single
-        voxels under T2 are credited in fig6a-accepted-bid-adjustment too. The support is close to
-        nothing. The voxel is about 35 mm from the paper's peak, has the opposite sign to the contrast in
-        Table 2, and is absent with P4, M2, no unwarping, the log's own clock and onsets one volume early.
-        It does pass for every alpha from 0.50 to 0.61, so it does not depend on the model fit. Shown in
-        imaging.ipynb, claim:fig4b-pbv-ppc and seeds.
+        single voxel does not pass and the outcome would be not reproduced.
+    assumed: true
   - claim: fig4c-mdi-prefrontal
     outcome: not_reproduced
     notebook: imaging.ipynb
@@ -723,8 +718,8 @@ findings:
       files cannot say whether the log's clock was slow or the scanner's TR shorter that day. Multiplying
       the times by 2.28/2.2773 puts them on the volumes. In sub-21 and sub-22 the early and late halves of
       the run then agree better on the shift that fits the hand area (the clock check of the same
-      notebook); the images of sub-20 do not settle it. No outcome of this attempt changes with the log's
-      own times.
+      notebook); the images of sub-20 do not settle it. With the log's own times one outcome of this attempt
+      changes, fig4b-pbv-ppc, which rests on a single voxel.
     notebook: imaging.ipynb
     output: finding-log-clock
   - kind: other
@@ -1175,8 +1170,7 @@ verifications:
       reproduced is proposed. The statements in im 51, im 85 and the notes that no voxel passes were wrong
       and are corrected. One point differs from the report. The notebook now runs this claim for alpha of
       0.50, 0.529, 0.56, 0.585 and 0.61, and the voxel passes in each (T 3.55 to 3.57), 0.529 included, so
-      the result is not marked as sensitive to the fit. The 3.29 in the earlier text was not the largest T
-      of the reading that passes; it is close to the 3.28 found without unwarping.'
+      the result is not marked as sensitive to the fit. No output shows where the 3.29 in the earlier text came from.'
   - claim: fig4c-mdi-prefrontal
     agrees: true
     outcome: not_reproduced
@@ -1263,3 +1257,33 @@ verifications:
     response: 'Kept critical. The statement now says each of these. The named cell prints the sidecar''s
       RepetitionTime. The clock check was run on sub-20; its best shifts scatter to the edge of the range
       with either clock, so its images do not settle it, and the finding says so.'
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 3. The one change of outcome proposed after round 2, fig4b-pbv-ppc from not reproduced
+    to reproduced, with the printed outputs and code behind it. Nothing was re-run. im is imaging.ipynb and
+    bm is behaviour_and_models.ipynb, with cells counted from 0. Its report is
+    transcripts/martinez-saito-2019/verifier-3-report.md.'
+  results:
+  - claim: fig4b-pbv-ppc
+    agrees: true
+    outcome: reproduced
+    reason: 'Yes, by the letter of the criterion only. Under M1, P3, sign (b) and T2, one voxel in the left
+      SPL label passes: T 3.56 at (−18, −66, 60), threshold 3.43 (im 50). These are all listed readings, and
+      the criterion needs a cluster under only one. As evidence for the paper''s finding it is close to
+      nothing. I withdraw my round-2 view that the outcome depends on the fitted alpha. Not marking the
+      outcome `seed_sensitive` is right. Of the eight combinations of M1/M2, P3/P4 and sign, one passes, and
+      only under T2. One voxel among 563 in the label, across two signs and several readings, is compatible
+      with chance. Corrections needed if the change is adopted: For the preferred bid, the reading that
+      passes, T [at the paper''s peak] is −0.73. Set `assumed: true` on this outcome. The new outcome depends
+      on the assumed readout time, because the voxel is lost without unwarping. Narrow "does not depend on
+      the model fit". It holds for alpha under M1. It does not hold for the update rule, since M2 fails.
+      After the change, this claim''s outcome would differ on the log''s clock. Drop or soften the
+      explanation of the earlier 3.29. Two choices [of the claims file] are generous, and the outcome depends
+      on both [the open sign, and T2, which sets no extent].'
+    response: 'Outcome changed to reproduced and the proposal removed. All six corrections are made. The
+      notebook now prints T at the paper''s peak for both signs, and the text gives -0.73 for the preferred
+      bid. The outcome is marked as resting on the assumed readout time. Independence of the fit is claimed
+      for alpha under M1 only. The README, the notebook and the finding on the clock say that this outcome
+      would differ with the log''s own times. The outcome is updated wherever it is stated, with the single
+      voxel and the sign beside it, and the round-2 response no longer explains the 3.29.'
