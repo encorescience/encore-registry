@@ -54,6 +54,7 @@
 #    question's time points without its first 8 s, to the end of the answer (code: onset + 4 TRs up
 #    to, not including, the offset TR). Alignment-to-class as in M4, one value per question and student.
 #    Alignment-to-experts uses the mean expert pattern, without expert answers scored below 2.
+#    Each voxel is first z-scored over the whole exam run (code, ddof 1; not in the Methods).
 # M6 Averages of correlations use Fisher's z, then back-transform (Methods, Alignment during lectures,
 #    "throughout the manuscript"). The code averages bins within a video without it; that is a variant.
 # M7 Test (Results, Prediction of learning outcomes, paragraph 1; Methods): one-sided permutation test
@@ -63,6 +64,10 @@
 #    fixed seed is a standard choice, and an ROI whose corrected p is close to 0.05 is reported as such.
 # M8 Searchlight (Results, same paragraph): cubes of 5 x 5 x 5 voxels. From the code: centred on the
 #    voxels of masks/MNI152_T1_3mm_cortex_mask.nii.gz, at least 20% of the cube in the mask.
+#    Open: the students in the lecture and recap maps. The paper gives no n for them. Readings: (a) all
+#    20, as in the ROI analyses; (b) 19, without the student who has no exam scan, whom
+#    similarity_searchlight.py drops from every run, the lectures and recaps included. In (b) that student
+#    is also left out of the class average. Both are run. The exam maps have 19 students either way.
 # M9 Regions of a map. The paper names the regions of its maps in words and gives no voxel count, cluster
 #    size or coordinates. This is open. Regions are taken from the paper's own atlas and threshold (M2),
 #    with two readings: (a) the paper's ROI masks alone (ACC for anterior medial, precuneus for
@@ -176,12 +181,14 @@ claims:
     regions, auditory and language regions, and parts of the default mode and attention networks
   criterion: Alignment-to-class per searchlight (M1, M3, M4, M8), averaged over bins, segments and students
     (M6), not thresholded (Figure 2b legend). The paper gives no number and no test, so how "strongest"
-    is judged is open. Readings, by the atlas of M2, are (a) the mean of the map in the early visual,
-    early auditory, posterior STG, angular gyrus and precuneus masks is above the mean of the whole
-    cortical map in each; (b) each of these masks holds voxels in the top 10% of the map, a standard
-    choice for "strongest". The attention networks are not defined in the paper and are not judged.
-    Reproduced when (a) or (b) holds for all five masks; partially reproduced when one holds for the
-    early visual, early auditory and posterior STG masks only.
+    is judged is open. Readings, by the atlas of M2, are (a) the mean of the map in a mask is above
+    the mean of the whole cortical map; (b) a mask holds voxels in the top 10% of the map, a cut that
+    is the reader's and not the paper's. The masks are early visual, early auditory and posterior STG,
+    and, for the default mode network, angular gyrus, precuneus and ACC. The text says "parts of" that
+    network, so one of its three masks is enough. The attention networks are not defined in the paper
+    and are not judged. Reproduced when, under (a) or (b), the three sensory and language masks and
+    at least one default mode mask pass; partially reproduced when only the three sensory and language
+    masks do. The result of every mask is reported.
 - id: table2-lectures-roi
   statement: Alignment-to-class during lectures correlates positively across students with the final
     exam score in the angular gyrus, ACC, hippocampus, posterior STG, precuneus, early auditory and
@@ -228,7 +235,9 @@ claims:
   criterion: M1 to M4, M6, M7. Alignment is averaged over the bins of a segment, then over the 21 segments
     (Methods, Alignment during lectures); the student who skipped scan 3 is averaged over the segments
     present (ROI_alignment_during_videos.ipynb). Pearson correlation of the 20 values with total exam
-    score. Both readings of M3 are run. Reproduced when every ROI listed is positive with corrected
+    score. Both readings of M3 are run. Table 2 marks the ACC p < 0.01, but the notebook prints an FDR
+    p of 0.020 for it (0.010 before correction); the criterion needs only 0.05, so this does not bear
+    on the outcome. Reproduced when every ROI listed is positive with corrected
     p < 0.05 and every r is within its tolerance; partially reproduced when the significance holds for
     every ROI listed but one or more r values are outside tolerance, or when it holds for more than
     half of them.
@@ -258,6 +267,7 @@ claims:
     is required.
   depends_on:
   - table2-lectures-roi
+  - table2-lectures-amygdala
 - id: fig2d-lectures-searchlight
   statement: Across the cortex, lecture alignment-to-class predicts exam score in anterior and posterior
     medial areas and the bilateral angular gyrus, and also in temporal and insular cortex.
@@ -271,7 +281,7 @@ claims:
     p: 0.05
     p_relation: <
     corrected: FDR across voxels
-    n: 20 students
+    n: not stated for the map; 20 students in the sample, 19 in the searchlight code (M8)
   criterion: 'The analysis of table2-lectures-roi in each searchlight (M8), FDR over voxels (M7). Regions
     as in M9: anterior medial, posterior medial, left angular gyrus, right angular gyrus, temporal cortex
     and insular cortex (for the last two, the Harvard-Oxford temporal regions and insular cortex). Reproduced
@@ -527,7 +537,8 @@ claims:
     p: 0.05
     p_relation: <
     corrected: FDR across voxels
-    n: 20 students and 5 experts
+    n: not stated for the map; 20 students and 5 experts in the sample, 19 and 4 in the searchlight
+      code (M8)
   - about: exam map
     test: one-sided permutation test
     p: 0.05
@@ -535,7 +546,8 @@ claims:
     corrected: FDR across voxels
     n: 19 students and 4 experts
   criterion: The analyses of table3-recaps-roi and table3-exam-roi in each searchlight (M8), FDR over
-    voxels (M7). The paper gives no share of cortex for "large parts" and does not define the attention
+    voxels (M7). The recap map has two readings, (a) 20 students and 5 experts, (b) 19 and 4, as the
+    searchlight code has it. The paper gives no share of cortex for "large parts" and does not define the attention
     networks, so neither is judged; the share of surviving voxels is reported for each map. Reproduced
     when, in both maps, voxels survive in the ACC, precuneus and angular gyrus masks (the default mode
     ROIs of M2) and in the lateral and medial cortex outside them; partially reproduced when this holds
@@ -714,7 +726,9 @@ claims:
     corrected: FDR across ROIs
     n: 19 students
   criterion: A claim of absence, judged on the tests of table2-same-question-class, table2-same-question-experts
-    and table2-knowledge-class, corrected over the eight ROIs of each column. Reproduced when none of
+    and table2-knowledge-class, corrected over the eight ROIs of each column. The knowledge structure
+    cells are judged on reading (a) of table2-knowledge-class, the test as the Methods write it; reading
+    (b), the code's, is shown as a variant. Reproduced when none of
     the twelve cells has corrected p < 0.05, partially reproduced when one or two do, not reproduced
     otherwise. All r values are reported. The knowledge structure alignment-to-experts column is judged
     in table2-knowledge-experts-null, and the early visual cell of same-question alignment-to-class
@@ -937,3 +951,38 @@ claims:
   depends_on:
   - fig4d-same-question-searchlight
   - fig6a-class-intersection
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the Supplementary Information, the Reporting Summary, the Peer Review
+    File, and the code at commit 318c793. Every value and significance mark of Tables 2 and 3 and Supplementary
+    Tables 1 and 2 agrees with the file.
+  - Opening comment M8, fig2d-lectures-searchlight, fig3cd-class-expert-searchlight. The file gave n
+    as 20 students (and 5 experts) for the lecture and recap maps, but the paper states no n for them
+    and similarity_searchlight.py drops the student without an exam scan (and one expert) from every
+    run. The n now says so and both counts are readings. Through M8 this also covers fig2b-alignment-map,
+    suppfig1a-prediction-index-map and fig6a-class-intersection.
+  - Opening comment M5. The z-score over the whole exam run was named in the same-question claims only;
+    the code applies it to every exam analysis, so it is now in M5.
+  - fig2b-alignment-map. The criterion required both the angular gyrus and the precuneus, while the text
+    says "parts of the default mode" network; one of angular gyrus, precuneus or ACC is now enough. The
+    top 10% cut was called a standard choice, but it can change the outcome and is not in the paper;
+    it is now named as the reader's.
+  - table2-lectures-roi. Added that the notebook prints an FDR p of 0.020 for the ACC, where Table 2
+    marks p < 0.01. The recorded statistic stays as the paper prints it.
+  - table2-lectures-hippocampus-highest. Added table2-lectures-amygdala to depends_on, as the criterion
+    uses its r.
+  - table2-exam-nonsignificant-rois. The criterion did not say which reading of the class knowledge structure
+    decides a claim of absence; it is now the Methods' own, with the code's as a variant.
+  - Open. The paper names map regions in words only, so the one-voxel rule of M9 and the cuts for a partial
+    match are the reader's. They are lenient, and the file says to report voxel counts and shares.
+  - Open. The order of z-scoring and filler removal (M3), the number of experts in the recaps, the definition
+    of answer length, and the sign of the residual score are not settled by the paper or its code; the
+    criteria name readings for each.
+  - Open. The Results text and Table 2 disagree on the early visual ROI (same-question-class-visual). The
+    claim keeps both readings.
+  - Not added. The Discussion remarks that same-question effects are stronger for alignment-to-class than
+    for alignment-to-experts. The paper reports no test of it, and Table 2 gives the r values of both.
