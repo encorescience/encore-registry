@@ -64,7 +64,9 @@
 #    (Table 1). Contrasts as in the pre-registration. Confidence, the sum of the eight modulators.
 #    Task, the four detection regressors minus the four discrimination ones. Confidence by task,
 #    the same on the modulators. Confidence by response, the two "no" modulators against the two
-#    "yes" modulators.
+#    "yes" modulators. The Results also compare the two discrimination responses, which the
+#    pre-registration does not list; by analogy, the two modulators of "clockwise" responses against
+#    the two of "anticlockwise" responses (Table 1).
 # M7 GC-DM. Correct and incorrect trials, each with a linear confidence modulator.
 # M8 QC-DM. Four responses, each with a linear and a quadratic confidence modulator.
 # M9 CC-DM. Two models, one per task. One regressor for all trials, modulated by 12 dummies, one
@@ -91,7 +93,9 @@
 # the text supports best. An outcome that differs between readings rests on an assumption.
 # O1 Exclusion rules. Rates of missed trials and accuracy are (a) per task, as the code and the
 #    pre-registration have it; (b) over the run. Motion is (a) the largest displacement from the
-#    run's first volume; (b) the range over the run. The counts in M1 decide.
+#    run's first volume; (b) the range over the run. The counts in M1 decide. The 80% confidence
+#    rule is over all usable data (Methods); excludeSubjects.m computes the global matrix but tests
+#    the matrix of the last run in its place, which is a variant.
 # O2 Mean response times. (a) Mean of the raw times; (b) exponential of the mean log time, as the
 #    code only keeps log times for its tests.
 # O3 First-level settings. High-pass filter, serial correlation model and the handling of run
@@ -100,7 +104,8 @@
 #    after realignment; MetaLabCore puts it first (variant).
 # O4 Physiological regressors. Neither their kind nor their number is given. (a) Those the
 #    recordings allow, by a named standard model; (b) none, if no recordings are supplied.
-# O5 Orthogonalization of modulators. Not given. For CC-DM it changes every dummy but the first.
+# O5 Orthogonalization of modulators. Not given. SPM orthogonalizes each modulator to those before
+#    it, so for CC-DM it changes the beta of every dummy but the last.
 #    (a) Off, so that each beta is that level's response against the baseline, as the text
 #    describes; (b) on, the SPM default. For QC-DM only the linear terms depend on it, and the
 #    paper tests the quadratic ones.
@@ -138,7 +143,9 @@
 # - The Results name the ventral striatum among regions with a positive effect of confidence; the
 #   pre-registered results give t = 1.73, p = 0.093 for it.
 # - Decoding used participants with 4 or 5 usable runs (decodeYN.m), 29 by the counts in Methods,
-#   but Appendix 8 prints t(29), which needs 30.
+#   but Appendix 8 prints t(29), which needs 30. The pre-registered results name 29 participants.
+# - Appendix 8 calls the cross-classification in pMFC and BA46 significant after correction; the
+#   pre-registered results say that no region survived correction for it. The paper is followed.
 # - The Discussion says the quadratic effect in rTPJ and frontopolar cortex is "in detection";
 #   the Results give an overall quadratic effect in rTPJ that is stronger in detection.
 #
@@ -740,6 +747,22 @@ claims:
   criterion: M1, M4, M5, M9 and M10 in the right frontopolar cluster, under O3 to O5, O7 and O9, on the
     linear coefficients, detection minus discrimination. Reproduced when the difference is
     negative at p < 0.05, two-tailed.
+- id: quadratic-similar-for-yes-and-no
+  statement: In the frontopolar cortex, pre-SMA and right STS the quadratic confidence profile in
+    detection was similar for "yes" and "no" responses, against the signal detection model, which
+    predicts a stronger effect for "yes".
+  source: Discussion, paragraph 2; Results, Computational models, paragraph 2; Figures 4 and 5
+  quote: Similar quadratic activation profiles were observed for both yes and no responses.
+  data: with_inputs
+  depends_on:
+  - wholebrain-quadratic-detection-clusters
+  criterion: M1, M4, M5, M9, M10 and M12, under O3 to O5 and O7 to O9, in FPl, FPm and the three
+    clusters of wholebrain-quadratic-detection-clusters, the regions the text speaks of. A claim of
+    absence for which the paper prints no test. The code has one, the two-tailed one-sample t-test
+    over participants of the quadratic coefficient of yes minus no (compareCoefs.m), taken at p <
+    0.05, uncorrected as in the legends of Figures 3 and 4. Reproduced when none of the five
+    regions differs, partially reproduced when one does, not reproduced when two or more do. The
+    mean coefficients of yes and of no are reported for each region.
 - id: metacognitive-efficiency-uncorrelated
   statement: Across participants, metacognitive efficiency (meta-d'/d') was not reliably correlated
     with the linear or quadratic effect of confidence in any of the three clusters, for either
@@ -758,7 +781,9 @@ claims:
     absence for which the paper names neither coefficient nor threshold. The readings of the
     coefficient are (a) Spearman, which the paper uses for the companion analysis in Appendix 6;
     (b) Pearson. Those of the threshold are (i) p < 0.05 for each; (ii) p < 0.05 with Bonferroni
-    correction over the 12. Reproduced when no correlation is significant. All 12 are reported.
+    correction over the 12. The claim is judged under the first of each, (a) with (i), and the others
+    are reported. Reproduced when no correlation is significant, partially reproduced when one is,
+    not reproduced when two or more are. All 12 are reported.
 - id: variance-ratio-uncorrelated
   statement: Across participants, the ratio of signal to noise variance estimated from the zROC
     slopes was not correlated with the quadratic effect of confidence in the three clusters (all
@@ -790,12 +815,12 @@ claims:
     test: t-test
     statistic: t = 2.03, d = 0.34
     p: 0.05
-    n: 35 participants
+    n: not printed; d = t / sqrt(n) gives about 35 participants
   - about: FPm, pre-SMA, right BA10 and STS, switch against repeat, each
     test: t-test
     p: 0.15
     p_relation: ">"
-    n: 35 participants
+    n: not printed
   data: with_inputs
   depends_on:
   - wholebrain-quadratic-detection-clusters
@@ -941,9 +966,11 @@ claims:
     reverse; the two accuracies are averaged. High and low are a median split (pre-registered
     results), whose details are open, (a) over the participant's correct discrimination trials;
     (b) within each run; ratings equal to the median go to (i) the low or (ii) the high half. The
-    test against chance is a one-sample t-test. Correction is Bonferroni, over four ROIs for pMFC;
-    for BA46 (a) over four; (b) over the three frontopolar subregions. Sidedness is not given; at
-    the printed t-values BA46 passes two-tailed only under (b), and one-tailed under both.
+    test against chance is a one-sample t-test. The paper says "corrected for family-wise error"
+    without naming the method; Bonferroni is the standard choice made here, over four ROIs for pMFC;
+    for BA46 (a) over four; (b) over the three frontopolar subregions. Sidedness is not given, so
+    the test is read as (1) two-tailed; (2) one-tailed, above chance. At the printed t-values BA46
+    passes two-tailed only under (b), and one-tailed under both.
     Reproduced when both regions are above chance at corrected p < 0.05 under one reading,
     partially reproduced when one is.
 - id: model-sdt
@@ -973,8 +1000,10 @@ claims:
     given each label and 5 starting samples from the true distributions, for 35 simulated
     participants of 200 trials per task in blocks of 40, the shift being the absolute change of
     criterion after a trial, confidence in six equal-count bins of the absolute log likelihood
-    ratio, and polynomials as in M10 (simulations.mlx). The code differs from the Appendix in
-    detection, with SDs of 1.15 and 0.85 for signal and noise in place of 2 and 1, and starting
+    ratio (Equation 15), taken separately for yes and no in detection, and polynomials as in M10
+    (simulations.mlx). In detection the code bins the signed ratio (its negative for "no"), which
+    differs from the absolute one below the lower crossing of zero; this is a variant. The
+    code differs from the Appendix in detection, with SDs of 1.15 and 0.85 for signal and noise in place of 2 and 1, and starting
     signal samples of mean 1 and SD 1.3; the Appendix gives the main result and the code's values
     a variant. The paper reports no test. Reproduced when the mean quadratic coefficient in
     detection is positive at p < 0.05 over simulated participants and that in discrimination is
@@ -996,3 +1025,38 @@ claims:
     over simulated participants for each of the four responses and the linear coefficients of yes
     and no differ at p < 0.05; partially reproduced when the average quadratic coefficient is
     positive and only one of the two parts holds in full.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the code at 300b454, the pre-registration, the pre-registered results
+    and MetaLabCore at 5b540b3. Only code and documents were opened, no data file; stored outputs of
+    the live scripts were not read. No figure was seen.
+  - Opening comment, M6, the contrast between the two discrimination responses, which
+    confidence-linear-no-interaction-rois tests, was not defined; added, and said to be absent from
+    the pre-registration.
+  - Opening comment, O1, excludeSubjects.m applies the 80% confidence rule to the last run only, against
+    the Methods; added as a variant.
+  - Opening comment, O5, serial orthogonalization leaves the beta of the last dummy unchanged, not of
+    the first; corrected.
+  - Opening comment, disagreements, the pre-registered results say that no region survived correction in
+    the cross-classification, against Appendix 8, and name 29 participants; added.
+  - quadratic-similar-for-yes-and-no, new claim. The Discussion states the finding and the Results use it
+    to reject the signal detection model, and no claim covered it. The test is that of compareCoefs.m.
+  - metacognitive-efficiency-uncorrelated, two coefficients and two thresholds were listed without
+    saying which decides a claim of absence, and one significant correlation had no outcome; both set.
+  - switch-against-repeat, the paper prints no n or degrees of freedom for these tests; n no longer says
+    35 as if printed.
+  - cross-classification-visibility, Bonferroni was given as the paper's method, but the paper only says
+    family-wise error; marked as a choice. The two readings of sidedness are now listed as readings.
+  - model-dynamic-criterion, the bins are taken separately for yes and no in detection, and the code bins
+    the signed ratio where Appendix 10 has the absolute one; both added.
+  - Not settled, the repeat and switch model, the zROC fit, the physiological regressors and the
+    thresholds of the atlas masks are in neither the paper nor the code; the readings stand.
+  - Not settled, Appendix 8 prints t(29) where the counts of usable runs give 29 participants, so 28
+    degrees of freedom.
+  - Not settled, which ROIs the correction in Appendix 3 covers, and which correction it is.
+  - Not settled, the pre-registered results give p = 0.093 for the ventral striatum in
+    confidence-linear-rois, so reading (a) of that criterion may fail there on the authors' own values.
