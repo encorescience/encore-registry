@@ -48,7 +48,10 @@
 #     are (a) the deformation from the T1 segmentation the Methods describe, applied to the
 #     functional images, and (b) DARTEL, or (c) an EPI template, both offered by DPABI. (a) needs
 #     no step the text does not name. All printed peaks are multiples of 3 mm, which points to a
-#     3 mm isotropic grid. The place of this step in the order is not given either.
+#     3 mm isotropic grid. The place of this step in the order is not given either. The Methods say
+#     each 6 mm sphere holds 28 voxels. A sphere centred on a voxel of a 3 mm grid holds 33 (27
+#     without its boundary), so the printed count is not matched exactly. The radius is followed and
+#     the voxel count reported.
 # O3. Covariates of the hormone analyses. Methods name age for the voxelwise regressions. Results
 #     (Hormone assays) say E2 and PROG were "each other's control variable" in the behavioral and
 #     neural correlation analyses. Readings for a voxelwise hormone regression are (a) age and the
@@ -70,6 +73,15 @@
 # O7. Not stated and treated as standard choices, to be recorded: slice timing reference,
 #     definition of the white matter and CSF masks, analysis mask, and no global signal regression
 #     (none is mentioned).
+# D1. Which reading decides (docs/protocol.md, Reader, step 3). Every reading of O1 to O4 is run. When
+#     all give the same outcome, that is the outcome. When they differ, the best supported reading
+#     decides, as an assumption, with the others shown. These are O1 (a), compatible with the
+#     printed peaks and the usual SPM choice; O2 (a), the only one that adds no unnamed step; O3 (a), as
+#     Results, Hormone assays states the control for the "behavioral and neural correlation
+#     analyses" and Methods add age for the voxelwise ones; and O4 (a), as the Methods come before
+#     the Results. One exception, for a single printed r whose text and p-value point to different
+#     readings of O3 (tab3-prog-bas-drive-trend, fig3-prog-vta-ofc-negative), a match under either
+#     reading of O3 counts.
 #
 # MODERATION MODEL (Methods, Behavioral inhibition and activation scale; S1 to S4 Tables). PROCESS
 # Model 1 is the linear regression Y = E2 + PROG + E2 x PROG with intercept. The printed degrees
@@ -276,7 +288,8 @@ claims:
   criterion: Pearson correlations over all participants, significant at uncorrected p < 0.05 (Table
     3 footnote). Reproduced when the four expected correlations are within tolerance and
     significant, and BIS with BAS drive and BIS with BAS-fun seeking are not significant. Partially
-    reproduced when the pattern of significance holds for at least four of the six pairs.
+    reproduced when the pattern of significance holds for at least four of the six pairs. That limit
+    of four is the reader's, not the paper's.
 - id: tab3-prog-bas-drive-trend
   statement: Progesterone shows a trend towards a negative correlation with BAS drive scores (r =
     -0.267, p = 0.061, uncorrected).
@@ -341,8 +354,8 @@ claims:
     statistic: r = -.126
     p: 0.395
     n: 49 women
-  criterion: A claim of absence, judged on the paper's Pearson correlations over all participants, at
-    uncorrected p < 0.05 (Table 3 footnote), for the seven pairs other than PROG with BAS drive.
+  criterion: A claim of absence, judged on the paper's Pearson correlations over all participants,
+    at uncorrected p < 0.05 (Table 3 footnote), for the seven pairs other than PROG with BAS drive.
     Results, Hormone assays says each hormone was controlled for the other, and the printed p-values
     fit that (O3 in the opening comment), so the partial correlation is the paper's test; the
     zero-order one is shown as a variant. Reproduced when none of the seven is significant, not
@@ -400,10 +413,11 @@ claims:
   depends_on:
   - fig2-prog-moderates-e2-bis
   criterion: Conditional effects of E2 from the same model, at the PROG values printed in S2 Table.
-    Reproduced when both effects are within tolerance. Partially reproduced when the effect is
-    positive at 339.244 and negative at 7.210 but a value is outside tolerance. The t and p values
-    are reported, and whether either effect reaches p < 0.05, since the paper calls both
-    tendencies. Fig 2's legend describes the same result as PROG above and below its mean; how the
+    Reproduced when both effects are within tolerance and neither reaches p < 0.05 (the threshold of
+    Methods, Behavioral inhibition and activation scale), since the paper calls both tendencies.
+    Partially reproduced when the effect is positive at 339.244 and negative at 7.210 but a value is
+    outside tolerance or an effect reaches p < 0.05. Not reproduced otherwise. The t and p values
+    are reported. Fig 2's legend describes the same result as PROG above and below its mean; how the
     figure's lines were drawn is not needed here.
 - id: no-other-bisbas-moderation
   statement: Progesterone does not moderate the relation between estradiol and any BAS subscale.
@@ -425,10 +439,12 @@ claims:
     analysis), both directions, cluster-level FWE p < 0.05, with the shared imaging method. The
     left and right SN are separate seeds (S1 Fig legend). The cluster-forming threshold is open
     (O1), and the best supported reading, voxel p < 0.001, is adopted for the judgement as an
-    assumption, with p < 0.005 shown. Whether age was a covariate is open, as "these analyses" in
-    the Methods can cover the t-test or only the regressions; both are run. Reproduced when no
-    cluster is significant for any seed, not reproduced when one is, and resting on an assumption
-    when the readings differ. The largest cluster and its corrected p are given per seed.
+    assumption, with p < 0.005 shown. Normalisation is open (O2). Whether age was a covariate is
+    open, as "these analyses" in the Methods can cover the t-test or only the regressions; both are
+    run, and the test without age decides, as an assumption, because the Methods name a plain
+    independent t-test and mention age only after the regressions. Reproduced when no cluster is
+    significant for any seed, not reproduced when one is, and resting on an assumption when the
+    readings differ. The largest cluster and its corrected p are given per seed.
 - id: tab4-prog-rsn-parietal-positive
   statement: Higher progesterone goes with stronger connectivity between the right SN and a right
     parietal cluster (postcentral gyrus and inferior parietal lobe).
@@ -444,11 +460,11 @@ claims:
     n: 49 women
   criterion: Regression of the right SN maps on PROG with the shared imaging method, positive
     contrast, cluster-level FWE p < 0.05. Covariates are open (O3), age and E2 or age alone; the
-    cluster-forming threshold is open (O1); normalisation is open (O2). Reproduced when a
-    significant positive cluster lies at one of the two printed peaks by the shared location rule.
-    Partially reproduced when a significant positive cluster lies in the right postcentral gyrus or
-    right inferior parietal lobe of the AAL template but not at a printed peak. Not reproduced
-    otherwise.
+    cluster-forming threshold is open (O1); normalisation is open (O2). The deciding reading is set
+    in D1 of the opening comment. Reproduced when a significant positive cluster lies at one of the
+    two printed peaks by the shared location rule. Partially reproduced when a significant positive
+    cluster lies in the right postcentral gyrus or right inferior parietal lobe of the AAL template
+    but not at a printed peak. Not reproduced otherwise.
 - id: tab4-e2-vta-ifg-negative
   statement: Higher estradiol goes with weaker connectivity between the VTA and a right cluster in
     the inferior frontal gyrus, extending to one the table labels superior temporal gyrus.
@@ -464,10 +480,11 @@ claims:
     n: 49 women
   criterion: Regression of the VTA maps on E2 with the shared imaging method, negative contrast,
     cluster-level FWE p < 0.05. Covariates are open (O3), age and PROG or age alone; the
-    cluster-forming threshold is open (O1); normalisation is open (O2). Reproduced when a
-    significant negative cluster lies at one of the two printed peaks by the shared location rule.
-    Partially reproduced when a significant negative cluster lies in the right inferior frontal
-    gyrus of the AAL template but not at a printed peak. Not reproduced otherwise.
+    cluster-forming threshold is open (O1); normalisation is open (O2). The deciding reading is set
+    in D1 of the opening comment. Reproduced when a significant negative cluster lies at one of the
+    two printed peaks by the shared location rule. Partially reproduced when a significant negative
+    cluster lies in the right inferior frontal gyrus of the AAL template but not at a printed peak.
+    Not reproduced otherwise.
 - id: tab4-e2-rsn-negative
   statement: Higher estradiol goes with weaker connectivity between the right SN and four clusters,
     in the left superior and inferior parietal lobe, the left inferior occipital and temporal gyri,
@@ -502,10 +519,10 @@ claims:
     n: 49 women
   criterion: Regression of the right SN maps on E2 with the shared imaging method, negative
     contrast, cluster-level FWE p < 0.05. Covariates are open (O3), age and PROG or age alone; the
-    cluster-forming threshold is open (O1); normalisation is open (O2). A printed cluster is found
-    when a significant negative cluster lies at one of its peaks by the shared location rule.
-    Reproduced when all four are found, partially reproduced when one to three are, not reproduced
-    when none is.
+    cluster-forming threshold is open (O1); normalisation is open (O2). The deciding reading is set
+    in D1 of the opening comment. A printed cluster is found when a significant negative cluster
+    lies at one of its peaks by the shared location rule. Reproduced when all four are found,
+    partially reproduced when one to three are, not reproduced when none is.
 - id: tab4-opposite-hormone-parietal
   statement: The two hormones relate in opposite directions to connectivity between the midbrain
     seeds and frontal and parietal areas; in the table the right SN's connectivity with the same
@@ -546,13 +563,14 @@ claims:
     n: 49 women
   criterion: Regression of the VTA maps on BAS drive with age as covariate and the shared imaging
     method, positive contrast, cluster-level FWE p < 0.05. The cluster-forming threshold (O1) and
-    normalisation (O2) are open. A printed cluster is found when a significant positive cluster
-    lies at one of its peaks by the shared location rule. Reproduced when both are found, partially
-    reproduced when one is, not reproduced when neither is.
+    normalisation (O2) are open. The deciding reading is set in D1 of the opening comment. A printed
+    cluster is found when a significant positive cluster lies at one of its peaks by the shared
+    location rule. Reproduced when both are found, partially reproduced when one is, not reproduced
+    when neither is.
 - id: tab5-bas-reward-rsn-negative
   statement: Higher BAS-reward responsiveness goes with weaker connectivity between the right SN
-    and prefrontal clusters the text calls dlPFC (left superior, medial superior and inferior
-    frontal gyri), and a right cerebellar cluster.
+    and the dlPFC, for which the table lists three left frontal clusters (superior, medial superior
+    and inferior frontal gyri), and with a right cerebellar cluster.
   source: Results, BIA/BAS, paragraph 1; Table 5; S3 Fig, panel B
   quote: Meanwhile, negative correlations with the BAS-reward responsiveness were observed between
     the right SN and the dlPFC.
@@ -583,10 +601,11 @@ claims:
     n: 49 women
   criterion: Regression of the right SN maps on BAS-reward responsiveness with age as covariate and
     the shared imaging method, negative contrast, cluster-level FWE p < 0.05. The cluster-forming
-    threshold (O1) and normalisation (O2) are open. The text does not say which of the three frontal
-    clusters it calls dlPFC, so all three count. A printed cluster is found when a significant
-    negative cluster lies at one of its peaks by the shared location rule. Reproduced when all four
-    are found, partially reproduced when at least one frontal cluster is, not reproduced otherwise.
+    threshold (O1) and normalisation (O2) are open. The deciding reading is set in D1 of the opening
+    comment. The text does not say which of the three frontal clusters it calls dlPFC, so all three
+    count. A printed cluster is found when a significant negative cluster lies at one of its peaks
+    by the shared location rule. Reproduced when all four are found, partially reproduced when at
+    least one frontal cluster is, not reproduced otherwise.
 - id: tab5-bis-rsn-dlpfc-positive
   statement: Higher BIS scores go with stronger connectivity between the right SN and the right
     dlPFC (middle frontal gyrus).
@@ -602,10 +621,10 @@ claims:
     n: 49 women
   criterion: Regression of the right SN maps on BIS with age as covariate and the shared imaging
     method, positive contrast, cluster-level FWE p < 0.05. The cluster-forming threshold (O1) and
-    normalisation (O2) are open. Reproduced when a significant positive cluster lies at one of the
-    two printed peaks by the shared location rule. Partially reproduced when a significant positive
-    cluster lies in the right middle frontal gyrus of the AAL template but not at a printed peak.
-    Not reproduced otherwise.
+    normalisation (O2) are open. The deciding reading is set in D1 of the opening comment.
+    Reproduced when a significant positive cluster lies at one of the two printed peaks by the
+    shared location rule. Partially reproduced when a significant positive cluster lies in the right
+    middle frontal gyrus of the AAL template but not at a printed peak. Not reproduced otherwise.
 - id: tab5-bis-rsn-thalamus-putamen
   statement: Higher BIS scores also go with stronger connectivity between the right SN and a right
     cluster in the thalamus and putamen.
@@ -660,12 +679,13 @@ claims:
   criterion: Pearson correlation over all participants of PROG with the connectivity of the VTA
     sphere (0, -15, -12) and the left OFC sphere (-3, 51, -6), both of 6 mm radius (Methods,
     Region-of-interest resting-state functional connectivity analyses; Fig 3 legend), after the
-    shared preprocessing, uncorrected at p < .05. The coordinates are printed, so no cluster needs to
-    be found first. How the pair's strength was taken is open (O4), whether E2 was controlled is
+    shared preprocessing, uncorrected at p < .05. The coordinates are printed, so no cluster needs
+    to be found first. How the pair's strength was taken is open (O4), whether E2 was controlled is
     open (O3, partial as Results, Hormone assays says, or zero-order as the printed p fits), and
-    normalisation is open (O2). Reproduced when r is within tolerance and p < 0.05. Partially
-    reproduced when r is negative with p < 0.05 but outside tolerance, or within tolerance with p
-    of 0.05 or more. Not reproduced otherwise.
+    normalisation is open (O2). The deciding reading is set in D1 of the opening comment. A match
+    under either reading of O3 counts. Reproduced when r is within tolerance and p < 0.05. Partially
+    reproduced when r is negative with p < 0.05 but outside tolerance, or within tolerance with p of
+    0.05 or more. Not reproduced otherwise.
 - id: fig4-prog-moderates-e2-sn-dlpfc
   statement: Progesterone moderates the relation between estradiol and connectivity of the right SN
     with the right dlPFC, a significant E2 by PROG interaction with a positive coefficient.
@@ -690,9 +710,10 @@ claims:
     of 6 mm radius (Methods, Region-of-interest resting-state functional connectivity analyses; Fig
     4 legend; S3 Table), after the shared preprocessing, all participants, no covariate, uncentred,
     at p < .05. The coordinates are printed, so no cluster needs to be found first. How the pair's
-    strength was taken (O4) and normalisation (O2) are open. Reproduced when the interaction is
-    positive with p < 0.05 and both expected values are within tolerance. Partially reproduced when
-    it is positive with p < 0.05 but a value is outside tolerance. Not reproduced otherwise.
+    strength was taken (O4) and normalisation (O2) are open. The deciding reading is set in D1 of
+    the opening comment. Reproduced when the interaction is positive with p < 0.05 and both expected
+    values are within tolerance. Partially reproduced when it is positive with p < 0.05 but a value
+    is outside tolerance. Not reproduced otherwise.
 - id: fig4-conditional-e2-sn-dlpfc
   statement: Estradiol goes with stronger SN-dlPFC connectivity when progesterone is high and with
     weaker SN-dlPFC connectivity when progesterone is low, both significantly.
@@ -723,9 +744,44 @@ claims:
   depends_on:
   - fig4-prog-moderates-e2-sn-dlpfc
   criterion: Conditional effects of E2 from the same model, at the PROG values printed in S4 Table,
-    at p < .05, with the same open details (O2, O4). Reproduced when the effect is positive at
-    339.244 and negative at 7.210, each with p < 0.05, and both are within tolerance. Partially
-    reproduced when both have the printed sign and at least one has p < 0.05. Not reproduced
-    otherwise. S4 Table finds no significant effect at the mean (p = 0.084) or at +1 SD (p =
-    0.362), so the positive effect holds only at very high PROG; these two rows are reported as
+    at p < .05, with the same open details (O2, O4), decided as D1 says. Reproduced when the effect
+    is positive at 339.244 and negative at 7.210, each with p < 0.05, and both are within tolerance.
+    Partially reproduced when both have the printed sign and at least one has p < 0.05. Not
+    reproduced otherwise. S4 Table finds no significant effect at the mean (p = 0.084) or at +1 SD
+    (p = 0.362), so the positive effect holds only at very high PROG; these two rows are reported as
     well. Fig 4's legend describes the result as PROG above and below its mean.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Opening comment, D1. Added. The criteria named open readings (O1 to O4) but not which one decides
+    when they give different outcomes. The deciding readings follow the protocol and the
+    passages cited there.
+  - Opening comment, O2. Added that the Methods give 28 voxels per 6 mm sphere, which a centred 3 mm
+    grid does not give (33, or 27 without the boundary). The file had left this printed detail out.
+  - The three tab4 regression claims, tab5-bas-drive-vta-reward, tab5-bas-reward-rsn-negative,
+    tab5-bis-rsn-dlpfc-positive, fig3-prog-vta-ofc-negative and the two fig4 claims, criterion.
+    Each now points to D1. For fig3 a match under either reading of O3 counts, because the text
+    says the other hormone was controlled while the printed p = 0.049 fits the zero-order form.
+  - tab3-subscale-intercorrelations, criterion. The limit of four of six pairs for a partial
+    outcome is not in the paper and is now marked as the reader's.
+  - fig2-conditional-e2-bis-tendencies, criterion. The statement says neither effect is
+    significant, but the criterion only reported this. It is now required for a full reproduction.
+  - rsfc-no-group-difference, criterion. Two readings of the age covariate were run with no rule for
+    which decides. The test without age now does, as an assumption, since the Methods name a plain
+    independent t-test and mention age after the regressions. Normalisation (O2) is named as open.
+  - tab5-bas-reward-rsn-negative, statement. It said the text calls all three frontal clusters
+    dlPFC. The text says only "the dlPFC", without saying which clusters, so the statement now
+    keeps the text and the table apart.
+  - Not settled. The cluster-forming threshold, the normalisation and the software settings of O7
+    are in no source supplied, so every whole-brain outcome may rest on an assumption.
+  - Not settled. The rule of 6 mm for calling a cluster the same as a printed one, and the partial
+    outcomes, are the reader's. The paper gives no such rule.
+  - Not settled. PROG = 7.210 is labelled -1 SD in S2 and S4 Tables, but the mean minus 1 SD is
+    about -18. The paper does not say where the value comes from. It is used as printed.
+  - Not settled. PROG with BAS drive (r = -0.267, p = 0.061) fits neither the zero-order p (about
+    0.064) nor the partial one (about 0.067).
+  - Not settled. Figs 1 to 4 and S1 to S3 Figs were not supplied, so nothing was checked against
+    the images. No claim rests on a value read from a figure.
