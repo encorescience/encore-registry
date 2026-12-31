@@ -1,24 +1,38 @@
-No outcome changed. The entry re-ran cleanly with `python tools/entry.py all entries/peron-2015` (0 check errors, notebook runs in 26 s), and I rebuilt the handover package. Nothing is committed.
+The revision of `peron-2015-02` is written up, but **the entry still needs a full re-run**. `tools/entry.py check` passes with 0 errors; `tools/entry.py all` never finished, because it hit its 81-minute cap while running the controls notebook.
 
-**Outcomes:** 1 reproduced, 1 not reproduced, 41 blocked, as before. The verifier agreed on 42 of the 43 claims.
+| Notebook | State of the executed copy |
+|---|---|
+| Main, neuropil | Run in full; I then edited their text and removed unused functions from `peron.py`, so the text in the copies is older |
+| Controls (new) | A reduced version ran on its own and passed |
+| Learning | Not re-run; code is unchanged, text was edited |
 
-- **results-whisking-amplitude:** I kept not reproduced and recorded the verifier's disagreement (it would give partially reproduced). I ran what it asked for:
-  - **Tracking errors:** dropping only the error samples barely moves reading (a): 72.4 without samples above 85°, 71.9 without short spikes, 71.7 to 74.1 with other thresholds. Unwrapping whisks that pass 90° raises it to 77.0. Only cutting every sample above 70°, which also cuts real whisks, brings it inside the tolerance (67.4). Most of the range is real whisking: an229717's median is 87.2.
-  - **Edge effects:** on a pure sine of amplitude 20 the peak reads 22.0, and 20.1 once 0.2 s is left out at each end. On the data, trimming the ends moves reading (c) only from 26.9 to 26.6.
-  - **Why the outcome stays:** every reading the criterion lists stays outside 42.2 to 68.8, and the criterion decides the outcome. The notes record that some unlisted measures fall inside, and that the untested part of the statement (larger than about 20°) holds. Two of those measures:
-    - the mean of the per-mouse medians of reading (a), 68.6, just inside the upper bound;
-    - twice the Hilbert peak, 53.2 after the fixes.
-- **results-trials-per-session:** still reproduced. A new data-check cell shows trial ids run from 1 with no gaps in every session and the imaged trials are a subset. So the tables look like whole behavioural sessions, though trials after the last one can't be ruled out. The conclusion now says the five deposited sessions may not be representative, so the match is weak evidence.
+`result.json` is from the previous run, and there is no clean-run stamp.
 
-**Added or corrected:**
-- **Label fields:** a data-check cell prints what every dF/F series' identifier and description fields hold. None carries a layer, cell-class or column label: `idStrs` just repeats the ROI id, `idStrsDetailed` is empty, and the ROI ids only number planes. This supports the 18 blocks that rest on the missing labels.
-- **figs3d-neuropil-correction:** the notes and header now mention the route through the registered imaging files. The claim stays blocked because it needs L2/3 labels. The verifier's 165 GB is the whole data set; the imaging files are 146 GB, which is what the record says.
-- **Helper (`ssc1.py`):** new functions for the error masks, unwrapping, the trimmed Hilbert peak and the sine check, each documented as a standard choice, not from the paper. The sample-epoch passages are now cited.
-- **New finding:** the whisker angle contains undocumented tracking errors (single samples at ±90°, short jumps, and wraps past 90°), with examples printed.
-- **Question for the paper's authors:** the existing whisking-amplitude question now also asks how tracking errors were handled.
-- **Question for a reader:** I created `questions/peron-2015.yaml` for the verifier's sample-epoch point. The claims file's opening comment says 1 s, while the Figure 1C legend says 1 to 2 s. It cannot change any outcome here, because the attempt uses the pole-in-reach times stored in the data. The claims file is unchanged.
-- **Record:** the round is in `attempts/peron-2015-01.yaml` under `verifications`, with all 43 claims, the verifier's reasons and my responses. The README now gives the corrected whisking numbers.
+## Outcomes changed
+- **`fig6h-days-different`:** partially reproduced, now not reproduced.
+- **`figs7-direction-stable`:** blocked, now not reproduced.
 
-**Not done:**
-- **methods-event-detection:** the verifier would block it as data missing. I kept "methods underspecified", because the protocol never blocks a claim whose data are deposited elsewhere as data missing.
-- **an197522, 2013-03-10:** I could not show that its imaging and trial clocks agree. No tested claim uses that imaging, so it remains noted and recorded as a finding.
+## Kept against the verifier
+The reasons are recorded in the round.
+- **`fig6b-touch` and `fig6d-neurometric`:** still partially reproduced, because I apply the claims file's bounds strictly.
+- **The two Discussion claims:** still blocked, under the dependency rule.
+- **`methods-event-detection`:** the reason for the block is unchanged.
+
+## Added or corrected
+- **Red nuclei:** they now mark excitatory neurons in the main and neuropil notebooks.
+    - With them, `fig8b` meets all three of its conditions. However, 86% of non-touch ROIs also exceed the 0.5 index, so that part of the test is weak.
+- **New major finding on genotype:** 78% of ROIs in an194181 have a red nucleus. That contradicts the GABAergic marker in Table S1 and fits the Emx1 genotype in the files.
+- **Trimmed-whisker session (an171923, 2012-06-16):** the videos show whisker stubs, and d-prime is 0.08 against 0.96 the day before.
+- **Wider penalty scan:** the best overall penalty is still 10. The best curvature penalty is still at the edge of the grid (0.01), so that point stays open.
+- **Smaller items:** I tested the parts of blocked claims that could be tested, recorded what the NWB files contain, and corrected the documentation errors.
+- **Question for a reader:** `questions/peron-2015.yaml` asks about the DOI the claims file gives to ssc-1, which resolves to ssc-2.
+
+## Not done
+These runs did not finish. About 2.5 hours went to a hung test script and to development runs with a wrong thread setting, both my mistakes.
+- The decoder's chance level with shuffled labels
+- The effect of the event detector on Rfit
+- The extra null tests and readings for `figs7`
+- Other random seeds for `fig6b` on all neurons
+- The learning claims restricted to neurons with red nuclei
+
+My last write of the attempt record also lost its YAML indentation. I rebuilt the structure and confirmed that the text is unchanged apart from whitespace and hyphens, with all 51 outcomes, 51 verifier results and 18 findings present.

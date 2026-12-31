@@ -1,50 +1,126 @@
-**Verifier report, round 2: peron-2015-01 (Peron et al. 2015, CRCNS ssc-1)**
+**Verifier report, round 2: Peron et al. 2015 on CRCNS ssc-1 and ssc-2**
 
-**1. Outcomes**
+M, L, N and C are the main, learning, neuropil and controls notebooks; `[n]` is the cell index. The claims file and the attempt record both hold 51 claims:
 
-The claims file has 43 claims, and the attempt record has 43 outcomes covering the same IDs. One is reproduced, one is not_reproduced, and 41 are blocked: 22 data_missing, 18 metadata_insufficient and 1 methods_underspecified.
+| Outcome | Claims |
+|---|---|
+| reproduced | 9 |
+| partially reproduced | 3 |
+| not reproduced | 5 |
+| blocked | 34 (21 metadata_insufficient, 12 data_missing, 1 methods_underspecified) |
 
-- **results-trials-per-session: reproduced.** I agree. Cell 28 gives 290.2 pooled and 272.5 as the mean of per-mouse means, both inside [174, 316]. It is weak evidence (5 sessions from 3 of 8 mice), and the record now says so.
-- **results-whisking-amplitude: not_reproduced.** I now agree; in round 1 I said partially_reproduced. In cell 33 every listed reading is still outside [42.2, 68.8] after removing only the artefacts: (a) 72.4 or 71.9, (b) 28.6 to 29.0, (c) 26.6. The criterion's "within tolerance under one reading" rule therefore gives not_reproduced. The miss is narrow, though:
-  - Reading (a) falls steadily as the threshold drops: 74.1 at 88°, 72.4 at 85°, 70.3 at 80°, 67.4 at 70°.
-  - The mean of per-mouse medians is 68.6, which is inside.
-  - Multi-sample jumps are not removed by either artefact mask (see section 3).
-- **The 41 blocked claims:** I agree with each one. Cell 7 now shows that no identifier or description field carries a layer, class or column label, so the M6 blocks stand. For methods-event-detection I accept methods_underspecified over my round-1 data_missing, given the protocol rule the record cites. Either way the outcome is blocked.
-- **Assumptions:** the record has no `assumed: true` entries. The choices the whisking outcome rests on are all stated as deviations: the 6–30 Hz band, valid whisker trials only, and the poleInReach epoch. None of them changes the outcome (cell 31 shows all bands; cell 33 shows the artefact variants). They are reasonable.
-- **Claims file:** I found no misreading. Its note that the degree values are "garbled in the extraction" is only partly true. Only the degree signs are garbled; the numbers 20, 55.5 and 13.3 are legible in the text (paper line 188). This does not affect the criterion.
+`docs/protocol.md` was not among my materials, so I could not check the rules the author cites from it.
 
-**2. Sentences the numbers do not support**
+## 1. Outcomes and assumptions
 
-- **"71.7 to 74.1 with other thresholds"** (cell 34; record notes for results-whisking-amplitude; record's response to round 1). Cell 33 prints 70.3 for the |angle| > 80° threshold. That value is outside the stated range, and the sentence hides the steady fall toward the bound described above.
-- **"Tracking errors do not explain the miss"** (cell 34; record notes). This holds only for the artefact types that were removed: ±90° samples and 1–2-sample spikes. Cell 33 itself shows 3-sample jumps (−24.1, 72.8, 72.8, 72.1, −23.1) that the spike filter misses. The mouse that drives the miss, an229717 (mean 91.6–92.8 after cleaning, against 70.1 and 54.1 for the other two), has spikes in 152 of its 183 trials.
-- **"Most of reading (a) is real whisking"** (cell 34). Only partly supported. The an229717 median of 87.2 does not move when 1–2-sample spikes are removed, but the multi-sample errors are untested.
-- **"holds for every full-sweep measure (29.0 to 77.0)"** (cell 34; record notes). Reading (b) without spikes is 28.6 (cell 33). This is minor; the "larger than about 20°" conclusion still holds.
-- **Summary, cell 35, last bullet.** It lists ±90° jumps and wraps but not the multi-sample jumps that the record's finding lists. This is an omission, not a wrong number.
-- **Record, fig2e-fraction-imaged ("45 TIFFs and nothing else").** No printed output supports this; cell 6 says it was "not run here".
+**Tested claims: I agree with all 17 outcomes.**
 
-Everything else checks against the printed outputs:
-- Cells 29, 34 and 35.
-- The README: the 18, 7 and 14 group counts; 74.7, 29.0 and 26.9; 72.4, 29.0 and 26.6; 53.7.
-- The record's notes and findings: 26,761 of 108,374; 72%, 20% and 63%; 12.5 min to 2.4 h; 1,443 trials; 21 of 25 subvolumes; 0.0009 against 0.0083; 146 GB; 0.06%; 179.8.
+| Claim | Position |
+|---|---|
+| table-s1-roi-counts, results-trials-per-session, results-imaging-sampling, fig6d-psychometric-improves | Agree, reproduced (M[18], M[24], M[27], M[36]). |
+| table-s1-learning-mice | Agree, partially reproduced (M[21]). |
+| discussion-neurons-per-subvolume, fig1e-days-to-criterion, results-whisking-amplitude | Agree, not reproduced (M[30], M[33], M[42]). |
+| fig1g-early-stereotypy | Agree, reproduced. The assumption (the claims file's two measures) is stated and reasonable. |
+| fig6b-touch-fraction-stable | I now accept partially reproduced. The first mean is about 0.0988 against a bound of 0.10. See R1 for a listed reading that may pass. |
+| fig6b-whisking-fraction-early | Agree, reproduced on all neurons with one seed. The seed dependence is stated. |
+| fig6d-neurometric-flat | I now accept partially reproduced (final mean 72.98 against 73). The support is weak and no chance level is computed. |
+| fig6efg-rfit-vectors-stabilize | Agree, reproduced (L[20]). |
+| fig6h-days-different | Agree, not reproduced (L[23]). |
+| fig8b-direction-tuned | Agree, reproduced but weak. The first reading meets 3 of 3 conditions on 1,062 red-nucleus touch ROIs (M[48]). |
+| figs7-direction-stable | Agree, not reproduced (L[26]). |
+| figs3d-neuropil-correction | Agree, reproduced under both baselines and all seeds (N[6]). |
 
-**My round-1 reasons in the record:** they are stated in my own words for every claim. For results-whisking-amplitude the reason is condensed but faithful. The verification block's "42 of 43 agree" is correct: the only outcome disagreement was whisking, and methods-event-detection is counted as agreeing on outcome (blocked), with a different blocked_by.
+**Blocked claims**
+- I agree with 31 of the 34 without reservation.
+- **discussion-correlation-more-touch and discussion-no-position-tuning:** I accept blocked only if the protocol's dependency rule is as quoted.
+  - The second reason in their notes, that L2/3 excitatory neurons "are not labelled", no longer holds. The same red-nucleus stand-in is accepted for fig8b and figs3d.
+  - On that stand-in, the first claim would be reproduced (0.165 against 0.113, in all seven mice). The second would not be met (M[51]).
+- **methods-event-detection:** blocked is right. My round-1 reason was data_missing. The record's `agrees: true` hides that we differed on the reason. I accept methods_underspecified on the author's account of the protocol.
 
-**3. Round-1 points**
+**Assumptions**
+- All nine outcomes marked `assumed: true` state their assumptions, and these are reasonable.
+- The red-nucleus cutoff of 3 is supported by a two-peaked index in M[13], and by a red share (78,403 of 98,180) close to the paper's 76%.
+- Reading red as excitatory in an194181 contradicts Table S1. This is stated, and results without that mouse agree.
+- The weakest assumption is the rebuilt event detector, on which every encoding-model result rests.
 
-Resolved:
-- Problem 1: artefact-only reading (a) is computed, 72.4.
-- Problem 2: edge-trimmed (c) is 26.6, and twice it is 53.2.
-- Problem 3: the outcome now follows the strict criterion.
-- Problem 4: the clock issue is now a finding and a summary bullet.
-- Problem 5: cell 0 and the figs3d notes give the raw-TIFF route.
-- Problem 7: the representativeness caveat is now in cell 29 and the notes.
-- C1: cell 7.
-- C2: cell 33.
-- C3: cell 33.
-- C4: cell 11.
+## 2. Text against outputs
 
-Problem 6 was passed to a reader through the questions file, which I cannot see. C5, the contents of the imaging tar, is still unshown and only bears on the wording of the fig2e note.
+**Not supported by the outputs**
 
-What still bears on a conclusion:
-1. **results-whisking-amplitude.** Reading (a) with multi-sample jumps removed has not been computed. A wider running-median window would be one way to remove them. The miss is 3.6° above the bound, it moves with the threshold, and it is driven by an229717, so this check could move the outcome.
-2. **The "71.7 to 74.1" range** in cell 34 and the record needs correcting to include 70.3. The record should also state that reading (a) falls steadily with the artefact threshold.
+1. L[24]: "touch relative to day 1 is not, in any reading."
+   - False. With selected neurons, touch from day 1 is 96% and 98% (L[23]), inside 51 to 103. There it is the f-5 value (55% and 65%) that fails. The record's note has this right.
+2. Record, fig6h and figs7 deviations: "The result with the session as deposited is shown and leads to the same outcome." L[8] likewise says the deposited results "are given beside them."
+   - Neither L[23] nor L[26] prints a deposited-session result.
+3. Record, fig6efg, fig6h and figs7 deviations: "The other readings are shown on 100 random neurons per session."
+   - In L[20] the other readings use all neurons.
+   - L[23] shows no other tent, frame or penalty reading.
+   - L[26] shows only the data-range tents, on all neurons.
+4. M[7], on the four an171923 sessions: "their values are flat, with no clear peak at any shift."
+   - Not true of an171923_2012_06_04. M[6] gives 0.464 at shift -1, while every other shift is between 0.371 and 0.418. See R5.
+5. Record, fig2-core-counts: "The files give no layer or cell class for any ROI, and no depth." fig7ab says the files do not give "the depth or the alignment of the planes."
+   - M[11] prints plane depths from an NWB file (90, 120, 225), and finding 4 says so. It should say no usable depth. The outcomes stand.
+6. L[27]: "With looser cutoffs the mean RMS difference is near the paper's."
+   - Only two of six values (0.272, 0.299) are within tolerance of 0.273. The others are 0.309 to 0.392 (L[26]).
+7. N[7] and the record's figs3d note give 0.166 for uncorrected red-nucleus ROIs. N[6] prints 0.167.
+8. C[6]: "the image shows short stubs." Finding 10: "whiskers cut to stubs."
+   - The image in C[5] shows one clearly longer whisker, with its tip near row 195, among short ones. It does not reach the pole in that frame. "Cut short of the pole" is supported; "stubs" is too strong for that whisker.
+
+**Misleading or out of date**
+
+- README row "Share of later days that differ falls during learning | Not reproduced." The fall is present (41% to 5% and 41% to 20%, L[23]). What fails is the size for touch from day 1.
+- M[0] "Three notebooks" and M[56] "the two other notebooks." There are now four notebooks.
+- M[55] calls the 8% task-related share "far below" 40% but does not say it is at chance. With two trial types each tested at the 95th percentile, about 10% is expected from noise.
+- Finding 9 cites M[21], which does not print the 1,144 and 1,141 ROI counts. They are in M[11].
+
+All other result, Summary, README and note sentences that I checked against a printed output agree with it. Statements about searches outside the two datasets, the DataCite registration and cai-1 have no printed output, so I could not check them.
+
+**My round-1 reasons in the record**
+- They are stated faithfully, mostly in my words and shortened.
+- One omission matters. For fig3a, fig3b and fig3d-population-encoding, my reason also said that parts were testable. The record drops this, though its response acts on it.
+
+## 3. Round-1 points
+
+| Point | Status |
+|---|---|
+| 1 Neurometric chance level | Partly resolved. Disclosed, but no shuffled-label control was run. |
+| 2 Direction tuning not specific to touch | Resolved by disclosure. |
+| 3 Stand-in for excitatory neurons | Resolved in M and N. Not applied in L. |
+| 4 Red channel and NWB files missed | Resolved in M and N. Not applied in L. |
+| 5 Testable parts of blocked claims | Resolved (M[54]). |
+| 6 Possible trimmed session | Resolved (C[5], and values without it in M[24], M[42], M[45]). |
+| 7 Noisy event detector | Open. Disclosed; its effect on Rfit was not measured. |
+| 8 figs7 labelled blocked | Outcome corrected. The extra readings were not run. |
+| 9 Penalty grid | Partly resolved. The curvature optimum is still at the grid edge (0.01), and mean Rfit is negative at every scale (C[3]). |
+| 10 Seeds of fig6b on all neurons | Open. Disclosed. |
+| 11, 12, 13 Time lag, tracking outliers, corrected trace at chance | Resolved by disclosure. |
+| 14 Documentation errors | Resolved. |
+| 15 DOI given to ssc-1 | Referred as a question. The claims file still misassigns doi:10.6080/K0TB14TN to ssc-1. |
+
+**What remains that bears on a conclusion**
+
+- **R1, fig6b touch.** "Rfit as the mean over folds" is a reading listed in M5. It gives 0.100, 0.105 and 0.101 with no differences (L[11]). If the first mean is at least 0.1000, that reading meets every condition. Neither the note nor L[12] mentions it. Print it to four decimals.
+- **R2, fig6b whisking.** Significance on all neurons rests on one seed. All five seeds give p = 0.052 to 0.115 on 100 neurons per session.
+- **R3, fig6d neurometric.** Without a chance level, "exceeds behaviour early" is not evidence of discrimination.
+- **R4, event detector.** It may explain the low Rfit behind figs7, and it may affect fig6h and the fractions in fig6b.
+- **R5, new.** an171923_2012_06_04 peaks one trial early, the same sign as the confirmed fault in an194672_2013_01_31. The windowed check and the file-number check of L[7] should be run on it. It enters the all-ROI volume fits, but not the red-nucleus result of fig8b.
+- **R6, learning claims.** They use all ROIs, although the claims are about L2/3 excitatory neurons and red nuclei are available.
+
+## 4. Critical findings
+
+Two findings are rated `critical`. Neither gives `versions` or `fixed_in`.
+
+**Finding 1, copied trial table of an198503_2013_03_21** (`finding-copied-trial-table`, M[9])
+- **Shown: yes.**
+  - Start times, trial types and reward cue times are identical over 348 trials, as are the experiment date and time.
+  - Video trial counts, touches and imaged subvolumes differ.
+  - The clock check gives 0.359 at shift 0, with no peak there, against 0.492 on 2013_03_20.
+- **Rating: `critical` is right.** The only hint in the file is a `dateOfExperiment` that disagrees with the file name, and it does not point to the trial table.
+
+**Finding 2, imaging trials one too high in an194672_2013_01_31** (`finding-imaging-trial-offset`, L[7])
+- **Shown: yes.**
+  - All seven windows ending before trial 163 peak at -1, and every window starting after it peaks at 0.
+  - The whisking share rises from 0.072 to 0.130 after realignment.
+- **Two details to correct.**
+  - The output places the file-number change at trial 164, not 163. This fits if 163 was not imaged, but the text should say so.
+  - The 7% and 13% come from a fixed third of the neurons, which the finding does not state.
+- **Rating: `critical` is right.** Imaging is silently paired with the wrong trial's behaviour and video.

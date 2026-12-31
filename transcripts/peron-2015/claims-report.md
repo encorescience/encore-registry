@@ -1,56 +1,49 @@
-I've brought `claims/peron-2015.yaml` up to the current protocol. It now has 46 claims, and the quote checker reports 0 problems.
+`claims/peron-2015.yaml` is updated to the current protocol and nothing is committed. **It needs a second reader's check before an attempt.** I added a `checks` entry with `ready: false`, because the two earlier checks cover the old text.
 
-**Text read:** the version of record with its Supplemental Information (Figures S1 to S7 legends, Table S1, Supplemental Experimental Procedures), from `paper/10.1016-j.neuron.2015.03.027.txt`. The full text, Methods and supplement are all there. I also read both dataset descriptions (ssc-1 version 0.8, ssc-2 version 0.51), for what the datasets hold only. The paper links no analysis code, so no repository was read.
+## Text read
+- I read the version of record: main text, Experimental Procedures, legends, and the full supplement (Figures S1 to S7, Table S1). The paper links no analysis code.
+- I also viewed Figures 1 to 8 and S3 to S7 on the PDF pages, which earlier runs could not do.
+- I did not open any data. The existing questions file mentions one measured value, the median sample-epoch length; no criterion uses it.
 
-**Counts:**
-- 46 claims; 45 have quotes and one has an `inferred` note (Table S1 counts, which no sentence states).
-- 10 claims carry statistics, 18 values in all.
-- 30 claims have expected values and 44 have criteria.
+## Counts
 
-**What changed:**
-- **Datasets:**
-  - Every claim on the eight volume-imaging mice now lists `crcns-ssc-1` and `crcns-ssc-2`.
-  - The L5 soma-dendrite claim and the three anesthetized-mice claims (8H, 8I, 8J/K) list `crcns-ssc-1` only. The paper names that deposit for all of Table S1, and neither description mentions those mice.
-  - `methods-event-detection` stays `data: elsewhere` (Chen et al. 2013b), with no datasets.
-- **Opening comment:** rewritten with the new provenance and both datasets. It also says what each description holds and notes a new discrepancy: the Results cite Figure S4 for the RMS stability analysis, which is actually in Figure S7.
-- **Three new claims** for reported numbers the earlier file missed:
-  - `results-imaging-sampling`: 32 ± 7 trials per subvolume visit, 4.0 ± 1.2 sessions per subvolume, 128 ± 30 trials per neuron.
-  - `discussion-neurons-per-subvolume`: "about 1,200 neurons". Table S1 works out to about 850 per subvolume, so this may match no count in the data.
-  - `table-s1-learning-mice`: 7, 10, 13 and 17 sessions; 1,612, 1,913, 1,552 and 1,301 neurons.
-- **`fig3d-population-encoding`:**
-  - The Figure 3 panel numbers survive in the extracted text. Their order (touch, mixed, whisking) is confirmed because the L2/3 excitatory values match the Results only in that order.
-  - Neuropil touch beats whisking in the principal column (81% against 64%) but not in surround columns (49% against 55%). The principal column is therefore the reading the figure supports; all columns pooled is shown as the second reading.
-- **`results-whisking-amplitude`:** the quote now reaches the 55.5 ± 13.3 value; it is cut around the degree signs, which the extraction garbled.
-- All other ids, statements and criteria are unchanged. The earlier `checks` history is kept, but its `ready: true` was given to the previous version of the file. These changes need a new check before an attempt.
+| | Claims |
+|---|---|
+| Total | 51 (was 46; no ids removed) |
+| With a quote | 49 (the other 2 are `inferred`, from Table S1 and Figure 8J) |
+| With statistics | 14 |
+| With a criterion | 49 (the other 2 are settled by expected values) |
 
-**Details the paper leaves open, with the readings named:**
-- **Task-related test (M3):** shuffle scope, within each trial or across the session.
-- **Discrimination (M4):** whether a trial is left out of its own mean PSTH.
-- **Encoding model (M5):**
-  - Penalty scale: one cross-validated scale for all neurons, or one per neuron.
-  - Tent knots: equally spaced, or at quantiles.
-  - Kernel lags: causal, or centred on zero.
-  - Frames fitted: all imaged frames, or trial frames only.
-- **Summaries (M7):** mean of per-mouse fractions or pooled fractions; spread as SD, with SEM as a variant.
-- **Per claim:**
-  - Days to criterion: which day counts as the first.
-  - Whisking amplitude: three measures.
-  - Stereotypy: the window used.
-  - Learning tests and unnamed tests: read as the rank-sum test named nearby, with a test on per-mouse means as a variant for `fig6b-touch-fraction-stable`.
-  - Neurometric decoder: its input and the best-of-100 groups against their mean.
-  - Psychometric denominator.
-  - Which neurons enter the Rfit vectors, and how the pseudo-session splits are made.
-  - The null for the salt-and-pepper test.
-  - DI "maximal" delta kappa.
-  - RMS shuffle null.
-  - Passive-response window and event-rate rule.
-  - The F0 skew-to-percentile mapping.
-  - The correlation-based classifier.
-  - Map voxel inclusion.
-  - Fraction imaged: which 5 volumes.
-  - New this run: what the "1,200 neurons" counts.
+Every quote passes the checker, but it exits non-zero on two p-values it cannot find: 0.003 (Figure 8E) and 0.358 (Figure 8I). They are printed only in the figures, and I confirmed both by eye.
 
-**Missing:**
-- No PDF renderer was available, so Figures 8E, 8I and 8K (their r and p) were not read; those claims use p < 0.05 as the bound.
-- Several decision rules (the 90% stereotypy level, bin counts for the salt-and-pepper test, the |DI| cutoffs) are the file's own, not the paper's, and the file says so.
-- The 2,469 against 2,496 L5 dendrite count, and the 18,590-ROI gap between Table S1 and the core counts, are recorded as discrepancies in the paper.
+`methods-event-detection` has no `datasets:` because it rests on another paper's recordings.
+
+## What changed
+- **Numbers from Figure 8:** the direction-map claims now have their r and p values, and the passive/active overlap claim has its percentages.
+- **Settled by figures:**
+  - direction of the neuropil-correction effect
+  - kernel lags
+  - the 0 to 10 s trial window
+  - chance level for the passive/active overlap
+  - per-mouse versus pooled fractions
+- **New claims:** `figs4-manual-event-match` (split from `figs4-dendrite-soma`), `figs4d-dendrite-larger-briefer`, `fig4cd-l4-axon-sample-epoch`, `fig8j-neuropil-touch-overlap` and `discussion-no-position-tuning`.
+- **Removed rules:** several thresholds the paper does not give, such as "at least six mice".
+- **Corrections:** both stated sample-epoch lengths are now given, and one Discussion paragraph reference is fixed.
+
+## Details the paper leaves open
+- **Encoding model** (can change every class fraction):
+  - penalty scale: one for all neurons, or one per neuron
+  - tent knots: equal spacing, quantiles, or the plotted range
+  - frames fitted: all, or the first 6 s
+  - Rfit: joined folds, or the mean of five
+- **Task-related shuffle:** within a trial, or across the session.
+- **Trial-type ROC:** "respond-left" as the correct side or the licked side; the trial itself kept in or left out of the mean.
+- **Directionality index:** taken at ±0.003 per mm or at the end knots; from the full or the curvature-only fit.
+- **Figure 8E:** 45 µm bins overlapping or side by side (the printed p suggests overlapping); which mouse is missing from the seven.
+- **Learning:** decoder input; which neurons enter the Rfit vectors; how sessions are split; which days are the psychometric "first two days".
+- **Others:** d-prime, whisking amplitude, passive response window, reward-cue window, S5 map voxels, the RMS shuffle, the percentile used for baseline fluorescence, and the correlation-based classifier. Each has its readings in its criterion.
+
+## Missing from the paper
+- **No rule for hand-matching dendrite and soma events:** that claim is blocked unless the data record the matches.
+- **No matching distance or pixel fraction for the nuclei counts:** `fig2e-fraction-imaged` is blocked unless the data hold the counts.
+- **No test or cutoff for several findings stated only in words:** the remaining thresholds are the file's own. The main ones are in `fig7ab-salt-and-pepper`, `fig8b-direction-tuned`, `fig8h-passive-active-overlap` (partial outcome only) and `discussion-no-position-tuning`. Check these first.

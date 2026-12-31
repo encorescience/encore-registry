@@ -1,0 +1,716 @@
+# Claims for Cserpan et al. (2021), "Scalp high-frequency oscillation rates are higher in younger
+# children", Brain Communications, doi:10.1093/braincomms/fcab052.
+#
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-30, protocol as stated in docs/protocol.md. The dataset's data and files were not looked at.
+#
+# Text read: the published article as served by PubMed Central (PMC8042248, JATS flattened), in
+# full: main text, Methods, Tables 1 and 2, figure legends. The text cites no supplement. There was
+# no PDF, so the figures themselves were not seen, only their legends.
+#
+# Code read: https://github.com/ZurichNCH/Automatic-High-Frequency-Oscillation-Detector, commit
+# 4632ee5ac01b9ae9799659ee459a8c86230d6bd0 (2026-06-11, later than the paper). It holds the detector
+# (+Core, scalp branch "specScalp"), a scalp ripple parameter file
+# (+Demo/Spec/Scalp/Parameters/RSpecScalpPara.mat) and the test-retest function
+# (+Reproducibility/getTestReTest.m). It holds no script for the paper's figures, group tests or
+# linear model. For the reliability measure, which the paper gives only by citation (reference 28,
+# Fedele et al. 2017, doi:10.1038/s41598-017-13064-1), the Methods of that article were read too.
+#
+# Data the paper used: whole-night scalp video-EEG of 30 children and adolescents with epilepsy (16
+# female, median age 6.4 years, range 0.7 to 17.4), one recording each, 21 electrodes (10-20
+# system), 1024 Hz, Micromed. N3 sleep from the first 3 h of sleep, cut into 5-min intervals: 1055
+# min in all, median 27.5 min per patient (range 10 to 85, iqr 25). 52 bipolar channels. 16 patients
+# are younger than 7 years, 14 older; 21 focal, 9 generalized; 19 structural, 5 genetic, the rest
+# unknown; 4 with CSWS (patients 1, 3, 4 and 5 of Table 1). Table 1 prints, per patient, age, sex,
+# classification, aetiology, seizures per month, number of data intervals, HFO events, HFO/min, HFO
+# frequency, duration, amplitude, SNR, ripple band activity (RBA), channel with the highest rate and
+# 10-min reliability. The paper says that the raw EEG and the HFO markings are both in ds003555, and
+# cites version 1.0.1 of it (Data and code availability).
+#
+# SHARED METHODS, referred to by name in the criteria.
+#
+# HFOs. The events the paper analysed: ripples (80 to 250 Hz) found by the automated detector in the
+# bipolar channels (Methods, Automated HFO detection). The paper deposits their markings, so these
+# are the events to use. If they are detected again from the EEG: Stage I, an amplitude threshold
+# from intervals of high Stockwell entropy; Stage II, a high frequency peak isolated from low
+# frequency activity; Stage III, reject amplitude >= 40 uV, SNR < 4, or partial overlap in time with
+# an event in homologous channels of the other hemisphere. The remaining parameters are in
+# RSpecScalpPara.mat. Left open: that file's filter is designed for 2000 Hz and the EEG is at 1024
+# Hz, and neither source says whether the signal was resampled or the filter redesigned. The code
+# computes a Stage II mask but does not apply it for scalp, and rejects overlap with any event whose
+# electrode names mix left and right, not only homologous channels, marking one event of each such
+# group; the Methods come first and the code's choices are variants. The code's amplitude limit is 20
+# uV on the largest absolute value of the filtered event, about 40 uV peak to peak.
+#
+# HFO rate. Events divided by the total duration of the patient's data intervals (Methods, HFO
+# characterization; the HFO/min column of Table 1 equals HFO events divided by 5 min times the
+# number of data intervals in all 30 rows). Left open: the Methods define the rate per channel, and
+# no passage says how one rate per patient is formed. Readings: (a) the rate of the channel with the
+# highest rate, the channel the Methods use for every other measure and Table 1 names; (b) the
+# events of all channels added together.
+#
+# HFO measures. Per patient, means over the HFOs of the channel with the highest rate, for patients
+# with more than 3 HFOs (Methods, HFO characterization). By Table 1 that leaves out patient 30 only
+# (2 events), so n = 29. The Methods state the limit for "the morphology characterization"; the P
+# values printed for SNR and RBA also fit n = 29 and not 30. Duration is the time the Hilbert
+# envelope stays above the detection threshold; amplitude is the highest peak-to-peak amplitude of
+# the HFO. SNR is signal power within the HFO divided by signal power 0.5 s before and after it; in
+# the code, on the filtered signal, the squared ratio of root mean squares, with other HFOs left out
+# of the surroundings. RBA is the average of the root-mean-square values of the signal filtered at
+# 80 to 250 Hz in that channel. Left open: over which windows the root mean square is taken before
+# averaging; the readings are (a) each 5-min data interval, the paper's processing unit, and (b) the
+# patient's whole selected data as one. Left open: the frequency is "the frequency of the crest and
+# trough waves of the HFO", with no formula. Readings: (a) from the spacing of successive crests and
+# troughs of the filtered HFO; (b) the frequency of the high frequency peak of the Stockwell
+# spectrum during the event, as the detector code computes it (fmax_FR). Values stored with the
+# paper's own markings, if any, are the paper's measure and come before both.
+#
+# Test-retest reliability. The paper gives no formula and cites reference 28. That article and
+# getTestReTest.m agree: for each pair of a patient's intervals, the normalized scalar product of
+# the two vectors of HFO rates over channels, compared with the scalar products after randomly
+# permuting the channel order (5000 permutations); a pair passes when it is not below the 97.5th
+# percentile; reliability is the percentage of pairs that pass. In the code missing channels count
+# as 0, pairs with an interval without HFOs are undefined and left out, and the 5000 permutations
+# make 2500 products per pair. Left open: whether the percentile is taken (a) over the products of
+# all pairs of the patient pooled, as in the code's usage example, or (b) for each pair separately,
+# as reference 28 can be read. Left open: what happens to an odd last 5-min interval when consecutive
+# 5-min intervals are joined two by two into 10-min intervals. Readings: (a) it is dropped, so that
+# every segment is one of the paper's "10-min data intervals" and of one fixed length, as the
+# comments of getTestReTest.m describe its input ("event numbers in fix length interval"); (b) it is
+# kept as a segment of its own. The paper best supports (a). Table 1 does not settle it. Its interval
+# counts give all its percentages under (b), and under (a) not those of patients 24, 26, 28 and 29,
+# nor any value for 14 and 27. But the same counts do not fit the patients the text includes (>20 min,
+# N = 26), and under (b) they do not explain why patients 4, 5 and 15 have no value where 14 and 27,
+# also with three intervals, have one. Left open: which 26 patients have a 10-min value. By Table 1
+# only 19 patients have more than 20 min and 24 have 20 min or more; the 26 with a value are these 24
+# and patients 14 and 27, with 15 min. Readings: (a) the 26 patients with a value in Table 1; (b)
+# those with 20 min or more (24 by Table 1); (c) those with more than 20 min, as written (19 by Table
+# 1). In each, patients for whom the measure is undefined are left out.
+# Amended 2026-12-30 in answer to questions/cserpan-2021.yaml: dropping the odd interval had been a
+# variant that could not decide. The question gave results on the data; the change rests on the paper
+# and its code.
+#
+# Statistics. Two-sided Wilcoxon rank sum and signed rank tests and Spearman correlations in MATLAB
+# 2020a, significance at P < 0.05, medians and interquartile ranges (Methods, Statistics). The paper
+# does not state sidedness; two-sided is MATLAB's default. Quartiles as MATLAB's prctile takes them.
+#
+# Where the paper disagrees with itself: Table 1's amplitudes have a median of 10.3 uV and an iqr of
+# 5.65 over 29 patients, half the 20.5 and 11.3 of the text, so the table seems to list half the
+# peak-to-peak amplitude. Table 1 has 16 patients at 100% reliability and a median of 100% in the
+# older children, where the text has 15 of 26 and 80%. The Methods ask for more than two 5-min
+# intervals, but patient 13 has two.
+schema_version: 2
+paper: doi:10.1093/braincomms/fcab052
+claims:
+- id: table1-patient-link
+  kind: link
+  data: with_inputs
+  statement: The dataset's subjects sub-01 to sub-30 are the patients 1 to 30 of the paper's Table 1.
+  source: Table 1
+  criterion: Added by the author of the attempt, as docs/protocol.md asks for outside values matched
+    to the dataset's subjects. Records are matched by number (sub-NN with patient NN). Reproduced when
+    age and sex agree for all 30 patients and, for at least 27 of 30 (90%), the accepted events in
+    the channel Table 1 names are as many as its HFO events. Partially reproduced when age and sex
+    agree for all 30 and the counts for fewer. The aetiology text of Table 1 and the pathology of
+    participants.tsv are printed side by side.
+- id: rate-median-all
+  data: with_labels
+  statement: Across all 30 patients the median scalp HFO rate is 0.77 HFO/min, with an
+    interquartile range of 2.6.
+  source: Results, HFO rates are higher in younger children, paragraph 1
+  quote: The median HFO rate across all patients was 0.77 HFO/min (iqr 2.6)
+  expected:
+  - quantity: median HFO rate, all patients
+    value: 0.77
+    tolerance: 0.077
+    unit: HFO/min
+  - quantity: interquartile range of the HFO rate, all patients
+    value: 2.6
+    tolerance: 0.26
+    unit: HFO/min
+  depends_on:
+  - table1-patient-link
+  criterion: One HFO rate per patient, over all 30 patients (Methods, HFO characterization).
+    The paper does not say how a patient's rate is formed from its channels. The readings are
+    (a) the rate of the channel with the highest rate, and (b) the events of all channels added
+    together, each divided by the total duration of the patient's data intervals. Reproduced
+    when both values are within tolerance under one reading. Partially reproduced when only the
+    median is.
+- id: fig1b-rate-younger-higher
+  data: with_labels
+  statement: Scalp HFO rates are higher in children younger than 7 years (median 2.4 HFO/min)
+    than in children of 7 years or older (median 0.6 HFO/min).
+  source: Figure 1A and 1B; Results, HFO rates are higher in younger children, paragraph 1
+  quote: Scalp HFO rates in younger children (<7 years, N = 16, 2.4 HFO/min, iqr 3.8) were higher
+    than in older children (≥7 years, N = 14, 0.6 HFO/min, iqr 0.5, Wilcoxon rank sum test, P =
+    0.021)
+  statistics:
+  - test: Wilcoxon rank sum test
+    p: 0.021
+    n: 16 children younger than 7 years and 14 of 7 years or older
+  expected:
+  - quantity: median HFO rate, younger than 7 years
+    value: 2.4
+    tolerance: 0.24
+    unit: HFO/min
+  - quantity: interquartile range of the HFO rate, younger than 7 years
+    value: 3.8
+    tolerance: 0.38
+    unit: HFO/min
+  - quantity: median HFO rate, 7 years or older
+    value: 0.6
+    tolerance: 0.06
+    unit: HFO/min
+  - quantity: interquartile range of the HFO rate, 7 years or older
+    value: 0.5
+    tolerance: 0.05
+    unit: HFO/min
+  depends_on:
+  - table1-patient-link
+  criterion: A Wilcoxon rank sum test of the patients' HFO rates between the age groups split at
+    7 years (Methods, Scalp EEG recording and data selection; Statistics). The patient's rate
+    is read as (a) the rate of the channel with the highest rate or (b) the events of all
+    channels added together, over the total duration. Reproduced when, under one reading, the
+    younger group's median is higher with P < 0.05 and the two medians and ranges are within
+    tolerance. Partially reproduced when the test holds in that direction but a value is out of
+    tolerance.
+- id: rate-focal-generalized
+  data: with_inputs
+  statement: HFO rates do not differ significantly between focal (median 0.7 HFO/min) and
+    generalized (median 1.0 HFO/min) epilepsies.
+  source: Results, HFO rates are higher in younger children, paragraph 2
+  quote: HFO rates did not differ significantly between focal (0.7 HFO/min, iqr 2.4) and
+    generalized epilepsies (1.0 HFO/min, iqr 3.1) (Wilcoxon rank sum test, P = 0.526)
+  statistics:
+  - test: Wilcoxon rank sum test
+    p: 0.526
+    n: 21 patients with focal and 9 with generalized epilepsy
+  depends_on:
+  - table1-patient-link
+  - fig1b-rate-younger-higher
+  criterion: A claim of absence, judged on the paper's test, a Wilcoxon rank sum test of the
+    patients' HFO rates between focal and generalized epilepsies at P < 0.05 (Methods,
+    Statistics), with the classification of Table 1. Reproduced when the test is not
+    significant, not reproduced when it is. The patient's rate is that of the reading that
+    reproduces fig1b-rate-younger-higher; the other reading is shown, and if the two differ in
+    outcome the result rests on that assumption. The group medians and interquartile ranges are
+    reported beside the paper's.
+- id: rate-structural-genetic
+  data: with_inputs
+  statement: HFO rates do not differ significantly between epilepsies of structural (median 0.8
+    HFO/min) and genetic (median 3.1 HFO/min) aetiology.
+  source: Results, HFO rates are higher in younger children, paragraph 2
+  quote: HFO rates did not differ significantly between structural (0.8 HFO/min, iqr 2.8) and
+    genetic epilepsies (3.1 HFO/min, iqr 5.1; Wilcoxon rank sum test, P = 0.240)
+  statistics:
+  - test: Wilcoxon rank sum test
+    p: 0.24
+    n: 19 patients with structural and 5 with genetic aetiology (counts from Table 1)
+  depends_on:
+  - table1-patient-link
+  - fig1b-rate-younger-higher
+  criterion: A claim of absence, judged on the paper's test, a Wilcoxon rank sum test of the
+    patients' HFO rates between structural and genetic aetiology at P < 0.05 (Methods,
+    Statistics), with the aetiology of Table 1 and patients of unknown aetiology left out.
+    Reproduced when the test is not significant, not reproduced when it is. The patient's rate
+    is that of the reading that reproduces fig1b-rate-younger-higher; the other reading is
+    shown, and if the two differ in outcome the result rests on that assumption. The group
+    medians and interquartile ranges are reported beside the paper's.
+- id: rate-csws-highest
+  data: with_inputs
+  statement: Patients with continuous spike-and-wave during sleep (CSWS) have the highest HFO
+    rates, with a median of 6.1 HFO/min, regardless of aetiology.
+  source: Results, HFO rates are higher in younger children, paragraph 2; Figure 1A
+  quote: Patients with CSWS presented the highest HFO rates (6.1 HFO/min, iqr 4.7), regardless of
+    aetiology.
+  expected:
+  - quantity: median HFO rate, patients with CSWS
+    value: 6.1
+    tolerance: 0.61
+    unit: HFO/min
+  - quantity: interquartile range of the HFO rate, patients with CSWS
+    value: 4.7
+    tolerance: 0.47
+    unit: HFO/min
+  depends_on:
+  - table1-patient-link
+  criterion: The paper gives no test here (the linear model of table2-csws-age tests it). The
+    four patients marked CSWS in Table 1 are compared by median HFO rate with the groups the
+    same paragraph reports (focal, generalized, structural, genetic) and with all patients
+    without CSWS. Reproduced when the CSWS median is above every one of them and both values
+    are within tolerance, under one reading of the patient's rate, (a) the channel with the
+    highest rate or (b) all channels added together. Partially reproduced when the order holds
+    but a value is out of tolerance. The rates of the CSWS patients by aetiology (three
+    structural, one genetic) are listed, as "regardless of aetiology" has no test.
+- id: rate-seizure-frequency
+  data: with_inputs
+  statement: Scalp HFO rates do not correlate significantly with seizure frequency, in all
+    patients or in patients with focal structural epilepsy after leaving out those with CSWS
+    and those after hemispherotomy.
+  source: Results, HFO rates are higher in younger children, paragraph 3
+  quote: Scalp HFO rates showed no significant correlation with seizure frequency in all patients
+    (Spearman correlation, P > 0.05) or in the subgroup of patients with focal structural
+    epilepsy, after excluding those with CSWS and after hemispherotomy (Spearman correlation, P >
+    0.05).
+  statistics:
+  - about: all patients
+    test: Spearman correlation
+    p: 0.05
+    p_relation: ">"
+    n: 30 patients
+  - about: focal structural epilepsy without CSWS and without hemispherotomy
+    test: Spearman correlation
+    p: 0.05
+    p_relation: ">"
+  depends_on:
+  - table1-patient-link
+  - fig1b-rate-younger-higher
+  criterion: A claim of absence, judged on the paper's test, a Spearman correlation of the
+    patients' HFO rate with seizures per month (Table 1) at P < 0.05 (Methods, Statistics).
+    Reproduced when it is significant neither in all patients nor in the subgroup, not
+    reproduced when it is significant in all patients, partially reproduced when it is
+    significant in the subgroup only. The paper does not say which patients had a
+    hemispherotomy, nor the subgroup's size. The readings are the focal structural patients
+    without CSWS (a) less those Table 1 classes as "Focal, hemispheric" (11 patients), and (b)
+    with those kept (16 patients); both are run, and if they differ the subgroup's outcome
+    rests on the assumption. The patient's rate is that of the reading that reproduces
+    fig1b-rate-younger-higher, with the other shown.
+- id: table2-csws-age
+  data: with_inputs
+  statement: In a linear model of the HFO rate with CSWS, age group, log seizure frequency and
+    ripple band activity as predictors, the rate is higher with CSWS (by 6.5 HFO/min) and lower
+    in the older age group (by 1.5 HFO/min).
+  source: Table 2; Results, HFO rates are higher in younger children, paragraph 4
+  quote: In the fitted linear model, the HFO rates were significantly lower in the older age group
+    (≥7 years) and in the absence of CSWS
+  statistics:
+  - about: coefficient of CSWS (yes)
+    test: linear model (SPSS automatic linear modelling)
+    p: 0.001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: 4.2
+      high: 8.8
+      unit: HFO/min
+    n: 30 patients
+  - about: coefficient of the older against the younger age group
+    test: linear model (SPSS automatic linear modelling)
+    p: 0.037
+    ci:
+      level: 0.95
+      low: -2.9
+      high: -0.1
+      unit: HFO/min
+    n: 30 patients
+  expected:
+  - quantity: coefficient of CSWS (yes); tolerance is the half width of the paper's 95% CI
+    value: 6.5
+    tolerance: 2.3
+    unit: HFO/min
+  - quantity: coefficient of the older age group; tolerance is the half width of the paper's 95%
+      CI
+    value: -1.5
+    tolerance: 1.4
+    unit: HFO/min
+  depends_on:
+  - table1-patient-link
+  criterion: A linear model with an intercept of the patients' HFO rate on CSWS (yes, no), age
+    group (split at 7 years), the logarithm of seizure frequency and RBA, all four entered
+    together, as Table 2 lists all four (Methods, Statistics). Reproduced when both
+    coefficients are within tolerance with P < 0.05. Partially reproduced when that holds for
+    one of them. The paper names SPSS automatic linear modelling and not its settings. The
+    readings are (a) ordinary least squares on the values as they are, and (b) the same after
+    that procedure's automatic data preparation (trimming of outliers), if the author can cite
+    it from the SPSS documentation. The base of the logarithm is not given and cannot change
+    these two coefficients. The patient's rate is read as (a) the channel with the highest rate
+    or (b) all channels added together, and RBA by either window reading of the header.
+- id: table2-seizure-frequency-rba
+  data: with_inputs
+  statement: In the same linear model the HFO rate is not related to seizure frequency
+    (coefficient 0.3) or to ripple band activity (coefficient -0.4).
+  source: Table 2; Results, HFO rates are higher in younger children, paragraph 4
+  quote: In the fitted linear model, the HFO rates were significantly lower in the older age group
+    (≥7 years) and in the absence of CSWS but were not related to lower seizure frequency. The
+    related coefficients, t -values, confidence intervals and significance values are presented in
+    Table 2
+  statistics:
+  - about: coefficient of log seizure frequency
+    test: linear model (SPSS automatic linear modelling)
+    p: 0.171
+    ci:
+      level: 0.95
+      low: -0.1
+      high: 0.7
+    n: 30 patients
+  - about: coefficient of ripple band activity
+    test: linear model (SPSS automatic linear modelling)
+    p: 0.749
+    ci:
+      level: 0.95
+      low: -2.8
+      high: 2
+    n: 30 patients
+  depends_on:
+  - table1-patient-link
+  - table2-csws-age
+  criterion: A claim of absence, judged on the paper's test, the model of table2-csws-age with
+    the readings adopted there, at P < 0.05 (Methods, Statistics). Reproduced when neither
+    coefficient is significant, partially reproduced when one is, not reproduced when both are.
+    The coefficients and intervals are reported either way. The base of the logarithm is not
+    given; it scales the seizure frequency coefficient without changing its P value. Least
+    squares on the values printed in Table 1 gives the coefficient and interval of Table 2
+    with base 10 (0.3, -0.1 to 0.7) and not with the natural logarithm (0.1, 0.0 to 0.3), so
+    base 10 is compared with the paper and the natural logarithm is shown beside it.
+- id: fig2a-reliability-10min
+  data: with_labels
+  statement: With 10-min data intervals the test-retest reliability of the HFO rates has a median
+    of 100% (iqr 50%), and reaches 100% in 15 of 26 patients (58%).
+  source: Figure 2A; Results, Reliability of HFO detection, paragraph 2
+  quote: The overall median reliability reached 100% (iqr 50%) with a 100% reliability being
+    reached in 15/26 (58%) of children.
+  expected:
+  - quantity: median reliability, 10-min intervals
+    value: 100
+    tolerance: 10
+    unit: "%"
+  - quantity: interquartile range of the reliability, 10-min intervals
+    value: 50
+    tolerance: 5
+    unit: "%"
+  - quantity: share of patients with 100% reliability, 10-min intervals
+    value: 58
+    tolerance: 5.8
+    unit: "%"
+  depends_on:
+  - table1-patient-link
+  criterion: Reliability per patient is the percentage of pairs of 10-min intervals whose
+    normalized scalar product of HFO rates over channels is not below the 97.5th percentile of
+    the products after permuting the channels (5000 permutations), from getTestReTest.m and the
+    Methods of reference 28, which the Discussion cites for the analysis. The 10-min intervals
+    are consecutive 5-min intervals joined two by two. Left open, with the readings given in
+    the header, are an odd last 5-min interval, (a) dropped, which the paper best supports, or
+    (b) kept as a segment of its own; the pooling of the random products (all pairs of a
+    patient, or each pair); and the patients (the 26 with a value in Table 1, those with 20
+    min or more, or those with more than 20 min). Every combination is shown. Reproduced when
+    the three values are within tolerance under one combination of readings.
+    Partially reproduced when only the median is. Table 1 itself has 16 of 26 patients at 100%,
+    which is also within tolerance.
+- id: fig2b-reliability-10min-age
+  data: with_labels
+  statement: With 10-min intervals the reliability of older children (median 80%, iqr 92) does
+    not differ significantly from that of younger children (median 100%, iqr 17%).
+  source: Figure 2B; Results, Reliability of HFO detection, paragraph 2
+  quote: For younger children (<7 years) the median reliability also reached 100% (iqr 17%). For
+    older children (>7 years), the median reliability was 80% (iqr 92) but this value was not
+    significantly different from the younger children (Wilcoxon rank sum test, P = 0.208)
+  statistics:
+  - test: Wilcoxon rank sum test
+    p: 0.208
+    n: 14 younger and 12 older children (counts from the values in Table 1)
+  depends_on:
+  - table1-patient-link
+  - fig2a-reliability-10min
+  criterion: A claim of absence, judged on the paper's test, a Wilcoxon rank sum test of the
+    10-min reliability between the age groups split at 7 years, at P < 0.05 (Methods,
+    Statistics), with the reliability readings adopted in fig2a-reliability-10min. An odd last
+    5-min interval is dropped, the reading the paper best supports (header); the test with it
+    kept is shown, and if the two differ in outcome the result rests on that assumption.
+    Reproduced when the test is not significant, not reproduced when it is. The group medians and
+    interquartile ranges are reported beside the paper's; the values in Table 1 give the older
+    children a median of 100%, not 80%.
+- id: fig2c-reliability-rate
+  data: with_labels
+  statement: The reliability of HFO detection increases with the HFO rate (r = 0.721).
+  source: Figure 2C legend
+  quote: The reliability of scalp HFO detection increased with the HFO rate ( r = 0.721, P <
+    0.001)
+  statistics:
+  - test: Spearman's rank correlation
+    statistic: r = 0.721
+    p: 0.001
+    p_relation: "<"
+    n: 26 patients
+  depends_on:
+  - table1-patient-link
+  - fig2a-reliability-10min
+  expected:
+  - quantity: Spearman correlation of 10-min reliability with HFO rate
+    value: 0.721
+    tolerance: 0.072
+  criterion: Spearman's rank correlation, the paper's measure for all correlations (Methods,
+    Statistics), over the patients with a 10-min reliability, with the readings adopted in
+    fig2a-reliability-10min and the patient's rate read as (a) the channel with the highest
+    rate or (b) all channels added together. Reproduced when the coefficient is within
+    tolerance with P < 0.05. Partially reproduced when it is positive with P < 0.05 but out of
+    tolerance.
+- id: reliability-5min-age
+  data: with_labels
+  statement: With 5-min intervals the reliability is significantly higher in younger (median 93%,
+    iqr 59) than in older children (median 33%, iqr 47).
+  source: Results, Reliability of HFO detection, paragraph 3
+  quote: Compared with 10-min intervals, the median reliability dropped to 93% (iqr 59) in
+    younger, and to 33% (iqr 47) in older children and there was a significant difference between
+    age groups (Wilcoxon rank sum test, P = 0.023)
+  statistics:
+  - test: Wilcoxon rank sum test
+    p: 0.023
+    n: 30 patients
+  expected:
+  - quantity: median reliability, 5-min intervals, younger than 7 years
+    value: 93
+    tolerance: 9.3
+    unit: "%"
+  - quantity: interquartile range, 5-min intervals, younger than 7 years
+    value: 59
+    tolerance: 5.9
+    unit: "%"
+  - quantity: median reliability, 5-min intervals, 7 years or older
+    value: 33
+    tolerance: 3.3
+    unit: "%"
+  - quantity: interquartile range, 5-min intervals, 7 years or older
+    value: 47
+    tolerance: 4.7
+    unit: "%"
+  depends_on:
+  - table1-patient-link
+  criterion: The reliability of fig2a-reliability-10min computed over all pairs of a patient's
+    5-min data intervals, in all 30 patients (same paragraph), and a Wilcoxon rank sum test
+    between the age groups split at 7 years (Methods, Statistics). The one open detail is the
+    pooling of the random products, (a) over all pairs of the patient or (b) for each pair.
+    Reproduced when, under one reading, the younger group is higher with P < 0.05 and the four
+    values are within tolerance. Partially reproduced when the test holds in that direction but
+    a value is out of tolerance. If the measure is undefined for a patient, this is reported
+    and the patient is left out, as in the code.
+- id: reliability-5min-worse-than-10min
+  data: with_labels
+  statement: Reliability is lower for 5-min than for 10-min intervals, reaching 100% in only 10
+    patients.
+  source: Results, Reliability of HFO detection, paragraph 3
+  quote: The reliability reached 100% only in 10 cases and was worse (Wilcoxon signed rank, P =
+    0.004) than for the 10-min data intervals.
+  statistics:
+  - test: Wilcoxon signed rank test
+    p: 0.004
+  depends_on:
+  - table1-patient-link
+  - fig2a-reliability-10min
+  - reliability-5min-age
+  expected:
+  - quantity: patients with 100% reliability, 5-min intervals
+    value: 10
+    tolerance: 1
+    unit: patients
+  criterion: A Wilcoxon signed rank test (Methods, Statistics) of the 5-min against the 10-min
+    reliability, paired by patient, over the patients that have both, as a paired test needs;
+    the paper gives no n. The readings adopted in the two claims this depends on are used.
+    Reproduced when the 5-min reliability is lower with P < 0.05 and the count is within
+    tolerance. Partially reproduced when only the test holds.
+- id: hfo-characteristics-medians
+  data: with_labels
+  statement: Across patients the median HFO frequency is 112.6 Hz, the median duration 43.5 ms
+    and the median amplitude 20.5 µV.
+  source: Results, HFO frequency decreases with age, paragraph 1
+  quote: Across patients, the median frequency was 112.6 Hz (iqr 22.8), the median duration 43.5
+    ms (iqr 14.1), and the median amplitude 20.5 µV (iqr 11.3).
+  expected:
+  - quantity: median HFO frequency
+    value: 112.6
+    tolerance: 11.26
+    unit: Hz
+  - quantity: interquartile range of HFO frequency
+    value: 22.8
+    tolerance: 2.28
+    unit: Hz
+  - quantity: median HFO duration
+    value: 43.5
+    tolerance: 4.35
+    unit: ms
+  - quantity: interquartile range of HFO duration
+    value: 14.1
+    tolerance: 1.41
+    unit: ms
+  - quantity: median HFO amplitude, peak to peak
+    value: 20.5
+    tolerance: 2.05
+    unit: µV
+  - quantity: interquartile range of HFO amplitude, peak to peak
+    value: 11.3
+    tolerance: 1.13
+    unit: µV
+  depends_on:
+  - table1-patient-link
+  criterion: Per patient, the means over the HFOs of the channel with the highest HFO rate, for
+    patients with more than 3 HFOs, then the median and interquartile range over patients
+    (Methods, HFO characterization and Statistics). Duration is the time the Hilbert envelope
+    is above the detection threshold and amplitude the highest peak-to-peak amplitude. The
+    frequency has no formula; the readings are (a) from the spacing of crests and troughs and
+    (b) the high frequency peak of the Stockwell spectrum, as in the code. Amplitudes listed in
+    Table 1 are half those of the text, so a stored amplitude is to be shown to be peak to peak
+    or half of it, and doubled in the second case. Reproduced when all six values are within
+    tolerance, partially reproduced when the three medians are.
+- id: fig3a-frequency-age
+  data: with_labels
+  statement: The frequency of scalp HFOs decreases with age (r = -0.558).
+  source: Figure 3A; Results, HFO frequency decreases with age, paragraph 1
+  quote: The scalp HFO frequency decreased with age (Spearman’s r = −0.558, P = 0.002
+  statistics:
+  - test: Spearman's rank correlation
+    statistic: r = -0.558
+    p: 0.002
+  expected:
+  - quantity: Spearman correlation of HFO frequency with age
+    value: -0.558
+    tolerance: 0.056
+  depends_on:
+  - table1-patient-link
+  criterion: Spearman's rank correlation (Methods, Statistics) of age in years with the
+    patient's mean HFO frequency on the channel with the highest HFO rate, for patients with
+    more than 3 HFOs (Methods, HFO characterization). The frequency is read as (a) from the
+    spacing of crests and troughs or (b) the high frequency peak of the Stockwell spectrum, as
+    in the code. Reproduced when the coefficient is within tolerance with P < 0.05 under one
+    reading. Partially reproduced when it is negative with P < 0.05 but out of tolerance.
+- id: fig3bc-duration-amplitude-age
+  data: with_labels
+  statement: Neither the duration nor the amplitude of scalp HFOs correlates significantly with
+    age.
+  source: Figure 3B and 3C; Results, HFO frequency decreases with age, paragraph 1
+  quote: whereas the HFO duration and the HFO amplitude showed no significant correlation with age
+  depends_on:
+  - table1-patient-link
+  criterion: A claim of absence, judged on the paper's test, Spearman's rank correlation with
+    age at P < 0.05 (Methods, Statistics; Figure 3 legend), of the patient's mean HFO duration
+    and mean HFO amplitude on the channel with the highest HFO rate, for patients with more
+    than 3 HFOs (Methods, HFO characterization). Reproduced when neither is significant,
+    partially reproduced when one is, not reproduced when both are. The paper prints no
+    coefficient for either; both are reported. A factor of two in the amplitude does not change
+    the test.
+- id: snr-rba-medians
+  data: with_labels
+  statement: Across patients the median SNR of the HFOs is 9.4 (iqr 5.5) and the median ripple
+    band activity is 1.3 µV (iqr 0.4).
+  source: Results, The SNR improves with age, paragraph 1
+  quote: Across patients, the median SNR was 9.4 ± 3.9 (iqr 5.5) and the median RBA was 1.3 µV
+    (iqr 0.4).
+  expected:
+  - quantity: median SNR
+    value: 9.4
+    tolerance: 0.94
+  - quantity: interquartile range of the SNR
+    value: 5.5
+    tolerance: 0.55
+  - quantity: median ripple band activity
+    value: 1.3
+    tolerance: 0.13
+    unit: µV
+  - quantity: interquartile range of the ripple band activity
+    value: 0.4
+    tolerance: 0.04
+    unit: µV
+  depends_on:
+  - table1-patient-link
+  criterion: SNR is the patient's average over the HFOs of the channel with the highest HFO rate
+    of signal power within the HFO over signal power 0.5 s before and after it; RBA is the
+    average of the root-mean-square values of the 80 to 250 Hz signal in that channel (Methods,
+    HFO characterization), read as (a) root mean square per 5-min interval, averaged, or (b)
+    over the whole selected data. The SNR uses the filtered signal with other HFOs left out of
+    the surroundings, as in the code (EventsOfInterestProperties.m). Patients are read as (a)
+    those with more than 3 HFOs, which the printed P values of Figure 3D to 3F fit, or (b) all
+    30. Reproduced when the four values are within tolerance under one combination, partially
+    reproduced when the two medians are. The "± 3.9" is not explained in the paper and is not
+    tested.
+- id: fig3d-snr-age
+  data: with_labels
+  statement: The signal-to-noise ratio of scalp HFOs improves with age (r = 0.37).
+  source: Figure 3D; Results, The SNR improves with age, paragraph 1
+  quote: The SNR of scalp HFO improved with increasing age (Spearman’s r = 0.37, P = 0.048)
+  statistics:
+  - test: Spearman's rank correlation
+    statistic: r = 0.37
+    p: 0.048
+  expected:
+  - quantity: Spearman correlation of SNR with age
+    value: 0.37
+    tolerance: 0.037
+  depends_on:
+  - table1-patient-link
+  criterion: Spearman's rank correlation (Methods, Statistics) of age in years with the
+    patient's SNR as defined in snr-rba-medians. The limit of more than 3 HFOs is stated for
+    the morphology measures; the readings are (a) that it holds for the SNR too, which the
+    printed coefficient and P value fit (n = 29), and (b) all 30 patients. Reproduced when the
+    coefficient is within tolerance with P < 0.05 under one reading. Partially reproduced when
+    it is positive with P < 0.05 but out of tolerance.
+- id: fig3e-rba-age
+  data: with_labels
+  statement: Background ripple band activity decreases with age (r = -0.463).
+  source: Figure 3E; Results, The SNR improves with age, paragraph 1
+  quote: The RBA decreased with increasing age (Spearman’s r = −0.463, P = 0.011)
+  statistics:
+  - test: Spearman's rank correlation
+    statistic: r = -0.463
+    p: 0.011
+  expected:
+  - quantity: Spearman correlation of ripple band activity with age
+    value: -0.463
+    tolerance: 0.046
+  depends_on:
+  - table1-patient-link
+  criterion: Spearman's rank correlation (Methods, Statistics) of age in years with the
+    patient's RBA in the channel with the highest HFO rate, with the two window readings of
+    snr-rba-medians. Patients are read as (a) those with more than 3 HFOs, which the printed
+    coefficient and P value fit (n = 29), or (b) all 30. Reproduced when the coefficient is
+    within tolerance with P < 0.05 under one combination. Partially reproduced when it is
+    negative with P < 0.05 but out of tolerance.
+- id: fig3f-snr-rba
+  data: with_labels
+  statement: The signal-to-noise ratio of scalp HFOs decreases with increasing ripple band
+    activity (r = -0.453).
+  source: Figure 3F; Results, The SNR improves with age, paragraph 1
+  quote: The SNR decreased with the increasing RBA (Spearman’s r = −0.453, P = 0.014)
+  statistics:
+  - test: Spearman's rank correlation
+    statistic: r = -0.453
+    p: 0.014
+  expected:
+  - quantity: Spearman correlation of SNR with ripple band activity
+    value: -0.453
+    tolerance: 0.045
+  depends_on:
+  - table1-patient-link
+  criterion: Spearman's rank correlation (Methods, Statistics) of the patient's SNR with its
+    RBA, both as defined in snr-rba-medians with its window readings. Patients are read as (a)
+    those with more than 3 HFOs, which the printed coefficient and P value fit (n = 29), or (b)
+    all 30. Reproduced when the coefficient is within tolerance with P < 0.05 under one
+    combination. Partially reproduced when it is negative with P < 0.05 but out of tolerance.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, with Table 1 recomputed and the detector code read at the commit
+    named in the header. Every quote, statistic and expected value is the paper's; none was changed.
+  - Opening comment, the dataset version the paper cites (1.0.1) was missing; added, as the
+    author pins the version from this file.
+  - Opening comment, HFOs, added that the code marks one event of each left and right group, and
+    that its amplitude limit of 20 uV is on the absolute value, which agrees with 40 uV peak to peak.
+  - Opening comment and fig2a-reliability-10min, dropping an odd last 5-min interval was a reading
+    that could decide the claim, but Table 1 rules it out (17%, 50% and 83% cannot come from 3
+    pairs, and patients 14 and 27 would have no pair); now a variant only.
+  - Opening comment and fig2a-reliability-10min, "longer than 20 min" was equated with four or more
+    intervals, which is 20 min or more (24 patients); more than 20 min, as written, is 19 patients.
+    The two are now separate readings beside the 26 with a value in Table 1.
+  - rate-csws-highest, the statement left out "regardless of aetiology", which the quoted sentence
+    says and the criterion already handles; added.
+  - table2-seizure-frequency-rba, the base of the logarithm was left fully open; the values of Table
+    1 give the printed coefficient and interval with base 10 only, so base 10 is now the one compared.
+  - Not settled, how one HFO rate per patient is formed from the channels. The medians printed in the
+    text follow from the HFO/min column of Table 1, but the paper does not say whether its HFO events
+    are those of one channel or of all; both readings stay.
+  - Not settled, the pooling of the random products in the reliability, the formula of the HFO
+    frequency, the windows of the ripple band activity, the settings of the SPSS procedure and which
+    patients had a hemispherotomy. Each is named in the file with its readings.
+  - Not settled, Table 1 has 16 of 26 patients at 100% reliability and a median of 100% in older
+    children, where the text has 15 and 80%. The expected values stay those of the text.
+  - Not checked, the figures themselves, as there is no PDF; only their legends were read.
