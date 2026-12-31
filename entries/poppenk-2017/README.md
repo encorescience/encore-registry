@@ -9,19 +9,19 @@ participants who recalled scenes from word cues while tracking 1 or 5 moving dot
 | Localizer and Phase 5: 5-target accuracy at the 85% goal (two claims) | Reproduced |
 | Localizer: more accurate with 1 target | Reproduced |
 | Phase 5: more accurate with 1 target | Reproduced, on an assumption |
-| Phase 5: faster with 1 target | Partially reproduced |
+| Phase 5: faster with 1 target | Partially reproduced (the paper's value with medians taken per run) |
 | Localizer: no RT difference with the number of targets | Reproduced |
 | Accuracy and RT do not differ between cues and lures (two claims) | Reproduced |
 | The classifier tells cues from lures above chance | Partially reproduced (more accurate than reported) |
 | Evidence on lures does not depend on the number of targets | Reproduced |
-| Phase 5: more evidence with 1 target than with 5 | Not reproduced (right direction, not significant; depends on the seed) |
-| Phase 5: less evidence on lures than on cues | Partially reproduced (one ratio stronger than reported; depends on the seed) |
+| Phase 5: more evidence with 1 target than with 5 | Not reproduced (right direction with one atlas, not significant; depends on the seed) |
+| Phase 5: less evidence on lures than on cues | Partially reproduced (one ratio stronger than reported) |
 | Trial-wise evidence is not far from normal | Partially reproduced |
 | Phase 6 accuracy: no significant differences (two claims) | Reproduced |
 | Phase 6: slower after reactivation; no difference between 5 and 1 targets (two claims) | Reproduced |
-| Phase 6: less classifier evidence after 5 targets | Not reproduced |
+| Phase 6: less classifier evidence after 5 targets | Not reproduced (right direction, not significant) |
 | Phase 6: no other difference in classifier evidence | Reproduced |
-| Weakening numerically greatest after 5 targets | Partially reproduced |
+| Weakening numerically greatest after 5 targets | Partially reproduced (all three measures if late answers count as wrong) |
 | Dot speed, trials to criterion, and every claim on visualization ratings (11 claims) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences
@@ -36,12 +36,14 @@ The attempt record, with the reasons and all the differences from the paper's me
   because 23 image files cannot be decompressed.
 - The recall mask comes from fsaverage's parcellations carried to each participant by registration, not from FreeSurfer
   v5.1. For two participants with an unreadable T1w file it was made from the EPI alone. The registration draws samples at
-  random, and masks made with different seeds overlap only in part (Dice down to 0.36), so every classifier result is
-  given under five seeds.
+  random, and masks made with different seeds differ somewhat (smallest Dice 0.65 to 0.95 per participant), so every
+  classifier result is given under five seeds. The two classifier effects not found here are therefore weak evidence
+  against the paper.
 - The deposited images appear to be motion and distortion corrected already. They were realigned once more to the
   localizer's mean image, and no distortion correction was applied. Despiking follows AFNI's rule in Python.
-- The paper does not state the scaling of voxels, the labels behind the named gyri, the volume called TR 0 or how the
-  5-target conditions are combined. Each was run under the readings shown.
+- The paper does not state the scaling of voxels, the labels behind the named gyri, the volume called TR 0, how the
+  5-target conditions are combined, whether medians are taken per run, or how answers after 2.5 s are scored. Each was run
+  under the readings shown.
 
 ## What was found about the dataset
 
@@ -59,4 +61,4 @@ responses, the trial grid, volume counts, distinct image checksums, residual mot
 images share a clock (the localizer's labels are decoded best at the paper's 4 s delay).
 
 - `reproduce_poppenk_2017.ipynb`: the analysis. Most of its time goes to registration and realignment of the images.
-- `motmem.py`: loading, the recall mask, realignment, filtering, the ridge classifier and the bootstrap ratio.
+- `motmem.py`: loading, the recall mask, alignment and realignment, filtering, the ridge classifier and the bootstrap ratio.

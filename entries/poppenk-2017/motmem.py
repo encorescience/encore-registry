@@ -26,7 +26,7 @@ import nibabel as nib
 import numpy as np
 import pandas as pd
 import requests
-from scipy import ndimage
+from scipy import ndimage, optimize
 
 DATASET, TAG = "ds002311", "1.1.0"
 API = "https://openneuro.org/crn/graphql"
@@ -185,6 +185,9 @@ DK = {"precuneus": [25], "fusiform": [7], "parahippocampal": [16], "inferior fro
       "cingulate": [2, 10, 23, 26], "inferior parietal": [8], "superior parietal": [29]}
 DESTRIEUX = {"precuneus": [30], "fusiform": [21], "parahippocampal": [23], "inferior frontal": [12, 13, 14],
              "cingulate": [6, 7, 8, 9, 10], "inferior parietal": [25, 26], "superior parietal": [27]}
+# FreeSurfer's labels for no tissue, white matter, ventricles, CSF, vessels and choroid plexus. A grey-matter voxel that
+# lands on one of these takes the nearest grey label; one on the hippocampus, thalamus or cerebellum keeps its own.
+NOT_GREY = [0, 2, 4, 5, 7, 14, 15, 24, 30, 31, 41, 43, 44, 46, 62, 63, 72, 77, 80, 85, 251, 252, 253, 254, 255]
 ATLASES = {"DK": ("aparc+aseg", DK, 1000, 2000), "Destrieux": ("aparc.a2009s+aseg", DESTRIEUX, 11100, 12100)}
 
 
@@ -230,36 +233,101 @@ def anatomy(t1, aff, fsavg, k=0, mm=3.0):
 
     fsaverage is registered to the T1 (affine, then symmetric diffeomorphic, at 3 mm); its brain mask and labels
     are carried over; the T1 inside the mask is split in three intensity classes, the middle one being grey
-    matter; each grey-matter voxel takes the nearest label of the parcellation within 3 mm."""
+    matter; a grey-matter voxel on a label that is not grey (`NOT_GREY`) takes the nearest grey label within 3 mm.
+    `labels_zero` holds the rule of this attempt's first version, which filled only voxels labelled 0."""
     import ants
     seed_registration(k)
     fixed = _ants(t1, aff)
     low, mov = (ants.resample_image(x, (mm,) * 3, use_voxels=False, interp_type=0) for x in (fixed, _ants(*fsavg["T1"])))
     reg = ants.registration(low, mov, type_of_transform="SyN", reg_iterations=(40, 20, 10))
 
-    def carry(k):
-        return ants.apply_transforms(fixed, _ants(*fsavg[k]), reg["fwdtransforms"],
+    def carry(name):
+        return ants.apply_transforms(fixed, _ants(*fsavg[name]), reg["fwdtransforms"],
                                      interpolator="nearestNeighbor").numpy()
     brain = carry("brainmask") > 0
     c = _kmeans3(t1[brain])
     gm = brain & (t1 > c[:2].mean()) & (t1 < c[1:].mean())
     box = tuple(slice(max(a.min() - 4, 0), a.max() + 5) for a in np.nonzero(brain))
-    labels = {}
+    labels, labels_zero = {}, {}
     for name, (vol, _, lh, rh) in ATLASES.items():
         lab = carry(vol).round().astype(np.int32)[box]
-        dist, ind = ndimage.distance_transform_edt(lab == 0, return_indices=True)
-        labels[name] = np.zeros(t1.shape, np.int32)
-        labels[name][box] = np.where((dist <= 3) & gm[box], lab[tuple(ind)], 0)
+        for out, empty in ((labels, np.isin(lab, NOT_GREY)), (labels_zero, lab == 0)):
+            if out is labels_zero and k:
+                continue
+            dist, ind = ndimage.distance_transform_edt(empty, return_indices=True)
+            out[name] = np.zeros(t1.shape, np.int32)
+            out[name][box] = np.where((dist <= 3) & gm[box], lab[tuple(ind)], 0)
     x, y = low.numpy(), reg["warpedmovout"].numpy()
     score = float(np.corrcoef(x[x > 0], y[x > 0])[0, 1])
     for p in set(reg["fwdtransforms"] + reg["invtransforms"]):
         if os.path.exists(p):
             os.remove(p)
-    return dict(brain=brain, labels=labels, reg_r=score, tissue_means=c)
+    return dict(brain=brain, labels=labels, labels_zero=labels_zero, reg_r=score, gm=gm, wm=brain & (t1 >= c[1:].mean()))
 
 
-def epi_to_t1(mean_epi, epi_aff, t1, aff, brain, k=0):
-    """Rigid EPI-to-T1 transform by mutual information. Returns a 4 x 4 matrix, EPI world to T1 world (RAS, mm)."""
+class Coregister:
+    """Rigid EPI-to-T1 alignment by mutual information (standard), maximized with Powell's method from several starts.
+
+    The images are compared at the EPI's voxels, over the head and its surroundings. The starts are the position the
+    two headers give and `STARTS` displacements of it by up to 8 mm and 8 degrees; the best is refined with every
+    voxel. The random displacements have the seed of classifier-above-chance. A transform is a 4 x 4 matrix, EPI
+    world to T1 world (RAS, mm)."""
+    STARTS = 4
+
+    def __init__(self, t1, aff, brain, epi_aff, mean_epi):
+        img = ndimage.gaussian_filter(t1 * ndimage.binary_dilation(brain, iterations=2), 1.0)
+        self.img = np.minimum(img, np.percentile(img[brain], 99.5))
+        self.inv = np.linalg.inv(aff)
+        head = ndimage.binary_opening(mean_epi > 0.2 * np.percentile(mean_epi, 98), iterations=2)
+        self.head = ndimage.binary_dilation(head, iterations=2)
+        self.w = nib.affines.apply_affine(epi_aff, np.argwhere(self.head))
+        self.c = self.w.mean(0)
+        self.bt = np.linspace(0, self.img.max() * 1.001, 33)
+        self.load(mean_epi)
+
+    def load(self, mean_epi):
+        e = mean_epi[self.head]
+        self.e = np.clip(e, 0, np.percentile(e, 99.5))
+        self.be = np.linspace(0, self.e.max() * 1.001, 33)
+
+    def matrix(self, p):
+        A = np.eye(4)
+        A[:3, :3] = _rot(np.radians(p[:3]))
+        A[:3, 3] = p[3:] + self.c - A[:3, :3] @ self.c
+        return A
+
+    def score(self, E2T, step=1):
+        q = nib.affines.apply_affine(self.inv @ E2T, self.w[::step]).T
+        h = np.histogram2d(self.e[::step], ndimage.map_coordinates(self.img, q, order=1, mode="constant"), bins=(self.be, self.bt))[0]
+        return _mi(ndimage.gaussian_filter(h, 1.0, mode="constant"))
+
+    def climb(self, p, step, xtol):
+        r = optimize.minimize(lambda x: -self.score(self.matrix(x), step), p, method="Powell", options=dict(xtol=xtol, ftol=1e-5))
+        return -r.fun, r.x
+
+    def fit(self):
+        """Returns the matrix, its parameters, and the largest distance (mm, at the head's voxels) between the
+        best and the other starts' solutions."""
+        rng = np.random.default_rng(seed("classifier-above-chance", 200))
+        starts = [np.zeros(6)] + [rng.uniform(-8, 8, 6) for _ in range(self.STARTS)]
+        ends = sorted((self.climb(p, 5, 0.05) for p in starts), key=lambda r: -r[0])
+        at = [nib.affines.apply_affine(self.matrix(p), self.w[::50]) for _, p in ends]
+        spread = [float(np.linalg.norm(a - at[0], axis=1).max()) for a in at[1:]]
+        p = self.climb(ends[0][1], 1, 0.02)[1]
+        return self.matrix(p), p, spread
+
+
+def tissue_contrast(mean_epi, epi_aff, an, aff, E2T):
+    """A check of the alignment that it does not optimize: grey minus white matter in the mean EPI, in units of their
+    spread, at EPI voxels that lie well inside each tissue of the T1. T2*-weighted grey matter is the brighter."""
+    g, w = (sample_t1(ndimage.gaussian_filter(an[k].astype(np.float32), 1), aff, E2T, epi_aff, mean_epi.shape, 1) > 0.8 for k in ("gm", "wm"))
+    a, b = mean_epi[g], mean_epi[w]
+    return float((a.mean() - b.mean()) / np.sqrt((a.var() + b.var()) / 2))
+
+
+def ants_epi_to_t1(mean_epi, epi_aff, t1, aff, brain, k=0):
+    """The rigid alignment of this attempt's first version (ANTs, Mattes mutual information from a random sample of
+    voxels), kept only to show how it compares: its result moves by millimetres with the seed."""
     import ants
     seed_registration(k)
     fixed, mov = _ants(t1 * ndimage.binary_dilation(brain, iterations=2), aff), _ants(mean_epi, epi_aff)
@@ -283,8 +351,7 @@ def sample_t1(vol, aff, E2T, epi_aff, shape, order=0):
     return ndimage.map_coordinates(vol, q[:3], order=order, mode="constant").reshape(shape)
 
 
-def mutual_information(a, b, bins=32):
-    h = np.histogram2d(a, b, bins=bins)[0]
+def _mi(h):
     p = h / h.sum()
     px, py = p.sum(1, keepdims=True), p.sum(0, keepdims=True)
     k = p > 0
@@ -293,8 +360,9 @@ def mutual_information(a, b, bins=32):
 
 def anatomy_from_epi(mean_epi, epi_aff, fsavg, k=0):
     """The two parcellations carried from fsaverage straight to the mean EPI, for participants whose T1w file
-    cannot be read. No tissue split is possible, so a voxel takes the nearest cortical label within 4 mm; the mask
-    is larger and coarser than one from the T1 (the notebook gives their overlap where both exist)."""
+    cannot be read. No tissue split is possible (grey and white matter are about as bright in the mean EPI), so a
+    voxel of the head whose label is not grey takes the nearest grey label within 4 mm. The mask is larger and coarser
+    than one from the T1, and covers white matter and fluid (the notebook gives their overlap where both exist)."""
     import ants
     seed_registration(k)
     fixed = _ants(mean_epi, epi_aff)
@@ -307,9 +375,9 @@ def anatomy_from_epi(mean_epi, epi_aff, fsavg, k=0):
     for a, v in ATLASES.items():
         lab = ants.apply_transforms(fixed, _ants(*fsavg[v[0]]), reg["fwdtransforms"],
                                     interpolator="nearestNeighbor").numpy().round().astype(np.int32)
-        dist, ind = ndimage.distance_transform_edt(lab < 1000, return_indices=True,
+        dist, ind = ndimage.distance_transform_edt(np.isin(lab, NOT_GREY), return_indices=True,
                                                    sampling=nib.affines.voxel_sizes(epi_aff))
-        labels[a] = np.where(dist <= 4, lab[tuple(ind)], 0)
+        labels[a] = np.where((dist <= 4) & head, lab[tuple(ind)], 0)
     for p in set(reg["fwdtransforms"] + reg["invtransforms"]):
         if os.path.exists(p):
             os.remove(p)
@@ -371,21 +439,20 @@ def despike(X, c1=2.5, c2=4.0, iters=12):
 UNWARP = (-0.004, -0.002, 0.0, 0.002, 0.004)     # voxels per rad/s tried in the distortion check
 
 
-def distortion_check(mean_epi, epi_aff, fmap, t1, aff, brain, E2T):
-    """Mutual information of the mean EPI with the T1 after shifting it along the phase-encoding axis (second
-    axis) in proportion to the fieldmap. A peak at 0 means the deposited images need no further correction."""
-    inb = sample_t1(brain.astype(float), aff, E2T, epi_aff, mean_epi.shape) > 0.5
-    f = np.where(ndimage.binary_dilation(inb), fmap - np.median(fmap[inb]), 0)
+def distortion_check(co, p, mean_epi, fmap):
+    """Mutual information of the mean EPI with the T1 after shifting it along the phase-encoding axis (second axis) in
+    proportion to the fieldmap, realigned each time from the solution `p`. A peak at 0 means that the deposited
+    images need no further correction."""
+    f = np.where(co.head, fmap - np.median(fmap[co.head]), 0)
     f = ndimage.gaussian_filter(f, 0.7)
     grid = np.indices(mean_epi.shape).astype(float)
     out = []
     for s in UNWARP:
         g = grid.copy()
         g[1] += s * f
-        img = ndimage.map_coordinates(mean_epi, g, order=3)
-        E = epi_to_t1(img, epi_aff, t1, aff, brain)
-        b = sample_t1(brain.astype(float), aff, E, epi_aff, img.shape) > 0.5
-        out.append(mutual_information(img[b], sample_t1(t1, aff, E, epi_aff, img.shape, 1)[b]))
+        co.load(ndimage.map_coordinates(mean_epi, g, order=3))
+        out.append(co.climb(p, 2, 0.05)[0])
+    co.load(mean_epi)
     return out
 
 
@@ -405,7 +472,8 @@ def subject_series(sub, files, fsavg):
         t1 = None
         out["unreadable"].append("T1w")
     try:
-        fmap = load_nii(files, f"sub-{sub}/fmap/sub-{sub}_fieldmap.nii.gz")[0].astype(np.float32)
+        fmap, fa = load_nii(files, f"sub-{sub}/fmap/sub-{sub}_fieldmap.nii.gz")
+        fmap = fmap.astype(np.float32)
         out["fmap_range"] = [float(fmap.min()), float(fmap.max())]
     except zlib.error:
         fmap = None
@@ -424,21 +492,32 @@ def subject_series(sub, files, fsavg):
             for k in (OFFSETS if t1 is None else OFFSETS[:1]):
                 epi = anatomy_from_epi(mean, ea, fsavg, k)
                 masks.append({a: recall_mask(epi[a], a) for a in ATLASES})
+            zero = masks[0]
             if t1 is not None:
-                from_epi, masks = masks[0], []
-                for k, an in zip(OFFSETS, anats):
-                    E2T = epi_to_t1(mean, ea, t1, aff, an["brain"], k)
-                    masks.append({a: recall_mask(sample_t1(an["labels"][a], aff, E2T, ea, mean.shape), a) for a in ATLASES})
-                    if k == 0 and fmap is not None:
-                        out["unwarp_mi"] = distortion_check(mean, ea, fmap, t1, aff, an["brain"], E2T)
+                from_epi = masks[0]
+                an = anats[0]
+                co = Coregister(t1, aff, an["brain"], ea, mean)     # one alignment serves the masks of every seed
+                E2T, p, spread = co.fit()
+                first_version = [ants_epi_to_t1(mean, ea, t1, aff, anats[i]["brain"], OFFSETS[i]) for i in (0, 1)]
+                w = co.w[::50]
+                far = lambda A, B: float(np.linalg.norm(nib.affines.apply_affine(A, w) - nib.affines.apply_affine(B, w), axis=1).max())
+                out["coreg"] = dict(mi=co.score(E2T), mi_header=co.score(np.eye(4)), mi_ants=[co.score(E) for E in first_version],
+                                    contrast=tissue_contrast(mean, ea, an, aff, E2T),
+                                    contrast_ants=[tissue_contrast(mean, ea, an, aff, E) for E in first_version],
+                                    spread=spread, ants_apart=far(*first_version), from_header=far(E2T, np.eye(4)))
+                to_epi = lambda labels: {a: recall_mask(sample_t1(labels[a], aff, E2T, ea, mean.shape), a) for a in ATLASES}
+                masks = [to_epi(an["labels"]) for an in anats]
+                zero = to_epi(anats[0]["labels_zero"])
+                if fmap is not None:
+                    out["unwarp_mi"] = distortion_check(co, p, mean, sample_t1(fmap, fa, np.eye(4), ea, mean.shape, 1))
                 out["dice_epi_t1"] = dice(masks[0]["DK"], from_epi["DK"])
-                del anats, an
-            out["dice_seeds"] = min(dice(masks[0][a], m[a]) for m in masks[1:] for a in ATLASES)
-            union = np.logical_or.reduce([m[a] for m in masks for a in ATLASES])
+                del anats, an, co
+            out["dice_seeds"] = [min(dice(masks[0][a], m[a]) for a in ATLASES) for m in masks[1:]]
+            union = np.logical_or.reduce([m[a] for m in masks + [zero] for a in ATLASES])
             first = np.logical_or.reduce(list(masks[0].values()))[union]
             vox = np.argwhere(union).T.astype(float)
             rigid = Rigid(mean, nib.affines.voxel_sizes(ea))
-            out["qc"] = dict(mean=mean, mask=masks[0]["DK"])
+            out["qc"] = dict(mean=mean, masks=[masks[0]["DK"], masks[1 + int(np.argmin(out["dice_seeds"]))]["DK"]])
         n = d.shape[-1]
         p = np.zeros((n, 6))
         A = np.zeros((n, vox.shape[1]))
@@ -462,6 +541,7 @@ def subject_series(sub, files, fsavg):
     keep = ~blank
     out["dropped"] = int((blank & masks[0]["DK"][union]).sum())
     out["masks"] = [{a: m[a][union][keep] for a in ATLASES} for m in masks]
+    out["zero"] = {a: zero[a][union][keep] for a in ATLASES}
     out["runs"] = {"aligned": {r: v[:, keep] for r, v in runs["aligned"].items()},
                    "deposited": {r: v[:, keep[first]] for r, v in runs["deposited"].items()}}
     out["first"] = first[keep]              # the voxels of the first seed's masks, the columns of "deposited"
@@ -531,7 +611,8 @@ def cross_validate(X, start, y, fold, span=None):
 
 def classify(ser, ev, n_random=20):
     """All classifier readings for one participant. Returns a dict keyed (version, atlas, scaling), where version is
-    0, 1000, ... for the realigned images with the mask of that registration seed, or "deposited" (first seed)."""
+    0, 1000, ... for the realigned images with the mask of that registration seed, or, with the first seed,
+    "deposited" for the images as in the files and "zero" for the mask of the first version's rule for labels."""
     ev = ev[ev["sub"] == ser["sub"]]
     loc = ev[ev.task == "loc"].sort_values("trial")
     y = np.where(loc.cue, 1.0, -1.0)
@@ -540,6 +621,7 @@ def classify(ser, ev, n_random=20):
     fold = folds_in_order(kind)
     out = {}
     sets = [(k, "aligned", m) for k, m in zip(OFFSETS, ser["masks"])]
+    sets.append(("zero", "aligned", ser["zero"]))
     sets.append(("deposited", "deposited", {a: m[ser["first"]] for a, m in ser["masks"][0].items()}))
     for ver, images, masks in sets:
         for atlas, m in masks.items():
@@ -612,9 +694,10 @@ def locked_curve(ser, ev, key):
 
 def summarize(ser, ev):
     """What the notebook keeps of a participant: the checks and the classifier's readings."""
-    out = {k: v for k, v in ser.items() if k not in ("runs", "masks", "first")}
+    out = {k: v for k, v in ser.items() if k not in ("runs", "masks", "first", "zero")}
     if "masks" in ser:
         out["voxels"] = {a: int(m.sum()) for a, m in ser["masks"][0].items()}
+        out["voxels_zero"] = {a: int(m.sum()) for a, m in ser["zero"].items()}
         out["curves"] = {k: locked_curve(ser, ev, k) for k in ser["runs"]["aligned"]}
         out["readings"] = classify(ser, ev)
     return out

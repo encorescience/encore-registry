@@ -70,10 +70,10 @@ outcomes:
   output: claim:fig2b-phase5-one-target-more-accurate
   measured: 6.35
   notes: 'Accuracy 0.957 with 1 target and 0.871 with 5. BSR 6.35 with the mean of the two 5-target conditions
-    (paper 6.28, tolerance 0.628), 7.05 with all 5-target trials pooled and 7.16 with cues only. With
-    the last two alone the outcome would be partially reproduced, as the effect is stronger than the tolerance
-    allows. Question for the paper''s authors: is 5-target accuracy the mean of the cue and lure conditions
-    or the accuracy over all trials? Over five seeds 6.28 to 6.38 (pooled 7.00 to 7.10).'
+    (paper 6.28, tolerance 0.628), 7.05 with all 5-target trials pooled and 7.16 with cues only. Pooling
+    the trials, or using cues only, gives only a partial result, as the effect is then stronger than the
+    tolerance allows. Question for the paper''s authors: is 5-target accuracy the mean of the cue and
+    lure conditions or the accuracy over all trials? Over five seeds 6.28 to 6.38 (pooled 7.00 to 7.10).'
   deviations:
   - Assumed that 5-target accuracy is the mean of the cue and the familiar lure conditions. The criterion
     says "together" without saying how. The Methods (Significance testing) compare "condition means",
@@ -88,10 +88,14 @@ outcomes:
   measured: -1.98
   notes: 'Participants are 43 ms faster with 1 target. The criterion''s readings give BSR -1.95 (all answered,
     cues and lures), -1.98 (all answered, cues only), -1.38 and -1.77 (correct only), against -2.41 (tolerance
-    0.241), so one reading is just beyond -1.96 and none within tolerance. A reading the criterion does
-    not list, the median within each run averaged over the three runs, gives -2.41 for cue trials. Question
-    for the paper''s authors: was the median taken within each run? Over five seeds the cues-only ratio
-    is -2.00 to -1.98.'
+    0.241), so one reading is just beyond -1.96 and none within tolerance. The mean of the cue and lure
+    medians, the reading adopted for Phase 5 accuracy, gives -1.89 with medians over the three runs. With
+    the median taken within each run and averaged over the runs the ratio is -2.41 for cue trials, -2.40
+    for the mean of the two conditions and -2.04 for all 5-target trials, so the claim would be reproduced.
+    The paper does not say which was done, and the criterion says "over the three runs", so these are
+    variants. A reader is asked whether the criterion should list them (questions/poppenk-2017.yaml).
+    Question for the paper''s authors: was the median taken within each run? Over five seeds the cues-only
+    ratio is -2.00 to -1.98.'
   deviations:
   - The paper says "median reaction time" and does not say whether it is taken over the three runs together;
     the criterion takes it over the three runs, and the median per run is shown as a variant.
@@ -122,28 +126,35 @@ outcomes:
   notebook: reproduce_poppenk_2017.ipynb
   output: claim:classifier-above-chance
   measured:
-  - 0.65
-  - 7.1
+  - 0.645
+  - 6.57
   notes: The classifier is above chance and more accurate than the paper reports, so no reading is within
     tolerance of 0.58 and 3.18. With DK labels, voxel means kept and each volume scored, mean accuracy
-    is 0.650 (95% interval 0.609 to 0.691) and BSR 7.10; the 12 readings give 0.65 per volume and 0.70
-    to 0.73 per trial, with BSR 7.0 to 9.1. 20 of 21 participants are above 0.5. Shuffled labels give
-    0.485. Random assignment of trials to folds gives 0.66 to 0.69 per volume. Without the two masks made
-    from the EPI, 0.659 and BSR 7.38. The outputs do not show why the accuracy is higher than the paper's.
-    Over five seeds the measured accuracy is 0.644 to 0.652 and the ratio 6.42 to 7.32.
+    is 0.645 (95% interval 0.603 to 0.689) and BSR 6.57; the 12 readings give 0.64 to 0.65 per volume
+    and 0.71 to 0.72 per trial, with BSR 6.4 to 8.5. 20 of 21 participants are above 0.5. Shuffled labels
+    give 0.483. Random assignment of trials to folds gives 0.66 to 0.69 per volume. Without the two masks
+    made from the EPI, 0.656 and BSR 7.02. The outputs do not show why the accuracy is higher than the
+    paper's. Over five seeds the measured accuracy is 0.643 to 0.647 and the ratio 6.57 to 7.52.
   deviations:
   - 21 of 23 participants. The localizer files of sub-12 and sub-17 cannot be decompressed.
   - The recall mask comes from fsaverage's Desikan-Killiany and Destrieux parcellations, registered to
     each participant's T1w image and limited to its grey matter, in place of a FreeSurfer v5.1 segmentation
-    with manual checks. For sub-02 and sub-16, whose T1w files cannot be decompressed, the mask was made
-    from the mean EPI alone and is larger and coarser.
-  - The deposited images appear to be motion and distortion corrected already. Every volume was realigned
-    once more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
+    with manual checks. A grey-matter voxel that lands on a white-matter, ventricle or empty label takes
+    the nearest grey label within 3 mm. For sub-02 and sub-16, whose T1w files cannot be decompressed,
+    the mask was made from the mean EPI alone and is larger and coarser, covering some white matter and
+    fluid.
+  - The deposited images appear to be motion and distortion corrected already, and their match to the
+    T1w image is on average best with no further distortion correction. Every volume was realigned once
+    more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
     and AFNI's despiking rule were applied in Python.
-  - The registration draws image samples at random, so the masks were made under five seeds (the seed
-    of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired with the
-    bootstrap seed of the same offset. The masks of the first seed overlap those of the others by a Dice
-    of 0.36 to 0.75 at the least.
+  - The registration of fsaverage draws image samples at random, so the masks were made under five seeds
+    (the seed of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired
+    with the bootstrap seed of the same offset. The masks of the first seed overlap those of the others
+    by a Dice of 0.65 to 0.95 at the least, by participant (0.73 and 0.75 for the two made from the EPI).
+  - After verification round 1 the alignment of the EPI to the T1w image was replaced, because its result
+    moved by up to 11.6 mm with the seed, and the rule that fills labels was corrected, because it dropped
+    12 to 20% of the mask. Both changes were chosen on the quality of the alignment and the masks, before
+    any result was computed with them.
   - The localizer is taken as the paper's "first functional run" (Methods, fMRI pre-processing), because
     it is the first of the six runs deposited.
   - The paper names neither the voxel scaling nor the labels behind the named gyri; the readings the criterion
@@ -152,29 +163,36 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_poppenk_2017.ipynb
   output: claim:classifier-insensitive-to-load-on-lures
-  notes: BSR 0.05 for 5 minus 1 target (paper 1.14), mean held-out evidence -0.195 with 5 targets and
-    -0.197 with 1 (paper -0.04 and -0.08). The other readings of scaling and labels give -0.16 to 0.09.
-    Evidence normalized to the word's onset, 4 to 18 s, a variant the criterion names, gives 2.15, significantly
-    more evidence with 5 targets (1.32 to 2.46 over the seeds). Over five seeds the main ratio is -0.44
-    to 0.07.
+  notes: BSR -0.09 for 5 minus 1 target (paper 1.14), mean held-out evidence -0.194 with 5 targets and
+    -0.190 with 1 (paper -0.04 and -0.08), both outside the paper's 95% intervals. The other readings
+    of scaling and labels give -0.41 to -0.01. The absence depends on the measure. Evidence normalized
+    to the word's onset, 4 to 18 s, a variant the criterion names, gives 2.04, significantly more evidence
+    with 5 targets (1.74 to 2.08 over the seeds). Over five seeds the main ratio is -0.34 to -0.09.
   deviations:
   - 21 of 23 participants. The localizer files of sub-12 and sub-17 cannot be decompressed.
   - The recall mask comes from fsaverage's Desikan-Killiany and Destrieux parcellations, registered to
     each participant's T1w image and limited to its grey matter, in place of a FreeSurfer v5.1 segmentation
-    with manual checks. For sub-02 and sub-16, whose T1w files cannot be decompressed, the mask was made
-    from the mean EPI alone and is larger and coarser.
-  - The deposited images appear to be motion and distortion corrected already. Every volume was realigned
-    once more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
+    with manual checks. A grey-matter voxel that lands on a white-matter, ventricle or empty label takes
+    the nearest grey label within 3 mm. For sub-02 and sub-16, whose T1w files cannot be decompressed,
+    the mask was made from the mean EPI alone and is larger and coarser, covering some white matter and
+    fluid.
+  - The deposited images appear to be motion and distortion corrected already, and their match to the
+    T1w image is on average best with no further distortion correction. Every volume was realigned once
+    more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
     and AFNI's despiking rule were applied in Python.
-  - The registration draws image samples at random, so the masks were made under five seeds (the seed
-    of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired with the
-    bootstrap seed of the same offset. The masks of the first seed overlap those of the others by a Dice
-    of 0.36 to 0.75 at the least.
+  - The registration of fsaverage draws image samples at random, so the masks were made under five seeds
+    (the seed of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired
+    with the bootstrap seed of the same offset. The masks of the first seed overlap those of the others
+    by a Dice of 0.65 to 0.95 at the least, by participant (0.73 and 0.75 for the two made from the EPI).
+  - After verification round 1 the alignment of the EPI to the T1w image was replaced, because its result
+    moved by up to 11.6 mm with the seed, and the rule that fills labels was corrected, because it dropped
+    12 to 20% of the mask. Both changes were chosen on the quality of the alignment and the masks, before
+    any result was computed with them.
   - The localizer is taken as the paper's "first functional run" (Methods, fMRI pre-processing), because
     it is the first of the six runs deposited.
   - The classifier reading is the one whose accuracy is nearest the paper's, as the criterion says. It
-    is Destrieux labels with voxel means kept under the claim's seed, and Destrieux labels with means
-    removed under two of the other four.
+    is Destrieux labels with voxel means kept under the claim's seed and two of the others, and DK labels
+    with means kept or removed under the other two.
 - claim: fig3a-visualization-load
   outcome: blocked
   blocked_by: data_missing
@@ -228,37 +246,45 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_poppenk_2017.ipynb
   output: claim:fig3b-classifier-load
-  measured: 1.17
-  notes: 'Evidence is higher with 1 target than with 5 in all 24 combinations of readings, the paper''s
-    direction, but no BSR is above 1.96; they are 0.19 to 1.72 (paper 2.05). The measured value is for
-    the first reading listed (DK labels, voxel means kept, TR 0 at the word, window to TR 9). Under the
-    five seeds it is 1.17, 1.68, 2.26, 1.65 and 1.46. Under the third seed 5 combinations, all with DK
-    labels, are above 1.96, and one of them (means removed, TR 0 at the word, window to TR 8, 2.05) is
-    within tolerance, which would give reproduced; under the other four none is above 1.96. The result
-    therefore depends on small differences in the mask and does not show that the paper''s effect is absent.
-    With only the 17 participants with three readable runs, BSR is 1.16 to 1.48 (DK, means kept). Questions
-    for the paper''s authors: how were voxels scaled, which FreeSurfer labels made the recall mask, and
-    which volume is TR 0?'
+  measured: 1.51
+  notes: 'With DK labels evidence is higher with 1 target than with 5 in all 12 combinations, the paper''s
+    direction, and with Destrieux labels in 8 of 12, but no BSR is above 1.96; they are -0.48 to 1.66
+    (paper 2.05). The measured value is for the first reading listed (DK labels, voxel means kept, TR
+    0 at the word, window to TR 9). Under the five seeds it is 1.51, 1.51, 1.84, 1.56 and 1.76. Under
+    the third and fifth seeds one combination (DK labels, means kept, TR 0 at the word, window to TR 8)
+    is above 1.96 and within tolerance, which would give reproduced; under the other three none is above
+    1.96. The result therefore depends on small differences in the mask. It is weak evidence against the
+    paper, because the mask is a substitute for FreeSurfer''s and participants and runs are missing. With
+    only the 17 participants with three readable runs, BSR is 0.99 to 1.21 (DK, means kept). With the
+    first version''s rule for labels it is 1.03 to 1.35. Questions for the paper''s authors: how were
+    voxels scaled, which FreeSurfer labels made the recall mask, and which volume is TR 0?'
   deviations:
   - 21 of 23 participants. The localizer files of sub-12 and sub-17 cannot be decompressed.
   - The recall mask comes from fsaverage's Desikan-Killiany and Destrieux parcellations, registered to
     each participant's T1w image and limited to its grey matter, in place of a FreeSurfer v5.1 segmentation
-    with manual checks. For sub-02 and sub-16, whose T1w files cannot be decompressed, the mask was made
-    from the mean EPI alone and is larger and coarser.
-  - The deposited images appear to be motion and distortion corrected already. Every volume was realigned
-    once more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
+    with manual checks. A grey-matter voxel that lands on a white-matter, ventricle or empty label takes
+    the nearest grey label within 3 mm. For sub-02 and sub-16, whose T1w files cannot be decompressed,
+    the mask was made from the mean EPI alone and is larger and coarser, covering some white matter and
+    fluid.
+  - The deposited images appear to be motion and distortion corrected already, and their match to the
+    T1w image is on average best with no further distortion correction. Every volume was realigned once
+    more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
     and AFNI's despiking rule were applied in Python.
-  - The registration draws image samples at random, so the masks were made under five seeds (the seed
-    of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired with the
-    bootstrap seed of the same offset. The masks of the first seed overlap those of the others by a Dice
-    of 0.36 to 0.75 at the least.
+  - The registration of fsaverage draws image samples at random, so the masks were made under five seeds
+    (the seed of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired
+    with the bootstrap seed of the same offset. The masks of the first seed overlap those of the others
+    by a Dice of 0.65 to 0.95 at the least, by participant (0.73 and 0.75 for the two made from the EPI).
+  - After verification round 1 the alignment of the EPI to the T1w image was replaced, because its result
+    moved by up to 11.6 mm with the seed, and the rule that fills labels was corrected, because it dropped
+    12 to 20% of the mask. Both changes were chosen on the quality of the alignment and the masks, before
+    any result was computed with them.
   - The localizer is taken as the paper's "first functional run" (Methods, fMRI pre-processing), because
     it is the first of the six runs deposited.
   - Four participants have fewer than three readable Phase 5 runs (sub-04 one; sub-16, sub-19 and sub-20
     two) and contribute the runs they have.
   - The paper does not state the voxel scaling, the labels behind the named gyri, the volume called TR
     0 or the end of the window; all 24 combinations of the readings the criterion names were run.
-  - Two earlier full runs of this analysis, with the registration at 2 mm and its seed not fixed, gave
+  - Two full runs made before verification, with the registration at 2 mm and its seed not fixed, gave
     reproduced for this claim, under Desikan-Killiany labels only. The registration was then seeded so
     that the results repeat, and made at 3 mm so that five seeds fit the running time. Both changes were
     decided before their results were seen.
@@ -268,72 +294,86 @@ outcomes:
   notebook: reproduce_poppenk_2017.ipynb
   output: claim:fig3b-classifier-lures-lower
   measured:
-  - -4.72
-  - -4.14
+  - -4.76
+  - -4.33
   notes: Evidence on lures is lower than on cues in all 24 combinations and under all five seeds, with
-    both BSRs below -1.96. Against cues with 5 targets the ratio is -4.58 to -5.55, stronger than the
-    paper's -3.95 (tolerance 0.395) in every combination; against cues with 1 target it is -3.78 to -5.41
+    both BSRs below -1.96. Against cues with 5 targets the ratio is -4.44 to -5.42, stronger than the
+    paper's -3.95 (tolerance 0.395) in every combination; against cues with 1 target it is -3.91 to -4.68
     (paper -4.48, tolerance 0.448). The measured values are for DK labels, voxel means kept, TR 0 at the
-    word, window to TR 9. Under the five seeds they are -4.72, -4.36, -4.12, -4.58 and -4.86 against 5
-    targets, and -4.14, -4.21, -4.17, -4.36 and -4.43 against 1 target. Under the second, third and fourth
-    seeds at least one combination has both ratios within tolerance, which would give reproduced. With
-    the 17 participants with three readable runs they are -3.62 and -3.25.
+    word, window to TR 9. Under the five seeds they are -4.76, -4.92, -5.14, -4.70 and -4.76 against 5
+    targets, and -4.33, -4.34, -4.68, -4.28 and -4.28 against 1 target. No combination has both ratios
+    within tolerance under any seed. With the 17 participants with three readable runs they are -3.70
+    and -3.29.
   deviations:
   - 21 of 23 participants. The localizer files of sub-12 and sub-17 cannot be decompressed.
   - The recall mask comes from fsaverage's Desikan-Killiany and Destrieux parcellations, registered to
     each participant's T1w image and limited to its grey matter, in place of a FreeSurfer v5.1 segmentation
-    with manual checks. For sub-02 and sub-16, whose T1w files cannot be decompressed, the mask was made
-    from the mean EPI alone and is larger and coarser.
-  - The deposited images appear to be motion and distortion corrected already. Every volume was realigned
-    once more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
+    with manual checks. A grey-matter voxel that lands on a white-matter, ventricle or empty label takes
+    the nearest grey label within 3 mm. For sub-02 and sub-16, whose T1w files cannot be decompressed,
+    the mask was made from the mean EPI alone and is larger and coarser, covering some white matter and
+    fluid.
+  - The deposited images appear to be motion and distortion corrected already, and their match to the
+    T1w image is on average best with no further distortion correction. Every volume was realigned once
+    more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
     and AFNI's despiking rule were applied in Python.
-  - The registration draws image samples at random, so the masks were made under five seeds (the seed
-    of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired with the
-    bootstrap seed of the same offset. The masks of the first seed overlap those of the others by a Dice
-    of 0.36 to 0.75 at the least.
+  - The registration of fsaverage draws image samples at random, so the masks were made under five seeds
+    (the seed of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired
+    with the bootstrap seed of the same offset. The masks of the first seed overlap those of the others
+    by a Dice of 0.65 to 0.95 at the least, by participant (0.73 and 0.75 for the two made from the EPI).
+  - After verification round 1 the alignment of the EPI to the T1w image was replaced, because its result
+    moved by up to 11.6 mm with the seed, and the rule that fills labels was corrected, because it dropped
+    12 to 20% of the mask. Both changes were chosen on the quality of the alignment and the masks, before
+    any result was computed with them.
   - The localizer is taken as the paper's "first functional run" (Methods, fMRI pre-processing), because
     it is the first of the six runs deposited.
   - Four participants have fewer than three readable Phase 5 runs (sub-04 one; sub-16, sub-19 and sub-20
     two) and contribute the runs they have.
   - The paper does not state the voxel scaling, the labels behind the named gyri, the volume called TR
     0 or the end of the window; all 24 combinations of the readings the criterion names were run.
-  seed_sensitive: true
 - claim: classifier-trialwise-normality
   outcome: partially_reproduced
   notebook: reproduce_poppenk_2017.ipynb
   output: claim:classifier-trialwise-normality
   measured:
-  - 0.444
-  - 0.516
-  - 7.05
-  - 7.7
-  notes: Mean Shapiro-Wilk p-values are 0.29 to 0.49 (cue, 5 targets) and 0.39 to 0.58 (cue, 1 target)
-    over the 24 combinations, and all BSRs against 0.05 are above 3.8, so both are well above the cutoff;
+  - 0.333
+  - 0.586
+  - 4.51
+  - 9.2
+  notes: Mean Shapiro-Wilk p-values are 0.28 to 0.56 (cue, 5 targets) and 0.38 to 0.62 (cue, 1 target)
+    over the 24 combinations, and all BSRs against 0.05 are above 4, so both are well above the cutoff;
     no combination has all four values within tolerance, under any seed. Measured values are for DK labels,
-    voxel means kept, TR 0 at the word, window to TR 9. Over five seeds they are 0.41 to 0.52, 0.50 to
-    0.63, 6.20 to 8.79 and 6.69 to 9.88. In a simulation, 30 normal values give a mean p of 0.494 and
-    an equal mixture of two normals two standard deviations apart 0.472, so the test has little power
-    against such a mixture.
+    voxel means kept, TR 0 at the word, window to TR 9. Over five seeds they are 0.33 to 0.40, 0.48 to
+    0.60, 4.36 to 5.61 and 8.03 to 9.20. The result does not support the paper's inference against all-or-none
+    recall. In a simulation, 30 normal values give a mean p of 0.494 and an equal mixture of two normals
+    two standard deviations apart 0.472, so the test has almost no power against such a mixture.
   deviations:
   - 21 of 23 participants. The localizer files of sub-12 and sub-17 cannot be decompressed.
   - The recall mask comes from fsaverage's Desikan-Killiany and Destrieux parcellations, registered to
     each participant's T1w image and limited to its grey matter, in place of a FreeSurfer v5.1 segmentation
-    with manual checks. For sub-02 and sub-16, whose T1w files cannot be decompressed, the mask was made
-    from the mean EPI alone and is larger and coarser.
-  - The deposited images appear to be motion and distortion corrected already. Every volume was realigned
-    once more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
+    with manual checks. A grey-matter voxel that lands on a white-matter, ventricle or empty label takes
+    the nearest grey label within 3 mm. For sub-02 and sub-16, whose T1w files cannot be decompressed,
+    the mask was made from the mean EPI alone and is larger and coarser, covering some white matter and
+    fluid.
+  - The deposited images appear to be motion and distortion corrected already, and their match to the
+    T1w image is on average best with no further distortion correction. Every volume was realigned once
+    more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
     and AFNI's despiking rule were applied in Python.
-  - The registration draws image samples at random, so the masks were made under five seeds (the seed
-    of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired with the
-    bootstrap seed of the same offset. The masks of the first seed overlap those of the others by a Dice
-    of 0.36 to 0.75 at the least.
+  - The registration of fsaverage draws image samples at random, so the masks were made under five seeds
+    (the seed of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired
+    with the bootstrap seed of the same offset. The masks of the first seed overlap those of the others
+    by a Dice of 0.65 to 0.95 at the least, by participant (0.73 and 0.75 for the two made from the EPI).
+  - After verification round 1 the alignment of the EPI to the T1w image was replaced, because its result
+    moved by up to 11.6 mm with the seed, and the rule that fills labels was corrected, because it dropped
+    12 to 20% of the mask. Both changes were chosen on the quality of the alignment and the masks, before
+    any result was computed with them.
   - The localizer is taken as the paper's "first functional run" (Methods, fMRI pre-processing), because
     it is the first of the six runs deposited.
   - Four participants have fewer than three readable Phase 5 runs (sub-04 one; sub-16, sub-19 and sub-20
     two) and contribute the runs they have.
   - The paper does not state the voxel scaling, the labels behind the named gyri, the volume called TR
     0 or the end of the window; all 24 combinations of the readings the criterion names were run.
-  - Participants with unreadable Phase 5 runs have 10 or 20 trials per condition in place of 30.
+  - Four participants with unreadable Phase 5 runs have 10 (one) or 20 (three) trials per condition in
+    place of 30.
 - claim: fig4b-accuracy-reactivated-not-lower
   outcome: reproduced
   notebook: reproduce_poppenk_2017.ipynb
@@ -377,26 +417,34 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_poppenk_2017.ipynb
   output: claim:fig4d-classifier-five-targets-reduced
-  measured: -0.95
-  notes: 'No combination of readings is below -1.96, under any seed. With DK labels BSR is -1.39 to -0.95
-    (paper -2.58); with Destrieux labels -0.26 to 0.33. Measured value for DK labels, voxel means kept,
-    window to TR 4: mean difference -0.048, 95% interval -0.147 to 0.052. The direction agrees with the
-    paper with DK labels under the claim''s seed. The change from Phase 4 gives -0.14 (17 participants).
-    With 20 participants in place of 23 the test has less power than the paper''s. Over five seeds the
-    measured ratio is -0.95 to 0.24.'
+  measured: -1.24
+  notes: No combination of readings is below -1.96, under any seed. The direction agrees with the paper
+    in all 12 combinations under every seed. With DK labels BSR is -1.58 to -1.24 (paper -2.58); with
+    Destrieux labels -0.75 to -0.16. Measured value for DK labels, voxel means kept, window to TR 4, with
+    a mean difference of -0.059 and a 95% interval of -0.152 to 0.039. With the first version's rule for
+    labels it is -1.77. The change from Phase 4 gives -0.32 (17 participants). This is weak evidence against
+    the paper, because the mask is a substitute for FreeSurfer's and the test, with 20 participants in
+    place of 23, has less power than the paper's. Over five seeds the measured ratio is -1.34 to -0.79.
   deviations:
   - 21 of 23 participants. The localizer files of sub-12 and sub-17 cannot be decompressed.
   - The recall mask comes from fsaverage's Desikan-Killiany and Destrieux parcellations, registered to
     each participant's T1w image and limited to its grey matter, in place of a FreeSurfer v5.1 segmentation
-    with manual checks. For sub-02 and sub-16, whose T1w files cannot be decompressed, the mask was made
-    from the mean EPI alone and is larger and coarser.
-  - The deposited images appear to be motion and distortion corrected already. Every volume was realigned
-    once more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
+    with manual checks. A grey-matter voxel that lands on a white-matter, ventricle or empty label takes
+    the nearest grey label within 3 mm. For sub-02 and sub-16, whose T1w files cannot be decompressed,
+    the mask was made from the mean EPI alone and is larger and coarser, covering some white matter and
+    fluid.
+  - The deposited images appear to be motion and distortion corrected already, and their match to the
+    T1w image is on average best with no further distortion correction. Every volume was realigned once
+    more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
     and AFNI's despiking rule were applied in Python.
-  - The registration draws image samples at random, so the masks were made under five seeds (the seed
-    of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired with the
-    bootstrap seed of the same offset. The masks of the first seed overlap those of the others by a Dice
-    of 0.36 to 0.75 at the least.
+  - The registration of fsaverage draws image samples at random, so the masks were made under five seeds
+    (the seed of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired
+    with the bootstrap seed of the same offset. The masks of the first seed overlap those of the others
+    by a Dice of 0.65 to 0.95 at the least, by participant (0.73 and 0.75 for the two made from the EPI).
+  - After verification round 1 the alignment of the EPI to the T1w image was replaced, because its result
+    moved by up to 11.6 mm with the seed, and the rule that fills labels was corrected, because it dropped
+    12 to 20% of the mask. Both changes were chosen on the quality of the alignment and the masks, before
+    any result was computed with them.
   - The localizer is taken as the paper's "first functional run" (Methods, fMRI pre-processing), because
     it is the first of the six runs deposited.
   - 20 participants. The Phase 6 file of sub-11 cannot be decompressed either.
@@ -406,22 +454,30 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_poppenk_2017.ipynb
   output: claim:fig4d-classifier-other-no-difference
-  notes: BSR 0.44 for 1 target against omitted cues (paper -1.47) and -0.25 for 5 against 1 target (paper
-    -0.72); mean differences 0.022 and -0.009. No other reading exceeds 1.25 in size under any seed. The
-    5-target difference is not significant here either, so the absence carries little weight.
+  notes: BSR -0.36 for 1 target against omitted cues (paper -1.47) and 0.26 for 5 against 1 target (paper
+    -0.72); mean differences -0.017 and 0.010. No other reading exceeds 1.29 in size under any seed. The
+    test has less power than the paper's, and the 5-target difference is not significant here either,
+    so the absence carries little weight.
   deviations:
   - 21 of 23 participants. The localizer files of sub-12 and sub-17 cannot be decompressed.
   - The recall mask comes from fsaverage's Desikan-Killiany and Destrieux parcellations, registered to
     each participant's T1w image and limited to its grey matter, in place of a FreeSurfer v5.1 segmentation
-    with manual checks. For sub-02 and sub-16, whose T1w files cannot be decompressed, the mask was made
-    from the mean EPI alone and is larger and coarser.
-  - The deposited images appear to be motion and distortion corrected already. Every volume was realigned
-    once more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
+    with manual checks. A grey-matter voxel that lands on a white-matter, ventricle or empty label takes
+    the nearest grey label within 3 mm. For sub-02 and sub-16, whose T1w files cannot be decompressed,
+    the mask was made from the mean EPI alone and is larger and coarser, covering some white matter and
+    fluid.
+  - The deposited images appear to be motion and distortion corrected already, and their match to the
+    T1w image is on average best with no further distortion correction. Every volume was realigned once
+    more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
     and AFNI's despiking rule were applied in Python.
-  - The registration draws image samples at random, so the masks were made under five seeds (the seed
-    of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired with the
-    bootstrap seed of the same offset. The masks of the first seed overlap those of the others by a Dice
-    of 0.36 to 0.75 at the least.
+  - The registration of fsaverage draws image samples at random, so the masks were made under five seeds
+    (the seed of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired
+    with the bootstrap seed of the same offset. The masks of the first seed overlap those of the others
+    by a Dice of 0.65 to 0.95 at the least, by participant (0.73 and 0.75 for the two made from the EPI).
+  - After verification round 1 the alignment of the EPI to the T1w image was replaced, because its result
+    moved by up to 11.6 mm with the seed, and the rule that fills labels was corrected, because it dropped
+    12 to 20% of the mask. Both changes were chosen on the quality of the alignment and the masks, before
+    any result was computed with them.
   - The localizer is taken as the paper's "first functional run" (Methods, fMRI pre-processing), because
     it is the first of the six runs deposited.
   - 20 participants. The Phase 6 file of sub-11 cannot be decompressed either.
@@ -432,23 +488,31 @@ outcomes:
   notebook: reproduce_poppenk_2017.ipynb
   output: claim:fig4-weakening-greatest-five-targets
   notes: Weakening is greatest after 5 targets for RT (157 against 137 ms, median) and for classifier
-    evidence in 8 of 12 readings, but not for accuracy (a drop of 0.013 after 5 targets and 0.022 after
-    1). Counting the answers given after 2.5 s as wrong, the drops in accuracy are 0.043 and 0.035, and
-    all three measures agree with the paper. Under the five seeds the evidence part holds in 8, 1, 6,
-    2 and 0 of the 12 readings, and the outcome is the same.
+    evidence in 6 of 12 readings, but not for accuracy (a drop of 0.013 after 5 targets and 0.022 after
+    1). Counting the answers given after 2.5 s as wrong, the drops in accuracy are 0.043 and 0.035, all
+    three measures agree with the paper, and the claim would be reproduced under all five seeds. The authors
+    probably scored accuracy so, but the criterion does not name it. Under the five seeds the evidence
+    part holds in 6, 5, 2, 4 and 8 of the 12 readings, and the outcome is the same.
   deviations:
   - 21 of 23 participants. The localizer files of sub-12 and sub-17 cannot be decompressed.
   - The recall mask comes from fsaverage's Desikan-Killiany and Destrieux parcellations, registered to
     each participant's T1w image and limited to its grey matter, in place of a FreeSurfer v5.1 segmentation
-    with manual checks. For sub-02 and sub-16, whose T1w files cannot be decompressed, the mask was made
-    from the mean EPI alone and is larger and coarser.
-  - The deposited images appear to be motion and distortion corrected already. Every volume was realigned
-    once more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
+    with manual checks. A grey-matter voxel that lands on a white-matter, ventricle or empty label takes
+    the nearest grey label within 3 mm. For sub-02 and sub-16, whose T1w files cannot be decompressed,
+    the mask was made from the mean EPI alone and is larger and coarser, covering some white matter and
+    fluid.
+  - The deposited images appear to be motion and distortion corrected already, and their match to the
+    T1w image is on average best with no further distortion correction. Every volume was realigned once
+    more to the localizer's mean image, and no distortion correction was applied. The high-pass filter
     and AFNI's despiking rule were applied in Python.
-  - The registration draws image samples at random, so the masks were made under five seeds (the seed
-    of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired with the
-    bootstrap seed of the same offset. The masks of the first seed overlap those of the others by a Dice
-    of 0.36 to 0.75 at the least.
+  - The registration of fsaverage draws image samples at random, so the masks were made under five seeds
+    (the seed of classifier-above-chance plus 0, 1000, 2000, 3000 and 4000), at 3 mm, and each was paired
+    with the bootstrap seed of the same offset. The masks of the first seed overlap those of the others
+    by a Dice of 0.65 to 0.95 at the least, by participant (0.73 and 0.75 for the two made from the EPI).
+  - After verification round 1 the alignment of the EPI to the T1w image was replaced, because its result
+    moved by up to 11.6 mm with the seed, and the rule that fills labels was corrected, because it dropped
+    12 to 20% of the mask. Both changes were chosen on the quality of the alignment and the masks, before
+    any result was computed with them.
   - The localizer is taken as the paper's "first functional run" (Methods, fMRI pre-processing), because
     it is the first of the six runs deposited.
   - 20 participants. The Phase 6 file of sub-11 cannot be decompressed either.
@@ -456,12 +520,12 @@ findings:
 - kind: format_error
   about: data
   statement: 23 of the 184 image files cannot be decompressed. The byte 0x20 does not occur in them, where
-    about 1 in 256 to 1 in 340 bytes should have that value, so bytes have been lost and the files cannot
-    be repaired. Their checksums are those the archive lists, so the files were damaged before the archive
-    computed them. They are the localizer runs of sub-12 and sub-17; Phase 5 run 1 of sub-04, sub-19 and
-    sub-20 and run 3 of sub-04 and sub-16; the pre-reactivation test of sub-02, sub-19 and sub-20; the
-    post-reactivation test of sub-11 and sub-12; the T1w images of sub-02 and sub-16; and the fieldmaps
-    of sub-02, 03, 04, 11, 12, 16, 17, 19 and 20.
+    about 1 in 256 to 1 in 340 bytes should have that value, so bytes have been lost, more than a thousand
+    in each file, at places that are not known. No repair was attempted. Their checksums are those the
+    archive lists, so the files were damaged before the archive computed them. They are the localizer
+    runs of sub-12 and sub-17; Phase 5 run 1 of sub-04, sub-19 and sub-20 and run 3 of sub-04 and sub-16;
+    the pre-reactivation test of sub-02, sub-19 and sub-20; the post-reactivation test of sub-11 and sub-12;
+    the T1w images of sub-02 and sub-16; and the fieldmaps of sub-02, 03, 04, 11, 12, 16, 17, 19 and 20.
   severity: major
   notebook: reproduce_poppenk_2017.ipynb
   output: finding-damaged-gzip
@@ -520,10 +584,11 @@ findings:
 - kind: metadata_insufficient
   about: data
   statement: The BOLD files have been resampled, which the dataset does not say. They hold negative values
-    in all readable runs used and fractional values in four participants. They match the T1w images no
-    better after a further fieldmap correction, which is consistent with images already corrected for
-    motion and distortion. The fieldmaps have no unit, echo times or phase-encoding polarity. The BOLD
-    grid has 36 slices 3.9 mm apart, where the paper gives 34 slices of 3 mm.
+    in all readable runs used and fractional values in four participants. They match the T1w images best,
+    on average, without a further fieldmap correction, which is consistent with images already corrected
+    for motion and distortion. The fieldmaps have no unit, echo times or phase-encoding polarity; their
+    limits of about 1277 fit rad/s and an echo time difference of 2.46 ms. The BOLD grid has 36 slices
+    3.9 mm apart, where the paper gives 34 slices of 3 mm.
   severity: minor
   notebook: reproduce_poppenk_2017.ipynb
   output: finding-bold-processing
@@ -538,15 +603,15 @@ findings:
   about: paper
   statement: How voxels were scaled before the ridge classifier, which FreeSurfer labels make up the seven
     named gyri of the recall mask, and which volume is TR 0 in Phase 5 (the word's onset or the trial's)
-    are not stated. The load effect on the classifier in Phase 5 has the paper's direction in all 24 combinations
-    run here but is significant only for one of five registration seeds, and then only with Desikan-Killiany
-    labels, so the exact mask matters. Can the authors say which were used?
+    are not stated. The load effect on the classifier in Phase 5 has the paper's direction in 20 of 24
+    combinations run here but is significant only for two of five registration seeds, and then only with
+    Desikan-Killiany labels, so the exact mask matters. Can the authors say which were used?
 - kind: methods_unavailable
   about: paper
   statement: Whether accuracy on 5-target trials in Phase 5 is the mean of the cue and familiar lure conditions,
     and whether the median RT was taken within each run and then averaged, is not stated. Both readings
     give the paper's values here (BSR 6.35 against 6.28, and -2.41 against -2.41), while pooling the trials
-    gives 7.05 and -1.98. Can the authors confirm them?
+    gives 7.05, and medians over the three runs give -1.98. Can the authors confirm them?
 - kind: methods_unavailable
   about: paper
   statement: Whether answers given after 2.5 s in the memory tests were counted as wrong for accuracy
@@ -556,3 +621,230 @@ findings:
   about: paper
   statement: The bootstrap ratio of classifier accuracy against chance is 3.11 in the Methods and 3.18
     in the Results.
+verifications:
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusions and the summary removed, the helper module
+    and the claims file, with the paper's full text. It had no attempt record. Its report is transcripts/poppenk-2017/verifier-1-report.md.
+  results:
+  - claim: staircase-dot-velocity
+    agrees: true
+    outcome: blocked
+    reason: Phase 1 is not in the archive, and no velocity is stored.
+    response: No change.
+  - claim: trials-to-criterion
+    agrees: true
+    outcome: blocked
+    reason: Phase 2 is not in the archive.
+    response: No change.
+  - claim: fig2a-localizer-accuracy-at-goal
+    agrees: true
+    outcome: reproduced
+    reason: BSR 0.83, range 0.75 to 1.00, both equal to the paper.
+    response: No change of outcome. A table of accuracy, median RT and trials without a response by participant
+      and condition is added (request C4).
+  - claim: fig2b-phase5-accuracy-at-goal
+    agrees: true
+    outcome: reproduced
+    reason: The main reading (pooled, no response = wrong) gives BSR 1.64. The two variants that leave
+      out no-response trials are significant (2.27 and 2.11).
+    response: No change of outcome. A table of accuracy, median RT and trials without a response by participant
+      and condition is added (request C4).
+  - claim: fig2a-localizer-one-target-more-accurate
+    agrees: true
+    outcome: reproduced
+    reason: BSR 3.25; the target is 3.31 ± 0.331.
+    response: No change of outcome. A table of accuracy, median RT and trials without a response by participant
+      and condition is added (request C4).
+  - claim: fig2b-phase5-one-target-more-accurate
+    agrees: true
+    outcome: reproduced
+    reason: 'BSR 6.35 when the 5-target cue and lure accuracies are averaged as two conditions. The four
+      readings that pool trials or use cues only give 7.05 to 8.45, which would be partial. See B1. B1:
+      "I accept it." "The conclusion must say that pooling gives only a partial result."'
+    response: No change of outcome. The conclusion and the notes now say that pooling, or cues only, gives
+      only a partial result. A table of accuracy, median RT and trials without a response by participant
+      and condition is added (request C4).
+  - claim: phase5-one-target-faster
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Only "all answered, cues only" passes 1.96 (−1.98). It is outside −2.41 ± 0.241. See B2.
+      B2: "The RT claim is not treated the same way as the accuracy claim." "The paper does not say whether
+      medians are taken per run, so this is an open detail that would change partial to reproduced. The
+      claims file should have listed it."'
+    response: Outcome kept, because the criterion takes the median "over the three runs". The mean of
+      the cue and lure medians was run over the runs (-1.89) and per run (-2.40), and the per-run readings
+      are now shown for all trials and for correct trials (request C3). The conclusion says that medians
+      per run would give reproduced, and a reader is asked whether the criterion should list that reading.
+  - claim: localizer-rt-load-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: BSR −1.48.
+    response: No change of outcome. A table of accuracy, median RT and trials without a response by participant
+      and condition is added (request C4).
+  - claim: fig2-cue-lure-accuracy-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: BSR −0.29, 1.27 and −0.30, almost identical to the paper.
+    response: No change of outcome. A table of accuracy, median RT and trials without a response by participant
+      and condition is added (request C4).
+  - claim: cue-lure-rt-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: BSR 0.41, 0.67 and −0.38.
+    response: No change of outcome. A table of accuracy, median RT and trials without a response by participant
+      and condition is added (request C4).
+  - claim: classifier-above-chance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Accuracy is about 0.65 per volume and BSR about 7, under every reading. This is above chance
+      but higher than 0.58 ± 0.045 and 3.18 ± 0.318. Shuffled labels give 0.485, against the paper's chance
+      level of 0.5.
+    response: The alignment of the EPI to the T1w image, the main source of the instability, is replaced,
+      and labels are filled from grey labels only. Tables of the registration's quality per seed, the
+      mask sizes under both rules and overlays for all 21 participants are added (requests C1 and C2).
+      Accuracy is now 0.645 and BSR 6.57. Outcome unchanged.
+  - claim: classifier-insensitive-to-load-on-lures
+    agrees: true
+    outcome: reproduced
+    reason: 'BSR 0.05 (−0.44 to 0.07 over seeds). Both means are about −0.20, not −0.04 and −0.08. The
+      onset-normalized variant gives 2.15. B9: "the null result on lures depends on the measure."'
+    response: The alignment of the EPI to the T1w image, the main source of the instability, is replaced,
+      and labels are filled from grey labels only. Tables of the registration's quality per seed, the
+      mask sizes under both rules and overlays for all 21 participants are added (requests C1 and C2).
+      BSR is now -0.09 and the onset-normalized variant 2.04. The conclusion says that the absence depends
+      on the measure and that both means are outside the paper's intervals. Outcome unchanged.
+  - claim: fig3a-visualization-load
+    agrees: true
+    outcome: blocked
+    reason: No ratings are deposited.
+    response: No change.
+  - claim: fig3a-visualization-above-null
+    agrees: true
+    outcome: blocked
+    reason: No ratings are deposited.
+    response: No change.
+  - claim: fig3a-visualization-lures-lower
+    agrees: true
+    outcome: blocked
+    reason: No ratings are deposited.
+    response: No change.
+  - claim: visualization-within-trial-variance
+    agrees: true
+    outcome: blocked
+    reason: No ratings are deposited.
+    response: No change.
+  - claim: visualization-upward-drift
+    agrees: true
+    outcome: blocked
+    reason: No ratings are deposited.
+    response: No change.
+  - claim: criterion-visualization-scores
+    agrees: true
+    outcome: blocked
+    reason: No train-to-criterion data or ratings are deposited.
+    response: No change.
+  - claim: localizer-five-targets-below-full-recall
+    agrees: true
+    outcome: blocked
+    reason: No train-to-criterion data or ratings are deposited.
+    response: No change.
+  - claim: localizer-one-target-at-full-recall
+    agrees: true
+    outcome: blocked
+    reason: No train-to-criterion data or ratings are deposited.
+    response: No change.
+  - claim: phase5-below-full-recall
+    agrees: true
+    outcome: blocked
+    reason: No train-to-criterion data or ratings are deposited.
+    response: No change.
+  - claim: fig3b-classifier-load
+    agrees: true
+    outcome: not_reproduced
+    reason: 'No combination of 24 passes 1.96 under the claim''s seed (maximum 1.72). One of the five
+      registration seeds gives "reproduced". The difference is positive in all 24. B3: "''Not reproduced''
+      for these claims therefore partly reflects the substitute for FreeSurfer. It is weak evidence against
+      the paper." B4: grey-matter voxels that land on fsaverage''s white-matter or ventricle labels "keep
+      those labels and drop out of the mask".'
+    response: The alignment of the EPI to the T1w image, the main source of the instability, is replaced,
+      and labels are filled from grey labels only. Tables of the registration's quality per seed, the
+      mask sizes under both rules and overlays for all 21 participants are added (requests C1 and C2).
+      BSR is now 1.51, at most 1.66, and two of the five seeds would give reproduced. Outcome unchanged
+      under the claim's seed. The conclusion says that this is weak evidence against the paper.
+  - claim: fig3b-classifier-lures-lower
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Both ratios are below −1.96 in 24 of 24 combinations. None has both within tolerance under
+      the claim''s seed. Three of the other four seeds give "reproduced", so this is borderline. B3: "the
+      recall masks are unstable".'
+    response: The alignment of the EPI to the T1w image, the main source of the instability, is replaced,
+      and labels are filled from grey labels only. Tables of the registration's quality per seed, the
+      mask sizes under both rules and overlays for all 21 participants are added (requests C1 and C2).
+      The outcome is now the same under all five seeds, so it is no longer marked as depending on the
+      seed.
+  - claim: classifier-trialwise-normality
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'All BSRs are above 1.96. No combination matches all four values. B8: "the normality test
+      has almost no power here." "The result does not support the paper''s inference against all-or-none
+      recall."'
+    response: The alignment of the EPI to the T1w image, the main source of the instability, is replaced,
+      and labels are filled from grey labels only. Tables of the registration's quality per seed, the
+      mask sizes under both rules and overlays for all 21 participants are added (requests C1 and C2).
+      The conclusion says that the result does not support the paper's inference, and how many participants
+      have fewer trials. Outcome unchanged.
+  - claim: fig4b-accuracy-reactivated-not-lower
+    agrees: true
+    outcome: reproduced
+    reason: BSR −0.42 and −0.67, both differences negative.
+    response: No change of outcome. A table of accuracy, median RT and trials without a response by participant
+      and condition is added (request C4).
+  - claim: fig4b-accuracy-load-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: BSR 0.35.
+    response: No change of outcome. A table of accuracy, median RT and trials without a response by participant
+      and condition is added (request C4).
+  - claim: fig4c-reactivated-slower
+    agrees: true
+    outcome: reproduced
+    reason: Median RT gives 2.50 and 2.60; the paper has 2.51 and 2.62.
+    response: No change of outcome. A table of accuracy, median RT and trials without a response by participant
+      and condition is added (request C4).
+  - claim: fig4c-rt-load-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: BSR 0.37; the paper has 0.38.
+    response: No change of outcome. A table of accuracy, median RT and trials without a response by participant
+      and condition is added (request C4).
+  - claim: fig4d-classifier-five-targets-reduced
+    agrees: true
+    outcome: not_reproduced
+    reason: 'BSR runs from −1.49 to 1.11 over all readings and seeds, with n = 20. B3: the DK / mean kept
+      / TR 4 ratio "runs from -0.95 to 0.24". "It is weak evidence against the paper."'
+    response: The alignment of the EPI to the T1w image, the main source of the instability, is replaced,
+      and labels are filled from grey labels only. Tables of the registration's quality per seed, the
+      mask sizes under both rules and overlays for all 21 participants are added (requests C1 and C2).
+      BSR is now -1.24 (-1.34 to -0.79 over the seeds), always in the paper's direction. The conclusion
+      says that this is weak evidence against the paper. Outcome unchanged.
+  - claim: fig4d-classifier-other-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Main reading BSR 0.44 and −0.25. Every reading and seed stays below 1.96 in size. B5: "The
+      two null classifier results have less power than the paper''s."'
+    response: The alignment of the EPI to the T1w image, the main source of the instability, is replaced,
+      and labels are filled from grey labels only. Tables of the registration's quality per seed, the
+      mask sizes under both rules and overlays for all 21 participants are added (requests C1 and C2).
+      The ratios are now -0.36 and 0.26. The conclusion states the lower power. Outcome unchanged.
+  - claim: fig4-weakening-greatest-five-targets
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'It holds for RT, and for evidence under some readings. It fails for accuracy under both criterion
+      readings. B6: with late answers counted as wrong, accuracy would "also be greatest after 5 targets,
+      giving ''reproduced'' under four of the five seeds". "Keeping it as a variant follows the criterion,
+      but the conclusion should state it."'
+    response: Outcome kept, as the criterion does not name the scoring. The outcome with late answers
+      counted as wrong is printed under each seed, and with the corrected masks it is reproduced under
+      all five. The conclusion states it.
