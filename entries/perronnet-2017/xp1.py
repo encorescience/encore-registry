@@ -82,7 +82,9 @@ def task_onsets(vmrk, fs=5000):
     r = [p for t, d, p in m if d == "R128"]
     task = np.array([p for t, d, p in m if re.fullmatch(r"S +[12]", d)])
     rest = np.array([p for t, d, p in m if d == "S 99"])
-    return {"task": (task - r[0]) / fs, "rest": (rest - r[0]) / fs, "triggers": len(r)}
+    return {"task": (task - r[0]) / fs, "rest": (rest - r[0]) / fs, "triggers": len(r),
+            "gaps": int(np.rint(np.diff(r) / fs / TR - 1).sum()),              # triggers missing between two others
+            "tail": (max(p for t, d, p in m) - r[-1]) / fs}                    # s from the last trigger to the last marker
 
 
 # --- fMRI preprocessing -------------------------------------------------------------------------
@@ -289,12 +291,14 @@ def fwe_height(R, v, nvox, alpha=0.05):
 
 
 def cluster_p(k_vox, R, v, u, rpv):
-    """FWE p of a cluster of k voxels above height u (Friston et al. 1994, as spm_P_RF)."""
+    """FWE p of a cluster of k voxels above height u (Friston et al. 1994), as spm_P_RF: the expected size
+    of a cluster is the expected volume above u over the three-dimensional term of the expected number of
+    clusters, and the p-value uses that number summed over all dimensions."""
     ec = ec_density(u, v)
     Em = max(float(R @ ec), 1e-12)
-    EN = R[3] * ec[0]
+    size = ec[0] / ec[3]                      # in resels, as R[3] is in both terms
     k = k_vox * rpv
-    beta = (gamma(2.5) * Em / EN) ** (2 / 3)
+    beta = (gamma(2.5) / size) ** (2 / 3)
     return 1 - np.exp(-Em * np.exp(-beta * k ** (2 / 3)))
 
 
@@ -482,16 +486,22 @@ def process_subject(job):
     u = fwe_height(resel_counts(mask, rpv), df, mask.sum())[0]
     keep = clusters(tc, u, 10)[0]
     concat = {"runs": im_runs, "threshold": u, "df": df, "voxels": int(keep.sum()), "fwhm_vox": fw}
+    # not in the paper: the same GLM without one run, so that a region can be tested on a run it was not picked on
+    del R
+    held = {}
+    for k in im_runs:
+        rest = [q for q in im_runs if q != k]
+        held[k] = vol((lambda e, v, *_: e / np.sqrt(v))(*glm([Y[q] for q in rest], [X[q] for q in rest])))
 
-    return [_in_mni(s, seed, T1, mean_epi, mask, affine, raw, smo, con, var, tmaps, tc, keep)
+    return [_in_mni(s, seed, T1, mean_epi, mask, affine, raw, smo, con, var, tmaps, tc, keep, held)
             | {"subject": s, "shapes": shapes, "motion": motion, "concat": concat} for seed in seeds]
 
 
-def _in_mni(s, seed, T1, mean_epi, mask, affine, raw, smo, con, var, tmaps, tc, keep):
+def _in_mni(s, seed, T1, mean_epi, mask, affine, raw, smo, con, var, tmaps, tc, keep, held):
     """What depends on the registration: contrast images in MNI space, and the regions and their series."""
     to_mni, to_epi, tmp = normalize(mean_epi, mask, affine, T1, seed)
     out = {"seed": seed, "con": {k: to_mni(x) for k, x in con.items()}, "var": {k: to_mni(x) for k, x in var.items()},
-           "roi": {}, "runs": {}, "mask": to_mni(mask.astype(np.float32)) > 0.5}
+           "roi": {}, "runs": {}, "mask": to_mni(mask.astype(np.float32)) > 0.5, "epi": to_mni(mean_epi)}
     # regions in the participant's space
     reg = regions()["a"]
     back = lambda m: (to_epi(m.astype(np.float32)) > 0.5) & mask
@@ -524,6 +534,11 @@ def _in_mni(s, seed, T1, mean_epi, mask, affine, raw, smo, con, var, tmaps, tc, 
         for task in raw:
             out["runs"][k, "raw", task] = raw[task][:, sel].mean(1)
             out["runs"][k, "smooth", task] = smo[task][:, sel].mean(1)
+    out["boxes"] = {k: to_mni(series[k].astype(np.float32), "nearestNeighbor") > 0.5
+                    for k in ("lat-left-pre", "lat-right-grid-pre", "post-pre")}
+    for task, t in held.items():                      # the post-hoc box picked without the run it is read from
+        sel = _box(peak(t, pre), (1, 1, 1), mask)[mask]
+        out["runs"]["post-held", "raw", task] = raw[task][:, sel].mean(1)
     for task in raw:
         out["runs"]["brain", "raw", task] = raw[task].mean(1)
     for f in tmp:
@@ -746,11 +761,12 @@ def group_map(R, task, exclude, model="t", coarse=False, only=None):
     keep, sizes, _, _ = clusters(T, u, 10)
     h = stats.t.isf(0.001, df)
     _, _, lab, size = clusters(T, h, 0)
-    good = np.array([False] + [cluster_p(k, rc, df, h, rpv) < 0.05 for k in size[1:]])
+    cp = [cluster_p(k, rc, df, h, rpv) for k in size[1:]]
+    good = np.array([False] + [p < 0.05 for p in cp])
     unc, usizes, _, _ = clusters(T, h, 10)
     return {"n": n, "t": T, "mask": m, "u": u, "rft": rft, "fwhm": fw, "max": float(t.max()), "above": int((T > u).sum()),
             "voxel": keep, "voxel_n": len(sizes), "cluster": good[lab], "cluster_n": int(good.sum()),
-            "unc": unc, "unc_n": len(usizes)}
+            "unc": unc, "unc_n": len(usizes), "labels": lab, "sizes": size[1:], "cluster_p": np.array(cp)}
 
 
 # --- a reference for the CSP measure ------------------------------------------------------------------
@@ -772,17 +788,18 @@ def csp_blocks(runs, limit=100.0):
     return out
 
 
-def csp_from_blocks(B, rng=None):
+def csp_from_blocks(B, rng=None, held_out=False):
     """The post-hoc measure from block covariances. With `rng`, rest and task are swapped at random within
-    each pair of neighbouring blocks first, which leaves no true difference between them."""
+    each pair of neighbouring blocks first, which leaves no true difference between them. With `held_out`,
+    which is not in the paper, each run is measured with the filter computed on the other runs only."""
     if rng is not None:
         B = {k: np.where(rng.random(len(C))[:, None, None, None] < 0.5, C, C[:, ::-1]) for k, C in B.items()}
-    A = np.concatenate(list(B.values())).mean(0)
-    lam, W = linalg.eigh(A[0], A[1])
-    first = lam[-1] > 1 / lam[0]
-    w = W[:, -1] if first else W[:, 0]
     out = {}
     for k, C in B.items():
+        A = np.concatenate([x for q, x in B.items() if not (held_out and q == k)]).mean(0)
+        lam, W = linalg.eigh(A[0], A[1])
+        first = lam[-1] > 1 / lam[0]
+        w = W[:, -1] if first else W[:, 0]
         p = np.einsum("i,bkij,j->bk", w, C, w)
         out[k] = float((p[:, 0].mean() - p[:, 1].mean()) / p[:, 0].mean() * (1 if first else -1))
     return out

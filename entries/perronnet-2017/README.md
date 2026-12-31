@@ -46,18 +46,21 @@ without neurofeedback (NF) and with EEG, fMRI and combined (bimodal) NF.
 "(assumption)" marks an outcome that another reading of a method detail the paper leaves open, or
 another block timing, would change. "(seed)" marks one that is not the same under all five seeds of
 the image registration, which has a random part. The seven group map claims rest on reading the paper's FWE
-correction as a voxel-level one. At cluster level most of the regions the paper names are active.
+correction as a voxel-level one. At cluster level most of the regions the paper
+names are active, and five of the seven would be reproduced and two partially reproduced. The outcomes
+of the condition ANOVA and of bimodal NF against EEG-NF and against imagery after NF change with the
+motor area or the smoothing, so they are unstable and not clear failures.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 Checks made on the data: the files of each run, the run order on two clocks, the block timing
-against the scanner triggers, the stored motion parameters and BOLD scores against the images, and
+against the scanner triggers, the trigger and volume counts, the registration to the template, the stored motion parameters and BOLD scores against the images, and
 the units, rate and blocks of the corrected EEG. The problems found, the reasons for each outcome
 and the differences from the paper's method are in the attempt record,
 [`attempts/perronnet-2017-01.yaml`](../../attempts/perronnet-2017-01.yaml).
 
-- `reproduce_perronnet_2017.ipynb`: the analysis. It takes about 28 minutes, most of it the fMRI
+- `reproduce_perronnet_2017.ipynb`: the analysis. It takes about 30 minutes, most of it the fMRI
   pipeline, with four participants at once and about 3 GB of memory for each.
 - `xp1.py`: loading the files from the snapshot, the fMRI pipeline, the group maps, and the
   laterality and post-hoc measures. Its comments say where each parameter comes from. Other notebooks
