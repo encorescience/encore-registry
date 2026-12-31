@@ -597,17 +597,20 @@ def template_events(files):
     return {run: read_events(files[events_name("sub-01", run)]) for run in (1, 2)}
 
 
-def repair_events(events, model):
+def repair_events(events, model, passes="other"):
     """Return (events to analyse, what was done).
 
     sub-43's files hold two overlapping passes of the list. The pass that starts at onset 0 is found by following
     the list's known order of conditions; the rows left over are the other pass, whose onsets are counted
     from its own first trial. The other pass is used, as it fits the images of both runs better (the
-    notebook's cell finding-broken-events shows both). sub-41's run 2 stops after 339 trials; the later
+    notebook's cell finding-broken-events shows both); passes="first" takes the one from 0 instead, as the first
+    version of the analysis did, for comparison only. sub-41's run 2 stops after 339 trials; the later
     ones are added with the list's conditions and sub-01's onsets.
     """
     if len(events) > 384:
         first, other = split_passes(events, model)
+        if passes == "first":
+            return first, f"{len(events)} rows, {len(first)} kept: the pass that starts at 0"
         return other, f"{len(events)} rows, {len(other)} kept: the pass that does not start at 0, set to its own start"
     if len(events) < 384:
         rest = model.iloc[len(events):].copy()
@@ -660,7 +663,7 @@ PLANES = [np.stack(np.meshgrid(np.arange(-90, 91, 2.0), np.arange(-126, 91, 2.0)
           np.stack(np.meshgrid([-42.0], np.arange(-126, 91, 2.0), np.arange(-72, 109, 2.0), indexing="ij"), -1)[0]]
 
 
-def process_run(files, sub, run, anat, template, model, own_t1=None):
+def process_run(files, sub, run, anat, template, model, own_t1=None, passes="other"):
     """One run through M1 and M2: its contrasts at the ROI voxels, and those of WHOLE_BRAIN over the brain."""
     im, d, bad, crc_ok = read_bold(files[bold_name(sub, run)])
     n_vols = d.shape[3]
@@ -686,7 +689,7 @@ def process_run(files, sub, run, anat, template, model, own_t1=None):
     Y = d[mask].astype(np.float64)
     del d
     # which run's events file fits this run: the one of the same number, or the other one's
-    both = [repair_events(read_events(files[events_name(sub, q)]), model[q]) for q in (run, 3 - run)]
+    both = [repair_events(read_events(files[events_name(sub, q)]), model[q], passes) for q in (run, 3 - run)]
     clocks = [clock_profile(Y, e, n_vols, motion, SHIFTS) for e, _ in both]
     swapped = clocks[1].max() > clocks[0].max()
     events, note = both[int(swapped)]
@@ -714,11 +717,11 @@ def process_run(files, sub, run, anat, template, model, own_t1=None):
 
 
 def process_subject(args):
-    files, sub, template, model = args
+    files, sub, template, model, passes = args
     started = time.time()
     anat = anatomy(files, sub, template)
-    one = process_run(files, sub, 1, anat, template, model)
-    two = process_run(files, sub, 2, anat, template, model, own_t1=one["own_t1"])
+    one = process_run(files, sub, 1, anat, template, model, passes=passes)
+    two = process_run(files, sub, 2, anat, template, model, own_t1=one["own_t1"], passes=passes)
     out = {"sub": sub, "own_t1": one["own_t1"], "runs": [one, two]}
     # check: the two runs' routes to MNI against a direct registration of one run's images to the other's
     (m1, a1, k1), (m2, a2, _) = one.pop("full"), two.pop("full")
@@ -743,13 +746,15 @@ def process_subject(args):
 
 
 def load_all(workers=4):
-    """Every subject through process_subject, in parallel; also the template and the file list."""
+    """The file list, the template, every subject through process_subject, in parallel, and sub-43 once more with the
+    pass of its events files that the first version of the analysis used."""
     files, template = list_files(), Template()
     model = template_events(files)
     subs = sorted({f[:6] for f in files if f.startswith("sub-")})
     with ProcessPoolExecutor(workers) as pool:
-        results = list(pool.map(process_subject, [(files, s, template, model) for s in subs]))
-    return files, template, results
+        *results, earlier = pool.map(process_subject, [(files, s, template, model, "other") for s in subs]
+                                     + [(files, "sub-43", template, model, "first")])
+    return files, template, results, earlier
 
 
 # ---------------------------------------------------------------- higher levels (M3)
@@ -1093,11 +1098,12 @@ OCCIPITAL = (22, 23, 24, 32, 36, 40, 47, 48)       # Harvard-Oxford numbers of t
 INFERIOR_TEMPORAL = (14, 15, 16, 37, 38, 39)       # inferior temporal gyrus and temporal fusiform cortex
 
 
-def whole_brain(study, f, contrast, chunk=20000):
-    """Group Z of a contrast kept by WHOLE_BRAIN, on the 2 mm grid of the brain (FLAME stage 1)."""
+def whole_brain(study, f, contrast, chunk=20000, factor=1.0):
+    """Group Z of a contrast kept by WHOLE_BRAIN, on the 2 mm grid of the brain (FLAME stage 1). `factor` multiplies the
+    first level standard errors, as in Study.rescaled."""
     k = WHOLE_BRAIN.index(contrast)
     runs = np.array([[run[f]["brain"][:, k] for run in r["runs"]] for r in study.results], np.float64)
-    c, v, _ = fixed_effects(np.moveaxis(runs[:, :, 0], 1, 0), np.moveaxis(runs[:, :, 1], 1, 0), 0)
+    c, v, _ = fixed_effects(np.moveaxis(runs[:, :, 0], 1, 0), np.moveaxis(runs[:, :, 1], 1, 0) * factor ** 2, 0)
     enough = np.isfinite(c).sum(0) >= len(c) / 2
     z = np.full(c.shape[1], np.nan)
     idx = np.where(enough)[0]
@@ -1204,16 +1210,17 @@ def leave_four_out(m):
     """{claim: share of all choices of 45 of the 49 subjects that would reproduce it}, for one result of measure().
 
     Every one of the 211,876 choices is taken, so nothing is drawn at random. Only claims about individuals are covered;
-    the group peak is that of all 49 subjects. The rules are those of judge(), M6 reading (a).
+    the group peak is that of all 49 subjects (leave_four_out_group has the claims on group maps, count_choices the
+    labels of the peaks and anova_choices the numbers of active voxels). The rules are those of judge(), M6 reading (a).
     """
-    from itertools import combinations
     V, L, n = m["ventral"], m["lateral"], m["n"]
-    out4 = np.array(list(combinations(range(n), n - 45)))
+    out4 = left_out(n)
     total = lambda x: np.nansum(x) - np.nansum(np.asarray(x, float)[out4], 1)
     mean = lambda x: total(x) / total(np.isfinite(x))
     near = lambda x, e, t: np.abs(x - e) <= t + 1e-9
     sd = lambda x: np.sqrt((total((x - x.mean()) ** 2) - total(x - x.mean()) ** 2 / 45) / 44)
     res = {}
+    res["inter-words-all-have-peak"], res["inter-objects-all-have-peak"] = total(V["peak_z"] < 3.15) == 0, total(L["peak_z"] < 2.43) == 0
     s = [sd(V["peak_xyz"][:, i]) for i in range(3)]
     res["inter-words-rostrocaudal-spread"] = near(s[0], 5, .5) & near(s[1], 7, .7) & near(s[2], 5, .5) & (s[1] > s[0]) & (s[1] > s[2])
     w, o = [mean(V[k]) for k in ("to_group", "to_printed")], [mean(L[k]) for k in ("to_group", "to_printed")]
@@ -1232,7 +1239,111 @@ def leave_four_out(m):
     res["froi-missing-at-highest-threshold"] = np.any([near(total(none(V, h)), 8, .8) & near(total(none(L, h)), 18, 1.8) for h in ("any", "all")], 0)
     res["fig3b-contiguous-lowest-threshold"] = near(cv[0], .50, .098) & near(cl[0], .45, .098) & top(cv) & top(cl)
     res["fig3b-contiguous-highest-threshold"] = near(cv[4], .27, .098) & near(cl[4], .21, .118) & (cv[4] < cv[0]) & (cl[4] < cl[0])
+    gap = [np.abs(a[t] - b[t]) for a, b in ((rv, cv), (rl, cl)) for t in (0, 4)]
+    res["fig3b-similar-to-fig3a"] = np.all([top(r) for r in (rv, rl, cv, cl)], 0) & (np.max(gap, 0) <= .165)
+    for tag, sign in (("a", -1), ("b", 1)):
+        hold = []
+        for q in (V, L):
+            x = q["Vij"] / np.maximum(q["V"].min(1), 1) if tag == "a" else q["centre_distance"]
+            x = np.where((q["both"][:, 0] & q["both"][:, 4])[:, None], x, np.nan)
+            hold.append(sign * (mean(x[:, 4]) - mean(x[:, 0])) > 0)
+        res["fig4-fewer-and-separate-voxels:" + tag] = hold[0] & hold[1]
     return {k: float(np.mean(v)) for k, v in res.items()}
+
+
+def left_out(n):
+    """Every choice of the subjects to leave out so that 45 of n stay."""
+    from itertools import combinations
+    return np.array(list(combinations(range(n), n - 45)))
+
+
+def count_choices(*counts):
+    """Share of the choices of 45 subjects in which every count is within tolerance: (one bool per subject, expected, tolerance)."""
+    out4 = left_out(len(counts[0][0]))
+    return float(np.mean(np.all([np.abs(np.sum(x) - np.asarray(x, int)[out4].sum(1) - e) <= t + 1e-9 for x, e, t in counts], 0)))
+
+
+def anova_choices(table):
+    """{effect: p for every choice of 45 subjects}, for a table of sub, run, threshold, n: the F tests of anova(), written
+    with orthonormal contrasts so that all the choices are computed at once."""
+    y = table.pivot(index="sub", columns=["run", "threshold"], values="n").sort_index(axis=1).values.astype(float)
+    out4, helmert = left_out(len(y)), lambda k: np.linalg.qr(np.column_stack([np.ones(k), np.eye(k)[:, :-1]]))[0][:, 1:]
+    one = lambda k: np.full((k, 1), k ** -0.5)
+    res = {}
+    for name, c in (("run", np.kron(helmert(2), one(5))), ("threshold", np.kron(one(2), helmert(5))), ("run:threshold", np.kron(helmert(2), helmert(5)))):
+        x = y @ c
+        s, ss = x.sum(0) - x[out4].sum(1), (x ** 2).sum() - (x[out4] ** 2).sum((1, 2))
+        between = (s ** 2).sum(1) / 45
+        df = c.shape[1]
+        res[name] = stats.f.sf((between / df) / ((ss - between) / (44 * df)), df, 44 * df)
+    return res
+
+
+def _group_choices(job):
+    """For every choice of 45 subjects, the group peak of a contrast in a region, and mean and Z of some contrasts there.
+
+    FLAME is run at the eight voxels that ordinary least squares ranks highest, and the peak is the highest of those.
+    """
+    name, contrast, read, idx = job
+    fe, var = _STUDY.fe[MAIN[0]]
+    k = _STUDY.names.index(contrast)
+    c = fe[:, k][:, idx]
+    ok = np.isfinite(c).astype(float)
+    c = np.nan_to_num(c)
+    out4 = left_out(len(c))
+    keep = np.ones((len(out4), len(c)))
+    keep[np.arange(len(out4))[:, None], out4] = 0
+    top = np.empty((len(out4), 8), int)
+    for i in range(0, len(out4), 1000):
+        w = keep[i:i + 1000]
+        n, s = w @ ok, w @ c
+        t = s / np.sqrt(n * (w @ c ** 2 - s ** 2 / n) / (n - 1))
+        z = np.sign(t) * np.sqrt((n - 1) * np.log1p(t ** 2 / (n - 1)))          # rises with Z, whatever n is
+        top[i:i + 1000] = np.argpartition(-z, 7, axis=1)[:, :8]
+    who = np.where(keep > 0)[1].reshape(-1, 45).T
+
+    def flame(q, at):
+        a, b = (x[:, _STUDY.names.index(q)][:, idx] for x in (fe, var))
+        parts = [flame1(a[who[:, i:i + 5000], at[i:i + 5000]], b[who[:, i:i + 5000], at[i:i + 5000]]) for i in range(0, len(at), 5000)]
+        return tuple(np.concatenate(x) for x in zip(*parts))
+    rank = np.argmax([flame(contrast, top[:, j])[1] for j in range(8)], 0)
+    at = top[np.arange(len(top)), rank]
+    got = {q: flame(q, at) for q in read}
+    return ROI_XYZ[idx[at]], got
+
+
+def leave_four_out_group(study, m, workers=4):
+    """{claim: (share of all choices of 45 subjects that would reproduce it, lowest and highest Z)} for the claims on group maps,
+    and for each choice Z of [objects > words] at the ventral peak for objects.
+
+    FLAME is run at the eight voxels that ordinary least squares ranks highest, as FLAME over the whole mask is too slow
+    for 211,876 choices. The extent of the cluster (group-lateral-objects-over-words) is not computed again.
+    """
+    import multiprocessing
+    global _STUDY
+    _STUDY = study
+    jobs = [("ventral", "objects", ["objects", "objects_words", "objects_fix", "words"]), ("ventral", "words", ["words"]), ("ventral", "words_consonants", ["words_consonants"]),
+            ("lateral", "objects", ["objects", "objects_words"]), ("lateral", "words", ["words"]), ("lateral", "objects_words", ["objects_words"])]
+    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork")) as pool:
+        r = dict(zip([j[:2] for j in jobs], pool.map(_group_choices, [(*j, m[j[0]]["group_voxels"]) for j in jobs])))
+    res = {}
+    for claim, key, xyz, z, tol in (("group-words-ventral-peak", ("ventral", "words"), (-42, -50, -20), 7.7, .77), ("group-objects-ventral-peak", ("ventral", "objects"), (-40, -58, -20), 7.9, .79),
+                                    ("group-objects-lateral-peak", ("lateral", "objects"), (-41, -78, -9), 7.5, .75), ("group-words-lateral-peak", ("lateral", "words"), (-37, -84, -11), 6.9, .69)):
+        at, got = r[key]
+        zs = got[key[1]][1]
+        res[claim] = np.all(np.abs(at - np.array(xyz)) <= 6, 1) & (np.abs(zs - z) <= tol + 1e-9), zs
+    got = r["ventral", "objects"][1]
+    zs = got["objects_words"][1]
+    res["group-ventral-objects-words-equal"] = (zs <= 3.09) & (got["objects_fix"][0] >= got["words"][0]), zs
+    a, b = r["lateral", "objects_words"][1]["objects_words"][1], r["lateral", "objects"][1]["objects_words"][1]
+    res["group-lateral-objects-over-words"] = (np.abs(a - 5.9) <= .59 + 1e-9) | (np.abs(b - 5.9) <= .59 + 1e-9), np.concatenate([a, b])
+    v, out4 = m["ventral"], left_out(m["n"])
+    left = lambda x: np.nansum(x) - np.nansum(np.asarray(x, float)[out4], 1)
+    some, every = left(v["wc_peak"] <= 3.09) > 0, left(v["peak_z"] <= 3.09) == 0
+    less = left(v["wc_R"][:, 2]) / left(np.isfinite(v["wc_R"][:, 2])) < left(v["R"][:, 2]) / left(np.isfinite(v["R"][:, 2]))
+    zs = r["ventral", "words_consonants"][1]["words_consonants"][1]
+    res["words-over-consonants-group-only"] = (zs > 3.09) & ((some & every) | less), zs
+    return {k: (float(np.mean(ok)), float(z.min()), float(z.max())) for k, (ok, z) in res.items()}, got["objects_words"][1]
 
 
 def read_header(record):

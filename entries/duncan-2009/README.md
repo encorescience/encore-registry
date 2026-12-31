@@ -43,11 +43,13 @@ one-back localiser with words, consonant strings, objects and scrambled objects,
 
 Checks made on the data: trial and target counts, block timing, the events' clock against the images, each
 run against the other run's events, left and right, duplicate recordings, file checksums, alignment of the two
-runs (with images of four subjects), the image headers for acquisition times, and the first level on simulated noise. The problems found are in the attempt record,
+runs (with images of four subjects), the image headers for acquisition times, and the first level on simulated noise. The imaging claims are
+also shown with the first level Z corrected for its spread on noise, with a wider ventral outline, over every choice of 45 of the 49 subjects (approximate
+for the group maps), and the effect of choosing between the two passes in one subject's events files is shown. The problems found are in the attempt record,
 [`attempts/duncan-2009-01.yaml`](../../attempts/duncan-2009-01.yaml), with the reasons and the differences from the
 paper's method. Anyone who uses this dataset should know that the `trial_type` labels are wrong for three of the four conditions.
 
 - `reproduce_duncan_2009.ipynb`: the analysis. It takes 30 to 45 minutes on four cores, most of it the
-  preprocessing of 98 runs, and about 9 GB of memory.
+  preprocessing of 98 runs. Its last cell prints the peak memory: about 6 GB in the main process, and 4 GB in the largest of four workers.
 - `localiser.py`: reading the snapshot, the preprocessing and statistics that replace FSL 4.0, the masks, the
   overlap measures, and the claims' criteria as code.
