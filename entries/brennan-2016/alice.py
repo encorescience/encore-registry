@@ -9,7 +9,13 @@ cites the paper; "paper" is a passage of the paper):
   10 volumes left out: criterion of fig4-cfg-surprisal-all-rois (paper 2.4.1, 2.4.2, Figure 2).
 - word frequency and prosodic breaks: point (4) of the same criterion leaves open whether they were made
   orthogonal to Word Rate too. Both readings are run through the localizer, the region models and the
-  whole brain model: (a) "asis", not orthogonal, and (b) "orth", orthogonal.
+  whole brain model: (a) "asis", not orthogonal, and (b) "orth", orthogonal. Reading (b) is adopted, an
+  assumption: it alone gives the paper's correlation of -0.54 between cfg.surp and word frequency (2.5).
+- sampling at the start of each volume: an assumption, as Figure 2 says only "sampled at 0.5 Hz". It is
+  the default of SPM8, the paper's software (fmri_t0 = 1 in spm_defaults.m, github.com/spm/spm8 at commit
+  29d67c0; SPM12 changed it to the middle of the volume).
+- areas of the whole brain claims: each voxel has the most probable cortical label of the Harvard-Oxford
+  atlas, an assumption, as the criteria name the labels and no probability. label_reach() shows others.
 - HRF: the SPM8 canonical HRF (two gamma functions, peak 6 s, undershoot 16 s, ratio 6, length
   32 s), the standard choice named in the criterion.
 - high-pass at 1/128 Hz: paper 2.4.1. SPM's discrete cosine filter, as SPM8 is the paper's software.
@@ -19,18 +25,26 @@ cites the paper; "paper" is a passage of the paper):
 - whole brain model and cluster inference: criterion of fig5-word-rate-localizer (paper 2.6).
 - movement parameters: re-estimated here from the raw images, with the settings of the deposited SPM
   batch files (reference first volume, 5 mm smoothing, 4 mm sampling), as they are not deposited.
+- sub-38 has no preprocessed image. own_series() makes one from the raw image for a variant, after the
+  steps of the deposited batch files, with SPM8's T1 template and an affine fit by ANTs.
 """
 import gzip
 import io
 import json
+import os
 import time
 import urllib.request
+import zlib
 
 import nibabel as nib
 import numpy as np
 import pandas as pd
 import soundfile as sf
 from scipy import ndimage, optimize, signal, special, stats
+
+# ANTs samples its fits with a random jitter and takes its seed from the environment (with one thread, a fit is
+# then repeatable). Used only for flip_fit() and own_series(); the seed is that of the claim on the regions.
+os.environ["ANTS_RANDOM_SEED"] = str(zlib.crc32(b"brennan-2016/table1-roi-timecourse-counts") % 2 ** 31)
 
 DATASET, TAG = "ds002322", "1.0.4"
 TR, NVOL, NDROP = 2.0, 372, 10
@@ -43,6 +57,7 @@ MOVE = [f"move{i}" for i in range(6)]
 ROIS = ["LATL", "RATL", "LIFG", "LPTL", "LIPL", "LPreM"]
 ATLAS = ("https://raw.githubusercontent.com/miykael/atlasreader/"
          "093fe0f360941a89bcc3e019ffbe54c57fc083e5/atlasreader/data/atlases/")
+SPM_T1 = "https://raw.githubusercontent.com/spm/spm8/29d67c03ecd49bac7daca905c734aacc15dadc78/templates/T1.nii"
 
 
 # ---------------------------------------------------------------- reading
@@ -262,7 +277,6 @@ def preprocessed(F, sub):
     first = FIRST.get(sub, NDROP)
     b = fetch(F[pre_name(sub)]["url"])
     if sub in FIRST:
-        import zlib
         start = 10 + (b[10:].index(b"\0") + 1 if b[3] & 8 else 0)
         raw = zlib.decompressobj(-15).decompress(b[start:])
     else:
@@ -270,6 +284,77 @@ def preprocessed(F, sub):
     n = int(np.prod(SHAPE)) * (NVOL - first)
     a = np.frombuffer(raw, dtype="<i2", offset=len(raw) - 2 * n, count=n)
     return a.reshape((NVOL - first,) + SHAPE[::-1]).transpose(0, 3, 2, 1), first
+
+
+# sub-38's raw image is stored with its second axis reversed against its header (cell finding-sub38-reversed)
+REVERSED = {"38"}
+
+
+def _ants(a, affine):
+    """An array with a RAS affine as an ANTs image (LPS)."""
+    import ants
+    L = np.diag([-1., -1, 1]) @ affine[:3, :3]
+    size = np.linalg.norm(L, axis=0)
+    return ants.from_numpy(np.ascontiguousarray(a, np.float32), origin=list(affine[:3, 3] * [-1, -1, 1]),
+                           spacing=[float(v) for v in size], direction=L / size)
+
+
+def t1_image(F, sub):
+    im = nib.Nifti1Image.from_bytes(gzip.decompress(fetch(F[f"sub-{sub}/anat/sub-{sub}_T1w.nii.gz"]["url"])))
+    return np.squeeze(im.get_fdata()).astype(np.float32), im.affine, im.header.get_zooms()[:3]
+
+
+def flip_fit(args):
+    """Mutual information of the raw EPI with the participant's own T1 after a rigid fit, by flip of the EPI.
+
+    flips: names -> axes reversed. The header's affine is kept, so the best flip should be none.
+    """
+    import ants
+    F, sub, flips = args
+    t1, a1, _ = t1_image(F, sub)
+    h, raw = image(F, raw_name(F, sub))
+    v = raw[..., 10:30].mean(-1)
+    out = {}
+    for name, ax in flips.items():
+        w = np.flip(v, ax) if ax else v
+        fit = ants.registration(fixed=_ants(w, h.get_best_affine()), moving=_ants(t1, a1),
+                                type_of_transform="Rigid")
+        o, k = fit["warpedmovout"].numpy(), w > .3 * np.percentile(w, 98)
+        p = np.histogram2d(w[k], o[k], bins=32)[0]
+        p /= p.sum()
+        q = p.sum(1, keepdims=True) @ p.sum(0, keepdims=True)
+        out[name] = round(float((p[p > 0] * np.log(p[p > 0] / q[p > 0])).sum()), 3)
+    return sub, out
+
+
+def own_series(F, sub, raw, h, mov):
+    """A preprocessed series made here from the raw one: (volumes kept, x, y, z).
+
+    The steps of the deposited batch files: realign to the first volume, T1 to the mean EPI (rigid, mutual
+    information), T1 smoothed by 8 mm to SPM8's T1 template, write at 2 mm, smooth by 3 mm. The last fit is
+    affine, by ANTs, where SPM8 adds smooth warps. All transforms are applied in one linear interpolation.
+    """
+    import ants
+    aff = h.get_best_affine()
+    inv = np.linalg.inv(aff)
+    pull = lambda t, xyz: ndimage.map_coordinates(raw[..., t].astype(np.float32), (inv @ _rigid(mov[t]) @ xyz)[:3], order=1)
+    g = np.indices(raw.shape[:3]).reshape(3, -1)
+    g = aff @ np.vstack([g, np.ones(g.shape[1])])
+    mean = np.mean([pull(t, g) for t in range(NDROP, NVOL, 20)], 0).reshape(raw.shape[:3])
+    t1, a1, size = t1_image(F, sub)
+    tpl = nib.Nifti1Image.from_bytes(fetch(SPM_T1))
+    coreg = ants.registration(fixed=_ants(mean, aff), moving=_ants(t1, a1), type_of_transform="Rigid",
+                              aff_random_sampling_rate=1.0)
+    norm = ants.registration(fixed=_ants(tpl.get_fdata(), tpl.affine), type_of_transform="Affine", aff_random_sampling_rate=1.0,
+                             moving=_ants(ndimage.gaussian_filter(t1, 8 / 2.3548 / np.array(size)), a1))
+    lps = np.array([-1, -1, 1])
+    xyz = np.indices(SHAPE).reshape(3, -1).T @ AFFINE[:3, :3].T + AFFINE[:3, 3]
+    q = pd.DataFrame(xyz * lps, columns=list("xyz")).astype(float)
+    q = ants.apply_transforms_to_points(3, q, norm["fwdtransforms"])[list("xyz")]
+    q = ants.apply_transforms_to_points(3, q, coreg["fwdtransforms"], whichtoinvert=[True])[list("xyz")]
+    q = np.c_[q.to_numpy() * lps, np.ones(len(q))].T
+    return np.array([ndimage.gaussian_filter(pull(t, q).reshape(SHAPE), 3 / 2.3548 / 2)
+                     for t in range(NDROP, NVOL)], np.float32)
 
 
 def brain_mask():
@@ -390,25 +475,35 @@ def tables(a, power, onset):
 
     "full": the main reading. "nosconv": sound power not convolved. "orth", "orth_nosconv": the same two
     with frequency and breaks orthogonal to Word Rate, reading (b) of point (4). "mid", "orth_mid":
-    sampled at the middle of each volume (SPM's default), a variant.
+    sampled at the middle of each volume, a variant. "host", "orth_host": clitics added to the word before
+    them, a variant for the localizer and the region models only.
     """
     D, N = predictors(a, power, onset), predictors(a, power, onset, convolve_sound=False)
     M = predictors(a, power, onset, shift=TR / 2)
+    H = predictors(a, power, onset, clitics="host")
     return dict(full=D, nosconv=N, orth=orth_controls(D), orth_nosconv=orth_controls(N), mid=M,
-                orth_mid=orth_controls(M))
+                orth_mid=orth_controls(M), host=H, orth_host=orth_controls(H))
 
 
-def subject(F, sub, P, mask, area, XYZ, centre):
+def subject(F, sub, P, mask, area, XYZ, centre, own=False):
     """Everything taken from one participant's images. P: tables() for this participant.
 
     The localizer is fitted with each table, and with Word Rate alone ("alone"); the whole brain
-    model with each table.
+    model with each table but the two with clitics added. own: preprocess here (own_series).
     """
     h, raw = image(F, raw_name(F, sub))
+    if sub in REVERSED:
+        raw = raw[:, ::-1]
     mov = realign(raw[..., :NVOL], h.get_best_affine(), h.get_zooms())
     nraw, zooms = raw.shape, tuple(float(v) for v in h.get_zooms())
+    # Does the preprocessed series start at the first scan? Volume to volume change of a central block in both.
+    c = [slice(int(.3 * s), int(.65 * s)) for s in nraw[:3]]
+    rg = raw[(*c, slice(None))].astype(np.float32).mean((0, 1, 2))
+    img, first = (own_series(F, sub, raw, h, mov), NDROP) if own else preprocessed(F, sub)
     del raw
-    img, first = preprocessed(F, sub)
+    pg = img[:, 25:55, 30:65, 20:45].astype(np.float32).mean((1, 2, 3))
+    offset = {o: round(float(np.corrcoef(np.diff(rg[first + o:first + o + len(pg)])[:len(pg) - 3],
+                                         np.diff(pg)[:len(pg) - 3])[0, 1]), 2) for o in (-2, -1, 0, 1, 2)}
     P = {k: D.iloc[first - NDROP:].reset_index(drop=True) for k, D in P.items()}
     for D in P.values():
         D[MOVE] = mov[first:]
@@ -456,6 +551,8 @@ def subject(F, sub, P, mask, area, XYZ, centre):
     # whole brain model: predictors residualised in the order of Table 1 (paper 2.6)
     betas = {}
     for loc, T in P.items():
+        if "host" in loc:
+            continue
         W = T[CTRL + MOVE].copy()
         for s in ("2gram.p", "cfg.surp", "mg.td"):
             W[s] = residualise(T, s, CTRL + MOVE + SYN[:SYN.index(s)])
@@ -468,7 +565,8 @@ def subject(F, sub, P, mask, area, XYZ, centre):
     stl = (Y[:, aud] / sd).mean(1)
     return dict(sub=sub, move=mov, first=first, raw_shape=nraw, zooms=zooms, grand_mean=gm, rho=rho,
                 n_zero=int(zero.sum()), peaks=peaks, series=series, betas=betas,
-                auditory=stl)
+                auditory=stl, offset=offset, mean=img.mean(0)[mask],
+                check=dct_filter(img.reshape(len(img), -1)[:, flat[::23]].astype(np.float64)).astype(np.float32))
 
 
 # ---------------------------------------------------------------- mixed-effects models
@@ -650,9 +748,10 @@ def to_3mm(vol):
 
 # ---------------------------------------------------------------- readings of the region analysis
 
-# The main reading: the first the criteria list for every open detail.
+# The main reading: the first the criteria list for every open detail, but for the control predictors (ctrl),
+# where the second is adopted.
 MAIN = dict(loc="full", pick="max", rule50="sum", pole="pole", heschl="centre", mfg="whole",
-            bold="raw", hp=False, sound="conv", corr=True, ctrl="asis")
+            bold="raw", hp=False, sound="conv", corr=True, ctrl="orth")
 MODEL = ("bold", "hp", "sound", "corr", "ctrl")
 TABLE = {("conv", "asis"): "full", ("raw", "asis"): "nosconv", ("conv", "orth"): "orth",
          ("raw", "orth"): "orth_nosconv"}      # (sound, ctrl) -> table of tables()
@@ -754,15 +853,16 @@ def judge(T, col="p", bcol="b"):
 _G = {}
 
 
-def _extract(sub):
+def _extract(job):
+    sub, own = job
     t = time.time()
     on = float(table(_G["F"], f"sub-{sub}/sub-{sub}_task-alice_events.tsv")["onset"][0])
-    r = subject(_G["F"], sub, tables(_G["a"], _G["power"], on), _G["mask"], _G["area"], _G["XYZ"], _G["centre"])
+    r = subject(_G["F"], sub, tables(_G["a"], _G["power"], on), _G["mask"], _G["area"], _G["XYZ"], _G["centre"], own)
     return dict(r, onset=on, seconds=time.time() - t)
 
 
 def extract(subs, workers=3, **shared):
-    """subject() for every participant; about 3 GB of memory per process."""
+    """subject() for every (participant, own); about 3 GB of memory per process."""
     import multiprocessing as mp
     _G.update(shared)
     with mp.get_context("fork").Pool(workers, maxtasksperchild=1) as pool:
@@ -823,6 +923,22 @@ def variant(R, D, loc="full", drop=(), ar1=False):
     return T
 
 
+def _variant(kw):
+    return variant(**kw)
+
+
+def variants(jobs, workers=4):
+    """variant() for several sets of arguments at once: name -> its keyword arguments."""
+    import multiprocessing as mp
+    with mp.get_context("fork").Pool(workers) as pool:
+        return dict(zip(jobs, pool.map(_variant, list(jobs.values()), chunksize=1)))
+
+
+def inflation(D, names=CTRL):
+    """Variance inflation factor of each predictor among names."""
+    return {c: float(D[c].var() / residualise(D, c, [n for n in names if n != c]).var(ddof=1)) for c in names}
+
+
 def group_maps(R, mask, loc, name, vox=2, drop=()):
     m = []
     for r in R:
@@ -862,6 +978,22 @@ def label_masks(P, lab, XYZ, vox=2):
         out[side, "precentral"], out[side, "postcentral"] = isin(side, "Precentral"), isin(side, "Postcentral")
         out[side, "half"] = xyz[..., 0] < 0 if side == "Left" else xyz[..., 0] > 0
     return out, best, xyz
+
+
+def label_reach(g, P, lab, p, kmin, names, sign=1):
+    """For each cluster, its voxels in each named area under other labelling rules than the most probable label.
+
+    names: name -> list of label numbers. Rules: probability of any of them above 0, 25 or 50 percent.
+    """
+    out = []
+    cl, num = g.clusters(p, kmin, sign)
+    for c in cl:
+        m = num == c["id"]
+        q = {n: P[..., i].max(-1)[m] for n, i in names.items()}
+        x = np.argwhere(m) @ AFFINE[:3, :3].T + AFFINE[:3, 3]
+        out.append(dict(k=c["k"], p_fwe=round(c["p_fwe"], 3), extent=[(int(a), int(b)) for a, b in zip(x.min(0), x.max(0))],
+                        **{f"{n} >{u}%": int((v > u).sum()) for n, v in q.items() for u in (0, 25, 50)}))
+    return out
 
 
 def cluster_table(g, L, p, kmin, sign, names=()):
