@@ -42,11 +42,14 @@ reasoning and the differences from the paper's method.
 The main finding, a slower alpha centre frequency over frontoparietal channels in mTBI, is found with
 nearly the paper's values (9.84 against 10.48 Hz, p = 0.023).
 
-How firm the outcomes are: the notebook applies each criterion under every reading, and with single
-participants or groups left out. The frontal against parietal result changes with small choices and rests
-on two participants with two alpha peaks of nearly equal height. One noisy recording (sub-024) decides
-both outcomes on the canonical alpha peak, and the main finding too if the wavelet threshold is set
-higher. MATLAB's `wdenoise` is replaced by a published method and was not compared with MATLAB.
+How firm the outcomes are: for the EEG claims the notebook applies each criterion under every reading
+(canonical measures from summed power, alpha peak over 8 to 12 Hz), and with single participants or
+groups left out. For the claims on demographics and cognition it shows the tests with groups left out.
+The frontal against parietal result changes with small choices, and with one control (sub-041) who has
+two alpha peaks of nearly equal height. One noisy recording (sub-024) decides both outcomes on the
+canonical alpha peak, and the main finding too if the wavelet threshold is set higher. MATLAB's
+`wdenoise` is replaced by a published method and was not compared with MATLAB; without the wavelet step
+three outcomes change, the main finding not among them.
 
 Checks made: sex, age and group agree between `participants.tsv` and the sheet; posterior alpha power is
 higher during the eyes closed triggers in 70 of 70 participants; the number and length of the rest
