@@ -61,27 +61,41 @@
 #    IC, MC, mPFC, OC, ON, PC, PRh, PtA, SSC, TeA, VC, with the full names in that legend. The paper
 #    gives no masks or label lists. Open: the masks. Masks deposited with the dataset are used if there
 #    are any; otherwise the Allen atlas structures with the legend's names, an assumption. Claims on
-#    regions are data with_inputs for this reason.
+#    regions are data with_inputs for this reason. A region's COPE is the mean of its voxels' COPEs
+#    (Results, "estimated from every voxel"; Supplementary Figure 11 legend, "Mean COPEs derived from
+#    the voxel-wise analysis"). Str is the "subiculum, transition area", not the striatum, which is
+#    Cpu. The legend prints MBd as "Ventral midbrain" and MBv as "Dorsal midbrain", which looks like a
+#    swap; no criterion turns on it.
 # M5 Second level, voxel-wise (Methods, Statistical analysis). Permutation test in BROCCOLI, 5000
-#    permutations (or all, if there are fewer), t-statistic, scan order and gender as covariates,
+#    permutations (or all, if there are fewer), t-statistic, scan order and gender as covariates
+#    (the Reporting Summary lists gender only; M6),
 #    cluster-extent correction, corrected p <= 0.05. The code fixes the cluster-defining threshold,
 #    which the paper does not state, at its default t of 2.5, and tests each contrast in one
 #    direction. The random seed is free.
 # M6 Averaging of scans (Methods, Statistical analysis). Restraint against control: the 3 scans of a
 #    session averaged. Fluoxetine against control: mean of scans 2 and 3 minus scan 1, in both
-#    groups. The unit is then the animal. ChR2 against eYFP: not stated. Readings: (a) the scans of
-#    a session averaged; (b) every scan entered, with scan order as covariate and animals permuted
-#    whole.
+#    groups. ChR2 against eYFP: not stated. Open, for all three: the unit. The design matrix models
+#    "scan order for each condition" and the "Contrasts were designed so that" scans are averaged,
+#    which can mean averaging before the test or through contrast weights. Readings: (a) scans combined
+#    first, one value per animal, gender the only covariate, as scan order is then gone; (b) every scan
+#    a row, scan order and gender in the design, the averaging done by the contrast weights, rows
+#    permuted freely as the code does. (b) treats scans of one animal as independent; permuting animals
+#    whole is shown as a variant.
 # M7 Region-wise tests (Methods, Statistical analysis; legends of Figures 4c and 5c). FDR over the 39
 #    regions, p < 0.05; Benjamini-Hochberg is the standard choice. The test is not named. Readings:
 #    (a) two-sided two-sample t-test on animals, the test of the sample-size calculation in the
 #    Reporting Summary; (b) the t-statistic of M5 with gender as covariate, by permutation of
-#    animals, two-sided. The box plots of Figure 4c show more points than animals, so scans are
-#    drawn; a test on scans as units is a variant only, as M6 averages them.
+#    animals, two-sided; (c) the t-test of (a) on scans, as the box plots of Figure 4c show more points
+#    than the 4 control animals. In (c) each scan is a value, for fluoxetine each of scans 2 and 3
+#    minus scan 1.
 # M8 The n = 10 ChR2 mice of Figure 2. The paper does not say which sessions they come from. Readings:
 #    (a) the 4 control mice (condition a) and the 100% scans of the 6 laser-power mice (condition
 #    b), which add up to 10; (b) every ChR2 mouse with a short CBV scan at 100% laser power
 #    before any fluoxetine and without restraint.
+# Controls without ChR2: the paper calls the 4 mice eYFP (Results; Figure 2) and also "wild-type"
+# (Supplementary Figure 9e legend; Reporting Summary).
+# Region counts: the p-values printed in Supplementary Figure 12 fit 39 points better than the 38 of the
+# Figure 2 legend (r = -0.725 gives 2.6e-07 at 38, 1.8e-07 at 39). The 38 of the legend are used.
 # Exclusion: ChR2 "non-responder, as determined from fMRI were excluded, as defined a priori"
 # (Reporting Summary), with no rule given. Open. Readings: all deposited mice; or without those the
 # dataset marks as excluded. No rule is to be made up from the responses.
@@ -115,6 +129,10 @@ claims:
     Supplementary Figures 2 to 6
   quote: While no ChR2-eYFP-positive cell bodies were found outside the DRN ... axons co-expressing
     ChR2-eYFP and 5-HT were found terminating in the neocortex
+  criterion: Shown by images, with no measure or test. Judged on co-immunofluorescence for 5-HT and
+    ChR2-eYFP (Figure 1 legend; Supplementary Figures 2 to 6). Reproduced when no ChR2-eYFP-positive
+    cell body lies outside the DRN and fibres positive for both are seen in all five areas.
+    Partially reproduced when one of the two holds.
 - id: fig1h-slice-fidelity
   statement: In slices, DRN neurons stimulated with 5 ms light pulses follow a 20 s, 20 Hz train, even
     with anaesthetic present.
@@ -122,11 +140,23 @@ claims:
     Supplementary Figure 7
   quote: neurons stimulated with a 5 ms pulse remained faithful to a 20 s, 20 Hz stimulus train, even
     in the presence of anaesthetic
+  criterion: Whole-cell current-clamp recordings in slices (Methods, Patch-clamp recordings in
+    vitro), 5 ms pulses at 20 Hz for 20 s, with and without isoflurane. The paper gives no limit for
+    "faithful". Figure 1g shows a neuron that answers all but one pulse, and Supplementary Figure 7
+    shows a mean spike frequency during light of about 10 Hz without and 8 Hz with isoflurane, whose
+    stimulation rate is not stated. Open, the measure of fidelity; the mean spike
+    rate during the train is used, as in Figure 1h, an assumption. Reproduced when it is within 10%
+    of 20 Hz (the protocol's default tolerance) with and without isoflurane, partially reproduced
+    when only without.
 - id: fig1k-drn-firing-increases
   statement: In anaesthetised ePet-DRN ChR2-eYFP mice the firing rate of DRN neurons increases during
     blue light stimulation.
   source: Results, A whole-brain functional map of the DRN 5-HT circuit, paragraph 2; Figure 1j, 1k
   quote: the firing rate of DRN neurons increased in response to blue light stimulation
+  criterion: Spikes are signals over 5 standard deviations of the noise (Methods, Analysis of
+    electrophysiological data). Shown for an example recording, with no test. Reproduced when the
+    mean DRN firing rate of the 5 ePet-DRN ChR2-eYFP mice is higher during the 20 Hz trains than
+    before them.
 - id: figs8-waveform-types-recruited-alike
   statement: Putative unit waveform subtypes in the DRN do not differ in their probability of spiking to
     single light pulses or to 20 Hz trains.
@@ -170,6 +200,11 @@ claims:
     test: Kruskal-Wallis test, Dunn's post-hoc
     p: 0.01
     p_relation: "<"
+  criterion: Kruskal-Wallis test with Dunn's post-hoc comparison (Methods, Analysis of
+    electrophysiological data) across the three waveform types, on activity in the 10 ms after
+    single light pulses and on the spontaneous spike rate. Reproduced when all four comparisons
+    under statistics have the stated direction at p < 0.05, the largest bound the legend prints.
+    Partially reproduced when only some do.
 - id: figs8c-no-20hz-in-vivo
   statement: In the intact DRN putative units never fire at or close to 20 Hz during light trains, unlike
     5-HT cells in slices.
@@ -177,6 +212,9 @@ claims:
     Figure 8c
   quote: putative units in the intact DRN never fired at or close to 20 Hz in vivo ... despite the fact
     that patched 5-HT cells in acute midbrain slices remained faithful to the train up to 20 Hz
+  criterion: Spike rate of each putative unit during the 20 s, 20 Hz train (Supplementary Figure
+    8c). Reproduced when no unit reaches 20 Hz. The paper gives no limit for "close to"; the highest
+    rate is reported. The slice half of the statement is judged in fig1h-slice-fidelity.
 - id: fmri-minimal-motion
   statement: The fMRI images show minimal motion, with a mean frame-wise displacement of 0.021 mm
     (SD 0.008).
@@ -210,7 +248,8 @@ claims:
     9g "nearly 10 fold" for the prefrontal cortex, and the traces drawn there peak near -1.35% and
     -0.3%. The ratio is taken on mPFC (M4) block-averaged time courses (M2) of the ChR2 mice at 100%
     laser power (M8) and of the BOLD mice (n = 8). Open, the measure of amplitude. Readings are (a) the
-    peak change of the group-mean block average; (b) the group-mean COPE (M3). Reproduced when one
+    peak change of the group-mean block average; (b) the group-mean COPE (M3). The paper does not say which
+    CBV mice are drawn; those of M8 are an assumption. Reproduced when one
     reading lies in 6.3 to 7.7, or in 9 to 11, the legend's value with the same 10%. Partially
     reproduced when the CBV response is larger than BOLD in both readings but no ratio is in range.
 - id: figs9f-bold-same-pattern
@@ -451,6 +490,24 @@ claims:
     test is run under each of the three expression measures open there. Reproduced when neither
     correlation has p < 0.05, partially reproduced when one has, not reproduced when both have. If
     the measures disagree, the one adopted for the other receptors decides, as an assumption.
+- id: receptors-better-than-projections
+  statement: The regional expression of the post-synaptically expressed 5-HT receptors (5-HT1F, 5-HT2A and
+    5-HT2C) correlates better with the response to DRN photostimulation than the density of DRN
+    projections does.
+  source: Abstract; Results, ofMRI response is independent of projection density, paragraph 2;
+    Supplementary Figure 12a, 12d, 12e, 12f
+  quote: We find that the regional distribution of post-synaptically expressed 5-HT receptors better
+    correlates with DRN 5-HT functional connectivity than anatomical projections
+  data: with_inputs
+  depends_on:
+  - fig2d-no-correlation-with-projections
+  - figs12f-htr1f-correlation
+  - fig2e-htr2a-correlation
+  - figs12e-htr2c-correlation
+  criterion: The paper sets the correlations side by side and does not test their difference. The absolute
+    values of Pearson r of the four claims this one depends on are compared, with their readings of the
+    Allen measures. Reproduced when under one expression measure all three receptors have a larger
+    absolute r than projection density. Partially reproduced when one or two do.
 - id: fig3b-cortical-suppression
   statement: During DRN photoactivation MUA and LFP power decrease in frontal, somatosensory, motor and
     anterior cingulate cortex and return to baseline when the stimulus ends.
@@ -458,6 +515,11 @@ claims:
   quote: cells in the frontal, somatosensory, motor and anterior cingulate cortex exhibited
     stimulus-evoked decreases in both MUA and LFP power that rapidly returned to baseline upon
     stimulus termination
+  criterion: Shown for an example recording, with no test. MUA and LFP power (Methods,
+    Multielectrode recordings and Analysis of electrophysiological data) before, during and after
+    the 20 s train. Reproduced when both are lower during the train than before it in all four areas
+    and return towards the level before it after the train. Partially reproduced when this holds for
+    one of the two signals or in some areas only.
 - id: fig3cd-delta-most-affected
   statement: The delta band of the cortical LFP is the most affected, falling gradually during the
     stimulus, with changes in LFP power starting about 5 s after stimulus onset.
@@ -465,6 +527,11 @@ claims:
   quote: Wavelet analysis revealed that delta bands were most affected, gradually declining in power upon
     optogenetically-triggered 5-HT release in the cortex ... Changes to LFP power occurred following a
     post-stimulus delay of about 5 s
+  criterion: Wavelet amplitude spectrum of the cortical LFP, z-transformed and averaged over
+    recording sites (Figure 3c, 3d legends; 8 sites from 3 mice). No band limits, wavelet or onset
+    rule are given. Reproduced when the largest fall during the train is in the delta band and
+    begins about 5 s after stimulus onset, as read from the averaged map. Partially reproduced when
+    only the band holds.
 - id: fig3e-delta-power-correlates-cope
   statement: Across cortical sites the CBV response correlates with the fractional change in delta power
     (r = 0.69), with stronger CBV decreases where delta power falls more.
@@ -506,7 +573,7 @@ claims:
     discernible correlations could be established between convolved MUA signal and CBV ( r MUA = -0.1
     ± 0.34)
   expected:
-  - quantity: mean r, convolved delta power against CBV
+  - quantity: mean r, convolved delta power against CBV (6 recordings, Supplementary Figure 10 legend)
     value: 0.75
     tolerance: 0.16
   - quantity: mean r, convolved gamma power against CBV
@@ -528,8 +595,9 @@ claims:
     p_relation: "<"
     corrected: cluster corrected
     n: 7 restraint and 4 control mice
+  data: with_inputs
   criterion: Voxel-wise test (M1, M3, M5) of restraint (condition d) against control (condition a) on the
-    mean of each session's 3 scans (M6). The contrast is restraint greater than control, a less
+    mean of each session's 3 scans, under both readings of M6. The contrast is restraint greater than control, a less
     negative COPE after restraint, which the figure draws in blue. The figure prints p <= 0.05,
     recorded as "<". Reproduced when significant clusters of this contrast lie in both cortex and
     subcortex, as the figure shows, and the COPE there is less negative after restraint. Not
@@ -547,8 +615,8 @@ claims:
     corrected: FDR
     n: 7 restraint and 4 control mice
   data: with_inputs
-  criterion: Region COPEs (M3, M4), scans averaged per session (M6), restraint against control by the tests
-    of M7. The figure stars 28 of the 39 regions, all but MBv, MnR, PAG, Pa, PaS, Post, NAc, FC,
+  criterion: Region COPEs (M3, M4), scans averaged per session (M6) except in reading (c) of M7,
+    restraint against control by the tests of M7. The figure stars 28 of the 39 regions, all but MBv, MnR, PAG, Pa, PaS, Post, NAc, FC,
     MC, PtA and VC. Open, which regions count as responding. Readings are (a) all 39; (b) those whose
     control COPE differs from zero by a one-sample t-test, FDR corrected. Reproduced when the DRN and more
     than half of the responding regions have a significantly smaller amplitude (COPE nearer zero) after
@@ -572,7 +640,7 @@ claims:
   data: with_inputs
   depends_on:
   - fig4c-restraint-blunts-regions
-  criterion: A claim of absence. Region COPEs of fig4c-restraint-blunts-regions are divided by the DRN COPE
+  criterion: A claim of absence. Region COPEs of fig4c-restraint-blunts-regions, scans averaged per session, are divided by the DRN COPE
     of the same condition and compared between the groups over the 38 projection areas. The DRN
     bars of Supplementary Figure 14 equal 1 and carry error bars, so the divisor is the group's mean
     DRN COPE and not each animal's own; division by the animal's own is a variant. The paper
@@ -594,8 +662,8 @@ claims:
     corrected: cluster corrected
     n: 9 fluoxetine and 4 control mice
   data: with_inputs
-  criterion: Voxel-wise test (M1, M3, M5) on the mean of scans 2 and 3 minus scan 1 (M6), condition c
-    against condition a. The contrast is fluoxetine less than control, as the main figure has it; the
+  criterion: Voxel-wise test (M1, M3, M5) on the mean of scans 2 and 3 minus scan 1, under both
+    readings of M6, condition c against condition a. The contrast is fluoxetine less than control, as the main figure has it; the
     legend of Supplementary Figure 15 prints ">" for the same map. The figure prints p <= 0.05,
     recorded as "<". Regions are those of M4, mPFC, Cg, Amy and Cpu; peri-hippocampal cortex is not
     defined and is read as any of Ect, Ent and PRh. Reproduced when significant voxels lie in all five
@@ -620,3 +688,25 @@ claims:
     Pal, Sep, Cg, Ect, Ent, IC, mPFC and SSC. Reproduced when the change is significantly more negative
     with fluoxetine in mPFC, Cg, Amy and Cpu, the four areas the text names. Partially reproduced
     when this holds in one to three of them. The other starred regions are reported.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Checked against the article text and PDF (Figures 2 to 5), the Supplementary Information, the Reporting Summary form data and BROCCOLI at 90da158. All quotes, printed r and p values, sample sizes, starred regions (28 in Figure 4c, 14 in Figure 5c), Allen experiment numbers and BROCCOLI defaults agree.
+  - Header M6. It fixed the animal as the unit for the restraint and fluoxetine tests. The Methods put scan order in the design matrix and do the averaging through contrasts, which also allows scans as rows, so both are now readings. The scan-level reading permutes rows freely, as the code does; permuting animals whole was attributed to the reading and is now a variant.
+  - Header M5. Noted that the Reporting Summary lists gender as the only covariate, while the Methods add scan order.
+  - Header M7. A t-test on scans was a variant only; it is now reading (c), because the box plots of Figure 4c draw scans and the paper does not state the unit.
+  - Header M4. Added that a region's COPE is the mean of voxel COPEs (Results; Supplementary Figure 11 legend), which the file left unsaid, that Str is the subiculum transition area, and that the legend's names for MBd and MBv look swapped.
+  - Header. Added that the paper calls the control mice both eYFP and wild-type, and that the printed p-values of Supplementary Figure 12 fit 39 points better than 38.
+  - receptors-better-than-projections. Added. The abstract's comparison of receptors with projections had no claim of its own.
+  - fig4b-restraint-blunts-voxelwise. Added data with_inputs, since the criterion locates clusters in cortex and subcortex with the atlas of M4, as in the other voxel-wise claims.
+  - fig4b-restraint-blunts-voxelwise, fig5b-fluoxetine-voxelwise, fig4c-restraint-blunts-regions, figs14-normalised-no-difference. Wording follows the new readings of M6 and M7.
+  - figs9g-cbv-larger-than-bold. The criterion used the mice of M8 without saying that the paper does not name the CBV mice drawn; now marked as an assumption.
+  - figs10-delta-tracks-cbv. Added the sample, 6 recordings, from the legend of Supplementary Figure 10.
+  - fig1de-axons-in-projection-areas, fig1h-slice-fidelity, fig1k-drn-firing-increases, figs8-waveform-types-differ, figs8c-no-20hz-in-vivo, fig3b-cortical-suppression, fig3cd-delta-most-affected. Added criteria, as they had neither expected values nor a criterion. Details the paper leaves open are named.
+  - Open. The quote checker cannot find 9 p-values that are only in the supplement PDF (3 in the legend of Supplementary Figure 8, 6 in the image of Supplementary Figure 12). All were confirmed by reading.
+  - Open. The paper gives no region masks, contrast weights, percent baseline, region-wise test, unit of the tests, rule for non-responders or source sessions of the n = 10 group. The readings in M2 to M8 stand for these.
+  - Open. The size of the CBV gain over BOLD is inconsistent in the paper (seven-fold, nearly 10 fold, and about 4.5 from the traces of Supplementary Figure 9g).
+  - Open. The 10% limit on the DRN in fig2a-adaptation, the 20 s baseline in fig2a-rebound-overshoot and the 5 mm radius in fmri-minimal-motion are the first reader's choices, not the paper's.
