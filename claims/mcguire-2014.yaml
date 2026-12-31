@@ -25,7 +25,9 @@
 #   around the helicopter position; that mean is redrawn from a uniform distribution at change
 #   points (probability 0 for three trials after a change point, then 0.125 per trial).
 # - Each trial: 3 s to place the bucket, then the bag drops; trial onset asynchrony 4.6 s. Reward
-#   (positive or neutral coins) is random per trial and shown only after the prediction.
+#   (positive or neutral coins) is random per trial and shown only after the prediction. The coin
+#   colours are swapped for half the participants (yellow positive and gray neutral, or the reverse),
+#   so a colour code alone does not give the reward value.
 # - Variables needed per trial: bucket position (prediction B), bag position (outcome X), helicopter
 #   position (generative mean), noise SD, reward value, time of the bag drop, and whether the bucket
 #   was collected from the home position.
@@ -96,7 +98,8 @@
 #    as 3dDeconvolve was used; (b) the double-gamma canonical HRF.
 # O6 Residual update in M6. The residual of M2 is in signed screen units, while the Results say the term
 #    encodes whether the learning rate was higher or lower than predicted. (a) Residual times the
-#    sign of delta; (b) residual divided by delta.
+#    sign of delta; (b) residual divided by delta; (c) the signed residual as it stands, which is what
+#    the Methods' words, "residual update from the behavioral analysis", say if taken literally.
 # O7 Single-trial estimates in M9. The cited paper compares estimators. (a) One GLM per trial (LSS);
 #    (b) one GLM with a regressor per trial (LSA).
 # O8 ROI value. The paper does not say how voxels are combined. The mean over the ROI's voxels is the
@@ -112,7 +115,8 @@
 #
 # Oddities in the text. The Results call one common region right lateral PFC; Table 2 calls it the R
 # inferior frontal junction. The Results cite a Figure 5C, but the legend has the reward values at the
-# right of 5B.
+# right of 5B. Equation 2 is printed in the text as B[t+1] = B[t] + alpha[t] + delta[t]; M1 uses the
+# product of alpha and delta, as the paper calls the equation a delta rule and alpha the learning rate.
 schema_version: 2
 paper: doi:10.1016/j.neuron.2014.10.013
 claims:
@@ -133,8 +137,8 @@ claims:
     tolerance: 0.18
   criterion: M1 and M2, tested as M3, under the readings of O1, O2, O3 and O4. Reproduced when, under
     one reading, the median is within tolerance and the signed-rank test has p < 0.001 with a
-    positive median. Partially reproduced when the coefficient is positive at p < 0.05 but one of
-    these two fails.
+    positive median. Partially reproduced when the coefficient is positive at p < 0.05 but the
+    median is out of tolerance, p is not below 0.001, or both.
 - id: fig2c-ru-learning
   statement: Participants learned more when their beliefs were more uncertain; the behavioural
     coefficient for relative uncertainty is positive (median 0.32).
@@ -220,7 +224,8 @@ claims:
     unit: screen units
   criterion: Intercept and edge term of M2, tested as M3, under the readings of O1 to O4. Reproduced
     when, under one reading, the median intercept is within tolerance, and both terms are positive
-    with p < 0.05. Partially reproduced when only one term is positive with p < 0.05. The printed
+    with p < 0.05. Partially reproduced when only one term is positive with p < 0.05, or both are
+    and the median intercept is out of tolerance. The printed
     edge coefficient (1.37) is not judged, as the paper's text does not give the term's scale; the
     value with distance divided by the half-width of 150 is shown beside it.
 - id: behavior-variants-equivalent
@@ -271,12 +276,15 @@ claims:
     value: 0.34
     tolerance: 0.155
   criterion: Learning rate is update divided by delta, both the participant's, leaving out trials with
-    an absolute delta below 5 units (Figure S1A legend); medians within participant, then over
+    delta below 5 units (Figure S1A legend). The legend prints no absolute value sign; the absolute
+    delta is meant, as the reason given is imprecision when delta is small and the Task section
+    defines delta as a distance. Medians are taken within participant, then over
     participants. Change-point trials are those whose outcome is the first drawn from a new
-    generative mean. The paper leaves open whether invalid trials (O4) are left out. Reproduced
+    generative mean. The paper leaves open whether invalid trials (O4) are left out, and whether the
+    first trial of a run counts as a change point; each is run both ways. Reproduced
     when, under one reading, all four values are within tolerance and the difference is positive with
-    p < 0.001. Partially reproduced when the difference is positive with p < 0.05 but a value is out
-    of tolerance.
+    p < 0.001. Partially reproduced when the difference is positive with p < 0.05 but another part
+    fails.
 - id: figs1a-learning-rate-decays
   statement: Learning rates tend to decrease over successive trials without a change point (median
     within-participant Spearman correlation of lag and learning rate -0.11).
@@ -578,7 +586,9 @@ claims:
   - fig4b-ru-selective-positive
   - fig5a-three-way-conjunction
   criterion: Figure S5 legend. Trial-wise amplitudes (M9) of the occipital CPP-selective cluster, the right
-    aPFC RU-selective cluster and the seven common ROIs. Per participant and common ROI, its amplitudes
+    aPFC RU-selective cluster and the seven common ROIs. Table 1 has two positive occipital clusters; the
+    legend's single occipital cluster is taken as the large calcarine one (1951 voxels), not the one of 18
+    voxels. Per participant and common ROI, its amplitudes
     are regressed on CPP, RU, the two physiological variables, the four products of z-scored
     psychological and physiological terms, an intercept, outcome value, outcome location, outcome
     distance from the centre of the screen and signed prediction error. Coefficients are averaged over the
@@ -615,7 +625,9 @@ claims:
   criterion: As figs5-ppi-matched with the other RU-selective region. A claim of absence, judged on the paper's
     test, the signed-rank test at 0.05. Reproduced when neither contrast is significant; not reproduced
     when either is. Table 1 has a left and a right cerebellar cluster and the legend says cerebellum;
-    the two together are the main reading and each alone is a variant. Medians are given either way.
+    the two together are the main reading and each alone is a variant. The other open details (O7, and
+    readings i and ii) are fixed as in the reading adopted for figs5-ppi-matched, with the rest shown as
+    variants. Medians are given either way.
 - id: figs5b-ppi-by-region
   statement: The PPI contrast is above zero (uncorrected) in each common region except DMFC and PCC, and only
     the right parietal region survives Bonferroni correction.
@@ -637,13 +649,19 @@ claims:
     p: 0.009
     corrected: Bonferroni
     n: 32 participants
+  - about: each of the five regions other than DMFC and PCC, uncorrected
+    test: signed-rank
+    p: 0.05
+    p_relation: "<"
+    n: 32 participants
   depends_on:
   - figs5-ppi-matched
   criterion: The contrast of figs5-ppi-matched in each of the seven ROIs, signed-rank test, under the same
     readings. Reproduced when, under one reading, at least four of the seven (the majority the
-    legend claims) are positive with uncorrected p < 0.05, the right parietal region among them and
-    significant at 0.05/7. Partially reproduced when a majority is significant and the right parietal
-    region does not survive correction.
+    legend claims) are positive with uncorrected p < 0.05, and the right parietal region is the only one
+    significant at 0.05/7. Partially reproduced when a majority is positive with uncorrected p < 0.05
+    and the right parietal region does not survive correction or another region also does. Whether DMFC
+    and PCC are the regions that miss 0.05 is reported.
 - id: fig5b-individual-differences-normative
   statement: Across participants, BOLD responses of the common regions to CPP and RU predict behavioural
     sensitivity to the same factors (r2 0.44 with seven regions as predictors).
@@ -704,7 +722,10 @@ claims:
   criterion: The reward coefficient of M2 regressed over participants on the reward coefficient of M6 in the seven
     ROIs, and the seven Pearson correlations at 0.05/7. A claim of absence, judged on the paper's tests.
     Reproduced when the F test has p > 0.05 and no correlation is significant at 0.05/7; not reproduced
-    when either is significant. The r2 is given beside the printed 0.40 either way.
+    when either is significant. The open details (O1 to O6 and O9) are fixed as in the reading adopted
+    for fig5b-individual-differences-normative, with the rest shown as variants. The r2 is given beside
+    the printed 0.40 either way, with the number of positive correlations, as the Results say the
+    effects tended to be positive.
 - id: fig6a-residual-update-dmfc
   statement: Residual fluctuations in learning rate, not captured by the behavioural model, correlate with BOLD in
     two DMFC clusters, one superior and one rostral and inferior in the cingulate sulcus.
@@ -733,7 +754,9 @@ claims:
     0.05. A claim of absence. The paper does not name the ROI test or a correction. The signed-rank test
     without correction is taken as its test, because it is the one the paper uses for its other
     coefficients, and this is an assumption; a t-test, and Bonferroni correction for six tests, are
-    variants. Reproduced when none of the six is significant; not reproduced when any is.
+    variants. The clusters and the open details are those of the reading adopted for
+    fig6a-residual-update-dmfc. Reproduced when none of the six is significant; not reproduced when any
+    is. Any overlap of the clusters with the corrected maps of CPP, RU and reward is reported.
 - id: fig6b-residual-in-common-rois
   statement: Residual learning-rate effects are weakly present in the common regions; coefficients tend to be
     positive, and only the left parietal cluster is significant after correction.
@@ -790,8 +813,8 @@ claims:
     within tolerance. Partially reproduced when this pattern of significance holds and a median is out of
     tolerance.
 - id: fig6c-dmfc-bold-coefficients
-  statement: The coefficient of trial-wise BOLD is greater than zero for both DMFC regions, so that higher activity goes
-    with greater learning.
+  statement: The coefficient of trial-wise BOLD is greater than zero in the models of both DMFC regions, suggesting that
+    either region could account for variability in behaviour.
   source: Results, Residual learning-rate modulation, paragraph 3; Figure 6C
   quote: >-
     The regression coefficient for the BOLD term was significantly greater than zero in each model, suggesting that
@@ -860,7 +883,7 @@ claims:
 - id: figs4-common-rois-beyond-error-size
   statement: In the common regions BOLD follows both absolute prediction error and normative learning rate orthogonalized
     on it, so the effects are not due only to larger errors or eye movements.
-  source: Figure S4 legend, paragraph 3; Results, Conjunction of learning-rate effects
+  source: Figure S4 legend, paragraph 4; Results, Conjunction of learning-rate effects
   quote: Treating the seven common adaptive learning-rate regions as regions of interest (ROIs), each showed significant
     effects for both terms (all p s<0.01 after Bonferroni correction for 7 comparisons)
   statistics:
@@ -955,3 +978,43 @@ claims:
     and RU are positive and significant and reward is not in the first model, and absolute error is positive and
     significant and the orthogonalized learning rate is not in the second. Partially reproduced when only the
     second model's pattern holds.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - figs4-common-rois-beyond-error-size, source. The ROI result is in paragraph 4 of the Figure S4 legend, not 3.
+  - fig6c-dmfc-bold-coefficients, statement. "Higher activity goes with greater learning" is said of the common
+    regions (Results, Residual learning-rate modulation, paragraph 4), not of these two; replaced by what
+    paragraph 3 says.
+  - figs5b-ppi-by-region, criterion. The statement and the legend say only the right parietal region survives
+    correction, but the criterion passed when others did too; now required. Whether DMFC and PCC are the
+    exceptions is reported.
+  - figs5b-ppi-by-region, statistics. Added the uncorrected p < 0.05 of the five other regions, in the legend.
+  - Header O6. Added reading (c), the signed residual as it stands, which the Methods' wording allows (fMRI
+    analysis, paragraph 2). It applies to every claim that uses the residual term.
+  - Header, oddities. Equation 2 is printed with a plus sign between alpha and delta; M1 uses the product, and
+    the file did not say that this departs from the printed text.
+  - Header, data. Added that coin colours are swapped for half the participants (Task, paragraph 6).
+  - figs1a-trialwise-learning-rate, criterion. The legend prints "δ t < 5" without an absolute value; the file cited
+    it as absolute. The reading is kept and its reasons given. The first trial of a run, as change point or not,
+    is named as open. Partial outcome widened to cover a p between 0.001 and 0.05.
+  - fig2c-cpp-learning, criterion (used by the three other fig2c claims). A positive coefficient failing both the
+    tolerance and p < 0.001 had no clear outcome; now partially reproduced.
+  - behavior-bias-and-edge, criterion. Both terms significant with the intercept out of tolerance had no outcome;
+    now partially reproduced.
+  - figs5-ppi-matched, criterion. Table 1 has two positive occipital clusters and the criterion did not say which is
+    used; the large calcarine one is named, as a reading.
+  - figs5-ppi-other-ru-regions, fig5c-individual-differences-reward and
+    fig6a-residual-clusters-not-model-factors, criteria. Claims of absence are judged on one test, but the file did
+    not say which reading of the open details decides; now the one adopted for the claim each builds on.
+  - fig5c-individual-differences-reward, criterion. The Results add that the reward correlations tended to be
+    positive; their number is now reported.
+  - Not settled, O2. The edge term's equation is only in the image of Figure 2C, which was not supplied, so its form
+    and scale stay open and the printed 1.37 is not judged.
+  - Not settled, fig3-cpp-bold and fig3-ru-bold. The contents of Table S1 were not supplied, so some regions are
+    matched by atlas and not by peak.
+  - Not settled, region matching. The 15 mm distance and the counts of regions needed for a partial outcome are this
+    file's choices; the paper gives no rule for replication.
+  - Not settled, figs4-saccades-track-error-size. The saccade and blink algorithms are custom and not described.
