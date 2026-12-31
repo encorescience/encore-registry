@@ -11,7 +11,9 @@ Where the parameters come from:
 What could not be read from code, as MATLAB's own `wdenoise` is closed: its Bayes method is taken as
 the empirical Bayes thresholding of Johnstone and Silverman (2004) that its documentation cites, with
 the Cauchy prior and the noise of each level from the median absolute deviation; the signal extension
-at the edges is symmetric, MATLAB's default. These are standard choices.
+at the edges is symmetric, MATLAB's default. These are standard choices. This step has not been compared
+with MATLAB's or HAPPE's output. Two runs, "universal" (a higher, fixed threshold in its place) and
+"no_wavelet" (the step left out), show how far the results depend on it; neither is a reading of the paper.
 """
 import io
 import json
@@ -302,9 +304,10 @@ def _bayes_threshold(z):
     return brentq(lambda t: odds(t) - (1 / w - 1), 1e-2, 10) if odds(1e-2) < 1 / w - 1 else 0.0
 
 
-def wavelet_clean(x):
+def wavelet_clean(x, rule="bayes"):
     """happe_wavThresh.m: wdenoise with bior4.4, level 9, Bayes, Hard, LevelDependent gives the artifact, which is
-    subtracted. The approximation (below about 0.5 Hz) is part of the artifact."""
+    subtracted. The approximation (below about 0.5 Hz) is part of the artifact. rule "universal" puts the threshold
+    sqrt(2 log n) of Donoho and Johnstone in place of the Bayes one, as a test of how much the threshold matters."""
     out = np.empty_like(x)
     for c in range(len(x)):
         coef = pywt.wavedec(x[c], "bior4.4", mode="symmetric", level=9)
@@ -312,7 +315,8 @@ def wavelet_clean(x):
             d = coef[j]
             sd = np.median(abs(d)) / 0.6745
             if sd > 0:
-                coef[j] = np.where(abs(d) > _bayes_threshold(d / sd) * sd, d, 0)
+                limit = _bayes_threshold(d / sd) if rule == "bayes" else np.sqrt(2 * np.log(x.shape[1]))
+                coef[j] = np.where(abs(d) > limit * sd, d, 0)
         out[c] = x[c] - pywt.waverec(coef, "bior4.4", mode="symmetric")[:x.shape[1]]
     return out
 
@@ -399,9 +403,9 @@ def process(files, sub, seeds=(), variants=True):
     out = {"sub": sub, "blocks": blocks, "names": names[:64], "alpha_closed_open": alpha(raw) / alpha(opens),
            "raw_sd": np.median(np.concatenate([signal.detrend(b[:63]) for b in raw], 1).std(1)),
            "seconds": sum(b.shape[1] for b in raw) / FS, "runs": {}}
-    done = {}
+    done, found = {}, {}
 
-    def run(name, blocks_x, channels, seed=MATLAB_SEED, line_first=False, cpz=False, key="both"):
+    def run(name, blocks_x, channels, seed=MATLAB_SEED, line_first=False, cpz=False, key="both", wavelet="bayes"):
         """The filter, CleanLine and the wavelet step treat each channel alone, so runs share them."""
         if key not in done:
             b = [v[:64] for v in blocks_x]
@@ -413,13 +417,19 @@ def process(files, sub, seeds=(), variants=True):
                 y = clean_line(np.concatenate([bandpass(v) for v in b], 1))
             done[key] = (y, wavelet_clean(y), lengths)
         y, clean, lengths = done[key]
+        if wavelet != "bayes":
+            clean = y if wavelet == "none" else wavelet_clean(y, wavelet)
         y, clean = y[:channels], clean[:channels]
-        bad = bad_channels(y, xyz[:channels], seed)
+        if (key, channels, seed) not in found:         # the same data and random subsets give the same channels
+            found[key, channels, seed] = bad_channels(y, xyz[:channels], seed)
+        bad = found[key, channels, seed]
         r = _finish(clean, xyz[:channels], bad, lengths, cpz)
         r.update(seconds=y.shape[1] / FS, bad=[names[i] for i in np.flatnonzero(bad)], channels=channels)
         out["runs"][name] = r
 
     run("main", raw, 64)
+    run("universal", raw, 64, wavelet="universal")
+    run("no_wavelet", raw, 64, wavelet="none")
     for k, s in enumerate(seeds, 1):
         run(f"seed{k}", raw, 64, seed=s)
     if variants:
@@ -441,6 +451,14 @@ def process_all(files, subs, seeds=(), workers=4):
 # ---------------------------------------------------------------- FOOOF (claims C) and canonical measures (claims E)
 ALPHA, BETA = (5, 15), (16, 31)   # Methods, spectral parameterization, paragraph 2
 BANDS = {"delta": (1, 4), "theta": (5, 8), "alpha": (9, 12), "beta1": (13, 21), "beta2": (22, 30), "gamma": (31, 50)}
+
+
+def peaks(freqs, power):
+    """Every peak of the same fit, as (centre frequency, height above the aperiodic fit)."""
+    from fooof import FOOOF
+    fm = FOOOF((2, 12), 8, 0, 2, "fixed", verbose=False)
+    fm.fit(freqs, power, [1, 50])
+    return [(round(float(c), 2), round(float(h), 2)) for c, h, _ in fm.peak_params_]
 
 
 def fooof_fit(freqs, power):
@@ -493,18 +511,21 @@ def _table_job(a):
 
 def table(data, subs, workers=4, **kw):
     """`parameterize` for every participant, as a table indexed by participant."""
-    if kw.get("how") == "channels":
-        with ProcessPoolExecutor(workers) as ex:
-            rows = list(ex.map(_table_job, [(data[s], kw) for s in subs]))
-    else:
-        rows = [parameterize(data[s], **kw) for s in subs]
+    run = kw.get("run", "main")
+    slim = [{"names": data[s]["names"], "runs": {run: data[s]["runs"][run]}} for s in subs]
+    with ProcessPoolExecutor(workers) as ex:
+        rows = list(ex.map(_table_job, [(p, kw) for p in slim]))
     return pd.DataFrame(rows, index=subs)
 
 
-def canonical(person, run="main", region="FP", welch="joined", grid=1.0, form="sum", by_channel=False):
+def canonical(person, run="main", region="FP", welch="joined", grid=1.0, form="sum", by_channel=False,
+              how="mean"):
     """Relative power in the supplement's bands, and the alpha peak frequency over 8 to 12 Hz (iaf8) and
-    9 to 12 Hz (iaf9) (claims E). form: 'sum' or 'trapz'."""
+    9 to 12 Hz (iaf9) (claims E). form: 'sum' or 'trapz'. how: 'mean' of linear power over the channels or 'log', the
+    mean of log power (claims B3)."""
     p = region_power(person, run, region, welch)
+    if how == "log":
+        p = 10 ** np.log10(p).mean(0, keepdims=True)
     k = slice(None, None, 2) if grid == 1.0 else slice(None)
     f, p = FREQS[k], p[:, k]
     p = p if by_channel else p.mean(0, keepdims=True)

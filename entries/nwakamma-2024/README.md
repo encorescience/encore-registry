@@ -42,9 +42,16 @@ reasoning and the differences from the paper's method.
 The main finding, a slower alpha centre frequency over frontoparietal channels in mTBI, is found with
 nearly the paper's values (9.84 against 10.48 Hz, p = 0.023).
 
+How firm the outcomes are: the notebook applies each criterion under every reading, and with single
+participants or groups left out. The frontal against parietal result changes with small choices and rests
+on two participants with two alpha peaks of nearly equal height. One noisy recording (sub-024) decides
+both outcomes on the canonical alpha peak, and the main finding too if the wavelet threshold is set
+higher. MATLAB's `wdenoise` is replaced by a published method and was not compared with MATLAB.
+
 Checks made: sex, age and group agree between `participants.tsv` and the sheet; posterior alpha power is
 higher during the eyes closed triggers in 70 of 70 participants; the number and length of the rest
-periods; amplitudes; repeated recordings and repeated scores; the model code against statsmodels.
+periods; amplitudes; repeated recordings and repeated scores; the model code against statsmodels, and its
+degrees of freedom against an exact test on made-up data.
 
 - `reproduce_nwakamma_2024.ipynb`: the analysis. Most of its time is the preprocessing, on four processes.
 - `restmtbi.py`: reading the snapshot, HAPPE's preprocessing steps written again in Python, spectra,
