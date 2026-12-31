@@ -35,12 +35,14 @@
 # Shared methods, cited in the criteria by letter.
 # M1 Behaviour (Behavioral measures). H = hits / (hits + misses); F = false alarms / (false alarms +
 #    correct rejections); A' = 0.5 + sign(H-F) x ((H-F)^2 + |H-F|) / (4 max(H,F) - 4 H F). One value
-#    per boy and condition. A' is 0.5 when H = F, which is the formula's chance value.
+#    per boy and condition. A' is taken as 0.5 when H = F, the paper's chance value; the
+#    formula itself is 0/0 when H and F are both 0 or both 1.
 # M2 Three-way ANOVA (Results, Behavioral results). Group (ADHD, NC) between subjects; Reward and
 #    Feedback within subjects; F(1, 32). Threshold p < 0.05.
 # M3 Post hoc t-tests (Results, Behavioral results; Figure 2 legend). Between groups, independent
 #    samples t-tests, one per condition, Bonferroni corrected for four comparisons. Two-sided: the
-#    printed p-values of t(16) = 2.91 and of the Table 3 correlations are the two-sided ones times 4.
+#    paper does not say so, but the printed p = 0.056 for r = -0.42 (n = 34, Table 3) is the two-sided p
+#    times 4 (0.054; one-sided 0.027). The bound printed for t(16) = 2.91 fits either.
 #    Between conditions within a group, t-tests; paired, since the same boys did all conditions (the
 #    paper does not write "paired"). See O3 for their correction.
 # M4 Preprocessing (Image preprocessing). SPM8: slice timing; realignment to the 24th image;
@@ -199,12 +201,85 @@ claims:
   source: Experimental procedures, Participants, paragraph 4; Table 1
   quote: There were no significant between-groups differences in head movements in any of the translation or rotation
     axes, in either one of the two measures
+  statistics:
+  - about: X maximum displacement
+    test: t-test
+    statistic: t = 0.04
+    p: 0.50
+    p_relation: ">"
+    n: 17 ADHD and 17 NC boys
+  - about: Y maximum displacement
+    test: t-test
+    statistic: t = -0.82
+    p: 0.40
+    p_relation: ">"
+    n: 17 ADHD and 17 NC boys
+  - about: Z maximum displacement
+    test: t-test
+    statistic: t = -0.32
+    p: 0.50
+    p_relation: ">"
+    n: 17 ADHD and 17 NC boys
+  - about: pitch maximum
+    test: t-test
+    statistic: t = 0.29
+    p: 0.70
+    p_relation: ">"
+    n: 17 ADHD and 17 NC boys
+  - about: roll maximum
+    test: t-test
+    statistic: t = -1.02
+    p: 0.30
+    p_relation: ">"
+    n: 17 ADHD and 17 NC boys
+  - about: yaw maximum
+    test: t-test
+    statistic: t = -0.42
+    p: 0.60
+    p_relation: ">"
+    n: 17 ADHD and 17 NC boys
+  - about: X movement per image
+    test: t-test
+    statistic: t = -0.56
+    p: 0.50
+    p_relation: ">"
+    n: 17 ADHD and 17 NC boys
+  - about: Y movement per image
+    test: t-test
+    statistic: t = 0.30
+    p: 0.70
+    p_relation: ">"
+    n: 17 ADHD and 17 NC boys
+  - about: Z movement per image
+    test: t-test
+    statistic: t = 0.69
+    p: 0.50
+    p_relation: ">"
+    n: 17 ADHD and 17 NC boys
+  - about: pitch movement per image
+    test: t-test
+    statistic: t = 0.83
+    p: 0.40
+    p_relation: ">"
+    n: 17 ADHD and 17 NC boys
+  - about: roll movement per image
+    test: t-test
+    statistic: t = -0.70
+    p: 0.40
+    p_relation: ">"
+    n: 17 ADHD and 17 NC boys
+  - about: yaw movement per image
+    test: t-test
+    statistic: t = 0.60
+    p: 0.50
+    p_relation: ">"
+    n: 17 ADHD and 17 NC boys
   criterion: A claim of absence, judged on the t-tests of Table 1 (independent samples, uncorrected, p < 0.05). For each
     of six axes, (i) the distance between the two most distant images of a scan and (ii) the sum of
     squares of the image-to-image movements divided by the number of images. Realignment is that of
     M4. Not stated is how a boy's four scans are combined; the readings are (a) the mean over scans and
     (b) the largest. The main result is (a), as Table 1 gives means. Reproduced when none of the
-    twelve tests is significant, and not reproduced when any is. The printed p-values are all above 0.30.
+    twelve tests is significant, and not reproduced when any is. The printed p-values are all bounds of 0.30 or more.
 - id: head-displacement-below-voxel
   statement: The maximum head displacement within a scan is smaller than one voxel on every axis.
   source: Experimental procedures, Participants, paragraph 4; Table 1
@@ -213,8 +288,8 @@ claims:
   criterion: Maximum displacement as in table1-no-head-movement-difference, against the effective voxel of 2 x 2
     x 4 mm (MRI acquisition). The readings are (a) the group means, as in Table 1 (largest is 1.10
     mm, z axis, NC), and (b) every scan of every boy. Reproduced when all axes are below the voxel size
-    under one reading; the number of scans above it is reported. Rotations have no voxel size and no
-    stated conversion to millimeters, so they are reported in the units of the realignment and do not decide.
+    under one reading; the number of scans above it is reported. Table 1 labels the
+    rotations millimeters too, but the paper states no conversion and a voxel has no size in rotation, so they are reported in the units of the realignment and do not decide.
 - id: fixation-near-ceiling
   statement: Performance in the fixation tasks is near ceiling in both groups.
   source: Experimental procedures, Working memory 2-back task, paragraph 3
@@ -312,6 +387,19 @@ claims:
   criterion: Paired t-tests of LR-FB against each other condition in the ADHD group (M1, M3), with the readings of O1,
     O2 and O3. Reproduced when all three have p < 0.05 with LR-FB higher; partially reproduced when LR-FB
     has the highest mean and one or two tests are significant.
+- id: fig2a-adhd-single-factor-no-gain
+  statement: In ADHD, large reward without feedback, or feedback with small reward, gives a mean A-prime similar to that
+    in the small-reward no-feedback condition.
+  source: Discussion, paragraph 1; Figure 2A
+  quote: Expectation for large-reward without feedback or the use of feedback with expectation for small-reward resulted in lower
+    mean performance in boys with ADHD, similar to the performance level observed in the small-reward with no-feedback
+    condition.
+  criterion: A claim of absence, judged on paired t-tests of LR-noFB and of SR-FB against SR-noFB in the ADHD group (M1, M3) at p <
+    0.05, with O1 and O2. The paper prints no test of these pairs; the legend of Figure 2 says that LR-FB is the
+    only condition that differed from the others in ADHD. The main test is corrected for four, as the text says of
+    the p-values of Figure 2, and the uncorrected one is a variant (O3). Reproduced when neither
+    is significant, and not reproduced when either is. The differences are reported (Table 2 gives -.01 and
+    -.02). That LR-FB is higher is fig2a-adhd-best-with-large-reward-feedback.
 - id: fig2a-nc-best-with-large-reward-no-feedback
   statement: In NC, mean A-prime in the large-reward no-feedback condition is significantly higher than in each of
     the other three conditions.
@@ -589,6 +677,53 @@ claims:
   source: Table 4, regions marked (+); Figure 3A
   quote: Fig. 3 A shows the brain regions that were activated (orange) or deactivated (purple) in NC boys during the VSWM tasks
     (a total of 18 fROIs; Table 4 ).
+  statistics:
+  - about: r-Precuneus/SPL/IPL, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.001
+    p_relation: "<"
+    corrected: family wise error
+    n: 17 NC boys
+  - about: r-MFG/SFG, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.001
+    corrected: family wise error
+    n: 17 NC boys
+  - about: l-AntI, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.001
+    corrected: family wise error
+    n: 17 NC boys
+  - about: r-SOC, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.002
+    corrected: family wise error
+    n: 17 NC boys
+  - about: l-MFG/SFG, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.004
+    corrected: family wise error
+    n: 17 NC boys
+  - about: bi-MeFG/AntCing, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.005
+    corrected: family wise error
+    n: 17 NC boys
+  - about: r-AntI, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.055
+    corrected: family wise error
+    n: 17 NC boys
+  - about: l-SPL/IPL/Precuneus, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.056
+    corrected: family wise error
+    n: 17 NC boys
+  - about: r-AntOFC, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.063
+    corrected: family wise error
+    n: 17 NC boys
   criterion: M4, M5 and M6 in the NC boys, with the readings of O1, O4 to O8 and O10. The nine peaks (MNI x, y, z) and volumes of
     Table 4 are r-Precuneus/SPL/IPL (6, -56, 50; 683), r-MFG/SFG (28, -4, 54; 420), l-AntI (-28, 26, 6; 78),
     r-SOC (20, -94, 6; 85), l-MFG/SFG (-26, 2, 58; 434), bi-MeFG/AntCing (-8, 24, 38; 476), r-AntI (36, 22, 6;
@@ -604,6 +739,53 @@ claims:
   source: Table 4, regions marked (-); Figure 3A
   quote: Fig. 3 A shows the brain regions that were activated (orange) or deactivated (purple) in NC boys during the VSWM tasks
     (a total of 18 fROIs; Table 4 ).
+  statistics:
+  - about: r-IOC, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.001
+    p_relation: "<"
+    corrected: family wise error
+    n: 17 NC boys
+  - about: bi-MeOFC, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.001
+    corrected: family wise error
+    n: 17 NC boys
+  - about: l-MTG/STG/MeTG, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.001
+    corrected: family wise error
+    n: 17 NC boys
+  - about: l-PostCing, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.002
+    corrected: family wise error
+    n: 17 NC boys
+  - about: r-Precentral/PostI, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.005
+    corrected: family wise error
+    n: 17 NC boys
+  - about: l-Angular, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.007
+    corrected: family wise error
+    n: 17 NC boys
+  - about: r-Postcentral, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.021
+    corrected: family wise error
+    n: 17 NC boys
+  - about: l-STG, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.029
+    corrected: family wise error
+    n: 17 NC boys
+  - about: bi-MidCing, peak level
+    test: VSWM against fixation, voxel peak
+    p: 0.045
+    corrected: family wise error
+    n: 17 NC boys
   criterion: As table4-activated-network-nc, for fixation > VSWM. The nine peaks and volumes are r-IOC (34, -92, -14; 58),
     bi-MeOFC (0, 48, 2; 750), l-MTG/STG/MeTG (-38, -18, -22; 830), l-PostCing (-8, -56, 14; 244),
     r-Precentral/PostI (50, -4, 10; 626), l-Angular (-46, -68, 30; 154), r-Postcentral (32, -30, 70; 65), l-STG
@@ -694,6 +876,27 @@ claims:
     interaction of feedback or reward.
   source: Table 5, MeFG, l-AntI and r-AntOFC; Results, An executive network associated with feedback and reward processing, paragraph 1
   quote: Only four fROIs exhibited significant feedback or reward main effect or a significant interaction effect ( Table 5 ).
+  statistics:
+  - about: MeFG, Feedback by Reward
+    test: full factorial ANOVA
+    statistic: F = 2.65
+    p: 0.11
+    n: 17 ADHD and 17 NC boys
+  - about: l-AntI, Group by Feedback
+    test: full factorial ANOVA
+    statistic: F = 2.33
+    p: 0.14
+    n: 17 ADHD and 17 NC boys
+  - about: r-AntOFC, Feedback by Reward
+    test: full factorial ANOVA
+    statistic: F = 2.29
+    p: 0.14
+    n: 17 ADHD and 17 NC boys
+  - about: the fifteen other effects, printed as n.s.
+    test: full factorial ANOVA
+    p: 0.20
+    p_relation: ">"
+    n: 17 ADHD and 17 NC boys
   depends_on:
   - table4-activated-network-nc
   criterion: A claim of absence, judged on the ANOVA of M7 at p < 0.05 in the bi-MeFG/AntCing, l-AntI and r-AntOFC clusters of Table 4.
@@ -805,8 +1008,8 @@ claims:
   - table4-activated-network-nc
   - table4-deactivated-network-nc
   criterion: M7, M8 and M2, with the readings of O1, O4 to O8 and O11. Reproduced when the Group main effect has p < 0.05 with ADHD lower. The
-    direction is not in the sentence; it is read from the Discussion, where activity in ADHD becomes
-    normal-like when it rises in the large-reward with feedback condition.
+    direction is not in the sentence; it follows from the same paragraph, where activity in ADHD is highest
+    in the large-reward with feedback condition, the only one in which the groups do not differ.
 - id: fig4a-adhd-highest-with-large-reward-feedback
   statement: In ADHD, rescaled executive network activity is significantly higher in the large-reward with feedback condition than in
     each of the other conditions.
@@ -901,7 +1104,8 @@ claims:
     n: 17 ADHD and 17 NC boys
   criterion: M4, M5 and M9 in SR-FB, with the readings of O1, O4 to O7, O9 and O10. No coordinates are printed. Reproduced when one cluster with p[FWE] < 0.05
     includes voxels of both the left superior and the left middle temporal gyrus by the Talairach Daemon labels;
-    partially reproduced when it includes one of them. The sign is not in the sentence; ADHD > NC is
+    partially reproduced when it includes one of them. Whether it reaches the medial temporal gyrus, a name
+    the paper does not tie to an atlas label, is reported. The sign is not in the sentence; ADHD > NC is
     expected, since the text says that the cluster mirrors the MeOFC, where NC boys deactivate more. A
     cluster of the opposite sign is not a match.
 - id: fig5-no-group-difference-large-reward-feedback
@@ -911,12 +1115,24 @@ claims:
   criterion: A claim of absence, judged on M9 in LR-FB, both directions, at p[FWE] < 0.05 at cluster level (O9). The main test is the two-sample t-test with
     the mask as search volume; the other readings of O9 and O10 are shown as variants. Reproduced when no
     cluster is significant, and not reproduced when any is.
+- id: fig5-group-differences-other-conditions
+  statement: The whole brain analysis finds significant group differences in each of the three conditions other than large-reward
+    with feedback.
+  source: Discussion, paragraph 2; Figure 5
+  quote: the large-reward with feedback condition is the only experimental condition in which there were no significant between-groups
+    differences in neural activity
+  criterion: M4, M5 and M9 in LR-noFB, SR-noFB and SR-FB, both directions, with the readings of O1, O4 to O7, O9 and O10. Reproduced when each of
+    the three has at least one cluster with p[FWE] < 0.05; partially reproduced when one or two have.
+    LR-FB is judged in fig5-no-group-difference-large-reward-feedback.
 - id: fig5-prefrontal-differences-restricted
   statement: Significant group differences in prefrontal cortex are restricted to the left and right middle frontal gyrus, the left and
     right anterior insula and the medial orbitofrontal cortex.
   source: Results, Whole brain between-groups contrasts, paragraph 1; Figure 5
   quote: This analysis confirms that significant between-groups differences in prefrontal cortices were restricted to the l-MFG, r-MFG, l-AntI,
     r-AntI and the MeOFC, all of which were detected using the above analysis.
+  depends_on:
+  - table4-activated-network-nc
+  - table4-deactivated-network-nc
   criterion: M4, M5 and M9 in all four conditions, with the readings of O1, O4 to O7, O9 and O10. The paper does not say in which condition each region
     appears or how overlap was judged. A region is detected when a cluster with p[FWE] < 0.05 in any
     condition overlaps its Table 4 cluster, or lies within 8 mm of its Table 4 peak. Reproduced when all five
@@ -940,3 +1156,42 @@ claims:
     LR-noFB in both r-SPL and r-AntI, and largest in SR-FB in both l-STG/MTG and MeOFC; partially
     reproduced when one of the two pairs holds. The clusters were chosen by the group difference in one
     condition, which favours that condition; this is reported with the result.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text as served by PubMed Central. The figure images were not available. Quotes, expected values,
+    tolerances, coordinates and volumes agree with the text and Tables 1 to 5.
+  - Opening comment, M1, the A-prime formula is 0/0 when H and F are both 0 or both 1, and the file said that it gives
+    0.5; now stated as a convention from the paper's chance value.
+  - Opening comment, M3, t(16) = 2.91 with p < 0.05 was given as evidence for two-sided tests, but it fits one-sided tests as
+    well; the evidence is now the correlation with p = 0.056 alone.
+  - table1-no-head-movement-difference, the twelve t-tests of Table 1 were not recorded; added. The
+    criterion said that all printed p-values are above 0.30; they are bounds of 0.30 or more.
+  - head-displacement-below-voxel, Table 1 labels the rotations millimeters, which the criterion did not say; added.
+  - table4-activated-network-nc and table4-deactivated-network-nc, the peak-level FWE p-values of Table 4 were not recorded;
+    added, nine for each.
+  - table5-other-frontal-no-effects, the p-values of Table 5 for the three fROIs were not recorded; added.
+  - rena-group-main-effect, the direction was credited to the Discussion; it follows from the Results paragraph the source
+    names, and the criterion now says so.
+  - fig5c-left-temporal-group-difference, the criterion was silent on the medial temporal gyrus, which the statement names; it is
+    now reported and does not decide.
+  - fig5-prefrontal-differences-restricted, the criterion uses the clusters of Table 4 but listed no dependency; added.
+  - fig2a-adhd-single-factor-no-gain, new claim; the Discussion gives as part of its first main finding that neither factor alone
+    improves performance in ADHD, and no claim covered it.
+  - fig5-group-differences-other-conditions, new claim; the Discussion says that large-reward with feedback is the only condition
+    without group differences in the whole brain, and only the absence had a claim.
+  - Not settled, fig2a-large-reward-feedback-near-significant, the rounded means and SDs of Table 2 give a corrected p of
+    about 0.044, against the printed 0.087. Rounding of the means can explain the gap, so the outcome is
+    sensitive to small differences in the sample.
+  - Not settled, O1, the paper does not identify its 34 boys, and the dataset is said to hold more.
+  - Not settled, O3, whether the between-condition t-tests are corrected; the text and the figure legends can be read
+    either way.
+  - Not settled, fixation-near-ceiling, fig3ab-nc-broader-task-response, fig3b-adhd-greater-posterior-deactivation and
+    all-trials-qualitatively-similar, the paper gives no measure or test, so the decision rules are the file's own and are
+    marked as such or as readings.
+  - Not settled, fig5a-right-spl-group-difference and fig5c-left-temporal-group-difference, the text gives neither coordinates nor
+    the sign of the difference; the expected signs are inferred from the frontal regions the clusters are said to
+    follow. The images of Figure 5 could settle them.
