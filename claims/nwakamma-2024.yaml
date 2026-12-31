@@ -60,8 +60,8 @@
 #        were submitted. Main reading, the 64 channels as recorded; variant, CPz restored.
 #
 # B. Power spectra (Methods, Electroencephalography analysis). Welch's method, 2 s Hamming window, 50%
-#    overlap, per channel, untransformed power, bins from 1 to 50 Hz at a resolution of 1 Hz. A 2 s
-#    window gives 0.5 Hz bins by default.
+#    overlap, per channel, bins from 1 to 50 Hz at a resolution of 1 Hz. A 2 s window gives 0.5 Hz
+#    bins by default.
 #    Open in B.
 #    B1. How 1 Hz resolution was reached. Main reading, power evaluated at the whole frequencies 1, 2
 #        ... 50 Hz (the reading that "1- to 50-Hz frequency bins" and the whole-number canonical
@@ -72,6 +72,10 @@
 #        extracted and decomposed" is read as one spectrum per participant and region, the mean of
 #        its channels' linear power, fitted once (main). Variants, the mean of log10 power, and one
 #        fit per channel with the parameters averaged over channels.
+#    B4. Scale of the power. The Methods call the PSDs "transformed (non-corrected)" and do not name the
+#        transform. It is read as the Fourier transform, so linear power is given to FOOOF, which takes
+#        linear power and logs it itself (fit.py, v1.0.0). A log transform before FOOOF is the other
+#        reading of the words, but it would log the power twice, so it is not run.
 #    Whole brain is all EEG channels. FP-ROI is Fz, F3, F4, Pz, P3 and P4 (Methods).
 #
 # C. Parameterization (Methods). FOOOF 1.0.0 with peak_width_limits 2 to 12, max_n_peaks 8,
@@ -96,8 +100,11 @@
 #    measure's coefficient; alpha 0.05. Participants with Cook's distance above 0.5 are influential
 #    outliers; the paper says they were "checked", not what was done, so they are kept (main) and the
 #    result without them is shown.
-#    Coding. The Methods do not say which group is coded 1. The log odds are positive where the mTBI
-#    mean is lower (Table 2, Table 3), so control is 1 and mTBI is 0.
+#    Coding. The Methods do not say which group is coded 1. In every significant test the log odds are
+#    positive where the mTBI mean is lower and negative where it is higher (Tables 2 and 3, the
+#    supplement's Table 2), so control is 1 and mTBI is 0. Three non-significant rows of Table 2 with
+#    nearly equal means have the other sign (whole-brain beta frequency, FP alpha power, FP beta
+#    bandwidth), which the covariates can cause.
 #    Correction. "FDR-corrected p values are presented" follows the sentence on simple slopes. The
 #    printed group p-values agree with their own printed 95% CIs without correction (log odds 0.592,
 #    CI 0.131 to 1.136, gives about 0.02), so group tests are read as uncorrected.
@@ -133,6 +140,14 @@
 #    F3. Degrees of freedom and estimation are not stated. Satterthwaite with REML is a standard
 #        choice; the normal approximation is shown.
 #    F4. Centring of alpha frequency is not stated. It does not change the interaction.
+#    The check for influential outliers (Cook's distance above 0.5) was made "in all models" (Methods),
+#    so it is treated here as in D.
+#
+# Several readings. Where a part above names open details, the main or best supported reading is run
+# first and each open detail is then varied alone; where no main reading is named (B2, E1, E2, F1), each
+# is run. The outcome is the one they all give. When they differ, the author adopts the reading the
+# paper best supports, as an assumption, and shows the rest (docs/protocol.md, Reader, step 3). A
+# criterion that says "under either reading" or "under one reading" keeps its own rule.
 #
 # Expected values and tolerances. For group means the tolerance is the half-width of the 95%
 # confidence interval of the mean, 1.96 SD/sqrt(n), from the SD and n printed, because 10% of the
@@ -256,13 +271,35 @@ claims:
     ci:
       low: -0.66
       high: 4.15
+  expected:
+  - quantity: mean file length, mTBI
+    value: 120.12
+    tolerance: 1.36
+    unit: s
+  - quantity: mean file length, control
+    value: 116.81
+    tolerance: 5.2
+    unit: s
+  - quantity: mean number of good channels, mTBI
+    value: 60.92
+    tolerance: 0.56
+  - quantity: mean number of good channels, control
+    value: 59.81
+    tolerance: 1.39
+  - quantity: mean percentage of good channels, mTBI
+    value: 95.2
+    tolerance: 0.87
+  - quantity: mean percentage of good channels, control
+    value: 93.45
+    tolerance: 2.17
   criterion: Preprocessing as in part A of the header. File length is the duration of the EC data
-    given to HAPPE; good channels are those left after HAPPE's bad channel detection (columns of its
-    data quality output, happe_detectBadChans.m). The supplement names no test; the printed means
+    given to HAPPE (its data quality output, HAPPE_v3.m); good channels are those left after
+    HAPPE's bad channel detection (happe_detectBadChans.m). The supplement names no test; the printed means
     and SDs with 56 and 32 participants give the printed p-values and intervals with Welch's
     t-test, so that is used. An absence claim. Reproduced when none of the three has p < 0.05,
-    not reproduced when any has. The group means are reported beside the paper's under each
-    reading of A1, as the file length bears on which EC samples were used.
+    not reproduced when any has. The group means are reported against the expected values
+    under each reading of A1, as the file length bears on which EC samples were used, and do not
+    decide the outcome. Tolerances are 95% CI half-widths of the means (header).
 - id: suppfig1-model-fit
   statement: The FOOOF models fit the spectra well, with mean R2 of 0.993 (mTBI) and 0.991
     (control) for the whole brain and 0.991 and 0.990 for the FP-ROI, and the fits shown all
@@ -372,8 +409,8 @@ claims:
   criterion: Parts A to C of the header; the number of peaks FOOOF returns per participant and
     region over the full fit range (n_peaks_), averaged over the participants of each group. The
     paper reports no test of the difference. Reproduced when all four means are within tolerance
-    (95% CI half-widths, header) under one reading of B; partially reproduced when two or three
-    are. For the reading with one fit per channel, a participant's count is the mean over
+    (95% CI half-widths, header); partially reproduced when two or three are. The readings of B
+    are combined as the header says. For the reading with one fit per channel, a participant's count is the mean over
     channels.
 - id: group-peaks-alpha-beta1
   statement: At the group level the whole-brain spectrum has two prominent peaks, the first in the
@@ -421,7 +458,7 @@ claims:
     statistic: log(odds) = -3.277
     p: 0.204
     ci: {level: 0.95, low: -1.048, high: 4.384}
-  - about: beta bandwidth (log odds as printed, outside its own interval)
+  - about: beta bandwidth (log odds and p as printed, neither fits the interval)
     test: binomial logistic regression
     statistic: log(odds) = -1.814
     p: 0.869
@@ -430,8 +467,10 @@ claims:
     absence claim, judged on the paper's logistic regression at p < 0.05. Reproduced when none of
     the six is significant; not reproduced when any is, naming which. Group means and log odds are
     reported beside Table 2. The printed log odds of beta power (-3.277) and beta bandwidth
-    (-1.814, with p = 0.869) lie outside their printed CIs and equal the beta2 and gamma rows of
-    the supplement's relative power table, so they look like copying errors and are not targets.
+    (-1.814) lie outside their printed CIs and equal the whole-brain beta2 and gamma rows of the
+    supplement's relative power table, so they look like copying errors and are not targets. The
+    p of beta bandwidth (0.869) also equals that gamma row, and its CI (-0.060 to 0.501) implies
+    about 0.12, which is not significant either.
 - id: fig2-fp-alpha-frequency-slower
   statement: In the FP-ROI the aperiodic-adjusted alpha centre peak frequency is lower in the mTBI
     group than in controls (9.760 against 10.476 Hz).
@@ -445,7 +484,7 @@ claims:
     statistic: log(odds) = 0.592
     p: 0.02
     ci: {level: 0.95, low: 0.131, high: 1.136}
-    n: 56 mTBI and 32 control participants
+    n: 56 mTBI and 32 control participants in the study; none is printed for this test
   expected:
   - quantity: mean FP alpha centre peak frequency, mTBI
     value: 9.76
@@ -463,8 +502,7 @@ claims:
     the log odds of control per Hz are positive with p < 0.05 and the mTBI mean is the lower.
     Partially reproduced when the direction holds and the log odds are within tolerance of 0.592
     but p is 0.05 or more. Not reproduced otherwise. The means are reported against the expected
-    values. The main reading of A1, B1, B2 and B3 is run first and each open detail is then varied
-    alone.
+    values. Open details are run and combined as the header says.
 - id: table2-fp-other-periodic-no-difference
   statement: In the FP-ROI, the power and bandwidth of the alpha peak and the centre frequency, power
     and bandwidth of the beta peak do not differ between groups.
@@ -836,9 +874,10 @@ claims:
     tolerance under a reading of F1 but p is 0.05 or more. The coefficient is given under both
     codings of time. Conditional R2 (variance explained by fixed and random effects) is reported
     against the expected value; its formula is not stated, and Nakagawa's is a standard choice. The
-    abstract and the Discussion also say that slowing, or reduced frequency, was associated with
-    improvement; that is the opposite direction to the interaction and simple slopes in the
-    Results, which are what is tested here.
+    paper contradicts itself on direction. The abstract and Discussion paragraph 7 say that slowing,
+    or reduced frequency, went with improvement; Discussion paragraph 1 says improvement was in those
+    at or above the mean frequency, as the interaction and simple slopes in the Results do. The
+    Results are what is tested here.
 - id: fig4-simple-slopes
   statement: In the mTBI group the executive composite score rises over time for participants with an
     alpha centre peak frequency at the mean (0.12) or 1 SD above it (0.20), and not significantly
@@ -883,7 +922,7 @@ claims:
     the model is not stated, and both are shown. Judged on significance. Reproduced when the slopes
     at the mean and at +1 SD are positive with corrected p < 0.05 and the slope at -1 SD has
     corrected p of 0.05 or more. Partially reproduced when the +1 SD slope is significant and one
-    of the other two differs from the paper. The sizes are reported against the expected values
+    of the other two differs from the paper. Not reproduced otherwise. The sizes are reported against the expected values
     and do not decide the outcome, because the printed slopes cannot all come from one linear
     interaction (they must be equally spaced; 0.049 times the SD of 1.311 Hz gives steps of about
     0.064, so about 0.06 is expected at -1 SD where 0.10 is printed) and depend on the coding of
@@ -906,3 +945,44 @@ claims:
     interaction term of the paper's mixed model at p < 0.05. Reproduced when it is not
     significant, not reproduced when it is. The coefficient, its CI and conditional R2 are
     reported beside the paper's under both codings of time.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the supplement PDF. The values the checker does not find are printed
+    only in the supplement and were confirmed there by eye. The HAPPE and FOOOF defaults cited in the
+    header were confirmed in the code at the commits named.
+  - Header B. It gave the power as "untransformed", but the Methods say "transformed (non-corrected)".
+    The wording is now quoted and its reading named as open (B4).
+  - Header D. The coding of the groups was said to follow from log odds that are positive wherever the
+    mTBI mean is lower. That holds for every significant test, but three non-significant rows of
+    Table 2 have the other sign; now said.
+  - Header F. Added the Cook's distance check, which the Methods apply to all models.
+  - Header, Several readings. Added how open details without a main reading (B2, E1, E2, F1) give one
+    outcome, by the protocol's rule; no criterion said so.
+  - supptable1-preprocessing-quality. The statement gives six means but expected lacked them; added, with
+    the header's tolerance and as reported values that do not decide. File length is cited to
+    HAPPE_v3.m, where it is computed, and no longer to happe_detectBadChans.m.
+  - peak-counts, criterion. A match under any one reading of B was enough, but B holds open method
+    details and not readings of the reported number; now combined as the header says.
+  - table2-whole-brain-periodic-no-difference. The printed p of beta bandwidth (0.869) also equals the
+    supplement's gamma row and does not fit its own CI, which implies about 0.12; now said.
+  - fig2-fp-alpha-frequency-slower. The n is the study's, not printed for the test; now said. The
+    criterion named a main reading of B2 that the header does not give; it now points to the header.
+  - fig4-alpha-by-time-composite, criterion. It said the Discussion gives the opposite direction to the
+    Results, but Discussion paragraph 1 agrees with the Results and only paragraph 7 and the
+    abstract do not; corrected.
+  - fig4-simple-slopes, criterion. Patterns outside the two named had no outcome; now not reproduced.
+  - Not settled, header A1. The paper does not say how eyes closed and eyes open data are placed in the
+    first and last 2 min; only the file length in Supplementary Table 1 bears on it.
+  - Not settled, Table 2. The true log odds of whole-brain beta power and bandwidth and of FP beta power,
+    the true p of whole-brain beta bandwidth, and the control mean of FP beta power cannot be
+    recovered from the paper.
+  - Not settled, fig4-simple-slopes. The printed slopes (0.10, 0.12, 0.20) are not equally spaced, as one
+    linear interaction requires, and the paper does not explain it.
+  - Not settled, suppfig3-frontal-electrodes-drive. The supplement names neither the electrodes of the two
+    ROIs nor the test. Its legend says the difference "may be driven" by the frontal ROI, weaker than
+    the Discussion's "driven primarily", which the statement follows.
+  - Not settled. Figures 1 to 4 were not available as images and were checked from their legends only.
