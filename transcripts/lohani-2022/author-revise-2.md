@@ -1,445 +1,409 @@
-# 001172 · author-revise-2 · run 39165516757
+# lohani-2022 · author-revise-2 · run 52767106634
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cat transcripts/001172/verifier-2-report.md; ls entries/001172-lohani-2022 entries/001172-lohani-2022/*; sed -n '/step 6/,/step 7/p' docs/protocol.md | head -100
-```
-
-```
-## Verifier report, round 2: Lohani, Moberly et al. 2022 on dandiset 001172 (0.260129.0829)
-
-The claims file has 26 claims. The attempt record has 26 outcomes: 12 reproduced, 8 partially_reproduced, 1 not_reproduced and 5 blocked (data_missing). The paper text (PMC10661869, BioC JSON and plain text) is saved in `paper/`.
-
-### 1. Outcomes
-
-I agree with 25 of the 26 outcomes. The one I do not accept as it stands is fig2c-face-best-predictor-calcium (partially_reproduced).
-
-- **fig2c-face-best-predictor-calcium.** I don't dispute the arithmetic. With |speed|, wheel beats face in grabAM06 (0.147 vs 0.142, cell 35), so the result is partial. I dispute the reason for switching to |speed|. The record says "The paper's predictor is speed, so the main analysis now uses |WheelSpeed|". That is my round-1 point 3, and checked against the sources it was wrong:
-  - The Methods define speed as "a differential of distance" after unwrapping (paper/PMC10661869.txt, line 64), which keeps its sign.
-  - The paper's code computes it signed: `wheel_changepoints.m` line 50, `db1SpeedMpS = conv(diff(db1RunDistM)…)`. The code takes `abs` only for the threshold on mean epoch speed (line 135).
-  - The file's WheelSpeed is very likely that same series: the code's change-point method run on it recovers every WheelActivation epoch to the sample (cell 13).
-  - The code repository the attempt already uses as an input contains `Figure2Regression/Fig2RawData.mat`, the paper's own per-mouse R² values (6 × 52). For calcium, its single-variable face R² is above wheel in all 6 mice. If its rows 1 to 4 are grabAM05 to grabAM08 (not established), its wheel R² for mouse 1 is 0.0246 (calcium) and 0.0014 (ACh). This attempt gets 0.0253 and 0.0017 with signed speed for grabAM05, and 0.0483 and 0.0031 with |speed|. The other mice are mixed: for calcium, mice 3 and 4 sit closer to |speed|.
-  
-  On this evidence signed speed is the better-supported reading, and under it the claim is reproduced (cell 37). The outc
-[... 154 more lines not kept]
+date -u; cat transcripts/lohani-2022/verifier-2-report.md; ls -la entries/lohani-2022 entries/lohani-2022/* transcripts/lohani-2022 questions paper; wc docs/protocol.md
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n '/### 6/,/### 8/p' docs/protocol.md; ls attempts | grep 001172; ls executed/001172-lohani-2022 2>/dev/null; ls paper | head
+cat docs/protocol.md
 ```
 
 ```
-### 6. Hand over for verification
+<persisted-output>
+Output too large (48.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/eb9f01fa-cbe4-40f7-9a06-b47c0caffb2f/tool-results/b273rlyza.txt
 
-Do not verify your own attempt. Give the verifier:
+Preview (first 2KB):
+# Protocol for an attempt
 
-- the executed notebook with the conclusion cells and the summary removed;
-- the helper module;
-- the claims file.
+Version: `pilot-20`. Record this version in the attempt's provenance.
 
-`python tools/entry.py handover entries/<name>` builds these in
-`executed/<name>/handover/` from the executed copy. The verifier gets the
-paper itself, from its DOI.
+This is what agents, or people, do to attempt a target and deposit the
+result. A target is a dataset in a public archive and a paper it names. How
+each archive's datasets are named, versioned and read is in
+[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
 
-After the first round, fix what it found, re-run, and hand over the full
-executed notebook for the second round. Record each round under
-`verifications`, saying what was reviewed. Give the verifier's reasons in its
-own words, and what you changed in reply under `response`. An outcome the verifier disagrees
-with is either changed, with the reason, or left with the disagreement
-recorded.
+An attempt has three roles, each a separate run with a separate context:
 
-After round 1 the revision may change outcomes, and round 2 reviews them.
-[... 65 more lines not kept]
+- The **reader** reads the paper and writes the claims file: every finding,
+  and how each is to be tested, taken from the paper. A second reader checks
+  it against the paper. Readers never see the dataset's data.
+- The **author** tests the claims on the dataset. It reads the paper to
+[... 19 more lines not kept]
+```
+
+```
+<persisted-output>
+Output too large (34.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/eb9f01fa-cbe4-40f7-9a06-b47c0caffb2f/tool-results/b5ps1v55d.txt
+
+Preview (first 2KB):
+Wed Dec 30 14:20:58 UTC 2026
+# Verifier report, round 2: Lohani et al. (2022), DANDI:001172 draft
+
+I read all executed outputs, the README, claims file, attempt record and paper text with its supplement, plus the new `meso.py` hemodynamic code. I did not re-run the notebook or any helper.
+
+The claims file has 26 claims. The attempt record gives 10 reproduced, 9 partially reproduced, 3 not reproduced and 4 blocked. The README and summary tables match it, including the seven assumption marks.
+
+## 1. Outcomes and assumptions
+
+**I agree with all 26 outcomes.**
+
+| Claim | Outcome I agree with | Basis (cell) |
+|---|---|---|
+| allen-parcel-link | partially, assumed | 31 of 32 movies match; L-VISp is largest in 2 of 4 mice and a left visual parcel in 4 of 4 (8, 10) |
+| fig2a | reproduced | p = 1.9e-6 and 4.4e-6 (18) |
+| fig2b | reproduced | rho -0.716 and +0.575 (21) |
+[... 16 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/eb9f01fa-cbe4-40f7-9a06-b47c0caffb2f/tool-results/b5ps1v55d.txt"
+}
+```
+
+```
+1	Wed Dec 30 14:20:58 UTC 2026
+2	# Verifier report, round 2: Lohani et al. (2022), DANDI:001172 draft
+3	
+4	I read all executed outputs, the README, claims file, attempt record and paper text with its supplement, plus the new `meso.py` hemodynamic code. I did not re-run the notebook or any helper.
+5	
+6	The claims file has 26 claims. The attempt record gives 10 reproduced, 9 partially reproduced, 3 not reproduced and 4 blocked. The README and summary tables match it, including the seven assumption marks.
+7	
+8	## 1. Outcomes and assumptions
+9	
+10	**I agree with all 26 outcomes.**
+11	
+12	| Claim | Outcome I agree with | Basis (cell) |
+13	|---|---|---|
+14	| allen-parcel-link | partially, assumed | 31 of 32 movies match; L-VISp is largest in 2 of 4 mice and a left visual parcel in 4 of 4 (8, 10) |
+15	| fig2a | reproduced | p = 1.9e-6 and 4.4e-6 (18) |
+16	| fig2b | reproduced | rho -0.716 and +0.575 (21) |
+17	| fig2c ACh | reproduced | 4 of 4 mice, p = 0.018 (24) |
+18	| fig2c calcium | reproduced | 4 of 4 mice, one by 0.0001 (27) |
+19	| s7 face onset | partially | Calcium 0.918 is above tolerance (32) |
+20	| s7 locomotion onset | partially | ACh p = 0.068; calcium 1.961 is above tolerance (35) |
+[... 507 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "docs/protocol.md"
+}
+```
+
+```
+1	# Protocol for an attempt
+2	
+3	Version: `pilot-20`. Record this version in the attempt's provenance.
+4	
+5	This is what agents, or people, do to attempt a target and deposit the
+6	result. A target is a dataset in a public archive and a paper it names. How
+7	each archive's datasets are named, versioned and read is in
+8	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+9	([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
+10	
+11	An attempt has three roles, each a separate run with a separate context:
+12	
+13	- The **reader** reads the paper and writes the claims file: every finding,
+14	  and how each is to be tested, taken from the paper. A second reader checks
+15	  it against the paper. Readers never see the dataset's data.
+16	- The **author** tests the claims on the dataset. It reads the paper to
+17	  understand the claims, but the claims file binds it: it cannot change a
+18	  claim's statement, expected values or criterion. A method detail the file
+19	  lacks it takes from the paper, citing the passage, and it asks a reader
+20	  only when it believes the file misreads the paper.
+[... 800 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-find . -path ./node_modules -prune -o -name "*PMC10661869*" -print; cat attempts/001172-lohani-2022-01.yaml | head -150; wc -l attempts/001172-lohani-2022-01.yaml; cat entries/001172-lohani-2022/entry.yaml
+cat attempts/lohani-2022-02.yaml; cat questions/lohani-2022.yaml
 ```
 
 ```
-schema_version: 1
-id: 001172-lohani-2022-01
-dandiset: "001172"
-dandiset_version: 0.260129.0829
+<persisted-output>
+Output too large (52.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/eb9f01fa-cbe4-40f7-9a06-b47c0caffb2f/tool-results/bwfd8g8nv.txt
+
+Preview (first 2KB):
+schema_version: 3
+id: lohani-2022-02
+datasets:
+- archive: dandi
+  id: '001172'
+  version: draft
+  modified: '2026-12-04T01:42:09.756976Z'
+  relation: primary
 paper: doi:10.1038/s41593-022-01202-6
-date: 2026-10-18
-entry: 001172-lohani-2022
+date: '2026-12-30'
+entry: lohani-2022
 provenance:
   kind: agent
   accountable:
     name: CatalystNeuro
   agent:
-    harness: Claude Code (GitHub Actions)
-    model: claude-opus-5-5
-    protocol: pilot-7
-inputs:
-- what: The Allen parcel masks parcells_updated121519.mat and the brain mask brainMask.mat of the
-    paper's code, which name the pixels of the dandiset's atlas-registered ΔF/F. The procedures
-    (frame timing, locomotion change points, face normalisation, sustained states, onsets,
-    cross-correlation and permutation statistics) follow the same code where the Methods are silent.
-[... 154 more lines not kept]
+[... 27 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 150,537p attempts/001172-lohani-2022-01.yaml
+cd entries/lohani-2022; cat README.md entry.yaml; ls -la ../../executed/lohani-2022 2>&1; python - <<'E'
+import json
+n=json.load(open('reproduce_lohani_2022.ipynb'))
+for i,c in enumerate(n['cells']):
+    s=''.join(c['source'])
+    print(f"### {i} {c['cell_type']} {c['metadata'].get('tags')} len={len(s)}")
+    if c['cell_type']=='markdown': print(s)
+E
+```
+
+```
+<persisted-output>
+Output too large (42.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/eb9f01fa-cbe4-40f7-9a06-b47c0caffb2f/tool-results/b6iwko9tz.txt
+
+Preview (first 2KB):
+# Lohani, Moberly et al. (2022) from dandiset 001172
+
+Tests the findings of [Lohani, Moberly et al. (2022)](https://doi.org/10.1038/s41593-022-01202-6) that can
+be tested on [DANDI:001172](https://dandiarchive.org/dandiset/001172/draft) (draft, last modified
+2026-12-04), which holds wide-field imaging of acetylcholine (ACh3.0) and calcium (jRCaMP1b) across the
+neocortex of 4 mice, with wheel speed, face movement and pupil size.
+
+| Claim | Outcome |
+|---|---|
+| Allen parcels can be laid on the pixels | Partially reproduced (assumption) |
+| R2 differs across areas | Reproduced |
+| Inverted gradients | Reproduced |
+| Face predicts ACh best | Reproduced |
+| Face predicts calcium best | Reproduced |
+| Transients at face onset | Partially reproduced |
+| Transients at locomotion onset | Partially reproduced |
+[... 19 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-git status --short; git show --stat HEAD | head -30; ls transcripts/001172/
+cat claims/lohani-2022.yaml | head -c 60000
 ```
 
 ```
-outcome: reproduced
-  notebook: reproduce_lohani_2022.ipynb
-  output: claim:s7-ap-gradient-transients
-  notes: ACh rho = -0.605 (p = 0.0022) at face onset and -0.752 (p = 3.5e-05) at locomotion onset,
-    larger anteriorly; calcium rho = 0.014 (p = 0.95) and 0.106 (p = 0.63).
-  deviations:
-  - The paper does not say which onsets the gradient refers to; both are tested.
-- claim: fig3b-ecog-desynchronization
-  outcome: blocked
-  blocked_by: data_missing
-  notes: The files hold no ECoG; the conversion code reads the Spike2 LFP channel but does not write
-    it. The paper offers its data on request only.
-- claim: fig3c-ach-sustained-face
-  outcome: reproduced
-  notebook: reproduce_lohani_2022.ipynb
-  output: claim:fig3c-ach-sustained-face
-  measured:
-  - -0.129
-  - 0.158
-  notes: With 3 mice (grabAM07 has no sustained high face epoch), low face -0.129 ± 0.031 and high
-[... 368 more lines not kept]
+cat: claims/lohani-2022.yaml: No such file or directory
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/eb9f01fa-cbe4-40f7-9a06-b47c0caffb2f/tool-results/bwfd8g8nv.txt"
+}
 ```
 
 ```
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? scripts
-commit d463e5dd03d521050c80606f0b9a03b403b31782
-Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
-Date:   Sun Oct 18 20:54:24 2026 +0000
+1	schema_version: 3
+2	id: lohani-2022-02
+3	datasets:
+4	- archive: dandi
+5	  id: '001172'
+6	  version: draft
+7	  modified: '2026-12-04T01:42:09.756976Z'
+8	  relation: primary
+9	paper: doi:10.1038/s41593-022-01202-6
+10	date: '2026-12-30'
+11	entry: lohani-2022
+12	provenance:
+13	  kind: agent
+14	  accountable:
+15	    name: CatalystNeuro
+16	  agent:
+17	    harness: Claude Code
+18	    model: claude-opus-5-6
+19	    protocol: pilot-20
+20	  runner:
+[... 756 more lines not kept]
+```
 
-    Agent run on 001172: verifier-2 (success)
-    
-    Run: https://github.com/catalystneuro/reproduction-registry/actions/runs/39163810176
+**Agent calls Read**
 
- transcripts/001172/verifier-2-report.md |  55 ++++
-[... 10 more lines not kept]
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/eb9f01fa-cbe4-40f7-9a06-b47c0caffb2f/tool-results/b6iwko9tz.txt"
+}
+```
+
+```
+1	# Lohani, Moberly et al. (2022) from dandiset 001172
+2	
+3	Tests the findings of [Lohani, Moberly et al. (2022)](https://doi.org/10.1038/s41593-022-01202-6) that can
+4	be tested on [DANDI:001172](https://dandiarchive.org/dandiset/001172/draft) (draft, last modified
+5	2026-12-04), which holds wide-field imaging of acetylcholine (ACh3.0) and calcium (jRCaMP1b) across the
+6	neocortex of 4 mice, with wheel speed, face movement and pupil size.
+7	
+8	| Claim | Outcome |
+9	|---|---|
+10	| Allen parcels can be laid on the pixels | Partially reproduced (assumption) |
+11	| R2 differs across areas | Reproduced |
+12	| Inverted gradients | Reproduced |
+13	| Face predicts ACh best | Reproduced |
+14	| Face predicts calcium best | Reproduced |
+15	| Transients at face onset | Partially reproduced |
+16	| Transients at locomotion onset | Partially reproduced |
+17	| ACh transients the same for both onsets | Reproduced |
+18	| Calcium transients largest at locomotion | Partially reproduced |
+19	| Gradient of transients for ACh only | Reproduced |
+20	| Face movement raises ACh | Partially reproduced (assumption) |
+[... 412 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/001172-lohani-2022; python -c "
-import json;nb=json.load(open('reproduce_lohani_2022.ipynb'))
-for i,c in enumerate(nb['cells']):
-  s=''.join(c['source']); print('=====',i,c['cell_type'],c.get('metadata',{}).get('tags',''),len(s)); print(s[:300])
-"
+cd  wc -c claims/lohani-2022.yaml; grep -n -A75 "s3-hemo\|fig3c-ach-sustained-face$\|s7-ach-transient-gradient" claims/lohani-2022.yaml | cut -c1-600; cat transcripts/lohani-2022/author-revise-1-report.md; ls executed
 ```
 
 ```
-===== 0 markdown  3570
-# Reproducing Lohani, Moberly et al. (2022) from dandiset 001172
+31280 claims/lohani-2022.yaml
+328:- id: fig3c-ach-sustained-face
+329-  statement: Sustained facial motion elevates whole-cortex ACh (low face -0.13 ± 0.04, high face
+330-    0.18 ± 0.08 ΔF/F; low against high p = 0.046, post hoc LSD), with a main effect of state
+331-    (p = 0.015).
+332-  source: Results, Calcium and cholinergic signals encode behavioral state, paragraph 3; Figure 3c
+333-  quote: ACh activity varied significantly across cortical areas ... and differed by state ...
+334-    Sustained facial motion significantly elevated whole-cortex Ach activity
+335-  statistics:
+336-  - about: state
+337-    test: two-way repeated measures ANOVA
+338-    p: 0.015
+339-    n: 6 mice per group
+340-  - about: low against high facial motion
+341-    test: post-hoc Least Significant Difference (LSD) test
+342-    p: 0.046
+343-  data: with_labels
+344-  depends_on:
+345-  - allen-parcel-link
+346-  expected:
+[... 224 more lines not kept]
+```
 
-**Paper.** Lohani S, Moberly AH, Benisty H, Landa B, Jing M, Li Y, Higley MJ, Cardin JA (2022).
-Spatiotemporally heterogeneous coordination of cholinergic and neocortical activity. *Nature
-Neuroscience* 25, 1706-1713. [doi:10.1038/s41
-===== 1 code  1121
-import itertools
+**Agent calls Bash**
+
+```bash
+date -u; python - <<'E'
+import json
+n=json.load(open('executed/lohani-2022/reproduce_lohani_2022.ipynb'))
+for i in [1,3,8,51,54,60,66,69,71,84,90,92,95,105]:
+    c=n['cells'][i]
+    print(f"######## {i} {c['metadata'].get('tags')} exec={c['execution_count']}")
+    print(''.join(c['source'])); print('--- OUT')
+    for o in c['outputs']:
+        t=''.join(o.get('text',[]) or o.get('data',{}).get('text/plain',[]))
+        print(t[:4500])
+E
+cat executed/lohani-2022/.clean-run.json executed/lohani-2022/result.json
+```
+
+```
+<persisted-output>
+Output too large (62KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/eb9f01fa-cbe4-40f7-9a06-b47c0caffb2f/tool-results/blwqxtlfo.txt
+
+Preview (first 2KB):
+Wed Dec 30 14:21:19 UTC 2026
+######## 1 None exec=1
 import time
-import warnings
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from concurrent.futures import ProcessPoolExecutor
 from scipy import stats
-from scipy.ndimage import uniform_filter1d
-from statsmodels.stats.anova import AnovaRM
-from statsmodels.stats.multitest import multipletests
 
-import meso
-[... 433 more lines not kept]
+import meso as m
+
+T0 = time.time()
+BLUE, ORANGE, INK, GRAY = "#257de0", "#f47230", "#191919", "#666666"
+COLOR = {"ACh": BLUE, "Calcium": ORANGE}
+plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#c9c9c9",
+[... 31 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd ../..; grep -n "agree\|proposed" tools/entry.py | head -60
-```
-
-```
-225:        agreed = {}
-228:                agreed[r["claim"]] = r.get("outcome") if r.get("agrees") else None
-242:            verified = agreed.get(outcome.get("claim"))
-245:                                    f"verification agreed with {verified!r}; record the change under `proposed`, "
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 210,260p tools/entry.py; grep -n "proposed" -r schemas docs | head -20
-```
-
-```
-kinds = {f.get("kind") for f in attempt.get("findings") or []}
-            if not attempt.get("inputs") or not kinds & {"metadata_insufficient", "identifier_missing"}:
-                report.error(where, "claims take names for the dandiset's codes from elsewhere (`with_labels`), so "
-                                    "list the source under `inputs` and record the missing names as a finding "
-                                    "(metadata_insufficient or identifier_missing)")
-        if known is None:
-            report.error(where, "no claims file for this dandiset and paper")
-            continue
-        recorded = [o.get("claim") for o in attempt.get("outcomes", [])]
-        for claim in sorted(known - set(recorded)):
-            report.error(where, f"claim {claim!r} has no outcome; give every claim one, blocked included")
-        for claim in sorted({c for c in recorded if recorded.count(c) > 1}):
-            report.error(where, f"claim {claim!r} has more than one outcome")
-        # The latest round that reviewed a claim decides it; a third round may review only some. Round 1
-        # does not bind: the revision after it may change outcomes, and round 2 reviews them.
-        agreed = {}
-        for rnd in (attempt.get("verifications") or [])[1:]:
-            for r in rnd["results"]:
-                agreed[r["claim"]] = r.get("outcome") if r.get("agrees") else None
-        kinds = kinds_by_target.get((attempt.get("dandiset"), attempt.get("paper")), {})
-[... 51 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 165,200p schemas/attempt.schema.json; grep -n "github\|raw.githubusercontent\|def \|c337686" entries/001172-lohani-2022/meso.py | head -60
-```
-
-```
-},
-          "deviations": {
-            "description": "How the test differed from the paper's method or data, e.g. one session of four, or a substituted model.",
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "proposed": {
-            "description": "A change of outcome found after the last verification round, held until a further round agrees with it.",
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "outcome",
-              "reason"
-            ],
-            "properties": {
-              "outcome": {
-                "enum": [
-[... 52 more lines not kept]
-```
-
-**Agent**
-
-Let me look at the code repository's Figure 2 folder and the raw data file.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && curl -sL "https://api.github.com/repos/cardin-higley-lab/Lohani_Moberly_et_al_2022/git/trees/c337686fb3776112f1609ec1a19256d277c930fd?recursive=1" | python -c "import json,sys; [print(t['path'],t.get('size')) for t in json.load(sys.stdin)['tree'] if 'egress' in t['path'] or 'Fig2' in t['path'] or 'ridge' in t['path'].lower()]"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && B=https://raw.githubusercontent.com/cardin-higley-lab/Lohani_Moberly_et_al_2022/c337686fb3776112f1609ec1a19256d277c930fd; curl -sLO $B/Figure2Regression/Fig2RawData.mat; curl -sLO $B/Figure2Regression/MakeFig2.m; cat MakeFig2.m | head -150; python -c "
-import scipy.io as s; d=s.loadmat('Fig2RawData.mat'); 
-for k,v in d.items():
-  if not k.startswith('__'): print(k, getattr(v,'shape',None), getattr(v,'dtype',None))"
+sed -n 560,900p entries/lohani-2022/meso.py; grep -n "^def \|^[A-Z_]* =" entries/lohani-2022/meso.py; which pdftotext; python -c "import fitz" ; python -c "import pypdf"
 ```
 
 ```
 Exit code 1
-%% Figure 2:  Differential coupling of behavioral variables to cholinergic and neural activity across the neocortex
-% Lohani et al., 2022
-clear all
-% LOAD RAW DATA MAT FILE
-%load('C:\Users\FIGURE 2\Fig2RawData.mat') % set path
-load('C:\Users\AHM\Documents\cosyne_figs_for_SL\FIGURE 2\Fig2RawData.mat');
-%% Figure2a: Full model heatmaps
+        d2 = np.maximum(d2, 0)
+        a = v.T @ (z.T @ yc)
+        yy, n, p = (yc ** 2).sum(0), len(z), len(d2)
+        zt = ((x[test] - mu) / sd) @ v
+        for c in range(y.shape[1]):
+            a2 = a[:, c] ** 2
 
-figure()
-subplot(2,1,1)
-title('ACh')
-% grabs
-grabs_full = grabs_xls_full(1:6,:);
-grabs_full_mu = nanmean(grabs_full);
-plot_heatmap(grabs_full_mu,0,0.3,parcells_new);%axis square
-subplot(2,1,2)
-title('RCaMP')
-% rcamp
-rcamp_full = rcamp_xls_full(1:6,:);
-[... 136 more lines not kept]
+            def nll(log_l):
+                lam = np.exp(log_l)
+                return -(p * log_l - np.log(d2 + lam).sum() - n * np.log(yy[c] - (a2 / (d2 + lam)).sum()))
+            grid = np.linspace(-5, 20, 51)
+            g = grid[int(np.argmin([nll(q) for q in grid]))]
+            lam = np.exp(minimize_scalar(nll, bounds=(g - 0.5, g + 0.5), method="bounded").x)
+            pred = zt @ (a[:, c] / (d2 + lam)) + my[c]
+            obs = y[test, c]
+            err = ((obs - pred) ** 2).sum()
+            sse[c] += err
+            r2[f, c] = 1 - err / ((obs - obs.mean()) ** 2).sum()
+    return 1 - sse / ((y - y.mean(0)) ** 2).sum(0) if pooled else r2.mean(0)
+[... 173 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/eb9f01fa-cbe4-40f7-9a06-b47c0caffb2f/tool-results/blwqxtlfo.txt"
+}
+```
+
+```
+1	Wed Dec 30 14:21:19 UTC 2026
+2	######## 1 None exec=1
+3	import time
+4	
+5	import matplotlib.pyplot as plt
+6	import numpy as np
+7	import pandas as pd
+8	from concurrent.futures import ProcessPoolExecutor
+9	from scipy import stats
+10	
+11	import meso as m
+12	
+13	T0 = time.time()
+14	BLUE, ORANGE, INK, GRAY = "#257de0", "#f47230", "#191919", "#666666"
+15	COLOR = {"ACh": BLUE, "Calcium": ORANGE}
+16	plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#c9c9c9",
+17	                     "axes.labelcolor": GRAY, "xtick.color": GRAY, "ytick.color": GRAY, "text.color": INK,
+18	                     "axes.titlesize": 10, "font.size": 9, "legend.frameon": False, "figure.dpi": 110})
+19	pd.set_option("display.width", 200, "display.max_columns", 40, "display.max_rows", 200)
+20	MICE = ["grabAM05", "grabAM06", "grabAM07", "grabAM08"]
+[... 755 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls -a; ls ~/.cache 2>/dev/null; python tools/entry.py --help 2>&1 | head -30; grep -n "venv\|uv " tools/entry.py | head
-```
-
-```
-.
-..
-.bash_profile
-.bashrc
-.claude
-.env
-.env.development
-.env.development.local
-.env.local
-.env.production
-.env.production.local
-.env.test
-.env.test.local
-.git
-.gitconfig
-.github
-.gitignore
-.gitmodules
-.idea
-.mcp.json
-[... 61 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && uv venv -q v && uv pip install -q --python v/bin/python scipy numpy pandas h5py 2>&1 | tail -2; v/bin/python -c "
-import scipy.io as s; d=s.loadmat('Fig2RawData.mat');
-for k,v in d.items():
-  if not k.startswith('__'): print(k, getattr(v,'shape',None), getattr(v,'dtype',None))"
-```
-
-```
-grabs_xls_face (6, 52) float64
-grabs_xls_full (6, 52) float64
-grabs_xls_noFace (6, 52) float64
-grabs_xls_noPupil (6, 52) float64
-grabs_xls_noWheel (6, 52) float64
-grabs_xls_pupil (6, 52) float64
-grabs_xls_wheel (6, 52) float64
-parcel_position (1,) <U22
-parcells_new (1, 1) [('indicators', 'O'), ('names', 'O'), ('description', 'O'), ('CombinedParcells', 'O'), ('fixedPoints', 'O'), ('movingPoints', 'O')]
-rcamp_xls_face (6, 52) float64
-rcamp_xls_full (6, 52) float64
-rcamp_xls_noFace (6, 52) float64
-rcamp_xls_noPupil (6, 52) float64
-rcamp_xls_noWheel (6, 52) float64
-rcamp_xls_pupil (6, 52) float64
-rcamp_xls_wheel (6, 52) float64
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001172-lohani-2022; python -c "
-import json;nb=json.load(open('reproduce_lohani_2022.ipynb'))
-for i in [1,26,32,36,37,38,39,79,80,81,82]:
-  print('=====',i); print(''.join(nb['cells'][i]['source']))
-"; sed -n 160,220p meso.py
-```
-
-```
-===== 1
-import itertools
-import time
-import warnings
-
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
-from scipy import stats
-from scipy.ndimage import uniform_filter1d
-from statsmodels.stats.anova import AnovaRM
-from statsmodels.stats.multitest import multipletests
-
-import meso
-
-pd.set_option("display.width", 220)
-pd.set_option("display.max_columns", 60)
-pd.set_option("display.max_rows", 300)
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-
-[... 239 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && v/bin/python -c "
-import scipy.io as s, numpy as np; d=s.loadmat('Fig2RawData.mat',squeeze_me=True,struct_as_record=False)
-n=[str(x) for x in d['parcells_new'].names]; print(len(n)); print(list(enumerate(n)))
-for k in ['rcamp_xls_face','rcamp_xls_wheel','rcamp_xls_full','grabs_xls_wheel']:
-  v=d[k]; print(k, np.isnan(v).sum(1), v[:, 1::2].mean(1).round(4))
-"
-```
-
-```
-56
-[(0, 'R-VlSp'), (1, 'L-VlSp'), (2, 'R-VlSpm'), (3, 'L-VlSpm'), (4, 'R-VlSam'), (5, 'L-VlSam'), (6, 'R-VlSl'), (7, 'L-VlSl'), (8, 'R-VlSli'), (9, 'L-VlSli'), (10, 'R-VlSpl'), (11, 'L-VlSpl'), (12, 'R-VlSpor'), (13, 'L-VlSpor'), (14, 'R-VlSal'), (15, 'L-VlSal'), (16, 'R-RSPagl'), (17, 'L-RSPagl'), (18, 'R-RSPd'), (19, 'L-RSPd'), (20, 'R-RSPv'), (21, 'L-RSPv'), (22, 'R-SC'), (23, 'L-SC'), (24, 'R-IC'), (25, 'L-IC'), (26, 'R-TEa'), (27, 'L-Tea'), (28, 'R-AUD'), (29, 'L-AUD'), (30, 'R-PTLp'), (31, 'L-PTLp'), (32, 'R-SSp-bfd'), (33, 'L-SSP-bfd'), (34, 'R-SSs'), (35, 'L-SSs'), (36, 'R-SSp-tr'), (37, 'L-SSP-tr'), (38, 'R-SSp-n'), (39, 'L-SSP-n'), (40, 'R-SSp-un'), (41, 'L-SSp-un'), (42, 'R-SSp-ul'), (43, 'L-SSp-ul'), (44, 'R-SSp-ll'), (45, 'L-SSp-ll'), (46, 'R-SSp-m'), (47, 'L-SSP-m'), (48, 'R-MOp'), (49, 'L-MOp'), (50, 'R-MOs'), (51, 'L-MOs'), (52, 'R-ACA'), (53, 'L-ACA'), (54, 'R-PL'), (55, 'L-PL')]
-rcamp_xls_face [6 6 6 6 8 6] [nan nan nan nan nan nan]
-rcamp_xls_wheel [6 6 6 6 8 6] [nan nan nan nan nan nan]
-rcamp_xls_full [6 6 6 6 6 6] [nan nan nan nan nan nan]
-grabs_xls_wheel [6 6 6 6 6 6] [nan nan nan nan nan nan]
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && B=https://raw.githubusercontent.com/cardin-higley-lab/Lohani_Moberly_et_al_2022/c337686fb3776112f1609ec1a19256d277c930fd; curl -sL "https://api.github.com/repos/cardin-higley-lab/Lohani_Moberly_et_al_2022/git/trees/c337686fb3776112f1609ec1a19256d277c930fd?recursive=1" | v/bin/python -c "import json,sys; [print(t['path']) for t in json.load(sys.stdin)['tree'] if 'wheel' in t['path'].lower()]"; curl -sL $B/PreProcessingCode/Functions/RegressionProcessing.m | head -60
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && curl -sL https://raw.githubusercontent.com/cardin-higley-lab/Lohani_Moberly_et_al_2022/c337686fb3776112f1609ec1a19256d277c930fd/PreProcessingCode/Functions/spike2/wheel_changepoints.m | sed -n '40,60p;130,140p'; curl -s "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC10661869/unicode" -o PMC10661869_bioc.json; ls -la PMC10661869_bioc.json; v/bin/python -c "
-import json;d=json.load(open('PMC10661869_bioc.json'))
-d=d[0] if isinstance(d,list) else d
-t='\n'.join(p['text'] for doc in d['documents'] for p in doc['passages'])
-open('PMC10661869.txt','w').write(t)
-import re
-for m in re.finditer(r'[^.]*(speed|differential of distance|locomotion speed)[^.]*\.',t): print('-',m.group(0).strip()[:400])
-"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-grep -n paper .gitignore; ls entries/*/paper 2>/dev/null | head -3; mkdir -p paper && cp $TMPDIR/PMC10661869_bioc.json $TMPDIR/PMC10661869.txt paper/ && ls paper
+sed -n 640,870p entries/lohani-2022/meso.py; grep -n -i "GFP" paper/*.txt | cut -c1-900 | head -60; grep -n -i "supplemental table\|supplementary table\|Fig. S3\|mcherry" paper/*.txt | cut -c1-700 | head -60
 ```
 
 Result: not kept, because it reads the paper's text.
@@ -447,44 +411,47 @@ Result: not kept, because it reads the paper's text.
 **Agent calls Bash**
 
 ```bash
-cd entries/001172-lohani-2022; python -c "
-import json;nb=json.load(open('reproduce_lohani_2022.ipynb'))
-for i in [0,6,12,19,20,41,42,83]:
-  print('=====',i); print(''.join(nb['cells'][i]['source']))
-"; sed -n 40,92p meso.py; sed -n 479,530p meso.py; grep -n "GB\|minute" README.md
+P=paper/10.1038-s41593-022-01202-6.txt; sed -n 180,240p $P; sed -n 300,445p $P; sed -n 750,870p $P
 ```
 
-```
-===== 0
-# Reproducing Lohani, Moberly et al. (2022) from dandiset 001172
-
-**Paper.** Lohani S, Moberly AH, Benisty H, Landa B, Jing M, Li Y, Higley MJ, Cardin JA (2022).
-Spatiotemporally heterogeneous coordination of cholinergic and neocortical activity. *Nature
-Neuroscience* 25, 1706-1713. [doi:10.1038/s41593-022-01202-6](https://doi.org/10.1038/s41593-022-01202-6).
-This attempt used the full text of the accepted author manuscript in PubMed Central (PMC10661869);
-the version of record is not open access.
-
-**Dandiset.** [DANDI:001172](https://dandiarchive.org/dandiset/001172/0.260129.0829), version
-0.260129.0829. The paper cites no DANDI version (its data statement offers the data on request; the
-dandiset was published later). This is the only published version. The draft holds the same 32
-assets (same blobs and sizes) and differs only in metadata (anatomy terms, author roles), none of
-which the analysis uses.
-
-**What the dandiset holds.** Mesoscopic imaging of ACh3.0 (blue excitation) and jRCaMP1b (green
-excitation) with a 395 nm control channel, raw and as atlas-registered ΔF/F, face video with FaceMap
-output, pupil area, wheel speed and synchronisation pulses, for 4 of the paper's 6 mice (grabAM05 to
-grabAM08): 4 spontaneous, 6 air-puff and 6 visual stimulus sessions. It holds no ECoG, no drug
-sessions, no ChAT-GCaMP6s mice and no control (GFP, mCherry) mice.
-[... 348 more lines not kept]
-```
+Result: not kept, because it reads the paper's text.
 
 **Agent calls Bash**
 
 ```bash
-curl -s "https://api.dandiarchive.org/api/dandisets/001172/versions/0.260129.0829/assets/?page_size=100" | python -c "
-import json,sys; r=json.load(sys.stdin)['results']; print(len(r)); tot=0
-for a in r: print(a['path'], round(a['size']/1e9,1)); tot+=a['size']
-print(tot/1e9)"
+P=paper/10.1038-s41593-022-01202-6.txt; grep -o -i ".\{500\}outperformed conventional.\{900\}" $P; grep -o "Validation of hemodynamics correction.\{4500\}" $P; grep -n "agrees\|findings" -A6 attempts/*.yaml | grep -n "findings:" | head -3; python - <<'E'
+import glob,yaml
+n=0
+for f in sorted(glob.glob('attempts/*.yaml'))[:80]:
+    d=yaml.safe_load(open(f))
+    if len(d.get('verifications',[]))>=2:
+        v=d['verifications'][1]; print(f,{k:(x if k!='results' else x[:2]) for k,x in v.items()}); n+=1
+        if n>1: break
+E
+ls tools; head -60 tools/entry.py
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json
+n=json.load(open('executed/lohani-2022/reproduce_lohani_2022.ipynb'))
+for i in [5,30,32,48,97,101]:
+    c=n['cells'][i]
+    print(f"######## {i} {c['metadata'].get('tags')} exec={c['execution_count']}")
+    print(''.join(c['source'])); print('--- OUT')
+    for o in c['outputs']:
+        t=''.join(o.get('text',[]) or o.get('data',{}).get('text/plain',[]))
+        print(t[:3000])
+E
+sed -n 85,175p entries/lohani-2022/meso.py
+grep -o ".\{700\}fir1.\{600\}" paper/*.txt
+sed -n 1,75p claims/lohani-2022.yaml
+R=https://raw.githubusercontent.com/cardin-higley-lab/Lohani_Moberly_et_al_2022/c337686fb3776112f1609ec1a19256d277c930fd
+mkdir -p $TMPDIR/x; curl -s "https://api.github.com/repos/cardin-higley-lab/Lohani_Moberly_et_al_2022/git/trees/c337686fb3776112f1609ec1a19256d277c930fd?recursive=1" | grep -i "detrend\|Meso1P_Master"
 ```
 
 Result: the fetched text is not kept.
@@ -492,1251 +459,691 @@ Result: the fetched text is not kept.
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; grep -n "noFace\|noWheel\|noPupil\|signrank\|friedman" MakeFig2.m | head -30
+R=https://raw.githubusercontent.com/cardin-higley-lab/Lohani_Moberly_et_al_2022/c337686fb3776112f1609ec1a19256d277c930fd/PreProcessingCode
+curl -s $R/Functions/Detrend/detrend_all_pixels.m; echo =====; curl -s $R/Functions/Detrend/detrendPixel.m; echo ====; curl -s $R/Meso1P_MasterScript.m | grep -n -i "filt\|detrend"
+ls entries/lohani-2022; ls executed/lohani-2022/.venv/bin | head -5; nproc; free -g | head -2
 ```
 
 ```
-224:grabs_noPupil = grabs_xls_noPupil(:,2:2:end);
-225:grabs_noPupil(grabs_noPupil<0) = 0;
-226:grabs_noPupil_mu = nanmean(grabs_noPupil,2);
-228:grabs_noFace = grabs_xls_noFace(:,2:2:end);
-229:grabs_noFace(grabs_noFace<0) = 0;
-230:grabs_noFace_mu = nanmean(grabs_noFace,2);
-232:grabs_noWheel = grabs_xls_noWheel(:,2:2:end);
-233:grabs_noWheel(grabs_noWheel<0) = 0;
-234:grabs_noWheel_mu = nanmean(grabs_noWheel,2);
-236:noFace = grabs_full_mu-grabs_noFace_mu;
-237:noFaceMu = nanmean(noFace);
-238:noFaceStd = nanstd(noFace);
-239:noFaceSEM = noFaceStd./sqrt(6); 
-241:noPupil = grabs_full_mu-grabs_noPupil_mu;
-242:noPupilMu = nanmean(noPupil);
-243:noPupilStd = nanstd(noPupil);
-244:noPupilSEM = noPupilStd./sqrt(6); 
-246:noWheel = grabs_full_mu-grabs_noWheel_mu;
-247:noWheelMu = nanmean(noWheel);
-248:noWheelStd = nanstd(noWheel);
+function [outputsig, baseline] = detrend_all_pixels(insig, paramsDeterend)
+
+filtLen = paramsDeterend.filtLen;
+filtcutoff = paramsDeterend.filtcutoff;
+method = paramsDeterend.method;
+
+
+if nargin == 1
+    filtLen =1000;filtcutoff = 0.001;
+    method = 'FIR';
+end
+switch method
+    case 'TOPHAT'
+        error('Needs some work');
+    case 'FIR'        
+        filtcoeff = fir1(filtLen,filtcutoff);
+        baseline = filter(filtcoeff, 1, insig.').';    
+        baseline = baseline(:, filtLen:end);%remove 1/2 filtlen to account for temporal delay and another 1/2 filtlen to account for edge artifact 
+        insig = insig(:, filtLen/2:(end-(filtLen/2)));%remove the first 1/2 filteln frames to account for edge artifact and the last 1/2 filtlen artifacts because of temporal delay in baseline 
+        outputsig=insig - baseline;
+[... 57 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/filt.py <<'E'
+# The control dF/F rebuilt from the raw movie with a filter of either length, for one session of each mouse (60 pixels, 190 frames).
+from concurrent.futures import ProcessPoolExecutor
+import numpy as np
+from scipy import signal
+import meso as m
+files = m.assets()
+with ProcessPoolExecutor(6) as pool:
+    for mouse in ("grabAM05", "grabAM06", "grabAM07", "grabAM08"):
+        row = files[(files.mouse == mouse) & files.kind.str.contains("vis")].iloc[0]
+        f = m.open_nwb(row.url)
+        movie, a = f[m.STORED["Control"]], 9500                                                # dF/F frames a to a + 190
+        y, x = (q.ravel() for q in np.meshgrid(np.arange(165, 219, 6), np.arange(52, 95, 7)))      # atlas pixels in and around left V1
+        kept = movie[a:a + 190][:, y, x]
+        p = m.atlas_maps(row.url, pool, m.seed("s3-hemodynamic-correction"))["Control"]["p"]
+        px, b = m.apply_similarity(p, y, x), a + m.FIRST_FRAME - 600
+        raw = np.concatenate(list(pool.map(m._read_block, [(row.url, m.RAW["Control"], i, i + 139, px) for i in range(b, b + 1390, 139)]))).astype(float)
+        print(f"{mouse} {row.session}: raw frames {f[m.RAW['Control']].shape[0]}, dF/F frames {movie.shape[0]}; "
+              f"stored values below 0: {100 * (kept < 0).mean():.0f}%; signal SD {np.median(kept.std(0)):.1e}")
+        for order in (1000, 100):
+            base = signal.oaconvolve(raw, signal.firwin(order + 1, 0.001)[:, None], mode="same", axes=0)      # fir1(order, 0.001), delay removed
+            mine = m._smooth(raw / base - 1)[600:790]
+            print(f"   fir1({order}, 0.001): largest difference from the stored control, median over {len(y)} pixels, {np.median(np.abs(mine - kept).max(0)):.1e}")
+E
+cd entries/lohani-2022 && time ../../executed/lohani-2022/.venv/bin/python -c "exec(open('$TMPDIR/filt.py').read())" 2>&1 | tail -20; cd ../..; date -u
+```
+
+```
+grabAM05 11222019-vis-stim: raw frames 21501, dF/F frames 20503; stored values below 0: 51%; signal SD 4.4e-03
+   fir1(1000, 0.001): largest difference from the stored control, median over 63 pixels, 7.8e-07
+   fir1(100, 0.001): largest difference from the stored control, median over 63 pixels, 2.1e-03
+grabAM06 11222019-vis-stim: raw frames 21527, dF/F frames 20528; stored values below 0: 51%; signal SD 4.1e-03
+   fir1(1000, 0.001): largest difference from the stored control, median over 63 pixels, 8.3e-07
+   fir1(100, 0.001): largest difference from the stored control, median over 63 pixels, 2.1e-03
+grabAM07 11232019-vis-stim: raw frames 21506, dF/F frames 20508; stored values below 0: 49%; signal SD 4.0e-03
+   fir1(1000, 0.001): largest difference from the stored control, median over 63 pixels, 8.2e-07
+   fir1(100, 0.001): largest difference from the stored control, median over 63 pixels, 1.7e-03
+grabAM08 11232019-vis-stim: raw frames 21606, dF/F frames 20608; stored values below 0: 50%; signal SD 3.8e-03
+   fir1(1000, 0.001): largest difference from the stored control, median over 63 pixels, 8.6e-07
+   fir1(100, 0.001): largest difference from the stored control, median over 63 pixels, 1.7e-03
+
+real	1m58.228s
+user	2m0.837s
+sys	0m46.353s
+Wed Dec 30 14:24:38 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/edit.py <<'E'
+import json, re, os, uuid
+P='entries/lohani-2022/reproduce_lohani_2022.ipynb'
+n=json.load(open(P)); C=n['cells']
+src=lambda i:''.join(C[i]['source'])
+def put(i,s): C[i]['source']=s.splitlines(keepends=True)
+def rep(i,a,b):
+    s=src(i); assert s.count(a)==1,(i,a,s.count(a)); put(i,s.replace(a,b))
+
+rep(0,"This is an assumption, and every claim is also shown on the claims file's set without it.",
+ "This is an assumption, and every claim that uses the session is also shown on the claims file's set without it. The test of the parcels' place (`allen-parcel-link`, visual responses) and `s3-hemodynamic-correction` are decided on the visual sessions, which are the same in both sets.")
+rep(6,"is shown to the frame in the section on hemodynamic correction","is checked against the 20 frames on either side in the section on hemodynamic correction")
+
+s=src(51)+'''
+w = m.state_means(EPOCHS[MAIN], "Calcium")[:, :, :23]
+print(f"Calcium, the 4 mice here, main analysis: high against low p = {m.rm_anova2(w)['lsd'](1, 0)[1]:.3f} with the pooled LSD, "
+      f"{stats.ttest_rel(w[:, 1].mean(1), w[:, 0].mean(1)).pvalue:.3f} with the paired t-test")'''
+put(51,s); C[51]['metadata']['tags']=['finding-post-hoc-test']
+rep(52,"Paired t-tests are what its code runs.","Paired t-tests are what its code runs. On the 4 mice here the two tests also differ, most for calcium (0.590 and 0.009).")
+rep(55,"The outcome depends on the reading.","The outcome depends on the session grabAM07 11262019. Without it, and with nothing else changed, the LSD gives p = 0.048 with 3 mice and the outcome would be reproduced (paired t-test 0.070, partially reproduced).\n\nIt also depends on the reading.")
+rep(85,"With the last quiet period kept it is 10, and on","With the last quiet period kept it is 10 under the claim's seed and three others and 6 under the fifth, and on")
+
+rep(90,'''with the raw frames one "
+          f"earlier or later {h['control'][-1]:.1e}, {h['control'][1]:.1e}; pixels''','''with the raw frames 1 to 20 "
+          f"earlier or later {min(v for q_, v in h['control'].items() if q_):.1e} or more; pixels''')
+rep(91,"to about 1e-6, and only at an offset of 499 frames. This also fixes the offset between raw and ΔF/F frames that every analysis here uses, to the frame.",
+ "to about 1e-6 at an offset of 499 frames. At each of the 20 offsets below and above it, the difference is larger than the signal's own SD. This fixes the offset between raw and ΔF/F frames that every analysis here uses, to the frame.")
+put(92,src(92)+'''
+print("paper, 3 control mice (Supplemental Table 2), pixel-wise against spatial: GFP after gratings p = 0.107 (ANOVA 0.014); "
+      "mCherry after gratings, ANOVA p = 0.059, no post hoc test given; GFP after air puffs p = 0.015 (ANOVA 0.003)")''')
+rep(93,"The claim's behaviour-related transients were not tested",
+ "The claim says that the better removal is shown in GFP and mCherry control mice. The paper's own tests support that only in part (printed above). With 3 mice, spatial against pixel-wise regression is significant for GFP after air puffs (p = 0.015), but not for GFP after gratings (p = 0.107), and for mCherry the ANOVA is not significant (p = 0.059). This is asked of a reader (`questions/lohani-2022.yaml`).\n\nThe claim's behaviour-related transients were not tested")
+
+rep(107,"Without it three outcomes would differ under the main readings (`fig3c-calcium-sustained`, `fig3d-ach-frontal-above-visual`, `fig4a-ach-correlations-up-with-face`), and others under some of the other readings (`fig3c-ach-sustained-face`, `fig5-coupling-up-with-face`).",
+ "Without it four outcomes would differ under the main readings. `fig3c-ach-sustained-face`, `fig3d-ach-frontal-above-visual` and `fig4a-ach-correlations-up-with-face` would be reproduced, and `fig3c-calcium-sustained` partially reproduced. `fig5-coupling-up-with-face` would differ under some of the other readings. These four outcomes turn on one session, whose single epoch per state is all that grabAM07 adds.")
+rep(107,"and onset counts and epoch durations follow the paper's Supplemental Table 1.","and onset counts (section before this one) and epoch numbers and durations follow the paper's Supplemental Table 1.")
+
+def cell(kind,s,tags=None):
+    c={'cell_type':kind,'id':uuid.uuid5(uuid.NAMESPACE_DNS,s[:200]).hex[:8],'metadata':{'tags':tags} if tags else {},'source':s.splitlines(keepends=True)}
+    if kind=='code': c.update(execution_count=None,outputs=[])
+    return c
+onset_md='''## Onset counts against the paper's table
+
+The numbers of onsets in Supplemental Table 1 ("Number of transient locomotion epochs", "Number of transient high face epochs"), for the sessions the files hold. The table does not name its mice. Its transient rows fit grabAM05 to grabAM08 as rows 6, 5, 4 and 3, so the order is the reverse of its sustained rows.'''
+onset='''paper = {"grabAM05": ([8, 6, 3], [8, 12, 11]), "grabAM06": ([28, 11], [0, 25]), "grabAM07": ([13, 25, 30], [11, 1, 4]), "grabAM08": ([17, 8], [15, 15])}
+for mouse, (loc, face) in paper.items():
+    mine = [s for s in S if s["mouse"] == mouse]
+    print(f"{mouse} {', '.join(s['session'] for s in mine)}: locomotion onsets here {[len(m.locomotion_onsets(s)) for s in mine]}, paper {loc}; "
+          f"face onsets here {[len(m.face_onsets(s)) for s in mine]}, paper {face}")'''
+onset_end="PLACEHOLDER"
+filt_md='''## The baseline filter
+
+The Methods give a 100th order fir1 filter for the baseline of ΔF/F, and the preprocessing script a length of 1000. The stored control ΔF/F, which no regression has changed, tells the two apart. One session is checked here. The rebuilt control of the hemodynamic section uses the longer filter in all six visual sessions. The published detrending (detrend_all_pixels.m) also subtracts each pixel's minimum, which would leave no value below 0.'''
+lines=open(os.environ['TMPDIR']+'/filt.py').read()
+filt='''# The control dF/F of one session rebuilt from the raw movie with a filter of either length (63 pixels, 190 frames).
+from concurrent.futures import ProcessPoolExecutor
+import numpy as np
+from scipy import signal
+import meso as m
+files = m.assets()
+row = files[(files.mouse == "grabAM05") & files.kind.str.contains("vis")].iloc[0]
+f = m.open_nwb(row.url)
+movie, a = f[m.STORED["Control"]], 9500                                                # dF/F frames a to a + 190
+y, x = (q.ravel() for q in np.meshgrid(np.arange(165, 219, 6), np.arange(52, 95, 7)))      # atlas pixels in and around left V1
+kept = movie[a:a + 190][:, y, x]
+with ProcessPoolExecutor(6) as pool:
+    p = m.atlas_maps(row.url, pool, m.seed("s3-hemodynamic-correction"))["Control"]["p"]
+    px, b = m.apply_similarity(p, y, x), a + m.FIRST_FRAME - 600
+    raw = np.concatenate(list(pool.map(m._read_block, [(row.url, m.RAW["Control"], i, i + 139, px) for i in range(b, b + 1390, 139)]))).astype(float)
+print(f"{row.mouse} {row.session}: raw frames {f[m.RAW['Control']].shape[0]}, dF/F frames {movie.shape[0]}; "
+      f"stored control values below 0: {100 * (kept < 0).mean():.0f}%; signal SD {np.median(kept.std(0)):.1e}")
+for order in (1000, 100):
+    base = signal.oaconvolve(raw, signal.firwin(order + 1, 0.001)[:, None], mode="same", axes=0)      # fir1(order, 0.001), delay removed
+    mine = m._smooth(raw / base - 1)[600:790]
+    print(f"fir1({order}, 0.001): largest difference from the stored control per pixel, median over {len(y)} pixels, {np.median(np.abs(mine - kept).max(0)):.1e}")'''
+filt_end='''The filter of length 1000 gives the stored control to about 1e-6. With the length of the Methods the difference is about half of the signal's SD. The movie has 998 frames fewer than the raw one, as the longer filter leaves. About half of the stored values are below 0, so the minimum was not subtracted.'''
+onset_end='''The counts agree with the table in all 10 sessions, for both onset types.'''
+new=[cell('markdown',onset_md),cell('code',onset),cell('markdown',onset_end),cell('markdown',filt_md),cell('code',filt,['finding-filter-length']),cell('markdown',filt_end)]
+C[107:107]=new
+# summary refers to the section on counts
+i=len(C)-1
+rep(i,"onset counts (section before this one)","onset counts")
+json.dump(n,open(P,'w'),indent=1,ensure_ascii=False); open(P,'a').write('\n')
+Q='entries/lohani-2022/meso.py'; t=open(Q).read()
+a="for lag in (-1, 0, 1)}"; assert t.count(a)==1
+open(Q,'w').write(t.replace(a,"for lag in range(-20, 21)}"))
+open(os.environ['TMPDIR']+'/filt1.py','w').write(filt)
+open(os.environ['TMPDIR']+'/light.py','w').write("\n".join([src(1).replace("sessions = m.load_all(table)","sessions = m.load_all(table[~table.kind.str.contains('vis')])"),src(48).split("print(\"sustained epochs")[0].replace("for w in SETS for p in (\"code\", \"all\") for d in (True, False)","for w in [\"all sessions\"] for p in [\"code\"] for d in [True]"),''.join(C[51]['source']),onset]))
+E
+cp entries/lohani-2022/reproduce_lohani_2022.ipynb entries/lohani-2022/meso.py $TMPDIR/
+head -c 300 entries/lohani-2022/reproduce_lohani_2022.ipynb; tail -c 200 entries/lohani-2022/reproduce_lohani_2022.ipynb
+python $TMPDIR/edit.py && cd entries/lohani-2022 && PY=../../executed/lohani-2022/.venv/bin/python
+( time timeout 300 $PY -c "exec(open('$TMPDIR/filt1.py').read())" ) > $TMPDIR/a.log 2>&1 &
+( time MPLBACKEND=agg timeout 300 $PY -c "exec(open('$TMPDIR/light.py').read())" ) > $TMPDIR/b.log 2>&1 &
+wait; cat $TMPDIR/a.log $TMPDIR/b.log; cd ../..; rm -rf entries/lohani-2022/__pycache__
+```
+
+```
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "c001",
+   "metadata": {},
+   "source": [
+    "# Lohani, Moberly et al. (2022): acetylcholine and calcium across the mouse neocortex\n",
+    "\n",
+    "Paper: Lohani S, Moberly AH, et al. Spatiotemporally heterogeneous coordination of cholinergietadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python"
+  }
+ },
+ "nbformat": 4,
+[... 22 more lines not kept]
+```
+
+**Agent**
+
+The new cells work: onset counts match the paper's table in all 10 sessions. The full clean run took 27 minutes last time, so I'm checking where that goes before starting it.
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json
+from datetime import datetime as D
+n=json.load(open('executed/lohani-2022/reproduce_lohani_2022.ipynb'))
+r=[]
+for i,c in enumerate(n['cells']):
+    e=c['metadata'].get('execution')
+    if e:
+        a,b=[D.fromisoformat(e[k].replace('Z','+00:00')) for k in ('iopub.execute_input','shell.execute_reply')]
+        r.append(((b-a).total_seconds(),i))
+print(sorted(r)[::-1][:12], sum(x for x,_ in r))
+E
+python - <<'E'
+import re
+P='entries/lohani-2022/README.md'; t=open(P).read()
+def rep(a,b):
+    global t; assert t.count(a)==1,a; t=t.replace(a,b)
+rep('''The outcomes marked as assumptions depend on a choice that the paper leaves open or that changed with the
+data. The main one is''','''Most outcomes marked as assumptions depend on a choice that the paper leaves open or that changed with the
+data. The first in the table is different. The claims file asks that the paper's brain mask match every movie,
+and one movie of 32 fails, because it has no data in part of right auditory cortex. The rule was relaxed after
+this was seen, to the pixels of a session's two movies together. Read strictly, that outcome would be not reproduced.
+
+For the other claims the main choice is''')
+rep('''so it is included, and every claim
+is also shown without it. The second is''','''so it is included, and every claim
+that uses it is also shown without it (the parcel link and the blood signal claim are decided on other sessions).
+Without it four outcomes would differ. The three marked claims on ACh (face movement raises ACh, ACh higher in
+frontal-motor areas, ACh correlations up with face) would be reproduced, and the one on calcium partially
+reproduced. The second choice is''')
+rep('''shifted; recordings deposited twice; epoch numbers and durations against''','''shifted; recordings deposited twice; onset counts, epoch numbers and epoch durations against''')
+rep('''which also fixes the frame offset between them.''','''which also fixes the frame offset between them and the length of the baseline filter.''')
+open(P,'w').write(t)
+P='entries/lohani-2022/entry.yaml'; t=open(P).read(); rep('runtime_minutes: 21','runtime_minutes: 28'); open(P,'w').write(t)
+E
+sed -n 34,70p entries/lohani-2022/README.md; time python tools/entry.py check entries/lohani-2022
+```
+
+```
+[(1385.118254, 90), (97.828667, 13), (37.410576, 101), (35.791976, 97), (24.56723, 1), (24.425773, 99), (18.691909, 8), (6.980136, 103), (4.649633, 5), (2.858327, 71), (2.490068, 30), (2.465951, 95)] 1650.834197
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
+
+Most outcomes marked as assumptions depend on a choice that the paper leaves open or that changed with the
+data. The first in the table is different. The claims file asks that the paper's brain mask match every movie,
+and one movie of 32 fails, because it has no data in part of right auditory cortex. The rule was relaxed after
+this was seen, to the pixels of a session's two movies together. Read strictly, that outcome would be not reproduced.
+
+For the other claims the main choice is the session grabAM07 11262019. The claims file leaves it out because it had no
+air-puff table. The draft now has one and the paper used the session, so it is included, and every claim
+that uses it is also shown without it (the parcel link and the blood signal claim are decided on other sessions).
+Without it four outcomes would differ. The three marked claims on ACh (face movement raises ACh, ACh higher in
+frontal-motor areas, ACh correlations up with face) would be reproduced, and the one on calcium partially
+reproduced. The second choice is the quiet period after the last run, which is left out because only
+then do the epochs match the paper's Supplemental Table 1; the published script keeps it.
+
+With 4 mice, one of them with a single epoch per state, several outcomes are undecided more than negative.
+This holds most for the ACh correlations with face movement.
+
+Checks made on the data: the paper's parcel masks against the files' masks, pixels and parcel traces; LED
+[... 13 more lines not kept]
+```
+
+**Agent**
+
+The hemodynamic rebuild (cell 90) takes 23 of the 27.5 minutes. A short profile of one session will show whether it can go faster without changing any numbers.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/prof.py <<'E'
+import time, os, numpy as np
+from concurrent.futures import ProcessPoolExecutor
+import meso as m
+t=m.assets(); url=t[t.kind.str.contains("vis")].url.iloc[0]
+f=m.open_nwb(url); d=f[m.RAW["ACh"]]; print(d.shape,d.dtype,d.chunks,d.compression)
+v1=m.stored_masks(f)[[m.canonical(x.decode()) for x in f["processing/ophys/ImageSegmentation/PlaneSegmentationAllenParcelsACh/area"][()]].index("L-VISp")]
+a,b=np.nonzero(v1); print(a.min(),a.max(),b.min(),b.max())
+r,c=np.meshgrid(np.arange(100,170),np.arange(40,110)); px=(r.ravel(),c.ravel())
+def cpu(): return sum(os.times()[:4])
+for w in (4,6,12):
+    with ProcessPoolExecutor(w) as pool:
+        t0=time.time(); jobs=[(url,m.RAW["Calcium"],s+w*2000,s+w*2000+190,px) for s in range(0,190*w*2,190)]
+        x=np.concatenate(list(pool.map(m._read_block,jobs))); dt=time.time()-t0
+    print(w,"workers",len(x),"frames",round(dt,1),"s ->",round(len(x)/dt),"frames/s; total cpu of children",round(os.times().children_user+os.times().children_system,1))
+x=np.random.default_rng(0).integers(1000,3000,(21500,4000)).astype(np.uint16)
+t0=time.time(); y=m.detrend(x); print("detrend",time.time()-t0)
+near=np.arange(81); c0=y[:,1000:]
+t0=time.time(); [m.spatial(y[:,near+i],c0[:,near+i],40) for i in range(3)]; print("spatial each",(time.time()-t0)/3)
+E
+cd entries/lohani-2022; timeout 100 ../../executed/lohani-2022/.venv/bin/python -c "exec(open('$TMPDIR/prof.py').read())"; cd ../..; rm -rf entries/lohani-2022/__pycache__
+```
+
+```
+(21502, 512, 512) uint16 (19, 512, 512) gzip
+163 220 47 96
+4 workers 1520 frames 5.5 s -> 279 frames/s; total cpu of children 7.5
+6 workers 2280 frames 5.5 s -> 416 frames/s; total cpu of children 19.4
+12 workers 0 frames 1.2 s -> 0 frames/s; total cpu of children 20.4
+detrend 2.183537244796753
+spatial each 0.04775031407674154
+```
+
+**Agent**
+
+Reading is limited by the network more than the CPU at 6 workers, so I'm testing whether more readers help. Block order is fixed, so the results can't change.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/prof2.py <<'E'
+import time, os, numpy as np, resource
+from concurrent.futures import ProcessPoolExecutor
+import meso as m
+t=m.assets(); url=t[t.kind.str.contains("vis")].url.iloc[0]
+r,c=np.meshgrid(np.arange(150,230),np.arange(40,110)); px=(r.ravel(),c.ravel()); s0=1900
+for w in (6,10,14):
+    with ProcessPoolExecutor(w) as pool:
+        t0=time.time(); jobs=[(url,m.RAW["Calcium"],s,s+190,px) for s in range(s0,s0+190*28,190)]; s0+=190*28
+        x=np.concatenate(list(pool.map(m._read_block,jobs))); dt=time.time()-t0
+    print(w,"workers",len(x),"frames",round(dt,1),"s ->",round(len(x)/dt),"frames/s; largest child MB",resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024)
+E
+cd entries/lohani-2022; timeout 100 ../../executed/lohani-2022/.venv/bin/python -c "exec(open('$TMPDIR/prof2.py').read())"; cd ../..; rm -rf entries/lohani-2022/__pycache__
+```
+
+```
+6 workers 5320 frames 10.5 s -> 507 frames/s; largest child MB 364
+10 workers 5320 frames 7.6 s -> 701 frames/s; largest child MB 435
+14 workers 5320 frames 7.3 s -> 730 frames/s; largest child MB 435
+```
+
+**Agent**
+
+Ten readers are about 40% faster within safe memory, so I'm using ten. The full clean run and the record edits don't depend on each other, so I'm doing them side by side.
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json
+P='entries/lohani-2022/reproduce_lohani_2022.ipynb'; n=json.load(open(P)); c=n['cells'][90]
+s=''.join(c['source']); assert s.count('ProcessPoolExecutor(6)')==1
+c['source']=s.replace('ProcessPoolExecutor(6)','ProcessPoolExecutor(10)').splitlines(keepends=True)
+json.dump(n,open(P,'w'),indent=1,ensure_ascii=False); open(P,'a').write('\n')
+E
+date -u; time python tools/entry.py all entries/lohani-2022 2>&1 | tail -20; date -u
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/rec.py <<'E'
+import yaml,os
+P='attempts/lohani-2022-02.yaml'; t=open(P).read(); d=yaml.safe_load(t)
+O={o['claim']:o for o in d['outcomes']}
+def rep(c,k,a,b,i=None):
+    v=O[c][k] if i is None else O[c][k][i]
+    assert v.count(a)==1,(c,a); v=v.replace(a,b)
+    if i is None: O[c][k]=v
+    else: O[c][k][i]=v
+c='fig3c-ach-sustained-face'
+rep(c,'notes','High against low has LSD p = 0.065 and paired t-test p = 0.076.','High against low has LSD p = 0.065 and paired t-test p = 0.076. Without grabAM07 11262019, and with nothing else changed, the LSD gives p = 0.048 with 3 mice and the outcome would be reproduced (paired t-test 0.070, partially reproduced).')
+rep(c,'deviations','Assumed, with the choices below.','Assumed, with the choices below; without it the outcome would be reproduced under the main reading (LSD p = 0.048).',1)
+rep('fig5-coupling-up-with-face','notes','With the last quiet period kept, 10 parcels.','With the last quiet period kept, 10 parcels under the claim\'s seed and three others, and 6 under the seed plus 3000.')
+c='s3-hemodynamic-correction'
+rep(c,'notes','Question for the paper\'s authors','The claim says the better removal is shown in GFP and mCherry control mice, which the paper\'s Supplemental Table 2 supports only in part. With 3 mice, pixel-wise against spatial has p = 0.107 for GFP after gratings, the mCherry ANOVA has p = 0.059, and only GFP after air puffs is significant (p = 0.015). This is asked of a reader. Question for the paper\'s authors')
+F=d['findings']
+F[5]['output']='finding-post-hoc-test'; assert 'LSD' in F[5]['statement']
+F[6]['output']='finding-filter-length'
+F[6]['statement']=("The Methods give a 100th order fir1 filter for the baseline of dF/F; the published preprocessing uses a filter length of 1000 "
+ "(Meso1P_MasterScript.m, line 27). The files' dF/F starts at raw frame 499, which fits the longer filter. A control ΔF/F rebuilt with fir1(1000, 0.001) equals "
+ "the files' control to about 1e-6, and one rebuilt with fir1(100, 0.001) differs from it by 0.002, about half of the signal's SD. The published code "
+ "(detrend_all_pixels.m) also subtracts each pixel's minimum before dividing by the baseline, which the Methods do not say. The files' ΔF/F does not show it, as about half of the control's values are below 0.")
+S="No change."
+R=[('allen-parcel-link','partially_reproduced','31 of 32 movies match; L-VISp is largest in 2 of 4 mice and a left visual parcel in 4 of 4 (cells 8, 10). Relaxing the mask rule was done after the failure was seen. The notebook and the record say so, and give the strict outcome. The README should say so.',
+   'The README now says that the rule was relaxed after the failure was seen, and gives the strict outcome. The README and the header no longer say that this claim is shown without grabAM07 11262019; its tests do not depend on that session.'),
+ ('fig2a-r2-differs-across-areas','reproduced','p = 1.9e-6 and 4.4e-6 (cell 18).',S),
+ ('fig2b-ap-gradient-inverted','reproduced','rho -0.716 and +0.575 (cell 21).',S),
+ ('fig2c-face-best-predictor-ach','reproduced','4 of 4 mice, p = 0.018 (cell 24).',S),
+ ('fig2c-face-best-predictor-calcium','reproduced','4 of 4 mice, one by 0.0001 (cell 27).',S),
+ ('s7-face-onset-transients','partially_reproduced','Calcium 0.918 is above tolerance (cell 32).',"No change of outcome. The onset counts are now printed beside the paper's Supplemental Table 1, and agree in all 10 sessions."),
+ ('s7-locomotion-onset-transients','partially_reproduced','ACh p = 0.068; calcium 1.961 is above tolerance (cell 35).',"No change of outcome. The onset counts are now printed beside the paper's Supplemental Table 1, and agree in all 10 sessions."),
+ ('s7-ach-transients-same-across-states','reproduced','Weak test, p = 0.868 (cell 39).',S),
+ ('s7-calcium-transients-largest-at-locomotion','partially_reproduced','4 of 4 mice, p = 0.084 (cell 42).',S),
+ ('s7-ap-gradient-transients','reproduced','ACh p = 0.003 and 3.5e-5; calcium p = 0.98 and 0.66 (cell 45). The claims file says the paper does not state which onsets. Supplemental Table 2 gives both.','No change. The question to a reader was added after round 1.'),
+ ('fig3c-ach-sustained-face','partially_reproduced','LSD p = 0.065, paired t p = 0.076 (cell 54). The main reading without grabAM07 11262019 gives LSD p = 0.048 and "reproduced". The record\'s notes and deviations for that claim, and cell 55, should also say this directly.',
+   'The conclusion, the summary, the README, the notes and the deviation now say it. The summary counted three outcomes that would differ without the session and now counts four.'),
+ ('fig3c-ach-locomotion-no-further-increase','reproduced','Weak test, LSD p = 0.367, and at least 0.140 in all 24 variants (cell 57).',S),
+ ('fig3c-calcium-sustained','not_reproduced','The order fails in grabAM07, 0.046 against 0.125 (cell 60).',S),
+ ('s7-ap-gradient-sustained','partially_reproduced','ACh p = 8.6e-6; calcium p = 0.063 (cell 63).',S),
+ ('fig3d-ach-frontal-above-visual','partially_reproduced','4 of 4 mice, p = 0.061 (cell 66).',S),
+ ('fig4a-ach-correlations-up-with-face','not_reproduced','Undecided, 0 of 253 pairs (cell 71). Maps are printed, but not compared with Supplemental Table 3, and this is disclosed.','No change. Supplemental Table 3 is still not available here.'),
+ ('fig4a-ach-correlations-down-with-locomotion','reproduced','158 pairs, 62% (cell 74).',S),
+ ('fig4b-calcium-correlations-up-with-face','reproduced','104 pairs, 41% (cell 77).',S),
+ ('fig4b-calcium-correlations-down-posterior','reproduced','38% of posterior against 5% of other pairs (cell 80).',S),
+ ('fig5-coupling-up-with-face','partially_reproduced','2 to 6 of 23 parcels (cell 84). "With the last quiet period kept it is 10" holds for the claim\'s seed and three others. Seed +3000 gives 6.','The conclusion and the notes now give both numbers.'),
+ ('fig5-coupling-down-frontal-with-locomotion','not_reproduced','No parcel passes; MOs corrected p = 0.51 (cell 87).',S),
+ ('s3-hemodynamic-correction','partially_reproduced','ACh p = 0.0048, calcium p = 0.037, 4 of 4 mice each (cell 92). The outcome could not exceed partial anyway, because the control mice are missing. There is no criterion. The statement also says better removal is "shown in GFP and mCherry control mice"; in the control mice, only the GFP air-puff comparison is significant (p = 0.015). The record does not mention this. Cell 91 says "only at an offset of 499 frames", but cell 90 tests only one frame earlier and one later.',
+   "The paper's values for the control mice are now printed, and the conclusion and the notes give them. The wording of the statement is asked in questions/lohani-2022.yaml. The rebuilt control is now compared at 20 offsets on either side of 499, and the text says what was tested."),
+ ('fig3b-ecog-desynchronization','blocked','data_missing. No such objects, sessions or mice (cell 97).',S),
+ ('fig3e-scopolamine-motor-not-visual','blocked','data_missing. No such objects, sessions or mice (cell 97).',S),
+ ('s2-ach-sensor-validation','blocked','data_missing. No such objects, sessions or mice (cell 97).',S),
+ ('s8-cholinergic-axons','blocked','data_missing. No such objects, sessions or mice (cell 97).',S)]
+assert sorted(r[0] for r in R)==sorted(O) and all(O[r[0]]['outcome']==r[1] for r in R)
+assert len(d['verifications'])==1
+d['verifications'].append({'date':'2026-12-30','kind':'agent','by':d['verifications'][0]['by'],
+ 'reviewed':("Round 2. The full executed notebook after the round-1 revision, with its conclusions and summary, the helper module meso.py, the README, the claims file, this record and "
+  "the paper's text and supplement. The verifier did not re-run the notebook or any helper. Its report is transcripts/lohani-2022/verifier-2-report.md. It agreed with all 26 outcomes and found "
+  "the assumptions stated and reasonable. No finding is rated critical and it would not raise any to it, so the round has no findings to record. It found the severities given to findings 1, 2, 3, 4 and 9 reasonable. "
+  "It said that the cells named by findings 6 and 7 do not show all they state. In reply, finding 6 now names the cell on the post hoc test, which prints all three p-values, and finding 7 names a new cell that "
+  "rebuilds the control with both filter lengths and shows the values below 0. It also said that the claims file's statement that grabAM07 11262019 has no air-puff table is out of date, which is now asked of a reader. "
+  "It noted that round 1 has agrees false with outcome blocked for s3-hemodynamic-correction, and that the reason there makes its objection clear; that entry is left as it was given. "
+  "The cell numbers are those of the notebook it reviewed. Six cells were added after cell 106, so only the summary (cell 107, now 113) moved."),
+ 'results':[{'claim':a,'agrees':True,'outcome':b,'reason':c_,'response':e} for a,b,c_,e in R]})
+out=yaml.safe_dump(d,sort_keys=False,allow_unicode=True,width=110)
+open(P+'.new','w').write(out); os.replace(P+'.new',P)
+Q='questions/lohani-2022.yaml'; q=open(Q).read().rstrip('\n')+'''
+- claim: s3-hemodynamic-correction
+  asked: '2026-12-30'
+  question: The statement says that the better removal is "shown in GFP and mCherry control mice". Supplemental
+    Table 2 does not show it for the visual response of either signal in these mice. Should the statement say in
+    which mice and for which signals the paper's tests support it?
+  passage: Supplemental Table 2, Fig. S3d (GFP after gratings, pixelwise against spatial p = 0.107), Fig. S3e (mCherry
+    after gratings, F(2,4) = 6.270, p = 0.059, no post hoc tests) and Fig. S3n (GFP after air puffs, pixelwise against
+    spatial p = 0.015), n = 3 mice each; Results, Dual-color mesoscopic ACh and calcium imaging, paragraph 1, "This
+    method outperformed conventional pixel-wise regression".
+  why: Reported by the verifier in round 2. An attempt with the control mice would test a statement that the paper's
+    own tests support only for GFP after air puffs. The control mice are not in the dandiset, so the outcome here would
+    not change.
+- claim: fig3c-ach-sustained-face
+  asked: '2026-12-30'
+  question: The method choices at the head of the claims file leave out the session grabAM07 11262019, because it has
+    no air-puff table. The paper analysed this session, and the draft of the dandiset now has the table. Should
+    the session be part of the set for every claim?
+  passage: Supplemental Table 1, "Total duration(s) of sustained epochs", mouse 3, session 3, 27.90 s, and 1 epoch, which
+    are the values found in this session; its transient tables give it 30 locomotion and 4 high face epochs.
+  why: Reported by the verifier in round 2. The attempt includes the session as an assumption. Without it four outcomes
+    would differ. fig3c-ach-sustained-face, fig3d-ach-frontal-above-visual and fig4a-ach-correlations-up-with-face would
+    be reproduced, and fig3c-calcium-sustained partially reproduced.
+'''
+q=q.replace("(author revision after verifier round 1, 2026-12-30)","(author revisions after verifier rounds 1 and 2, 2026-12-30)")
+yaml.safe_load(q); open(Q,'w').write(q)
+E
+cp attempts/lohani-2022-02.yaml questions/lohani-2022.yaml $TMPDIR/
+python - <<'E'
+import yaml
+t=open('attempts/lohani-2022-02.yaml').read(); print('round trip same style:',yaml.safe_dump(yaml.safe_load(t),sort_keys=False,allow_unicode=True,width=110)==t)
+E
+python $TMPDIR/rec.py && diff $TMPDIR/lohani-2022-02.yaml attempts/lohani-2022-02.yaml | head -90; head -5 questions/lohani-2022.yaml; grep -n "—\|rather" attempts/lohani-2022-02.yaml questions/lohani-2022.yaml entries/lohani-2022/README.md entries/lohani-2022/reproduce_lohani_2022.ipynb
+```
+
+```
+Wed Dec 30 14:27:34 UTC 2026
+Installed kernelspec registry-lohani-2022 in executed/lohani-2022/.venv/share/jupyter/kernels/registry-lohani-2022
+0 error(s)
+pass  reproduce_lohani_2022.ipynb  (1025 s)
+
+real	17m26.741s
+user	36m28.289s
+sys	8m32.827s
+Wed Dec 30 14:45:01 UTC 2026
+```
+
+```
+Exit code 1
+round trip same style: False
+24,25c24,25
+< - what: The paper's Allen parcel masks and names (parcells_updated121519.mat) and brain mask (brainMask.mat),
+<     read by the notebook to name the areas; and the analysis procedures and parameters (states, onsets, cross-correlation,
+---
+> - what: The paper's Allen parcel masks and names (parcells_updated121519.mat) and brain mask (brainMask.mat), read
+>     by the notebook to name the areas; and the analysis procedures and parameters (states, onsets, cross-correlation,
+34,49c34,49
+<   notes: The code's masks fit the files' pixels under a rotation by 180 degrees only (best other orientation
+<     98.18%), and the files' own parcel masks are the same. 31 of 32 movies match brainMask.mat at 100%. The
+<     calcium movie of grabAM08 11232019-spont matches at 99.60%, below the criterion's 99.9%, because 263 pixels
+<     in right auditory cortex have no data. With the pixels of a session's two movies taken together, 16 of
+<     16 sessions match. Left VISp has the largest response to gratings in 2 of 4 mice (grabAM05, grabAM06; second
+<     in the other two), a left visual parcel in 4 of 4, and left VISp exceeds right VISp in 4 of 4. Read strictly,
+<     with each movie matched alone, the outcome would be not reproduced. The gap is in the right hemisphere
+<     and the dependent claims use the left, so they are tested.
+<   deviations:
+<   - Assumed that the mask criterion applies to the pixels of a session's blue and green movies together. The
+<     criterion asks for a match in the blue and green movies of every session, and one movie fails it, by a
+[... 77 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import yaml,os
+T=os.environ['TMPDIR']; o=open(T+'/lohani-2022-02.yaml').read(); P='attempts/lohani-2022-02.yaml'; d=yaml.safe_load(open(P))
+best=[w for w in range(80,131) if yaml.safe_dump(yaml.safe_load(o),sort_keys=False,allow_unicode=True,width=w)==o]
+print('widths',best)
+w=best[0] if best else min(range(90,131),key=lambda w:sum(a!=b for a,b in zip(yaml.safe_dump(yaml.safe_load(o),sort_keys=False,allow_unicode=True,width=w).split('\n'),o.split('\n'))))
+open(P,'w').write(yaml.safe_dump(d,sort_keys=False,allow_unicode=True,width=w)); print(w)
+E
+diff $TMPDIR/lohani-2022-02.yaml attempts/lohani-2022-02.yaml | head -120
+python - <<'E'
+import json,re,os,difflib
+n=json.load(open('executed/lohani-2022/reproduce_lohani_2022.ipynb'))
+out=lambda c:''.join(''.join(o.get('text',[])) for o in c.get('outputs',[]))
+for i in (51,90,92,105,108,111):
+    print('####',i,n['cells'][i]['metadata'].get('tags')); print('\n'.join(l[:420] for l in out(n['cells'][i]).split('\n') if l.strip())[-3300:])
+print([i for i,c in enumerate(n['cells']) if any(o['output_type']=='error' for o in c.get('outputs',[]))])
+E
+grep -n "def .*hash" -A28 tools/entry.py | head -60
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import re,os
+t=open('transcripts/lohani-2022/verifier-2.md').read(); print(len(t)); 
+E
+python - <<'E'
+# numbers cited in the conclusions against the new outputs
+import json,re
+n=json.load(open('executed/lohani-2022/reproduce_lohani_2022.ipynb'))['cells']
+allout='\n'.join(''.join(''.join(o.get('text',[]))for o in c.get('outputs',[])) for c in n)
+for i,c in enumerate(n):
+    s=''.join(c['source'])
+    if c['cell_type']=='markdown' and ('**Result' in s or i in (6,16,37,49,52,91,106,109,112)):
+        miss=[x for x in set(re.findall(r'\d+\.\d+(?:e-\d+)?',s)) if x not in allout]
+        print(i,miss)
+E
+```
+
+```
+widths [105]
+105
+185,190c185,192
+<     = 0.044. High against low has LSD p = 0.065 and paired t-test p = 0.076. With the LSD, 2 of 12 combinations
+<     of puffs, last quiet period and averaging with 4 mice and 9 of 12 with 3 mice (without grabAM07 11262019)
+<     give reproduced; the others give partially reproduced. The two with 4 mice keep the quiet period after
+<     the last run. With the paired t-test all 24 give partially reproduced. Question for the paper's authors,
+<     in the findings. Was the quiet period after the last run left out, as Supplemental Table 1 implies, and
+<     how were epochs averaged? That the post hoc test in the criterion is not the paper's is asked of a reader.
+---
+>     = 0.044. High against low has LSD p = 0.065 and paired t-test p = 0.076. Without grabAM07 11262019, and
+>     with nothing else changed, the LSD gives p = 0.048 with 3 mice and the outcome would be reproduced (paired
+>     t-test 0.070, partially reproduced). With the LSD, 2 of 12 combinations of puffs, last quiet period and
+>     averaging with 4 mice and 9 of 12 with 3 mice (without grabAM07 11262019) give reproduced; the others give
+>     partially reproduced. The two with 4 mice keep the quiet period after the last run. With the paired t-test
+>     all 24 give partially reproduced. Question for the paper's authors, in the findings. Was the quiet period
+>     after the last run left out, as Supplemental Table 1 implies, and how were epochs averaged? That the post
+>     hoc test in the criterion is not the paper's is asked of a reader.
+195c197,198
+<     s of matched epochs, 30 locomotion onsets, as found here). Assumed, with the choices below.
+[... 206 more lines not kept]
+```
+
+```
+37355
+6 []
+11 ['99.60']
+16 []
+19 ['4.4e-6', '6.1e-6', '1.9e-6', '1.4e-6']
+22 ['0.871']
+25 []
+28 []
+33 []
+36 ['1.61', '3.44']
+40 []
+43 []
+46 ['3.5e-5']
+49 []
+52 []
+55 []
+58 []
+61 []
+64 ['8.6e-6']
+67 []
 [... 11 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/001172-lohani-2022; grep -n "^# --- \|^def ridge\|^def cv_r2" meso.py; sed -n 1,39p meso.py
-```
-
-```
-112:# --- streaming chunks ----------------------------------------------------------------------------
-167:# --- parcels -------------------------------------------------------------------------------------
-216:# --- one session ---------------------------------------------------------------------------------
-301:# --- locomotion change points (wheel_changepoints.m) ---------------------------------------------
-353:# --- face state change points (changepoints.m) ----------------------------------------------------
-391:# --- sustained states (getSustainedStates.m) and face onsets (extractFacePupilTStamps.m) ----------
-541:# --- correlations ----------------------------------------------------------------------------------
-588:# --- regression (ridgeMML) -------------------------------------------------------------------------
-593:def ridge_mml_fit(X, Y):
-611:def cv_r2(X, Y, folds=10):
-"""Loading and measures for dandiset 001172 (Lohani, Moberly et al. 2022, Nature Neuroscience).
-
-The dandiset holds dual-colour mesoscopic imaging of ACh3.0 (blue excitation, green emission) and
-jRCaMP1b (green excitation, red emission) with a 395 nm control channel, face video (FaceMap
-output), pupil area, wheel speed and TTL pulses, from 4 mice (grabAM05 to grabAM08).
-
-Everything is streamed from the archive. The blue and green ΔF/F movies (256 x 256 pixels, float64,
-gzip, one chunk per 19 frames) are read chunk by chunk with parallel HTTP range requests and reduced
-to parcel means as they arrive; no movie is held in memory.
-
-[... 30 more lines not kept]
-```
-
-**Agent**
-
-Now edit the helper docstring and add a loader for the paper's per-mouse R² values.
-
-**Agent calls Bash**
-
-```bash
-cd entries/001172-lohani-2022 && python - <<'EOF'
-p='meso.py'; s=open(p).read()
-old='''  code for this step is not in the repository, so the design (signed or absolute wheel speed, no
-  lags) is a choice too; the notebook uses |WheelSpeed| (the stored series is signed; the paper's
-  predictor is "locomotion speed") and shows the signed series as a variant.'''
-new='''  code for this step is not in the repository, so the design (no lags) is a choice too. The wheel
-  predictor is the signed WheelSpeed, as the Methods define speed ("a differential of distance")
-  and `wheel_changepoints.m` computes it (`db1SpeedMpS`, signed); |WheelSpeed| is a variant. The
-  paper's own per-mouse R2 values are in the code's `Figure2Regression/Fig2RawData.mat`
-  (`paper_r2`).'''
-assert old in s; s=s.replace(old,new)
-s=s.replace('''BRAINMASK_FILE = "PreProcessingCode/Functions/parcellation/AllenParcellationLan/allanParcellationTiffs/brainMask.mat"''','''BRAINMASK_FILE = "PreProcessingCode/Functions/parcellation/AllenParcellationLan/allanParcellationTiffs/brainMask.mat"
-FIG2_FILE = "Figure2Regression/Fig2RawData.mat"''')
-old='''# --- regression (ridgeMML) ----'''
-add='''def paper_r2():
-    """The paper's per-mouse cross-validated R2 from the code's `Fig2RawData.mat` (6 mice x 52
-    parcels, in the order of `parcells_new.names` without ACA and PL; MakeFig2.m reads it).
-
-    Returns {colour: {model: array (6, 23)}} for the left parcels, in the order of AP_ORDER, with
-    colour "ach" (the file's grabs_*) or "ca" (rcamp_*) and model full, face, pupil, wheel, noFace,
-    noPupil or noWheel. The file does not name the mice of its rows."""
-    d = _get_mat(FIG2_FILE)
-    names = [str(n) for n in d["parcells_new"].names][:52]
-    canon = {a.lower(): a for a in AP_ORDER + LEFT_OUT}
-    col = {}
-    for i, n in enumerate(names):
-        hemi, area = n.split("-", 1)
-        area = canon[area.lower().replace("vls", "vis")]
-        if hemi == "L" and area in AP_ORDER:
-            col[area] = i
-    idx = [col[a] for a in AP_ORDER]
-    out = {}
-    for colour, prefix in (("ach", "grabs"), ("ca", "rcamp")):
-        out[colour] = {m: np.asarray(d[f"{prefix}_xls_{m}"], float)[:, idx]
-                       for m in ("full", "face", "pupil", "wheel", "noFace", "noPupil", "noWheel")}
-    return out
-
-
-'''
-assert old in s; s=s.replace(old, add+old,1)
-open(p,'w').write(s)
-EOF
-grep -n "Fig2RawData\|mice x" meso.py | head
-```
-
-```
-/bin/bash: line 43: cd: entries/001172-lohani-2022: No such file or directory
-```
-
-**Agent calls Bash**
-
-```bash
-pwd
-```
-
-```
-entries/001172-lohani-2022
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-p='meso.py'; s=open(p).read()
-old='''  code for this step is not in the repository, so the design (signed or absolute wheel speed, no
-  lags) is a choice too; the notebook uses |WheelSpeed| (the stored series is signed; the paper's
-  predictor is "locomotion speed") and shows the signed series as a variant.'''
-new='''  code for this step is not in the repository, so the design (no lags) is a choice too. The wheel
-  predictor is the signed WheelSpeed, as the Methods define speed ("a differential of distance")
-  and `wheel_changepoints.m` computes it (`db1SpeedMpS`, signed); |WheelSpeed| is a variant. The
-  paper's own per-mouse R2 values are in the code's `Figure2Regression/Fig2RawData.mat`
-  (`paper_r2`).'''
-assert old in s; s=s.replace(old,new)
-s=s.replace('''BRAINMASK_FILE = "PreProcessingCode/Functions/parcellation/AllenParcellationLan/allanParcellationTiffs/brainMask.mat"''','''BRAINMASK_FILE = "PreProcessingCode/Functions/parcellation/AllenParcellationLan/allanParcellationTiffs/brainMask.mat"
-FIG2_FILE = "Figure2Regression/Fig2RawData.mat"''')
-old='''# --- regression (ridgeMML) ----'''
-add='''def paper_r2():
-    """The paper's per-mouse cross-validated R2 from the code's `Fig2RawData.mat` (6 mice x 52
-    parcels, in the order of `parcells_new.names` without ACA and PL; MakeFig2.m reads it).
-
-    Returns {colour: {model: array (6, 23)}} for the left parcels, in the order of AP_ORDER, with
-    colour "ach" (the file's grabs_*) or "ca" (rcamp_*) and model full, face, pupil, wheel, noFace,
-    noPupil or noWheel. The file does not name the mice of its rows."""
-    d = _get_mat(FIG2_FILE)
-    names = [str(n) for n in d["parcells_new"].names][:52]
-    canon = {a.lower(): a for a in AP_ORDER + LEFT_OUT}
-    col = {}
-    for i, n in enumerate(names):
-        hemi, area = n.split("-", 1)
-        area = canon[area.lower().replace("vls", "vis")]
-        if hemi == "L" and area in AP_ORDER:
-            col[area] = i
-    idx = [col[a] for a in AP_ORDER]
-    out = {}
-    for colour, prefix in (("ach", "grabs"), ("ca", "rcamp")):
-        out[colour] = {m: np.asarray(d[f"{prefix}_xls_{m}"], float)[:, idx]
-                       for m in ("full", "face", "pupil", "wheel", "noFace", "noPupil", "noWheel")}
-    return out
-
-
-'''
-assert old in s; s=s.replace(old, add+old,1)
-open(p,'w').write(s)
-EOF
-cd $TMPDIR && uv pip install -q --python v/bin/python requests && v/bin/python -c "
-import sys; sys.modules['remfile']=type(sys)('remfile'); 
-" ; v/bin/python - <<'EOF'
-import scipy.io as sio, numpy as np, io
-exec(open('entries/001172-lohani-2022/meso.py').read().split('from dandi')[0].replace('import remfile',''))
-AP=["MOs", "MOp", "SSp-m", "SSp-ul", "SSp-n", "SSp-ll", "SSp-un", "SSp-tr", "SSp-bfd", "SSs","PTLp", "VISam", "AUD", "RSPagl", "RSPd", "VISal", "VISpm", "TEa", "VISli", "VISl", "VISp","VISpor", "VISpl"]
-EOF
-```
-
-```
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && v/bin/python - <<'EOF'
-import scipy.io as sio, numpy as np, re, io
-src=open('entries/001172-lohani-2022/meso.py').read()
-ns={'np':np,'sio':sio}
-for name in ['AP_ORDER','LEFT_OUT']:
-    exec(re.search(rf'^{name} = .*?\]\n', src, re.S|re.M).group(0), ns)
-fn=re.search(r'^def paper_r2.*?return out\n', src, re.S|re.M).group(0)
-ns['FIG2_FILE']='x'; ns['_get_mat']=lambda p: sio.loadmat('Fig2RawData.mat',squeeze_me=True,struct_as_record=False)
-exec(fn, ns); r=ns['paper_r2']()
-for c in r:
-    f=r[c]
-    print(c,'nan',np.isnan(f['full']).sum(1))
-    for m in ('face','pupil','wheel'): print(' ',m,np.nanmean(np.clip(f[m],0,None),1).round(4))
-    for m in ('Face','Pupil','Wheel'): print('  d',m,(np.nanmean(np.clip(f['full'],0,None),1)-np.nanmean(np.clip(f['no'+m],0,None),1)).round(4))
-EOF
-```
-
-```
-ach nan [0 0 0 0 0 0]
-  face [0.069  0.1034 0.046  0.126  0.1216 0.035 ]
-  pupil [0.     0.0003 0.     0.0097 0.0003 0.    ]
-  wheel [0.0014 0.0041 0.0129 0.0581 0.     0.0009]
-  d Face [0.0634 0.1875 0.0769 0.0699 0.0418 0.0853]
-  d Pupil [ 0.0094  0.0394  0.0169  0.0051 -0.0028  0.0305]
-  d Wheel [ 0.0029  0.0078  0.0054  0.0038 -0.0092  0.0036]
-ca nan [0 0 0 0 0 0]
-  face [0.0758 0.1253 0.0783 0.1794 0.075  0.0697]
-  pupil [0.0008 0.0264 0.     0.0109 0.0239 0.0188]
-  wheel [0.0246 0.077  0.0781 0.1306 0.0124 0.0347]
-  d Face [0.023  0.0842 0.0644 0.0912 0.0038 0.0487]
-  d Pupil [ 0.026   0.0055  0.0236  0.0426 -0.0002  0.0147]
-  d Wheel [ 0.0136  0.0241  0.0256  0.0051 -0.0025 -0.0004]
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001172-lohani-2022 && python - <<'EOF'
+(python tools/entry.py all entries/lohani-2022 2>&1 | tail -5) & 
+python - <<'E' &
 import json
-p='reproduce_lohani_2022.ipynb'; nb=json.load(open(p)); C=nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def put(i,s): C[i]['source']=s.splitlines(keepends=True)
-def rep(i,a,b):
-    s=src(i); assert a in s,(i,a); put(i,s.replace(a,b))
-# cell 26: signed main
-rep(26,'''rng_reg = np.random.default_rng(2022)
-rng_signed = np.random.default_rng(2023)''','''rng_reg = np.random.default_rng(2023)
-rng_abs = np.random.default_rng(2022)''')
-rep(26,'''    X = np.column_stack([face, pupil, np.abs(wheel)])
-    Xv = np.column_stack([face, pupil, wheel])''','''    X = np.column_stack([face, pupil, wheel])
-    Xv = np.column_stack([face, pupil, np.abs(wheel)])''')
-rep(26,'''        # variant: signed wheel speed, as stored
-        row["full_signed"] = meso.cv_r2(Xv, Y)
-        row["single_wheel_signed"] = meso.cv_r2(Xv[:, [26]], Y)
-        for name, c in cols.items():
-            Xs = Xv.copy()
-            Xs[:, c] = Xs[rng_signed.permutation(len(Xs))][:, c]
-            row[f"delta_{name}_signed"] = row["full_signed"] - meso.cv_r2(Xs, Y)''','''        # variant: |speed| as the wheel predictor
-        row["full_abs"] = meso.cv_r2(Xv, Y)
-        row["single_wheel_abs"] = meso.cv_r2(Xv[:, [26]], Y)
-        for name, c in cols.items():
-            Xs = Xv.copy()
-            Xs[:, c] = Xs[rng_abs.permutation(len(Xs))][:, c]
-            row[f"delta_{name}_abs"] = row["full_abs"] - meso.cv_r2(Xs, Y)''')
-s=src(32)
-s=s.replace('signed_wheel=False','abs_wheel=False').replace('if signed_wheel and','if abs_wheel and').replace('key += "_signed"','key += "_abs"').replace('variable_table(colour, prefix, signed_wheel)','variable_table(colour, prefix, abs_wheel)').replace("{'; wheel is signed speed' if signed_wheel else ''}","{'; wheel is |speed|' if abs_wheel else ''}")
-assert 'signed' not in s, s
-put(32,s)
-put(36,'''Variant: the wheel predictor as |speed| (backward turns counted as running forward). The
-single-variable and unique-contribution tables are repeated with it in place of the signed speed
-(the face and pupil single-variable models do not change).''')
-s=src(37).replace('judge_variables(c, signed_wheel=True)','judge_variables(c, abs_wheel=True)').replace('"full_signed"','"full_abs"').replace('with signed speed','with |speed|').replace('mean R2 change from |speed|','mean R2 change from signed speed')
-put(37,s)
-open(p,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+'\n')
-EOF
-python -c "
-import json;nb=json.load(open('reproduce_lohani_2022.ipynb'))
-for i in [26,32,37]: print(''.join(nb['cells'][i]['source']))" | grep -n "abs\|signed"; head -c 300 reproduce_lohani_2022.ipynb; git diff --stat
+old=open('/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/eb9f01fa-cbe4-40f7-9a06-b47c0caffb2f/tool-results/blwqxtlfo.txt').read()
+n=json.load(open('executed/lohani-2022/reproduce_lohani_2022.ipynb'))['cells']
+for i in (3,8,54,60,66,69,71,84,92,95,105):
+    L=[l for o in n[i]['outputs'] for l in ''.join(o.get('text',[])).split('\n') if l.strip()]
+    print(i,len(L),'lines; not in earlier (truncated) copy:',[l[:110] for l in L if l not in old][:3], sum(l not in old for l in L))
+E
+wait
+python - <<'E'
+import yaml,collections
+d=yaml.safe_load(open('attempts/lohani-2022-02.yaml'))
+print(collections.Counter(o['outcome'] for o in d['outcomes']), len(d['verifications'][1]['results']), [f.get('output') for f in d['findings']], any('proposed' in o for o in d['outcomes']))
+print(len(yaml.safe_load(open('questions/lohani-2022.yaml'))['questions']))
+E
+ls -a entries/lohani-2022; date -u
 ```
 
 ```
-Traceback (most recent call last):
-  File "<stdin>", line 29, in <module>
-AssertionError: def variable_table(colour, prefix, abs_wheel=False):
-    rows = {}
-    for name in ("face_pc1", "pupil", "wheel"):
-        key = f"{prefix}_{name}"
-        if abs_wheel and (prefix == "delta" or name == "wheel"):
-            key += "_abs"
-        rows[name] = per_mouse(colour, key, clip=(prefix == "single")).mean()
-    return pd.DataFrame(rows)
-
-def friedman_exact_p(values):
-    """Exact p of Friedman's test without ties, enumerating every assignment of ranks within blocks."""
-    n, k = values.shape
-    def stat(R):
-        return 12 / (n * k * (k + 1)) * (R.sum(0) ** 2).sum() - 3 * n * (k + 1)
-    obs = stat(stats.rankdata(values, axis=1))
-    perms = np.array(list(itertools.permutations(range(1, k + 1))))
-    hits = [stat(perms[list(c)]) >= obs - 1e-9 for c in itertools.product(range(len(perms)), repeat=n)]
-    return float(np.mean(hits))
-[... 45 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/ed1.py <<'EOF'
-import nbformat
-p='reproduce_lohani_2022.ipynb'; nb=nbformat.read(p, as_version=4); C=nb.cells
-def rep(i,a,b):
-    assert a in C[i].source,(i,a); C[i].source=C[i].source.replace(a,b)
-rep(26,'''rng_reg = np.random.default_rng(2022)
-rng_signed = np.random.default_rng(2023)''','''rng_reg = np.random.default_rng(2023)
-rng_abs = np.random.default_rng(2022)''')
-rep(26,'''    X = np.column_stack([face, pupil, np.abs(wheel)])
-    Xv = np.column_stack([face, pupil, wheel])''','''    X = np.column_stack([face, pupil, wheel])
-    Xv = np.column_stack([face, pupil, np.abs(wheel)])''')
-rep(26,'''        # variant: signed wheel speed, as stored
-        row["full_signed"] = meso.cv_r2(Xv, Y)
-        row["single_wheel_signed"] = meso.cv_r2(Xv[:, [26]], Y)
-        for name, c in cols.items():
-            Xs = Xv.copy()
-            Xs[:, c] = Xs[rng_signed.permutation(len(Xs))][:, c]
-            row[f"delta_{name}_signed"] = row["full_signed"] - meso.cv_r2(Xs, Y)''','''        # variant: |speed| as the wheel predictor
-        row["full_abs"] = meso.cv_r2(Xv, Y)
-        row["single_wheel_abs"] = meso.cv_r2(Xv[:, [26]], Y)
-        for name, c in cols.items():
-            Xs = Xv.copy()
-            Xs[:, c] = Xs[rng_abs.permutation(len(Xs))][:, c]
-            row[f"delta_{name}_abs"] = row["full_abs"] - meso.cv_r2(Xs, Y)''')
-s=C[32].source
-s=s.replace('signed_wheel=False','abs_wheel=False').replace('if signed_wheel and','if abs_wheel and').replace('key += "_signed"','key += "_abs"').replace('variable_table(colour, prefix, signed_wheel)','variable_table(colour, prefix, abs_wheel)').replace("{'; wheel is signed speed' if signed_wheel else ''}","{'; wheel is |speed|' if abs_wheel else ''}")
-assert 'signed_wheel' not in s
-C[32].source=s
-C[36].source='''Variant: the wheel predictor as |speed| (backward turns counted as running forward). The
-single-variable and unique-contribution tables are repeated with it in place of the signed speed
-(the face and pupil single-variable models do not change).'''
-C[37].source=C[37].source.replace('judge_variables(c, signed_wheel=True)','judge_variables(c, abs_wheel=True)').replace('"full_signed"','"full_abs"').replace('with signed speed','with |speed|').replace('mean R2 change from |speed|','mean R2 change from signed speed')
-nbformat.write(nb,p)
-EOF
-python $TMPDIR/ed1.py && git diff --stat && python -c "
-import nbformat;nb=nbformat.read('reproduce_lohani_2022.ipynb',4)
-for i in [26,32,37]: print(nb.cells[i].source)" | grep -n "abs\|signed"
-```
-
-```
-entries/001172-lohani-2022/meso.py                 | 33 +++++++++-
- .../001172-lohani-2022/reproduce_lohani_2022.ipynb | 76 +++++++++++-----------
- 2 files changed, 68 insertions(+), 41 deletions(-)
-2:rng_abs = np.random.default_rng(2022)
-11:    Xv = np.column_stack([face, pupil, np.abs(wheel)])
-23:        row["full_abs"] = meso.cv_r2(Xv, Y)
-24:        row["single_wheel_abs"] = meso.cv_r2(Xv[:, [26]], Y)
-27:            Xs[:, c] = Xs[rng_abs.permutation(len(Xs))][:, c]
-28:            row[f"delta_{name}_abs"] = row["full_abs"] - meso.cv_r2(Xs, Y)
-44:def variable_table(colour, prefix, abs_wheel=False):
-48:        if abs_wheel and (prefix == "delta" or name == "wheel"):
-49:            key += "_abs"
-63:def judge_variables(colour, abs_wheel=False):
-65:        tab = variable_table(colour, prefix, abs_wheel)
-69:              f"{'; wheel is |speed|' if abs_wheel else ''}):")
-76:                  f"(margin per mouse {(tab.face_pc1 - tab[other]).round(3).to_dict()}); signed-rank p = {w.pvalue:.3f}")
-79:    judge_variables(c, abs_wheel=True)
-80:    fa = per_mouse(c, "full_abs")
-84:          f"mean R2 change from signed speed {(fa - full[c]).values.mean():.4f}\n")
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 92,112p meso.py
-```
-
-```
-"grabAM07": "11232019-vis-stim", "grabAM08": "11232019-vis-stim"}
-
-
-def asset_path(mouse, session):
-    return f"sub-{mouse}/sub-{mouse}_ses-{session}_behavior+image+ophys.nwb"
-
-
-_URLS = {}
-
-
-def asset_url(path):
-    if path not in _URLS:
-        with DandiAPIClient() as client:
-            ds = client.get_dandiset(DANDISET_ID, DANDISET_VERSION)
-            _URLS[path] = ds.get_asset_by_path(path).get_content_url(follow_redirects=1, strip_query=True)
-    return _URLS[path]
-
-
-def open_nwb(path):
-    url = asset_url(path)
-[... 1 more lines not kept]
-```
-
-**Agent**
-
-Now add the new cells (archive session list, comparison with the paper's own R² values) and fix the text cells that don't depend on new numbers.
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/ed2.py <<'EOF'
-import nbformat
-from nbformat.v4 import new_code_cell, new_markdown_cell
-p='reproduce_lohani_2022.ipynb'; nb=nbformat.read(p, as_version=4); C=nb.cells
-def rep(i,a,b):
-    assert a in C[i].source,(i,a); C[i].source=C[i].source.replace(a,b)
-assert C[38].source.startswith('**Result (variant'), C[38].source[:40]
-cmp_md = new_markdown_cell('''Comparison with the paper's own per-mouse values. The code repository holds
-`Figure2Regression/Fig2RawData.mat`, which `MakeFig2.m` plots: cross-validated R2 for 6 mice and
-every parcel, for the full model, each single variable and the model without each variable. The
-file does not name the mice of its rows, so the rows are matched to the mice here by the full-model
-R2 across the 23 left parcels. The paper's unique contribution is the mean full-model R2 minus the
-mean R2 without the variable (negatives set to 0 before averaging, as `MakeFig2.m` does); here it is
-the drop when the variable is shuffled, averaged over parcels.''')
-cmp_code = new_code_cell('''paper = meso.paper_r2()
-rows = [f"row{i + 1}" for i in range(6)]
-P = {c: {k: pd.DataFrame(v.T, index=meso.AP_ORDER, columns=rows).loc[left_areas] for k, v in paper[c].items()}
-     for c in paper}
-print("Spearman correlation across the 23 left parcels of full-model R2, this attempt (rows) against the file's rows:")
-for c in ("ach", "ca"):
-    corr = pd.DataFrame({r: [stats.spearmanr(full[c][m], P[c]["full"][r])[0] for m in MICE] for r in rows}, index=MICE)
-    print(f"{c}:\\n{corr.round(2).to_string()}")
-    print(f"  best row per mouse {corr.idxmax(axis=1).to_dict()}; mean full R2 here {full[c].mean().round(3).to_dict()}; "
-          f"in the file {P[c]['full'].mean().round(3).to_dict()}")
-
-def paper_variable_table(c, kind):
-    pos = {k: v.clip(lower=0).mean() for k, v in P[c].items()}
-    if kind == "single":
-        return pd.DataFrame({"face_pc1": pos["face"], "pupil": pos["pupil"], "wheel": pos["wheel"]})
-    return pd.DataFrame({"face_pc1": pos["full"] - pos["noFace"], "pupil": pos["full"] - pos["noPupil"],
-                         "wheel": pos["full"] - pos["noWheel"]})
-
-for c in ("ach", "ca"):
-    for kind in ("single", "delta"):
-        tab = paper_variable_table(c, kind)
-        fr = stats.friedmanchisquare(*tab.values.T)
-        print(f"\\nthe file's {c} {kind} R2 (mean over 23 left parcels), 6 mice:\\n{tab.round(4).to_string()}")
-        print(f"  best variable per row {tab.idxmax(axis=1).to_dict()}; face_pc1 best in {(tab.idxmax(axis=1) == 'face_pc1').sum()} of 6; "
-              f"Friedman p = {fr.pvalue:.3g}")
-    print(f"\\nwheel single-variable R2 per mouse here, {c}: signed {variable_table(c, 'single').wheel.round(4).to_dict()}, "
-          f"|speed| {variable_table(c, 'single', abs_wheel=True).wheel.round(4).to_dict()}")''')
-cmp_code.metadata['tags']=['claim:fig2c-face-best-predictor-calcium']
-cmp_res = new_markdown_cell('RESULT_PLACEHOLDER_CMP')
-C[39:39]=[cmp_md, cmp_code, cmp_res]
-# sanity: sessions in the archive
-arc = new_code_cell('''# Sessions in the dandiset by mouse and type, from the archive's asset list.
-from dandi.dandiapi import DandiAPIClient
-with DandiAPIClient() as client:
-    paths = [a.path for a in client.get_dandiset(meso.DANDISET_ID, meso.DANDISET_VERSION).get_assets()
-             if a.path.endswith(".nwb")]
-ses = pd.DataFrame([{"mouse": p.split("/")[0][4:], "type": p.split("-", 2)[-1].split("_")[0].split("-", 1)[1]}
-                    for p in (q.split("_ses-")[0].split("/")[0] + "-" + q.split("_ses-")[1] for q in paths)])
-print(f"{len(paths)} NWB files")
-print(ses.groupby(["mouse", "type"]).size().unstack(fill_value=0).to_string())
-print("total per type:", ses.type.value_counts().to_dict())''')
-arc.metadata['tags']=['sanity']
-C[4:4]=[arc]
-nbformat.write(nb,p)
-EOF
-python $TMPDIR/ed2.py && python -c "
-p='sub-grabAM05/sub-grabAM05_ses-11222019-vis-stim_behavior+image+ophys.nwb'
-q=p.split('_ses-')[0].split('/')[0] + '-' + p.split('_ses-')[1]; print(q, q.split('-',2)[-1].split('_')[0].split('-',1)[1])"
-```
-
-```
-sub-grabAM05-11222019-vis-stim_behavior+image+ophys.nwb vis-stim
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/ed3.py <<'EOF'
-import nbformat
-p='reproduce_lohani_2022.ipynb'; nb=nbformat.read(p, as_version=4); C=nb.cells
-assert C[4].source.startswith('# Sessions in the dandiset')
-C[4].source='''# Sessions in the dandiset by mouse and type, from the archive's asset list.
-import re
-from dandi.dandiapi import DandiAPIClient
-with DandiAPIClient() as client:
-    paths = [a.path for a in client.get_dandiset(meso.DANDISET_ID, meso.DANDISET_VERSION).get_assets()
-             if a.path.endswith(".nwb")]
-ses = pd.DataFrame([re.match(r"sub-(?P<mouse>\\w+)/.*_ses-\\d+-(?P<type>[a-z-]+)_", p).groupdict() for p in paths])
-print(f"{len(paths)} NWB files")
-print(ses.groupby(["mouse", "type"]).size().unstack(fill_value=0).to_string())
-print("total per type:", ses.type.value_counts().to_dict())'''
-nbformat.write(nb,p)
-EOF
-python $TMPDIR/ed3.py; python -c "
-import re
-for p in ['sub-grabAM05/sub-grabAM05_ses-11222019-vis-stim_behavior+image+ophys.nwb','sub-grabAM07/sub-grabAM07_ses-11262019-airpuffs_behavior+image+ophys.nwb']: print(re.match(r'sub-(?P<mouse>\w+)/.*_ses-\d+-(?P<type>[a-z-]+)_', p).groupdict())"
-```
-
-```
-{'mouse': 'grabAM05', 'type': 'vis-stim'}
-{'mouse': 'grabAM07', 'type': 'airpuffs'}
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/ed4.py <<'EOF'
-import nbformat
-p='reproduce_lohani_2022.ipynb'; nb=nbformat.read(p, as_version=4); C=nb.cells
-def rep(i,a,b):
-    assert a in C[i].source,(i,a); C[i].source=C[i].source.replace(a,b)
-rep(7,' The pattern fits the code\'s removal of saturated pixels.','')
-rep(13,'''The lead is not explained here; it would fit calcium rising before running in
-that session. Locomotion onsets at lag 0 against both streams
-is a contrast between states (running and not running), so it tells a response from an offset.''','''The lead is not explained here. Wheel speed is near 0 at rest and high during running, so its
-cross-correlation with calcium contrasts the two states; a peak within 13 frames of lag 0 under
-pulse timing, in every session, is what shows that the ΔF/F and the wheel share a clock.''')
-nbformat.write(nb,p)
-EOF
-python $TMPDIR/ed4.py && echo ok
-```
-
-```
-ok
-```
-
-**Agent**
-
-Text edits done; now running the full entry (about 17 minutes).
-
-**Agent calls Bash**
-
-```bash
-cd  && python tools/entry.py all entries/001172-lohani-2022 2>&1 | tail -20
-```
-
-```
-Installed kernelspec registry-001172-lohani-2022 in executed/001172-lohani-2022/.venv/share/jupyter/kernels/registry-001172-lohani-2022
+3 25 lines; not in earlier (truncated) copy: [] 0
+8 35 lines; not in earlier (truncated) copy: [] 0
+54 36 lines; not in earlier (truncated) copy: [] 0
+60 34 lines; not in earlier (truncated) copy: [] 0
+66 49 lines; not in earlier (truncated) copy: ['    claims file, puffs code, last quiet out, by frame both        [0.170, 0.383, 0.356]        [0.022, 0.086, ', ' claims file, puffs code, last quiet kept, by session left        [0.166, 0.341, 0.427]        [0.032, 0.092, ', ' claims file, puffs code, last quiet kept, by session both        [0.169, 0.350, 0.451]        [0.022, 0.080, '] 19
+69 1 lines; not in earlier (truncated) copy: [] 0
+71 90 lines; not in earlier (truncated) copy: [] 0
+84 60 lines; not in earlier (truncated) copy: [] 0
+92 45 lines; not in earlier (truncated) copy: ['   spatial                        mean -0.241 %, mice [-0.127, -0.212, -0.265, -0.360]', '   spatial, rebuilt               mean -0.243 %, mice [-0.128, -0.223, -0.265, -0.357]', '   pixel-wise and spatial: F(2,6) = 2.6, p = 0.1579; uncorrected-pixel-wise 0.7290, uncorrected-spatial 0.2204'] 7
+95 4 lines; not in earlier (truncated) copy: [] 0
+105 11 lines; not in earlier (truncated) copy: ['notebook time 16.4 min'] 1
 0 error(s)
-pass  reproduce_lohani_2022.ipynb  (1045 s)
+pass  reproduce_lohani_2022.ipynb  (1025 s, reused)
+reused the executed copies of 2026-12-30 14:45 UTC: nothing the run reads has changed since (hash c69dcba9bfd7). Nothing was executed and no environment was built; --fresh runs it again.
+Counter({'reproduced': 10, 'partially_reproduced': 9, 'blocked': 4, 'not_reproduced': 3}) 26 ['finding-missing-sessions', 'finding-missing-data', 'finding-calcium-patch', 'finding-subject-metadata', 'finding-last-quiet-period', 'finding-post-hoc-test', 'finding-filter-length', 'claim:fig3c-ach-sustained-face', 'finding-control-smoothing', 'claim:s3-hemodynamic-correction'] False
+5
+.
+..
+.claude
+README.md
+[... 7 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd executed/001172-lohani-2022 && python -c "
-import nbformat;nb=nbformat.read('reproduce_lohani_2022.ipynb',4)
-def out(c):
-  r=[]
-  for o in c.get('outputs',[]):
-    if 'text' in o: r.append(o['text'])
-    elif 'data' in o and 'text/plain' in o['data']: r.append(o['data']['text/plain'])
-  return ''.join(r)
-for i in [4,20,21,27,28,30,31,34,36,38,39,40,41,42,43,47,84,85,86]:
-  c=nb.cells[i]; print('=====',i,c.cell_type); 
-  print(out(c)[:6000] if c.cell_type=='code' else c.source[:300])
-"
+ls -laR entries/lohani-2022/.claude entries/lohani-2022/__pycache__ 2>&1 | head -20; grep -n "pycache" .gitignore
 ```
 
 ```
-===== 4 code
-16 NWB files
-type      airpuffs  spont  vis-stim
-mouse                              
-grabAM05         2      1         2
-grabAM06         1      1         2
-grabAM07         2      1         1
-grabAM08         1      1         1
-total per type: {'airpuffs': 6, 'vis-stim': 6, 'spont': 4}
+entries/lohani-2022/.claude:
+total 12
+drwxr-xr-x 3 runner runner 4096 Dec 30 14:21 .
+drwxr-xr-x 4 runner runner 4096 Dec 30 14:28 ..
+drwx------ 2 runner runner 4096 Dec 30 14:21 .cc-writes
 
-===== 20 code
-                   session  loc  face_high  face_low  matched_per_state  matched_seconds  face_onsets  face_onsets_last_kept  locomotion_onsets
-   grabAM05 11222019-spont    4          4         6                  4             29.2            8                      9                  8
-grabAM05 11232019-airpuffs    3         17        30                  3             20.7           12                     15                  6
-grabAM05 11262019-airpuffs    3         28        35                  3             21.8           11                     23                  3
-   grabAM06 11222019-spont   21          0         0                  0              0.0            0                      0                 28
-grabAM06 11242019-airpuffs    2         11        21                  2             14.6           25                     25                 11
-   grabAM07 11232019-spont   17          0        12                  0              0.0           11                     11                 13
-grabAM07 11242019-airpuffs   29          0         6                  0              0.0            1                      1                 25
-   grabAM08 11232019-spont    5          5        23                  5             39.2           15                     14                 17
-[... 288 more lines not kept]
-```
+entries/lohani-2022/.claude/.cc-writes:
+total 8
+drwx------ 2 runner runner 4096 Dec 30 14:21 .
+drwxr-xr-x 3 runner runner 4096 Dec 30 14:21 ..
 
-**Agent calls Bash**
-
-```bash
-cd  ls claims | grep 001172; grep -n -A12 "id: fig2c-face-best-predictor-calcium" claims/001172*/* claims/001172* 2>/dev/null | head -30
-```
-
-```
-001172
-claims/001172/10.1038-s41593-022-01202-6.yaml:107:- id: fig2c-face-best-predictor-calcium
-claims/001172/10.1038-s41593-022-01202-6.yaml-108-  statement: For jRCaMP1b, facial movement (FaceMap PC1) is the most robust predictor of activity
-claims/001172/10.1038-s41593-022-01202-6.yaml-109-    (single-variable Friedman p = 0.006; face against locomotion and pupil p = 0.031).
-claims/001172/10.1038-s41593-022-01202-6.yaml-110-  source: Results, Calcium and cholinergic signals encode behavioral state; Figure 2c
-claims/001172/10.1038-s41593-022-01202-6.yaml-111-  data: with_labels
-claims/001172/10.1038-s41593-022-01202-6.yaml-112-  depends_on:
-claims/001172/10.1038-s41593-022-01202-6.yaml-113-  - allen-parcel-link
-claims/001172/10.1038-s41593-022-01202-6.yaml-114-  - fig2a-r2-differs-across-areas
-claims/001172/10.1038-s41593-022-01202-6.yaml-115-  criterion: As for fig2c-face-best-predictor-ach, on calcium.
-claims/001172/10.1038-s41593-022-01202-6.yaml-116-- id: s7-face-onset-transients
-claims/001172/10.1038-s41593-022-01202-6.yaml-117-  statement: Facial movement onset without locomotion is associated with significant whole-cortex
-claims/001172/10.1038-s41593-022-01202-6.yaml-118-    transients in ACh (0.64 ± 0.09 ΔF/F, p = 0.001) and calcium (0.69 ± 0.15 ΔF/F, p = 0.006).
-claims/001172/10.1038-s41593-022-01202-6.yaml-119-  source: Results, paragraph on state transitions; Figure S7
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n -B2 -A10 "id: fig2c-face-best-predictor-ach" claims/001172/*.yaml; cd executed/001172-lohani-2022 && python -c "
-import nbformat;nb=nbformat.read('reproduce_lohani_2022.ipynb',4)
-for i in [0,21,32,35,39,43,85,87]:
-  print('=====',i); print(nb.cells[i].source)
-"
-```
-
-```
-89-    Reproduced when ACh has rho < 0 with p < 0.05 and calcium rho > 0 with p < 0.05; partially
-90-    reproduced when one of the two holds; not reproduced otherwise.
-91:- id: fig2c-face-best-predictor-ach
-92-  statement: For ACh3.0, facial movement (FaceMap PC1) predicts activity better than locomotion or
-93-    pupil, in single-variable models (Friedman p = 0.006, face against locomotion and against pupil
-94-    p = 0.031) and as unique contribution (Friedman p = 0.003).
-95-  source: Results, Calcium and cholinergic signals encode behavioral state; Figure 2c
-96-  data: with_labels
-97-  depends_on:
-98-  - allen-parcel-link
-99-  - fig2a-r2-differs-across-areas
-100-  criterion: Single-variable cross-validated R2 (face PC1, pupil area, wheel speed) averaged over the
-101-    23 left parcels, with negative values set to 0 as in the code, per mouse. Reproduced when
-===== 0
-# Reproducing Lohani, Moberly et al. (2022) from dandiset 001172
-
-**Paper.** Lohani S, Moberly AH, Benisty H, Landa B, Jing M, Li Y, Higley MJ, Cardin JA (2022).
-Spatiotemporally heterogeneous coordination of cholinergic and neocortical activity. *Nature
-Neuroscience* 25, 1706-1713. [doi:10.1038/s41593-022-01202-6](https://doi.org/10.1038/s41593-022-01202-6).
-This attempt used the full text of the accepted author manuscript in PubMed Central (PMC10661869);
-[... 150 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 100,106p claims/001172/*.yaml
-```
-
-```
-criterion: Single-variable cross-validated R2 (face PC1, pupil area, wheel speed) averaged over the
-    23 left parcels, with negative values set to 0 as in the code, per mouse. Reproduced when
-    Friedman's test across the three variables gives p < 0.05 and face PC1 has the highest R2 in
-    every mouse. Partially reproduced when face PC1 has the highest mean R2 over mice but not in
-    every mouse, or Friedman p >= 0.05. Not reproduced when face PC1 does not have the highest
-    mean. The unique contributions (full model R2 minus the model with that variable shuffled in
-    time; for face, PC1 is shuffled) are reported with the same rule and do not change the outcome.
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001172-lohani-2022; python -c "
-import nbformat;nb=nbformat.read('reproduce_lohani_2022.ipynb',4)
-for i,c in enumerate(nb.cells):
-  if c.cell_type=='markdown' and ('speed' in c.source or 'signed' in c.source or 'wheel' in c.source.lower()): print('==',i, c.source[:1500])
-print('== 5', nb.cells[5].source); print('== 26', nb.cells[26].source)
-"; grep -n "speed\|minutes\|GB\|signed" README.md
-```
-
-```
-== 0 # Reproducing Lohani, Moberly et al. (2022) from dandiset 001172
-
-**Paper.** Lohani S, Moberly AH, Benisty H, Landa B, Jing M, Li Y, Higley MJ, Cardin JA (2022).
-Spatiotemporally heterogeneous coordination of cholinergic and neocortical activity. *Nature
-Neuroscience* 25, 1706-1713. [doi:10.1038/s41593-022-01202-6](https://doi.org/10.1038/s41593-022-01202-6).
-This attempt used the full text of the accepted author manuscript in PubMed Central (PMC10661869);
-the version of record is not open access.
-
-**Dandiset.** [DANDI:001172](https://dandiarchive.org/dandiset/001172/0.260129.0829), version
-0.260129.0829. The paper cites no DANDI version (its data statement offers the data on request; the
-dandiset was published later). This is the only published version. The draft holds the same 32
-assets (same blobs and sizes) and differs only in metadata (anatomy terms, author roles), none of
-which the analysis uses.
-
-**What the dandiset holds.** Mesoscopic imaging of ACh3.0 (blue excitation) and jRCaMP1b (green
-excitation) with a 395 nm control channel, raw and as atlas-registered ΔF/F, face video with FaceMap
-output, pupil area, wheel speed and synchronisation pulses, for 4 of the paper's 6 mice (grabAM05 to
-grabAM08): 4 spontaneous, 6 air-puff and 6 visual stimulus sessions. It holds no ECoG, no drug
-sessions, no ChAT-GCaMP6s mice and no control (GFP, mCherry) mice.
-
-[... 107 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd ../../executed/001172-lohani-2022 && python -c "
-import nbformat;nb=nbformat.read('reproduce_lohani_2022.ipynb',4)
-for i,c in enumerate(nb.cells):
-  if 'claim:s7-ap-gradient-sustained' in c.metadata.get('tags',[]): print(i, ''.join(o.get('text','') for o in c.outputs))
-"
-```
-
-```
-65 ach face_high minus face_low (n = 3 mice): Spearman with anterior-posterior rank (1 = MOs) rho = -0.801, p = 4.31e-06; difference range 0.037 to 0.546 % ΔF/F
-ca loc minus face_high (n = 3 mice): Spearman with anterior-posterior rank (1 = MOs) rho = 0.329, p = 0.125; difference range 0.470 to 1.643 % ΔF/F
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/ed5.py <<'EOF'
-import nbformat
-p='entries/001172-lohani-2022/reproduce_lohani_2022.ipynb'
-nb=nbformat.read(p, as_version=4); C=nb.cells
-def rep(i,a,b):
-    assert a in C[i].source,(i,a); C[i].source=C[i].source.replace(a,b)
-def put(i,start,s):
-    assert C[i].source.startswith(start),(i,C[i].source[:60]); C[i].source=s
-rep(0,'grabAM08): 4 spontaneous, 6 air-puff and 6 visual stimulus sessions.','grabAM08): 4 spontaneous, 6 air-puff and 6 visual stimulus sessions (data check).')
-rep(0,'''the Methods leave a choice open (see `meso.py`).''','''the Methods leave a choice open (see `meso.py`). The same repository's
-`Figure2Regression/Fig2RawData.mat`, the paper's per-mouse R2 values, is used only for a comparison
-in the Figure 2 section; it decides no outcome.''')
-rep(0,'The notebook streams about 110 GB and takes about 13 minutes, most of it reading the ΔF/F movies.','The notebook takes about 17 minutes, most of it reading the ΔF/F movies.')
-rep(5,'''The dandiset holds 4 of the 6 mice of the paper's code (grabAM05 to grabAM08) and, per mouse, one
-spontaneous session and one or two air-puff sessions (the code's state analyses use these), plus
-visual stimulus sessions.''','''The dandiset holds 16 NWB files from 4 of the 6 mice of the paper's code (grabAM05 to grabAM08):
-per mouse one spontaneous session and one or two air-puff sessions (the code's state analyses use
-these), and one or two visual stimulus sessions, 6 in all, of which one per mouse is opened here.''')
-rep(21,'''keeping it adds 16 onsets in grabAM05 and changes no other mouse
-by more than 1 (variant under s7-face-onset-transients).''','''keeping it adds 16 onsets in grabAM05, none in grabAM06 and grabAM07, and in
-grabAM08 gives one fewer (29 against 30; 14 against 15 in its spontaneous session). An added period
-can remove an onset because the thresholds are the 60th and 40th percentiles of face movement over
-all quiescent frames (`meso.face_onsets`, as in the code), so the added frames move them. The
-variant is under s7-face-onset-transients.''')
-rep(26,'''The wheel predictor is the absolute value of the stored WheelSpeed, which is
-signed (backward turns are negative, data check): the paper's predictor is "locomotion speed". The
-signed series is shown as a variant after the fig2c claims.''','''The wheel predictor is the stored WheelSpeed, which is signed (backward turns
-are negative, data check). The Methods compute locomotion speed "as a differential of distance", and
-the code's `wheel_changepoints.m` keeps its sign (`db1SpeedMpS`), taking the absolute value only for
-the threshold on mean epoch speed; the change points re-derived from WheelSpeed with that method
-match the file's WheelActivation table (data check). The regression code itself is not public.
-|speed| is shown as a variant after the fig2c claims, followed by a comparison with the paper's own
-per-mouse values.''')
-put(29,'**Result: reproduced.**','''**Result: reproduced.** Full-model R2 differs across the 23 left parcels for ACh (Friedman
-p = 1.4e-06) and calcium (p = 6.7e-06) with 4 mice.''')
-put(32,'**Result: reproduced.**','''**Result: reproduced.** Mean R2 falls from anterior to posterior for ACh (rho = -0.761,
-p = 2.5e-05) and rises for calcium (rho = 0.555, p = 0.0059). Spontaneous sessions alone give the
-same signs (rho -0.897 and 0.655). For calcium one mouse (grabAM05) has no gradient (rho -0.01).''')
-put(35,'**Result: reproduced.**','''**Result: reproduced.** Face PC1 has the highest single-variable R2 in all 4 mice (mean 0.081,
-against 0.026 for wheel speed and 0.009 for pupil), Friedman p = 0.018 (exact p = 0.0046). Its
-unique contribution is also the largest in all 4 mice (Friedman p = 0.039, exact p = 0.042). The
-signed-rank tests give p = 0.125, the smallest possible with 4 mice.''')
-put(39,'**Result (variant','''**Result (variant, does not change an outcome):** With |speed| as the wheel predictor, face PC1
-stays the best single variable and has the largest unique contribution in all 4 mice for ACh. For
-calcium, wheel speed is higher than face PC1 in grabAM06 (0.147 against 0.142), so face is best in 3
-of 4 mice (Friedman p = 0.039), and its unique contribution is the largest in 3 of 4 (in grabAM05
-pupil is higher, 0.0335 against 0.0285; Friedman p = 0.105); under this reading the calcium claim
-would be partially reproduced. Full-model R2 changes by 0.0004 (ACh) and 0.0040 (calcium) on
-average, and the fig2a and fig2b results keep their signs and significance (Friedman p = 1.3e-06
-and 7.7e-06; rho = -0.758 and 0.558).''')
-put(42,'RESULT_PLACEHOLDER_CMP','''**Result (comparison, decides no outcome):** Three of the file's rows match a mouse here closely
-in full-model R2 across parcels, for both signals: row 1 grabAM05 (Spearman 0.98 for ACh, 0.94 for
-calcium), row 3 grabAM07 (0.98 and 0.98) and row 4 grabAM08 (0.95 and 0.95). grabAM06 has no clear
-match: its best rows are 6 for ACh (0.93) and 4 for calcium (0.79, which grabAM08 matches better),
-and row 2 gives 0.89 and 0.72. So rows 1, 3 and 4 are very likely grabAM05, grabAM07 and grabAM08,
-which fits rows 1 to 4 being grabAM05 to grabAM08, but grabAM06's row is not established. For those
-three mice the mean full-model R2 here is close to the file's (ACh 0.182, 0.126 and 0.140 against
-0.166, 0.126 and 0.142; calcium 0.207, 0.216 and 0.227 against 0.193, 0.229 and 0.254), a first
-outside check of the ridge regression used here. On the wheel predictor grabAM05 is the mouse where
-the two readings differ most: its calcium wheel R2 is 0.0253 with signed speed and 0.0483 with
-|speed|, against 0.0246 in row 1, and its ACh wheel R2 0.0017 and 0.0031 against 0.0014. In
-grabAM07 and grabAM08 the two readings are closer to each other than to the file (calcium 0.0638
-and 0.0687 against 0.0781; 0.1211 and 0.1255 against 0.1306), so they do not choose. In the file
-face PC1 is the best single variable in all 6 mice for both signals, and its calcium unique
-contribution is the largest in 5 of 6 (in row 1 pupil is higher, 0.0260 against 0.0230, as in
-grabAM05 here with |speed|; with signed speed face is higher there by 0.002).''')
-put(43,'**Result: partially reproduced.**','''**Result: reproduced (proposed).** The attempt record keeps partially reproduced, the outcome
-of the first revision, until a third verification round reviews the change. With the signed wheel
-speed, which the Methods and the code define, face PC1 has the highest single-variable R2 in all 4
-mice (mean 0.112, against 0.084 for wheel speed and 0.010 for pupil), Friedman p = 0.018 (exact
-p = 0.0046); its margin over wheel speed is 0.016 to 0.053. Its unique contribution is also the
-largest in all 4 mice (Friedman p = 0.039, exact p = 0.042), in grabAM05 by 0.002 over pupil. With
-|speed| face is best in 3 of 4 mice (variant above). The paper's own values side with the signed
-reading in grabAM05, the one mouse where the two readings differ clearly.''')
-put(85,'**Result (variant','''**Result (variant, does not change an outcome):** Without grabAM06 every direction holds in both
-remaining mice. Most tests across mice lose significance: ACh high minus low face LSD p = 0.207,
-locomotion minus high face p = 0.543, calcium high minus low p = 0.266, frontal-motor minus visual
-paired p = 0.247. Calcium locomotion minus high face stays significant (LSD p = 0.019). The ACh
-sustained-state gradient stays (rho = -0.874, p = 5.3e-08), and the calcium one (locomotion minus
-high face) becomes significant (rho = 0.437, p = 0.037, against p = 0.125 with 3 mice), which would
-meet the calcium half of the s7-ap-gradient-sustained criterion. The permutation tests give similar
-patterns with fewer pairs: ACh correlations rise in 57 pairs (0.778 of motor-somatosensory pairs,
-0.106 of others) and fall in 234 with locomotion; calcium correlations rise in 128 and fall in 85
-(0.727 of posterior pairs, 0.198 of others); ACh-calcium coupling rises in 7 of 23 parcels and falls
-in none with locomotion. So the significance of fig3c-ach-sustained-face and
-fig3d-ach-frontal-above-visual depends on grabAM06, the calcium gradient of
-s7-ap-gradient-sustained is significant only without it, and the counts of Figures 4 and 5 keep
-their pattern.''')
-rep(87,'| fig2c-face-best-predictor-calcium | partially reproduced |','| fig2c-face-best-predictor-calcium | partially reproduced (proposed: reproduced) |')
-rep(87,'''by marginal likelihood over a grid, and the wheel predictor is |speed| (with the signed speed
-stored in the files, the calcium fig2c claim would be reproduced).''','''by marginal likelihood over a grid. The wheel predictor is the signed speed, as the Methods and code
-define it (with |speed| the calcium fig2c claim would be partial); for the three mice that can be
-matched to rows of the paper's own per-mouse R2 file, the full-model R2 here is close to the
-paper's.''')
-rep(87,'''grabAM06 contributes 2 matched epochs per state; without it the directions of
-Figures 3c and 3d hold but their tests across mice are not significant.''','''grabAM06 contributes 2 matched epochs per state; without it the directions of
-Figures 3c and 3d hold and most of their tests across mice are not significant, but calcium
-locomotion above high face stays significant (p = 0.019) and the calcium sustained-state gradient
-becomes significant (p = 0.037).''')
-nbformat.write(nb,p)
-EOF
-python $TMPDIR/ed5.py && echo ok
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001172-lohani-2022; cat README.md
-```
-
-```
-# Lohani, Moberly et al. (2022) from dandiset 001172
-
-Tests the findings of [Lohani, Moberly et al. (2022)](https://doi.org/10.1038/s41593-022-01202-6)
-that can be tested on [DANDI:001172](https://dandiarchive.org/dandiset/001172/0.260129.0829), which
-holds dual-colour mesoscopic imaging of ACh3.0 and jRCaMP1b with face video, pupil and wheel data
-from 4 of the paper's 6 mice. The ECoG, pharmacology, control mice and cholinergic axon imaging are
-not in it.
-
-| Claim | Outcome |
-|---|---|
-| The paper code's Allen parcels line up with the dandiset's pixels | Partially reproduced |
-| Behaviour explains ACh and calcium differently across areas | Reproduced |
-| Inverted anterior-posterior gradients of explained variance | Reproduced |
-| Face movement is the best predictor of ACh | Reproduced |
-| Face movement is the best predictor of calcium | Partially reproduced |
-| Transients at face movement onset | Partially reproduced |
-| Transients at locomotion onset | Partially reproduced |
-| ACh transients do not differ between onset types | Reproduced |
-| Calcium transients are largest at locomotion onset | Partially reproduced |
-| ACh, not calcium, transients have an anterior-posterior gradient | Reproduced |
-[... 23 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-p='README.md'; s=open(p).read()
-s=s.replace('| Face movement is the best predictor of calcium | Partially reproduced |','| Face movement is the best predictor of calcium | Partially reproduced (proposed: reproduced, under review) |')
-s=s.replace('It streams about 110 GB and takes about 13 minutes.','It takes about 17 minutes.')
-open(p,'w').write(s)
-p='entry.yaml'; s=open(p).read(); s=s.replace('runtime_minutes: 13','runtime_minutes: 17'); open(p,'w').write(s)
-EOF
-git diff --stat
-```
-
-```
-entries/001172-lohani-2022/README.md               |   4 +-
- entries/001172-lohani-2022/entry.yaml              |   2 +-
- entries/001172-lohani-2022/meso.py                 |  33 ++-
- .../001172-lohani-2022/reproduce_lohani_2022.ipynb | 285 +++++++++++++++------
- 4 files changed, 237 insertions(+), 87 deletions(-)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  && cat > $TMPDIR/rec.py <<'EOF'
-p='attempts/001172-lohani-2022-01.yaml'; s=open(p).read()
-def rep(a,b):
-    global s
-    assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
-rep('''    cross-correlation and permutation statistics) follow the same code where the Methods are silent.
-''','''    cross-correlation and permutation statistics) follow the same code where the Methods are silent.
-    Its Figure2Regression/Fig2RawData.mat, the paper's per-mouse R2 values, is used only for a
-    comparison in the Figure 2 section and decides no outcome.
-''')
-rep('''  notes: Friedman across the 23 left parcels with 4 mice, ACh chi2 = 68.08, p = 1.3e-06, calcium
-    chi2 = 63.10, p = 7.7e-06. Full-model R2 ranges 0.031 to 0.398 (ACh) and 0.084 to 0.395
-    (calcium). Spontaneous sessions alone give p = 6.4e-07 and 0.0059. With the signed wheel speed
-    p = 1.4e-06 and 6.7e-06.''','''  notes: Friedman across the 23 left parcels with 4 mice, ACh chi2 = 67.98, p = 1.4e-06, calcium
-    chi2 = 63.51, p = 6.7e-06. Full-model R2 ranges 0.030 to 0.397 (ACh) and 0.084 to 0.387
-    (calcium). Spontaneous sessions alone give p = 6e-07 and 0.005. With |speed| as the wheel
-    predictor p = 1.3e-06 and 7.7e-06. For the three mice that match rows of the paper's own R2
-    file (grabAM05, grabAM07, grabAM08), mean full-model R2 is 0.182, 0.126 and 0.140 (ACh) and
-    0.207, 0.216 and 0.227 (calcium) against the file's 0.166, 0.126 and 0.142 and 0.193, 0.229 and
-    0.254.''')
-rep('''  - The wheel predictor is the absolute value of the files' WheelSpeed, which is signed; the paper's
-    predictor is locomotion speed. This was fixed after the first verification round, which pointed
-    out that the first run used the signed series; the signed series is shown as a variant.''','''  - The wheel predictor is the files' WheelSpeed, which is signed, as the Methods ("a differential
-    of distance") and the code's wheel_changepoints.m (db1SpeedMpS) define speed. The first revision
-    had switched to |speed|; the second revision returned to the signed series, and |speed| is a
-    variant.''')
-rep('''  notes: Spearman of mean R2 with anterior-posterior rank (1 = MOs) gives ACh rho = -0.758
-    (p = 2.8e-05) and calcium rho = 0.558 (p = 0.0056). Per mouse ACh rho -0.44 to -0.87; calcium
-    0.57 to 0.70 in three mice and -0.04 in grabAM05. Spontaneous sessions alone give -0.897 and
-    0.655. With the signed wheel speed -0.761 and 0.555.''','''  notes: Spearman of mean R2 with anterior-posterior rank (1 = MOs) gives ACh rho = -0.761
-    (p = 2.5e-05) and calcium rho = 0.555 (p = 0.0059). Per mouse ACh rho -0.44 to -0.87; calcium
-    0.57 to 0.70 in three mice and -0.01 in grabAM05. Spontaneous sessions alone give -0.897 and
-    0.655. With |speed| -0.758 and 0.558.''')
-rep('''  notes: Single-variable R2 averaged over left parcels, face PC1 0.081, wheel 0.028, pupil 0.009;''','''  notes: Single-variable R2 averaged over left parcels, face PC1 0.081, wheel 0.026, pupil 0.009;''')
-rep('''    p = 0.042). The same holds with the signed wheel speed. Signed-rank''','''    p = 0.042). The same holds with |speed|. Signed-rank''')
-rep('''  notes: Changed from reproduced after the first verification round. With |speed| as the wheel
-    predictor, single-variable R2 is face PC1 0.112, wheel 0.097, pupil 0.010; face has the highest
-    mean (Friedman p = 0.039, exact p = 0.042) but is best in 3 of 4 mice, as wheel speed is higher in
-    grabAM06 (0.147 against 0.142); its margin over wheel speed is -0.005 to 0.030. Unique
-    contributions face 0.055, pupil 0.028, wheel 0.018, face largest in 3 of 4 mice (pupil in
-    grabAM05), Friedman p = 0.105. With the signed wheel speed of the first run, face is best in all
-    4 mice by 0.016 to 0.053 (Friedman p = 0.018) and the claim would be reproduced. The paper found
-    face against pupil not significant for the unique contribution here (p = 0.063).
-  deviations:
-  - As for fig2c-face-best-predictor-ach.
-  - The outcome depends on the wheel predictor (absolute or signed speed), which the paper's
-    unpublished regression code would settle.''','''  notes: Kept at the verified partially_reproduced of the first revision, which rested on |speed|
-    as the wheel predictor; a change to reproduced is proposed. With the signed speed of the Methods
-    and the code, now the main analysis, single-variable R2 is face PC1 0.112, wheel 0.084, pupil
-    0.010, face best in all 4 mice by 0.016 to 0.053 over wheel speed, Friedman p = 0.018 (exact
-    p = 0.0046). Unique contributions face 0.058, pupil 0.025, wheel 0.014, face largest in all 4
-    mice (in grabAM05 by 0.002 over pupil), Friedman p = 0.039. With |speed| wheel speed is higher in
-    grabAM06 (0.147 against 0.142), face is best in 3 of 4 mice and the claim would be partial. In
-    the paper's own per-mouse values (Fig2RawData.mat) face PC1 is the best single variable in all
-    6 mice, and in grabAM05 (row 1, matched by full-model R2 across parcels, Spearman 0.94 to 0.98)
-    the wheel R2 is 0.0246 for calcium against 0.0253 here with signed speed and 0.0483 with |speed|.
-    The paper found face against pupil not significant for the unique contribution here (p = 0.063).
-  deviations:
-  - As for fig2c-face-best-predictor-ach.
-  - The regression code is not public; signed speed follows the Methods and wheel_changepoints.m.
-  proposed:
-    outcome: reproduced
-    reason: The second verification round showed that the Methods and the code define speed as
-      signed, and the reason for switching to |speed| in the first revision was wrong. With signed
-      speed face PC1 is the best single variable in all 4 mice with Friedman p = 0.018, which the
-      criterion calls reproduced. The paper's own per-mouse R2 file matches the signed reading in
-      grabAM05, the one mouse where the two readings differ clearly (calcium wheel R2 0.0246 in the
-      file, 0.0253 signed, 0.0483 absolute); grabAM07 and grabAM08 do not choose between them.''')
-rep('''    above high in all 3 (0.656 to 1.2), LSD p = 0.001; state effect F = 48.3, p = 0.0016.''','''    above high in all 3 (0.656 to 1.2), LSD p = 0.001; state effect F = 48.3, p = 0.0016. Without
-    grabAM06 high minus low has p = 0.266 and locomotion minus high p = 0.019.''')
-rep('''  notes: ACh high minus low face rho = -0.801, p = 4.3e-06 (larger anteriorly); calcium locomotion
-    minus high face rho = 0.329, p = 0.13.''','''  notes: ACh high minus low face rho = -0.801, p = 4.3e-06 (larger anteriorly); calcium locomotion
-    minus high face rho = 0.329, p = 0.125. Without grabAM06 (2 epochs per state) ACh rho = -0.874
-    (p = 5.3e-08) and calcium rho = 0.437 (p = 0.037), so the calcium half would be met with 2 mice;
-    the criterion fixes the 3 mice.''')
-open(p,'w').write(s)
-EOF
-python $TMPDIR/rec.py && echo ok
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n -A40 '"verifications"' schemas/attempt.schema.json | head -80
-```
-
-```
-229:    "verifications": {
-230-      "type": "array",
-231-      "items": {
-232-        "type": "object",
-233-        "additionalProperties": false,
-234-        "required": [
-235-          "date",
-236-          "kind",
-237-          "by",
-238-          "results"
-239-        ],
-240-        "properties": {
-241-          "date": {
-242-            "type": "string",
-243-            "format": "date"
-244-          },
-245-          "kind": {
-246-            "enum": [
-247-              "agent",
-248-              "person",
-[... 21 more lines not kept]
+entries/lohani-2022/__pycache__:
+total 84
+drwxr-xr-x 2 runner runner  4096 Dec 30 14:28 .
+drwxr-xr-x 4 runner runner  4096 Dec 30 14:28 ..
+-rw-r--r-- 1 runner runner 74678 Dec 30 14:28 meso.cpython-313.pyc
+1:__pycache__/
 ```
 
 **Agent**
 
-Now append the round-2 verification block.
+I've revised attempt `lohani-2022-02` after verification round 2. The clean run passes with 0 errors (1,025 s), and the conclusions match its outputs. Nothing is committed.
 
-**Agent calls Bash**
+**Outcomes:** none changed, and none are proposed. The verifier agreed with all 26: 10 reproduced, 9 partially reproduced, 3 not reproduced and 4 blocked. It rated no finding `critical`, so the round has no findings to record.
 
-```bash
-cat >> attempts/001172-lohani-2022-01.yaml <<'EOF'
-- date: '2026-10-18'
-  kind: agent
-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: Round 2. The full executed notebook of the first revision, with its conclusions and summary,
-    the helper module, the claims file, the attempt record and the paper (PMC10661869). The verifier
-    agreed with 25 of the 26 outcomes and did not accept the reason for fig2c-face-best-predictor-calcium.
-    It also asked for corrections to the robustness text without grabAM06, the runtime and some minor
-    statements.
-  results:
-  - claim: allen-parcel-link
-    agrees: true
-    outcome: partially_reproduced
-    reason: I agree. The record says openly that the per-session reading was chosen after the data were
-      seen, and that the per-movie reading would make it not reproduced. Round-1 point 1 is resolved
-      (mask agreement per movie is shown for the vis-stim sessions, and the 263 pixels are located in
-      R-AUD). Minor, not shown by any output, cell 6 "The pattern fits the code's removal of saturated
-      pixels" and cell 0 "6 visual stimulus sessions", only 4 are opened.
-    response: Removed the sentence on saturated pixels. Added a data check listing the archive's NWB
-      files by mouse and type (16 files, 6 visual stimulus sessions), and the text now says one visual
-      stimulus session per mouse is opened. Outcome kept.
-  - claim: fig2a-r2-differs-across-areas
-    agrees: true
-    outcome: reproduced
-    reason: Agrees with the stated outcome. Predictors are now scaled within training folds (round-1
-      point 7 resolved).
-    response: The main wheel predictor is again the signed speed (see fig2c-face-best-predictor-calcium);
-      ACh p = 1.4e-06 and calcium p = 6.7e-06, with |speed| as a variant (1.3e-06 and 7.7e-06). Notes and
-      conclusion updated to these numbers. Outcome kept.
-  - claim: fig2b-ap-gradient-inverted
-    agrees: true
-    outcome: reproduced
-    reason: Agrees with the stated outcome.
-    response: Re-run with signed speed as the main predictor; ACh rho = -0.761, calcium rho = 0.555,
-      grabAM05 calcium -0.01. Notes and conclusion updated. Outcome kept.
-  - claim: fig2c-face-best-predictor-ach
-    agrees: true
-    outcome: reproduced
-    reason: Agrees with the stated outcome. Exact Friedman p-values were added (round-1 point 8
-      resolved).
-    response: Re-run with signed speed as the main predictor; the mean wheel R2 is now 0.026 and face
-      PC1 stays best in all 4 mice under both readings. Outcome kept.
-  - claim: fig2c-face-best-predictor-calcium
-    agrees: false
-    outcome: reproduced
-    reason: The arithmetic is not disputed; with |speed| wheel beats face in grabAM06 (0.147 vs 0.142),
-      so the result is partial. The reason for switching to |speed| is disputed. The Methods define speed
-      as "a differential of distance" after unwrapping, which keeps its sign; the paper's code computes
-      it signed (wheel_changepoints.m line 50, db1SpeedMpS) and takes abs only for the threshold on mean
-      epoch speed (line 135); the file's WheelSpeed is very likely that same series. The code repository
-      contains Figure2Regression/Fig2RawData.mat, the paper's own per-mouse R2 (6 x 52); for calcium its
-      single-variable face R2 is above wheel in all 6 mice; if its rows 1 to 4 are grabAM05 to grabAM08
-      (not established), its wheel R2 for mouse 1 is 0.0246 (calcium) and 0.0014 (ACh), against 0.0253
-      and 0.0017 here with signed speed and 0.0483 and 0.0031 with |speed|; the other mice are mixed. On
-      this evidence signed speed is the better-supported reading, and under it the claim is reproduced.
-      The outcome should either go back to reproduced with |speed| as the variant, or stay partial with a
-      reason that matches the sources. Compare the per-mouse values with Fig2RawData.mat after
-      confirming its row-to-mouse mapping; this would also give the first external check of the
-      ridgeMML port.
-    response: Agreed with the reading of the sources (checked against the Methods text and
-      wheel_changepoints.m). The main analysis now uses the signed speed and |speed| is the variant.
-      Added a comparison with Fig2RawData.mat (helper meso.paper_r2), matching rows to mice by full-model
-      R2 across the 23 left parcels; rows 1, 3 and 4 match grabAM05, grabAM07 and grabAM08 (Spearman 0.94
-      to 0.98 for both signals), grabAM06 has no clear row. For those three mice mean full-model R2 here
-      is close to the file's, and grabAM05 sides with signed speed. As round 2 may not change an outcome,
-      the record keeps partially_reproduced and proposes reproduced under `proposed` for a third round.
-  - claim: s7-face-onset-transients
-    agrees: true
-    outcome: partially_reproduced
-    reason: Agrees with the stated outcome. A random-time null was added; all mice are above its 95th
-      percentile (round-1 point 6 resolved). Cell 19 oddity, keeping the final quiescent period should
-      only add face onsets, but grabAM08 goes from 30 to 29; cell 20's "changes no other mouse by more
-      than 1" is literally true but hides that the count went down. This does not affect a conclusion.
-    response: The data check now gives the counts per mouse (16 more in grabAM05, none in grabAM06 and
-      grabAM07, one fewer in grabAM08) and explains the decrease, the face thresholds being percentiles
-      over all quiescent frames, so the added period moves them. Outcome kept.
-  - claim: s7-locomotion-onset-transients
-    agrees: true
-    outcome: partially_reproduced
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: s7-ach-transients-same-across-states
-    agrees: true
-    outcome: reproduced
-    reason: Agrees with the stated outcome. The wording is fixed (round-1 points 4 and 5 resolved).
-    response: No change.
-  - claim: s7-calcium-transients-largest-at-locomotion
-    agrees: true
-    outcome: partially_reproduced
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: s7-ap-gradient-transients
-    agrees: true
-    outcome: reproduced
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: fig3b-ecog-desynchronization
-    agrees: true
-    outcome: blocked
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: fig3c-ach-sustained-face
-    agrees: true
-    outcome: reproduced
-    reason: Agrees with the stated outcome. Per-mouse durations and a variant without grabAM06 were added
-      (round-1 point 2), though cells 81 and 83 misdescribe the variant.
-    response: Corrected cells 81 and 83 (see fig3c-calcium-sustained and s7-ap-gradient-sustained).
-      Outcome kept.
-  - claim: fig3c-ach-locomotion-no-further-increase
-    agrees: true
-    outcome: reproduced
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: fig3c-calcium-sustained
-    agrees: true
-    outcome: partially_reproduced
-    reason: Agrees with the stated outcome. Cell 81 "Without grabAM06 ... the tests across mice lose
-      significance" and the summary "without it the directions of Figures 3c and 3d hold but their tests
-      across mice are not significant" are not supported; calcium locomotion minus high face has LSD
-      p = 0.019, still significant.
-    response: The robustness conclusion and the summary now say that most tests lose significance but
-      calcium locomotion above high face stays significant (p = 0.019); the notes give both p-values
-      without grabAM06. Outcome kept.
-  - claim: s7-ap-gradient-sustained
-    agrees: true
-    outcome: partially_reproduced
-    reason: Agrees with the stated outcome. Cell 81 "The anterior-posterior gradients stay (rho = -0.874
-      and 0.437)" is not supported for calcium; it goes from not significant with 3 mice (p = 0.125) to
-      p = 0.037 without grabAM06, which would meet that half of the criterion. The record's response
-      gives only the rho values and leaves out this change. The outcomes don't change, because the
-      criteria fix the 3 mice, but the stated conclusion about robustness does.
-    response: The robustness conclusion, the summary and the notes now say that the calcium gradient
-      becomes significant without grabAM06 (rho = 0.437, p = 0.037) and would meet the calcium half of
-      the criterion with 2 mice. Outcome kept, as the criterion fixes the 3 mice.
-  - claim: fig3d-ach-frontal-above-visual
-    agrees: true
-    outcome: reproduced
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: fig3e-scopolamine-motor-not-visual
-    agrees: true
-    outcome: blocked
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: fig4a-ach-correlations-up-with-face
-    agrees: true
-    outcome: reproduced
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: fig4a-ach-correlations-down-with-locomotion
-    agrees: true
-    outcome: reproduced
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: fig4b-calcium-correlations-up-with-face
-    agrees: true
-    outcome: reproduced
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: fig4b-calcium-correlations-down-posterior
-    agrees: true
-    outcome: reproduced
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: fig5-coupling-up-with-face
-    agrees: true
-    outcome: partially_reproduced
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: fig5-coupling-down-frontal-with-locomotion
-    agrees: true
-    outcome: not_reproduced
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: s3-hemodynamic-correction
-    agrees: true
-    outcome: blocked
-    reason: Agrees with the stated outcome. The s3 notes were updated and a blue/violet correlation check
-      was added (round-1 point 13 resolved).
-    response: No change.
-  - claim: s2-ach-sensor-validation
-    agrees: true
-    outcome: blocked
-    reason: Agrees with the stated outcome.
-    response: No change.
-  - claim: s8-cholinergic-axons
-    agrees: true
-    outcome: blocked
-    reason: Agrees with the stated outcome.
-    response: No change.
-EOF
-python tools/entry.py check entries/001172-lohani-2022 2>&1 | tail -5
-```
+**Corrected**
+- **Session `grabAM07 11262019`:** four outcomes would differ without it under the main reading, not three. The missing one was `fig3c-ach-sustained-face`, which would be reproduced (p = 0.048, 3 mice). The notebook, README and record now say so.
+- **Parcel link:** the README now says its mask rule was relaxed after the failure was seen, and that a strict reading gives not reproduced.
+- **`fig5-coupling-up-with-face`:** with the last quiet period kept, 10 parcels pass under four seeds and 6 under the fifth.
+- **`s3-hemodynamic-correction`:** the notes now say that the paper's own control-mouse tests support this claim only for GFP after air puffs.
 
-```
-0 error(s)
-```
+**Added to the notebook**
+- **Onset counts:** printed beside the paper's Supplemental Table 1; they agree in all 10 sessions.
+- **Frame offset:** 499 is now checked against 20 offsets on either side.
+- **Baseline filter:** a new cell shows the stored control signal fits the code's filter length (1000), not the one in the Methods (100).
+- **Findings 6 and 7:** each now names a cell that shows what it states.
+- **Reader questions:** two more, on the control-mouse wording of the hemodynamic claim and on the session the claims file leaves out.
 
-**Agent**
-
-Record updated and check passes. Re-running the entry so the executed copy carries the new text.
-
-**Agent calls Bash**
-
-```bash
-python tools/entry.py all entries/001172-lohani-2022 2>&1 | tail -3
-```
-
-```
-Installed kernelspec registry-001172-lohani-2022 in executed/001172-lohani-2022/.venv/share/jupyter/kernels/registry-001172-lohani-2022
-0 error(s)
-pass  reproduce_lohani_2022.ipynb  (1034 s)
-```
-
-**Agent**
-
-Confirm the numbers are unchanged between runs and scan the edited text for banned words.
-
-**Agent calls Bash**
-
-```bash
-cd executed/001172-lohani-2022 && python -c "
-import nbformat;nb=nbformat.read('reproduce_lohani_2022.ipynb',4)
-for i in [28,30,36,41,84,86]:
-  c=nb.cells[i]; t=''.join(o.get('text','') for o in c.outputs); print(i, t[:400].replace('\n',' | '))
-"; cd ../..; grep -n "—\|rather" attempts/001172-lohani-2022-01.yaml entries/001172-lohani-2022/README.md entries/001172-lohani-2022/meso.py; python -c "
-import nbformat;nb=nbformat.read('entries/001172-lohani-2022/reproduce_lohani_2022.ipynb',4)
-print([i for i,c in enumerate(nb.cells) if '—' in c.source or 'rather' in c.source])"; git status --short
-```
-
-```
-28 ach: Friedman across 23 parcels, mice as blocks (n = 4): chi2 = 67.98, p = 1.4e-06; mean R2 over parcels per mouse {'grabAM05': 0.182, 'grabAM06': 0.24, 'grabAM07': 0.126, 'grabAM08': 0.14} | ca: Friedman across 23 parcels, mice as blocks (n = 4): chi2 = 63.51, p = 6.7e-06; mean R2 over parcels per mouse {'grabAM05': 0.207, 'grabAM06': 0.305, 'grabAM07': 0.216, 'grabAM08': 0.227} | 
-30 ach: Spearman of mean R2 with anterior-posterior rank (1 = MOs): rho = -0.761, p = 2.5e-05; per mouse rho {'grabAM05': np.float64(-0.58), 'grabAM06': np.float64(-0.85), 'grabAM07': np.float64(-0.44), 'grabAM08': np.float64(-0.87)} | ca: Spearman of mean R2 with anterior-posterior rank (1 = MOs): rho = 0.555, p = 0.0059; per mouse rho {'grabAM05': np.float64(-0.01), 'grabAM06': np.float64(0.7), 'grab
-36 ca single R2 (mean over 23 left parcels, negatives set to 0): |           face_pc1   pupil   wheel | grabAM05    0.0780  0.0008  0.0253 | grabAM06    0.1419  0.0258  0.1263 | grabAM07    0.0895  0.0000  0.0638 | grabAM08    0.1386  0.0140  0.1211 |   mean over mice: {'face_pc1': 0.112, 'pupil': 0.0102, 'wheel': 0.0841}; best variable per mouse: {'grabAM05': 'face_pc1', 'grabAM06': 'face_pc1', 'grabAM07': 'fac
-41 Spearman correlation across the 23 left parcels of full-model R2, this attempt (rows) against the file's rows: | ach: |           row1  row2  row3  row4  row5  row6 | grabAM05  0.98  0.88  0.90  0.47  0.33  0.67 | grabAM06  0.63  0.89  0.64  0.87  0.69  0.93 | grabAM07  0.85  0.82  0.98  0.49  0.21  0.73 | grabAM08  0.42  0.72  0.46  0.95  0.75  0.91 |   best row per mouse {'grabAM05': 'row1', 'grabAM06': 'row6
-84 mice: ['grabAM05', 'grabAM08'] | ach face_low: per mouse {'grabAM05': -0.069, 'grabAM08': -0.152}, mean -0.111 % ΔF/F | ach face_high: per mouse {'grabAM05': 0.07, 'grabAM08': 0.231}, mean 0.151 % ΔF/F | ach loc: per mouse {'grabAM05': 0.097, 'grabAM08': 0.411}, mean 0.254 % ΔF/F |   ach LSD face_high - face_low: per mouse [0.138 0.384], t = 1.84, p = 0.207 |   ach 
-[... 18 more lines not kept]
-```
-
-**Agent**
-
-No outcome changed in this round. I'm proposing one change, for fig2c-face-best-predictor-calcium, which a third round needs to review. The entry re-ran cleanly with `python tools/entry.py all` (0 check errors, notebook passes in 17.1 min), and the numbers came out the same in both runs.
-
-**Proposed change of outcome**
-- **fig2c-face-best-predictor-calcium:** the record keeps `partially_reproduced` and proposes `reproduced`. The verifier was right that the paper's speed is signed. The Methods define it as "a differential of distance", and the code's `wheel_changepoints.m` keeps the sign. My switch to |speed| after round 1 was a mistake.
-  - The main regression now uses the signed WheelSpeed, and |speed| is a variant.
-  - With signed speed, face PC1 is the best single variable in all 4 mice (Friedman p = 0.018). Its unique contribution is also the largest in all 4, though in grabAM05 only by 0.002 over pupil.
-
-**Comparison with the paper's own values**
-- I added a check against `Fig2RawData.mat` from the paper's code repository, with a small loader in `meso.py`. Rows are matched to mice by comparing full-model R² across the 23 left parcels.
-- Rows 1, 3 and 4 match grabAM05, grabAM07 and grabAM08 closely (Spearman 0.94 to 0.98 for both signals). grabAM06 has no clear row.
-- For those three mice, our mean full-model R² is close to the paper's. This is the first outside check of the ridge regression port.
-- grabAM05 is the one mouse where the two speed readings differ clearly, and it matches signed speed: calcium wheel R² is 0.0246 in the paper's file, 0.0253 here with signed speed and 0.0483 with |speed|. grabAM07 and grabAM08 don't favour either reading.
-
-**Corrected text**
-- **Robustness without grabAM06:** the conclusion, summary and record now say:
-  - calcium locomotion above high face stays significant (p = 0.019);
-  - the calcium sustained-state gradient becomes significant (p = 0.037). With 2 mice that would meet the calcium half of the s7-ap-gradient-sustained criterion; the outcome stays because the criterion fixes 3 mice.
-- Runtime is now given as about 17 minutes in the notebook, README and `entry.yaml`. I removed the unbacked "110 GB" figure.
-- Added a data check that lists the archive's 16 NWB files by mouse and type, which backs the "6 visual stimulus sessions" statement. The text now says one per mouse is opened.
-- Removed the unsupported "saturated pixels" sentence. Rewrote the unclear clock-alignment sentence so it rests on the printed lags.
-- The face-onset variant now states that grabAM08 drops from 30 to 29 onsets, and says why: the thresholds are percentiles over all quiescent frames, so adding a period moves them.
-- The record notes for fig2a, fig2b and fig2c-ach are updated to the signed-speed numbers. Round 2 is recorded under `verifications` with the verifier's reasons and my responses.
+I also raised the number of parallel readers in the hemodynamic cell, which cut the full run from 27 to 17 minutes. The results I compared with the earlier run did not change.
 
 **Not done**
-- grabAM06's row in the paper's file could not be established, so its values were not compared.
-- The paper text is saved under `paper/`. That folder is gitignored, so it won't be in the commit.
-- Nothing was committed or pushed, as instructed.
+- **Supplemental Table 3:** the significant pairs are still not compared with it, because the file is not available here.
+- **Cause of the 1.0 s wheel-table differences:** still unknown. They touch no result.
+- **Run time in `entry.yaml`:** it says 28 minutes, set before the speed-up. Changing it would force another full run.
 
 ## End of run
 
-48 turns, 42 minutes, result: success.
+30 turns, 25 minutes, $2.77 at API prices, result: success.
