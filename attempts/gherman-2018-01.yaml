@@ -48,7 +48,7 @@ outcomes:
     notes: Each of the 24 deposited subjects has the ratings and accuracy of exactly one subject of the
       dataset, in the same order, over all 7377 valid trials, with RTs equal to the ms. No valid trial
       is left out of DATA.mat. At the authors' windows the recomputed y correlates with the deposited
-      y at 0.94 on average (0.82 to 1.00 over 23 subjects).
+      y at 0.945 on average (0.85 to 1.00 over 23 subjects).
   - claim: behaviour-rt-accuracy
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
@@ -92,128 +92,162 @@ outcomes:
     outcome: not_reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:fig2a-peak-time
-    notes: Mean peak at 488 ms (SD 287) in the adopted reading and 398 to 506 ms over all readings, outside
-      708 +/- 70.8. Az at the peak is above 0.5 in all 23 subjects (mean 0.627) and above the shuffled
-      threshold in 13. The peak is 516 ms before the mean RT (271 or 287 in the paper). The stated rule
-      applied to the authors' own deposited Az curves gives 598 ms. Question for the paper's authors.
-      How was each subject's window chosen? The highest Az in the allowed interval of the deposited curves
-      is at the used window in 10 of 24 subjects.
-    measured: 488
+    notes: Mean peak at 509 ms (SD 277) in the adopted reading, 457 to 538 ms over the readings O5 lists
+      and 433 to 587 ms with the limit read as a condition on the group (c, d), all outside 708 +/- 70.8.
+      Az at the peak is above 0.5 in all 23 subjects (mean 0.630) and above the shuffled threshold in
+      12. The peak is 495 ms before the mean RT (271 or 287 in the paper). For the averaged window without
+      a penalty 78 of 2553 windows have no finite solution, so its peaks are less certain. The adopted
+      decoder and the ridge fit converged in every window. The stated rule applied to the authors' own
+      deposited Az curves gives 598 ms and the used window in 10 of 24 subjects, or 553 and 672 ms (8
+      and 11 of 24) as a condition on the group. Five of their windows end later than 100 ms before the
+      subject's mean RT. Question for the paper's authors. How was each subject's window chosen?
+    measured: 509
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
-      - Leave-one-trial-out weights come from Newton steps from the full fit, not from refitting each
-        fold.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
+      - Leave-one-trial-out weights of the adopted decoder come from Newton steps from the full fit, with
+        a full refit of any fold that has not settled. Over 92 windows Az differs from refitting every
+        fold by at most 0.0002. For the averaged window every fold is refitted.
       - The authors' windows and their deposited y are shown as variants only.
       - The shuffled threshold uses leave-one-out weights from a single Newton step.
     assumed: true
   - claim: fig2a-topography
-    outcome: partially_reproduced
+    outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:fig2a-topography
-    notes: Two centroparietal sites (P8, CP4) are among the 16 electrodes with the largest mean weight,
-      under both normalisations. About six would be expected by chance. Other readings of the decoder
-      and window give 2 to 4. At the authors' windows (variant) there are 9 (norm) or 8 (maximum), so
-      the shortfall comes from the peak windows.
+    notes: Three centroparietal sites (P8, C1, CP4) are among the 16 electrodes with the largest mean
+      weight when maps are divided by their norm, and five when divided by their maximum. The criterion
+      asks for three, but about six would be expected by chance, so the evidence is weak. The same decoder
+      with the other limits gives 3 to 5, the averaged windows 1 to 3. At the authors' windows (variant)
+      there are 9 (norm) or 8 (maximum).
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
       - The authors' windows and their deposited y are shown as variants only.
     assumed: true
   - claim: fig2s1-rating-locked
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:fig2s1-rating-locked
-    notes: The mean Az curve locked to the prompt peaks at 0.536 (baseline before the stimulus) or 0.541
-      (before the prompt), below 0.554 for the stimulus-locked curve. The order is the same for all three
-      decoders. The deposited curves give 0.541 and 0.577. The difference is small and has no test.
+    notes: The mean Az curve locked to the prompt peaks at 0.533 (baseline before the stimulus) or 0.539
+      (before the prompt), below 0.556 for the stimulus-locked curve. The order is the same for all three
+      decoders. The deposited curves give 0.541 and 0.577. The margin comes from windows near or after
+      the mean RT. The stimulus-locked maximum is at 980 ms, and up to 900 ms it is 0.538, between the
+      two prompt-locked values. With only windows that end 100 ms before each subject's mean RT it is
+      0.534. There is no test.
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
-      - Leave-one-trial-out weights come from Newton steps from the full fit, not from refitting each
-        fold.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
+      - Leave-one-trial-out weights of the adopted decoder come from Newton steps from the full fit, with
+        a full refit of any fold that has not settled. Over 92 windows Az differs from refitting every
+        fold by at most 0.0002. For the averaged window every fold is refitted.
       - The prompt on the EEG clock is rebuilt from the stimulus time and the interval in the fMRI events,
         as tconf is constant in 38 of 48 files (finding 3).
   - claim: fig2b-medium-between
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:fig2b-medium-between
-    notes: Mean y -0.43, 0.55 and 1.22 for Low, Medium and High. Medium against High p = 2.4e-9, Medium
-      against Low p = 2.3e-10, also after Bonferroni correction. The order holds in 22 of 23 subjects.
-      Averaging the window first gives the same, but with a ridge penalty Medium against High has p =
-      0.11.
+    notes: Mean y -0.41, 0.54 and 1.19 for Low, Medium and High. Medium against High p = 7.8e-12, Medium
+      against Low p = 4.8e-11, also after Bonferroni correction. The order holds in all 23 subjects. With
+      the window averaged first it also holds in all 23, but the scale of y differs widely between subjects
+      and p is 0.043 to 0.24.
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
     assumed: true
   - claim: fig2s2-medium-between-out-of-sample
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:fig2s2-medium-between-out-of-sample
-    notes: Out of sample 0.15, 0.55 and 0.78, p = 6.1e-5 and 2.5e-4. O8 a and b agree. With the window
-      averaged first no difference is significant, because near-separable fits give very large values.
+    notes: Out of sample 0.21, 0.54 and 0.78, p = 8.5e-8 (Medium against High) and 3.9e-6 (against Low).
+      O8 a and b agree. With the window averaged first the order holds in 20 to 22 subjects but no difference
+      is significant.
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
-      - Leave-one-trial-out weights come from Newton steps from the full fit, not from refitting each
-        fold.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
+      - Leave-one-trial-out weights of the adopted decoder come from Newton steps from the full fit, with
+        a full refit of any fold that has not settled. Over 92 windows Az differs from refitting every
+        fold by at most 0.0002. For the averaged window every fold is refitted.
     assumed: true
   - claim: out-of-sample-agreement
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:out-of-sample-agreement
-    notes: Mean Pearson R 0.872 over High and Low trials (Spearman 0.867). The deposited values give 0.891
-      over these trials and 0.933 over all trials, so the printed .93 seems to include Medium trials.
-      With the window averaged first R is 0.39 to 0.40.
-    measured: 0.872
+    notes: Mean Pearson R 0.883 over High and Low trials (Spearman 0.873). The other decoders give 0.841
+      to 0.881 with every fold refitted. Over all trials R is 0.933. The deposited values give 0.891 over
+      High and Low trials and 0.933 over all, so the printed .93 seems to include Medium trials.
+    measured: 0.883
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
-      - Leave-one-trial-out weights come from Newton steps from the full fit, not from refitting each
-        fold.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
+      - Leave-one-trial-out weights of the adopted decoder come from Newton steps from the full fit, with
+        a full refit of any fold that has not settled. Over 92 windows Az differs from refitting every
+        fold by at most 0.0002. For the averaged window every fold is refitted.
     assumed: true
   - claim: fig2c-component-predicts-accuracy
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:fig2c-component-predicts-accuracy
-    notes: Mean logistic slope positive with t(22) = 6.65 (as it is) and 6.88 (z-scored), p below 2e-6,
+    notes: Mean logistic slope positive with t(22) = 6.80 (as it is) and 7.10 (z-scored), p below 1e-6,
       positive in 22 of 23 subjects. All readings agree. The deposited y gives t(23) = 8.00 and 8.13,
       the paper 8.6.
     deviations:
@@ -221,167 +255,210 @@ outcomes:
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
   - claim: fig2d-correct-above-error
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:fig2d-correct-above-error
-    notes: 0.654 on correct and 0.236 on error trials, t(22) = 7.47, p = 1.8e-7, higher when correct in
-      22 of 23 subjects. With the ridge decoder p = 0.11. The deposited y gives the paper's t(23) = 7.58.
+    notes: 0.647 on correct and 0.227 on error trials, t(22) = 7.38, p = 2.2e-7, higher when correct in
+      22 of 23 subjects. With the window averaged first it is higher in 20 or 21 subjects but p is 0.092
+      to 0.14. The deposited y gives the paper's t(23) = 7.58.
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
     assumed: true
   - claim: fig2e-correct-trials-only
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:fig2e-correct-trials-only
-    notes: -0.43, 0.57 and 1.23 on correct trials, p = 3.2e-8 and 4.1e-10. With the ridge decoder p =
-      0.094 and 0.055.
+    notes: -0.38, 0.55 and 1.20 on correct trials, p = 3.3e-10 (Medium against High) and 1.3e-11 (against
+      Low). With the ridge decoder p = 0.036 and 0.074.
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
     assumed: true
   - claim: error-trials-only
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:error-trials-only
-    notes: -0.42, 0.51 and 1.20 on error trials, p = 3.2e-8 and 1e-8. No subject lacks error trials in
-      a group (fewest 5). With the ridge decoder Medium against High has p = 0.17.
+    notes: -0.44, 0.53 and 1.21 on error trials, p = 6.6e-7 (Medium against High) and 1.4e-8 (against
+      Low). No subject lacks error trials in a group (fewest 5). With the ridge decoder both p are 0.11.
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
     assumed: true
   - claim: component-stimulus-duration
     outcome: partially_reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:component-stimulus-duration
-    notes: Mean Pearson R -0.121 and Spearman -0.133, negative and weaker than -0.27 but outside -0.15
-      +/- 0.015. With O5 b Spearman R is -0.135, at the edge of the tolerance. At the authors' windows
-      (variant) it is -0.154.
-    measured: -0.121
+    notes: Mean Pearson R -0.122 and Spearman -0.129, negative and weaker than -0.27 but outside -0.15
+      +/- 0.015. The criterion lets the kind of correlation vary and not the peak window. With O5 b Spearman
+      R is -0.136, and with no limit (d) both are inside the tolerance (-0.138, -0.143), so counting these
+      windows would make it reproduced. At the authors' windows (variant) they are -0.156 and -0.155.
+    measured: -0.122
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
       - The authors' windows and their deposited y are shown as variants only.
     assumed: true
   - claim: component-autocorrelation
-    outcome: reproduced
+    outcome: not_reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:component-autocorrelation
-    notes: Mean R2 0.027 under O9 a, 0.023 under b and c. Five unrelated predictors would give 0.021 with
-      these trial numbers, and the adjusted R2 is 0.006, so nearly all of the value is what any such regression
-      gives.
-    measured: 0.027
+    notes: Mean R2 0.0248 under O9 a and 0.0201 under b and c, below the tolerance, which starts at 0.025.
+      It misses by 0.0002, so the outcome follows the criterion but decides little. O5 b and d give 0.0260
+      and the authors' windows (variant) 0.0266, inside it. Five unrelated predictors would give 0.021
+      with these trial numbers, and the adjusted R2 is 0.004. That earlier amplitudes explain little holds
+      in every reading.
+    measured: 0.0248
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
     assumed: true
   - claim: fig2f-alpha-no-effect
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:fig2f-alpha-no-effect
-    notes: y is higher by 0.059 (SD 0.265) on high-alpha trials, t(22) = 1.07, p = 0.294. With P sites
-      added p = 0.103. No reading gives p below 0.05.
+    notes: y is higher by 0.082 (SD 0.271) on high-alpha trials, t(22) = 1.46, p = 0.159. The absence
+      is not firm. With P sites added p = 0.043, and with one limit for all peak windows (O5 c) p = 0.028
+      and 0.016. The paper has p = 0.19.
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - The 400 ms epoch is demeaned and padded to 1 s, standard choices of FieldTrip.
   - claim: component-identical-blocks
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:component-identical-blocks
-    notes: Mean R -0.020 (95% CI -0.052 to 0.012), t(22) = -1.28, p = 0.213. No reading gives p below
-      0.05.
+    notes: Mean R 0.000 (95% CI -0.036 to 0.036), t(22) = 0.00, p = 0.998. No reading gives p below 0.05
+      (lowest 0.066).
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
   - claim: fig2g-repeat-same-direction
-    outcome: partially_reproduced
+    outcome: not_reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:fig2g-repeat-same-direction
-    notes: Probability of repeating 0.551, 0.520 and 0.600 after low, medium and high y, F(2,44) = 7.26,
-      p = 0.002. High exceeds Low with corrected p = 0.157. All six ways of making bins and pairs give
-      this outcome with the adopted decoder. Over five seeds the low-high p is 0.146 to 0.171 and the
-      ANOVA p 0.001 to 0.002. With O5 b the ANOVA has p = 0.058. The deposited P_repeat gives the paper's
-      F = 5.89, while this procedure on the deposited y gives F = 3.03, p = 0.058. Question for the paper's
-      authors. Which trials were made equal in number, and which trials formed the bins?
+    notes: Probability of repeating 0.550, 0.530 and 0.581 after low, medium and high y, F(2,44) = 2.95,
+      p = 0.063. High exceeds Low with corrected p = 0.666. The six ways of making bins and pairs give
+      ANOVA p of 0.063 to 0.321 with the adopted decoder, and five seeds 0.058 to 0.071. With the window
+      averaged first and O5 a the ANOVA has p = 0.009 (no penalty) and 0.006 (ridge), with Low against
+      High at 0.046 and 0.050. The deposited P_repeat gives the paper's F = 5.89, while this procedure
+      on the deposited y gives F = 3.03, p = 0.058. Question for the paper's authors. Which trials were
+      made equal in number, and which trials formed the bins?
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
     assumed: true
   - claim: repeat-no-overall-effect
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:repeat-no-overall-effect
-    notes: F(2,44) = 2.01, p = 0.147, and 0.113 to 0.147 over five seeds. With the window averaged first
-      (no penalty) p = 0.036, and with the deposited y (variant) p = 0.015.
+    notes: F(2,44) = 0.87, p = 0.426, and 0.381 to 0.426 over five seeds. No reading of the decoder gives
+      p below 0.05. At the authors' windows (variant) p = 0.047, and with the deposited y (variant) p
+      = 0.015.
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
     assumed: true
   - claim: repeat-no-effect-opposite-direction
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:repeat-no-effect-opposite-direction
-    notes: F(2,44) = 0.88, p = 0.421, and 0.391 to 0.421 over five seeds. No reading gives p below 0.05.
+    notes: F(2,44) = 0.07, p = 0.935, and 0.935 to 0.955 over five seeds. No reading gives p below 0.05.
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
   - claim: fig3b-model-accuracy
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
@@ -406,22 +483,26 @@ outcomes:
     outcome: not_reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:fig3d-model-neural-confidence
-    notes: Median R 0.176 (-0.150 to 0.372 over ten fits), median p = 0.424. Over five seeds the median
-      is 0.143 to 0.260. No reading of the decoder is significant. The deposited model output and y give
-      the printed values (R = 0.477, p = 0.019). With the deposited y and new fits R is 0.003 to 0.458,
-      so the correlation depends on the random draws of the one fit it was computed from. Question for
-      the paper's authors. Was the model fitted once, or was one fit chosen?
-    measured: 0.176
+    notes: Median R 0.140 (-0.172 to 0.349 over ten fits), median p = 0.422. Over five seeds the median
+      is 0.139 to 0.180. No reading of the decoder is significant in the median. The deposited model output
+      and y give the printed values (R = 0.477, p = 0.019). With the deposited y and new fits R is 0.003
+      to 0.458, so the correlation depends on the random draws of the one fit it was computed from. Question
+      for the paper's authors. Was the model fitted once, or was one fit chosen?
+    measured: 0.14
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
       - The model is fitted ten times per subject and seed and the median is the outcome (O14). The paper
         reports one fit.
     assumed: true
@@ -429,20 +510,24 @@ outcomes:
     outcome: not_reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:mediation
-    notes: Indirect effect 0.022, p = 0.244 (bias-corrected) and 0.306 (percentile). Path from delta-e
-      to y p = 0.292, path from y to ratings p = 0.0006. Over five seeds the bias-corrected p of the indirect
-      effect is 0.224 to 0.434. No reading gives a significant indirect effect. The deposited model output
+    notes: Indirect effect 0.013, p = 0.316 (bias-corrected) and 0.384 (percentile). Path from delta-e
+      to y p = 0.388, path from y to ratings p = 0.0007. Over five seeds the bias-corrected p of the indirect
+      effect is 0.316 to 0.585. No reading gives a significant indirect effect. The deposited model output
       and y give p = 0.0032, 0.0006 and 0.0015, so the difference has the same source as in fig3d-model-neural-confidence.
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
       - Assumed, O4 a, every sample of the 60 ms window is a training example. Equation 1 defines y at
         each sample, and the cited decoder (Parra et al., 2005) trains on samples. It converges without
         a penalty, so O3 a and b agree. Every reading is shown.
       - Assumed, O5 a, the peak window ends at least 100 ms before the mean RT, after the Figure 2 legend,
-        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown.
+        "the discrimination period ending, on average, at least 100 ms" before it. O5 b is shown, and
+        so are two readings of "on average" as a condition on the group, one limit for all subjects (c)
+        and no limit within the epoch (d).
       - The model is fitted ten times per subject and seed and the median is the outcome (O14). The paper
         reports one fit.
       - The median over ten model fits is reported for each effect.
@@ -451,126 +536,147 @@ outcomes:
     outcome: reproduced
     notebook: behaviour_eeg.ipynb
     output: claim:yconf-rating-correlation
-    notes: Mean Pearson R 0.391 (SD 0.074). Over the readings of the decoder 0.372 to 0.397. Spearman
-      0.442, outside tolerance.
-    measured: 0.391
+    notes: Mean Pearson R 0.396 (SD 0.071). Over the readings of the decoder and window 0.376 to 0.404.
+      Spearman 0.442, outside tolerance.
+    measured: 0.396
     deviations:
       - 23 subjects, not 24, because the dataset has no EEG of subject 1. Subject 2's EEG is read from
         the files named sub-01 (finding 1).
       - The EEG is taken as the authors preprocessed it (README of the dataset), so of M2 only the baseline
         is applied, and O6 has nothing to decide.
+      - Combinations of channels that are empty in the deposited files (2 or 3 per subject, finding 13)
+        are left out before decoding. The paper does not mention them.
   - claim: fig4a-ratings-positive-decision
     outcome: partially_reproduced
     notebook: fmri.ipynb
     output: claim:fig4a-ratings-positive-decision
-    notes: 7 of the 12 peaks are found in the adopted reading, both striatal and both orbitofrontal peaks,
-      [2, 36, 6], [-28, -18, 2] and [4, -102, 8]. With demeaned ratings and no derivatives 12 of 12 are
-      found, with demeaned ratings and derivatives 4 or 5, with ratings as they are and derivatives 5.
-      The amygdala or hippocampus, named in the text only, has 853 significant voxels. The authors' map
-      gives 12 of 12 with this procedure and correlates with the adopted map at 0.70. Question for the
-      paper's authors. Were the ratings centred, and were derivatives in the model?
+    notes: 7 of the 12 peaks are found in the adopted reading (cba), both striatal and both orbitofrontal
+      peaks, [2, 36, 6], [-28, -18, 2] and [4, -102, 8]. Under aaa, demeaned ratings, 12 of 12 are found
+      and the outcome would be reproduced. Readings with derivatives find 3 or 4. With missed trials in
+      regressors of their own (variant) 11 are found, so the lost peaks follow from coding a missed trial
+      as a rating of 0. Without subjects 6 and 11, 6 are found. The amygdala or hippocampus, named in
+      the text only, has 744 significant voxels. The authors' map gives 12 of 12 with this procedure and
+      correlates with the adopted map at 0.71. Question for the paper's authors. Were the ratings centred,
+      and were derivatives in the model?
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
         M7).
-      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because only this gives the paper's
-        correlation of the two ratings regressors (fig5s3-regressor-correlation). O11 b, first to last
-        button press, because the Methods say "active behavioural engagement" and the events table gives
-        this duration. O12 a, no derivatives, because the paper names none. All 12 readings are shown.
+      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because the authors' deposited
+        ratings regressor is the ratings as they are (median r 0.997) and because only this gives the
+        paper's correlation of the two ratings regressors, itself a tested claim (fig5s3-regressor-correlation).
+        O11 b, first to last button press, because the Methods say "active behavioural engagement" and
+        the events table gives this duration. O12 a, no derivatives, because the paper names none. All
+        12 readings are shown.
     assumed: true
   - claim: ratings-negative-decision
     outcome: reproduced
     notebook: fmri.ipynb
     output: claim:ratings-negative-decision
-    notes: 5 of 5 peaks, and significant voxels in the anterior insula (318) and frontal operculum (289).
-      The four readings with ratings as they are find 5 of 5, the eight with demeaned ratings 1 or 2.
-      With uncentred ratings a missed trial counts as a rating of 0, which is part of this effect.
+    notes: 5 of 5 peaks in the adopted reading (cba), and significant voxels in the anterior insula (343)
+      and frontal operculum (301). Under aaa, demeaned ratings, 1 of 5 is found and the outcome would
+      be not reproduced. The four readings with ratings as they are find 5, the eight with demeaned ratings
+      1 or 2. With missed trials apart (variant) 3 are found, so part of the effect is that a missed trial
+      counts as a rating of 0.
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
         M7).
-      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because only this gives the paper's
-        correlation of the two ratings regressors (fig5s3-regressor-correlation). O11 b, first to last
-        button press, because the Methods say "active behavioural engagement" and the events table gives
-        this duration. O12 a, no derivatives, because the paper names none. All 12 readings are shown.
+      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because the authors' deposited
+        ratings regressor is the ratings as they are (median r 0.997) and because only this gives the
+        paper's correlation of the two ratings regressors, itself a tested claim (fig5s3-regressor-correlation).
+        O11 b, first to last button press, because the Methods say "active behavioural engagement" and
+        the events table gives this duration. O12 a, no derivatives, because the paper names none. All
+        12 readings are shown.
     assumed: true
   - claim: fig4b-ratings-negative-rating-phase
     outcome: reproduced
     notebook: fmri.ipynb
     output: claim:fig4b-ratings-negative-rating-phase
-    notes: 24 of 25 peaks in the adopted reading. The map correlates with the authors' at 0.86. Demeaned
-      ratings without derivatives give 18, and readings with derivatives 0 to 5.
+    notes: 23 of 25 peaks in the adopted reading (cba). The map correlates with the authors' at 0.86.
+      Under aaa, demeaned ratings, 18 are found and the outcome would be partially reproduced. Readings
+      with derivatives find 1 to 5. With missed trials apart (variant) 20 are found.
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
         M7).
-      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because only this gives the paper's
-        correlation of the two ratings regressors (fig5s3-regressor-correlation). O11 b, first to last
-        button press, because the Methods say "active behavioural engagement" and the events table gives
-        this duration. O12 a, no derivatives, because the paper names none. All 12 readings are shown.
+      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because the authors' deposited
+        ratings regressor is the ratings as they are (median r 0.997) and because only this gives the
+        paper's correlation of the two ratings regressors, itself a tested claim (fig5s3-regressor-correlation).
+        O11 b, first to last button press, because the Methods say "active behavioural engagement" and
+        the events table gives this duration. O12 a, no derivatives, because the paper names none. All
+        12 readings are shown.
     assumed: true
   - claim: ratings-positive-rating-phase
     outcome: reproduced
     notebook: fmri.ipynb
     output: claim:ratings-positive-rating-phase
-    notes: 4 of 5 peaks. [38, -14, 70] is missed (Z 2.7 nearby), as it is in the authors' own map with
-      this procedure. The other readings find 2 or 3.
+    notes: 4 of 5 peaks in the adopted reading (cba). [38, -14, 70] is missed (Z 2.8 nearby), as it is
+      in the authors' own map with this procedure. Under aaa, demeaned ratings, 2 are found and the outcome
+      would be not reproduced. The other readings find 2 or 3. Without subjects 6 and 11, 3 are found,
+      and with missed trials apart (variant) only 1.
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
         M7).
-      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because only this gives the paper's
-        correlation of the two ratings regressors (fig5s3-regressor-correlation). O11 b, first to last
-        button press, because the Methods say "active behavioural engagement" and the events table gives
-        this duration. O12 a, no derivatives, because the paper names none. All 12 readings are shown.
+      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because the authors' deposited
+        ratings regressor is the ratings as they are (median r 0.997) and because only this gives the
+        paper's correlation of the two ratings regressors, itself a tested claim (fig5s3-regressor-correlation).
+        O11 b, first to last button press, because the Methods say "active behavioural engagement" and
+        the events table gives this duration. O12 a, no derivatives, because the paper names none. All
+        12 readings are shown.
     assumed: true
   - claim: fig5-vmpfc
     outcome: not_reproduced
     notebook: fmri.ipynb
     output: claim:fig5-vmpfc
     notes: No positive cluster passes the threshold in any of the 12 readings. The highest Z within 8
-      mm of [-8, 40, -14] is -0.1 in the adopted reading and at most 0.5 in the others, so there is no
-      cluster whose size, peak or extent could be given. Variants. With the authors' windows and y shifted
-      so that its lowest value is 0, a cluster of 1311 voxels has its peak at [-4, 34, -16] (Z 3.66),
-      7 mm from the paper's, reaches the subcallosal cortex (317 voxels) and not the accumbens. The same
-      shift with this attempt's windows gives Z 2.7 and no cluster, and the authors' windows without the
-      shift 1.7 to 2.3. Question for the paper's authors. How was each subject's window chosen? The highest
-      Az in the allowed interval of the deposited curves is at the used window in 10 of 24 subjects. Question
-      for the paper's authors. Was a constant added to y_CONF before convolution, and how do missed trials
-      enter the modulated regressors?
+      mm of [-8, 40, -14] is 1.2 in the adopted reading and at most 1.7 in the others, so there is no
+      cluster whose size, peak or extent could be given. The other limits for the window give none there
+      (Z at most 2.2). Variants. With the authors' windows and y shifted so that its lowest value is 0,
+      a cluster of 1736 voxels has its peak at [-4, 34, -16] (Z 3.95), 7 mm from the paper's, and reaches
+      the subcallosal cortex (451 voxels) and not the accumbens. The shift codes missed trials as the
+      lowest confidence. With missed trials in a regressor of their own the cluster is weaker (963 voxels,
+      Z 2.7), as with demeaned y (894, Z 2.7), and it is absent with y as it is (Z 2.2). With the deposited
+      y and 23 subjects only the shifted y gives it. No variant with this attempt's windows does. Question
+      for the paper's authors. How was each subject's window chosen? Question for the paper's authors.
+      Was a constant added to y_CONF before convolution, and how do missed trials enter the modulated
+      regressors?
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
         M7).
-      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because only this gives the paper's
-        correlation of the two ratings regressors (fig5s3-regressor-correlation). O11 b, first to last
-        button press, because the Methods say "active behavioural engagement" and the events table gives
-        this duration. O12 a, no derivatives, because the paper names none. All 12 readings are shown.
+      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because the authors' deposited
+        ratings regressor is the ratings as they are (median r 0.997) and because only this gives the
+        paper's correlation of the two ratings regressors, itself a tested claim (fig5s3-regressor-correlation).
+        O11 b, first to last button press, because the Methods say "active behavioural engagement" and
+        the events table gives this duration. O12 a, no derivatives, because the paper names none. All
+        12 readings are shown.
       - y_CONF is taken at the peak window of fig2a-peak-time, under the assumptions given there (O4 a,
         O5 a).
       - The authors' windows and their deposited y are shown as variants only.
@@ -579,21 +685,23 @@ outcomes:
     outcome: not_reproduced
     notebook: fmri.ipynb
     output: claim:fig5-precentral
-    notes: No positive cluster in any reading. The highest Z within 8 mm of [30, -20, 64] is 0.6 in the
-      adopted reading, at most 0.7 in the others and at most 2.9 in the variants.
+    notes: No positive cluster there in any reading. The highest Z within 8 mm of [30, -20, 64] is 0.8
+      in the adopted reading, at most 1.0 in the others and at most 2.8 in the variants.
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
         M7).
-      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because only this gives the paper's
-        correlation of the two ratings regressors (fig5s3-regressor-correlation). O11 b, first to last
-        button press, because the Methods say "active behavioural engagement" and the events table gives
-        this duration. O12 a, no derivatives, because the paper names none. All 12 readings are shown.
+      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because the authors' deposited
+        ratings regressor is the ratings as they are (median r 0.997) and because only this gives the
+        paper's correlation of the two ratings regressors, itself a tested claim (fig5s3-regressor-correlation).
+        O11 b, first to last button press, because the Methods say "active behavioural engagement" and
+        the events table gives this duration. O12 a, no derivatives, because the paper names none. All
+        12 readings are shown.
       - y_CONF is taken at the peak window of fig2a-peak-time, under the assumptions given there (O4 a,
         O5 a).
       - The authors' windows and their deposited y are shown as variants only.
@@ -603,24 +711,23 @@ outcomes:
     notebook: fmri.ipynb
     output: claim:vmpfc-not-in-ratings
     notes: In the criterion's reading (aaa) no significant Ratings_DEC cluster overlaps the 8 mm sphere,
-      in the full model (highest Z 2.56) or without y_CONF (2.49). The threshold is 2.57, so the outcome
-      is at its edge. The other seven readings with demeaned ratings have 1 to 6 overlapping voxels in
-      the full model. With ratings as they are, the reading that fits the authors' regressors, the whole
-      sphere is significant in both models (Z up to 4.15), or part of it when derivatives are added. The
-      authors' own ratings map overlaps their VMPFC cluster by 9 voxels. An earlier pass of the same code,
-      outside the executed notebook, differed slightly in the registration and had 3 overlapping voxels
-      in reading aaa, which would have made this not reproduced.
+      in the full model (highest Z 2.538) or without y_CONF (2.529). The threshold is 2.57 and the nearest
+      significant cluster is 2 mm away in both, so the outcome is at its edge and is no evidence of an
+      absence. With O11 b (baa) 1 and 3 voxels overlap. In the reading adopted elsewhere (cba) the whole
+      sphere is significant in both models (Z 3.92 and 4.19). In the authors' own VMPFC cluster aaa has
+      101 and 235 significant voxels, and the authors' ratings map 9. Earlier passes of this code with
+      an unseeded registration, outside the executed notebook, gave 0, 0 and 3 overlapping voxels.
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
         M7).
-      - O10 a and O12 a are fixed by the criterion. O11 a is used with them, and with O11 b one voxel
-        overlaps in the full model.
+      - O10 a and O12 a are fixed by the criterion. O11 a is used with them. With O11 b one voxel overlaps
+        in the full model.
       - The sphere at [-8, 40, -14] stands for the VMPFC cluster, as the criterion says when the cluster
         is not found.
     assumed: true
@@ -628,22 +735,24 @@ outcomes:
     outcome: not_reproduced
     notebook: fmri.ipynb
     output: claim:fig5s1-pcc-without-ratings
-    notes: Without Ratings_DEC y_CONF has no significant cluster in any reading, so none in the posterior
-      cingulate or precuneus. With the authors' windows (variant) there are 396 and 157 significant voxels
-      there without Ratings_DEC and none in the full model (reading cba).
+    notes: Without Ratings_DEC y_CONF has no significant voxel in the posterior cingulate or precuneus
+      in any reading. With the authors' windows (variant, reading cba) there are 754 and 503 there without
+      Ratings_DEC, against 31 and 0 in the full model.
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
         M7).
-      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because only this gives the paper's
-        correlation of the two ratings regressors (fig5s3-regressor-correlation). O11 b, first to last
-        button press, because the Methods say "active behavioural engagement" and the events table gives
-        this duration. O12 a, no derivatives, because the paper names none. All 12 readings are shown.
+      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because the authors' deposited
+        ratings regressor is the ratings as they are (median r 0.997) and because only this gives the
+        paper's correlation of the two ratings regressors, itself a tested claim (fig5s3-regressor-correlation).
+        O11 b, first to last button press, because the Methods say "active behavioural engagement" and
+        the events table gives this duration. O12 a, no derivatives, because the paper names none. All
+        12 readings are shown.
       - y_CONF is taken at the peak window of fig2a-peak-time, under the assumptions given there (O4 a,
         O5 a).
       - The authors' windows and their deposited y are shown as variants only.
@@ -654,13 +763,13 @@ outcomes:
     notebook: fmri.ipynb
     output: claim:rating-phase-no-vmpfc
     notes: No cluster of either sign overlaps the 8 mm sphere in any reading. The highest absolute Z there
-      is 0.98 in the criterion's reading and at most 1.55 in the others. y has no effect there in the
+      is 1.00 in the criterion's reading and at most 1.32 in the others. y has no effect there in the
       decision phase either (fig5-vmpfc), so this absence says little.
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
@@ -672,22 +781,24 @@ outcomes:
     outcome: not_reproduced
     notebook: fmri.ipynb
     output: claim:fig5s2-rating-phase-clusters
-    notes: No positive cluster in any reading, so 0 of 5 regions. The highest Z in the brain is 2.3 to
-      2.8 over the readings. No negative cluster passes either, as the claim says. The authors' map has
-      voxels in all five regions.
+    notes: No positive cluster in any reading, so 0 of 5 regions. The highest Z in the brain is 3.24 to
+      3.45 over the readings, in clusters below the size limit. No negative cluster passes either, as
+      the claim says. The authors' map has voxels in all five regions.
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
         M7).
-      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because only this gives the paper's
-        correlation of the two ratings regressors (fig5s3-regressor-correlation). O11 b, first to last
-        button press, because the Methods say "active behavioural engagement" and the events table gives
-        this duration. O12 a, no derivatives, because the paper names none. All 12 readings are shown.
+      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because the authors' deposited
+        ratings regressor is the ratings as they are (median r 0.997) and because only this gives the
+        paper's correlation of the two ratings regressors, itself a tested claim (fig5s3-regressor-correlation).
+        O11 b, first to last button press, because the Methods say "active behavioural engagement" and
+        the events table gives this duration. O12 a, no derivatives, because the paper names none. All
+        12 readings are shown.
       - y_CONF is taken at the peak window of fig2a-peak-time, under the assumptions given there (O4 a,
         O5 a).
       - Regions from the Harvard-Oxford atlases at 25%, from TemplateFlow, hemispheres by the sign of
@@ -700,7 +811,8 @@ outcomes:
     notes: Mean R over 48 runs -0.129 with the ratings as they are and high-pass filtered regressors (O10
       c, ii), within tolerance. Unfiltered -0.064. Demeaned ratings give 0.467 and 0.409, which would
       count as highly correlated by the criterion's limit. The authors' deposited regressors, which leave
-      out the rest breaks, give -0.182.
+      out the rest breaks, give -0.182. This value is also one of the two grounds for adopting O10 c elsewhere,
+      so the match does not support that reading independently.
     measured: -0.129
   - claim: regressor-vif
     outcome: partially_reproduced
@@ -718,22 +830,24 @@ outcomes:
     outcome: not_reproduced
     notebook: fmri.ipynb
     output: claim:fig5s4-separate-phase-glms
-    notes: (A) fails in every reading, with no y_CONF cluster near [-8, 40, -14] (Z at most 0.4). (B)
-      8 of 12 and (C) 21 of 25 in the adopted reading. The ratings effects are nearly those of the full
-      model (7 and 24).
+    notes: (A) fails in every reading, with no y_CONF cluster near [-8, 40, -14] (Z at most 1.6). (B)
+      8 of 12 and (C) 22 of 25 in the adopted reading. The rating model needs no EEG, and with all 24
+      subjects (C) is also 22. The ratings effects are nearly those of the full model (7 and 23).
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
         M7).
-      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because only this gives the paper's
-        correlation of the two ratings regressors (fig5s3-regressor-correlation). O11 b, first to last
-        button press, because the Methods say "active behavioural engagement" and the events table gives
-        this duration. O12 a, no derivatives, because the paper names none. All 12 readings are shown.
+      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because the authors' deposited
+        ratings regressor is the ratings as they are (median r 0.997) and because only this gives the
+        paper's correlation of the two ratings regressors, itself a tested claim (fig5s3-regressor-correlation).
+        O11 b, first to last button press, because the Methods say "active behavioural engagement" and
+        the events table gives this duration. O12 a, no derivatives, because the paper names none. All
+        12 readings are shown.
       - y_CONF is taken at the peak window of fig2a-peak-time, under the assumptions given there (O4 a,
         O5 a).
     assumed: true
@@ -742,21 +856,23 @@ outcomes:
     notebook: fmri.ipynb
     output: claim:fig5s5-out-of-sample-regressor
     notes: No positive cluster at either peak for O8 a and b in any reading (highest Z near the VMPFC
-      peak 0.4). In the authors' own out-of-sample map the VMPFC cluster passes and the precentral cluster
+      peak 1.6). In the authors' own out-of-sample map the VMPFC cluster passes and the precentral cluster
       has 108 voxels, below the paper's limit of 162.
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
         M7).
-      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because only this gives the paper's
-        correlation of the two ratings regressors (fig5s3-regressor-correlation). O11 b, first to last
-        button press, because the Methods say "active behavioural engagement" and the events table gives
-        this duration. O12 a, no derivatives, because the paper names none. All 12 readings are shown.
+      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because the authors' deposited
+        ratings regressor is the ratings as they are (median r 0.997) and because only this gives the
+        paper's correlation of the two ratings regressors, itself a tested claim (fig5s3-regressor-correlation).
+        O11 b, first to last button press, because the Methods say "active behavioural engagement" and
+        the events table gives this duration. O12 a, no derivatives, because the paper names none. All
+        12 readings are shown.
       - y_CONF is taken at the peak window of fig2a-peak-time, under the assumptions given there (O4 a,
         O5 a).
     assumed: true
@@ -765,21 +881,23 @@ outcomes:
     notebook: fmri.ipynb
     output: claim:response-regressor-control
     notes: Neither region is found in any reading, as in the main model. The sentence itself, that the
-      extra regressor changes nothing, holds here. The y maps with and without it correlate at 0.993 (adopted
+      extra regressor changes nothing, holds here. The y maps with and without it correlate at 0.992 (adopted
       reading).
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
         M7).
-      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because only this gives the paper's
-        correlation of the two ratings regressors (fig5s3-regressor-correlation). O11 b, first to last
-        button press, because the Methods say "active behavioural engagement" and the events table gives
-        this duration. O12 a, no derivatives, because the paper names none. All 12 readings are shown.
+      - Assumed, reading cba. O10 c, ratings and amplitudes as they are, because the authors' deposited
+        ratings regressor is the ratings as they are (median r 0.997) and because only this gives the
+        paper's correlation of the two ratings regressors, itself a tested claim (fig5s3-regressor-correlation).
+        O11 b, first to last button press, because the Methods say "active behavioural engagement" and
+        the events table gives this duration. O12 a, no derivatives, because the paper names none. All
+        12 readings are shown.
       - y_CONF is taken at the peak window of fig2a-peak-time, under the assumptions given there (O4 a,
         O5 a).
     assumed: true
@@ -788,24 +906,25 @@ outcomes:
     notebook: fmri.ipynb
     output: claim:fig6-ppi
     notes: Three of the four regions are found in the adopted reading of the seed voxels (d), [16, 18,
-      -16], [-28, 28, -20] and [-40, 46, 4]. [48, 22, 30] has Z of -2.7 nearby without a cluster that
-      passes. With the whole sphere (a) two are found, with the voxels of highest own y_CONF Z (c) none,
-      and reading b leaves no subject with seed voxels in both runs. Both centrings agree. The map correlates
-      with the authors' at 0.69. With the authors' own cluster as the region (variant) 1, 0 or 4 regions
-      are found for readings a, c and d. The peaks lie near the threshold, and an earlier pass of the
-      same code, outside the executed notebook, gave 2 of 4 for a, c and d alike. Question for the paper's
-      authors. How many voxels were kept per subject, and by which correlation?
+      -16], [-28, 28, -20] and [-40, 46, 4]. [48, 22, 30] has Z of -2.5 nearby without a cluster that
+      passes. With the whole sphere (a) or the voxels of highest own y_CONF Z (c) two are found, and reading
+      b leaves no subject with seed voxels in both runs. The two centrings are one model and give the
+      same map. The map correlates with the authors' at 0.68. With the authors' own cluster as the region
+      (variant) 1, 0 or 4 regions are found for readings a, c and d. The peaks lie near the threshold,
+      and earlier passes with an unseeded registration, outside the executed notebook, gave 2 or 3 for
+      a and d and 0 to 2 for c. Question for the paper's authors. How many voxels were kept per subject,
+      and by which correlation?
     deviations:
       - 23 subjects, not 24, because the model needs the EEG and the dataset has none of subject 1.
       - Registration with ANTs (rigid EPI to T1, affine and nonlinear T1 to MNI152) in place of FLIRT
         boundary-based registration and FNIRT, as FSL cannot be installed in a locked Python environment.
-        The registration does not repeat to the last digit, and counts can move by a peak between runs.
+        The seed is fixed, so a run repeats. Other seeds were not run.
       - FSL's prewhitening, fixed effects and FLAME 1 are rewritten in conffmri.py. The noise model of
         a run is estimated once, from the main model without derivatives.
       - The paper's cluster size of 162 voxels is used. Its 200 permutations are not repeated (claims,
         M7).
       - Assumed, the seed region is an 8 mm sphere at [-8, 40, -14], because the group cluster of fig5-vmpfc,
-        which the criterion names, was not found.
+        which the criterion names, was not found. The criterion gives no substitute.
       - Assumed, seed voxel reading d, the 162 voxels that follow the region's mean time course best,
         as the most direct reading of "the voxels exhibiting the strongest correlation with the VMPFC
         region of interest".
@@ -817,7 +936,7 @@ findings:
       those of sub-03 (same size, and the same bytes after the 128-byte header in all five places compared).
       EEG_data_sub-01_run-01 and run-02 hold subject 2's recording. It answers to the stimulus times of
       sub-02 (z 11.7 and 12.5) and not to those of sub-01 (z -0.9 in both), and its confidence component
-      agrees with the y the authors deposited for subject 2 (r 0.82).
+      agrees with the y the authors deposited for subject 2 (r 0.85).
     severity: critical
     notebook: behaviour_eeg.ipynb
     output: finding-eeg-files-misassigned
@@ -825,7 +944,7 @@ findings:
   - kind: data_missing
     statement: There is no EEG of subject 1. In run 2 no recording answers to its stimuli (highest z 1.6).
       In run 1 only subject 5's does, whose stimulus times are the same and whose own data it is (y agrees
-      with the deposited y of subject 5 at r 0.99).
+      with the deposited y of subject 5 at r 1.00).
     severity: major
     notebook: behaviour_eeg.ipynb
     output: finding-eeg-subject-1-missing
@@ -856,9 +975,11 @@ findings:
     about: data
   - kind: methods_unavailable
     statement: How was each subject's EEG window chosen? The paper describes the window of highest Az
-      ending at least 100 ms before the mean response time. On the authors' own deposited Az curves this
-      gives a mean of 598 ms, not 708, and the window they used in 10 of 24 subjects (subject 8 has its
-      highest Az at 130 ms and was analysed at 830). The VMPFC and posterior cingulate results depend
+      ending at least 100 ms before the mean response time, and the Figure 2 legend says "on average".
+      On the authors' own deposited Az curves a limit for each subject gives a mean of 598 ms, not 708,
+      and the window they used in 10 of 24 subjects (subject 8 has its highest Az at 130 ms and was analysed
+      at 830). Five of their windows end later than the limit. One limit for the whole group gives 553
+      ms and 8 of 24, and no limit 672 ms and 11 of 24. The VMPFC and posterior cingulate results depend
       on it.
     notebook: behaviour_eeg.ipynb
     output: claim:fig2a-peak-time
@@ -866,8 +987,9 @@ findings:
     statement: Was a constant added to y_CONF before convolution? The deposited y_CONF regressors follow
       y plus an offset near minus its lowest value in all 48 runs (median r 0.998, against 0.70 for y
       as it is). The paper does not mention it. It matters because missed trials then count as the lowest
-      confidence, and the VMPFC cluster appears here only with such an offset (with 23 subjects). How
-      were missed trials and the centring of ratings, alpha and RT handled?
+      confidence. At the authors' windows the VMPFC effect here has Z 3.9 with such an offset, 2.7 when
+      missed trials have a regressor of their own, and 2.2 (no cluster) with y as it is. How were missed
+      trials and the centring of ratings, alpha and RT handled?
     notebook: fmri.ipynb
     output: finding-y-offset
   - kind: methods_unavailable
@@ -900,3 +1022,374 @@ findings:
       Figure 2 legend and 287 ms (SD 171) in the Methods. The deposited windows give 287 ms (SD 171).
     notebook: behaviour_eeg.ipynb
     output: claim:fig2a-peak-time
+  - kind: other
+    statement: The channels of every EEG recording are linearly dependent. In 22 subjects three and in
+      one two combinations of channels are empty down to the rounding of single precision (singular values
+      up to 1.2e-8 of the largest, against 1.7e-3 for the smallest kept). The files do not say so. A decoder
+      or source model without a penalty can give these combinations very large weights and turn rounding
+      error into signal. Leaving them out is enough.
+    severity: minor
+    notebook: behaviour_eeg.ipynb
+    output: finding-eeg-rank
+    about: data
+verifications:
+  - date: '2026-12-31'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: Round 1. The executed notebooks with the conclusion cells and the summary removed, the helper
+      modules, the claims file and the paper. The verifier ran helper functions on synthetic input and
+      queried the archive. It did not download the dataset or re-run the notebooks, so its numbers rest
+      on their stored outputs. It agreed with all 46 outcomes and found none blocked. Points answered
+      under single claims are not repeated here. FSL is replaced by custom code, which is disclosed, and
+      its synthetic checks of it were acceptable (its problem 9), so nothing was changed. Registration
+      quality could not be judged, so outlines of the template on the mean BOLD of all 24 subjects, details
+      for subjects 6 and 9, and the coverage and signal of the VMPFC and orbitofrontal cortex were added.
+      The events of subject 6 run 2 and subject 11 run 1 cannot be confirmed (its problem 11), so the
+      ratings maps are also shown without these two subjects. Subject 1's deposited amplitudes no longer
+      enter the common voxel mask. When the cba reading was chosen cannot be shown by any output. The
+      reasons below join the row of its outcome table with the points of its list of problems on that
+      claim. Cell numbers are left out, as they do not match the present notebooks.
+    results:
+      - claim: link-design
+        agrees: true
+        outcome: partially_reproduced
+        reason: 24 subjects, 2 × 160 trials, 0.0395 invalid. Subject 1's two runs have no usable EEG,
+          which is within "up to three runs". Subject 2's EEG is present but misfiled. No other file in
+          the snapshot could hold subject 1's EEG.
+        response: No change needed.
+      - claim: link-dryad-behaviour
+        agrees: true
+        outcome: reproduced
+        reason: 24 of 24 match on rating and accuracy, with an RT difference of 0.
+        response: No change to the outcome. The check of the decoder against the deposited y was updated.
+      - claim: behaviour-rt-accuracy
+        agrees: true
+        outcome: reproduced
+        reason: 994.3 ms and 75.97%.
+        response: No change needed.
+      - claim: fig1b-full-scale
+        agrees: true
+        outcome: reproduced
+        reason: 22 of 24 subjects used all nine ratings.
+        response: No change needed.
+      - claim: fig1c-confidence-accuracy
+        agrees: true
+        outcome: reproduced
+        reason: R = 0.297, t(23) = 13.89.
+        response: No change needed.
+      - claim: fig1d-confidence-rt
+        agrees: true
+        outcome: reproduced
+        reason: R = -0.268, t(23) = -7.79.
+        response: No change needed.
+      - claim: ratings-autocorrelation
+        agrees: true
+        outcome: reproduced
+        reason: R² is 0.072, 0.064 and 0.064, all within 0.063 to 0.077.
+        response: No change needed.
+      - claim: ratings-identical-blocks
+        agrees: true
+        outcome: reproduced
+        reason: R = 0.022, p = 0.247.
+        response: No change needed.
+      - claim: fig2a-peak-time
+        agrees: true
+        outcome: not_reproduced
+        reason: Mean peak is 488 ms (O5a) or 506 ms (O5b) against 708 ± 70.8. The other decoder readings
+          are unreliable. The leave-one-out weights are a few undamped Newton steps from the full fit,
+          which works for the adopted samples decoder and fails when trials are separable or nearly so.
+          All mean and mean, ridge peaks (382 to 401 ms) and everything built on them should be disregarded,
+          and "not reproduced under every reading" is unproven. loo_exact is described as the check of
+          this step, but no cell runs it, and convergence is not reported. The authors' own Az curves
+          under the stated rule give 598 ms, not 708. The legend says the period ends "on average" at
+          least 100 ms before mean RT, which could be a group-level condition, a reading O5 does not list.
+        response: Outcome kept, now 509 ms. The averaged-window decoders were computed again with every
+          fold refitted until it converged. They give 457 to 481 ms under O5 a and b, so no valid reading
+          is within tolerance. A new cell compares the adopted decoder with refitting every fold on 92
+          real windows (largest difference in Az 0.0002) and prints the windows that did not converge
+          (78 of 2553 for the averaged window without penalty, none for the others). While checking this,
+          the attempt found an error the report did not name. The deposited channels are linearly dependent,
+          and the decoder gave the empty combinations weights that added rounding noise to Az and moved
+          some peaks. They are now left out, which changed all EEG numbers. The limit was also applied
+          as a condition on the group, in two ways (c, d), which give 520 and 587 ms here and 553 and
+          672 ms on the authors' curves. The gap in O5 was added to questions/gherman-2018.yaml.
+      - claim: fig2a-topography
+        agrees: true
+        outcome: partially_reproduced
+        reason: 2 centroparietal sites in the top 16 (adopted). O5b gives 3 to 4. About 5.8 are expected
+          by chance, so even the pass mark of 3 is weak.
+        response: Outcome changed to reproduced. With the corrected decoder three sites are among the
+          16 (five with the other normalisation), which meets the criterion as written. The text says
+          that this is below the number expected by chance and so weak evidence.
+      - claim: fig2s1-rating-locked
+        agrees: true
+        outcome: reproduced
+        reason: Maximum 0.5535 (stimulus) against 0.5364 and 0.5410 (prompt). The margin comes from the
+          last window. The stimulus-locked maximum is at 1000 ms, after many subjects' mean RT. At the
+          printed 100 ms steps before that, the curve is at most 0.531, below both prompt-locked maxima.
+          The criterion as written is still met. The two curves also use different numbers of leave-one-out
+          steps, which is negligible.
+        response: Outcome kept. The notebook now prints the stimulus-locked maximum up to 900 ms (0.538)
+          and over windows that end before each subject's own limit (0.534), and the conclusion says that
+          the margin comes from late windows. Both curves now use the same number of steps.
+      - claim: fig2b-medium-between
+        agrees: true
+        outcome: reproduced
+        reason: -0.43 < 0.55 < 1.22, both p < 1e-8.
+        response: Outcome kept. The decoder was corrected in this round (empty channel combinations left
+          out, see fig2a-peak-time), so the numbers differ. Now -0.41, 0.54 and 1.19.
+      - claim: fig2s2-medium-between-out-of-sample
+        agrees: true
+        outcome: reproduced
+        reason: 0.15 < 0.55 < 0.78, p = 6e-5 and 2e-4, under O8a and O8b. For the averaged window the
+          out-of-sample Low mean is +110 and High is -108, which shows the failure of the leave-one-out
+          step.
+        response: Outcome kept. The decoder was corrected in this round (empty channel combinations left
+          out, see fig2a-peak-time), so the numbers differ. With every fold refitted the averaged windows
+          also give Low below Medium below High, though without significance.
+      - claim: out-of-sample-agreement
+        agrees: true
+        outcome: reproduced
+        reason: R = 0.873 (Pearson) and 0.867 (Spearman). The lower limit is 0.837. For the averaged window
+          R is 0.44 to 0.49, the same failure of the leave-one-out step.
+        response: Outcome kept. The decoder was corrected in this round (empty channel combinations left
+          out, see fig2a-peak-time), so the numbers differ. Now 0.883. The averaged windows give 0.841
+          to 0.881 when refitted, so the text no longer says that the result rests on the adopted decoder.
+      - claim: fig2c-component-predicts-accuracy
+        agrees: true
+        outcome: reproduced
+        reason: t(22) = 6.65 raw and 6.88 z-scored.
+        response: Outcome kept. The decoder was corrected in this round (empty channel combinations left
+          out, see fig2a-peak-time), so the numbers differ. Now 6.80 and 7.10.
+      - claim: fig2d-correct-above-error
+        agrees: true
+        outcome: reproduced
+        reason: t(22) = 7.47, in 22 of 23 subjects.
+        response: Outcome kept. The decoder was corrected in this round (empty channel combinations left
+          out, see fig2a-peak-time), so the numbers differ. Now t(22) = 7.38.
+      - claim: fig2e-correct-trials-only
+        agrees: true
+        outcome: reproduced
+        reason: Order holds, both p < 1e-7.
+        response: Outcome kept. The decoder was corrected in this round (empty channel combinations left
+          out, see fig2a-peak-time), so the numbers differ.
+      - claim: error-trials-only
+        agrees: true
+        outcome: reproduced
+        reason: Order holds, both p < 1e-7, no subject left out.
+        response: Outcome kept. The decoder was corrected in this round (empty channel combinations left
+          out, see fig2a-peak-time), so the numbers differ. Medium against High now has p = 6.6e-7.
+      - claim: component-stimulus-duration
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Adopted: -0.121 (Pearson) and -0.133 (Spearman), outside -0.165 to -0.135. O5b with Spearman
+          gives -0.1352, just inside the -0.135 limit. The criterion cites only O1, so I kept the adopted
+          window and "partial". If O5 readings count, it is "reproduced".'
+        response: Outcome kept for the same reason. The text now says that counting the readings of O5
+          would make it reproduced.
+      - claim: component-autocorrelation
+        agrees: true
+        outcome: reproduced
+        reason: R² = 0.0269 under O9a, within 0.025 to 0.035. O9b and c give 0.023. About 0.021 is expected
+          with no relation.
+        response: Outcome changed to not reproduced. With the corrected decoder R² is 0.0248 under O9
+          a, 0.0002 below the tolerance, and the criterion has no partial grade. The peak window is held
+          at the adopted one, as for component-stimulus-duration, although O5 b would give 0.0260. The
+          text says that a miss of this size decides little.
+      - claim: fig2f-alpha-no-effect
+        agrees: true
+        outcome: reproduced
+        reason: p = 0.294 (main) and 0.103 (O13b).
+        response: Outcome kept, now p = 0.159. O13 b now gives p = 0.043, and the text says that the absence
+          is not firm.
+      - claim: component-identical-blocks
+        agrees: true
+        outcome: reproduced
+        reason: R = -0.020, p = 0.213.
+        response: Outcome kept. The decoder was corrected in this round (empty channel combinations left
+          out, see fig2a-peak-time), so the numbers differ. Now R = 0.000, p = 0.998.
+      - claim: fig2g-repeat-same-direction
+        agrees: true
+        outcome: partially_reproduced
+        reason: ANOVA p = 0.002 with High above Low, but corrected Low-High p = 0.157. All six ways and
+          five seeds agree.
+        response: Outcome changed to not reproduced. With the corrected decoder the ANOVA has p = 0.063
+          (0.063 to 0.321 over the six ways, 0.058 to 0.071 over five seeds), and partial needs p below
+          0.05. The text says that the result is unstable, since the averaged windows give p = 0.006 to
+          0.009 under O5 a.
+      - claim: repeat-no-overall-effect
+        agrees: true
+        outcome: reproduced
+        reason: p = 0.147. The deposited y gives p = 0.015 in the same code.
+        response: Outcome kept. The decoder was corrected in this round (empty channel combinations left
+          out, see fig2a-peak-time), so the numbers differ. Now p = 0.426.
+      - claim: repeat-no-effect-opposite-direction
+        agrees: true
+        outcome: reproduced
+        reason: p = 0.421.
+        response: Outcome kept. The decoder was corrected in this round (empty channel combinations left
+          out, see fig2a-peak-time), so the numbers differ. Now p = 0.935.
+      - claim: fig3b-model-accuracy
+        agrees: true
+        outcome: reproduced
+        reason: Median R = 0.752. Other seeds give 0.721 to 0.754.
+        response: No change needed.
+      - claim: fig3c-model-rt
+        agrees: true
+        outcome: reproduced
+        reason: Mean R = 0.969. Every subject has p < 0.05 in all fits.
+        response: No change needed.
+      - claim: fig3d-model-neural-confidence
+        agrees: true
+        outcome: not_reproduced
+        reason: Median R = 0.18, p = 0.42. No seed set has a median p below 0.23.
+        response: Outcome kept. The decoder was corrected in this round (empty channel combinations left
+          out, see fig2a-peak-time), so the numbers differ. Now median R = 0.14.
+      - claim: mediation
+        agrees: true
+        outcome: not_reproduced
+        reason: Indirect effect p = 0.24 (bias-corrected) and 0.31 (percentile). Path a is also not significant.
+        response: Outcome kept. The decoder was corrected in this round (empty channel combinations left
+          out, see fig2a-peak-time), so the numbers differ. Now p = 0.316 and 0.384.
+      - claim: yconf-rating-correlation
+        agrees: true
+        outcome: reproduced
+        reason: Pearson R = 0.391, SD 0.074.
+        response: Outcome kept. The decoder was corrected in this round (empty channel combinations left
+          out, see fig2a-peak-time), so the numbers differ. Now 0.396, SD 0.071.
+      - claim: fig4a-ratings-positive-decision
+        agrees: true
+        outcome: partially_reproduced
+        reason: 7 of 12 peaks under cba (partial) and 12 of 12 under aaa (reproduced). Depends on the
+          reading. O10c was picked because it yields the paper's -0.13, which is itself a tested claim.
+          The deposited regressor was also cited. This is a reasonable inference, but the statement that
+          the choice came before any group map cannot be verified. Both outcomes should be stated.
+        response: Outcome kept, with both outcomes now stated in the notebook, the README and the notes.
+          A new cell gives the outcome under all 12 readings. The statement on when the choice was made
+          was deleted, since no output can show it. The text says that O10 c rests on the deposited ratings
+          regressor as well as on -0.13. A model with missed trials in their own regressors finds 11.
+      - claim: ratings-negative-decision
+        agrees: true
+        outcome: reproduced
+        reason: 4 of 5 under cba (reproduced) and 1 of 5 under aaa (not reproduced). Depends on the reading.
+          O10c was picked because it yields the paper's -0.13, which is itself a tested claim. The deposited
+          regressor was also cited. This is a reasonable inference, but the statement that the choice
+          came before any group map cannot be verified. Both outcomes should be stated.
+        response: Outcome kept, with both outcomes now stated in the notebook, the README and the notes.
+          A new cell gives the outcome under all 12 readings. The statement on when the choice was made
+          was deleted, since no output can show it. The text says that O10 c rests on the deposited ratings
+          regressor as well as on -0.13. A model with missed trials in their own regressors finds 3.
+      - claim: fig4b-ratings-negative-rating-phase
+        agrees: true
+        outcome: reproduced
+        reason: 23 of 25 under cba (reproduced) and 18 of 25 under aaa (partial). Depends on the reading.
+          O10c was picked because it yields the paper's -0.13, which is itself a tested claim. The deposited
+          regressor was also cited. This is a reasonable inference, but the statement that the choice
+          came before any group map cannot be verified. Both outcomes should be stated. The deposited
+          rating-phase map correlates 0.86 with the one here.
+        response: Outcome kept, with both outcomes now stated in the notebook, the README and the notes.
+          A new cell gives the outcome under all 12 readings. The statement on when the choice was made
+          was deleted, since no output can show it. The text says that O10 c rests on the deposited ratings
+          regressor as well as on -0.13. A model with missed trials in their own regressors finds 20.
+      - claim: ratings-positive-rating-phase
+        agrees: true
+        outcome: reproduced
+        reason: 4 of 5 under cba (reproduced) and 2 of 5 under aaa (not reproduced). Depends on the reading.
+          O10c was picked because it yields the paper's -0.13, which is itself a tested claim. The deposited
+          regressor was also cited. This is a reasonable inference, but the statement that the choice
+          came before any group map cannot be verified. Both outcomes should be stated.
+        response: Outcome kept, with both outcomes now stated in the notebook, the README and the notes.
+          A new cell gives the outcome under all 12 readings. The statement on when the choice was made
+          was deleted, since no output can show it. The text says that O10 c rests on the deposited ratings
+          regressor as well as on -0.13. A model with missed trials in their own regressors finds 1.
+      - claim: fig5-vmpfc
+        agrees: true
+        outcome: not_reproduced
+        reason: No cluster in any of the 12 readings. Z near the peak is at most 0.5. The paper's peak-window
+          rule cannot be recovered, and the y_CONF fMRI claims depend on it. The authors' windows alone
+          do not recover the VMPFC. They do so only with y shifted so its minimum is 0 (1248 voxels).
+          The shift makes missed trials count as the lowest confidence. The write-up should say that the
+          VMPFC effect appears to depend on this coding. Whether missed trials drive the effect needs
+          the shifted-y model with missed trials in their own regressor.
+        response: Outcome kept. The model with missed trials in their own regressor was added. At the
+          authors' windows it gives a VMPFC cluster of 963 voxels at Z 2.7, against 1736 voxels and Z
+          3.9 with the shifted y, and with the deposited y no cluster. In this run demeaned y at the authors'
+          windows also gives one (894 voxels, Z 2.7). So the strength of the effect depends on coding
+          missed trials as the lowest confidence, and what is left on valid trials is at the threshold.
+          The notebook, the README and finding 7 say so. Windows chosen by the two group-level limits
+          were added and give no VMPFC cluster.
+      - claim: fig5-precentral
+        agrees: true
+        outcome: not_reproduced
+        reason: No cluster in any reading. Z is at most 0.9.
+        response: Outcome kept. The new variants give none there either.
+      - claim: vmpfc-not-in-ratings
+        agrees: true
+        outcome: reproduced
+        reason: No overlap in either model under aaa, the reading the criterion fixes. Very fragile. Under
+          aaa the sphere's maximum Z prints as 2.57, equal to the threshold. In the full model, all 11
+          other readings overlap. Under the adopted cba, all 257 voxels are significant in both models.
+          Inside the authors' own cluster, even aaa overlaps by 189 and 232 voxels. The criterion gives
+          "reproduced", but the evidence does not support an absence. Needed are the unrounded maximum
+          Z and the distance from the sphere to the nearest significant cluster.
+        response: Outcome kept, as the criterion gives it. Z is printed to four decimals (2.5377 and 2.5293,
+          threshold 2.57), with the nearest significant cluster 2 mm from the sphere in both models. The
+          text says that this is not evidence of an absence. The registration now has a fixed seed, so
+          the notebook repeats. Before, it did not, because the library ignored the seed it was given.
+      - claim: fig5s1-pcc-without-ratings
+        agrees: true
+        outcome: not_reproduced
+        reason: 0 voxels with and without Ratings_DEC, in all 12 readings.
+        response: No change to the outcome. The variant at the authors' windows was updated.
+      - claim: rating-phase-no-vmpfc
+        agrees: true
+        outcome: reproduced
+        reason: Maximum absolute Z is 0.86 under aaa, with no overlap in any reading.
+        response: No change to the outcome. The highest absolute Z is now 1.00.
+      - claim: fig5s2-rating-phase-clusters
+        agrees: true
+        outcome: not_reproduced
+        reason: 0 of 5 regions in all readings.
+        response: No change needed.
+      - claim: fig5s3-regressor-correlation
+        agrees: true
+        outcome: reproduced
+        reason: -0.1295 (O10c, high-pass), and the criterion accepts one reading. Demeaned ratings give
+          +0.41 to +0.47. O10c was picked because it yields the paper's -0.13, which is circular for this
+          claim.
+        response: Outcome kept. The text now says that the choice of O10 c is circular for this claim
+          and that the match is no independent support for it.
+      - claim: regressor-vif
+        agrees: true
+        outcome: partially_reproduced
+        reason: 1.79 to 1.87 under the fixed readings (2.97 to 3.04 under cba). Outside 3.21 to 3.93 but
+          below 5.
+        response: No change needed.
+      - claim: fig5s4-separate-phase-glms
+        agrees: true
+        outcome: not_reproduced
+        reason: Part A (VMPFC) fails in every reading, and both passing grades need it. The rating-phase-only
+          GLM uses neither y nor alpha, so part C could have had 24 subjects.
+        response: Outcome kept. Part C with 24 subjects was added and finds 22 of 25 peaks, as with 23.
+      - claim: fig5s5-out-of-sample-regressor
+        agrees: true
+        outcome: not_reproduced
+        reason: Neither region is found, under O8a or O8b.
+        response: No change needed.
+      - claim: response-regressor-control
+        agrees: true
+        outcome: not_reproduced
+        reason: Neither region is found. The y map itself barely changes (r = 0.993).
+        response: No change needed.
+      - claim: fig6-ppi
+        agrees: true
+        outcome: partially_reproduced
+        reason: 3 of 4 with the sphere seed (voxel choices a and d), 1 of 4 with c. The seed is a substitute.
+          The criterion takes the seed from the group VMPFC cluster, which was not found. The claims file
+          allows the sphere as a fallback only for the two absence claims, so it is the author's assumption.
+          The outcome changes with voxel choice. Choice b could not be run, because 46 runs had no seed
+          voxels. Centrings i and ii are algebraically the same model, so they are not two independent
+          readings.
+        response: Outcome kept, marked as resting on an assumption. The text says that the criterion names
+          no substitute for the seed and that i and ii are one model, which a new line of output confirms.
+          In this run d finds 3 and a and c find 2, all partial.

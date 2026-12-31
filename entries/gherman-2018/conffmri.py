@@ -22,7 +22,8 @@ TEMPLATE = {"T1w": "T1w.nii.gz?versionId=wP4Tq34fGSO9geHNnPvjHqyakULe6puk",
             "subcortex": "atlas-HOSPA_desc-th25_dseg.nii.gz?versionId=Be4MAF6.SzINzGTZaaw9Me8xnbpdH.VP"}
 # label numbers, from tpl-MNI152NLin6Asym_atlas-HOCPA_dseg.tsv and tpl-MNI152NLin6Asym_atlas-HOSPA_dseg.tsv beside them
 CORTEX = {"insula": [2], "frontal operculum": [41], "precentral": [7], "subcallosal": [27], "lateral occipital": [22, 23],
-          "posterior cingulate": [30], "precuneus": [31], "planum temporale": [46], "occipital pole": [48]}
+          "posterior cingulate": [30], "precuneus": [31], "planum temporale": [46], "occipital pole": [48],
+          "frontal orbital": [33], "frontal medial": [25]}
 SUBCORTEX = {"caudate, putamen or accumbens": [5, 6, 11, 16, 17, 21], "accumbens": [11, 21], "putamen or pallidum": [6, 7, 17, 18],
              "amygdala or hippocampus": [9, 10, 19, 20]}
 Z_MIN, K_MIN, MARGIN = 2.57, 162, 8.0    # claims M7
@@ -62,25 +63,29 @@ def register(files, s, t1name, tmpl, tmask, seed=1):
 
     T1 (at 2 mm) to MNI: affine and symmetric normalisation of the whole head (ANTs, in place of FNIRT); brain mask from
     the template; each run's mean volume to the T1 brain: rigid, mutual information (in place of boundary-based
-    registration). Returns per run a sparse matrix (MNI brain voxels x run voxels, trilinear), the run's mask, and checks.
+    registration). Returns per run a sparse matrix (MNI brain voxels x run voxels, trilinear), the run's mask, and checks:
+    correlations with the template, and the T1 and mean BOLD volume at the MNI brain voxels (t1, epi).
+    The seed is set in ants.config: the functions of antspyx take a random_seed argument and ignore it. With one thread and
+    this seed the maps repeat exactly on one machine.
     """
     import ants
+    ants.config._random_seed = seed
     t1 = _ants(nifti(files.url[t1name]))
     t1 = ants.resample_image(t1, (2, 2, 2), False, 0)
-    t1 = ants.n4_bias_field_correction(t1, shrink_factor=2, convergence={"iters": [30, 20, 10], "tol": 1e-6})
+    t1 = ants.n4_bias_field_correction(t1, shrink_factor=3, convergence={"iters": [30, 20, 10], "tol": 1e-6})
     tm, km = _ants(tmpl), _ants(tmask)
-    r = ants.registration(tm, t1, "antsRegistrationSyNQuickRepro[s]", random_seed=seed)
+    r = ants.registration(tm, t1, "antsRegistrationSyNQuickRepro[s]")
     brain = t1 * ants.apply_transforms(t1, km, r["invtransforms"], interpolator="nearestNeighbor",
                                        whichtoinvert=[True, False])
     inside = np.asarray(tmask.dataobj) > 0
     w1 = ants.apply_transforms(tm, t1, r["fwdtransforms"]).numpy()
-    out = dict(t1_corr=float(np.corrcoef(w1[inside], np.asarray(tmpl.dataobj)[inside])[0, 1]), runs={})
+    out = dict(t1_corr=float(np.corrcoef(w1[inside], np.asarray(tmpl.dataobj)[inside])[0, 1]), t1=w1[inside].astype("f4"), runs={})
     for run in RUNS:
         v, shape, affine = bold(files, s, run)
         b = nib.Nifti1Image(v.mean(0).reshape(shape, order="F"), affine)
         mean = np.asarray(b.dataobj)
         del v
-        q = ants.registration(brain, _ants(b, mean), "Rigid", aff_metric="mattes", random_seed=seed)
+        q = ants.registration(brain, _ants(b, mean), "Rigid", aff_metric="mattes")
         chain = r["fwdtransforms"] + q["fwdtransforms"]
         # where each MNI voxel comes from: the run's voxel indices carried through the same transforms
         ijk = np.meshgrid(*[np.arange(-4, n + 4) for n in mean.shape], indexing="ij")
@@ -95,6 +100,7 @@ def register(files, s, t1name, tmpl, tmask, seed=1):
         e = np.asarray(W @ mean[mask]).ravel()
         cov = np.asarray(W.sum(1)).ravel() > 0.5
         out["runs"][run]["epi_corr"] = float(np.corrcoef(e[cov], np.asarray(tmpl.dataobj)[inside][cov])[0, 1])
+        out["runs"][run]["epi"] = np.where(cov, e, np.nan).astype("f4")
         out["runs"][run]["coverage"] = float(cov.mean())
     return out
 
@@ -185,6 +191,11 @@ def columns(tr, events, amps):
     c["dots"] = convolved(g["dot_stim_alltrials"].onset.values, 0.1)          # valid and missed trials
     allp = g["rating_stim_alltrials"].onset.values
     c["prompts"] = convolved(allp, 0.1)
+    # for the variant "full_m": stimuli and prompts that belong to no valid trial (without a choice there is no prompt)
+    for k, every, valid in (("missed_dot", g["dot_stim_alltrials"].onset.values, dot), ("missed_rat", allp, prompt)):
+        alone = every[np.abs(every[:, None] - valid[None]).min(1) > 0.1]
+        if len(alone):
+            c[k] = convolved(alone, 0.1)
     fr = g["rating_firstresp_alltrials"]
     last = fr.onset.values + fr.duration.fillna(0).values
     start = allp[np.clip(np.searchsorted(allp, fr.onset.values, "right") - 1, 0, None)]
@@ -201,10 +212,13 @@ MODULATED = {"y", "y_rat", "rdec", "rrat", "rt", "alpha"}
 
 
 def model(name, y="y", box="box_a"):
-    """Regressor names of each GLM (Methods, GLM analysis; claims M6)."""
+    """Regressor names of each GLM (Methods, GLM analysis; claims M6). full_m, a variant: missed trials have regressors of
+    their own at the stimulus and the prompt, so that they no longer count as trials of amplitude 0. A constant added to
+    the amplitudes then changes nothing, as the valid trials' own mean is in the model."""
     dec, rat = [y, "rdec", "alpha", "accuracy", "dots", "rt"], ["rrat", box, "prompts"]
     return {"full": dec + rat, "no_rdec": [k for k in dec if k != "rdec"] + rat, "no_y": dec[1:] + rat,
-            "rating_y": ["y_rat"] + rat, "decision": dec, "rating": rat, "resp": dec + ["resp"] + rat}[name] + ["rest"]
+            "rating_y": ["y_rat"] + rat, "decision": dec, "rating": rat, "resp": dec + ["resp"] + rat,
+            "full_m": dec + rat + ["missed_dot", "missed_rat"]}[name] + ["rest"]
 
 
 # -------------------------------------------------------------------------------------------------------- first level
@@ -404,14 +418,15 @@ def plan():
     every = [(a, b, c) for a in O10 for b in O11 for c in O12]
     no_box = [(a, "a", c) for a in O10 for c in O12]
     two = [ADOPTED, ("a", "a", "a")]
-    # variants: y_b, windows by O5b; y_w, the authors' windows; y_dep, the authors' y; *_s, shifted so that the lowest
+    # variants: y_b, y_c, y_d, windows by O5b, c and d (confeeg.peak); y_w, the authors' windows; y_dep, the authors' y; *_s, shifted so that the lowest
     # is 0, as the authors' deposited regressors appear to be
     return [("full", "y", ["y", "rdec", "rrat"], every), ("no_rdec", "y", ["y"], every), ("no_y", "y", ["rdec"], every),
             ("rating_y", "y", ["y_rat"], every), ("decision", "y", ["y", "rdec"], no_box), ("rating", "y", ["rrat"], every),
             ("full", "oos_a", ["oos_a"], every), ("full", "oos_b", ["oos_b"], every), ("resp", "y", ["y"], every),
-            ("full", "y_b", ["y_b"], two), ("full", "y_w", ["y_w"], two), ("full", "y_dep", ["y_dep"], two),
+            ("full", "y_b", ["y_b"], two), ("full", "y_c", ["y_c"], two), ("full", "y_d", ["y_d"], two), ("full", "y_w", ["y_w"], two), ("full", "y_dep", ["y_dep"], two),
             ("full", "y_s", ["y_s"], two[:1]), ("full", "y_w_s", ["y_w_s"], two[:1]),
-            ("full", "y_dep_s", ["y_dep_s"], two[:1]), ("no_rdec", "y_w", ["y_w"], two), ("no_rdec", "y_dep", ["y_dep"], two)]
+            ("full", "y_dep_s", ["y_dep_s"], two[:1]), ("no_rdec", "y_w", ["y_w"], two), ("no_rdec", "y_dep", ["y_dep"], two),
+            ("full_m", "y", ["y", "rdec", "rrat"], two), ("full_m", "y_w_s", ["y_w_s"], two[:1]), ("full_m", "y_dep_s", ["y_dep_s"], two[:1])]
 
 
 def answers(tcs, tr, events):
@@ -456,7 +471,7 @@ def fit_run(files, tr, events, amps, s, run, reg, lab=None):
         for a, b, d in readings:
             key = ("a" if a == "b" else a, b, d)
             if key not in done:
-                names = model(name, ycol, "box_" + b)
+                names = [k for k in model(name, ycol, "box_" + b) if k in c]            # a run without missed trials has no missed_*
                 mix = {k: (u, m) for k, (m, u) in mean.items()} if key[0] == "c" else {}
                 if d == "b":
                     names = names + ["d_" + k for k in names]
@@ -471,7 +486,8 @@ def fit_run(files, tr, events, amps, s, run, reg, lab=None):
 def ppi_columns(tr, events, seed):
     """Regressors of the PPI model (Methods, Psychophysiological interaction analysis; claims fig6-ppi): stimulus onsets,
     seed time course, boxcar from stimulus to response, and their product with the boxcar centred midway between its
-    extremes (i) or demeaned (ii)."""
+    extremes (i) or demeaned (ii). The two products differ by a multiple of the seed time course, which is in the model, so
+    both centrings are one model and must give the same interaction."""
     g = {k: v for k, v in events.groupby("trial_type")}
     c = {"dots": convolved(g["dot_stim_alltrials"].onset.values, 0.1), "seed": seed - seed.mean(),
          "psych": convolved(tr.dot_onset.values, tr.RT.values / 1000)}
