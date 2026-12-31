@@ -1,0 +1,743 @@
+schema_version: 3
+id: meshulam-2021-01
+datasets:
+- archive: openneuro
+  id: ds003233
+  version: 1.2.1
+  doi: 10.18112/openneuro.ds003233.v1.2.1
+  relation: primary
+paper: doi:10.1038/s41467-021-22202-3
+date: 2026-12-31
+entry: meshulam-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52946716676
+inputs:
+- what: The eight ROI masks, the cortex mask and the 3 mm template brain of the paper's code, and the
+    values its notebooks print, for comparison.
+  source: https://github.com/me-sh/think_like_an_expert_paper at commit 318c793
+- what: The MNI152NLin6Asym template (T1 and brain mask) and the Harvard-Oxford cortical atlas on it,
+    for registration and for the regions of the maps.
+  source: https://github.com/templateflow/tpl-MNI152NLin6Asym at commit 318c81a96ed68654e4f07f369866060b538daedd
+outcomes:
+- claim: fig1b-exam-gains
+  outcome: reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:fig1b-exam-gains
+  measured:
+  - -12.65
+  - 53.12
+  - 17.06
+  - 21.88
+  - 76.04
+  notes: All 20 students gain, and the five values are within 10% of the paper's (t = -12.65, median
+    53.1, s.d. 17.1, range 21.9 to 76.0, p = 1.1e-10). The scores before the course are the paper's
+    zeros, as the dataset holds no pretest.
+  deviations:
+  - The scores before the course are entered as 0, as the paper's code does. The dataset has no pretest
+    scores.
+- claim: exam-response-length
+  outcome: reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:exam-response-length
+  measured:
+  - 33.08
+  - 26.45
+  notes: 'Counted from 10 s after the question appears, answers last 33.1 s (s.d. 26.5) over students
+    and experts and 31.0 s (24.7) over students. Counted from 8 s, the means are 35.1 and 33.0 s. All
+    four combinations are within 10% of the paper''s 31.9 and 24.7 s. Counted from the start of the
+    question the means are 43.1 and 41.0 s and do not match. The first matching combination is given
+    as measured. The timing file has no recorded response length, so reading (iv) cannot be run. Question
+    for the authors: from when is an answer''s length counted, and over whom is it averaged?'
+- claim: expert-exam-scores
+  outcome: partially_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:expert-exam-scores
+  measured:
+  - 85.42
+  - 16.35
+  - 68.75
+  - 100.0
+  - 6
+  notes: The median (85.4), the range (68.8 to 100) and the count of answers below 2 (6 of 64) match.
+    The s.d. with n - 1 is 16.35, outside the tolerance of 14.2; with n it is 14.16, which is the paper's
+    value. The criterion has no rule for a partial match; four of five values match, so the outcome
+    is partial. The question whether the claims file should ask for the s.d. with n is in questions/meshulam-2021.yaml.
+- claim: fig2b-alignment-map
+  outcome: not_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:fig2b-alignment-map
+  notes: 'Alignment is strongest in early visual cortex (mean 0.25, map mean 0.11; 81% of its voxels
+    in the top 10%), and the angular gyrus and precuneus are above the map mean and hold voxels of the
+    top 10%. The posterior STG is above the map mean (0.12) but holds none of the top 10%. Early auditory
+    cortex fails both readings (0.086, below the map mean), so the claim as judged is not met, though
+    its visual and default mode parts are. The same with 19 students and with the warp. The map draws
+    no random numbers. The ROI analysis agrees: mean alignment is lowest in the hippocampus, amygdala
+    and early auditory ROIs.'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - The deposited runs hold no fillers, so reading (b) of M3 (z-score, then trim) cannot be run. Assumed
+    that the first 12 s of each video are already cut where the paper cut them; the result without the
+    first 6 TRs of each run is shown.
+- claim: table2-lectures-roi
+  outcome: partially_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:table2-lectures-roi
+  measured:
+  - 0.532
+  - 0.357
+  - 0.544
+  - 0.369
+  - 0.551
+  - 0.659
+  - 0.339
+  notes: 'All seven correlations are positive, from 0.34 to 0.66. Four of seven are significant after
+    correction (angular gyrus, hippocampus, precuneus, early auditory), and two are within 10% of the
+    paper''s r (posterior STG, precuneus). The ACC, posterior STG and early visual ROIs have FDR p of
+    0.063 to 0.076. With the warp of the paper''s code, six of seven are significant and three are within
+    tolerance. Without the first 12 s of each run, four are significant. Partially reproduced under
+    all five seeds; without the first 12 s of each run, partially or not reproduced by seed. The FDR
+    p is 0.050 to 0.073 for the ACC and the posterior STG over the seeds. Question for the authors:
+    are the first 12 s of each video already cut from the deposited lecture runs?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - The deposited runs hold no fillers, so reading (b) of M3 (z-score, then trim) cannot be run. Assumed
+    that the first 12 s of each video are already cut where the paper cut them; the result without the
+    first 6 TRs of each run is shown.
+- claim: table2-lectures-amygdala
+  outcome: reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:table2-lectures-amygdala
+  notes: 'The correlation is 0.43 (paper 0.29) with FDR p = 0.054, just above the threshold. This is
+    a borderline absence: the FDR p is 0.048 to 0.062 over five seeds, and 0.041 with the warp. Without
+    the first 12 s of each run r is -0.03. The outcome changes with the seed, as the FDR p of some seeds
+    is below 0.05. Question for the authors: are the first 12 s of each video already cut from the deposited
+    lecture runs?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - The deposited runs hold no fillers, so reading (b) of M3 (z-score, then trim) cannot be run. Assumed
+    that the first 12 s of each video are already cut where the paper cut them; the result without the
+    first 6 TRs of each run is shown.
+  seed_sensitive: true
+- claim: table2-lectures-hippocampus-highest
+  outcome: not_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:table2-lectures-hippocampus-highest
+  notes: 'The hippocampus (0.54) comes third, after early auditory (0.66) and the precuneus (0.55),
+    and it is not first in any variant. With 20 students the order is uncertain: the hippocampus comes
+    first in 19% of bootstrap samples of the students, where 12.5% would be expected if all eight ROIs
+    were equal. The bootstrap share is 0.185 to 0.204 over five seeds. The correlations themselves draw
+    no random numbers. Question for the authors: are the first 12 s of each video already cut from the
+    deposited lecture runs?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - The deposited runs hold no fillers, so reading (b) of M3 (z-score, then trim) cannot be run. Assumed
+    that the first 12 s of each video are already cut where the paper cut them; the result without the
+    first 6 TRs of each run is shown.
+- claim: fig2d-lectures-searchlight
+  outcome: not_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:fig2d-lectures-searchlight
+  notes: 'No searchlight survives FDR correction, with 20 or 19 students, with or without the warp.
+    The smallest FDR p is 0.102, 0.093 and 0.084. Before correction, p is below 0.05 in 44% of the anterior
+    medial, 39% of the posterior medial and 44% and 66% of the left and right angular searchlights,
+    35% of the temporal and 23% of the insular ones. The effect is where the paper has it but too weak
+    to survive the correction. Ten thousand shuffles, which allow smaller p values, change nothing (smallest
+    FDR p 0.090). No voxel under any of the five seeds. Question for the authors: are the first 12 s
+    of each video already cut from the deposited lecture runs? Question for the authors: how many students
+    are in the lecture maps, and is the code of this map available?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - The deposited runs hold no fillers, so reading (b) of M3 (z-score, then trim) cannot be run. Assumed
+    that the first 12 s of each video are already cut where the paper cut them; the result without the
+    first 6 TRs of each run is shown.
+  - The number of students is open (20 or 19); both give the same outcome.
+  - The code of this map is not public; the test is that of the ROI analysis.
+- claim: supptable1-shorter-bins
+  outcome: partially_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:supptable1-shorter-bins
+  measured:
+  - 0.381
+  - 0.411
+  - 0.293
+  - 0.574
+  - 0.697
+  - 0.358
+  - 0.586
+  - 0.576
+  notes: All eight correlations listed are positive, and the mean over ROIs falls from 0.47 with 30
+    s bins to 0.39 with 10 s and 0.36 with single TRs (paper 0.51, 0.47, 0.41). Two of the eight are
+    within 10% (the precuneus at both lengths), and four of the eight are significant after correction
+    (precuneus and early auditory). The hippocampus falls further than in the paper, to 0.29 with 10
+    s bins (paper 0.59). The outcome does not depend on p, so it is the same for every seed, and it
+    is the same without the first 12 s of each run.
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - The deposited runs hold no fillers, so reading (b) of M3 (z-score, then trim) cannot be run. Assumed
+    that the first 12 s of each video are already cut where the paper cut them; the result without the
+    first 6 TRs of each run is shown.
+- claim: supptable1-temporal-isc
+  outcome: partially_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:supptable1-temporal-isc
+  measured:
+  - 0.576
+  - 0.561
+  - 0.48
+  - 0.584
+  - 0.426
+  - 0.45
+  - 0.54
+  notes: All seven ROIs are positive and significant after correction (FDR p at most 0.033), and five
+    of seven are within 10% of the paper's r. The amygdala (0.43, paper 0.49) and early auditory cortex
+    (0.45, paper 0.39) are outside. The ACC, not significant in the paper, is significant here (0.47,
+    FDR p = 0.027). Partially reproduced under all five seeds, with the warp, and without the first
+    12 s of each run (six of seven significant).
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - The deposited runs hold no fillers, so reading (b) of M3 (z-score, then trim) cannot be run. Assumed
+    that the first 12 s of each video are already cut where the paper cut them; the result without the
+    first 6 TRs of each run is shown.
+- claim: suppfig1b-hippocampus-accumulation
+  outcome: reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:suppfig1b-hippocampus-accumulation
+  measured:
+  - 5
+  notes: 'At p < 0.05 the index is 5, as in the paper, and r grows from 0.39 at the fifth segment to
+    0.54 over all 21. This rests on p = 0.046 at that segment. At p < 0.01 the index is 11. Under another
+    of the five seeds the index at p < 0.05 is 10, and without the first 12 s of each run it is 17.
+    Index at p < 0.05 under the five seeds: 5, 5, 10, 5, 5; at p < 0.01: 11, 21, 12, 12, 21. Question
+    for the authors: are the first 12 s of each video already cut from the deposited lecture runs? Question
+    for the authors: is the index of the panel at p < 0.05 or p < 0.01?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - The deposited runs hold no fillers, so reading (b) of M3 (z-score, then trim) cannot be run. Assumed
+    that the first 12 s of each video are already cut where the paper cut them; the result without the
+    first 6 TRs of each run is shown.
+  - Reading (a) of the threshold, p < 0.05, is the one that gives the paper's index.
+  assumed: true
+  seed_sensitive: true
+- claim: suppfig1a-prediction-index-map
+  outcome: reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:suppfig1a-prediction-index-map
+  notes: In the angular gyrus 509 of 1744 searchlights have a stable index, of which 70 are early (5
+    or less) and 24 late (21). Over the cortex 4773 of 49552 have one, 514 early and 516 late. The map
+    with 19 students and the one with the warp agree. The test is uncorrected and the criterion sets
+    no number of voxels, so this shows that both kinds exist, not how reliable each voxel's index is.
+    Reproduced under all five seeds. The quartiles of the index are 9, 10, 15 in the angular gyrus,
+    7.5, 10, 15 in the precuneus, 5, 8, 16 in the ACC and 16, 20, 21 in the hippocampus.
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - The deposited runs hold no fillers, so reading (b) of M3 (z-score, then trim) cannot be run. Assumed
+    that the first 12 s of each video are already cut where the paper cut them; the result without the
+    first 6 TRs of each run is shown.
+  - An early index is 5 or less, as the criterion has it.
+- claim: table3-recaps-roi
+  outcome: partially_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:table3-recaps-roi
+  measured:
+  - 0.588
+  - 0.306
+  - 0.202
+  - 0.57
+  - 0.502
+  - 0.049
+  - 0.194
+  - 0.615
+  notes: 'With five experts, seven of eight ROIs are significant after correction, all but the amygdala
+    (r = 0.05, FDR p = 0.144). With the four who took the exam, all eight are. The correlations are
+    mostly higher than the paper''s, such as 0.57 against 0.25 in the posterior STG, and one of eight
+    (early visual) is within tolerance with five experts and two of eight with four. Partially reproduced
+    under both readings of the number of experts and all five seeds. Question for the authors: how many
+    experts are in the mean of the recaps, five or four?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Reading (b) of M3 cannot be run, as the deposited recap runs hold no fillers.
+- claim: table3-exam-roi
+  outcome: partially_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:table3-exam-roi
+  measured:
+  - 0.512
+  - 0.798
+  - 0.363
+  - 0.496
+  - 0.558
+  - 0.39
+  - 0.73
+  - 0.541
+  notes: 'All eight ROIs are positive and significant after correction (FDR p = 0.001), and five of
+    eight are within 10% of the paper''s r, among them the ACC (0.80, paper 0.81) and early auditory
+    (0.73, paper 0.74). The hippocampus (0.36, paper 0.47) and precuneus (0.56, paper 0.67) are lower
+    and early visual (0.54, paper 0.49) higher. With the students'' times as deposited, every correlation
+    is negative. The same outcome under all five seeds, with the warp, and with the times moved by 9
+    TRs. Question for the authors: were 10 TRs cut from the start of the students'' exam runs before
+    deposit, so that exam_timing.tsv counts from 10 TRs earlier?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  assumed: true
+- claim: fig3cd-class-expert-searchlight
+  outcome: reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:fig3cd-class-expert-searchlight
+  notes: 'Voxels survive in 75% of the searchlights in the recaps (both readings of the number of participants)
+    and in 89% in the exam, in the ACC, precuneus and angular gyrus and in the lateral and medial cortex
+    outside them. With the students'' times as deposited, 8% survive in the exam, still with some in
+    every region. The same outcome under all five seeds and with the times as deposited. Question for
+    the authors: how many students and experts are in the recap map?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  - The attention networks are not defined in the paper and are not judged.
+- claim: supptable2-exam-length-control
+  outcome: not_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:supptable2-exam-length-control
+  measured:
+  - 0.509
+  - 0.769
+  - 0.338
+  - 0.469
+  - 0.532
+  - 0.4
+  - 0.699
+  - 0.542
+  notes: The correlation holds in all eight ROIs (0.34 to 0.77, FDR p = 0.001), and four of eight are
+    within 10% of the paper's r. The claim also says that the values are higher than without the control.
+    Here their mean is slightly lower (0.532 against 0.549; paper 0.630 against 0.566), so the claim
+    is not met, although its main point, that answer length does not explain the correlation, holds.
+    The criterion needs the mean r to be above that of table3-exam-roi for a partial match too. The
+    same outcome under all five seeds, with the warp, and with the times moved by 9 TRs. With the times
+    as deposited no ROI is significant. The code for this control is not public.
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  - The readings of answer length that the timing file allows differ by a constant and give the same
+    residuals.
+- claim: table2-same-question-class
+  outcome: partially_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:table2-same-question-class
+  measured:
+  - 0.152
+  - 0.259
+  - 0.07
+  - 0.253
+  notes: 'Three of four ROIs are significant after correction and within 10% of the paper''s r: angular
+    gyrus (0.15), ACC (0.26) and posterior STG (0.25). The hippocampus is positive but weaker (0.07,
+    paper 0.16; FDR p = 0.172); with the warp it is 0.13 with FDR p = 0.054. With the students'' times
+    as deposited, none is significant. Partially reproduced under all five seeds. With the times moved
+    by 9 TRs, three of four are significant and the outcome is partial or not reproduced by seed. Question
+    for the authors: were 10 TRs cut from the start of the students'' exam runs before deposit, so that
+    exam_timing.tsv counts from 10 TRs earlier?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  assumed: true
+- claim: same-question-class-visual
+  outcome: not_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:same-question-class-visual
+  measured:
+  - 0.07
+  notes: The correlation is 0.07 (paper 0.11), with p = 0.132 before correction and 0.176 after. With
+    the warp of the paper's code it is 0.106 with p = 0.049 and FDR p = 0.078, which matches the paper's
+    notebook. The affine registration is what the Methods describe and decides the outcome. The uncorrected
+    p is 0.118 to 0.148 over five seeds, and 0.040 to 0.058 with the warp. In neither registration does
+    the correlation survive correction, as Table 2 has it and against the Results text. Not reproduced
+    with the times as deposited either.
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+- claim: table2-same-question-experts
+  outcome: partially_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:table2-same-question-experts
+  measured:
+  - 0.234
+  - 0.232
+  - 0.177
+  notes: 'All three ROIs are significant after correction. The ACC (0.23) and the precuneus (0.18) are
+    within 10% of the paper''s r, and the posterior STG is higher (0.23, paper 0.17). With the students''
+    times as deposited all three are negative. The same outcome under all five seeds, with the warp,
+    and with the times moved by 9 TRs. Question for the authors: were 10 TRs cut from the start of the
+    students'' exam runs before deposit, so that exam_timing.tsv counts from 10 TRs earlier?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  assumed: true
+- claim: table2-exam-nonsignificant-rois
+  outcome: reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:table2-exam-nonsignificant-rois
+  notes: 'None of the twelve cells has FDR p below 0.05, under either reading of the class knowledge
+    structure; the smallest FDR p is 0.120 under reading (a), which decides. With the warp one cell
+    does, and with the times moved by 9 TRs one does as well, which would make the outcome partial.
+    None under any of the five seeds. With the times as deposited, none under the claim''s seed and
+    one or two under others. Question for the authors: were 10 TRs cut from the start of the students''
+    exam runs before deposit, so that exam_timing.tsv counts from 10 TRs earlier?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  assumed: true
+- claim: fig4d-same-question-searchlight
+  outcome: reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:fig4d-same-question-searchlight
+  notes: 'Both maps have surviving voxels in the anterior and posterior medial regions of both hemispheres.
+    For alignment-to-class they are many: 14% of the cortex, with 64% and 60% of the left and right
+    ACC and 16% of the precuneus. For alignment-to-experts they are few: 3% of the cortex, with 1 and
+    7 voxels in the left and right ACC, or 47 and 33 with the neighbouring medial frontal regions. With
+    the students'' times as deposited nothing survives. Reproduced under all five seeds and when only
+    voxels inside the cortex mask enter a searchlight. The alignment-to-experts map holds 1190 to 1997
+    voxels over the seeds. Question for the authors: were 10 TRs cut from the start of the students''
+    exam runs before deposit, so that exam_timing.tsv counts from 10 TRs earlier?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  assumed: true
+- claim: suppfig2ab-same-question-length-control
+  outcome: reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:suppfig2ab-same-question-length-control
+  notes: 'With the residual as true minus predicted score, both maps keep surviving voxels in the anterior
+    and posterior medial regions, and the r maps correlate at 0.97 with those without the control. The
+    maps are smaller for alignment-to-class (3161 of 7006 voxels) and share about 60% of their voxels
+    with the originals (Dice 0.60 and 0.63). In the anterior medial region the alignment-to-experts
+    map has 1 voxel in the ACC, 54 with the neighbouring regions. With predicted minus true, as the
+    paper writes it, no voxel survives and the r maps are reversed. Reproduced under all five seeds
+    under reading (a). With the times as deposited nothing survives. Question for the authors: is the
+    residual true minus predicted score?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  - Reading (a) of the residual, true minus predicted score, which keeps the sign of the original analysis.
+    As the paper writes it (predicted minus true), the sign is reversed and no voxel survives.
+  assumed: true
+- claim: table2-knowledge-class
+  outcome: reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:table2-knowledge-class
+  measured:
+  - 0.155
+  - 0.196
+  - 0.138
+  - 0.231
+  notes: 'With the class matrix as the mean of the other students'' matrices, reading (b), all four
+    ROIs are significant after correction and within 10% of the paper''s r (0.16, 0.20, 0.14, 0.23).
+    With the matrix of the class averages, reading (a), three of four are significant and two are within
+    tolerance; the angular gyrus has FDR p = 0.082. With the times moved by 9 TRs, the hippocampus is
+    no longer significant under either reading, and with the times as deposited none is. The criterion
+    accepts either reading. Measured values are those of reading (b), reproduced under all five seeds;
+    reading (a) is partially reproduced under the claim''s seed. Question for the authors: were 10 TRs
+    cut from the start of the students'' exam runs before deposit, so that exam_timing.tsv counts from
+    10 TRs earlier?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  assumed: true
+- claim: table2-knowledge-experts-null
+  outcome: not_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:table2-knowledge-experts-null
+  notes: 'By the test as the Methods write it, four ROIs correlate with score after correction: angular
+    gyrus (0.14), ACC (0.26), posterior STG (0.19) and precuneus (0.18), where the paper reports -0.06
+    to 0.05 in these ROIs. With the paper''s code, which compares the student''s matrix against the
+    class template with the experts'' matrices against the expert template, no ROI does (r from -0.08
+    to 0.06, FDR p at least 0.805). So the paper''s null follows from its code and not from the test
+    it describes. Four or five ROIs are significant under the five seeds, five with the warp, and four
+    with the times moved by 9 TRs. With the times as deposited none is. Question for the authors: were
+    10 TRs cut from the start of the students'' exam runs before deposit, so that exam_timing.tsv counts
+    from 10 TRs earlier? Question for the authors: is the comparison of the code the one intended?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  assumed: true
+- claim: suppfig3-knowledge-experts-searchlight-null
+  outcome: not_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:suppfig3-knowledge-experts-searchlight-null
+  notes: 'By the test as the Methods write it, 1160 searchlights (2.4%) survive correction, 7 in the
+    ACC and 145 in the precuneus. This is near the threshold: the smallest FDR p is 0.042, and under
+    one of the five seeds none survives. With the comparison of the paper''s code none survives, as
+    in the ROI analysis. The map resembles the alignment-to-class map only in part (spatial r 0.41).
+    Voxels surviving under the five seeds: 1160, 1087, 1149, 1096, 0. With the times as deposited none
+    survives. Question for the authors: were 10 TRs cut from the start of the students'' exam runs before
+    deposit, so that exam_timing.tsv counts from 10 TRs earlier? Question for the authors: is the comparison
+    of the code the one intended?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  assumed: true
+  seed_sensitive: true
+- claim: fig5c-knowledge-class-searchlight
+  outcome: reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:fig5c-knowledge-class-searchlight
+  notes: 'Under both readings of the class matrix, 10% and 9% of the searchlights survive, with voxels
+    in the anterior and posterior medial regions, where the same-question map has them too. The two
+    maps overlap (Dice 0.66 and 0.59, spatial r 0.91 and 0.87). With the students'' times as deposited
+    nothing survives. Reproduced under both readings and all five seeds. Question for the authors: were
+    10 TRs cut from the start of the students'' exam runs before deposit, so that exam_timing.tsv counts
+    from 10 TRs earlier?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  assumed: true
+- claim: suppfig2c-knowledge-length-control
+  outcome: reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:suppfig2c-knowledge-length-control
+  notes: 'With the residual as true minus predicted score, 4.5% of the searchlights survive, with voxels
+    in the anterior medial (84 in the ACC) and posterior medial (77 in the precuneus) regions. The r
+    map correlates at 0.98 with the map without the control, and Dice is 0.59. With predicted minus
+    true, as the paper writes it, none survives. Reproduced under both readings of the class matrix
+    and all five seeds. With the times as deposited nothing survives. Question for the authors: is the
+    residual true minus predicted score?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  - Reading (a) of the residual, true minus predicted score, which keeps the sign of the original analysis.
+    As the paper writes it (predicted minus true), the sign is reversed and no voxel survives.
+  assumed: true
+- claim: fig6a-class-intersection
+  outcome: not_reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:fig6a-class-intersection
+  notes: No voxel is significant in all four maps, because none survives correction in the lecture map.
+    The other three maps (recaps, same question, knowledge structure) do overlap in all three regions,
+    in 233 voxels of the ACC, 204 of the precuneus and 199 of the posterior STG, 2874 voxels in all.
+    The same under both readings of the participants, both of the class knowledge structure, with the
+    lecture map of the warp, and under all five seeds. The outcome follows from fig2d-lectures-searchlight.
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - The deposited runs hold no fillers, so reading (b) of M3 (z-score, then trim) cannot be run. Assumed
+    that the first 12 s of each video are already cut where the paper cut them; the result without the
+    first 6 TRs of each run is shown.
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+- claim: fig6b-same-question-intersection
+  outcome: reproduced
+  notebook: reproduce_meshulam_2021.ipynb
+  output: claim:fig6b-same-question-intersection
+  notes: 'The two maps share 575 voxels, with some in each of the three regions, though few: 4 in the
+    ACC (91 with the neighbouring medial frontal regions), 95 in the precuneus and 42 in the posterior
+    STG. The largest cluster has 132 voxels. There is no overlap to measure with the intersection of
+    the alignment-to-class maps, which is empty here. With the students'' times as deposited no voxel
+    is shared. Reproduced under all five seeds. Question for the authors: were 10 TRs cut from the start
+    of the students'' exam runs before deposit, so that exam_timing.tsv counts from 10 TRs earlier?'
+  deviations:
+  - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
+    from a locked Python environment (preproc.py gives each step).
+  - Assumed that the students' exam runs lack 10 TRs at the start that exam_timing.tsv counts, so 10
+    TRs are taken from the students' question times. The basis is the run lengths, the authors' printed
+    output (446 TRs for a run of 436) and the match of students' to experts' patterns, not the exam
+    scores (cells finding-exam-timing-offset and finding-exam-timing-shift).
+  assumed: true
+findings:
+- kind: metadata_error
+  statement: The question times of the students in sourcedata/exam_timing.tsv do not fit their deposited
+    exam runs (task wk6_placement). They count from a start about 10 TRs (20 s) before the first deposited
+    volume. The experts' times fit. The students' runs end 0 to 3 TRs after the last answer and the
+    experts' 11 or 12 TRs after it, although the file starts both at TR 17. The authors' notebook ROI_alignment_during_exam.ipynb
+    prints 446 TRs for the exam run of s102, where the deposited run has 436, and 642 for the expert
+    s213, as deposited. The students' question patterns match the experts' best when their times are
+    moved by -9 TRs (median over students -9, range -12 to -7), and all 19 students match better at
+    -10 than at 0. The visual response to a new question peaks 3 TRs after it in experts, and in students
+    only after the move. That the missing volumes are exactly 10 is inferred from the run length of
+    one student. Nothing in the files says so, and an analysis with the times as given finds most of
+    the paper's exam correlations absent or reversed.
+  severity: critical
+  versions: &id001
+  - 1.2.0
+  - 1.2.1
+  notebook: reproduce_meshulam_2021.ipynb
+  output: finding-exam-timing-shift
+- kind: metadata_error
+  statement: The column response_onset_TR of sourcedata/exam_timing.tsv holds the start of the question
+    and not of the answer. The gap from the end of one answer to the next onset is 7 TRs (14 s), the
+    length of the "Please Wait" slide (12 s) and too short for the slide and the 10 s before an answer
+    could begin. The paper's code uses it as the question's start.
+  severity: minor
+  versions: *id001
+  notebook: reproduce_meshulam_2021.ipynb
+  output: finding-onset-column
+- kind: selection_undocumented
+  statement: The paper leaves the first 12 s of each video out of the analysis. The README says that
+    TRs of filler clips were trimmed, but not whether these 12 s were. The deposited lecture runs last
+    196.8 min, the paper's 197 min of video. In this attempt the choice changes the amygdala's correlation
+    with exam score during lectures from 0.43 to -0.03.
+  severity: minor
+  versions: *id001
+  about: data
+  notebook: reproduce_meshulam_2021.ipynb
+  output: finding-video-trim
+- kind: data_missing
+  statement: The README says that T1 images were obtained in every session, but there is none for sub-s112
+    in session wk6.
+  severity: minor
+  versions: *id001
+  notebook: reproduce_meshulam_2021.ipynb
+  output: finding-small-problems
+- kind: metadata_error
+  statement: The sidecar of the T1 image checked (s102, session wk2) carries a SliceTiming of 38 entries,
+    which are those of the functional images and have no meaning for a 3D T1 image.
+  severity: minor
+  versions: *id001
+  notebook: reproduce_meshulam_2021.ipynb
+  output: finding-small-problems
+- kind: format_error
+  statement: sourcedata/.txt is a file without a name that holds the same bytes as sourcedata/exam_timing.tsv.
+  severity: minor
+  versions: *id001
+  notebook: reproduce_meshulam_2021.ipynb
+  output: finding-small-problems
+- kind: data_missing
+  statement: The scores of the exam taken before the course are not in the dataset. The paper reports
+    that all were zero, which its code enters as a constant.
+  severity: minor
+  versions: *id001
+  notebook: reproduce_meshulam_2021.ipynb
+  output: finding-small-problems
+- kind: methods_unavailable
+  statement: 'Question for the authors: were 10 TRs cut from the start of the students'' exam runs,
+    and not of the experts'', before deposit, so that the times of exam_timing.tsv count from 10 TRs
+    earlier? This attempt assumes so. All exam claims depend on it.'
+- kind: methods_unavailable
+  statement: 'Question for the authors: are the first 12 s of each video already cut from the deposited
+    lecture and recap runs? This attempt assumes that the runs are as analysed. The amygdala''s correlation
+    and the stable prediction index of the hippocampus (5, or 17 without the first 12 s) depend on it.'
+- kind: methods_unavailable
+  statement: 'Question for the authors: were voxels z-scored before or after the filler clips were removed?
+    The deposited runs hold no fillers, so only the second order can be run on them.'
+- kind: methods_unavailable
+  statement: 'Question for the authors: how many students and experts are in the lecture and recap maps?
+    The paper gives no n for them, and similarity_searchlight.py drops the student and the expert without
+    an exam scan from every run. Both readings give the same outcomes here.'
+- kind: methods_unavailable
+  statement: 'Question for the authors: how many experts are in the mean pattern of the recaps in Table
+    3, five or the four who took the exam? The amygdala is significant here with four and not with five.'
+- kind: methods_unavailable
+  statement: 'Question for the authors: how is the length of an answer measured, from the start of the
+    question, from 8 s or from 10 s after it, and over whom is the mean of 31.9 s taken? Four of the
+    combinations fit here.'
+- kind: methods_unavailable
+  statement: 'Question for the authors: is the score''s residual in the control for answer length the
+    true minus the predicted score? The Results write predicted minus true, which reverses the correlation,
+    and nothing survives with it here. This attempt assumes true minus predicted.'
+- kind: methods_unavailable
+  statement: 'The code of the lecture searchlight (Figure 2d), the stable prediction index (Supplementary
+    Figure 1), the control for answer length and the intersection maps is not in the paper''s repository.
+    Question for the authors: can it be shared? Figure 2d in particular is not reproduced here.'
+- kind: code_mismatch
+  statement: 'The Methods compare a student''s knowledge structure with the experts'' as both taken
+    against the expert template. The code compares the student''s matrix against the class template
+    with the mean of the experts'' matrices against the expert template. The difference decides a finding.
+    With the Methods'' test four of eight ROIs correlate with exam score here, and with the code''s
+    none does, as the paper reports. Question for the authors: which is intended?'
+- kind: code_mismatch
+  statement: The Methods say that images were aligned to the template by an affine transform, while
+    the paper's code (rough_match.fsf, slurm_warp.sh) uses a nonlinear warp. Some results depend on
+    it. With a warp, six and not four of seven ROIs predict exam score from the lectures, and the early
+    visual ROI of the same-question analysis comes to the value the paper reports.
+- kind: code_mismatch
+  statement: The paper's FEAT settings (rough_match.fsf) take the slices as interleaved with slices
+    0, 2, 4 first (st = 5), while the sidecars of the functional images say that slices 1, 3, 5 were
+    acquired first. If the sidecars are right, slice timing in the paper was off by about half a TR
+    for each slice.
+- kind: code_mismatch
+  statement: The Methods say that correlations are averaged through Fisher's z throughout. The code
+    averages the bins of a video without it. The effect is small here.
+- kind: paper_inconsistency
+  statement: The Results list the early visual ROI among those where same-question alignment-to-class
+    correlates with exam score, while Table 2 marks it not significant, and the authors' notebook prints
+    p = 0.042 before and 0.067 after correction.
+- kind: paper_inconsistency
+  statement: Table 2 marks the ACC in the lectures as p < 0.01, while the authors' notebook prints an
+    FDR p of 0.020 (0.010 before correction).
+- kind: paper_inconsistency
+  statement: The Methods set the threshold of the stable prediction index at p < 0.01, while Supplementary
+    Figure 1b gives an index of 5 for the hippocampus and marks some later segments with one star (p
+    < 0.05). At p < 0.05 the index is 5 here, and at p < 0.01 it is 11.
