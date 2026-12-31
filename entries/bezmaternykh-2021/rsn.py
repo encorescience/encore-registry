@@ -1003,13 +1003,21 @@ LOG = []             # one row for each conclusion, for the table of what the ou
 
 
 def _routes(d, by, rule):
-    """The outcome of `rule` in the main reading of each normalisation, and its counts over the readings."""
+    """The outcome of `rule` in the main reading of each normalisation, its counts over the readings, and those by route."""
     lab = d.groupby(by, sort=False).apply(rule, include_groups=False).rename("outcome").reset_index()
     q = main(lab)
     if "clean" in q:
         q = q[~q.clean]
     core = lab[(lab.seed == 0) & (lab.lag != "no shift")]
-    return dict(zip(q.norm, q.outcome)), core.outcome.value_counts().to_dict()
+    return dict(zip(q.norm, q.outcome)), core.outcome.value_counts().to_dict(), {n: core[core.norm == n].outcome.value_counts().to_dict() for n in NORMS}
+
+
+def _unshifted(lab):
+    """The outcome of each normalisation without a time shift, all else as in the main reading. A variant (O6), not a reading."""
+    q = main(lab[lab.lag == "no shift"].assign(lag=MAIN_LAG))
+    if "clean" in q:
+        q = q[~q.clean]
+    return dict(zip(q.norm, q.outcome))
 
 
 def conclude(d, by, rule, name, support=True, exact=False):
@@ -1030,16 +1038,19 @@ def conclude(d, by, rule, name, support=True, exact=False):
     row["main"], row["direct"] = (_routes(*(lambda a, b: (a, by, b))(*judged(d, ok)))[0][k] for k in NORMS)
     if support:
         for key, use, words in (("any match", every, "Counting every match, whatever its quality"), ("fair only", d.found, "Counting only matches of fair quality")):
-            o, c = _routes(*(lambda a, b: (a, by, b))(*judged(d, use)))
-            print(f"{words}: anatomical route {o['t1']}; direct route {o['epi']}; over the readings {c}")
+            o, c, w = _routes(*(lambda a, b: (a, by, b))(*judged(d, use)))
+            print(f"{words}: anatomical route {o['t1']}; direct route {o['epi']}; over the readings {c}; anatomical {w['t1']}, direct {w['epi']}")
             row[key], row[key + ", direct"] = o["t1"], o["epi"]
     if exact:
         e = d.assign(p=d.p_exact.where(d.p_exact.notna(), d.p))
         if "raw" in e:
             e["raw"] = (np.sign(e.r) == np.sign(e.paper)) & (e.p < 0.05)
-        o, c = _routes(*(lambda a, b: (a, by, b))(*judged(e, ok)))
+        o, c, _ = _routes(*(lambda a, b: (a, by, b))(*judged(e, ok)))
         print(f"With the exact permutation p (O10 b): anatomical route {o['t1']}; direct route {o['epi']}; over the readings {c}")
         row["exact p"], row["exact p, direct"] = o["t1"], o["epi"]
+    o = _unshifted(lab)
+    print(f"Without a time shift (a variant, not among the readings): anatomical route {o['t1']}; direct route {o['epi']}")
+    row["no shift"], row["no shift, direct"] = o["t1"], o["epi"]
     LOG.append(row)
     return lab
 
