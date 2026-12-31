@@ -1,0 +1,1064 @@
+schema_version: 3
+id: lahijanian-2024-01
+datasets:
+- archive: openneuro
+  id: ds005048
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds005048.v1.0.1
+  relation: primary
+paper: doi:10.1038/s41598-024-63727-z
+date: 2026-12-30
+entry: lahijanian-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52703487887
+inputs:
+- what: The boundary element head model standard_vol.mat, which the dataset's files name, used to tell
+    which dipoles lie inside the brain.
+  source: https://github.com/sccn/dipfit at commit 11b264a49322bf1805d659d2415deb65dde39c80
+- what: The AAL atlas (ROI_MNI_V4) and the Yeo et al. (2011) 7-network map on the Colin 27 brain, for
+    the two Figure 3 claims.
+  source: https://github.com/fieldtrip/fieldtrip at commit 1dc3bf1d56f7641564e4dc2e9427fd2fd3140c80, template/atlas
+- what: The defaults of dipoledensity.m (20 mm Gaussian, weights of dipole pairs) and eeg_dipselect.m
+    (15% residual variance, 1 mm depth), read from the source code.
+  source: https://github.com/sccn/eeglab at commit 99f20c75984ebca737c494c0b75dfda057902325
+outcomes:
+- claim: fig1a-psd-peak-40hz
+  outcome: reproduced
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig1a-psd-peak-40hz
+  notes: Power at 40 Hz is 3.94 dB higher in the stimulus (95% CI 2.78 to 5.10, t(32) = 6.91, p = 7.9e-08).
+    The mean stimulus spectrum has its maximum between 38 and 42 Hz at 40 Hz and the rest spectrum does
+    not (39.45 Hz). All four readings agree, and so do the four dB variants.
+  deviations:
+  - The spectrum estimator is not given in the paper. 20 s segments (O2 a) and whole intervals (O2 b)
+    with a Hann taper, linear power, were run, with dB as a variant.
+  - The paper reports no test for this increase; the claims file applies the paper's paired t-test to
+    power in dB.
+- claim: fig1b-topography
+  outcome: reproduced
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig1b-topography
+  notes: 'The eight named channels have a mean ES of 2.80 against 1.67 for the other eleven, so reading
+    (a) holds, under every reading of the method. Reading (b) does not: P8 ranks third and P3 is not among
+    the top nine. The claims file notes that P8 is also high in the published map.'
+  deviations:
+  - The spectrum estimator is not given in the paper. 20 s segments (O2 a) and whole intervals (O2 b)
+    with a Hann taper, linear power, were run, with dB as a variant.
+- claim: discussion-temporal-lower
+  outcome: reproduced
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:discussion-temporal-lower
+  notes: T7 and T8 have a mean ES of 0.78, and T7, T8, P7 and P8 of 1.67, below the frontal (2.74), parietal
+    (2.55) and occipital (3.28) means. Every reading agrees.
+  deviations:
+  - The spectrum estimator is not given in the paper. 20 s segments (O2 a) and whole intervals (O2 b)
+    with a Hann taper, linear power, were run, with dB as a variant.
+- claim: fig1c-es-fz-stimulus-vs-rest
+  outcome: reproduced
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig1c-es-fz-stimulus-vs-rest
+  notes: ES at Fz is 3.27 in the stimulus and 0.01 at rest, t(32) = 6.39, p = 3.5e-07 (paper 6.95 and
+    7.2e-08). It is higher in 29 of 33 participants, and every reading gives p < 0.05. The larger stimulus
+    ES under O2 (b), 4.52, comes with its finer stimulus spectrum. O2 (a) uses the same resolution in
+    both conditions.
+  deviations:
+  - The spectrum estimator is not given in the paper. 20 s segments (O2 a) and whole intervals (O2 b)
+    with a Hann taper, linear power, were run, with dB as a variant.
+- claim: fig1c-es-variability
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig1c-es-variability
+  notes: 'Stimulus ES at Fz runs from -0.28 to 8.27 (mean 3.27, SD 2.82). Seven participants lie within
+    the range of the rest values and six are above twice the mean. When ES is taken from the PSD averaged
+    over trials (O3 b), the claim holds only in part in all four readings. That is forced, since twice
+    the mean (9.58 or more on the deposited signals) is then above the largest ES possible with 81 or
+    161 samples (8.89 and 12.61). ES per trial, the first reading, is adopted: the Methods say ES "was
+    calculated for each trial". Question for the authors. Was ES taken per trial and averaged, or from
+    the averaged PSD, and with which estimator?'
+  deviations:
+  - ES per participant. The Methods say both that ES is "calculated independently for each participant"
+    and that it "was calculated for each trial". Assumed is ES per trial, then averaged (O3 a), from 20
+    s segments (O2 a).
+- claim: fig2b-rest-f2p-highest
+  outcome: reproduced
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig2b-rest-f2p-highest
+  notes: At rest F2P has a PLV of 0.491, above P2P (0.343, t(32) = 6.44, p = 3.0e-07) and F2F (0.292,
+    t(32) = 7.41, p = 2.0e-08). All ten readings agree.
+  deviations:
+  - Filter order, direction and passband, and the rejection of bad dipoles, are not settled by the paper.
+    All readings were run and agree.
+- claim: fig2b-f2p-increase
+  outcome: reproduced
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig2b-f2p-increase
+  notes: F2P PLV rises by 0.068 from 0.491, t(32) = 4.35, p = 1.3e-04 (paper 4.90 and 2.7e-05). All ten
+    readings give p < 0.001.
+  deviations:
+  - Filter order, direction and passband, and the rejection of bad dipoles, are not settled by the paper.
+    All readings were run and agree.
+- claim: fig2b-p2p-increase
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig2b-p2p-increase
+  notes: With the main reading P2P PLV rises by 0.0098 with t(32) = 1.97, p = 0.057, just short of the
+    threshold (paper 3.53 and 0.0013). The outcome depends on what the paper leaves open. With the deposited
+    signals, three of five filters give a significant rise, and the passband of 0.25 Hz on each side gives
+    t(32) = 3.42, p = 0.0017, close to the paper. After the rejection of bad dipoles no filter does (largest
+    t 1.57). The rise is positive under all ten readings. This is a failure under the filter and signals
+    assumed, not a plain failure of the claim. The rejection leaves 4 to 17 ICs for 19 channels, and removing
+    as many ICs at random gives t between -1.34 and 2.37 over five draws, so the smaller rise after rejection
+    may come from the loss of rank as much as from the sources removed. Question for the authors. Did
+    the 40 Hz filter pass 39.5 to 40.5 Hz or 39.75 to 40.25 Hz, and was it run once or forward and backward?
+    Question for the authors. Were the phase locking values computed on the deposited signals, or after
+    bad ICs were removed, and by which rule?
+  deviations:
+  - Passband. The Methods give a filter "with a bandwidth of 0.5 Hz (on both sides) of the type of a second-order
+    Butterworth filter"; the Results and the Figure 2c legend give bins of 0.5 Hz width. Assumed is 0.5
+    Hz on each side, a design of order 2 run once forward (O4 a.i, w1), because the Methods come first
+    and speak of a near-linear phase response.
+  - Signals. The Methods end the preprocessing with "rejecting bad dipoles (sources) for further cleaning
+    the data", but the deposited signals still hold every IC. Assumed is that they are used as deposited,
+    as the last sentence of O1 in the claims file says for recordings already preprocessed. O1 also says
+    that the paper's wording favours rejection; the rejection (residual variance below 15%, dipole inside
+    the brain) is run as the other reading.
+- claim: fig2b-f2f-no-increase
+  outcome: reproduced
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig2b-f2f-no-increase
+  notes: F2F PLV changes by 0.0006 (95% CI -0.0078 to 0.0090), t(32) = 0.14, p = 0.89. No variant finds
+    a significant change; the smallest p is 0.226.
+  deviations:
+  - Filter order, direction and passband, and the rejection of bad dipoles, are not settled by the paper.
+    All readings were run and agree.
+- claim: fig2c-order-of-enhancement
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig2c-order-of-enhancement
+  notes: The mean rise is 0.0680 for F2P, 0.0098 for P2P and 0.0006 for F2F. The order holds in nine of
+    ten readings. In the tenth, and in three rows of the variant that rejects by residual variance alone,
+    F2F is slightly above P2P. Question for the authors. Were the phase locking values computed on the
+    deposited signals, or after bad ICs were removed, and by which rule?
+  deviations:
+  - Signals. The Methods end the preprocessing with "rejecting bad dipoles (sources) for further cleaning
+    the data", but the deposited signals still hold every IC. Assumed is that they are used as deposited,
+    as the last sentence of O1 in the claims file says for recordings already preprocessed. O1 also says
+    that the paper's wording favours rejection; the rejection (residual variance below 15%, dipole inside
+    the brain) is run as the other reading.
+  - The filter readings of O4 were all run and agree on the deposited signals.
+- claim: fig2c-only-40hz
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig2c-only-40hz
+  notes: The rise at 40 Hz is the largest of the spectrum for F2P (0.0680, 4.5 times the largest elsewhere)
+    and P2P (0.0098), but for P2P it is only 1.36 times the largest elsewhere (0.0072 at 7 Hz), below
+    the factor of two. Two filters (two passes with the lower order, and the narrower band) meet both
+    parts. After dipole rejection the P2P rise at 40 Hz is not the largest under any of the five filters.
+    The outcome thus depends on both assumptions, and with the narrower band on the deposited signals
+    it would be reproduced. Question for the authors. Did the 40 Hz filter pass 39.5 to 40.5 Hz or 39.75
+    to 40.25 Hz, and was it run once or forward and backward? Question for the authors. Were the phase
+    locking values computed on the deposited signals, or after bad ICs were removed, and by which rule?
+  deviations:
+  - Passband. The Methods give a filter "with a bandwidth of 0.5 Hz (on both sides) of the type of a second-order
+    Butterworth filter"; the Results and the Figure 2c legend give bins of 0.5 Hz width. Assumed is 0.5
+    Hz on each side, a design of order 2 run once forward (O4 a.i, w1), because the Methods come first
+    and speak of a near-linear phase response.
+  - Signals. The Methods end the preprocessing with "rejecting bad dipoles (sources) for further cleaning
+    the data", but the deposited signals still hold every IC. Assumed is that they are used as deposited,
+    as the last sentence of O1 in the claims file says for recordings already preprocessed. O1 also says
+    that the paper's wording favours rejection; the rejection (residual variance below 15%, dipole inside
+    the brain) is run as the other reading.
+  - The spectrum was run for every filter on the deposited signals and after dipole rejection, on every
+    fifth sample of the phase.
+- claim: fig2c-rest-f2p-all-bins
+  outcome: reproduced
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig2c-rest-f2p-all-bins
+  notes: At rest F2P is above both other sets at all 89 centre frequencies, by at least 0.135 in the main
+    reading, and in all ten readings (by at least 0.115).
+  deviations:
+  - Filter order, direction and passband, and the rejection of bad dipoles, are not settled by the paper.
+    Every filter was run on the deposited signals and after rejection, and all agree.
+- claim: fig2c-theta-alpha-peaks
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig2c-theta-alpha-peaks
+  notes: The PLV peaks at 6 Hz for F2P, 8.5 Hz for P2P, and 8 Hz (stimulus) and 9 Hz (rest) for F2F. The
+    F2F peak in the stimulus sits on the 8 Hz edge that both bands accept. All five filters agree on the
+    deposited signals; after dipole rejection the F2F peak is near 27 Hz under all five, and four of six
+    peaks are in band. Question for the authors. Were the phase locking values computed on the deposited
+    signals, or after bad ICs were removed, and by which rule?
+  deviations:
+  - Signals. The Methods end the preprocessing with "rejecting bad dipoles (sources) for further cleaning
+    the data", but the deposited signals still hold every IC. Assumed is that they are used as deposited,
+    as the last sentence of O1 in the claims file says for recordings already preprocessed. O1 also says
+    that the paper's wording favours rejection; the rejection (residual variance below 15%, dipole inside
+    the brain) is run as the other reading.
+  - The spectrum was run for every filter on the deposited signals and after dipole rejection.
+- claim: fig2d-er-f2p-correlation
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig2d-er-f2p-correlation
+  measured: 0.845
+  notes: r = 0.845 (95% CI 0.706 to 0.921, p = 6.3e-10), within 0.0894 of 0.894. With ES from the trial-averaged
+    PSD (O3 b) r is lower, 0.565 to 0.768 over the readings with linear power, and the claim holds only
+    in part. With the narrower passband r is 0.893. Of the 40 readings 16 are within tolerance and 24
+    hold in part, the 20 with O3 b and four after dipole rejection. Question for the authors. Was ES taken
+    per trial and averaged, or from the averaged PSD, and with which estimator? Question for the authors.
+    Did the 40 Hz filter pass 39.5 to 40.5 Hz or 39.75 to 40.25 Hz, and was it run once or forward and
+    backward? Question for the authors. Were the phase locking values computed on the deposited signals,
+    or after bad ICs were removed, and by which rule?
+  deviations:
+  - ES per participant. The Methods say both that ES is "calculated independently for each participant"
+    and that it "was calculated for each trial". Assumed is ES per trial, then averaged (O3 a), from 20
+    s segments (O2 a).
+  - Passband. The Methods give a filter "with a bandwidth of 0.5 Hz (on both sides) of the type of a second-order
+    Butterworth filter"; the Results and the Figure 2c legend give bins of 0.5 Hz width. Assumed is 0.5
+    Hz on each side, a design of order 2 run once forward (O4 a.i, w1), because the Methods come first
+    and speak of a near-linear phase response.
+  - Signals. The Methods end the preprocessing with "rejecting bad dipoles (sources) for further cleaning
+    the data", but the deposited signals still hold every IC. Assumed is that they are used as deposited,
+    as the last sentence of O1 in the claims file says for recordings already preprocessed. O1 also says
+    that the paper's wording favours rejection; the rejection (residual variance below 15%, dipole inside
+    the brain) is run as the other reading.
+- claim: fig2d-er-p2p-correlation
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig2d-er-p2p-correlation
+  measured: 0.544
+  notes: r = 0.544 (95% CI 0.247 to 0.748, p = 1.1e-03), just within 0.0595 of 0.595. Ten of 40 readings
+    are within tolerance, 29 are positive and significant but outside it, and one is not significant (p
+    = 0.075). The match is fragile. It is lost with ES from the averaged PSD in all but one reading, and
+    after dipole rejection in all. Question for the authors. The same as for fig2d-er-f2p-correlation.
+  deviations:
+  - ES per participant. The Methods say both that ES is "calculated independently for each participant"
+    and that it "was calculated for each trial". Assumed is ES per trial, then averaged (O3 a), from 20
+    s segments (O2 a).
+  - Passband. The Methods give a filter "with a bandwidth of 0.5 Hz (on both sides) of the type of a second-order
+    Butterworth filter"; the Results and the Figure 2c legend give bins of 0.5 Hz width. Assumed is 0.5
+    Hz on each side, a design of order 2 run once forward (O4 a.i, w1), because the Methods come first
+    and speak of a near-linear phase response.
+  - Signals. The Methods end the preprocessing with "rejecting bad dipoles (sources) for further cleaning
+    the data", but the deposited signals still hold every IC. Assumed is that they are used as deposited,
+    as the last sentence of O1 in the claims file says for recordings already preprocessed. O1 also says
+    that the paper's wording favours rejection; the rejection (residual variance below 15%, dipole inside
+    the brain) is run as the other reading.
+- claim: fig2d-er-f2f-no-correlation
+  outcome: reproduced
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig2d-er-f2f-no-correlation
+  notes: r = 0.017 (95% CI -0.328 to 0.359, p = 0.92). None of the 119 variants is significant.
+  deviations:
+  - The spectrum estimator is not given in the paper. 20 s segments (O2 a) and whole intervals (O2 b)
+    with a Hann taper, linear power, were run, with dB as a variant.
+  - Filter order, direction and passband, and the rejection of bad dipoles, are not settled by the paper.
+    All readings were run and agree.
+- claim: fig3-sources-overlap-dmn
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig3-sources-overlap-dmn
+  notes: The density of the most responsive sources in the six named regions is 1.63 times that in the
+    rest of the cortex, highest in the precuneus (2.45 times the cortical mean) and lowest in the superior
+    frontal region (0.28). Inside the default network map it is 0.75 of that in the other networks. Both
+    parts have the same direction in all 72 rows. ICA dipoles favour these regions to begin with. All
+    ICs that pass the dipole rule, counted once, give 1.22 and 0.94. An IC picked at random in each participant
+    reaches 1.63 in 1.9 to 2.1% of picks, so the named regions hold more of the responsive sources than
+    that placement explains, while 0.75 or less inside the default network comes up in 6.2 to 6.5% of
+    picks and is not clearly below chance. "Superior frontal" is AAL's dorsolateral region. With its orbital
+    and medial parts added the ratio is 1.25 and the outcome the same, but a pick at random reaches 1.25
+    in 26 to 27% of picks. The excess over placement thus holds for the dorsolateral region only, and
+    not for the wider one. The named parietal regions agree with the paper; the overlap with the default
+    network as a whole does not. The IC selection, the atlas and the network map are choices of the claims
+    file. Question for the authors. How were the most responsive ICs chosen, and which atlas and default
+    network map were used?
+  deviations:
+  - The number of most responsive ICs, the density kernel, the atlas and the default network map are not
+    in the paper. Assumed are the choices of the claims file (O9, O10), with the IC of highest ER per
+    participant (O9 a) among those passing the dipole rule, a 20 mm Gaussian, the AAL atlas and the Yeo
+    7-network map.
+  - The deposited ICs and dipoles are used; ICA and dipole fitting were not repeated.
+  - The regions are the AAL regions of the names the paper gives. "Superior frontal" is AAL's dorsolateral
+    region (codes 2101 and 2102). Adding the orbital and medial superior frontal regions is shown as a
+    variant and gives the same outcome.
+  - A reference the paper does not give was added, an IC picked at random in each participant (10,000
+    picks, five seeds). It does not enter the outcome.
+- claim: fig3-majority-parietal
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig3-majority-parietal
+  notes: Of the 33 selected ICs, 12 (36%) have their nearest region in the parietal lobe, more than in
+    any other lobe (occipital 5). That is reading (b); the share is never above half (at most 0.39), so
+    reading (a) fails. Picking one IC at random in each participant gives a median of 7.5 to 8 in the
+    parietal lobe, and 12 or more in 2.5 to 2.7% of picks, so the excess goes with the response. A third
+    of the 24 readings, all of them taking every IC of ER 1 or more or leaving out the dipole rejection,
+    put more in another lobe. Question for the authors. How were the most responsive ICs chosen, and how
+    were they given a lobe?
+  deviations:
+  - The number of most responsive ICs, the density kernel, the atlas and the default network map are not
+    in the paper. Assumed are the choices of the claims file (O9, O10), with the IC of highest ER per
+    participant (O9 a) among those passing the dipole rule, a 20 mm Gaussian, the AAL atlas and the Yeo
+    7-network map.
+  - The deposited ICs and dipoles are used; ICA and dipole fitting were not repeated.
+  - A reference the paper does not give was added, an IC picked at random in each participant (10,000
+    picks, five seeds). It does not enter the outcome.
+- claim: fig4a-stimulus-above-rest-each-trial
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig4a-stimulus-above-rest-each-trial
+  notes: All six trials are above the mean of the rests, and above each neighbouring rest, for F2P (0.669
+    to 0.684 against 0.610 to 0.631) and P2P (0.542 to 0.560 against 0.533 to 0.543). The margin for P2P
+    is small. In three readings after dipole rejection it fails for P2P. Question for the authors. Were
+    the phase locking values computed on the deposited signals, or after bad ICs were removed, and by
+    which rule?
+  deviations:
+  - Signals. The Methods end the preprocessing with "rejecting bad dipoles (sources) for further cleaning
+    the data", but the deposited signals still hold every IC. Assumed is that they are used as deposited,
+    as the last sentence of O1 in the claims file says for recordings already preprocessed. O1 also says
+    that the paper's wording favours rejection; the rejection (residual variance below 15%, dipole inside
+    the brain) is run as the other reading.
+  - Participants with ten trials contribute their first six (O7), as Figure 4a spans six.
+- claim: fig4a-f2p-highest-throughout
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig4a-f2p-highest-throughout
+  notes: F2P is above both other sets in all 1701 windows from the first onset to the end of the sixth
+    trial, by at least 0.014. Under four of the ten readings it is not in 1 to 21 windows (at least 98.8%
+    remain), among them the narrower band. Question for the authors. Did the 40 Hz filter pass 39.5 to
+    40.5 Hz or 39.75 to 40.25 Hz, and was it run once or forward and backward?
+  deviations:
+  - Passband. The Methods give a filter "with a bandwidth of 0.5 Hz (on both sides) of the type of a second-order
+    Butterworth filter"; the Results and the Figure 2c legend give bins of 0.5 Hz width. Assumed is 0.5
+    Hz on each side, a design of order 2 run once forward (O4 a.i, w1), because the Methods come first
+    and speak of a near-linear phase response.
+  - Signals. The Methods end the preprocessing with "rejecting bad dipoles (sources) for further cleaning
+    the data", but the deposited signals still hold every IC. Assumed is that they are used as deposited,
+    as the last sentence of O1 in the claims file says for recordings already preprocessed. O1 also says
+    that the paper's wording favours rejection; the rejection (residual variance below 15%, dipole inside
+    the brain) is run as the other reading.
+- claim: fig4a-no-cumulative-effect
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig4a-no-cumulative-effect
+  notes: The slope per trial is -0.0007 for F2F, -0.0023 for F2P and -0.0016 for P2P, none significant
+    (p = 0.57, 0.11, 0.18). No reading finds a significant rise. Four readings after dipole rejection
+    have slightly positive F2P slopes (0.0002 to 0.0004, p of 0.79 or more), and the significant slopes
+    that occur are declines, as for F2P over the ten trials of the long sessions (-0.0030, p = 0.0024).
+    The slope test is the claims file's, as the paper names none. Question for the authors. Was a cumulative
+    effect tested, and how?
+  deviations:
+  - The paper names no test. Assumed is the claims file's, a t-test of the participants' slopes over trials
+    1 to 6.
+- claim: fig4b-onset-latency
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig4b-onset-latency
+  measured:
+  - 2.8
+  - 2.6
+  notes: 'PLV rises after onset, but with all trials the first maximum at the stimulus level is at 2.8
+    s for F2P and 2.6 s for P2P, and the highest value at 6.2 s and 15.4 s. None is within 1 s of 5 s
+    and 4 s. The times are fragile: over the 40 readings nine have both within tolerance under (a) or
+    (b), among them the first six trials with the main filter (5.4 and 3.2 s). F2P under (b) misses by
+    one 0.2 s step. With the passband of 0.25 Hz on each side and every other choice as adopted, the first
+    maxima are at 6.4 s and 4.4 s, so P2P is within tolerance and the claim would hold in part. Drawing
+    the participants again moves the first maximum over 2.6 to 6.4 s for F2P and 0.4 to 3.6 s for P2P
+    (95%), and meets the criterion in 12 to 13% of draws. Curves not tied to the stimulus meet it in 1
+    to 2%, with a median first maximum of 1.6 to 1.8 s and 1.2 to 1.4 s. The failure thus rests on assumptions
+    and on times these data fix poorly. Question for the authors. Which trials enter Figure 4b, and how
+    was the time of the maximum found? Question for the authors. Did the 40 Hz filter pass 39.5 to 40.5
+    Hz or 39.75 to 40.25 Hz, and was it run once or forward and backward? Question for the authors. Were
+    the phase locking values computed on the deposited signals, or after bad ICs were removed, and by
+    which rule?'
+  deviations:
+  - Trials. The Figure 4b legend says "the average of all trials"; assumed is every trial of each session
+    (O7 a), with the first six trials as the other reading. Window times are the window's end (O6 a).
+  - Passband. The Methods give a filter "with a bandwidth of 0.5 Hz (on both sides) of the type of a second-order
+    Butterworth filter"; the Results and the Figure 2c legend give bins of 0.5 Hz width. Assumed is 0.5
+    Hz on each side, a design of order 2 run once forward (O4 a.i, w1), because the Methods come first
+    and speak of a near-linear phase response.
+  - Signals. The Methods end the preprocessing with "rejecting bad dipoles (sources) for further cleaning
+    the data", but the deposited signals still hold every IC. Assumed is that they are used as deposited,
+    as the last sentence of O1 in the claims file says for recordings already preprocessed. O1 also says
+    that the paper's wording favours rejection; the rejection (residual variance below 15%, dipole inside
+    the brain) is run as the other reading.
+  - How the maximum was found is not stated; readings (a) first local maximum at the stimulus level and
+    (b) highest value were run.
+  - References the paper does not give were added, a bootstrap over participants and time courses rotated
+    by a random amount (1,000 draws each, five seeds). They do not enter the outcome.
+- claim: fig4b-offset-decay
+  outcome: partially_reproduced
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig4b-offset-decay
+  measured:
+  - 6.6
+  - 14.6
+  notes: Both sets fall below their initial level after the stimulus. By the criterion F2P is back 6.6
+    s and P2P 14.6 s after the end (paper 10 and 5 s). P2P first comes back to its level at 3.6 s and
+    then dips again to its lowest point at 13.2 s, which is why its return is late. All 40 readings give
+    an undershoot in both sets and none gives both times. The undershoot carries no evidence, though.
+    Curves not tied to the stimulus fall below their initial level in both sets in every one of 5,000
+    draws, and at least as deep as here (0.0102 for F2P, 0.0137 for P2P) in 83 to 86% and 46 to 51% of
+    them. Those curves still hold misplaced responses to the stimulus. With the mean response taken out,
+    both sets undershoot in at least 99.8% of draws, and at least as deep in 72 to 78% and 49 to 51%.
+    "Partially reproduced" is what this criterion gives by chance. Over the bootstrap the return runs
+    from 5.8 to 17.4 s for F2P and 3.2 to 19.6 s for P2P.
+  deviations:
+  - The initial value is not defined in the paper; readings (a) mean before onset and (b) value at onset
+    were run. All readings of the filter, signals, window times and trials give the same outcome.
+  - The curve is followed to 60 s after onset, 10 s beyond the paper's axis, where rest was recorded.
+  - References the paper does not give were added, a bootstrap over participants and time courses rotated
+    by a random amount (1,000 draws each, five seeds). They do not enter the outcome.
+  - A second chance level was added, with each participant's mean course over the 60 s cycle taken out
+    and every trial read from a random place (1,000 draws, five seeds). It does not enter the outcome.
+- claim: fig4b-p2p-faster
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig4b-p2p-faster
+  notes: P2P reaches its maximum 0.2 s, one step of the windows, before F2P (2.6 against 2.8 s) but returns
+    later (14.6 against 6.6 s). Over the readings the outcome goes from reproduced (8) to not reproduced
+    (18), so these data do not settle which set is faster. Over the bootstrap P2P rises first in 85 to
+    87% of draws (difference -2.1 s, 95% -5.2 to 0.4) and returns first in 45 to 50% (0.0 s, -12.4 to
+    12.6). By chance the outcome is partial in 52 to 55% of draws and reproduced in 21 to 24%, so it says
+    little. Question for the authors. Which trials enter Figure 4b, and how was the time of the maximum
+    found? Question for the authors. Did the 40 Hz filter pass 39.5 to 40.5 Hz or 39.75 to 40.25 Hz, and
+    was it run once or forward and backward? Question for the authors. Were the phase locking values computed
+    on the deposited signals, or after bad ICs were removed, and by which rule?
+  deviations:
+  - Trials. The Figure 4b legend says "the average of all trials"; assumed is every trial of each session
+    (O7 a), with the first six trials as the other reading. Window times are the window's end (O6 a).
+  - Passband. The Methods give a filter "with a bandwidth of 0.5 Hz (on both sides) of the type of a second-order
+    Butterworth filter"; the Results and the Figure 2c legend give bins of 0.5 Hz width. Assumed is 0.5
+    Hz on each side, a design of order 2 run once forward (O4 a.i, w1), because the Methods come first
+    and speak of a near-linear phase response.
+  - Signals. The Methods end the preprocessing with "rejecting bad dipoles (sources) for further cleaning
+    the data", but the deposited signals still hold every IC. Assumed is that they are used as deposited,
+    as the last sentence of O1 in the claims file says for recordings already preprocessed. O1 also says
+    that the paper's wording favours rejection; the rejection (residual variance below 15%, dipole inside
+    the brain) is run as the other reading.
+  - References the paper does not give were added, a bootstrap over participants and time courses rotated
+    by a random amount (1,000 draws each, five seeds). They do not enter the outcome.
+- claim: fig4b-f2f-separates-ad
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig4b-f2f-separates-ad
+  notes: 'In F2F, MCI and AD differ at 42 samples, Normal and MCI at 21, and Normal and AD at 1, so (a)
+    half holds: AD separates from MCI but not from Normal. Between sets (b), the two AD pairs have 43
+    samples in F2F against 36 in F2P and 59 in P2P, which is also half. With the 17 AD, the cleaning decides
+    (a) and the filter does not. All 20 readings on the deposited signals hold in part and all 20 after
+    the rejection of bad dipoles fail. With the 16 Mild AD alone, 18 of 20 hold in part on the deposited
+    signals and none after the rejection. Reading (b) goes with the trials as well. On the deposited signals
+    with the 17 AD it is met in full by all ten readings of the first six trials and by none of the ten
+    of all trials. The count for Normal against AD is below the 15 expected by chance. Question for the
+    authors. Which trials enter Figure 4b, and which filter was used? Question for the authors. Were the
+    phase locking values computed on the deposited signals, or after bad ICs were removed, and by which
+    rule?'
+  deviations:
+  - Trials. The Figure 4b legend says "the average of all trials"; assumed is every trial of each session
+    (O7 a), with the first six trials as the other reading. Window times are the window's end (O6 a).
+  - Groups. Mild and Moderate AD are taken together (17), as Figure 4 has three groups (O8 a).
+  - Passband. The Methods give a filter "with a bandwidth of 0.5 Hz (on both sides) of the type of a second-order
+    Butterworth filter"; the Results and the Figure 2c legend give bins of 0.5 Hz width. Assumed is 0.5
+    Hz on each side, a design of order 2 run once forward (O4 a.i, w1), because the Methods come first
+    and speak of a near-linear phase response.
+  - Signals. The Methods end the preprocessing with "rejecting bad dipoles (sources) for further cleaning
+    the data", but the deposited signals still hold every IC. Assumed is that they are used as deposited,
+    as the last sentence of O1 in the claims file says for recordings already preprocessed. O1 also says
+    that the paper's wording favours rejection; the rejection (residual variance below 15%, dipole inside
+    the brain) is run as the other reading.
+  - The rank-sum test uses the exact method for Normal against MCI and the normal approximation otherwise,
+    as MATLAB's ranksum does (a standard choice).
+- claim: fig4b-f2p-p2p-separate-mci
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig4b-f2p-p2p-separate-mci
+  notes: In P2P both MCI pairs have more significant samples (54 and 10) than Normal against AD (5). In
+    F2P Normal and MCI differ at 55 samples, but MCI and AD at 1 and Normal and AD at 35. Reading (a)
+    holds in one of the two sets. In (b) the MCI pairs total 56 in F2P and 64 in P2P against 63 in F2F,
+    so it holds for P2P alone. Question for the authors. Which trials enter Figure 4b, and which filter
+    was used?
+  deviations:
+  - Trials. The Figure 4b legend says "the average of all trials"; assumed is every trial of each session
+    (O7 a), with the first six trials as the other reading. Window times are the window's end (O6 a).
+  - Groups. Mild and Moderate AD are taken together (17), as Figure 4 has three groups (O8 a).
+  - Passband. The Methods give a filter "with a bandwidth of 0.5 Hz (on both sides) of the type of a second-order
+    Butterworth filter"; the Results and the Figure 2c legend give bins of 0.5 Hz width. Assumed is 0.5
+    Hz on each side, a design of order 2 run once forward (O4 a.i, w1), because the Methods come first
+    and speak of a near-linear phase response.
+  - Signals. The Methods end the preprocessing with "rejecting bad dipoles (sources) for further cleaning
+    the data", but the deposited signals still hold every IC. Assumed is that they are used as deposited,
+    as the last sentence of O1 in the claims file says for recordings already preprocessed. O1 also says
+    that the paper's wording favours rejection; the rejection (residual variance below 15%, dipole inside
+    the brain) is run as the other reading.
+  - The rank-sum test uses the exact method for Normal against MCI and the normal approximation otherwise,
+    as MATLAB's ranksum does (a standard choice).
+- claim: fig4b-group-order
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: claim:fig4b-group-order
+  notes: MCI has the highest mean PLV in all three sets. AD is the lowest in F2F (0.505 against 0.511
+    for Normal) and P2P (0.540 against 0.546), but not in F2P, where it is above Normal (0.669 against
+    0.638). No pair of groups differs significantly (smallest p 0.093), and the differences between AD
+    and Normal are well below the spread within groups. With the passband of 0.25 Hz on each side, on
+    the deposited signals, the full order holds. After dipole rejection it holds in no set under the other
+    four filters. The ASR cutoff does not differ between the groups (Kruskal-Wallis p = 0.58) or go with
+    the PLV (smallest p 0.20). Question for the authors. Which trials enter Figure 4b, and which filter
+    was used? Question for the authors. Were the phase locking values computed on the deposited signals,
+    or after bad ICs were removed, and by which rule?
+  deviations:
+  - Trials. The Figure 4b legend says "the average of all trials"; assumed is every trial of each session
+    (O7 a), with the first six trials as the other reading. Window times are the window's end (O6 a).
+  - Groups. Mild and Moderate AD are taken together (17), as Figure 4 has three groups (O8 a).
+  - Passband. The Methods give a filter "with a bandwidth of 0.5 Hz (on both sides) of the type of a second-order
+    Butterworth filter"; the Results and the Figure 2c legend give bins of 0.5 Hz width. Assumed is 0.5
+    Hz on each side, a design of order 2 run once forward (O4 a.i, w1), because the Methods come first
+    and speak of a near-linear phase response.
+  - Signals. The Methods end the preprocessing with "rejecting bad dipoles (sources) for further cleaning
+    the data", but the deposited signals still hold every IC. Assumed is that they are used as deposited,
+    as the last sentence of O1 in the claims file says for recordings already preprocessed. O1 also says
+    that the paper's wording favours rejection; the rejection (residual variance below 15%, dipole inside
+    the brain) is run as the other reading.
+verifications:
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text. The verifier tested the PLV, rank-sum and
+    timing helpers on synthetic data and queried the archive's API for its file list. Its report is transcripts/lahijanian-2024/verifier-1-report.md.
+    The B numbers are those of its list of problems.
+  results:
+  - claim: fig1a-psd-peak-40hz
+    agrees: true
+    outcome: reproduced
+    reason: The rise is 3.94 dB, t = 6.91, p = 8e-8. The 38–42 Hz maximum is at 40 Hz in the stimulus
+      and 39.45 Hz at rest. All readings agree.
+    response: No change of outcome. dB rows are now counted apart from the readings, for every claim (B6).
+  - claim: fig1b-topography
+    agrees: true
+    outcome: reproduced
+    reason: 'Reading (a) holds, 2.80 against 1.67. Reading (b) fails everywhere: P8 ranks 3rd and P3 13th.'
+    response: No change.
+  - claim: discussion-temporal-lower
+    agrees: true
+    outcome: reproduced
+    reason: T7/T8 0.78 and T7/T8/P7/P8 1.67, against 2.74, 2.55 and 3.28. All readings agree.
+    response: No change.
+  - claim: fig1c-es-fz-stimulus-vs-rest
+    agrees: true
+    outcome: reproduced
+    reason: t(32) = 6.39, p = 3.5e-7 (paper 6.95). All readings agree.
+    response: No change of outcome. The notebook and the notes now say that O2 (b) compares unequal resolutions
+      and so favours the stimulus (B8).
+  - claim: fig1c-es-variability
+    agrees: true
+    outcome: reproduced
+    reason: 7 participants fall within the rest range and 6 exceed twice the mean. 7 of 16 readings give
+      partial (see B7).
+    response: No change of outcome. The table now gives the largest possible ES beside twice the mean,
+      and the conclusion says that the partial outcomes under O3 (b) are forced by it (B7).
+  - claim: fig2b-rest-f2p-highest
+    agrees: true
+    outcome: reproduced
+    reason: t = 6.44 against P2P and 7.41 against F2F. All readings agree.
+    response: No change of outcome. A new table sets the statistics of every filter and cleaning beside
+      the printed ones. For this claim those after dipole rejection are closer to the paper.
+  - claim: fig2b-f2p-increase
+    agrees: true
+    outcome: reproduced
+    reason: t = 4.35, p = 1.3e-4 (paper 4.90). All readings agree.
+    response: No change.
+  - claim: fig2b-p2p-increase
+    agrees: true
+    outcome: not_reproduced
+    reason: t = 1.97, p = 0.057 under the main reading. It is significant under three deposited-signal
+      filters (p = 0.028, 0.011, 0.0017) and under none of the `rejected` ones. This rests on the filter
+      assumption (B1).
+    response: Kept as not reproduced, since the claims file makes w1 the main reading. The conclusion,
+      the notes, the summary and the README now say that it is a failure under an assumed filter and not
+      a plain failure (B1). A table of rest PLV against ICs kept, and the same analysis with as many ICs
+      removed at random, show the effect of rank under the rejection (B2).
+  - claim: fig2b-f2f-no-increase
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.888, difference 0.0006, CI [-0.0078, 0.0090].
+    response: No change.
+  - claim: fig2c-order-of-enhancement
+    agrees: true
+    outcome: reproduced
+    reason: 0.068 > 0.0098 > 0.0006. One of 10 readings gives partial.
+    response: No change.
+  - claim: fig2c-only-40hz
+    agrees: true
+    outcome: partially_reproduced
+    reason: 40 Hz is the largest for both sets. The ratio is 4.52 for F2P but 1.36 for P2P, below the
+      required 2.
+    response: No change of outcome. The spectrum was run for the four missing filters after dipole rejection
+      (B5). None makes 40 Hz the largest P2P difference. The dependence on the filter and the cleaning
+      is now stated in the conclusion (B1, B2).
+  - claim: fig2c-rest-f2p-all-bins
+    agrees: true
+    outcome: reproduced
+    reason: 89 of 89 bins, in every row run.
+    response: No change of outcome. The four missing readings were run (B5) and agree.
+  - claim: fig2c-theta-alpha-peaks
+    agrees: true
+    outcome: reproduced
+    reason: 6 of 6 peaks in band. F2F in the stimulus sits on the 8 Hz edge. `rejected` gives 4 of 6.
+    response: No change of outcome. The four missing readings were run (B5). All five filters give 4 of
+      6 peaks in band after rejection.
+  - claim: fig2d-er-f2p-correlation
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.845, within 0.894 ± 0.0894. 24 of 40 linear readings give partial.
+    response: No change of outcome. The conclusion now gives the split of the 40 readings, and the dB
+      variants are counted apart as for every other claim (B6).
+  - claim: fig2d-er-p2p-correlation
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.544, just inside the lower limit of 0.5355. Only 10 of 40 linear readings agree, so
+      this is fragile.
+    response: No change of outcome. The conclusion now calls the match fragile and says under which readings
+      it is lost. The dB variants are counted (B6).
+  - claim: fig2d-er-f2f-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.017, p = 0.92. The smallest p in any variant is 0.12.
+    response: No change of outcome. dB rows are now counted apart (B6).
+  - claim: fig3-sources-overlap-dmn
+    agrees: true
+    outcome: partially_reproduced
+    reason: Six named regions over the rest of cortex 1.63; DMN over the other networks 0.75. The DMN
+      part fails in all 72 rows. Superior frontal is 0.28 of the cortical mean.
+    response: No change of outcome. Added the densities of all ICs and of an IC picked at random in each
+      participant (B10), and a variant with the orbital and medial superior frontal regions (B9). The
+      choice of region is now stated as a deviation. The outcome is the same with the wider region. No
+      file holds a placeholder dipole at the origin. All 60 pairs are mirror pairs.
+  - claim: fig3-majority-parietal
+    agrees: true
+    outcome: reproduced
+    reason: Parietal has 12 of 33 ICs, the largest lobe, so only reading (b) holds. Reading (a) fails
+      everywhere (largest share 0.39). 16 of 48 readings give not reproduced.
+    response: No change of outcome. Added the lobe shares of all ICs and the count expected from an IC
+      picked at random in each participant (B10). Counts are now over 24 readings, of which 8 give not
+      reproduced, with the dB variants apart (B6).
+  - claim: fig4a-stimulus-above-rest-each-trial
+    agrees: true
+    outcome: reproduced
+    reason: 6 of 6 trials and 10 of 10 neighbouring pairs, for both sets.
+    response: No change.
+  - claim: fig4a-f2p-highest-throughout
+    agrees: true
+    outcome: reproduced
+    reason: 1701 of 1701 windows, smallest margin 0.014. 4 of 10 readings give partial.
+    response: No change of outcome. The conclusion now says that the narrower band is among the readings
+      that give partial (B1).
+  - claim: fig4a-no-cumulative-effect
+    agrees: true
+    outcome: reproduced
+    reason: No positive slope in any reading. The ten-trial variant shows a significant F2P decline (p
+      = 0.0024).
+    response: No change.
+  - claim: fig4b-onset-latency
+    agrees: true
+    outcome: not_reproduced
+    reason: (a) 2.8 s and 2.6 s; (b) 6.2 s and 15.4 s. None is within 5 ± 1 or 4 ± 1. F2P (b) misses by
+      one 0.2 s sample. The 40 readings split 13 not, 18 partial, 9 reproduced.
+    response: Kept as not reproduced, by the rule of the claims file. Added a bootstrap over participants
+      and a chance level (B4). The conclusion now gives them and says that the failure rests on assumptions
+      and on times these data fix poorly (B1).
+  - claim: fig4b-offset-decay
+    agrees: true
+    outcome: partially_reproduced
+    reason: Both sets undershoot. Returns are 6.6 s and 14.6 s, against 10 s and 5 s. This partial carries
+      little evidence (B3).
+    response: Kept as partially reproduced, as the criterion gives it. A chance level computed from the
+      time courses themselves confirms the point (B3), with an undershoot in both sets in every draw,
+      and the conclusion now says that this partial is what the criterion gives by chance. The rule is
+      not a misreading of the paper, so no question was put to a reader.
+  - claim: fig4b-p2p-faster
+    agrees: true
+    outcome: partially_reproduced
+    reason: The P2P rise is faster by a single sample (2.6 s against 2.8 s). Its return is slower (14.6
+      s against 6.6 s).
+    response: No change of outcome. Added the bootstrap of both differences and the chance rate of each
+      outcome (B4). The conclusion now says that the outcome says little.
+  - claim: fig4b-f2f-separates-ad
+    agrees: true
+    outcome: partially_reproduced
+    reason: F2F counts are 1/42/21. MCI–AD exceeds Normal–MCI, but Normal–AD does not. Reading (b) is
+      also partial.
+    response: No change.
+  - claim: fig4b-f2p-p2p-separate-mci
+    agrees: true
+    outcome: partially_reproduced
+    reason: P2P (5/54/10) meets both comparisons. F2P (35/1/55) meets only one.
+    response: No change.
+  - claim: fig4b-group-order
+    agrees: true
+    outcome: partially_reproduced
+    reason: P2P is ordered 0.540 < 0.546 < 0.578. In F2P, AD (0.669) is above Normal (0.638). No rank-sum
+      p is below 0.09.
+    response: No change of outcome. The conclusion now gives the dependence on the filter and the cleaning
+      (B1, B2). The ASR cutoffs were compared between groups and with the PLV (B11), and no relation was
+      found.
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with its conclusions and summary, the helper module, the
+    claims file and the attempt record, with the paper's full text. Its report is transcripts/lahijanian-2024/verifier-2-report.md.
+    It found no place where the claims file misreads the paper. No finding is rated critical, so none
+    was reviewed as one, and the verifier would not raise any to critical. It asked for corrections to
+    the wording of findings 1, 3 and 6 and noted that evidence cited in findings 1 and 2 is in other cells.
+    All were made. The units and sidecar cells now read all 35 files, and the findings name the cells
+    that hold the evidence. It also found the assumption on the signals described too favourably, since
+    O1 names rejection as the reading the wording favours. The notebook, the summary, the README and the
+    deviations now say so.
+  results:
+  - claim: fig1a-psd-peak-40hz
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the ten outcomes without `assumed`, "Every claims-file reading that was run gives
+      the same outcome."'
+    response: No change.
+  - claim: fig1b-topography
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the ten outcomes without `assumed`, "Every claims-file reading that was run gives
+      the same outcome."'
+    response: No change.
+  - claim: discussion-temporal-lower
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the ten outcomes without `assumed`, "Every claims-file reading that was run gives
+      the same outcome."'
+    response: No change.
+  - claim: fig1c-es-fz-stimulus-vs-rest
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the ten outcomes without `assumed`, "Every claims-file reading that was run gives
+      the same outcome."'
+    response: No change.
+  - claim: fig1c-es-variability
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable".'
+    response: No change.
+  - claim: fig2b-rest-f2p-highest
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the ten outcomes without `assumed`, "Every claims-file reading that was run gives
+      the same outcome."'
+    response: No change.
+  - claim: fig2b-f2p-increase
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the ten outcomes without `assumed`, "Every claims-file reading that was run gives
+      the same outcome."'
+    response: No change.
+  - claim: fig2b-p2p-increase
+    agrees: true
+    outcome: not_reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable".'
+    response: No change of outcome. The deviation on the signals now says that O1 names rejection as the
+      reading the paper's wording favours.
+  - claim: fig2b-f2f-no-increase
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the ten outcomes without `assumed`, "Every claims-file reading that was run gives
+      the same outcome."'
+    response: No change.
+  - claim: fig2c-order-of-enhancement
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable".'
+    response: No change of outcome. The deviation on the signals now says that O1 names rejection as the
+      reading the paper's wording favours.
+  - claim: fig2c-only-40hz
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable". With the main filter, moving to `rejected` changes it from partial to not reproduced.'
+    response: No change of outcome. The notebook's section on the signals, the summary and the deviation
+      now say that O1 names rejection as the reading the paper's wording favours, and the summary lists
+      this claim among the seven whose outcome the rejection changes.
+  - claim: fig2c-rest-f2p-all-bins
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the ten outcomes without `assumed`, "Every claims-file reading that was run gives
+      the same outcome."'
+    response: No change.
+  - claim: fig2c-theta-alpha-peaks
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable". With the main filter, moving to `rejected` changes it from reproduced to partial.'
+    response: No change of outcome. The notebook's section on the signals, the summary and the deviation
+      now say that O1 names rejection as the reading the paper's wording favours, and the summary lists
+      this claim among the seven whose outcome the rejection changes.
+  - claim: fig2d-er-f2p-correlation
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable". With the main filter, moving to `rejected` changes it from reproduced to partial.'
+    response: No change of outcome. The notebook's section on the signals, the summary and the deviation
+      now say that O1 names rejection as the reading the paper's wording favours, and the summary lists
+      this claim among the seven whose outcome the rejection changes.
+  - claim: fig2d-er-p2p-correlation
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable". With the main filter, moving to `rejected` changes it from reproduced to partial.'
+    response: No change of outcome. The notebook's section on the signals, the summary and the deviation
+      now say that O1 names rejection as the reading the paper's wording favours, and the summary lists
+      this claim among the seven whose outcome the rejection changes.
+  - claim: fig2d-er-f2f-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the ten outcomes without `assumed`, "Every claims-file reading that was run gives
+      the same outcome."'
+    response: No change.
+  - claim: fig3-sources-overlap-dmn
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable". "The named regions hold more of the responsive sources than that placement
+      explains" is tested only with the narrow superior frontal region. No chance level is given for the
+      wide variant''s 1.25.'
+    response: No change of outcome. The chance level of the wide variant was added. A pick at random reaches
+      1.25 in 26 to 27% of picks, so the conclusion now says that the excess over placement holds for
+      the dorsolateral region only.
+  - claim: fig3-majority-parietal
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable".'
+    response: No change.
+  - claim: fig4a-stimulus-above-rest-each-trial
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable". With the main filter, moving to `rejected` changes it from reproduced to partial.'
+    response: No change of outcome. The notebook's section on the signals, the summary and the deviation
+      now say that O1 names rejection as the reading the paper's wording favours, and the summary lists
+      this claim among the seven whose outcome the rejection changes.
+  - claim: fig4a-f2p-highest-throughout
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable".'
+    response: No change of outcome. The deviation on the signals now says that O1 names rejection as the
+      reading the paper's wording favours.
+  - claim: fig4a-no-cumulative-effect
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable". "No reading finds a rise" should read "no significant rise". Some F2P slopes
+      are slightly positive after rejection (0.0002 to 0.0004, p of 0.79 or more). The verifier says of
+      its own round-1 reason that "No positive slope in any reading" should have been "no significant
+      positive slope".'
+    response: No change of outcome. The conclusion and the note now say "no significant rise" and give
+      the positive slopes. The round-1 reason is left as it was given.
+  - claim: fig4b-onset-latency
+    agrees: true
+    outcome: not_reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable". The summary''s list of what the narrower band changes omits this claim, which
+      moves from not reproduced to partial under the same filter. It is one of only two failures, so it
+      belongs in the list.'
+    response: No change of outcome. The conclusion, the summary and the README now say that the claim
+      holds in part with the narrower band. The question to the authors now also asks about the signals.
+  - claim: fig4b-offset-decay
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the ten outcomes without `assumed`, "Every claims-file reading that was run gives
+      the same outcome." The chance curves rotate each participant''s whole time course, so they still
+      contain misaligned stimulus responses. This can deepen the chance dips, so "at least as deep in
+      83 to 86%" is not a pure noise level. The main point stands.'
+    response: No change of outcome. The limit of the chance curves is now stated, and a second chance
+      level without the mean stimulus response was added. Both sets undershoot in at least 99.8% of its
+      draws, at least as deep as observed in 72 to 78% (F2P) and 49 to 51% (P2P), so the conclusion stands.
+  - claim: fig4b-p2p-faster
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable".'
+    response: No change of outcome. The deviation on the signals now says that O1 names rejection as the
+      reading the paper's wording favours. The question to the authors now also asks about the signals.
+  - claim: fig4b-f2f-separates-ad
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable". "The readings differ widely" hides the pattern. Under reading (a) with 17 AD,
+      all 20 deposited rows give partial and all 20 `rejected` rows give not reproduced. The cleaning
+      therefore decides the outcome, and the filter does not. The note''s question to the authors asks
+      about trials and filter but not about the signals.'
+    response: No change of outcome. The conclusion and the note now say that the cleaning decides reading
+      (a) with the 17 AD, with the counts for both AD groups, and a table of the readings by cleaning,
+      AD group and trials was added. The question to the authors now also asks about the signals.
+  - claim: fig4b-f2p-p2p-separate-mci
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable".'
+    response: No change of outcome. The deviation on the signals now says that O1 names rejection as the
+      reading the paper's wording favours.
+  - claim: fig4b-group-order
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 27 stated outcomes. Each matches the printed main reading and the claims
+      file''s rule." For the outcomes with `assumed`, "Each assumption is stated under `deviations`, and
+      each is reasonable". With the main filter, moving to `rejected` changes it from partial to not reproduced.'
+    response: No change of outcome. The notebook's section on the signals, the summary and the deviation
+      now say that O1 names rejection as the reading the paper's wording favours, and the summary lists
+      this claim among the seven whose outcome the rejection changes. The question to the authors now
+      also asks about the signals.
+findings:
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The README describes a pipeline that ends with rejecting bad dipoles (sources) for further
+    cleaning the data, but no IC has been removed from the deposited signals. Every IC of each decomposition
+    is present (15 to 18 per participant), 152 of the 619 in the 35 files have a residual variance of
+    15% or more (up to 57%), and in every file summing all ICs gives back the signals, whose rank equals
+    the number of ICs. A user who takes the signals as cleaned of bad sources would be mistaken, and it
+    matters. The rise of 40 Hz phase locking among parietal sites has t(32) = 1.97 on the deposited signals
+    and 0.81 after the rejection (cell of fig2b-p2p-increase). Part of that drop may come from the loss
+    of rank, since removing as many ICs at random gives t between -1.34 and 2.37 (cell rank-and-plv).
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: finding-dipoles-not-rejected
+  versions: &id001
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The README and the paper say all participants were preprocessed identically. The EEGLAB histories
+    in the .set files show an ASR burst cutoff of 3 in 2 participants, 5 in 15, 7 in 10 and 10 in 8, and
+    a 70 Hz low-pass in 4 of the 35 only. The cutoffs are spread unevenly over the groups, but not significantly
+    so (p = 0.58), and none of six measures compared goes with them (ER at Fz, the F2P and P2P rise, and
+    the PLV of the three sets in the stimulus; smallest p 0.20). Both tests are over the 33 participants
+    of the paper, in the cell irregularities.
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: finding-preprocessing-differs
+  versions: *id001
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The signals of all 35 recordings are low-passed near 45 Hz (power falls by 27 to 41 dB between
+    41-44 Hz and 47-49 Hz). All 35 eeg.json files list only a 1 Hz high-pass and a 50 Hz notch, so nothing
+    above about 45 Hz can be analysed and the files do not say so.
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: finding-lowpass-45hz
+  versions: *id001
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The .set file of sub-06 gives the group as MCI, while participants.tsv leaves it blank. The
+    paper excluded this participant because the diagnosis needed further examination.
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: finding-group-label
+  versions: *id001
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: The one minute of rest the Methods say was recorded before the task is not deposited (each
+    file starts 5 s before the first trial), nor are the raw recordings, so the preprocessing cannot be
+    checked or repeated. No claim needs them.
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: finding-rest-and-raw-missing
+  versions: *id001
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: All 35 channels.tsv files give n/a for the units and type of every channel. The size of the
+    signals fits microvolts, but sub-02 is several times smaller than most others (median SD over channels
+    0.77, against 2.15 in sub-01 and 2.84 to 9.42 in the other 33), and nothing says whether its scale
+    differs.
+  notebook: reproduce_lahijanian_2024.ipynb
+  output: finding-units
+  versions: *id001
+- kind: methods_unavailable
+  statement: The filter of the phase locking values is open. The Methods say 0.5 Hz on both sides, the
+    Results and the Figure 2c legend say bins 0.5 Hz wide, and the direction of filtering is not given.
+    The outcome for P2P sites depends on it (p = 0.057 with 0.5 Hz on each side, p = 0.0017 with 0.25
+    Hz). With 0.25 Hz on each side and the deposited signals the statistics are close to the printed ones
+    (F2P t = 4.70 against 4.8957, P2P t = 3.42 against 3.5254, correlations 0.893 and 0.614 against 0.894
+    and 0.595). The comparisons between sets at rest are closer to the printed ones after dipole rejection
+    (F2P against P2P t = 8.18 to 8.60 against 8.9443, and 6.24 to 6.56 on the deposited signals). Was
+    that the filter used, and was it run once or forward and backward?
+- kind: methods_unavailable
+  statement: Were the entrainment scores and phase locking values computed on the deposited signals, which
+    hold all ICs, or after bad dipoles were rejected? If after, which residual variance and position rule
+    was used? With the main filter the choice changes 7 of the 20 phase locking outcomes. The rejection
+    lowers the rank of the signals to between 4 and 17 and raises the phase locking values, as removing
+    ICs at random also does.
+- kind: methods_unavailable
+  statement: The spectrum behind the entrainment score is not described (window length, taper, linear
+    power or dB), nor whether the score is computed per trial and averaged or from the averaged spectrum.
+    The correlation with F2P phase locking is 0.845 in the first case and 0.648 in the second. Which was
+    used?
+- kind: methods_unavailable
+  statement: For Figure 4b, which trials are averaged (all of a session or the first six), what time is
+    given to a 2 s window, and how were the times of the maximum and of the return found? The time to
+    the maximum moves from 2.8 to 5.4 s for F2P with the choice of trials alone.
+- kind: methods_unavailable
+  statement: For Figure 3, how were the most responsive ICs chosen (number or threshold of ER), and which
+    density kernel, atlas and default network map were used?
+- kind: paper_inconsistency
+  statement: The Introduction says entrainment significantly increases synchrony between all sites of
+    the three sets and that the quality of entrainment correlates with synchronization within each set.
+    The Results find neither for the F2F sites (p = 0.2016 and p = 0.1667).
