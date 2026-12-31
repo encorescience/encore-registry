@@ -18,9 +18,9 @@ Where each parameter comes from:
   (the paper does not name its mask), and clusters joined by faces.
 - Coordinates: the paper's Talairach coordinates are converted to MNI space with the inverse of the pooled
   icbm2tal transform of Lancaster et al. (2007), Hum Brain Mapp 28:1194.
-The processing draws no random numbers: the registrations use every voxel, not a random sample. Two runs of a participant
-on one machine are identical; full runs at different times have differed in the third decimal of the registration
-measures, which moves an F value of the ROI analysis by a few per cent. The one use of
+The processing draws no random numbers: the registrations use every voxel, not a random sample. The notebook
+processes one participant twice and prints the difference. Full runs at different times have differed slightly, for a
+cause that was not found. The one use of
 random numbers is `noise_share`, a reference for how much of pure noise a schedule explains; its generator is given.
 """
 import gzip

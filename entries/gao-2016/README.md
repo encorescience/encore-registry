@@ -14,21 +14,22 @@ holds one functional run and a T1 image of 13 overweight and 13 average weight w
 
 The events file does not describe the images. The participants share a visual time course (weakly in
 two of the 26) that follows blocks of about 15 s every 20 s, one weak response in every three, as in a
-design of 27 blocks. The events file and the paper describe 18 blocks of 14 s,
-30 s apart. The conditions of the blocks in the images are not recorded, so fat, thin and control
-cannot be compared. This is a statement about the deposited files, not about the paper's findings.
+design of 27 blocks. The paper describes 18 blocks of 14 s that start every 30 s, and the events file
+has 18 such blocks with one step of 40 s. The conditions of the blocks in the images are not recorded,
+so fat, thin and control cannot be compared. This is a statement about the deposited files, not about the paper's findings.
 
 Checks made: counts of participants, volumes, voxel size and repetition time against the paper;
 that no recording is deposited twice; that every participant's images reach the template, also at the
-height of the amygdala and fusiform gyrus; that a displaced image registers to the same place; the
-schedule in the images against the events file, in raw and in preprocessed data, against noise and in
+height of the amygdala and fusiform gyrus; that a displaced image registers to the same
+place, and that one participant processed twice in a run gives the same numbers; the schedule in the images against the events file, in raw and in preprocessed data, against noise and in
 each participant; head motion.
 
 - `reproduce_gao_2016.ipynb`: the checks, the full analysis with the events as given under every
   reading of the open details, and an exploratory contrast of strong and weak blocks under the same
   readings, with and without the five participants who moved most. What the criteria give in these two
   sections is not an outcome, since the labels do not fit the images or were inferred from them. It
-  takes about 13 minutes.
+  took 12 to 13 minutes in the runs of `tools/entry.py`, most of it the preprocessing, whose time the
+  notebook prints.
 - `bodyimage.py`: streaming, preprocessing (realignment, registration, smoothing), first-level
   models, group maps, ROI statistics and the claims' criteria. Other notebooks on this dataset can
   import it.
