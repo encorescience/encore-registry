@@ -68,7 +68,10 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 Many outcomes rest on choices the paper leaves open, above all which ICA components are blinks and
-how the unusable ON recording of participant 824 is replaced. Every reading is run. The attempt
+how the unusable ON recording of participant 824 is replaced. Every reading is run. Three outcomes
+rest on less: one bad electrode of one control (`fig4m-response-conflict-topography`), the way labels are
+permuted (`fig4gh-response-conflict-controls-only`) and the set of epochs that is cleaned
+(`fig5ef-error-no-interaction`). The attempt
 record, with the reasons and the differences from the paper's method, is
 [`attempts/singh-2018-01.yaml`](../../attempts/singh-2018-01.yaml).
 

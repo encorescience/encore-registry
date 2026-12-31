@@ -14,6 +14,8 @@ authors' scripts. Those scripts are also in the dataset, under code/Scripts used
 - Channels, epochs (-2 to 2 s around training cues), CPz re-created, FASTER and pop_rejchan for bad
   channels, FASTER for bad epochs, blink components after ICA, average reference: criterion. The data
   are taken on to 5 s after the cue once cleaned, as fig4f-response-theta-alpha-attenuated says.
+- pop_rejchan is called with the electrodes only (APPLE_PDDys_CC.m, "pop_rejchan( EEG, 'elec', eeg_chans)"),
+  so its defaults apply.
 - FASTER measures (Nolan et al. 2010, which the Methods cite), written from the published algorithm:
   channels by variance corrected for the distance to the reference (FCz) with a quadratic, and by the
   Hurst exponent (dispersional analysis); epochs by deviation from the channel means, variance and
@@ -30,12 +32,17 @@ authors' scripts. Those scripts are also in the dataset, under code/Scripts used
   Response-locked power is the same convolved signal read relative to the response.
 - ERP filter: least-squares FIR low-pass at 20 Hz applied forwards and backwards, the design of
   EEGLAB's eegfilt, which the scripts call (one tap fewer, as scipy needs an odd number).
+- OpenBLAS picks its routines by the type of CPU, and the ICA turns the rounding differences between them
+  into differences of about 0.002 dB in region theta, enough to move a p-value across 0.05 when it lies
+  there. The routines are therefore fixed to one set (Haswell), so that machines of different types give
+  the same numbers. A standard choice.
 """
 from __future__ import annotations
 
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
+os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")     # read when numpy loads, here and in the workers
 
 import io
 import time
@@ -237,9 +244,18 @@ def clean(ep, veog, pos, ref, frontal):
     pickt = np.flatnonzero(abs(zscore(rt)) > 3)
     pickt = pickt if len(pickt) else np.array([np.argmax(abs(rt))])
     ops = {k: (np.eye(nch) - S[:, q] @ U[q]) @ A for k, q in (("veog", pick), ("template", pickt))}
+    # what each rule removes: where its largest component is strongest, how it correlates with the frontopolar
+    # template, and the share of the variance removed at the frontopolar electrodes and at Cz (the most superior)
+    C = y @ y.T / y.shape[1]; cz = int(np.argmax(pos[:, 2] * (np.arange(nch) < nch - 1))); blink = {}
+    for k, q in (("veog", pick), ("template", pickt)):
+        left = np.eye(nch) - S[:, q] @ U[q]; share = 1 - np.diag(left @ C @ left.T) / np.diag(C)
+        b = q[np.argmax((S[:, q] ** 2).sum(0) * ((U[q] @ y) ** 2).mean(1))]
+        blink[k] = dict(top=int(np.argmax(abs(S[:, b]))), r_map=float(abs(rt[b])), r_veog=float(r[b]),
+                        frontal=float(share[frontal].mean()), cz=float(share[cz]))
     info = dict(bad_faster=b_f, bad_kurtosis=b_k, n_epochs=nep, n_kept=int(keep.sum()),
                 ic_veog=pick, ic_template=pickt, r_veog=float(r.max()),
-                r_veog_of_template=float(r[pickt].max()), same=set(pick) == set(pickt))
+                r_veog_of_template=float(r[pickt].max()), same=set(pick) == set(pickt), blink=blink,
+                veog_sd=float(np.median(veog[keep].std(1))))
     return ops, keep, info
 
 
@@ -414,6 +430,13 @@ def process_task(args):
         ops, keep, info = clean(ep, veog, pos, labels.index("FCz"), fr)
     except Unusable as e:
         return dict(stem=stem, trials=tr, labels=labels, unusable=str(e))
+    wide = {}
+    if all_epochs:      # spectra before the cue of the average over all cleaned epochs (Step2_CC_PostProcess_SFFT.m)
+        ep = ep[:, keep] - ep[:, keep].mean(2, keepdims=True)
+        for k, M in ops.items():
+            P, _, c = spectrogram(np.einsum("j,jkl->l", M[labels.index("Cz")], ep) / ep.shape[1])
+            wide[k] = {nm: P[:, (c - pre >= lo) & (c - pre <= hi)].mean(-1)
+                       for nm, lo, hi in (("spec_all", -250, 0), ("spec_all_wide", -310, 20))}
     del ep, veog
     if all_epochs:
         keep = keep[np.isin(s, tr["sample"].values)]
@@ -428,6 +451,7 @@ def process_task(args):
             out[k] = out["veog"]; continue
         out[k] = measures(np.einsum("ij,jkl->ikl", M.astype("f4"), x, optimize=True), tr, keep,
                           labels.index("Cz"), (labels.index("C3"), labels.index("C4")))
+        out[k].update(wide.get(k, {}))
     out["seconds"] = (t1 - t0, t2 - t1, time.time() - t2)
     return out
 
