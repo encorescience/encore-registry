@@ -1,0 +1,636 @@
+schema_version: 3
+id: freedberg-2020-01
+datasets:
+- archive: openneuro
+  id: ds001849
+  version: 1.0.2
+  doi: 10.18112/openneuro.ds001849.v1.0.2
+  relation: primary
+paper: doi:10.1371/journal.pone.0216185
+date: 2026-12-31
+entry: freedberg-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52892125640
+inputs:
+- what: The default rules and thresholds of tesa_compselect and the defaults of tesa_interpdata, the TESA
+    functions the paper names or uses, rewritten in Python.
+  source: https://github.com/nigelrogasch/TESA at commit d9d088ee0c6a4cbec1013b374321350a6a3885c1
+- what: Electrode positions of the standard 10-05 template (colin27_1005), as packaged in MNE-Python 1.13.2.
+  source: https://github.com/mne-tools/mne-python at tag v1.13.2
+outcomes:
+- claim: fig1-active-amplitude
+  outcome: partially_reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig1-active-amplitude
+  measured:
+  - 13.0
+  - 12.3
+  - 25.8
+  notes: Reading (a), across channels at one time, gives 13.0 (M1), 12.3 (PPC) and 25.8 uV (DLPFC) with
+    the main readings; the last is 12% above the paper's 23.0. Reading (b), within one channel, gives
+    12.3, 10.0 and 22.7 uV, where PPC is out of tolerance. No choice of O4 and O5 puts all three in tolerance.
+    DLPFC is the largest, as in the paper.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - Peak-to-peak across the scalp is not defined in the paper; both readings of the criterion are run,
+    over 15 to 500 ms.
+- claim: fig1-sham-lower-amplitude
+  outcome: partially_reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig1-sham-lower-amplitude
+  measured:
+  - 9.3
+  - 10.9
+  - 15.9
+  assumed: true
+  notes: Sham is below active at every site under every reading. Main reading (a) gives 9.3, 10.9 and
+    15.9 uV, 11 to 15% below the paper's 10.9, 12.5 and 17.9. When round 1 of ICA rejects only the pulse-related
+    components, which the Methods say it was for, sham gives 11.0, 12.5 and 17.3 uV, all in tolerance,
+    and the claim would be reproduced. The claims file does not list that reading, so it does not decide,
+    and a reader is asked about it in questions/freedberg-2020.yaml. In single participants sham is below
+    active in 16 (M1), 11 (PPC) and 17 (DLPFC) of 20.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - It is assumed, with the claims file, that round 1 rejects by all the default rules. The Methods say
+    only that it was to remove large pulse-related artifacts (Methods, Data preprocessing).
+- claim: fig4-topographies-converge
+  outcome: reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig4-topographies-converge
+  assumed: true
+  notes: Mean correlation of the maps over the 15 pairs of conditions is 0.12, 0.00 and 0.04 at 20, 40
+    and 60 ms, 0.88 at 80 ms, 0.93, 0.92 and 0.93 at 100, 150 and 200 ms, and 0.70 at 300 ms. The cosine
+    of signs gives the same order, and so does every reading of O4 and O5. The group maps before the pulse
+    correlate at 0.51 on average.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - The paper judges the maps by eye. The measure (correlation, or cosine of signs) is the claims file's,
+    and the outcome rests on it as an assumption.
+- claim: fig5-repeatability-peaks-early
+  outcome: reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig5-repeatability-peaks-early
+  notes: The group curves are largest at 22 ms (M1), 20 ms (PPC) and 19 ms (DLPFC), the same under all
+    five seeds, and at 18 to 22 ms under every reading of O3 to O5. A second peak before 150 ms means
+    that the decay is not monotonic. Without the Hjorth transform the maxima are at 37, 20 and 136 ms.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - The random draws and permutations use the seeds of fig5-repeatability-duration (repeatability) and
+    fig6-common-epochs (similarity), whose curves this claim shares, and not a seed of its own.
+- claim: fig5-repeatability-duration
+  outcome: not_reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig5-repeatability-duration
+  notes: With clusters sized by summed p-values, none of the 64 combinations gives significance from 15
+    ms at all three sites, under any of five seeds. This comes from the size measure, not from a weak
+    effect. In the main combination the first clusters run from 15 to 277, 242 and 399 ms with a smallest
+    p below 1e-15, but their summed p (0.091, 0.160, 0.359) is under the threshold (0.35, 0.24, 0.38).
+    With the summed statistic repeatability is significant from 15 ms at every site in all 64, to 334,
+    289 and 425 ms in the main one (mean 349, 345 to 379 over the seeds), which would be partially reproduced,
+    as DLPFC lasts longer than the paper's 339 ms in every combination. No values are given as measured
+    because two sites have no kept cluster in the main combination. The question for the authors (pointwise
+    test, baseline value, Hjorth neighbours, removed channels, cluster size) is in the findings.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - Clusters are sized by the sum of their p-values, as the Methods say (Statistical analyses). The usual
+    sum of the statistic is a variant that does not decide.
+- claim: fig5-repeatability-drop
+  outcome: reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig5-repeatability-drop
+  measured: 136.0
+  assumed: true
+  notes: The largest fall starts at 127, 146 and 135 ms, a mean of 136 ms, under all five seeds. Reading
+    (a) is in tolerance under all readings of O3 to O5 (130 to 143 ms) and other smoothing (127 to 136
+    ms). Reading (b), the steepest fall, gives a mean of 155 ms in the main combination. Mean repeatability
+    before the drop is about twice that after it at each site.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - The random draws and permutations use the seeds of fig5-repeatability-duration (repeatability) and
+    fig6-common-epochs (similarity), whose curves this claim shares, and not a seed of its own.
+  - The paper does not say how the latency was taken. The window of 80 to 250 ms and the two readings
+    are the claims file's, and the outcome rests on them as an assumption.
+  - The end of significance, needed for the second part, is taken from the summed statistic and, as a
+    check, from the paper, since the test as written keeps no cluster for M1 and DLPFC in the main combination.
+- claim: fig6-common-epochs
+  outcome: partially_reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig6-common-epochs
+  assumed: true
+  notes: Two of the 64 combinations have an epoch common to all six comparisons, 100 to 134 ms (paired
+    t, same index, Laplacian, channels left out, default rules) and 101 to 132 ms (signed-rank, same index,
+    Laplacian, interpolated, review by eye). Neither has a second epoch, and the main combination has
+    none at all. The outcome is the same under five seeds (2 to 6 combinations). With the summed statistic
+    all 64 have the first epoch (100 to 147 ms in the main one) and 6 have one that overlaps 230 to 233
+    ms. Similarity peaks at 118 to 132 ms in all six. No values are given as measured because no second
+    epoch was found. The question for the authors (pointwise test, baseline value, Hjorth neighbours,
+    removed channels, cluster size) is in the findings.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - Clusters are sized by the sum of their p-values, as the Methods say (Statistical analyses). The usual
+    sum of the statistic is a variant that does not decide.
+  - The criterion asks for one combination of O1 to O5, so the outcome is the best of the 64. The paper
+    settles none of these details, so the outcome rests on the assumption that the combinations that give
+    it are among those the authors could have used.
+- claim: fig6-rise-onsets
+  outcome: partially_reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig6-rise-onsets
+  assumed: true
+  seed_sensitive: true
+  notes: Three of the 64 combinations have a first common epoch to measure from. The mean onset before
+    it is 108 to 123 ms under reading (a), 81, 87 and 90 ms under (b) and 77, 85 and 86 ms under (c),
+    against 90. None has a second epoch, so there is no value for the 196 ms onset and none is given as
+    measured. Outcomes under the five seeds are partially reproduced, reproduced, partially, partially
+    and partially reproduced. The combination that comes first in the list (paired t, same index, nearest
+    four, left out, review by eye) gives (b) 80.7, none, 83.2, 78.8 and none under them, always without
+    a second onset. With the summed statistic 19 of 64 have both onsets in tolerance. The question for
+    the authors (pointwise test, baseline value, Hjorth neighbours, removed channels, cluster size) is
+    in the findings.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - Clusters are sized by the sum of their p-values, as the Methods say (Statistical analyses). The usual
+    sum of the statistic is a variant that does not decide.
+  - The criterion asks for one combination of O1 to O5, so the outcome is the best of the 64. The paper
+    settles none of these details, so the outcome rests on the assumption that the combinations that give
+    it are among those the authors could have used.
+  - The random draws and permutations use the seeds of fig5-repeatability-duration (repeatability) and
+    fig6-common-epochs (similarity), whose curves this claim shares, and not a seed of its own.
+- claim: fig6-early-similarity-by-comparison
+  outcome: not_reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig6-early-similarity-by-comparison
+  assumed: true
+  notes: In the main combination the number of significant points from 15 to 80 ms is 12 (M1-PPC), 0 (M1-DLPFC),
+    0 (PPC-DLPFC), 0 (M1 active-sham), 14 (PPC active-sham) and 0 (DLPFC active-sham). Two of the four
+    comparisons that should have some have none. The outcome is the same under five seeds and in 60 of
+    64 combinations; the other 4 are partially reproduced. With the summed statistic M1-DLPFC (23 ms)
+    and PPC-DLPFC (18 ms) do have significant points, and 7 of 64 combinations give the paper's pattern.
+    Mean similarity is lowest for M1-DLPFC (0.047, others 0.074 to 0.083). The question for the authors
+    (pointwise test, baseline value, Hjorth neighbours, removed channels, cluster size) is in the findings.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - Clusters are sized by the sum of their p-values, as the Methods say (Statistical analyses). The usual
+    sum of the statistic is a variant that does not decide.
+  - The outcome is that of the main readings of O1 to O5 (two-sample t test, baseline sample with the
+    same index, nearest four neighbours, interpolated channels, default rules), assumed because the claims
+    file gives them as the best supported. All 64 combinations are shown.
+  - The random draws and permutations use the seeds of fig5-repeatability-duration (repeatability) and
+    fig6-common-epochs (similarity), whose curves this claim shares, and not a seed of its own.
+- claim: fig6-no-common-early-epoch
+  outcome: partially_reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig6-no-common-early-epoch
+  measured:
+  - 0.39
+  - 1
+  assumed: true
+  notes: No time point before 80 ms is significant in all six comparisons. In the main combination at
+    most one is at a time (paper four), with a mean of 0.39 over all time points and 1.0 over those with
+    any (paper two). Over five seeds the first mean is 0.33 to 0.62 and the maximum stays 1. Eight of
+    64 combinations are reproduced and 56 partially. With the summed statistic the main one gives means
+    of 1.5 and 2.15 and a maximum of 5. The question for the authors (pointwise test, baseline value,
+    Hjorth neighbours, removed channels, cluster size) is in the findings.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - Clusters are sized by the sum of their p-values, as the Methods say (Statistical analyses). The usual
+    sum of the statistic is a variant that does not decide.
+  - The outcome is that of the main readings of O1 to O5 (two-sample t test, baseline sample with the
+    same index, nearest four neighbours, interpolated channels, default rules), assumed because the claims
+    file gives them as the best supported. All 64 combinations are shown.
+  - The random draws and permutations use the seeds of fig5-repeatability-duration (repeatability) and
+    fig6-common-epochs (similarity), whose curves this claim shares, and not a seed of its own.
+- claim: fig6-first-onset-by-comparison-type
+  outcome: partially_reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig6-first-onset-by-comparison-type
+  measured:
+  - 43.67
+  - 95.67
+  assumed: true
+  notes: In 15 of 64 combinations active-sham comparisons start before active-active ones, the order of
+    Figure 6 and not that of the text. The first of them gives 43.7 ms and 95.7 ms (measured), against
+    30 and 89. No combination has both means in either order. The outcome is the same under five seeds
+    (13 to 18 combinations). In the main combination M1 active-sham has no cluster, so the order is undefined.
+    With the summed statistic 42 of 64 have the figure's order, but the main one does not (active-active
+    48 ms, active-sham 62 ms). The question for the authors (pointwise test, baseline value, Hjorth neighbours,
+    removed channels, cluster size) is in the findings.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - Clusters are sized by the sum of their p-values, as the Methods say (Statistical analyses). The usual
+    sum of the statistic is a variant that does not decide.
+  - The criterion asks for one combination of O1 to O5, so the outcome is the best of the 64. The paper
+    settles none of these details, so the outcome rests on the assumption that the combinations that give
+    it are among those the authors could have used.
+  - The random draws and permutations use the seeds of fig5-repeatability-duration (repeatability) and
+    fig6-common-epochs (similarity), whose curves this claim shares, and not a seed of its own.
+- claim: fig6-similarity-decay
+  outcome: reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig6-similarity-decay
+  measured: 253.5
+  assumed: true
+  notes: Two of 64 combinations put the mean end in tolerance, 253.5 ms (measured) and 247.7 ms. The support
+    is thin, since in 40 combinations, the main one included, at least one comparison has no kept cluster
+    and so no end. Each of five seeds has 2 to 4 such combinations, but not the same ones. With the summed
+    statistic the main combination gives 249.7 ms and 38 of 64 are in tolerance. The question for the
+    authors (pointwise test, baseline value, Hjorth neighbours, removed channels, cluster size) is in
+    the findings.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - Clusters are sized by the sum of their p-values, as the Methods say (Statistical analyses). The usual
+    sum of the statistic is a variant that does not decide.
+  - The criterion asks for one combination of O1 to O5, so the outcome is the best of the 64. The paper
+    settles none of these details, so the outcome rests on the assumption that the combinations that give
+    it are among those the authors could have used.
+  - The random draws and permutations use the seeds of fig5-repeatability-duration (repeatability) and
+    fig6-common-epochs (similarity), whose curves this claim shares, and not a seed of its own.
+- claim: fig6-m1-ppc-early-similarity
+  outcome: partially_reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig6-m1-ppc-early-similarity
+  measured:
+  - 49
+  - 163
+  assumed: true
+  notes: In 15 of 64 combinations a kept M1-PPC cluster overlaps 30 to 54 ms, the first of them from 49
+    to 163 ms (measured), and none has the paper's bounds. In the main combination the first cluster is
+    69 to 253 ms. The outcome is the same under five seeds (15 to 21 combinations). With the summed statistic
+    the main one gives 29 to 42 ms. The question for the authors (pointwise test, baseline value, Hjorth
+    neighbours, removed channels, cluster size) is in the findings.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - Clusters are sized by the sum of their p-values, as the Methods say (Statistical analyses). The usual
+    sum of the statistic is a variant that does not decide.
+  - The criterion asks for one combination of O1 to O5, so the outcome is the best of the 64. The paper
+    settles none of these details, so the outcome rests on the assumption that the combinations that give
+    it are among those the authors could have used.
+  - The random draws and permutations use the seeds of fig5-repeatability-duration (repeatability) and
+    fig6-common-epochs (similarity), whose curves this claim shares, and not a seed of its own.
+- claim: fig6-m1-dlpfc-dissimilar-until-112
+  outcome: reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig6-m1-dlpfc-dissimilar-until-112
+  measured: 101
+  assumed: true
+  notes: In 5 of 64 combinations the first M1-DLPFC cluster starts at 101 to 108 ms, within tolerance
+    of 112 (measured, the first of them). All five leave removed channels out. The support is thin. The
+    main combination starts at 181 ms, and with the summed statistic it starts at 58 ms, because pointwise
+    p is below 0.05 from 58 to 81 ms and the test as written drops that cluster. The outcome is the same
+    under five seeds (4 to 6 combinations). PPC-DLPFC starts at 91 to 240 ms in those five, so the data
+    do not say whether the number belongs to it. The question for the authors (pointwise test, baseline
+    value, Hjorth neighbours, removed channels, cluster size) is in the findings.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - Clusters are sized by the sum of their p-values, as the Methods say (Statistical analyses). The usual
+    sum of the statistic is a variant that does not decide.
+  - The criterion asks for one combination of O1 to O5, so the outcome is the best of the 64. The paper
+    settles none of these details, so the outcome rests on the assumption that the combinations that give
+    it are among those the authors could have used.
+  - The random draws and permutations use the seeds of fig5-repeatability-duration (repeatability) and
+    fig6-common-epochs (similarity), whose curves this claim shares, and not a seed of its own.
+- claim: hjorth-does-not-change-results
+  outcome: partially_reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:hjorth-does-not-change-results
+  assumed: true
+  seed_sensitive: true
+  notes: Three of the four claims this one depends on have the same outcome with and without the transform,
+    under both readings of O3. The one that changes is fig6-early-similarity-by-comparison, not reproduced
+    with it and partially reproduced without. Under the five seeds 3, 4, 3, 3 and 3 of 4 agree, or partially,
+    reproduced, partially, partially and partially reproduced. The summed statistic also gives 3 of 4.
+    The question for the authors (pointwise test, baseline value, Hjorth neighbours, removed channels,
+    cluster size) is in the findings.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - Clusters are sized by the sum of their p-values, as the Methods say (Statistical analyses). The usual
+    sum of the statistic is a variant that does not decide.
+  - The outcome is that of the main readings of O1 to O5 (two-sample t test, baseline sample with the
+    same index, nearest four neighbours, interpolated channels, default rules), assumed because the claims
+    file gives them as the best supported. All 64 combinations are shown.
+  - The random draws and permutations use the seeds of fig5-repeatability-duration (repeatability) and
+    fig6-common-epochs (similarity), whose curves this claim shares, and not a seed of its own.
+  - The paper does not say which results were unaffected. As in the claims file, it is assumed to mean
+    the outcomes of the four claims this one depends on.
+- claim: early-components-site-specific
+  outcome: not_reproduced
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:early-components-site-specific
+  assumed: true
+  notes: In the main combination no time point is significant in all six comparisons, before or after
+    80 ms, so the shared later epoch is missing. The outcome is the same under five seeds and in 61 of
+    64 combinations. With the summed statistic there are none before 80 ms and 43 ms after, which would
+    be reproduced, as in 62 of 64. Mean similarity is 0.072 from 15 to 80 ms, 0.166 from 81 to 160 ms
+    and 0.032 from 261 to 400 ms. The question for the authors (pointwise test, baseline value, Hjorth
+    neighbours, removed channels, cluster size) is in the findings.
+  deviations:
+  - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter
+    order (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA
+    start are standard choices.
+  - Channels are removed on a kurtosis z score above 5, as EEGLAB computes it. The paper says kurtosis
+    above 5 (Methods, Data preprocessing). The z score removes 1.12 channels per recording, 0 to 4, near
+    the paper's one, 0 to 3, and raw kurtosis would remove up to 22.
+  - tesa_compselect's rules are those of TESA commit d9d088ee0c6a (October 2017), the newest before the
+    dataset's files of April 2019, with default thresholds. The paper gives no version or thresholds.
+  - The paper's author rejected the components of round 2 by eye and does not list them (Methods, Data
+    preprocessing). The main reading uses the default rules in both rounds; the other adds a review by
+    eye by this attempt's author, an AI agent, made before any similarity was computed.
+  - Electrode positions are those of MNE's standard 10-05 template, as the dataset has none.
+  - sub-07 has 101 usable active M1 pulses, where the paper gives 150. Nine markers with no pulse behind
+    them, in four recordings, are left out.
+  - Clusters are sized by the sum of their p-values, as the Methods say (Statistical analyses). The usual
+    sum of the statistic is a variant that does not decide.
+  - The outcome is that of the main readings of O1 to O5 (two-sample t test, baseline sample with the
+    same index, nearest four neighbours, interpolated channels, default rules), assumed because the claims
+    file gives them as the best supported. All 64 combinations are shown.
+  - The random draws and permutations use the seeds of fig5-repeatability-duration (repeatability) and
+    fig6-common-epochs (similarity), whose curves this claim shares, and not a seed of its own.
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The dataset has no README, participants.tsv, events.tsv or electrodes.tsv. Pulses are marked
+    only by the undescribed event R128 inside the .set files, channels.tsv has only name, type and units,
+    and no electrode positions are stored. Age, sex, stimulation intensity and the order of the sites,
+    which the paper reports or used, are missing. The file names and the artifacts make the pulses and
+    conditions clear.
+  notebook: reproduce_freedberg_2020.ipynb
+  output: finding-metadata
+- kind: format_error
+  about: data
+  severity: minor
+  statement: All 120 .set files name a data file that is not in the dataset (sub-01_ses-m1active_task-tmseegrest_eeg.fdt,
+    where the file is sub-01_task-tmseegrest_acq-m1active_eeg.fdt). A reader that follows the name in
+    the header fails until it is given the .fdt with the .set's own name.
+  notebook: reproduce_freedberg_2020.ipynb
+  output: finding-metadata
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: sub-07 active M1 has 104 markers and 101 usable pulses, where the paper gives 150 pulses
+    for each active condition. Nothing in the dataset says that the recording is short.
+  notebook: reproduce_freedberg_2020.ipynb
+  output: finding-markers
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Nine R128 markers have no TMS pulse behind them (sub-02 M1 active 2, sub-07 M1 active 3,
+    sub-15 M1 active 2, sub-19 PPC active 2). Nothing marks them, and an average over all markers includes
+    them. The missing pulse artifact shows them.
+  notebook: reproduce_freedberg_2020.ipynb
+  output: finding-markers
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: In five recordings an electrode is at the amplifier's limit for over half of the time before
+    the pulses (sub-05 PPC active and sham TP10, sub-10 PPC active TP10, sub-18 DLPFC sham FP1 and P3,
+    sub-19 PPC active FC1). channels.tsv has no status column to say so. The values show it.
+  notebook: reproduce_freedberg_2020.ipynb
+  output: finding-railed
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors on the cluster test. Was the size of a cluster the sum of its p-values,
+    as the Methods say twice, or the sum of the test statistic, as in the article cited (Maris and Oostenveld
+    2007)? Which test gave the p-value at each time point, and was each response sample set against the
+    baseline sample with the same index or against the mean of the baseline? With summed p-values 0 of
+    64 combinations give Figure 5's epochs, and with the summed statistic all 64 start at 15 ms at each
+    site. The first is assumed here, as written.
+  notebook: reproduce_freedberg_2020.ipynb
+  output: cluster-test
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors on preprocessing. Which channels were removed in each recording,
+    was the threshold of 5 a kurtosis z score, and were removed channels interpolated or left out? Which
+    components did tesa_compselect reject in round 1, by which rules and version of TESA, and which were
+    rejected by eye in round 2? Which neighbours did the Hjorth transform use? The sham amplitudes match
+    the paper only when round 1 rejects by the pulse rule alone. Default rules, a z score, interpolation
+    and the nearest four electrodes are assumed.
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig1-sham-lower-amplitude
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors on the reported numbers. How were the latencies of the drop in repeatability
+    (136 ms) and of the rises in similarity (90 and 196 ms) taken, and is the peak-to-peak amplitude across
+    the scalp measured between channels at one time or within a channel over time? Every reading of the
+    claims file is run.
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig6-rise-onsets
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods size clusters by summed p-values and keep the largest, but that size is near
+    0 for strong effects. On the paper's data it drops the clusters that start at 15 ms at all three sites
+    in the main combination, which Figure 5 shows as significant. The described test and the figure do
+    not fit together.
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig5-repeatability-duration
+- kind: paper_inconsistency
+  about: paper
+  statement: The Results give a first onset of about 30 ms for active-to-active and about 89 ms for active-to-sham
+    comparisons, and Figure 6 shows the reverse. In this attempt 15 of 64 combinations have the order
+    of the figure, and none has the means of the text. The authors could say which is meant.
+  notebook: reproduce_freedberg_2020.ipynb
+  output: claim:fig6-first-onset-by-comparison-type
