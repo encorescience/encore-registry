@@ -39,18 +39,20 @@ recordings are sorted again here with the paper's sorter.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The low-frequency findings hold, with some means outside the paper's SEM. The claims from `methods-unit-counts` down rest on a
+Most low-frequency findings hold, with some means outside the paper's SEM. Two do not hold as stated: delta power differs between the
+genotypes here (p = 0.044, where the paper has 0.069), and slow gamma is not largest in the phase of theta that the paper gives. The claims from `methods-unit-counts` down rest on a
 new spike sorting whose settings the paper does not give, and are weak evidence, those marked reproduced included. It keeps 24 units,
 where the paper has 47, and nine of those 12 outcomes change with the seed of the sorter. Two of the 24 units are probably noise, and carry
-much of the van Rossum results. The peak detector that the Methods name leaves too few units to test the claims under three of five
-seeds, so the one the sorter chooses is used. The claims on accuracy also use a PCA fitted to each genotype apart, which gives high accuracy
+much of the van Rossum results. The peak detector that the Methods name leaves 2 TG units, too few to test the claims, under two of five
+seeds, the claim's own among them, so the one the sorter chooses is used. Six sorts with the Methods' detector stopped with an error in the sorter; this is worked
+around here (`_repair` in `tgf344.py`), and it is not what makes the units too few under those two seeds. The claims on accuracy also use a PCA fitted to each genotype apart, which gives high accuracy
 even when genotypes are dealt at random. All of this is shown in the notebook. The reasons and the differences from the paper's method are in
 [`attempts/moradi-2023-01.yaml`](../../attempts/moradi-2023-01.yaml).
 
 Checks made on the data: signals, sampling rate, units and converter limits of all 20 recordings; the link between the
 dataset's subjects and the paper's rats, through the durations in Table S1 (18 of 18 agree); genotypes; recordings deposited
 twice (none); the SD of every channel; `channels.tsv` against the EDF headers; the recording dates; noise that
-starts within a recording (TG2_D2, from about 360 s). Each session also has a video, which is not read.
+starts within a recording (TG2_D2, one channel from about 360 s and one from about 1020 s). Each session also has a video, which is not read.
 
 - `reproduce_moradi_2023.ipynb`: the analysis. Most of its time goes to streaming the recordings and sorting spikes, with four
   recordings at a time.

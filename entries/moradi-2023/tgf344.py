@@ -273,6 +273,33 @@ def _watch(tdc):
         float(abs(c["extremum_amplitude"])) for c in cc.clusters if c["cluster_label"] >= 0]), lambda cc: STAGES.update(left=count(cc)))
 
 
+def _repair(cleancluster):
+    """Keep Tridesclous from stopping on a cluster that it cannot test. Before splitting clusters it runs a dip test on each
+    (cleancluster.auto_split) and asks whether p < 0.1. For a cluster whose waveforms are all equal or not finite its test
+    returns None, and the comparison raises a TypeError that ends the sort. Such a cluster is left unsplit here. Each one is
+    noted in STAGES["untested"]: its peaks, the first and last (s), how many have a waveform of zeros only, and whether all
+    waveforms are finite. A sort with no such cluster is not changed."""
+    run = cleancluster._compute_one_dip_test
+    if hasattr(run, "repaired"):
+        return
+
+    def test(cc, dirname, chan_grp, label, *a):
+        p = run(cc, dirname, chan_grp, label, *a)
+        if p is not None:
+            return p
+        if cc is None:
+            from tridesclous.catalogueconstructor import CatalogueConstructor
+            from tridesclous.dataio import DataIO
+            cc = CatalogueConstructor(dataio=DataIO(dirname), chan_grp=chan_grp)
+        i = np.flatnonzero(cc.all_peaks["cluster_label"] == label)
+        w, t = cc.get_some_waveforms(i), cc.all_peaks["index"][i] / FS
+        STAGES.setdefault("untested", []).append({"peaks": len(i), "first (s)": float(t.min()), "last (s)": float(t.max()),
+                                                  "waveforms all zero": int((w == 0).all((1, 2)).sum()), "finite": bool(np.isfinite(w).all())})
+        return np.nan
+    test.repaired = True
+    cleancluster._compute_one_dip_test = test
+
+
 def sort_spikes(raw14, variant="auto", seed=0):
     """(D): Tridesclous through SpikeInterface. Returns a list of spike-time arrays in samples from the start.
 
@@ -328,6 +355,8 @@ def sort_spikes(raw14, variant="auto", seed=0):
         tdc.Peeler.run_all = tdc.Peeler.run
         tdc.Peeler.run = lambda self, duration=None, **kw: self.run_all(duration=T1 / FS, **kw)
     _watch(tdc)
+    from tridesclous import cleancluster
+    _repair(cleancluster)
     STAGES.clear()
     from tridesclous import autoparams
     limit = autoparams.limit_dense_sparse            # 4 channels: up to this number Tridesclous chooses the dense mode
@@ -444,10 +473,13 @@ def process(job):
         n = len(y) // (30 * FS)
         out["high_sd"] = np.array([y[i * 30 * FS:(i + 1) * 30 * FS].std(0) for i in range(n)])     # per 30 s and channel, uV
         out["described"] = {k: describe_units(y, u) for k, u in out["units"].items()}
+    if opt.get("sorts"):                             # the clustering leaves idle joblib processes, for which this one would wait minutes at its end
+        from joblib.externals.loky import get_reusable_executor
+        get_reusable_executor().shutdown(wait=True, kill_workers=True)
     return out
 
 
-NOISY = ("TG2_D2",)              # noise from about 370 s on gives some 5000 detections/s: minutes for each sort
+NOISY = ("TG2_D2",)              # noise from about 360 s on gives some 5000 detections/s: minutes for each sort
 
 
 def _alone(job):

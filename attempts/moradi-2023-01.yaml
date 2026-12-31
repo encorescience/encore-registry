@@ -312,18 +312,27 @@ outcomes:
     has 36, 19, 29 and 18. Eleven sessions have units, against 17. Over five seeds of the sorter''s
     random sampling the kept units range from 13 to 18 in TG and from 4 to 8 in WT. The global detector
     that the Methods name finds about as many peaks (115 to 347594 per session, against 135 to 380184)
-    and forms 2 to 4 clusters in every session but TG3_D2 and TG3_D3, but in seven sessions the largest
-    of them is under 4.5 MAD, and Tridesclous removes it. It keeps 1 to 4 units in TG and 4 to 7 in
-    WT, and under the claim''s seed 2 in TG, below the 3 that three principal components need. auto
-    is adopted as an assumption because it is nearer to the paper: it has units in 8 to 12 sessions
-    over the seeds, against 3 to 7. No configuration meets the criterion. The authors'' notebook configuration
-    comes closest (40 and 17 found, 26 and 11 kept), with three of its four counts outside tolerance.
-    TG3_D2 and TG3_D3 fail because one channel is itself the median of the 11 for at least half of the
-    samples, so that its noise level after the common reference is 0. Without the channels above 1 mV
-    SD they run, and leave no unit within the limits. Many of the units do not look like single neurons:
-    12 of the 24 have more than 10% of their intervals under 2 ms, and two, of TG1_D1 and TG2_D2, fire
-    at 162 and 151 Hz with mean troughs of 2.1 and 0.7 times the noise. For the paper''s authors: which
-    version and settings of Tridesclous gave the units of Table S1, and can the spike trains be deposited?'
+    and forms 2 to 4 clusters in every session but TG3_D2 and TG3_D3, but in eight sessions the largest
+    of them is under 4.5 MAD, and Tridesclous removes it. It keeps 2 to 4 units in TG and 4 to 7 in
+    WT, and under the claim''s seed 2 in TG, below the 3 that three principal components need. Six of
+    its sorts of TG sessions, under seeds 0, 1 and 4, end in a TypeError in Tridesclous as it is, because
+    it cannot test a cluster of peaks whose waveforms are all zeros, nearly all of them just after the
+    first 601 s that it reads to make its templates. An earlier version of this notebook counted those
+    sorts as no units. Here the cluster is left as it is and the sort goes on. That adds units only
+    under seed 4 (3 in TG in place of 1), so three seeds of the global detector can now be tested, and
+    seeds 0 and 1 still leave 2 TG units: there the low count is what the detector finds and not an
+    effect of the crashes. auto is adopted as an assumption because it is nearer to the paper: it has
+    units in 8 to 12 sessions over the seeds, against 4 to 7. No configuration meets the criterion.
+    The authors'' notebook configuration comes closest (40 and 17 found, 26 and 11 kept), with all four
+    counts outside tolerance, three of them by less than one unit (tolerance 32.4 to 39.6, 17.1 to 20.9,
+    26.1 to 31.9 and 16.2 to 19.8). TG3_D2 and TG3_D3 give no units because one channel is itself the
+    median of the 11 for at least half of the samples, so that its noise level after the common reference
+    is 0 and the signal divided by it is not finite. auto finds no unit there and global still fails.
+    Without the channels above 1 mV SD both run, and leave no unit within the limits. Many of the units
+    do not look like single neurons: 12 of the 24 have more than 10% of their intervals under 2 ms,
+    and two, of TG1_D1 and TG2_D2, fire at 162 and 151 Hz with mean troughs of 2.1 and 0.7 times the
+    noise. For the paper''s authors: which version and settings of Tridesclous gave the units of Table
+    S1, and can the spike trains be deposited?'
   deviations:
   - Assumed. The paper gives neither the version nor the settings of Tridesclous. Tridesclous 1.6.8
     through SpikeInterface 0.97.1 is used, with the band-pass, common reference, threshold of 4 MAD
@@ -332,15 +341,24 @@ outcomes:
   - Assumed. The Methods name "the global peak detection algorithm used in Tridesclous sorter" (Spike
     sorting and unit extraction), which claims file (D) leaves out. The detector used here is the one
     Tridesclous chooses for more than 4 channels, the geometrical one, because the global detector keeps
-    1 to 4 TG units over the seeds and 2 under the claim's seed, too few to test the claims below. The
-    authors' notebook names no detector. The results of the global detector are shown for every claim
-    where they can be computed.
+    2 TG units under the claim's seed and under one other, too few to test the claims below (2 to 4
+    over the five seeds). These counts are made with the sorts that Tridesclous would stop with an error
+    carried on (last item of this list), so they are not an effect of the crashes. The authors' notebook
+    names no detector. The results of the global detector are shown for every claim where they can be
+    computed.
   - Template matching stops at 960 s, the last spike the paper uses. The electrodes are placed 100 um
     apart in file order (Spike_sorting.ipynb).
   - Tridesclous is kept to one process. With several, its processes draw unseeded random numbers, and
     a seed does not give the same units twice.
-  - The sorts of TG3_D2 and TG3_D3 fail with an error inside Tridesclous, and count as no units. A variant
-    sorts TG3 without its channels above 1 mV SD.
+  - TG3_D2 and TG3_D3 give no units. The noise level of one channel is 0 after the common reference,
+    and the signal divided by it is not finite. The global detector fails there with an error and counts
+    as no units. A variant sorts TG3 without its channels above 1 mV SD.
+  - A fault of Tridesclous 1.6.8 is worked around (_repair in tgf344.py). Its dip test returns None
+    for a cluster whose waveforms are all equal or not finite, and the comparison of None with 0.1 then
+    ends the sort in a TypeError. Such a cluster is left unsplit and the sort goes on. Under the global
+    detector this concerns six sorts besides those of TG3_D2 and TG3_D3, and adds units only under its
+    seed 4. Under auto it concerns TG3_D2 and TG3_D3 only, which give no units either way. The notebook
+    lists every such cluster (output sorter-crashes).
   assumed: true
 - claim: fig5-vrd-tg-inconsistent
   outcome: reproduced
@@ -353,10 +371,10 @@ outcomes:
     since the distance grows with their number, and two of them are probably noise (above). Without
     the units above 50 Hz the result still holds, but the difference is small (54000 against 40000,
     p = 0.64). The outcome depends on the sorting: seeds 1 and 3 give reproduced too, seed 2 not reproduced
-    and seed 4 partially reproduced. With the global detector that the Methods name, only two of its
-    five seeds leave enough units to test (4 TG and 5 WT), and there the claim is not reproduced, the
-    WT distances being the larger. Mean distances under the five sorting seeds at tau 0.05 s, WT and
-    TG: 3.95e4 and 3.27e5, 3.06e4 and 6.5e4, 8.06e4 and 5.02e4, 9.3e4 and 8.64e4, 8.35e4 and 1.04e5.'
+    and seed 4 partially reproduced. With the global detector that the Methods name, three of its five
+    seeds leave enough units to test (3 or 4 TG and 4 or 5 WT), and there the claim is not reproduced,
+    the WT distances being the larger. Mean distances under the five sorting seeds at tau 0.05 s, WT
+    and TG: 3.95e4 and 3.27e5, 3.06e4 and 6.5e4, 8.06e4 and 5.02e4, 9.3e4 and 8.64e4, 8.35e4 and 1.04e5.'
   deviations:
   - Assumed. The units come from the sorting described under methods-unit-counts, with the peak detector
     that Tridesclous chooses by itself and not the global one that the Methods name; 24 units are kept,
@@ -374,11 +392,11 @@ outcomes:
     holds in part. Over units, (b), both differ (p = 0.015 and 0.009). Reading (a) is adopted as an
     assumption, because the paper''s sentence is about the values Figure 5 shows, one per pair. The
     outcome depends on the sorting: under the four other seeds neither metric differs over pairs, and
-    with the notebook configuration both do. With the global detector that the Methods name, only two
-    of its five seeds leave enough units to test (4 TG and 5 WT), and there neither differs over pairs.
-    For the paper''s authors: was a test made of the ISI and event synchronization distances, and is
-    its unit the pair or the spike train? p for event synchronization over pairs under the five sorting
-    seeds: 0.012, 0.066, 0.46, 0.34, 0.23.'
+    with the notebook configuration both do. With the global detector that the Methods name, three of
+    its five seeds leave enough units to test (3 or 4 TG and 4 or 5 WT), and there neither differs over
+    pairs. For the paper''s authors: was a test made of the ISI and event synchronization distances,
+    and is its unit the pair or the spike train? p for event synchronization over pairs under the five
+    sorting seeds: 0.012, 0.066, 0.46, 0.34, 0.23.'
   deviations:
   - Assumed. Reading (a), one value per pair of units, is adopted where the two readings differ, because
     the sentence describes the values that Figure 5 shows. Reading (b), one value per unit, gives not
@@ -403,12 +421,14 @@ outcomes:
   - 70.3
   notes: 'Three of the six values are within tolerance under each reading of tau: both van Rossum values
     and the ISI distance in TG (67.0% against 71.4%). The event synchronization distance in TG gives
-    33.7%, where the paper has 72.7%; the code''s quantity, spike synchronization, gives 75.0%, so the
-    paper''s number fits the code better than the formula in Data S2. With only 6 WT units, three components
-    explain a large share in any case. All five sorting seeds give the same outcome, with 3 to 5 of
-    the six values within tolerance. With the global detector that the Methods name, only two of its
-    five seeds leave enough units to test (4 TG and 5 WT), and there 3 and 2 of the six are within tolerance.
-    Values within tolerance under the five sorting seeds: 3, 3, 4, 3 and 5 of 6.'
+    33.7%, where the paper has 72.7%; the code''s quantity, spike synchronization, gives 75.0%, so in
+    TG the paper''s number fits the code better than the formula in Data S2. In WT it is the other way
+    round: the paper has 57.2%, the formula gives 70.3% and the code''s quantity 82.9%, both outside
+    tolerance. With only 6 WT units, three components explain a large share in any case. All five sorting
+    seeds give the same outcome, with 3 to 5 of the six values within tolerance. With the global detector
+    that the Methods name, three of its five seeds leave enough units to test (3 or 4 TG and 4 or 5
+    WT), and there 3, 2 and 2 of the six are within tolerance (with 3 units, three components explain
+    everything). Values within tolerance under the five sorting seeds: 3, 3, 4, 3 and 5 of 6.'
   deviations:
   - Assumed. The units come from the sorting described under methods-unit-counts, with the peak detector
     that Tridesclous chooses by itself and not the global one that the Methods name; 24 units are kept,
@@ -427,9 +447,10 @@ outcomes:
     62.6% on the van Rossum distance and the claim would hold only in part, and genotypes dealt at random
     reach a mean of about 79% with the separate PCA. Without the units above 50 Hz k-NN falls to 65.8%
     or less, and the claim still holds by the criterion. Three of the four other sorting seeds give
-    a partial outcome. With the global detector that the Methods name, only two of its five seeds leave
-    enough units to test (4 TG and 5 WT), and there the claim holds in part. k-NN accuracy on the van
-    Rossum distance under the five sorting seeds at tau 10 s: 87.3, 70.8, 72.2, 62.5, 60.4.'
+    a partial outcome. With the global detector that the Methods name, three of its five seeds leave
+    enough units to test (3 or 4 TG and 4 or 5 WT), and there the claim holds in part (seeds 2 and 3)
+    or not at all (seed 4). k-NN accuracy on the van Rossum distance under the five sorting seeds at
+    tau 10 s: 87.3, 70.8, 72.2, 62.5, 60.4.'
   deviations:
   - Assumed. The units come from the sorting described under methods-unit-counts, with the peak detector
     that Tridesclous chooses by itself and not the global one that the Methods name; 24 units are kept,
@@ -447,16 +468,21 @@ outcomes:
   notes: 'With tau of 10 s the van Rossum distance is highest for all three classifiers (RF 100%, SVM
     81.8%, k-NN 87.3%), and the ISI distance (mean 64.4%) is not lowest, as event synchronization has
     61.7%. With tau of 0.05 s or 10 ms the SVM ties with the ISI distance at 70.9%, and the claim does
-    not hold. Answering TG every time gives 72.7% (8 of 11 sessions). The lead of the van Rossum distance
-    comes from the separate PCA and from units that are probably noise: with one PCA for all units,
-    without the units above 50 Hz, or without TG2_D2, the outcome is not reproduced. The seeds of the
-    sorter give partially reproduced three times and not reproduced twice. With the global detector
-    that the Methods name, only two of its five seeds leave enough units to test (4 TG and 5 WT), and
-    there the claim is partially reproduced (seed 2) or reproduced (seed 3), with total accuracies on
-    the ISI distance that average under 10%. For the paper''s authors: what is the unit of the time
-    constant of 0.05 in Data S2? Mean accuracy on the van Rossum, ISI and event synchronization distances
-    under the five sorting seeds at tau 10 s: 89.7, 64.4, 61.7; 77.8, 87.5, 81.2; 71.3, 63.9, 38.9;
-    68.8, 54.2, 55.2; 54.2, 50.3, 51.0.'
+    not hold. Answering TG every time gives 72.7% (8 of 11 sessions). The outcome depends on the separate
+    PCA and on units that are probably noise: with one PCA for all units, without the units above 50
+    Hz, or without TG2_D2, it is not reproduced. The lead of the van Rossum distance in the mean over
+    classifiers is lost only with one PCA (66.7% or less, against 69.5% for the ISI distance). Without
+    TG2_D2 it stays at every tau (at 0.05 s 73.3%, against 56.4% for the ISI distance and 45.8% for
+    event synchronization), and without the units above 50 Hz it stays at 0.05 s and 10 s (65.3% against
+    61.4% and 58.3%) and is lost at 10 ms (57.5%). In those two runs the claim fails because the van
+    Rossum distance is not highest for every classifier and the ISI distance is not lowest. The seeds
+    of the sorter give partially reproduced three times and not reproduced twice. With the global detector
+    that the Methods name, three of its five seeds leave enough units to test (3 or 4 TG and 4 or 5
+    WT), and there the claim is partially reproduced (seeds 2 and 4) or reproduced (seed 3), with total
+    accuracies on the ISI distance that average under 10%. For the paper''s authors: what is the unit
+    of the time constant of 0.05 in Data S2? Mean accuracy on the van Rossum, ISI and event synchronization
+    distances under the five sorting seeds at tau 10 s: 89.7, 64.4, 61.7; 77.8, 87.5, 81.2; 71.3, 63.9,
+    38.9; 68.8, 54.2, 55.2; 54.2, 50.3, 51.0.'
   deviations:
   - Assumed. The units come from the sorting described under methods-unit-counts, with the peak detector
     that Tridesclous chooses by itself and not the global one that the Methods name; 24 units are kept,
@@ -480,11 +506,11 @@ outcomes:
     sorting seeds and the variants of the analysis give the same outcome. An SVM without scaling on
     6 WT and 18 TG units tends to answer with the larger class; the paper had 18 WT units. The 100%
     of k-NN needs the separate PCA (0% with one PCA for all units) and the units above 50 Hz (33.3%
-    or less without them). With the global detector that the Methods name, only two of its five seeds
-    leave enough units to test (4 TG and 5 WT), and there the claim is not reproduced (seed 2) or partially
-    reproduced (seed 3). measured gives SVM and k-NN on the van Rossum distance at tau 0.05 s. WT accuracy
-    of RF, SVM and k-NN on that distance under the five sorting seeds at tau 10 s: 100, 33.3, 100; 0,
-    0, 0; 33.3, 0, 0; 0, 0, 0; 63.9, 0, 63.9.'
+    or less without them). With the global detector that the Methods name, three of its five seeds leave
+    enough units to test (3 or 4 TG and 4 or 5 WT), and there the claim is not reproduced (seed 2) or
+    partially reproduced (seeds 3 and 4). measured gives SVM and k-NN on the van Rossum distance at
+    tau 0.05 s. WT accuracy of RF, SVM and k-NN on that distance under the five sorting seeds at tau
+    10 s: 100, 33.3, 100; 0, 0, 0; 33.3, 0, 0; 0, 0, 0; 63.9, 0, 63.9.'
   deviations:
   - Assumed. The units come from the sorting described under methods-unit-counts, with the peak detector
     that Tridesclous chooses by itself and not the global one that the Methods name; 24 units are kept,
@@ -504,8 +530,8 @@ outcomes:
     The claim therefore holds under one reading of tau and by a small margin. No other sorting seed
     reproduces it: three give partially reproduced and one not reproduced. Without the units above 50
     Hz, without TG2_D2 or with one PCA for all units it holds only in part. With the global detector
-    that the Methods name, only two of its five seeds leave enough units to test (4 TG and 5 WT), and
-    there the claim is partially reproduced (seed 2) or reproduced (seed 3).'
+    that the Methods name, three of its five seeds leave enough units to test (3 or 4 TG and 4 or 5
+    WT), and there the claim is partially reproduced (seeds 2 and 4) or reproduced (seed 3).'
   deviations:
   - Assumed. The units come from the sorting described under methods-unit-counts, with the peak detector
     that Tridesclous chooses by itself and not the global one that the Methods name; 24 units are kept,
@@ -524,9 +550,9 @@ outcomes:
     0% in WT. Four of the five sorting seeds agree; under seed 3 the RF reaches only 45.8% in TG, and
     the outcome is partially reproduced. With three times as many TG units as WT units, a classifier
     that learns nothing and answers TG gives the same pattern, so this does not show that the ISI distance
-    carries information about TG. With the global detector that the Methods name, only two of its five
-    seeds leave enough units to test (4 TG and 5 WT), and there, with more WT than TG units, TG is at
-    0% and the claim is not reproduced.
+    carries information about TG. With the global detector that the Methods name, three of its five
+    seeds leave enough units to test (3 or 4 TG and 4 or 5 WT), and there, with more WT than TG units,
+    TG is at 0% and the claim is not reproduced.
   deviations:
   - Assumed. The units come from the sorting described under methods-unit-counts, with the peak detector
     that Tridesclous chooses by itself and not the global one that the Methods name; 24 units are kept,
@@ -545,12 +571,14 @@ outcomes:
     79.7% with 10 ms, and the ISI and event synchronization distances average 63.0%, within 5 points
     of the 58.8% share of the larger class in the paper''s sessions. This does not show that the genotype
     can be read from the spike trains. The random forest on the van Rossum distance also averages about
-    87% when the genotypes are dealt at random (above), and with one PCA for all units the best classifier
-    gives 72.7%, which is what answering TG every time gives. Without the units above 50 Hz the best
-    is 70.0%, and without TG2_D2 80.0%, so the first part fails in both. The four other sorting seeds
-    all give a partial outcome. With the global detector that the Methods name, only two of its five
-    seeds leave enough units to test (4 TG and 5 WT), and there neither part holds. Best accuracy on
-    the van Rossum distance under the five sorting seeds at tau 10 s: 100, 87.5, 75.0, 71.9, 62.5.'
+    87% with tau of 0.05 s and 10 s, and 77.9% with 10 ms, when the genotypes are dealt at random (above),
+    and with one PCA for all units the best classifier gives 72.7%, which is what answering TG every
+    time gives. Without the units above 50 Hz the best is 70.0%, and without TG2_D2 80.0%, so the first
+    part fails in both. The four other sorting seeds all give a partial outcome. With the global detector
+    that the Methods name, three of its five seeds leave enough units to test (3 or 4 TG and 4 or 5
+    WT), and there neither part holds under seeds 2 and 3, and only the first under seed 4 (90.0% with
+    tau of 10 s). Best accuracy on the van Rossum distance under the five sorting seeds at tau 10 s:
+    100, 87.5, 75.0, 71.9, 62.5.'
   deviations:
   - Assumed. The units come from the sorting described under methods-unit-counts, with the peak detector
     that Tridesclous chooses by itself and not the global one that the Methods name; 24 units are kept,
@@ -578,12 +606,16 @@ outcomes:
     of the forest give all the paper''s values within tolerance, and two of the four other sorting seeds
     give not reproduced. The accuracy does not measure what the spike trains say about the genotype:
     with the genotypes dealt at random to the sessions, the same method gives a mean of about 87% for
-    tau of 0.05 s and 10 s, and with one PCA for all units the true genotypes give less than 65%, less
-    than answering TG every time (72.7%). Without the two units above 50 Hz the total falls to 65.0%
-    or less. Without TG2_D2 it is 80.0% or less, and the outcome is reproduced. With the global detector
-    that the Methods name, only two of its five seeds leave enough units to test (4 TG and 5 WT), and
-    there the claim is not reproduced. Total accuracy under the five sorting seeds at tau 10 s: 100,
-    75.0, 75.0, 71.9, 62.5.'
+    tau of 0.05 s and 10 s (77.9% for 10 ms), and with one PCA for all units the true genotypes give
+    less than 65%, less than answering TG every time (72.7%). The criterion allows two readings of the
+    accuracy, the mean over sessions and the share of all units, and takes the better of the two. Without
+    the two units above 50 Hz the mean over sessions falls to 65.0% or less and the share of units to
+    72.7% or less; the outcome stays partially reproduced only by the share of units (72.7% with tau
+    of 10 s). Without TG2_D2 they are 80.0% and 89.5% or less, and the outcome is reproduced, again
+    by the share of units (84.2% with tau of 10 s, where the mean over sessions is 70.0%). With the
+    global detector that the Methods name, three of its five seeds leave enough units to test (3 or
+    4 TG and 4 or 5 WT), and there the claim is not reproduced. Total accuracy under the five sorting
+    seeds at tau 10 s: 100, 75.0, 75.0, 71.9, 62.5.'
   deviations:
   - Assumed. The units come from the sorting described under methods-unit-counts, with the peak detector
     that Tridesclous chooses by itself and not the global one that the Methods name; 24 units are kept,
@@ -610,11 +642,11 @@ outcomes:
     penalty, fitted on 7 or 8 TG and 2 or 3 WT sessions, does not reach the line. The high-frequency
     part rests on the separate PCA and on the units above 50 Hz: with one PCA for all units, or without
     those units, the outcome is not reproduced. Three of the four other sorting seeds give not reproduced.
-    With the global detector that the Methods name, only two of its five seeds leave enough units to
-    test (4 TG and 5 WT), and there the claim is partially reproduced, on 6 sessions. For the paper''s
-    authors: was the stacked model tested on sessions left out? measured gives reading (b) with tau
-    of 0.05 s. Total accuracy of reading (b) under the five sorting seeds at tau 10 s: 90.9, 87.5, 75.0,
-    75.0, 100.'
+    With the global detector that the Methods name, three of its five seeds leave enough units to test
+    (3 or 4 TG and 4 or 5 WT), and there the claim is partially reproduced, on 5 or 6 sessions. For
+    the paper''s authors: was the stacked model tested on sessions left out? measured gives reading
+    (b) with tau of 0.05 s. Total accuracy of reading (b) under the five sorting seeds at tau 10 s:
+    90.9, 87.5, 75.0, 75.0, 100.'
   deviations:
   - A session is counted for the low-frequency model with the out-of-session probabilities of the RF
     fitted on all 18 sessions but that one; the stacked model uses the 11 sessions with units here,
@@ -634,20 +666,22 @@ findings:
     SD above 1 mV (up to 8.5 mV), where no channel of any other recording is above 0.65 mV. In ses-1
     one channel is at the limit of the converter for 14.7% of the samples, and 3 channels are at a limit
     or flat in more than 5% of the seconds. Nothing in the files marks these channels (status is n/a).
-    The paper excluded two other recordings for noise and saturation and kept these. The band power
-    results barely change without these channels, but Tridesclous fails on ses-2 and ses-3, where one
-    channel is itself the median of the 11 for at least half of the samples. Without the channels above
-    1 mV SD it runs, and leaves no unit within the paper's limits.
+    The paper excluded two other recordings for noise and saturation and kept these. Without these channels
+    the band power outcomes stay the same and gamma power hardly changes, but p for theta goes from
+    0.246 to 0.596 (output claim:fig2-theta-no-difference). Tridesclous finds no units in ses-2 and
+    ses-3, where one channel is itself the median of the 11 for at least half of the samples and so
+    has a noise level of 0 (output sorter-steps). Without the channels above 1 mV SD both can be sorted,
+    and leave no unit within the paper's limits.
   notebook: reproduce_moradi_2023.ipynb
   output: finding-tg3-saturated
 - kind: metadata_insufficient
   severity: major
   statement: The files do not say what an analysis like the paper's needs to know about the channels
     and recordings. Description and status are n/a for every channel, there is no electrodes file, and
-    the three channels outside the hippocampus, the order of the electrodes in depth, and the two muscle
-    channels among the 16 (typed EEG in the rows shown) are known only from the authors' code. There
-    is no README, no link from subjects to the paper's rats (it can be recovered from the durations
-    in Table S1), and no mark on the two recordings the paper excluded.
+    the three channels outside the hippocampus and the order of the electrodes in depth are known only
+    from the authors' code. The two muscle channels are typed EMG in channels.tsv. There is no README,
+    no link from subjects to the paper's rats (it can be recovered from the durations in Table S1),
+    and no mark on the two recordings the paper excluded.
   notebook: reproduce_moradi_2023.ipynb
   output: finding-undescribed-channels
 - kind: metadata_error
@@ -679,7 +713,7 @@ findings:
     not given. The notebooks read spikes from Tridesclous project folders that are not in the repository,
     and Spike_sorting.ipynb does not make them. Sorting here keeps 24 units, where the paper has 47,
     and depends on the seed and on the peak detector. The global detector that the Methods name keeps
-    only 1 to 4 TG units here. For the authors: which version, detector, mode and settings were used,
+    only 2 to 4 TG units here. For the authors: which version, detector, mode and settings were used,
     and can the spike trains be deposited?'
   notebook: reproduce_moradi_2023.ipynb
   output: claim:methods-unit-counts
@@ -732,10 +766,11 @@ findings:
   notebook: reproduce_moradi_2023.ipynb
   output: claim:fig3c-fast-gamma-mi-reduced
 - kind: code_mismatch
-  statement: Data S2 defines event synchronization as a distance with its own normalization; ISI.ipynb
-    uses PySpike's spike_sync_matrix, a similarity. The explained variance printed for TG (72.7%) is
-    near what the code's quantity gives here (75.0%) and far from the formula's (33.7%). The same notebook
-    names these values ISI, and no code for the ISI distance is in the repository.
+  statement: 'Data S2 defines event synchronization as a distance with its own normalization; ISI.ipynb
+    uses PySpike''s spike_sync_matrix, a similarity. The explained variance printed for TG (72.7%) is
+    near what the code''s quantity gives here (75.0%) and far from the formula''s (33.7%). For WT (57.2%)
+    it is the other way round: the formula gives 70.3% and the code''s quantity 82.9%. The same notebook
+    names these values ISI, and no code for the ISI distance is in the repository.'
   notebook: reproduce_moradi_2023.ipynb
   output: claim:methods-pca-variance
 - kind: code_mismatch
@@ -755,12 +790,13 @@ findings:
 - kind: other
   about: data
   severity: major
-  statement: In sub-06 ses-2 (the paper's TG2_D2) one hippocampal channel becomes noisy about 360 s
-    into the recording. Its SD between 300 and 4900 Hz goes from 9 uV to between 104 and 154 uV. The
-    largest rise in any channel of the other sessions is by a factor of 1.2, and here it is 14.6. The
-    spike sorter then puts about 5000 events per s in its units, against 41 to 53 before. After about
-    900 s the median channel is also about twice as noisy. Nothing in the files marks it, and the paper
-    keeps this session, with 7 units.
+  statement: In sub-06 ses-2 (the paper's TG2_D2) two hippocampal channels become noisy within the recording.
+    The SD of channel 5 (of 0 to 10) between 300 and 4900 Hz goes from 9 uV to between 104 and 154 uV
+    about 360 s into the recording, and that of channel 1 from 6 uV to 138 uV about 1020 s into it.
+    The largest rise in any channel of the other sessions is by a factor of 1.2, and here it is 14.6.
+    The spike sorter then puts about 5000 events per s in its units, against 41 to 53 before. After
+    about 900 s the median channel is also about twice as noisy. Nothing in the files marks it, and
+    the paper keeps this session, with 7 units.
   notebook: reproduce_moradi_2023.ipynb
   output: finding-tg2d2-noise
 - kind: code_mismatch
@@ -1003,3 +1039,230 @@ verifications:
       sessions. Leave-one-out gives 72.7%, with WT at 0%.
     response: No change of outcome. With the new sorts reading (b) gives 90.9% at tau 0.05 s and 10
       s, still within tolerance. Without the units above 50 Hz the outcome would be not reproduced.
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2: the full executed notebook, the helper module, this record, the README and the
+    claims file. The verifier checked the printed outputs and the source, and did not re-run the notebook.
+    It agreed with all 28 outcomes and with every assumption, as stated in the reasons below. It gave
+    no reason claim by claim: the first sentences of each reason are its statement on all 28, and the
+    rest is what it said on that claim or its assumption. No finding is rated critical, and it would
+    not raise any to it. Its points on the text are answered under the claims. Those on no claim are
+    answered here: the TG2_D2 noise is now said to be in two channels, in the data check, the Summary
+    and finding 18, with the outputs added. The whole of channels.tsv is now printed, and it shows that
+    finding 2 was wrong: the two muscle channels are typed EMG, and the finding no longer says otherwise.
+    Finding 1 names the outputs that show the failures of the sorter and the band powers. The text on
+    the assumption no longer says that the Methods and the authors'' notebook disagree on the detector,
+    since the notebook names none. It found the evidence of the spike outcomes weak (6 WT units from
+    3 sessions, 12 of 24 units with over 10% of intervals under 2 ms, other outcomes under the global
+    detector), and asked for no change of outcome, as the entry says so. Its point that section (D)
+    of the claims file omits the global detector is still open, and waits for a reader in questions/moradi-2023.yaml.
+    The spike numbers in its reasons are those of the notebook it reviewed.'
+  results:
+  - claim: fig1-gamma-separates-groups
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+    response: No change of outcome.
+  - claim: fig2-broadband-trend
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+    response: No change of outcome.
+  - claim: fig2-delta-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The README's sentence that the low-frequency findings hold does not fit it, since delta is not
+      reproduced.
+    response: No change of outcome. The README now says that delta power differs here.
+  - claim: fig2-theta-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      On finding 1, theta p goes from 0.246 to 0.596 without the TG3 channels above 1 mV SD.
+    response: No change of outcome. Finding 1 now gives the two p-values, where it said that the band
+      power results barely change.
+  - claim: fig2-slow-gamma-reduced
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+    response: No change of outcome.
+  - claim: fig2-fast-gamma-reduced
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+    response: No change of outcome.
+  - claim: fig3c-fast-gamma-mi-reduced
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+    response: No change of outcome.
+  - claim: fig3c-slow-gamma-mi-reduced
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+    response: No change of outcome.
+  - claim: fig3b-gamma-phase
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      Reading (a) is stated as an assumption, with the result of (b), and is reasonable. The README's
+      sentence that the low-frequency findings hold does not fit it, since slow gamma's phase fails.
+    response: No change of outcome. The README and the Summary now say that slow gamma is not largest
+      in the phase that the paper gives.
+  - claim: figs2-channel-mi-higher-in-wt
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+    response: No change of outcome.
+  - claim: fig4-all-bands-best-gamma-removal-drops
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+    response: No change of outcome.
+  - claim: disc-theta-delta-near-chance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+    response: No change of outcome.
+  - claim: disc-lfs-rf-highest
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The RF accuracy of 88.9% under seed 1 is not printed.
+    response: No change of outcome. The cell now prints the accuracy of the RF under every seed.
+  - claim: fig4d-gamma-importance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+    response: No change of outcome.
+  - claim: table1-lfs-rf-accuracy
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+    response: No change of outcome.
+  - claim: figs5-one-session-per-rat
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+    response: No change of outcome.
+  - claim: methods-unit-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The configuration of the sorter is a reasonable assumption since the paper gives none, and the
+      geometrical detector is acceptable as a disclosed fallback. Its stated reason leaves out sorter
+      crashes: the three untestable global seeds (0, 1 and 4) are exactly those with extra failed sessions,
+      so "too few units" is partly a software failure, not only what the detector finds. The sentence
+      that three of the notebook configuration''s four counts are outside tolerance is wrong: all four
+      are.'
+    response: No change of outcome. The TypeError is explained and worked around. Tridesclous's dip
+      test returns None for a cluster whose waveforms are all zeros, nearly all of them peaks just after
+      the first 601 s it reads for its templates, and it then compares None with a number. Such a cluster
+      is now left unsplit, for every configuration, and a new cell (sorter-crashes) lists each one and
+      gives the units kept with and without this. The units of auto do not change. Under the global
+      detector seed 4 now keeps 3 TG units in place of 1 and can be tested. Seeds 0 and 1 still keep
+      2, so under the claim's seed the low count is what the detector finds, and auto stays as the assumption.
+      The conclusion now says that all four counts of the notebook configuration are outside tolerance.
+  - claim: fig5-vrd-tg-inconsistent
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The configuration of the sorter is a reasonable assumption since the paper gives none, and the
+      geometrical detector is acceptable as a disclosed fallback.
+    response: No change of outcome. The global detector can now be tested under three of its five seeds,
+      and the conclusion gives the result under each.
+  - claim: fig5-isi-es-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The configuration of the sorter is a reasonable assumption since the paper gives none, and the
+      geometrical detector is acceptable as a disclosed fallback. Reading (a), pairs of units, is stated
+      as an assumption, with the result of (b), and is reasonable.
+    response: No change of outcome. The global detector can now be tested under three of its five seeds,
+      and the conclusion gives the result under each.
+  - claim: methods-pca-variance
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The configuration of the sorter is a reasonable assumption since the paper gives none, and the
+      geometrical detector is acceptable as a disclosed fallback. The sentence that the paper's number
+      fits the code better than the formula in Data S2 is true for TG only. For WT (57.2%) the formula's
+      70.3% is closer than the code's 82.9%, and this is not said.
+    response: No change of outcome. The conclusion and the finding on event synchronization now give
+      both genotypes. The global detector can now be tested under three of its five seeds, and the conclusion
+      gives the result under each.
+  - claim: fig6-vrd-wt-cluster
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The configuration of the sorter is a reasonable assumption since the paper gives none, and the
+      geometrical detector is acceptable as a disclosed fallback.
+    response: No change of outcome. The global detector can now be tested under three of its five seeds,
+      and the conclusion gives the result under each.
+  - claim: fig7a-vrd-best-isi-worst
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The configuration of the sorter is a reasonable assumption since the paper gives none, and the
+      geometrical detector is acceptable as a disclosed fallback. The outcome does change to not reproduced
+      without the noise units, but the lead of the van Rossum distance does not vanish: without TG2_D2
+      it still has the highest mean at every tau, and without the units above 50 Hz it still leads at
+      two of three tau values.'
+    response: No change of outcome. The conclusion now separates the outcome from the lead, and gives
+      the means of the three distances in those runs. The global detector can now be tested under three
+      of its five seeds, and the conclusion gives the result under each.
+  - claim: fig7c-wt-accuracy
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The configuration of the sorter is a reasonable assumption since the paper gives none, and the
+      geometrical detector is acceptable as a disclosed fallback.
+    response: No change of outcome. The global detector can now be tested under three of its five seeds,
+      and the conclusion gives the result under each.
+  - claim: fig7b-tg-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The configuration of the sorter is a reasonable assumption since the paper gives none, and the
+      geometrical detector is acceptable as a disclosed fallback.
+    response: No change of outcome. The global detector can now be tested under three of its five seeds,
+      and the conclusion gives the result under each.
+  - claim: disc-isi-genotype-dissociation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The configuration of the sorter is a reasonable assumption since the paper gives none, and the
+      geometrical detector is acceptable as a disclosed fallback.
+    response: No change of outcome. The global detector can now be tested under three of its five seeds,
+      and the conclusion gives the result under each.
+  - claim: disc-vrd-over-80-others-chance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The configuration of the sorter is a reasonable assumption since the paper gives none, and the
+      geometrical detector is acceptable as a disclosed fallback. That the random forest averages about
+      87% on shuffled genotypes holds for tau of 0.05 s and 10 s. At 10 ms it is 77.9%.
+    response: No change of outcome. The conclusion and the Summary now give 77.9% for 10 ms. The global
+      detector can now be tested under three of its five seeds, and the conclusion gives the result
+      under each.
+  - claim: table1-hfs-rf-accuracy
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The configuration of the sorter is a reasonable assumption since the paper gives none, and the
+      geometrical detector is acceptable as a disclosed fallback. The figures of 65.0% or less without
+      the units above 50 Hz and 80.0% or less without TG2_D2 hold only for the mean over sessions. Over
+      units they are up to 72.7% and 89.5%, and the unit totals decide both outcomes.
+    response: No change of outcome. The conclusion and the Summary now give both accuracies and say
+      which decides. The global detector can now be tested under three of its five seeds, and the conclusion
+      gives the result under each.
+  - claim: table1-stacked-perfect
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 28 stated outcomes. Each follows from its criterion and the printed values.
+      The configuration of the sorter is a reasonable assumption since the paper gives none, and the
+      geometrical detector is acceptable as a disclosed fallback.
+    response: No change of outcome. The global detector can now be tested under three of its five seeds,
+      and the conclusion gives the result under each.
