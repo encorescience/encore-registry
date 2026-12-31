@@ -7,7 +7,8 @@ Broadway et al. (2018), cited through the letters M1 to M8 and O1 to O5 of the c
 What the task's own code (stimuli/McNabb WM/WM.m, in the dataset) fixes and is used here:
 - `lptwrite(888, type)`: trigger 1 = Condition 3, 2 = Condition 3+2, 3 = Condition 5.
 - `lptwrite(888, 100+in)`: 101 = probe on a target, 100 = probe elsewhere.
-- `201` is sent for a correct answer and `200` for an error; nothing is sent without an answer.
+- `201` stands for a correct answer and `200` for an error, by the trigger lines of WM.m, which are
+  commented out in the deposited copy; nothing is sent without an answer.
 - `T=Shuffle([1:150])` orders the trial list (SequenceWM.mat) and the onset jitter (DELAY) alike.
 """
 import io

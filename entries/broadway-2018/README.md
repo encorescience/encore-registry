@@ -49,14 +49,19 @@ Read these before using the outcomes:
   direction of every drug effect is reversed. The dataset's README, signed by an author, points to
   `participants.tsv`. The files do not show which is true, so the direction is unresolved.
 - The labels of the correct and incorrect response codes are exchanged in the events files.
+- `fig2b-group-tests-not-significant` is a fragile outcome. It rests on p = .035 under reading (a),
+  which leaving out any one of 8 of the 13 high-span people takes above .05. With high span as 68 or
+  more it is .051, which would reproduce the claim.
 - The paper's values for errors at distractor locations are matched by the probes that were not at a
-  distractor location. This is inferred from the match. The claims are tested on the probes that were
+  distractor location, scored as the task code does, if one error of sub-008 whose place cannot be told
+  lay on a distractor (if not, N is 21 and the rates are .167 and .147, near the printed .171 and
+  .154). This is inferred from the match. The claims are tested on the probes that were
   at one, in 22 people where the paper has 20.
 - The task code takes one away from the hits for each unanswered target probe. The paper's statistics
   on K are matched with that score. The outcomes count hits as the Methods describe. With the task
   code's score, three of the claims not reproduced (`fig2b-group-tests-not-significant`,
-  `fig3a-ospan-kdelta-placebo`, `fig4-partial-correlations`) and `fig3c-ospan-kdeltadd` would be
-  reproduced.
+  `fig3a-ospan-kdelta-placebo`, `fig4-partial-correlations`) and two partially reproduced
+  (`fig3c-ospan-kdeltadd`, `table3-ospan-kdeltadd-subsample`) would be reproduced.
 
 Checks made: counts of people, sessions, conditions and probes; Ospan, sex and age across the
 dataset's tables; response times against the 4 s deadline; duplicate recordings (none); the recovered
