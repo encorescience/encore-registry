@@ -1,0 +1,1213 @@
+# Claims for Keren, Zheng, Jangraw, Chang, Vitale, Rutledge, Pereira, Nielson & Stringaris (2021),
+# "The temporal representation of experience in subjective mood", eLife, doi:10.7554/elife.62051,
+# on OpenNeuro ds003709.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-31,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20.
+#
+# Text read: the version of record as served by PubMed Central (PMC8241441, JATS, flattened to
+# paper/10.7554-elife.62051.txt): main text, Materials and methods, all legends, Tables 1 and 2;
+# Supplementary file 1 (model recovery) and Supplementary file 2 (formulas of the Recency
+# variants), both docx. No PDF was supplied. Three figures were viewed on the eLife site because
+# the text lacks what they hold: Figure 3-figure supplement 2 (Equations S1 and S2), Figure 2 (the
+# axes) and Figure 4-figure supplement 2. The published author response (eLife API, article 62051)
+# was read for method details and is cited as "author response".
+#
+# Code read: OSF vw7sz (files dated 2020-08-21 to 2020-08-26; OSF gives no commit). It holds the
+# modeling notebooks (mturk_preprocessing, mturk_lta_indiv for Primacy, called LTA there,
+# mturk_rutledge_indiv for Recency, mturk_analysis_of_streaming_errs), the package
+# tensorflow-rldm-models (TensorFlow 1), the afni_proc and 3dMVM scripts, and the two Figure 4
+# images. Of those images only header fields were read (command history, sub-brick labels, degrees
+# of freedom, grid), not voxel values. The code fits the online structured-adaptive sample only.
+# There is no code for the Recency variants, the simulations, the mixed-effects models or the
+# decay models. The preregistration (OSF g3u6n, registration uwt62) was read too.
+# The p-values of model-recovery are from Supplementary file 1, which prints 1.70E-06 and 6.10E-05, a
+# form the quote checker does not know; they were confirmed by reading.
+# What the reader has seen of results outside the paper: the outputs printed in those notebooks
+# (n = 80 online structured-adaptive; per-participant streaming MSE medians 0.0161 Recency and
+# 0.0102 Primacy, one-sided Wilcoxon p = 8.2e-10), and the names and number of the behavioral files
+# on OSF (68 random, 79 structured, 83 structured-adaptive). No behavioral file was opened. Of
+# ds003709 only the title ("NIMH-CompyPsych MMI") and the readme, which points to the paper, were
+# read.
+#
+# Data the paper used. Four samples, one gambling task (81 trials, 34 mood ratings, one rating
+# every 2 to 3 trials; choose a certain amount or a 50/50 gamble between two values; outcome).
+# - Online adults (Amazon Mechanical Turk): random task (n = 60 in the text; Table 2 prints n = 67
+#   with 37 male and 32 female), structured task (n = 89), structured-adaptive task (n = 80; RPE
+#   set in real time by a PI controller; three blocks of 27 trials, mood targets high, low, high).
+#   Their trial values and ratings are on OSF vw7sz (Figure2_SourceData), so claims resting on them
+#   are data elsewhere. The paper does not say that the CESD scores are there.
+# - Lab-based adolescents, structured-adaptive task in a 3T GE MR750 scanner: n = 72 after
+#   exclusions, 15.49 +- 1.48 years, 29 healthy and 43 with a depression diagnosis, MFQ scores.
+#   EPI TR 2 s, 47 slices of 3 mm, 2.5 mm in-plane; T1 at 1 mm. This is the sample ds003709 is
+#   meant to hold ("All the unprocessed neuroimaging data"). The paper does not say in words that
+#   the behavioral data and the diagnosis and MFQ scores of the adolescents are deposited.
+#   The brain analysis uses n = 56 of the 72.
+#
+# METHODS SHARED BY THE MODEL CLAIMS (cited in the criteria by these letters).
+# M. Models. Recency (Equations 2, 6, 7): regressors C (certain amount when chosen, else 0), E
+#   (mean of the two gamble values) and R = A - E, with E = R = 0 on trials where the certain
+#   amount is chosen. Primacy (Equations 3, 7, 8): E is the mean of outcomes 1 to t-1, R = A - E, no
+#   C, and no distinction between gambling and certain trials. E on trial 1 is 0 (code,
+#   mturk_lta_indiv cell 5). The legend of Figure 1-figure supplement 1 describes E as including
+#   the current trial; Equation 3 and the code do not, and are followed; the legend is a variant.
+#   Variants of Recency (Equations 4, 5; Supplementary file 2): dynamic win probability, E = pH +
+#   (1-p)L with p = (earlier wins + 5)/(earlier gambles + 10); no Certain term; outcome as
+#   expectation, E = A(t-1), 0 on trial 1 as in the code for Primacy; both dynamic win and no
+#   Certain. OPEN: whether E and R are 0 on certain trials in the variants. Readings: (i) yes, as
+#   in the Recency model they modify (Equation 6); (ii) for the two models without C, no
+#   distinction, as in Primacy.
+# F. Fitting (Materials and methods, 2). Mood = M0 + sum over regressors of beta times the
+#   exponentially discounted sum over trials 1 to t (discount gamma = logistic(xi)); betas >= 0;
+#   squared error over the rated trials with t >= 11, plus 10 Var(xi) + 100 sum of Var(beta) over
+#   participants. All participants of a sample are fitted together, on the entire sample (the 40%
+#   subsample was a first pass, confirmed on the entire sample). Mood on a 0 to 1 scale (Figure 2B
+#   axis; notebooks). Outcome values in points. Optimizer settings from the notebooks (15000
+#   iterations, learning rate 5e-5, or 3e-5 in the Recency fit to all ratings, 40 parallel starts,
+#   best objective kept); any optimizer that
+#   reaches the minimum of Equation 13 is a standard choice.
+#   Code variant, to be shown: the package sums over the last 10 trials only (autoreg_order = 10)
+#   and weights the current trial by gamma, not 1; the notebooks carry each rating forward to the
+#   unrated trials and fit all of trials 11 to 80 counted from 0.
+# S. Streaming prediction error. For each rating, fit F on the ratings before it, predict it, and
+#   square the error (Results, comparison criteria; Figure 3 legend). "First 10 mood ratings being
+#   discarded". OPEN: which ratings are kept. Readings: (i) ratings 11 to 34; (ii) ratings 15 to
+#   34, if the 10 are discarded from the predictions that begin after the fourth rating (Figure 3
+#   legend). Code variant: predictions from the second rated trial after trial 11 (Primacy
+#   notebook); the Recency notebook as deposited predicts every fifth trial from 16 to 76.
+# W. Test. One-sided Wilcoxon signed-rank test that the Primacy errors are smaller, p < 0.05
+#   (Results, comparison criteria). OPEN: what a pair is. Readings: (a) one pair per participant,
+#   each the mean squared error over the kept ratings (the Results say "tested across
+#   participants"; the errors notebook does this); (b) one pair per rating position, each the
+#   mean squared error over participants. Reading (b) is not stated by the paper. It is named
+#   because every z-value of Table 1 but one (3.6770, which looks like a
+#   misprint of the 3.6773 printed elsewhere in the table) is a value the signed-rank z (normal approximation, with
+#   continuity correction) can take with 20 pairs, and with no other number of pairs from 10 to
+#   89, in all five samples alike, and S(ii) keeps 20 ratings. The medians and
+#   IQRs of Table 1 are then over the same pairs.
+# J. Judging a Table 1 claim. The outcome of the tests is the one that readings W(a) and W(b)
+#   give. If they differ, W(a), which the text states, is adopted as an assumption. Each printed median
+#   counts as matched when it is within tolerance under any one reading of S and W, the same
+#   reading for all medians of the claim.
+#
+# METHODS SHARED BY THE BRAIN CLAIMS.
+# B1. Participant level (Materials and methods, 5; afni_proc script on OSF): first 4 TRs removed;
+#   despike, slice timing, nonlinear warp to Talairach (TT_N27), motion correction, 2.5 mm grid,
+#   6 mm blur, scaling to percent signal change; GAM regressors for choice (one per block),
+#   expectation, outcome (one per block, modulated by RPE), rating, and the pre-rating interval
+#   modulated by the mood rating that follows it; 6 motion regressors and polynomial drift;
+#   censoring at 0.8 motion and 0.1 outlier fraction.
+# B2. Group level: 3dMVM with the individual model weights as covariates. Primacy: gamma, m0, wLTE
+#   (beta_E), wLTR (beta_R); Recency: gamma, m0, wCR, wEV (beta_E), wRPE, all entered together (3dMVM
+#   script; image headers). The headers give 51 error degrees of freedom for Primacy, as n = 56
+#   and 4 covariates do. Input is the pre-rating activation "across all trials", read as the
+#   unmodulated coefficient (#0) of the pre-rating regressor. The script names it only as sub-brick
+#   37 of a statistics file, so it is to be found by its label. Mask: voxels in the EPI masks of
+#   90% of participants, read from the mask's name (gpEPImask.0.9).
+#   Weights from fit F on the entire sample of 72 adolescents. OPEN: whether they were fitted on
+#   72 or on the 56; both are readings.
+# B3. Threshold: voxelwise p < 0.005/3 = 0.0017 and at least 100 voxels of 2.5 mm (Materials and
+#   methods, Statistical significance). The t-test is two-sided (the 3dMVM t). OPEN: the
+#   neighbourhood that joins voxels in a cluster; readings: faces touching (NN1), or faces and
+#   edges (NN2).
+# B4. OPEN: which 56 of the 72 were used, and why the others were left out. Nothing read says.
+#   Readings: (a) all adolescents with usable task and imaging data; (b) those left after
+#   removing participants with excessive censoring, for which the paper gives no limit.
+#   Coordinates are Talairach with left and posterior negative (a frontal peak has y = +52).
+# B5. "ACC and vmPFC": the paper names the AAL atlas for orientation. A cluster is in the region when
+#   it overlaps the AAL anterior cingulum or medial orbital frontal labels; the choice of labels
+#   is the reader's, a standard one.
+schema_version: 2
+paper: doi:10.7554/elife.62051
+claims:
+- id: adolescent-sample
+  statement: The lab-based sample comprised 72 adolescents (mean age 15.49 years, 55 female), of whom
+    43 met criteria for depression and 29 were healthy volunteers, with a mean MFQ score of 5.81.
+  source: Materials and methods, 4. Testing the Primacy model across participant characteristics and
+    neural signals, paragraph 1; Table 2
+  quote: n = 72, mean age ± SD = 15.49 ± 1.48, 76% females, mean depression score MFQ ± SD = 5.81 ±
+    5.98, n = 43 participants met diagnostic criteria for depression
+  expected:
+  - quantity: adolescents analysed
+    value: 72
+    tolerance: 0
+  - quantity: mean age
+    value: 15.49
+    tolerance: 1.55
+    unit: years
+  - quantity: female adolescents
+    value: 55
+    tolerance: 0
+  - quantity: adolescents with a depression diagnosis
+    value: 43
+    tolerance: 0
+  - quantity: healthy adolescents
+    value: 29
+    tolerance: 0
+  - quantity: mean MFQ score
+    value: 5.81
+    tolerance: 0.581
+  criterion: Counts and means over the participants analysed. The paper excluded five participants with
+    incomplete data files and three who gave one fixed mood value for an entire block (same paragraph);
+    counts are taken after these exclusions, and before them as a second reading if the dataset holds
+    excluded participants. Counts have no tolerance; means have 10%.
+- id: manipulation-unnoticed
+  statement: Most participants asked did not notice that the win probability was rigged between
+    blocks (65 of 72 unaware; mean unfairness rating 0.36 on a scale of 0 to 3).
+  source: Materials and methods, 3. Testing the Primacy model across reward environments, The structured-adaptive
+    task, last paragraph
+  quote: most participants (90%, 65/72) were unaware of the manipulation (in a scale between 0 and 3,
+    the average rating for whether the task was unfair was 0.36 ± 0.69 SD with 7/72 subjects indicating
+  expected:
+  - quantity: participants unaware of the manipulation
+    value: 65
+    tolerance: 6.5
+  - quantity: mean rating of whether the task was unfair
+    value: 0.36
+    tolerance: 0.036
+  criterion: Aware means a rating of 'agree' or 'strongly agree', read as 2 or 3 on the 0 to 3 scale;
+    all others are unaware. The paper does not name the sample; the denominator of 72 is that of the
+    lab-based adolescents.
+- id: baseline-mood-mfq
+  statement: In adolescents, baseline mood ratings correlate negatively with depressive symptoms on
+    the MFQ (CC = -0.62).
+  source: Results, The Primacy and Recency models of mood, paragraph 1
+  quote: 'a significant correlation between baseline mood ratings and participant’s depressive symptom
+    scores (with Mood and Feelings Questionnaire [MFQ] measure in adolescent sample: CC = −0.62, p =
+    2.62e-8, CI = [−0.75,–0.44]'
+  statistics:
+  - test: correlation (kind not named)
+    statistic: CC = -0.62
+    p: 2.62e-08
+    ci:
+      low: -0.75
+      high: -0.44
+    n: adolescent sample
+  expected:
+  - quantity: correlation of baseline mood with MFQ score
+    value: -0.62
+    tolerance: 0.18
+  criterion: Across adolescents, the correlation of baseline mood with MFQ score, two-sided. Reproduced
+    when, under one reading, it is negative with p < 0.05 and lies inside the printed interval (-0.75
+    to -0.44; the tolerance is the wider half of that interval, and the interval decides). Partially
+    reproduced when it is negative with p < 0.05 but outside the interval. OPEN, the measure of baseline
+    mood. Readings are (a) the first mood rating of the task ("initial mood" in the same sentence),
+    (b) the fitted M0 of the Primacy model, which Materials and methods, 1 calls the participant's baseline
+    mood. OPEN, the kind of correlation ("CC"). Readings are Pearson and Spearman.
+- id: baseline-mood-cesd
+  statement: In adults, baseline mood ratings correlate negatively with depressive symptoms on the CESD
+    (CC = -0.69).
+  source: Results, The Primacy and Recency models of mood, paragraph 1
+  quote: 'with Center for Epidemiologic Studies Depression [CESD] measure in adult sample: CC = −0.69,
+    p = 7.12e-13, CI = [−0.79,–0.56]'
+  statistics:
+  - test: correlation (kind not named)
+    statistic: CC = -0.69
+    p: 7.12e-13
+    ci:
+      low: -0.79
+      high: -0.56
+    n: adult sample
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData; the paper does not say whether the CESD
+    scores are deposited
+  expected:
+  - quantity: correlation of baseline mood with CESD score
+    value: -0.69
+    tolerance: 0.13
+  criterion: As baseline-mood-mfq, across adults, with the printed interval -0.79 to -0.56 deciding.
+    OPEN, which adult sample. Readings are the structured-adaptive sample (the one compared with the
+    adolescents under Results, age groups) and the three online samples pooled. The printed p-value
+    fits a Pearson correlation of -0.69 only for about 81 to 83 participants, which speaks for a
+    single sample of about 80 and against the pooled one, so the structured-adaptive sample is
+    adopted if the readings disagree. OPEN, the measure of baseline mood. Readings are (a) the first
+    mood rating of the task ("initial mood" in the same sentence), (b) the fitted M0 of the Primacy
+    model, which Materials and methods, 1 calls the participant's baseline mood. OPEN, the kind of
+    correlation ("CC"). Readings are Pearson and Spearman.
+- id: baseline-mood-healthy-vs-depressed
+  statement: The mean initial mood of healthy adolescents is higher than that of adolescents diagnosed
+    with depression.
+  source: Results, The Primacy and Recency models of mood, paragraph 1
+  quote: the mean initial mood of healthy was also significantly higher than of depressed, t = −3.36,
+    df = 69, p = 0.0012, Cohen’s d effect size = 0.97
+  statistics:
+  - test: two-sided t-test
+    statistic: t(69) = -3.36, Cohen's d = 0.97
+    p: 0.0012
+    n: healthy and depressed adolescents, 71 by the degrees of freedom
+  expected:
+  - quantity: absolute t of healthy against depressed
+    value: 3.36
+    tolerance: 0.336
+  - quantity: Cohen's d
+    value: 0.97
+    tolerance: 0.097
+  criterion: Two-sided (Materials and methods, Statistical testing) independent-samples t-test of initial
+    mood between diagnostic groups (KSADS diagnosis). Reproduced when healthy is higher with p < 0.05
+    and t is within tolerance under one reading; partially reproduced when only the direction and significance
+    hold. Cohen's d is reported. For groups of 29 and 43, t = 3.36 corresponds to a pooled-SD d of about
+    0.8, so a d outside tolerance with a matching t does not lower the outcome. The printed 69 degrees
+    of freedom imply one participant fewer than 72; the paper does not say who. OPEN, the measure of
+    baseline mood. Readings are (a) the first mood rating of the task ("initial mood" in the same sentence),
+    (b) the fitted M0 of the Primacy model, which Materials and methods, 1 calls the participant's baseline
+    mood.
+- id: random-mood-declines
+  statement: In the random environment mood declines linearly over the task, with no quadratic effect
+    of time.
+  source: Results, Random environment, paragraph 1; Figure 2B, left
+  quote: 'with a significant effect of linear time, but not squared time, on mood in a linear mixed-effects
+    model: β t i m e = -0.31, SE = 0.11, p = 0.006; β t i m e 2 = 0.0009, SE = 0.002, p>0.05, and mood
+    change effect size [mean ± SD] = -0.93 ± 1.70'
+  statistics:
+  - about: linear time
+    test: linear mixed-effects model
+    statistic: beta = -0.31, SE = 0.11
+    p: 0.006
+    n: 60 participants
+  - about: squared time
+    test: linear mixed-effects model
+    statistic: beta = 0.0009, SE = 0.002
+    p: 0.05
+    p_relation: '>'
+    n: 60 participants
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData, Random experiment data
+  expected:
+  - quantity: coefficient of linear time
+    value: -0.31
+    tolerance: 0.22
+  - quantity: mean mood change effect size
+    value: -0.93
+    tolerance: 0.093
+  criterion: Linear mixed-effects model (nlme in R), mood ~ t + t^2 + (t + t^2 | subject), t the trial
+    index, over the rated trials (Equation 17); significant at p < 0.05. Reproduced when linear time
+    is negative with p < 0.05, squared time has p >= 0.05 and the linear coefficient matches; partially
+    reproduced when the signs and significance hold but the coefficient does not match, or only the
+    linear effect holds. The tolerance of the coefficient is 1.96 times its printed SE. The effect size
+    is reported and does not decide. OPEN, the units of the coefficients. The Methods give t as the
+    trial index; readings of the mood scale are 0 to 1 (Figure 2B axis) and 0 to 100 (preregistration),
+    and the index may be of trials (Methods) or of ratings (Figure 2B axis). A coefficient is matched
+    when it is within tolerance under one combination. OPEN, the "effect size [mean +- SD]" of mood
+    change, which neither the paper nor its code defines. Readings, all the reader's, per participant
+    and then averaged, are the last minus the first rating of the task divided by (a) the standard deviation
+    of that participant's ratings in the task, (b) the standard deviation across participants of the
+    first rating. The text gives n = 60 and Table 2 n = 67.
+- id: structured-mood-fluctuates
+  statement: In the structured environment mood changes with time, with significant linear and squared
+    effects, rising in the first block and falling in the second and third.
+  source: Results, Structured environment, paragraph 1; Figure 2B, middle
+  quote: 'with a significant effect of time, both linear and squared, on mood in a linear mixed-effects
+    model: β t i m e = -0.02, SE = 0.006, p<0.0001; β t i m e 2 = 0.0004, SE = 0.0001, p = 0.009, and
+    an effect size per block of [mean ± SD]: 0.56 ± 1.90, –1.42 ± –1.42, –0.55 ± –0.55'
+  statistics:
+  - about: linear time
+    test: linear mixed-effects model
+    statistic: beta = -0.02, SE = 0.006
+    p: 0.0001
+    p_relation: <
+    n: 89 participants
+  - about: squared time
+    test: linear mixed-effects model
+    statistic: beta = 0.0004, SE = 0.0001
+    p: 0.009
+    n: 89 participants
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData, Structured experiment data
+  expected:
+  - quantity: coefficient of linear time
+    value: -0.02
+    tolerance: 0.012
+  - quantity: coefficient of squared time
+    value: 0.0004
+    tolerance: 0.0002
+  - quantity: mean effect size, block 1
+    value: 0.56
+    tolerance: 0.056
+  - quantity: mean effect size, block 2
+    value: -1.42
+    tolerance: 0.142
+  - quantity: mean effect size, block 3
+    value: -0.55
+    tolerance: 0.055
+  criterion: Linear mixed-effects model (nlme in R), mood ~ t + t^2 + (t + t^2 | subject), t the
+    trial index, over the rated trials (Equation 17); significant at p < 0.05. Reproduced when
+    linear time is negative and squared time positive, each with p < 0.05, and the mean change
+    within blocks 1, 2 and 3 is positive, negative and negative. Partially reproduced when only the
+    model effects hold. Coefficient tolerances are 1.96 times the printed SE. The match of the
+    coefficients and effect sizes is reported and does not decide, as their definitions are open.
+    The SDs printed for blocks 2 and 3 repeat the means with their minus signs and are taken as
+    misprints. OPEN, the units of the coefficients. The Methods give t as the trial index; readings
+    of the mood scale are 0 to 1 (Figure 2B axis) and 0 to 100 (preregistration), and the index may
+    be of trials (Methods) or of ratings (Figure 2B axis). A coefficient is matched when it is
+    within tolerance under one combination. OPEN, the "effect size [mean +- SD]" of mood change,
+    which neither the paper nor its code defines. Readings, all the reader's, per participant and
+    then averaged, are the last minus the first rating of the block divided by (a) the standard
+    deviation of that participant's ratings in the block, (b) the standard deviation across
+    participants of the first rating. Only the printed effect size says that mood falls in the third
+    block. Figure 2B, middle, shows no clear fall there, so the notes say how the sign in block 3
+    depends on the reading of the effect size.
+- id: adaptive-mood-fluctuates
+  statement: In the structured-adaptive environment mood changes with time, with significant linear
+    and squared effects, rising in the first block, falling in the second and rising in the third.
+  source: Results, Structured-adaptive environment, paragraph 1; Figure 2B, right
+  quote: 'a significant effect of time, both linear and squared, on mood in a linear mixed-effects model:
+    β t i m e = -0.04, SE = 0.004, p<0.0001; β t i m e 2 = 0.001, SE = 0.0001, p<0.0001, and an effect
+    size per block of [mean ± SD]: 0.92 ± 1.60, –1.75 ± 1.10, 1.45 ± 1.70'
+  statistics:
+  - about: linear time
+    test: linear mixed-effects model
+    statistic: beta = -0.04, SE = 0.004
+    p: 0.0001
+    p_relation: <
+    n: 80 participants
+  - about: squared time
+    test: linear mixed-effects model
+    statistic: beta = 0.001, SE = 0.0001
+    p: 0.0001
+    p_relation: <
+    n: 80 participants
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData, Structured-Adaptive experiment data
+  expected:
+  - quantity: coefficient of linear time
+    value: -0.04
+    tolerance: 0.008
+  - quantity: coefficient of squared time
+    value: 0.001
+    tolerance: 0.0002
+  - quantity: mean effect size, block 1
+    value: 0.92
+    tolerance: 0.092
+  - quantity: mean effect size, block 2
+    value: -1.75
+    tolerance: 0.175
+  - quantity: mean effect size, block 3
+    value: 1.45
+    tolerance: 0.145
+  criterion: Linear mixed-effects model (nlme in R), mood ~ t + t^2 + (t + t^2 | subject), t the trial
+    index, over the rated trials (Equation 17); significant at p < 0.05. Reproduced when linear time
+    is negative and squared time positive, each with p < 0.05, and the mean change within blocks 1,
+    2 and 3 is positive, negative and positive. Partially reproduced when only the model effects hold.
+    Coefficient tolerances are 1.96 times the printed SE. The match of the coefficients and effect sizes
+    is reported and does not decide, as their definitions are open. OPEN, the units of the coefficients.
+    The Methods give t as the trial index; readings of the mood scale are 0 to 1 (Figure 2B axis) and
+    0 to 100 (preregistration), and the index may be of trials (Methods) or of ratings (Figure 2B axis).
+    A coefficient is matched when it is within tolerance under one combination. OPEN, the "effect size
+    [mean +- SD]" of mood change, which neither the paper nor its code defines. Readings, all the reader's,
+    per participant and then averaged, are the last minus the first rating of the block divided by (a)
+    the standard deviation of that participant's ratings in the block, (b) the standard deviation across
+    participants of the first rating.
+- id: adaptive-largest-mood-change
+  statement: The structured-adaptive environment produces the largest changes in mood of the three environments.
+  source: Results, Structured-adaptive environment, paragraph 1; Figure 2B
+  quote: We found that this experimental setup leads to the largest changes in mood as can be seen in
+    the rightmost panel of Figure 2B
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData
+  depends_on:
+  - random-mood-declines
+  - structured-mood-fluctuates
+  - adaptive-mood-fluctuates
+  criterion: The paper reports no test between environments. Its support is the effect sizes, so the
+    claim is reproduced when, under every reading of the effect size named in the three claims it depends
+    on, the absolute mean effect size of the structured-adaptive task exceeds that of the structured
+    task in each of the three blocks, and its largest block value exceeds the absolute effect size of
+    the random task. Partially reproduced when this holds in two blocks, or under one reading only.
+- id: random-primacy-beats-recency
+  statement: The Primacy model predicts mood ratings with a smaller streaming prediction error than
+    the Recency model in the random environment.
+  source: Results, Random environment, paragraph 2; Table 1, Random task; Figure 3
+  quote: Comparing the Primacy versus the different Recency models, we found that the Primacy model
+    outperformed each of the Recency models on the streaming-prediction criterion
+  statistics:
+  - about: Primacy against Recency
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 1.8480
+    p: 0.0323
+    n: 60 online adults
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData, Random experiment data
+  expected:
+  - quantity: median streaming MSE, Primacy
+    value: 0.0165
+    tolerance: 0.00165
+  - quantity: median streaming MSE, Recency
+    value: 0.0171
+    tolerance: 0.00171
+  criterion: Models as in M, fitted as in F, streaming error as in S, test as in W, judged as in J (header
+    of this file, with citations). Reproduced when the Primacy errors are smaller with p < 0.05 and
+    both medians match. Partially reproduced when the test holds but the medians do not match. Not reproduced
+    when the test does not hold.
+- id: random-primacy-beats-recency-variants
+  statement: The Primacy model also has a smaller streaming prediction error than each of four variants
+    of the Recency model in the random environment.
+  source: Results, Random environment, paragraph 2; Table 1, Random task; Figure 3B (three of the
+    four variants; the one with both changes is in Table 1 only)
+  quote: Comparing the Primacy versus the different Recency models, we found that the Primacy model
+    outperformed each of the Recency models on the streaming-prediction criterion
+  statistics:
+  - about: Primacy against Recency with dynamic win probability
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 2.7440
+    p: 0.003
+    n: 60 online adults
+  - about: Primacy against Recency without a Certain term
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 1.9973
+    p: 0.0229
+    n: 60 online adults
+  - about: Primacy against Recency with outcome as expectation
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.0053
+    p: 0.0013
+    n: 60 online adults
+  - about: Primacy against Recency with both dynamic win and no Certain
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 2.7440
+    p: 0.003
+    n: 60 online adults
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData, Random experiment data
+  expected:
+  - quantity: median streaming MSE, Primacy
+    value: 0.0165
+    tolerance: 0.00165
+  - quantity: median streaming MSE, Recency with dynamic win probability
+    value: 0.017
+    tolerance: 0.0017
+  - quantity: median streaming MSE, Recency without a Certain term
+    value: 0.0176
+    tolerance: 0.00176
+  - quantity: median streaming MSE, Recency with outcome as expectation
+    value: 0.0187
+    tolerance: 0.00187
+  - quantity: median streaming MSE, Recency with both dynamic win and no Certain
+    value: 0.0171
+    tolerance: 0.00171
+  criterion: Models as in M (Equations 4 and 5; Supplementary file 2), including both readings of
+    the certain trials; fitted as in F, streaming error as in S, test as in W, judged as in J
+    (header of this file, with citations). Reproduced when the Primacy errors are smaller with p <
+    0.05 against all four variants and the medians match. Partially reproduced when all four tests
+    hold but medians do not match, or when two or three of the tests hold. Not reproduced when fewer
+    than two hold.
+- id: structured-primacy-beats-recency
+  statement: The Primacy model predicts mood ratings with a smaller streaming prediction error than
+    the Recency model in the structured environment.
+  source: Results, Structured environment, paragraph 2; Table 1, Structured task; Figure 3
+  quote: Comparing the Primacy versus the different Recency models, we found that the Primacy model
+    outperformed each of the Recency models on the streaming prediction criterion
+  statistics:
+  - about: Primacy against Recency
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 1.6613
+    p: 0.0483
+    n: 89 online adults
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData, Structured experiment data
+  expected:
+  - quantity: median streaming MSE, Primacy
+    value: 0.0088
+    tolerance: 0.00088
+  - quantity: median streaming MSE, Recency
+    value: 0.0097
+    tolerance: 0.00097
+  criterion: Models as in M, fitted as in F, streaming error as in S, test as in W, judged as in J (header
+    of this file, with citations). Reproduced when the Primacy errors are smaller with p < 0.05 and
+    both medians match. Partially reproduced when the test holds but the medians do not match. Not reproduced
+    when the test does not hold.
+- id: structured-primacy-beats-recency-variants
+  statement: The Primacy model also has a smaller streaming prediction error than each of four variants
+    of the Recency model in the structured environment.
+  source: Results, Structured environment, paragraph 2; Table 1, Structured task; Figure 3B (three
+    of the four variants; the one with both changes is in Table 1 only)
+  quote: Comparing the Primacy versus the different Recency models, we found that the Primacy model
+    outperformed each of the Recency models on the streaming prediction criterion
+  statistics:
+  - about: Primacy against Recency with dynamic win probability
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 1.8853
+    p: 0.0297
+    n: 89 online adults
+  - about: Primacy against Recency without a Certain term
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.0053
+    p: 0.0013
+    n: 89 online adults
+  - about: Primacy against Recency with outcome as expectation
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.8266
+    p: 0.0001
+    n: 89 online adults
+  - about: Primacy against Recency with both dynamic win and no Certain
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 1.8853
+    p: 0.029
+    n: 89 online adults
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData, Structured experiment data
+  expected:
+  - quantity: median streaming MSE, Primacy
+    value: 0.0088
+    tolerance: 0.00088
+  - quantity: median streaming MSE, Recency with dynamic win probability
+    value: 0.009
+    tolerance: 0.0009
+  - quantity: median streaming MSE, Recency without a Certain term
+    value: 0.0109
+    tolerance: 0.00109
+  - quantity: median streaming MSE, Recency with outcome as expectation
+    value: 0.0141
+    tolerance: 0.00141
+  - quantity: median streaming MSE, Recency with both dynamic win and no Certain
+    value: 0.009
+    tolerance: 0.0009
+  criterion: Models as in M (Equations 4 and 5; Supplementary file 2), including both readings of
+    the certain trials; fitted as in F, streaming error as in S, test as in W, judged as in J
+    (header of this file, with citations). Reproduced when the Primacy errors are smaller with p <
+    0.05 against all four variants and the medians match. Partially reproduced when all four tests
+    hold but medians do not match, or when two or three of the tests hold. Not reproduced when fewer
+    than two hold.
+- id: adaptive-primacy-beats-recency
+  statement: The Primacy model predicts mood ratings with a smaller streaming prediction error than
+    the Recency model in the structured-adaptive environment (online adults).
+  source: Results, Structured-adaptive environment, paragraph 2; Table 1, Structured adaptive; Figure
+    3
+  quote: Comparing the Primacy versus the different Recency models, we found that the Primacy model
+    outperformed each of the Recency models on the streaming prediction criterion
+  statistics:
+  - about: Primacy against Recency
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.4533
+    p: 0.0003
+    n: 80 online adults
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData, Structured-Adaptive experiment data
+  expected:
+  - quantity: median streaming MSE, Primacy
+    value: 0.0137
+    tolerance: 0.00137
+  - quantity: median streaming MSE, Recency
+    value: 0.016
+    tolerance: 0.0016
+  criterion: Models as in M, fitted as in F, streaming error as in S, test as in W, judged as in J (header
+    of this file, with citations). Reproduced when the Primacy errors are smaller with p < 0.05 and
+    both medians match. Partially reproduced when the test holds but the medians do not match. Not reproduced
+    when the test does not hold.
+- id: adaptive-primacy-beats-recency-variants
+  statement: The Primacy model also has a smaller streaming prediction error than each of four variants
+    of the Recency model in the structured-adaptive environment (online adults).
+  source: Results, Structured-adaptive environment, paragraph 2; Table 1, Structured adaptive;
+    Figure 3B (three of the four variants; the one with both changes is in Table 1 only)
+  quote: Comparing the Primacy versus the different Recency models, we found that the Primacy model
+    outperformed each of the Recency models on the streaming prediction criterion
+  statistics:
+  - about: Primacy against Recency with dynamic win probability
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.7146
+    p: 0.0001
+    n: 80 online adults
+  - about: Primacy against Recency without a Certain term
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.5279
+    p: 0.0002
+    n: 80 online adults
+  - about: Primacy against Recency with outcome as expectation
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.6773
+    p: 0.0001
+    n: 80 online adults
+  - about: Primacy against Recency with both dynamic win and no Certain
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.6770
+    p: 0.0001
+    n: 80 online adults
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData, Structured-Adaptive experiment data
+  expected:
+  - quantity: median streaming MSE, Primacy
+    value: 0.0137
+    tolerance: 0.00137
+  - quantity: median streaming MSE, Recency with dynamic win probability
+    value: 0.0171
+    tolerance: 0.00171
+  - quantity: median streaming MSE, Recency without a Certain term
+    value: 0.0189
+    tolerance: 0.00189
+  - quantity: median streaming MSE, Recency with outcome as expectation
+    value: 0.0179
+    tolerance: 0.00179
+  - quantity: median streaming MSE, Recency with both dynamic win and no Certain
+    value: 0.0172
+    tolerance: 0.00172
+  criterion: Models as in M (Equations 4 and 5; Supplementary file 2), including both readings of
+    the certain trials; fitted as in F, streaming error as in S, test as in W, judged as in J
+    (header of this file, with citations). Reproduced when the Primacy errors are smaller with p <
+    0.05 against all four variants and the medians match. Partially reproduced when all four tests
+    hold but medians do not match, or when two or three of the tests hold. Not reproduced when fewer
+    than two hold.
+- id: adolescent-primacy-beats-recency
+  statement: The Primacy model predicts mood ratings with a smaller streaming prediction error than
+    the Recency model in the lab-based adolescent sample.
+  source: Results, Primacy versus Recency models across different age groups, paragraph 2; Table 1,
+    Adolescents lab-based; Figure 3
+  quote: We found that the Primacy model outperformed the different Recency models in both the online
+    adult and the lab-based adolescent samples
+  statistics:
+  - about: Primacy against Recency
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.4533
+    p: 0.0003
+    n: lab-based adolescents, 72 in the text
+  expected:
+  - quantity: median streaming MSE, Primacy
+    value: 0.0066
+    tolerance: 0.00066
+  - quantity: median streaming MSE, Recency
+    value: 0.0077
+    tolerance: 0.00077
+  criterion: Models as in M, fitted as in F, streaming error as in S, test as in W, judged as in J (header
+    of this file, with citations). Reproduced when the Primacy errors are smaller with p < 0.05 and
+    both medians match. Partially reproduced when the test holds but the medians do not match. Not reproduced
+    when the test does not hold. OPEN, who is in this row of Table 1. Readings are all 72 adolescents
+    (the Results give the adolescent sample as n = 72, and the table title says the sample includes
+    depressed participants) and the 29 healthy ones (the row stands beside a separate row for the depressed).
+    The table title says 40% were diagnosed as depressed, while the Methods give 43 of 72 (60%).
+- id: adolescent-primacy-beats-recency-variants
+  statement: The Primacy model also has a smaller streaming prediction error than each of four variants
+    of the Recency model in the lab-based adolescent sample.
+  source: Results, Primacy versus Recency models across different age groups, paragraph 2; Table 1,
+    Adolescents lab-based; Figure 3B (three of the four variants; the one with both changes is in
+    Table 1 only)
+  quote: We found that the Primacy model outperformed the different Recency models in both the online
+    adult and the lab-based adolescent samples
+  statistics:
+  - about: Primacy against Recency with dynamic win probability
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 2.8559
+    p: 0.0021
+    n: lab-based adolescents, 72 in the text
+  - about: Primacy against Recency without a Certain term
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.9013
+    p: 0.0
+    n: lab-based adolescents, 72 in the text
+  - about: Primacy against Recency with outcome as expectation
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.6773
+    p: 0.0001
+    n: lab-based adolescents, 72 in the text
+  - about: Primacy against Recency with both dynamic win and no Certain
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 2.9306
+    p: 0.0017
+    n: lab-based adolescents, 72 in the text
+  expected:
+  - quantity: median streaming MSE, Primacy
+    value: 0.0066
+    tolerance: 0.00066
+  - quantity: median streaming MSE, Recency with dynamic win probability
+    value: 0.0079
+    tolerance: 0.00079
+  - quantity: median streaming MSE, Recency without a Certain term
+    value: 0.0094
+    tolerance: 0.00094
+  - quantity: median streaming MSE, Recency with outcome as expectation
+    value: 0.0093
+    tolerance: 0.00093
+  - quantity: median streaming MSE, Recency with both dynamic win and no Certain
+    value: 0.0079
+    tolerance: 0.00079
+  criterion: Models as in M (Equations 4 and 5; Supplementary file 2), including both readings of
+    the certain trials; fitted as in F, streaming error as in S, test as in W, judged as in J
+    (header of this file, with citations). Reproduced when the Primacy errors are smaller with p <
+    0.05 against all four variants and the medians match. Partially reproduced when all four tests
+    hold but medians do not match, or when two or three of the tests hold. Not reproduced when fewer
+    than two hold. OPEN, who is in this row of Table 1. Readings are all 72 adolescents (the Results
+    give the adolescent sample as n = 72, and the table title says the sample includes depressed
+    participants) and the 29 healthy ones (the row stands beside a separate row for the depressed).
+    The table title says 40% were diagnosed as depressed, while the Methods give 43 of 72 (60%).
+- id: depressed-primacy-beats-recency
+  statement: The Primacy model predicts mood ratings with a smaller streaming prediction error than
+    the Recency model in the adolescents diagnosed with depression.
+  source: Results, Primacy versus Recency models across different diagnostic groups, paragraph 2; Table
+    1, Depressed adolescents; Figure 3
+  quote: Comparing the Primacy model versus the different Recency models in the depressed adolescent
+    sample, we found that the Primacy model outperformed each of the Recency models
+  statistics:
+  - about: Primacy against Recency
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.2666
+    p: 0.0005
+    n: 43 adolescents with a depression diagnosis
+  expected:
+  - quantity: median streaming MSE, Primacy
+    value: 0.0043
+    tolerance: 0.00043
+  - quantity: median streaming MSE, Recency
+    value: 0.0072
+    tolerance: 0.00072
+  criterion: Models as in M, fitted as in F, streaming error as in S, test as in W, judged as in J (header
+    of this file, with citations). Reproduced when the Primacy errors are smaller with p < 0.05 and
+    both medians match. Partially reproduced when the test holds but the medians do not match. Not reproduced
+    when the test does not hold. Participants are the 43 adolescents with a diagnosis of major depressive
+    disorder. OPEN, whether the group-regularized fit was made on these 43 alone or on all 72 and the
+    43 then selected; both are readings.
+- id: depressed-primacy-beats-recency-variants
+  statement: The Primacy model also has a smaller streaming prediction error than each of four variants
+    of the Recency model in the adolescents diagnosed with depression.
+  source: Results, Primacy versus Recency models across different diagnostic groups, paragraph 2;
+    Table 1, Depressed adolescents; Figure 3B (three of the four variants; the one with both changes
+    is in Table 1 only)
+  quote: Comparing the Primacy model versus the different Recency models in the depressed adolescent
+    sample, we found that the Primacy model outperformed each of the Recency models
+  statistics:
+  - about: Primacy against Recency with dynamic win probability
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.3039
+    p: 0.0004
+    n: 43 adolescents with a depression diagnosis
+  - about: Primacy against Recency without a Certain term
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.3786
+    p: 0.0003
+    n: 43 adolescents with a depression diagnosis
+  - about: Primacy against Recency with outcome as expectation
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.9013
+    p: 0.0
+    n: 43 adolescents with a depression diagnosis
+  - about: Primacy against Recency with both dynamic win and no Certain
+    test: one-sided Wilcoxon signed-rank test on streaming prediction errors
+    statistic: z = 3.4159
+    p: 0.0003
+    n: 43 adolescents with a depression diagnosis
+  expected:
+  - quantity: median streaming MSE, Primacy
+    value: 0.0043
+    tolerance: 0.00043
+  - quantity: median streaming MSE, Recency with dynamic win probability
+    value: 0.0075
+    tolerance: 0.00075
+  - quantity: median streaming MSE, Recency without a Certain term
+    value: 0.0074
+    tolerance: 0.00074
+  - quantity: median streaming MSE, Recency with outcome as expectation
+    value: 0.0089
+    tolerance: 0.00089
+  - quantity: median streaming MSE, Recency with both dynamic win and no Certain
+    value: 0.0086
+    tolerance: 0.00086
+  criterion: Models as in M (Equations 4 and 5; Supplementary file 2), including both readings of
+    the certain trials; fitted as in F, streaming error as in S, test as in W, judged as in J
+    (header of this file, with citations). Reproduced when the Primacy errors are smaller with p <
+    0.05 against all four variants and the medians match. Partially reproduced when all four tests
+    hold but medians do not match, or when two or three of the tests hold. Not reproduced when fewer
+    than two hold. Participants are the 43 adolescents with a diagnosis of major depressive
+    disorder. OPEN, whether the group-regularized fit was made on these 43 alone or on all 72 and
+    the 43 then selected; both are readings.
+- id: age-no-group-difference-in-mood
+  statement: The strength of mood changes in the structured-adaptive task does not differ between the
+    online adults and the lab-based adolescents.
+  source: Results, Primacy versus Recency models across different age groups, paragraph 1
+  quote: 'We found no differences in the strength of the mood changes by age group (no significant group
+    effect on mood in a linear mixed-effects model: F(152,1) = 2.35, p = 0.12'
+  statistics:
+  - test: linear mixed-effects model, group effect
+    statistic: F(152,1) = 2.35
+    p: 0.12
+    n: 80 adults and 72 adolescents
+  data: with_inputs
+  criterion: A claim of absence, judged on the paper's test, the group effect on mood in a linear mixed-effects
+    model at p < 0.05. The model is that of Equation 17 with group added as a fixed effect, mood ~ t
+    + t^2 + group + (t + t^2 | subject). Reproduced when the group effect has p >= 0.05; not reproduced
+    when p < 0.05. The size of the effect is given either way. The formula with group is not printed;
+    adding a main effect is what "group effect on mood" describes. The group by time interactions, which
+    would test the strength of the change more directly, are shown as a variant. The adult data are
+    on OSF vw7sz (Figure2_SourceData, Structured-Adaptive experiment data).
+- id: diagnosis-no-group-difference-in-mood
+  statement: The strength of mood changes does not differ between healthy and depressed adolescents
+    once baseline mood is controlled for.
+  source: Results, Primacy versus Recency models across different diagnostic groups, paragraph 1
+  quote: 'when controlling for the difference in baseline mood, there was no significant group effect
+    on mood in a linear mixed-effects model: F(70,1) = 0.77, p = 0.38'
+  statistics:
+  - test: linear mixed-effects model, group effect, controlling for baseline mood
+    statistic: F(70,1) = 0.77
+    p: 0.38
+    n: 29 healthy and 43 depressed adolescents
+  criterion: A claim of absence, judged on the paper's test, the group effect on mood in a linear
+    mixed-effects model with baseline mood controlled, at p < 0.05. The model is that of Equation 17
+    with diagnosis and baseline mood added as fixed effects, mood ~ t + t^2 + group + baseline + (t
+    + t^2 | subject), baseline being the first mood rating. The paper does not define baseline mood
+    for this test; the first rating is taken because the Results test the group difference in "mean
+    initial mood", and the fitted M0 of the Primacy model, which Materials and methods, 1 calls
+    baseline mood, is shown as a variant. Reproduced when the group effect has p >= 0.05; not
+    reproduced when p < 0.05. The size of the effect is given either way. The formula is not
+    printed. Subtracting the baseline from each rating, and the group by time interactions, are
+    shown as variants.
+- id: high-risk-adults-primacy-beats-recency
+  statement: In adults at high risk for depression (CESD above 16) the Primacy model has lower errors
+    than the Recency model.
+  source: Results, Primacy versus Recency models across different diagnostic groups, paragraph 2
+  quote: n = 28 participants with CESD scores above 16, being the cutoff for high risk for depression,
+    showed significantly lower MSEs for the Primacy against the Recency model in a Wilcoxon test with
+    p<0.001
+  statistics:
+  - test: Wilcoxon test
+    p: 0.001
+    p_relation: <
+    n: 28 adults with CESD above 16
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData; the paper does not say whether the CESD
+    scores are deposited
+  expected:
+  - quantity: adults with CESD above 16
+    value: 28
+    tolerance: 2.8
+  criterion: Models as in M, fitted as in F, streaming error as in S, test as in W (header of this file,
+    with citations), in adults with CESD > 16. Reproduced when the Primacy errors are smaller with p
+    < 0.05 and the number of participants matches; the printed bound of 0.001 is compared and reported.
+    If readings W(a) and W(b) differ, W(a) is adopted as an assumption. OPEN, which adult sample the
+    28 come from. Readings are the structured-adaptive sample and the three online samples pooled; the
+    count of 28 tells them apart.
+- id: primacy-beats-decay-models
+  statement: The Primacy model has lower streaming prediction errors than five alternative models whose
+    expectation term has a decay parameter and a limited number of previous outcomes.
+  source: Results, Primacy versus Recency models across different diagnostic groups, paragraph 3; Figure
+    3-figure supplement 2
+  quote: Comparing five such alternative models showed that the Primacy model outperformed these models
+    too (significantly lower streaming prediction errors for the Primacy model in a Wilcoxon test with
+    p<0.001)
+  statistics:
+  - test: Wilcoxon test on streaming prediction errors
+    p: 0.001
+    p_relation: <
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData
+  criterion: Expectation as in Figure 3-figure supplement 2A, E_t = (1/t_max) times the sum over i
+    from t-t_max+1 to t of w_i A_i, with w_i = tau^i divided by the sum of tau^j over the same
+    trials (Equations S1 and S2); the rest as for Primacy (M), with F, S and W (header of this
+    file). OPEN, and able to change the outcome, are the decay and t_max of the five models and the
+    sample. The paper gives three examples only (Figure 3-figure supplement 2B, gamma 0.8, 0.78 and
+    0.76 with decay 0.01, 0.05 and 0.1, over 30 previous trials), and does not say how "decay"
+    relates to tau. In Equation S2 the index i is the trial, so tau above 1 weights recent outcomes
+    more and tau below 1 early ones. Readings of the decay are tau = 1/(1 - decay) and tau =
+    exp(decay). With either, the summed weights peak late for decay 0.05 and 0.1, as drawn in Figure
+    3-figure supplement 2B, and the Discussion says the models tried had "higher weights for more
+    recent outcomes"; with tau = 1 - decay they fall from the first trial on, which the figure does
+    not show, so that is a variant and does not decide. Neither reading gives the drawn curves
+    exactly. The window is t_max = 30, or all earlier trials where there are fewer. Readings of the
+    sample are each of the three online samples and the adolescents. Reproduced when the Primacy
+    errors are smaller with p < 0.05 against every one of the three printed models under all
+    readings; partially reproduced when against some. The Discussion says the Primacy model was
+    "superior or statistically indistinguishable" against alternative primacy models, which is
+    weaker than this sentence.
+- id: primacy-expectation-weight-exceeds-rpe-weight
+  statement: In the fitted Primacy model the coefficients of the expectation term are larger than those
+    of the RPE term.
+  source: Discussion, paragraph beginning "Our results demonstrate that the Primacy model is superior"
+  quote: when fitting the Primacy model the coefficients of the expectation term were significantly
+    larger than the coefficients of the RPE term (which include recency-weighted outcomes), supporting
+    the dominance of the expectation term primacy weighting (paired t-test with t = 2.6, p = 0.009,
+    CI = [0.008,0.059])
+  statistics:
+  - test: paired t-test
+    statistic: t = 2.6
+    p: 0.009
+    ci:
+      low: 0.008
+      high: 0.059
+  data: with_inputs
+  expected:
+  - quantity: paired t of beta_E against beta_R
+    value: 2.6
+    tolerance: 0.26
+  criterion: Paired two-sided t-test across participants of beta_E against beta_R from the Primacy
+    model (M, F in the header of this file, fitted to all ratings with t >= 11). Reproduced when
+    beta_E is larger with p < 0.05 and, under one reading, t is within tolerance or the mean
+    difference lies in the printed interval; partially reproduced when only the direction and
+    significance hold. OPEN, the sample, which the paper does not name. Readings are all four
+    samples pooled, the three online samples pooled, the two structured-adaptive samples pooled
+    (adults and adolescents), the online structured-adaptive adults alone (the sample of the
+    deposited code), and the adolescents alone. A two-sided p of 0.009 with t = 2.6 (below 2.65)
+    needs more than about 90 degrees of freedom, so the printed test cannot come from the 80 adults
+    or the 72 adolescents alone. If the readings disagree in significance, every one is shown and
+    all four samples pooled is adopted as an assumption. The adult data are on OSF vw7sz
+    (Figure2_SourceData).
+- id: primacy-better-without-gamble-distinction
+  statement: The Primacy model performs better when gambling and non-gambling trials are not distinguished.
+  source: Materials and methods, 1. The Primacy versus Recency mood models, last paragraph
+  quote: this model performed better when we did not distinguish between gambling and non-gambling trials,
+    which was another divergence from the standard Recency model
+  data: with_inputs
+  criterion: The paper gives no number, test or sample. Primacy (M) is compared with the same model
+    in which E and R are set to 0 on trials where the certain amount was chosen, as Equation 6 does
+    for Recency, with F, S and W(a) (header of this file). Whether the certain amount then enters by
+    a C term is open; readings are without and with it. Reproduced when the median streaming error is
+    lower without the distinction in all four samples under both readings; partially reproduced when
+    in two or three samples. The one-sided Wilcoxon p-values are reported. The online samples are on
+    OSF vw7sz (Figure2_SourceData).
+- id: model-recovery
+  statement: On data simulated with the Recency model the Recency model has the smaller error, and on
+    data simulated with the Primacy model the Primacy model has, by both training and streaming prediction
+    error, so the criteria recover the model that generated the data.
+  source: Results, Primacy versus Recency models comparison criteria, paragraph 2; Supplementary file
+    1
+  quote: According to both the training error and the streaming prediction criteria, it was possible
+    to recover the true model from the simulated data (the Recency model performed better on data simulated
+    with the Recency model, and vice versa; see Supplementary file 1 )
+  statistics:
+  - about: Recency simulation, training error
+    test: Wilcoxon test
+    p: 1.7e-06
+  - about: Recency simulation, streaming prediction error
+    test: Wilcoxon test
+    p: 0.0034
+  - about: Primacy simulation, training error
+    test: Wilcoxon test
+    p: 0.0014
+  - about: Primacy simulation, streaming prediction error
+    test: Wilcoxon test
+    p: 6.1e-05
+  data: elsewhere
+  where: OSF vw7sz (https://osf.io/vw7sz), Figure2_SourceData, Structured experiment data (the simulations
+    are made from fits to these; the simulated data are named in the readme but are not in the repository)
+  expected:
+  - quantity: Recency simulation, median training error, Primacy model
+    value: 0.0067
+    tolerance: 0.00067
+  - quantity: Recency simulation, median training error, Recency model
+    value: 0.0062
+    tolerance: 0.00062
+  - quantity: Recency simulation, median streaming error, Primacy model
+    value: 0.0091
+    tolerance: 0.00091
+  - quantity: Recency simulation, median streaming error, Recency model
+    value: 0.0083
+    tolerance: 0.00083
+  - quantity: Primacy simulation, median training error, Primacy model
+    value: 0.0059
+    tolerance: 0.00059
+  - quantity: Primacy simulation, median training error, Recency model
+    value: 0.0067
+    tolerance: 0.00067
+  - quantity: Primacy simulation, median streaming error, Primacy model
+    value: 0.0079
+    tolerance: 0.00079
+  - quantity: Primacy simulation, median streaming error, Recency model
+    value: 0.0096
+    tolerance: 0.00096
+  criterion: Simulation as the author response describes (reply on model recovery). Fit each model to
+    the structured task data; for each participant draw ratings from Gaussians around the model's predictions,
+    with the variance of the residuals; fit both models to both simulated sets. Models, fit, streaming
+    error and test as M, F, S and W (header of this file); the training error is the mean squared error
+    of the fit. Reproduced when the generating model has the smaller error with p < 0.05 in all four
+    comparisons and the medians match within tolerance under one reading; partially reproduced when
+    all four comparisons hold but medians do not match, or when only the two streaming comparisons hold.
+    Whether the residual variance is per participant or pooled is open; both are readings. The number
+    and seed of simulations are not given; one data set per model, with a fixed seed and repeats shown,
+    is a standard choice.
+- id: fig4b-primacy-expectation-acc-vmpfc
+  statement: Across participants, activity before the mood ratings correlates positively with the individual
+    weight of the Primacy expectation term in a cluster in the ACC and vmPFC.
+  source: Results, Primacy versus Recency models in relation to brain responses, paragraph 1; Figure
+    4B
+  quote: We found that neural activity preceding the mood rating phase ( Figure 4A ) was significantly
+    correlated to the Primacy model expectation term ( β E ), which reflects the relationship between
+    mood and previous events ( Figure 4B , cluster at the anterior cingulate cortex [ACC] and ventromedial
+    prefrontal cortex [vmPFC] regions, n = 56, peak beta = 44.80, t = 3.37 and p = 0.0017
+  statistics:
+  - test: whole-brain 3dMVM, t of the beta_E covariate
+    statistic: t = 3.37, peak beta = 44.80
+    p: 0.0017
+    corrected: cluster correction (3dClustSim, ACF) and Bonferroni for three tests
+    n: 56 adolescents
+  criterion: Participant level B1, group level B2, threshold B3, sample B4, region B5 (header of this
+    file, with citations). Reproduced when the t map of beta_E of the Primacy model has a positive cluster
+    of at least 100 voxels at p < 0.0017 in the region under every reading that can be run. If the readings
+    differ, all are shown and the one closest to n = 56, with NN1 clusters and weights fitted on the
+    entire sample, is adopted as an assumption. Partially reproduced when a positive cluster in the
+    region passes p < 0.005 with at least 100 voxels, the threshold before the Bonferroni step, but
+    not p < 0.0017.
+- id: fig4b-primacy-cluster-values
+  statement: The Primacy expectation cluster has 132 voxels and peaks at [-3, 52, 6], with a peak beta
+    of 44.80 and t of 3.37.
+  source: Figure 4B legend; Results, Primacy versus Recency models in relation to brain responses, paragraph
+    1
+  quote: A significant cluster was received with a peak at [–3,52,6], size of 132 voxels, threshold
+    at p = 0.0017
+  depends_on:
+  - fig4b-primacy-expectation-acc-vmpfc
+  expected:
+  - quantity: cluster size
+    value: 132
+    tolerance: 13.2
+    unit: voxels
+  - quantity: peak beta
+    value: 44.8
+    tolerance: 4.48
+  - quantity: peak t
+    value: 3.37
+    tolerance: 0.337
+  - quantity: peak x
+    value: -3
+    tolerance: 6
+    unit: mm
+  - quantity: peak y
+    value: 52
+    tolerance: 6
+    unit: mm
+  - quantity: peak z
+    value: 6
+    tolerance: 6
+    unit: mm
+  criterion: The cluster of fig4b-primacy-expectation-acc-vmpfc. The tolerance of each coordinate is
+    6 mm, the smoothing kernel (Materials and methods, Data preprocessing), as the paper gives no uncertainty.
+    Reproduced when all six values match under one reading; partially reproduced when the peak position
+    and either the size or the peak t match. Voxels are 2.5 mm cubes. With 51 degrees of freedom p =
+    0.0017 two-sided is about t = 3.3, so a printed peak of 3.37 lies just above the threshold. The
+    paper may print the value at the focus or a cluster average, so the t at the printed coordinate
+    and the cluster mean are reported as readings of "peak t".
+- id: fig4-recency-no-correlation
+  statement: Neither the original Recency model nor the Recency variant with dynamic win probability
+    and no Certain term has individual parameters that relate significantly to activity before the mood
+    ratings.
+  source: Results, Primacy versus Recency models in relation to brain responses, paragraph 1; Figure
+    4-figure supplement 1
+  quote: By contrast, both Recency models’ individual parameters showed no significant relation to neural
+    activity.
+  criterion: A claim of absence, judged on the paper's test. The same analysis as fig4b-primacy-expectation-acc-vmpfc
+    (B1 to B4 in the header of this file) with the weights of each of the two Recency models (M) as
+    covariates, thresholded at p < 0.0017 with at least 100 voxels. The images the paper shows are of
+    beta_E, so the outcome is decided on beta_E; the other weights are reported, as the sentence says
+    "parameters". Reproduced when no cluster survives for either model; not reproduced when one does.
+    The largest cluster and peak t are given either way, with the maps at p < 0.05 and 50 voxels as
+    in the figure supplement. For the variant, covariates are its own weights (gamma, m0, beta_E, beta_R).
+- id: fig4c-primacy-vs-recency-contrast
+  statement: The relation of the expectation weight to activity in the ACC and vmPFC is significantly
+    stronger for the Primacy model than for the Recency model (t = 5.00 at [-11, 49, 9], 529 voxels).
+  source: Results, Primacy versus Recency models in relation to brain responses, paragraph 1; Figure
+    4C and legend
+  quote: This showed a significantly stronger relation of the Primacy model to neural activity, specifically
+    in the ACC and vmPFC regions ( Figure 4C , t = 5.00, using the corrected threshold of p = 0.0017)
+    ... This contrast showed a significantly stronger relation of the Primacy model expectation weight
+    to brain signals at [–11,49,9], extending to a cluster of 529 voxels (p = 0.0017)
+  statistics:
+  - test: contrast of the two voxel-wise images, Primacy beta_E minus Recency beta_E
+    statistic: t = 5.00
+    p: 0.0017
+    p_relation: <
+    corrected: cluster correction (3dClustSim, ACF) and Bonferroni for three tests
+    n: 56 adolescents
+  expected:
+  - quantity: peak t of the contrast
+    value: 5.0
+    tolerance: 0.5
+  - quantity: cluster size
+    value: 529
+    tolerance: 52.9
+    unit: voxels
+  - quantity: peak x
+    value: -11
+    tolerance: 6
+    unit: mm
+  - quantity: peak y
+    value: 49
+    tolerance: 6
+    unit: mm
+  - quantity: peak z
+    value: 9
+    tolerance: 6
+    unit: mm
+  criterion: Images from B1 and B2 for the Primacy and the original Recency model, sample B4, region
+    B5 (header of this file). The deposited image was made with 3dcalc as a - b, a being sub-brick
+    10 of the Primacy 3dMVM output and b sub-brick 11 of the Recency output (header history). By the
+    printed Primacy labels a is the t of beta_E, and by the same order b is the t of beta_E for
+    Recency. The image is labelled as a t with 51 degrees of freedom and thresholded so. The code
+    settles what the legend calls comparing "regression coefficients"; this difference of t maps is
+    the paper's test. Threshold B3. Reproduced when a positive cluster of at least 100 voxels at p <
+    0.0017 lies in the region and the peak t, size and position match; partially reproduced when the
+    cluster is there but values do not match. Coordinate tolerance as in
+    fig4b-primacy-cluster-values. The difference of two t values is not itself t-distributed with 51
+    degrees of freedom, so a test of the difference of the two dependent correlations is shown as a
+    variant. The contrast with the merged Recency variant (both dynamic win and no Certain) is shown
+    as a second variant; the author response (second round, point 3) gives 328 voxels around [-11.2,
+    48.8, 3.8] for it, which the published legend leaves out. The printed p = 0.0017 is the
+    voxelwise threshold, not the p of the peak.
+- id: fig4s2-mood-encoding-nacc
+  statement: Mood ratings are encoded in activity of the pre-rating interval in a striatal cluster that
+    peaks in the nucleus accumbens and covers the ACC and caudate (337 voxels, t = 4.96).
+  source: Figure 4-figure supplement 2 legend; Results, Primacy versus Recency models in relation to
+    brain responses, last sentence
+  quote: Cluster peaks in the nucleus accumbens (NACC) and covers the ACC and Caudate (337 voxels, t
+    = 4.96).
+  expected:
+  - quantity: cluster size
+    value: 337
+    tolerance: 33.7
+    unit: voxels
+  - quantity: peak t
+    value: 4.96
+    tolerance: 0.496
+  criterion: Participant level B1, taking the coefficient of the mood modulation (#1) of the pre-rating
+    regressor, whose modulator is the rating that follows (afni_proc script). Group threshold B3, which
+    the Methods give for mood encoding too; sample B4, as the paper gives no n here. OPEN, the group
+    test. Readings are a one-sample t-test against zero, and the intercept of the 3dMVM with the Primacy
+    weights as covariates. Reproduced when a positive cluster of at least 100 voxels at p < 0.0017 peaks
+    in the nucleus accumbens and extends to the caudate and ACC, with size and peak t within tolerance
+    under one reading; partially reproduced when a positive striatal cluster passes the threshold but
+    the peak or the values differ. The Results cite this as Figure 4-figure supplement 1; the figure
+    is supplement 2.
+- id: no-negative-mood-encoding
+  statement: No region shows a negative correlation of its activity with mood ratings, unlike Vinckier
+    et al. (2018).
+  source: Discussion, paragraph beginning "Importantly, Vinckier et al., 2018"
+  quote: We did not find, however, the negative neural correlations to mood ratings that were also reported
+    by that study.
+  depends_on:
+  - fig4s2-mood-encoding-nacc
+  criterion: A claim of absence, judged on the test of fig4s2-mood-encoding-nacc with threshold B3 (header
+    of this file). The two group tests named there are not both the paper's, so the one-sample t-test
+    decides and the other is shown. Reproduced when no negative cluster of at least 100 voxels passes
+    p < 0.0017 anywhere in the mask; not reproduced when one does. The largest negative cluster and
+    its peak t are given either way.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, Supplementary files 1 and 2, Figure 2, Figure 3-figure supplement 2
+    and Figure 4-figure supplements 1 and 2 on the eLife site, the author response, and the code and
+    image headers on OSF. All quotes, Table 1 values and expected values agree with the paper. The
+    four p-values the quote checker does not find (model-recovery) are in Supplementary file 1.
+  - Opening comment, the numbers of behavioral files on OSF were each one too high; the listing has
+    68, 79 and 83. No file was opened.
+  - Opening comment, F, the deposited Recency notebook fits all ratings with learning rate 3e-5, not
+    5e-5; added.
+  - Opening comment, W, one z-value of Table 1 (3.6770) is not attainable with 20 pairs, so "every"
+    was wrong; the rest of the statement was recomputed and holds.
+  - manipulation-unnoticed, the statement said adolescents, but the paper does not name the sample;
+    now "participants asked".
+  - baseline-mood-cesd, the printed p-value fits about 81 to 83 participants and not the pooled
+    samples; this is now stated and settles which reading is adopted.
+  - structured-mood-fluctuates, added that Figure 2B does not clearly show the fall in block 3 that
+    the printed effect size gives.
+  - The five claims on Recency variants, the outcome when fewer than two tests hold was missing;
+    added. Their source now says that Figure 3B shows three of the four variants.
+  - diagnosis-no-group-difference-in-mood, the first rating as baseline mood was given as if from
+    the paper; now named as open, with M0 as a variant.
+  - primacy-beats-decay-models, the readings of the decay (tau below 1) weight early outcomes more,
+    against Figure 3-figure supplement 2B and the Discussion; replaced by tau above 1, and the old
+    one kept as a variant.
+  - primacy-expectation-weight-exceeds-rpe-weight, the sample adopted on disagreement (80 adults)
+    cannot give p = 0.009 with t = 2.6; the pooled samples are now adopted, and two poolings are
+    added as readings.
+  - fig4c-primacy-vs-recency-contrast, the criterion said the author response gives no values for
+    the merged variant, but it gives 328 voxels around [-11.2, 48.8, 3.8]; added. The p of 0.0017 is
+    a threshold, so it is now recorded as a bound.
+  - Not settled, what a pair is in the Wilcoxon tests of Table 1. The text says participants, the
+    z-values fit 20 pairs in every sample; both readings stay.
+  - Not settled from the paper, which 56 of the 72 adolescents are in the brain analysis, the
+    definition of the mood change effect size, the units of the mixed-model coefficients, the sample
+    and the five models of primacy-beats-decay-models, and whether the CESD, MFQ and diagnosis data
+    are deposited. The criteria name each as open.
