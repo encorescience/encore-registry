@@ -16,14 +16,20 @@ claims/mascalchi-2018.yaml, which cite the paper; "assumption" and "standard cho
   passes 3 noise SDs, exclusion of those measurements, refit. Written here for all voxels at once.
 - Noise level (M2, open). Main: from the residuals of a linear fit in the brain. Second: from the air around the
   head in the b0 image. Both are the subject's own images, as M2 asks. ASSUMPTION: the first is the main one,
-  because with the second RESTORE leaves out a measurement in most voxels, while its premise is that outliers are
-  rare; air is also a poor guide to the noise in the brain with a phased-array coil. Fixed before any group result.
+  because with the second RESTORE leaves out a measurement in 40% of voxels (median over sessions), while its premise
+  is that outliers are rare; air is also a poor guide to the noise in the brain with a phased-array coil. When: chosen
+  on 2026-12-31 from two sessions (one patient, one control), whose histogram metrics under both levels had been seen,
+  before the other sessions were processed and before any group comparison.
 - CSF inside the labels. The network's labels of a shrunken cerebellum hold the CSF between its folia. Main: the
   labels as they are. Variant "without CSF": voxels darker on the T1 image than halfway between the medians of the
   lateral ventricles and the cerebral cortex are taken out. It shows how much the regions matter, as the paper's
-  own were edited by hand.
+  own were edited by hand. Two more cuts, a quarter and three quarters of the way up from the ventricles, show how the
+  variant depends on the place of the cut.
 - T1 to b0 (M4). Affine, 12 degrees of freedom, SimpleITK with mutual information in place of FLIRT.
 - Histograms (M5). Bin widths and centers as M5 gives them.
+- Voxels with no value (M5, open). ASSUMPTION: where the readings disagree, reading (c) decides, for every claim
+  (ADOPTED below), because Figure 3b shows MD and RD empty at 0. When: chosen on 2026-12-31 after the results of all
+  readings had been seen, so it is a post-hoc choice, and the notebook gives each outcome under (a) beside it.
 """
 import gzip
 import hashlib
@@ -47,6 +53,9 @@ DEEP = [10, 11, 12, 13, 17, 18, 26, 28, 49, 50, 51, 52, 53, 54, 58, 60]   # with
 CEREBELLUM, BRAINSTEM = [7, 8, 46, 47], [16]
 REGIONS = {"cerebrum": CORTEX_WM + DEEP, "brainstem-cerebellum": CEREBELLUM + BRAINSTEM,
            "cerebrum, no deep GM": CORTEX_WM}
+
+# where between the T1 signal of the ventricles (0) and of the cortex (1) a voxel stops counting as CSF
+CSF_CUTS = {"without CSF, cut 0.25": 0.25, "without CSF": 0.5, "without CSF, cut 0.75": 0.75}
 
 INDICES = ["MD", "FA", "AD", "RD", "MO"]
 METRICS = ["median", "peak location", "peak height"]
@@ -410,12 +419,13 @@ def region_masks(labels, t1, s):
     xyz = (vox[:3, :3] @ ijk + vox[:3, 3:])
     near = ndi.map_coordinates(labels, xyz, order=0, cval=0).reshape(s["shape"])
     d = t1.get_fdata(dtype=np.float32)
-    cut = (np.median(d[np.isin(labels, [4, 43])]) + np.median(d[np.isin(labels, [3, 42])])) / 2
-    near_tissue = ndi.map_coordinates(np.where(d > cut, labels, 0), xyz, order=0, cval=0).reshape(s["shape"])
+    csf, gm = np.median(d[np.isin(labels, [4, 43])]), np.median(d[np.isin(labels, [3, 42])])
+    tissue = {name: ndi.map_coordinates(np.where(d > csf + f * (gm - csf), labels, 0), xyz, order=0, cval=0)
+              .reshape(s["shape"]) for name, f in CSF_CUTS.items()}
     out = {}
     for name, ids in REGIONS.items():
         m = np.isin(labels, ids)
-        out[name] = {"nearest": np.isin(near, ids), "without CSF": np.isin(near_tissue, ids),
+        out[name] = {"nearest": np.isin(near, ids), **{k: np.isin(v, ids) for k, v in tissue.items()},
                      "trilinear": ndi.map_coordinates(m.astype(np.float32), xyz, order=1).reshape(s["shape"]) >= 0.5}
     return out
 
@@ -425,21 +435,30 @@ def _job(a):
     return process_dwi(*a)
 
 
-def all_dwi(files, sessions, workers=4):
-    """process_dwi for every (subject, session), four at a time."""
+def all_dwi(files, sessions, workers=4, kernel="Haswell"):
+    """process_dwi for every (subject, session), four at a time.
+
+    kernel: the OpenBLAS kernel. Left to itself OpenBLAS picks one for the processor, the last digits then differ from
+    machine to machine, BET's surface amplifies them to some hundred voxels, and the registrations follow the mask.
+    The main run fixes Haswell, which every x86-64 processor since about 2015 runs. A second kernel gives a measure of
+    this numerical spread."""
+    os.environ["OPENBLAS_CORETYPE"] = kernel                     # read by the new processes when they load NumPy
     import multiprocessing as mp
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as ex:
         return {(r["sub"], r["ses"]): r for r in ex.map(_job, [(files, *k) for k in sessions])}
 
 
-def add_regions(files, data):
-    """Segments every T1 image and adds the region masks and label volumes (ml) to each session, in place."""
+def add_regions(files, data, again=None):
+    """Segments every T1 image and adds the region masks and label volumes (ml) to each session, in place.
+    again: sessions processed a second time, which get the same labels through their own registration."""
     seg = Segmenter()
     for (sub, ses), s in data.items():
         t1 = nifti(files, path(sub, ses, "T1w.nii.gz"))
         lab = seg(t1)
         s["regions"] = region_masks(lab, t1, s)
+        if again and (sub, ses) in again:
+            again[(sub, ses)]["regions"] = region_masks(lab, t1, again[(sub, ses)])
         ml = np.bincount(lab[lab > 0], minlength=61) * float(np.prod(t1.header.get_zooms()[:3])) / 1000
         s["volumes"] = {"cerebrum": ml[REGIONS["cerebrum"]].sum(), "cerebellum": ml[CEREBELLUM].sum(),
                         "brainstem": ml[BRAINSTEM].sum(), "ventricles": ml[[4, 5, 43, 44]].sum(),
@@ -485,6 +504,7 @@ READINGS = {
     "variant, without CSF": dict(mask="without CSF"),
 }
 DECIDING = [r for r in READINGS if not r.startswith("variant")]
+ADOPTED = "M5 c, MD AD RD above zero"      # decides where the readings disagree (docstring, voxels with no value)
 BC, CER = "brainstem-cerebellum", "cerebrum"
 ALL30 = [(r, i, m) for r in (CER, BC) for i in INDICES for m in METRICS]
 
@@ -551,6 +571,7 @@ def group_tests(base, rate, patients):
 
 
 def zlib_seed(claim, plus=0):
-    """The protocol's seed for a claim of this paper. Only the made-up voxels of the data check use one."""
+    """The protocol's seed for a claim of this paper. The made-up voxels of the data check and the resampling of the
+    SRM use one. No outcome rests on a random draw."""
     import zlib
     return zlib.crc32(f"mascalchi-2018/{claim}".encode()) + plus
