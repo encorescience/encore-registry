@@ -14,8 +14,8 @@ Step by step, the script's option and what is done here:
   pre-rating (AM2 with the mood rating that follows); 6 motion parameters; Legendre drift per run, order 1 + int(D / 150).
   RPE is 0 where the certain amount was chosen (the script's file names say outcome1xRPEzero1).
 - censor: motion above 0.8 (Euclidean norm of the change, mm and degrees) and that volume's predecessor, outliers above 0.1.
-Its only random step is the metric sampling of the registrations; the notebook repeats
-everything from the registration on under a second seed.
+Its only random step is the metric sampling of the registrations, seeded through ants.config (the random_seed argument of
+ants.registration has no effect in the version used). The notebook repeats everything from the registration on under a second seed.
 """
 
 import os
@@ -312,7 +312,8 @@ def antsaff(M):
 
 
 def warps(A, aa, E, af, m, T, seed, grid_xyz, log=False):
-    """grid_xyz (template mm, RAS) to the EPI base volume's space (mm, RAS)"""
+    """grid_xyz (template mm, RAS) to the EPI base volume's space and to the T1's space (mm, RAS)"""
+    ants.config.set_ants_deterministic(True, int(seed))  # `registration` ignores its own random_seed argument in this version
     t = time.time()
     tm = []
 
@@ -332,7 +333,6 @@ def warps(A, aa, E, af, m, T, seed, grid_xyz, log=False):
         fix,
         mov,
         "Affine",
-        random_seed=seed,
         aff_iterations=(300, 200, 50),
         aff_shrink_factors=(4, 2, 1),
         aff_smoothing_sigmas=(2, 1, 0),
@@ -354,7 +354,6 @@ def warps(A, aa, E, af, m, T, seed, grid_xyz, log=False):
         "SyNOnly",
         initial_transform=fa,
         mask=toants(ndi.binary_dilation(tb > 0.5, iterations=2), ta),
-        random_seed=seed,
         syn_metric="mattes",
         syn_sampling=32,
         reg_iterations=(100, 70, 20),
@@ -368,7 +367,7 @@ def warps(A, aa, E, af, m, T, seed, grid_xyz, log=False):
     for f in {fa, *r1["fwdtransforms"], *r1["invtransforms"], *r2["fwdtransforms"], *r2["invtransforms"]}:
         if os.path.exists(f):
             os.remove(f)
-    return apply(np.linalg.inv(B), Q), b2, tm
+    return apply(np.linalg.inv(B), Q), Q, tm
 
 
 def gam(t):
@@ -477,7 +476,7 @@ def subject(s, U, e, T, LAB, G, Ga, seed, log=False):
     o = np.concatenate(of)
     i = int(np.argmin(o))
     r = int(np.searchsorted(np.cumsum(nv), i, side="right"))
-    base = R[r][0][..., i - int(np.r_[0, np.cumsum(nv)][r])]
+    base = R[r][0][..., i - int(np.r_[0, np.cumsum(nv)][r])].copy()
     ab = R[r][1]
     mb = automask(R[r][0].mean(-1))
     MM = []
@@ -516,9 +515,12 @@ def subject(s, U, e, T, LAB, G, Ga, seed, log=False):
     keep = ~bad
     X, nm = design(e, nv, mot)
     pin = np.linalg.pinv(X[keep])
+    for D, _ in R:  # spline coefficients of every volume, in place, for the cubic interpolation under each seed
+        for t in range(D.shape[3]):
+            D[..., t] = ndi.spline_filter(D[..., t], 3, output=np.float32)
 
     def maps(seed):
-        Q, _, tm = warps(A, aa, base, ab, mb, T, seed, xyz[near])
+        Q, Q1, tm = warps(A, aa, base, ab, mb, T, seed, xyz[near])
         tick(f"warp {tm}")
         ix = tuple(g[near].T)
         q = np.c_[Q, np.ones(len(Q))].T
@@ -541,8 +543,7 @@ def subject(s, U, e, T, LAB, G, Ga, seed, log=False):
             Yr = np.empty((D.shape[3], len(Q)), np.float32)
             B = np.zeros(G, np.float32)
             for t in range(D.shape[3]):
-                f = ndi.spline_filter(D[..., t], 3, output=np.float32)
-                B[ix] = ndi.map_coordinates(f, ((ia @ M[t]) @ q)[:3], order=3, prefilter=False, mode="constant")
+                B[ix] = ndi.map_coordinates(D[..., t], ((ia @ M[t]) @ q)[:3], order=3, prefilter=False, mode="constant")
                 Yr[t] = (ndi.gaussian_filter(B, sg) / norm_)[ix]
             mu = Yr.mean(0)
             P[at : at + len(Yr)] = np.where(mu > 0, np.clip(100 * Yr / np.where(mu > 0, mu, 1), 0, 200), 0)
@@ -566,6 +567,11 @@ def subject(s, U, e, T, LAB, G, Ga, seed, log=False):
             z = np.zeros(G, np.float32)
             z[ix] = b[k] / np.sqrt(np.maximum(s2 * V[k], 1e-12))
             out["t:" + n] = z
+        # the base volume and the T1 on the grid, to look at the registration
+        for n, v, q1 in (("epi", base, apply(np.linalg.inv(ab), Q)), ("t1", ndi.gaussian_filter(A, 1.0), apply(np.linalg.inv(aa), Q1))):
+            z = np.zeros(G, np.float32)
+            z[ix] = ndi.map_coordinates(v, q1.T, order=1)
+            out[n] = z
         return out, mask, P, ix
 
     out, mask, P, ix = maps(seed)
@@ -579,6 +585,7 @@ def subject(s, U, e, T, LAB, G, Ga, seed, log=False):
         ndi.map_coordinates(tb.astype(float), nib.affines.apply_affine(np.linalg.inv(T[1]), xyz).T, order=1).reshape(G)
         > 0.5
     )
+    dice = lambda k: float(2 * (k & tb2).sum() / (k.sum() + tb2.sum()))
     out.update(
         s=s,
         again=[],
@@ -592,7 +599,7 @@ def subject(s, U, e, T, LAB, G, Ga, seed, log=False):
         cens_mot=float(cm.mean()),
         enorm=float(en.mean()),
         despiked=float(np.mean(dsp)),
-        dice=float(2 * (mask & tb2).sum() / (mask.sum() + tb2.sum())),
+        dice=dice(mask),
         rank=int(np.linalg.matrix_rank(X[keep])),
         ncol=X.shape[1],
         sec=time.time() - t0,
@@ -601,7 +608,7 @@ def subject(s, U, e, T, LAB, G, Ga, seed, log=False):
     del P
     for k in more:
         o2, m2, _, _ = maps(k)
-        out["again"].append({"mask": m2, "prerate#0": o2["prerate#0"], "prerate#1": o2["prerate#1"]})
+        out["again"].append({"mask": m2, "dice": dice(m2), **{n: o2[n] for n in ("prerate#0", "prerate#1", "epi", "t1")}})
     out["sec"] = time.time() - t0
     tick("glm")
     return out
@@ -616,6 +623,74 @@ def ols(Y, C, k):
     df = len(X) - X.shape[1]
     s = np.sqrt((r**2).sum(0) / df * (p @ p.T)[k, k])
     return b[k], b[k] / s, df
+
+
+def found(t, df, pv, mask, touch, mn=100, sign=1):
+    """whether a map has a cluster (NN1) of at least mn voxels with the given sign that shares a voxel with `touch`"""
+    l, n = ndi.label((sign * t > T.isf(pv / 2, df)) & mask)
+    sz = np.bincount(l.ravel(), minlength=n + 1)
+    return any(sz[i] >= mn for i in np.unique(l[touch & mask]) if i)
+
+
+def box(m, pad):
+    w = np.argwhere(m)
+    return tuple(slice(max(a - pad, 0), b + pad + 1) for a, b in zip(w.min(0), w.max(0)))
+
+
+def power_covariate(Y, C, k, effect, mask, touch, factors, n, rng, pv, n_paper=56):
+    """share of n simulated data sets in which a cluster is found in `touch`, for each factor. Each data set is the
+    participants' residuals from the regression on C (all covariates), with participants permuted, plus an effect of
+    covariate k. The effect is a t map of a study of n_paper participants, turned into a slope per SD of the covariate
+    (after the others are regressed out) in units of the residual SD, t / sqrt(n_paper), times the factor. Volumes are
+    cut to a box around `touch`. A standard permutation of residuals (Freedman and Lane), which keeps their spatial form."""
+    X = np.c_[np.ones(len(C)), C - C.mean(0)]
+    df = len(X) - X.shape[1]
+    H = np.linalg.pinv(X)
+    r = (Y - X @ (H @ Y)).astype(np.float32)
+    sd = np.sqrt((r**2).sum(0) / df)
+    r *= np.sqrt(len(X) / df)
+    o = np.delete(X, k, 1)
+    z = X[:, k] - o @ (np.linalg.pinv(o) @ X[:, k])
+    e = np.outer(z / z.std(), effect[mask] / np.sqrt(n_paper) * sd)
+    hit = np.zeros(len(factors))
+    for _ in range(n):
+        q = r[rng.permutation(len(r))]
+        for i, f in enumerate(factors):
+            y = q + f * e
+            b = H @ y
+            s = np.sqrt(((y - X @ b) ** 2).sum(0) / df * (H[k] @ H[k]))
+            hit[i] += found(vol(b[k] / s, mask), df, pv, mask, touch)
+    return hit / n
+
+
+def blob(centre, peak, edge, voxels, shape):
+    """a round effect in t units: `peak` at its centre, falling as a Gaussian to `edge` at the radius of a sphere of that many voxels"""
+    r2 = ((np.indices(shape).T - centre).T ** 2).sum(0)
+    R2 = (3 * voxels / (4 * np.pi)) ** (2 / 3)
+    return peak * np.exp(-r2 / R2 * np.log(peak / edge)), r2 <= R2
+
+
+def power_mean(Y, mask, peak, voxels, factors, n, rng, pv, n_paper=56, sign=-1):
+    """as power_covariate, for a one-sample test: residuals with random signs, plus a round effect at a random voxel of the mask"""
+    df = len(Y) - 1
+    r = (Y - Y.mean(0)).astype(np.float32)
+    sd = np.sqrt((r**2).sum(0) / df)
+    V = np.zeros(mask.shape, int)
+    V[mask] = np.arange(mask.sum())
+    at = np.argwhere(mask)
+    hit = np.zeros(len(factors))
+    for _ in range(n):
+        c = at[rng.integers(len(at))]
+        e, ins = blob(c, peak, T.isf(pv / 2, n_paper - 1), voxels, mask.shape)
+        b = box(ins, 8)
+        m = mask[b]
+        q = r[:, V[b][m]] * rng.choice([-1, 1], len(r))[:, None] * np.sqrt(len(r) / df)
+        s0 = sd[V[b][m]]
+        for i, f in enumerate(factors):
+            y = q + sign * f * e[b][m] / np.sqrt(n_paper) * s0
+            t = y.mean(0) / (y.std(0, ddof=1) / np.sqrt(len(y)))
+            hit[i] += found(vol(t, m), df, pv, m, ins[b], sign=sign)
+    return hit / n
 
 
 def clus(tm, df, pv, mask, Ga, L, names, REG, mn=100, nn=1, sign=0):

@@ -11,9 +11,11 @@ Where each choice comes from (letters are those of the opening comment of claims
   every fitted trial (create_graph and train in models.py), which multiplies it by the number of trials.
 - Streaming error (S) and test (W): one-sided signed-rank test, normal approximation with continuity correction, the form
   that gives the z-values of Table 1.
-- Lab mood ratings are slider values from 72 to 952 with no stated scale. Two readings of "0 to 1": divided by 1000, which
-  puts the task's targets (70 and 955) at the 0.07 and 0.955 of the online task (mturk_preprocessing, cell 7), and
-  (value - 72) / 880, which maps the ends of the slider to 0 and 1.
+- Lab mood ratings are slider values from 72 to 952 with no stated scale (assumption). The paper's mood runs from 0 to 1 (Figure 2B)
+  and Equation 14 has the targets of the task at 0% and 100% of the mood scale. The online tables record a slider from 0 to 1 with
+  targets 0 and 1. The lab equivalent is (value - 72) / 880, which maps the ends of the slider to 0 and 1, and it is used for
+  every claim (LAB). Variant: value / 1000. The deposited preprocessing notebook writes targets of 0.07 and 0.955, the
+  lab task's 70 and 955 divided by 1000, which speaks for it, but no code for the lab ratings is deposited.
 - Mixed models: Equation 17, REML as nlme's default, unstructured random effects.
 """
 
@@ -50,7 +52,13 @@ FIG4 = {
         "cd5882dd2e00549e852627c10c7e5e6ae567f96d2c378598de4f1010ea677a5b",
     ),
 }
-SCALES = {"x/1000": (0.0, 1000.0), "(x-72)/880": (72.0, 880.0)}
+SCALES = {"(x-72)/880": (72.0, 880.0), "x/1000": (0.0, 1000.0)}
+LAB = "(x-72)/880"
+CODE = {  # the paper's deposited modeling notebooks
+    "mturk_preprocessing": ("5f404b04bacde8012233fbb7", "b85ba8d8cb72f663b7903728a97188aa699f782270ecd50dd35968e4793e2994"),
+    "mturk_lta_indiv": ("5f404b04f5791500cfea9ee1", "0e8140e9617be8dead6c83e59cf2b993a2e6032c872327239ef36efd9feb16e0"),
+    "mturk_rutledge_indiv": ("5f404b04bacde80123340c0d", "d09641421cad6d5106d4a594a907fe3e9008c455c4ee55739b4292c57c64b815"),
+}
 
 
 def seed(claim, add=0):
@@ -136,6 +144,24 @@ def online():
             out[sample, n] = pd.read_excel(io.BytesIO(b)) if n.endswith("xlsx") else pd.read_csv(io.BytesIO(b))
         time.sleep(5)
     return out, hashlib.sha256("\n".join(sorted(lines)).encode()).hexdigest()
+
+
+def notebook(name):
+    """the cells of one of the paper's deposited notebooks, checked by sha256"""
+    i, h = CODE[name]
+    b = get(OSF + i)
+    assert hashlib.sha256(b).hexdigest() == h, "the notebook has changed"
+    return json.loads(b)["cells"]
+
+
+def printed_weights(name):
+    """the table of fitted weights a deposited notebook prints, which leaves out the middle rows, indexed by participant number"""
+    for c in notebook(name):
+        for o in c.get("outputs", []):
+            t = "".join(o.get("data", {}).get("text/plain", []))
+            if "gamma" in t and "m_0" in t:
+                L = [x.split() for x in t.splitlines()]
+                return pd.DataFrame({int(x[0]): dict(zip(L[0], map(float, x[1:]))) for x in L[1:] if x and x[0].isdigit()}).T
 
 
 def adults(T):
