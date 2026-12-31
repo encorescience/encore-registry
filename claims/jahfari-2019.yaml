@@ -77,8 +77,10 @@
 #    uses one split (seed 218) and reports the mean over 1000 forests with seeds 1 to 1000. The
 #    number of forests is a precision choice; a smaller number may be used when it is stated.
 # M8 Importance (Methods, ROI Selection and RF Procedure; dummy_added.R): permutation importance on
-#    the out-of-bag samples, not divided by its standard error (scale=F, "in resubmission"). ROIs are
-#    ranked against each other; subject_id and Trial Sign are left out of the ranking.
+#    the out-of-bag samples, not divided by its standard error (scale=F, "in resubmission"; the axes of
+#    Supplementary Figures 3b and 6 are on that scale). The 1000-forest scripts of M7 still divide by it
+#    (scale=T), which is a variant. ROIs are ranked against each other; subject_id and Trial Sign are
+#    left out of the ranking.
 # M9 Delta Value in transfer (Figure 6c legend; Q_diff_forestplot.R): for each trial, the
 #    difference between the end-of-learning Q of its two faces, optimal minus suboptimal; the code
 #    uses the absolute difference.
@@ -88,7 +90,9 @@
 # Details the paper and its code leave open, with the readings its text allows. Each reading is run.
 # O1 Starting Q. Readings: (a) 0.5 for all faces; (b) 0. If the dataset's event files carry the
 #    paper's own trial values (roi.py reads columns Q_chosen, Q_notchosen and RPE from them), (c)
-#    those values.
+#    those values. Between (a) and (b) the paper best supports (a): in the example of Figure 1c (image
+#    read in the manuscript) the first trial has negative feedback and an RPE of about -0.5, where a
+#    start at 0 would give 0.
 # O2 Single-trial BOLD ("averaged normalized beta estimate across voxels in each ROI"; the
 #    preprocessing is in Jahfari et al. 2018). Readings: (a) one GLM with a regressor per trial; (b)
 #    one GLM per trial, with that trial against all others. "Normalized" can be (a) percent signal
@@ -260,7 +264,8 @@ claims:
     and the Discussion that they dampen the response and that the sign is the reverse of the FFA's;
     the figure shows negative weights, which is the sign tested. Reproduced when the course is
     negative and significant at a time point later than the peak of the signed RPE course in the
-    accumbens. Whether any such point lies within 0 to 8 s is reported.
+    accumbens. The paper does not define the tail; "later than that peak" is this file's reading of
+    it. Whether any such point lies within 0 to 8 s is reported.
 - id: fig5b-visual-signed-rpe
   statement: BOLD after feedback in the FFA and OC was modulated by the signed RPE, with stronger
     responses to more positive RPEs.
@@ -622,9 +627,9 @@ claims:
     value: 0.64
     tolerance: 0.064
   criterion: Correlations between the ROI columns of the single-trial matrix of M6, over the pooled
-    trials of the 43 participants, reading O2. The coefficient is not named; Pearson is used, the
-    default of R's cor, which the RF scripts call. Reproduced when all 36 correlations are positive
-    and the four values are within tolerance; partially reproduced when all are positive and
+    trials of the 43 participants, reading O2. The paper does not name the
+    coefficient; it is Pearson's, the default of R's cor, which the figure's script calls
+    (Ranking_correlation.R). Reproduced when all 36 correlations are positive and the four values are within tolerance; partially reproduced when all are positive and
     caudate-putamen, OC-FFA and caudate-preSMA are the three highest, but a value is outside
     tolerance. The good learners' matrix is reported beside it.
 - id: figs4-no-delta-value-correlation
@@ -633,12 +638,45 @@ claims:
   inferred: Stated only in the legend of Supplementary Figure 4 ("note the lack of relationship"), which
     is in the supplement's PDF and not in the text the quote checker reads.
   depends_on:
+  - good-learners-34
   - fig3a-delta-value-by-pair
-  criterion: Correlations of Delta Value (M9) with each ROI column of M6 over pooled trials, for all
-    participants and for good learners, readings O1, O2 and O5. A claim of absence for which the
-    paper names no test and prints only the coefficients, from -0.05 to 0.04. With thousands of
-    pooled trials a p-value would flag coefficients of the printed size, so the size decides.
-    Reproduced when all 18 coefficients lie within the printed range widened to -0.055 to 0.055 (10%
-    of its larger bound), and not reproduced when any lies outside. Delta Value can be (a) optimal
-    minus suboptimal, as in Figure 6c, or (b) chosen minus unchosen, the variable Q.diff of the RF
-    scripts; the figure does not say which.
+  criterion: Pearson correlations of Delta Value with each ROI column of M6 over pooled trials, for all
+    participants and for good learners (M10), readings O1 and O2. Delta Value is here the signed
+    difference between the end-of-learning Q of the chosen and the unchosen face, the column Q.diff that
+    the figure's script correlates (Ranking_correlation.R; Q_diff_forestplot.R labels it Q.chosen minus
+    Q.unchosen). The supplement does not define it for this figure, so optimal minus suboptimal, as in
+    Figure 6c (M9, reading O5), is shown as a variant. A claim of absence for which the paper names no test and
+    prints only the coefficients, from -0.05 to 0.04. With thousands of pooled trials a p-value would
+    flag coefficients of the printed size, so the size decides. Reproduced when all 18 coefficients
+    lie within -0.055 to 0.055 (the larger printed bound widened by 10%, on both sides because the sign
+    carries no claim), and not reproduced when any lies outside.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the supplement with its figures, the main figures in the authors' revised
+    manuscript, and the scripts of both repositories at the commits named above. No data file was opened.
+    Statements, sources, statistics and expected values agree with them; none was changed.
+  - figs4-no-delta-value-correlation, the criterion left open which Delta Value the figure uses. The
+    figure's script (Ranking_correlation.R) correlates Q.diff, chosen minus unchosen, so that is now the
+    main result and optimal minus suboptimal a variant (O5 matters only there). The reason for the symmetric range is given,
+    and good-learners-34 is added under depends_on because the criterion uses that group.
+  - figs4-single-trial-correlations, the source of Pearson's coefficient is now the figure's own script.
+  - O1 (starting Q), added that Figure 1c supports 0.5, since the first RPE after negative feedback is
+    about -0.5. Both readings stay, as the text gives no value.
+  - M8, added that the 1000-forest scripts divide importance by its standard error, unlike the script
+    behind the printed rankings; the scaled version is a variant.
+  - fig5a-accumbens-unsigned-rpe, the rule for "tail" (later than the peak of the signed RPE course) is
+    not in the paper and is now marked as this file's reading.
+  - Not settled, the single-trial BOLD estimates (O2) are described only in Jahfari et al. 2018, which was
+    not available. Every Random Forest claim and both figs4 claims rest on it.
+  - Not settled, the published main figures were not supplied. The 0.38 of
+    fig6c-uncertainty-tracks-delta-value, the full order in fig6d-ranking-good and the timing of the lines in Figure 5 come from the
+    manuscript's figures.
+  - Not settled, how many time points must pass for a course to be significant. M5 takes one or more in 0
+    to 8 s at p < 0.0125, but the published correction does not cover all points sampled at 3 Hz, so
+    the claims of absence can fail by chance.
+  - Not settled, the order of the FFA and the vmPFC in good learners is fragile. In the manuscript's
+    Figure 6d the vmPFC ranks above the FFA once the random variable is added.
