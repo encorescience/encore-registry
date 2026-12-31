@@ -62,8 +62,11 @@
 #    paper seems to use both. The drug effect on KΔ and the Condition (3, 3+2) x Drug effect on K are
 #    the same test, yet the paper prints F = 9.358 for the first and F < 1 for the second. From the
 #    printed means, standard errors and r, (a) gives about 9.3 and (b) about 0.2. The omnibus
-#    Condition x Drug effect may rest on (a) in the same way. Each criterion says which reading it
-#    is judged on.
+#    ANCOVA rests on (a) in the same way. Recomputed from Tables 1 and 2, its Condition x Drug F is
+#    4.46 under (a) and 0.20 under (b), against the printed 4.475, and the smallest p of condition,
+#    drug and their interactions with Ospan is .803 under (a), against the printed "p > .802", while
+#    under (b) the main effect of condition has p < .001. Each criterion says which reading it is
+#    judged on.
 # O3 Denominator of the FA-in error rate. Readings: (a) the number of negative probes at a distractor
 #    location that the person had in that session; (b) 13, as printed; (c) all 25 negative probes of
 #    Condition 3+2. (a) is the plain sense of "error rate" and "only 13 trials". The printed means
@@ -84,7 +87,9 @@
 # - Low Ospan KΔ has SE = .0218 (placebo) and .406 (cabergoline). These cannot both hold with the SE of
 #   .140 printed for their paired difference, so they are not used as tolerances.
 # - "No other effect was significant (p > .802)" cannot cover the main effect of Ospan on K, which has p
-#   near .28 by Tables 1 and 2.
+#   near .28 by Tables 1 and 2. It fits the four other within-subject effects with raw Ospan (O2).
+# - Bonferroni-corrected p < .001 is printed for every pair of conditions. By Tables 1 and 2, Condition 3
+#   against 3+2 has p near .001 before correction and near .003 after it. It is significant either way.
 # - The SEs printed for KΔ (.054, .060) are close to covariate-adjusted ones, not plain SEs of the mean.
 # - The duration of the visual array is missing from the Method.
 #
@@ -252,13 +257,14 @@ claims:
   - ospan-final-sample
   criterion: The paper gives no numbers for d'. d' is z(hit rate) minus z(false alarm rate), its standard
     definition, per person, condition and drug, under the readings of O4 for rates of 0 and 1. "In all
-    respects" is read as the paper's main tests on K, repeated on d' as their own claims describe them,
-    namely the main effects of condition and drug and the Condition x Drug interaction (ANOVA), the
+    respects" does not list the results meant; this file reads it as the main tests on K,
+    repeated on d' as their own claims describe them, namely the main effects of condition and drug and the Condition x Drug interaction (ANOVA), the
     Condition x Drug x Ospan interaction for all three conditions, for 3 against 3+2 and for 3 against
     5 (ANCOVA), and the correlations of Ospan with the 3+2 minus 3 decrement under placebo, under
     cabergoline and for their difference. Reproduced when all nine fall on the side of p = .05 the
     paper reports for K, with the same sign for the correlations; partially reproduced when the
-    three-way interaction for 3 against 3+2 does and at least five others do.
+    three-way interaction for 3 against 3+2 does and at least five others do. Run under each reading of
+    O1.
 - id: omnibus-condition-drug-ospan
   statement: WM span moderates the effect of cabergoline on K across conditions, a significant Condition x
     Drug x Ospan interaction.
@@ -295,13 +301,13 @@ claims:
   - ospan-final-sample
   criterion: The ANCOVA of omnibus-condition-drug-ospan, under both readings of O2. The text says
     normalized Ospan, reading (b), under which this term tests the interaction at the mean Ospan;
-    under (a) it tests it at an Ospan of zero, far outside the data. The reading that gives the printed
-    F is taken as the paper's and the outcome is judged on it, marked as resting on an assumption; if
-    neither gives it, on (b). Reproduced when the Condition x Drug interaction has p < .05 and the
+    under (a) it tests it at an Ospan of zero, far outside the data. The printed F and the printed p >
+    .802 fit only (a), as recomputed from Tables 1 and 2 (O2), so the outcome is judged on (a) and
+    marked as resting on that assumption. Reproduced when the Condition x Drug interaction has p < .05 and the
     main effects of condition and drug and their interactions with Ospan have p >= .05; partially
     reproduced when only the first part holds. The main effect of Ospan is reported and does not
-    decide, as the printed p > .802 cannot include it. The other reading is shown. Run under each
-    reading of O1.
+    decide, as the printed p > .802 cannot include it. Reading (b) is shown and stated in the notes. Run
+    under each reading of O1.
 - id: filtering-condition-drug-ospan
   statement: For Condition 3 against Condition 3+2 (distractor filtering), WM span moderates the effect of
     cabergoline on K, while the Condition x Drug interaction is not significant.
@@ -645,9 +651,10 @@ claims:
     quantity: people with at least one FA-in error under either drug
     value: 20
     tolerance: 0
-  criterion: FA-in errors by M5 in the sample of M1. The count is exact, so its tolerance is zero. The
+  criterion: FA-in errors by M5 in the sample of M1. The count is exact, so its tolerance is zero. An
+    unanswered probe is not a "yes" and does not count as an error, except under reading (b) of O1. The
     number of negative probes at a distractor location per person and session is reported beside the
-    paper's 13.
+    paper's 13. Run under each reading of O1.
 - id: fa-in-no-drug-effect
   statement: The FA-in error rate does not differ between placebo (.171) and cabergoline (.154).
   source: Results, Distractor-location encoding, paragraph 2
@@ -825,3 +832,33 @@ claims:
     table4-fa-in-cabergoline-unique. Reproduced when the change in R squared has p >= .05 in both, not
     reproduced when either has p < .05. The changes are given beside the paper's either way. Run under
     each reading of O1 and O3.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text. The two values the checker does not find (-.243 and -.382) are in the text
+    as the upper bounds of the two confidence intervals. Most of the printed tests on K, KΔ and KΔDD were
+    recomputed from the means, standard errors and correlations of Tables 1 and 2.
+  - omnibus-ancova-condition-by-drug, criterion. It left the scale of Ospan to be chosen from the data by
+    the printed F, and fell back on z-scored Ospan. Tables 1 and 2 settle it. Raw Ospan gives F = 4.46
+    and a smallest other p of .803 (printed 4.475 and > .802); z-scored Ospan gives F = 0.20 and a
+    main effect of condition with p < .001, so the fallback could never have been reproduced. Now
+    judged on raw Ospan, as an assumption, with z-scored Ospan shown.
+  - Header O2. It said the omnibus effect "may" rest on raw Ospan; the recomputed values are now given.
+  - Header, slips. Added which effects the printed p > .802 fits, and that the Bonferroni-corrected p <
+    .001 for Condition 3 against 3+2 does not follow from Tables 1 and 2 (near .003). No criterion
+    changes, as both are below .05.
+  - dprime-same-results, criterion. Said that the list of nine tests is this file's reading of "in all
+    respects", and added the readings of O1, which change the hit and false alarm rates.
+  - fa-in-subsample, criterion. Added how unanswered probes count, under the readings of O1, as the other
+    FA-in claims already did.
+  - Open. The text says normalized Ospan, but the printed drug effect on KΔ and the omnibus Condition x
+    Drug interaction fit only raw Ospan, while the printed F < 1 for filtering fits only z-scored Ospan.
+    Only the authors can say what was run.
+  - Open. The treatment of unanswered trials (O1), the denominator of the FA-in rate (O3), the correction
+    for d' (O4) and the N of the second Meng test (O5) are not stated in the paper. The readings stand.
+  - Open. The standard errors of KΔ in the low Ospan group are misprinted and the right ones are not
+    known, so 10% tolerances stand there.
+  - Open. No PDF or figure image was supplied, so the figures were not seen.
