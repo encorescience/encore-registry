@@ -13,7 +13,7 @@ audiobook recordings of Brodbeck et al. (2022), read from
 | Variance explained by the full model (2.9%, r = 0.25) | Partially reproduced |
 | The first phoneme needs no predictors of its own | Reproduced |
 | Phoneme surprisal improves the model in single words | Reproduced |
-| The surprisal effect lies in the superior temporal gyrus | Partially reproduced (a change to reproduced is proposed) |
+| The surprisal effect lies in the superior temporal gyrus | Reproduced |
 | Cohort entropy does not improve the model in single words | Reproduced |
 | Surprisal explains more than entropy in single words | Reproduced |
 | The outcomes do not depend on the exclusions | Blocked: data missing |
@@ -62,10 +62,11 @@ value dominate it.
 - `single_words.ipynb`: behaviour, maps and response functions for the single words. It took 66 minutes.
 - `single_words_variants.ipynb`: short and long words, and the region of interest without ICA and with
   another edge detector. It took 42 minutes.
-- `continuous_speech.ipynb`: the predictors, timing and maps of the audiobook. It took 40 minutes, in the
-  run before the last revision.
+- `continuous_speech.ipynb`: the predictors, timing and maps of the audiobook. It took 45 minutes.
 - `arithmetic.py`: fixes the instruction set and the number of threads, so that runs on
-  different x86 processors with AVX2 should give the same numbers.
+  different x86 processors with AVX2 should give the same numbers. On an AMD EPYC 9V74, which has AVX-512,
+  the OpenBLAS setting ends in a segmentation fault during signal space separation, so the notebooks do not
+  run there as they are. Without that setting they run, with slightly different numbers.
 - `meg.py`: reads KIT recordings in FIF from OpenNeuro as a stream, cleans them (temporal signal space
   separation, filter, ICA) and builds the source space and inverse operator on the FreeSurfer average
   brain.

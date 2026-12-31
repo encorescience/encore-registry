@@ -4,7 +4,10 @@ The linear algebra library (OpenBLAS), numpy and the compiled fits (numba) each 
 and the choices round differently. The ICA of this entry stops at a slightly different solution for each, and a few of the
 fits on the squared error take another path, which moved results between runs. The settings below give every x86 processor
 with AVX2 the same code, and fix the number of threads. The choice of AVX2 is a standard one: it is what the processors of
-the usual runners share. Worker processes inherit the settings."""
+the usual runners share. Worker processes inherit the settings.
+
+Known problem: on an AMD EPYC 9V74 (with AVX-512) OPENBLAS_CORETYPE="Haswell" ends in a segmentation fault in QR and singular
+value decompositions, here in temporal signal space separation. Without it the code runs there and rounds differently."""
 import os
 import sys
 

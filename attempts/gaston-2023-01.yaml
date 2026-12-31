@@ -120,17 +120,22 @@ outcomes:
     are assumptions, and can move the maxima of maps. The midline regions left out were listed here, as
     the paper names them only in part.
 - claim: fig3a-surprisal-in-stg
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: single_words.ipynb
   output: claim:fig3a-surprisal-in-stg
-  notes: Main reading, 55 of 110 left and 71 of 108 right sources of the superior temporal gyrus are significant
-    (reading a), and the peak of the map, t = 5.71, lies in Heschl's gyrus on the right (reading b), so
-    both hold. Reading a holds in every variant. Reading b holds in four of six; it fails for the 0.6
-    power scale with the l1 norm (precentral, 26 mm away) and for stress kept with squares (middle temporal,
-    11 mm away). The place is a near tie, with a largest t of 5.46 outside these gyri, and it stays in
-    them in 14 of 18 maps made without one participant. The run behind the round 1 revision had the peak
-    in precentral cortex, which is why the outcome was changed to partially reproduced then. That outcome
-    is kept here because no outcome may change in round 2, and the change to reproduced is proposed.
+  notes: Main reading, 55 of 110 left and 71 of 108 right sources of the superior temporal gyrus are
+    significant (reading a), and the peak of the map, t = 5.71, lies in Heschl's gyrus on the right
+    (reading b), so both hold. Reading a holds in every variant. Reading b holds in four of six; it fails
+    for the 0.6 power scale with the l1 norm (precentral, 26 mm away) and for stress kept with squares
+    (middle temporal, 11 mm away), which would be partially reproduced. The place is a near tie, with a
+    largest t of 5.46 outside these gyri, and it stays in them in 14 of 18 maps made without one
+    participant (7 of 18 on squares). The run behind the round 1 revision had the peak in precentral
+    cortex, which is why the outcome was partially reproduced until round 3. The effect is not confined
+    to the superior temporal gyrus, which holds 126 of the 561 significant sources; supramarginal (109),
+    postcentral (97) and precentral (88) cortex hold many of the rest. How the squared error, used in
+    place of the paper's l1 error, affects the peak was not tested. A check outside the notebook, on
+    another processor with its own linear algebra code, kept the peak of the main reading in Heschl's
+    gyrus on the right and moved it in some of the other readings.
   assumed: true
   deviations:
   - Vowel stress stripped (D3 a), linear spectrograms (D4 a) and the l1-norm metric (D5 a) are assumed
@@ -149,15 +154,8 @@ outcomes:
     the paper names them only in part.
   - The ICA stops at a slightly different solution on processors with other instruction sets, and a few
     of the fits on the squared error change with rounding, which can move the place of a near-tied maximum.
-    The module arithmetic.py now fixes the instruction set and the number of threads.
-  proposed:
-    outcome: reproduced
-    reason: In the main reading (stress stripped, linear scale, l1 norm) both parts of the criterion hold.
-      Significant sources lie in the superior temporal gyrus of both hemispheres, and the peak of the
-      map lies in Heschl's gyrus. The outputs reviewed in round 2 and the new run, on fixed arithmetic,
-      agree on this, and the verifier would give reproduced, resting on an assumption. The outcome would
-      rest on the main reading, since the peak lies elsewhere in two of the six readings, and the cell
-      claim:fig3a-surprisal-in-stg shows how near the tie is.
+    The module arithmetic.py now fixes the instruction set and the number of threads. Its OpenBLAS setting
+    crashes on a processor with AVX-512 (AMD EPYC 9V74), where the notebooks do not run as they are.
 - claim: fig3a-entropy-no-improvement
   outcome: reproduced
   notebook: single_words.ipynb
@@ -226,13 +224,11 @@ outcomes:
   notebook: continuous_speech.ipynb
   output: claim:results-predictor-correlation-continuous
   measured: 0.476
-  notes: r = 0.476 with stress stripped and 0.474 with stress kept over 27,810 phonemes, against 0.41
-    +/- 0.041. Words listed in SUBTLEX only give 0.509 and 0.505, and each distinct word once 0.431 and
-    0.435 (within tolerance, but not the claim's phonemes). 195 of 7,129 spoken words are not in SUBTLEX.
-    The same code gives the printed value for the single words, and the phoneme counts match the paper,
-    so the difference lies in the lexicon or its handling of words, which the paper does not describe.
-    The numbers are those of the complete run reviewed in round 2. This notebook was not executed again
-    after the last changes to the helper modules, for time.
+  notes: r = 0.476 with stress stripped and 0.474 with stress kept over 27,810 phonemes, against 0.41 +/-
+    0.041. Words listed in SUBTLEX only give 0.509 and 0.505, and each distinct word once 0.431 and 0.435
+    (within tolerance, but not the claim's phonemes). 195 of 7,129 spoken words are not in SUBTLEX. The
+    same code gives the printed value for the single words, and the phoneme counts match the paper, so
+    the difference lies in the lexicon or its handling of words, which the paper does not describe.
   deviations:
   - The audiobook data were read from OpenNeuro ds007870, snapshot 1.3.4, in place of Dryad doi:10.5061/dryad.nvx0k6dv0,
     whose files need an account. The phoneme counts equal the printed ones.
@@ -382,10 +378,8 @@ outcomes:
   outcome: reproduced
   notebook: continuous_speech.ipynb
   output: claim:fig3d-continuous-surprisal
-  notes: p = 0.0002 one-tailed, largest t = 7.08, and at most 0.0015 in all readings. All 4,096 sign changes
-    of the 12 listeners are used, so no seed enters. The numbers are those of the complete run reviewed
-    in round 2. This notebook was not executed again after the last changes to the helper modules, for
-    time. Listener 01 alone was run again outside the notebook and agreed with it.
+  notes: p = 0.0002 one-tailed, largest t = 7.08, and at most 0.0015 in all readings. All 4,096 sign
+    changes of the 12 listeners are used, so no seed enters.
   deviations:
   - Whole-area maps come from boosting on the squared error; the paper's l1 error at all 3,317 sources
     would take many hours and was not run.
@@ -398,10 +392,8 @@ outcomes:
   outcome: reproduced
   notebook: continuous_speech.ipynb
   output: claim:fig3d-continuous-entropy
-  notes: p = 0.0002 one-tailed, largest t = 9.59, and at most 0.0010 in all readings. All 4,096 sign changes
-    are used. The numbers are those of the complete run reviewed in round 2. This notebook was not executed
-    again after the last changes to the helper modules, for time. Listener 01 alone was run again outside
-    the notebook and agreed with it.
+  notes: p = 0.0002 one-tailed, largest t = 9.59, and at most 0.0010 in all readings. All 4,096 sign
+    changes are used.
   deviations:
   - Whole-area maps come from boosting on the squared error; the paper's l1 error at all 3,317 sources
     would take many hours and was not run.
@@ -414,18 +406,16 @@ outcomes:
   outcome: not_reproduced
   notebook: continuous_speech.ipynb
   output: claim:fig3-continuous-surprisal-entropy-equal
-  notes: Two-tailed p = 0.0278 (one-tailed 0.0139) with surprisal larger at 70 right-hemisphere sources;
-    squares 0.0215. With the 0.6 power scale p = 0.0493 on the l1 norm, just below the threshold, and
-    0.0527 on squares, which would be reproduced. The paper prints 0.720. All 4,096 sign changes are used.
-    In the region of interest surprisal exceeds entropy with p of 0.002 to 0.006 under every reading,
-    scale and error. The numbers are those of the complete run reviewed in round 2. This notebook was
-    not executed again after the last changes to the helper modules, for time. Listener 01 alone was run
-    again outside the notebook and agreed with it.
+  notes: Two-tailed p = 0.0283 (one-tailed 0.0142) with surprisal larger at 67 right-hemisphere sources;
+    squares 0.0215. With the 0.6 power scale p = 0.0503 on the l1 norm and 0.0518 on squares, both just
+    above the threshold, which would be reproduced. In the run reviewed in round 2 the first was 0.0493,
+    just below it. The paper prints 0.720. All 4,096 sign changes are used. In the region of interest
+    surprisal exceeds entropy with p of 0.002 to 0.006 under every reading, scale and error.
   assumed: true
   deviations:
   - Linear spectrograms (D4 a) are assumed, as this paper states no transform. The papers it builds on
-    use the power 0.6. With that scale the outcome depends on the metric, and only squares would give
-    reproduced.
+    use the power 0.6. With that scale p lies at the threshold, just above it on both metrics, which
+    would be reproduced.
   - Whole-area maps come from boosting on the squared error; the paper's l1 error at all 3,317 sources
     would take many hours and was not run.
   - The audiobook data were read from OpenNeuro ds007870, snapshot 1.3.4, in place of Dryad doi:10.5061/dryad.nvx0k6dv0,
@@ -1157,3 +1147,28 @@ verifications:
     outcome: partially_reproduced
     reason: Heschl's gyrus right, supramarginal left (SW [67]).
     response: The shares of the region are corrected to 24% and 22%.
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 3. The one proposed change of outcome, on fig3a-surprisal-in-stg, with the analysis
+    behind it in the executed single_words.ipynb (SW, numbers in brackets are cell indices), the attempt
+    record and the claims file. Nothing else was reviewed and nothing was re-run. The verifier agreed.
+    Report in transcripts/gaston-2023/verifier-3-report.md.
+  results:
+  - claim: fig3a-surprisal-in-stg
+    agrees: true
+    outcome: reproduced
+    reason: In the main reading both parts of the criterion hold (SW [35]). (a) 55 of 110 left and 71 of
+      108 right sources of the superior temporal gyrus are significant. (b) The peak of the map, t =
+      5.71, is in right Heschl's gyrus. The main reading was not chosen to reach this result. The outcome
+      rests on that reading, because (b) fails in two of six. The peak is a near tie. Fixed arithmetic
+      makes the result repeatable, but does not make the location more certain. The effect is not
+      confined to the superior temporal gyrus. The maps use the squared error in fitting, not the paper's
+      l1 error. How it affects the peak is untested.
+    response: Outcome set to reproduced, still resting on an assumption, and the proposal removed. The
+      conclusion, the summary, the README and the notes now say so, with the four limits the verifier
+      listed, including the 7 of 18 maps on squares and the spread of the significant sources beyond the
+      superior temporal gyrus. The re-run could not be completed, because the OpenBLAS setting in
+      arithmetic.py crashes on the processor this revision ran on. The numbers are those of the last
+      complete run, made with the same code before these edits of the text. A run of single_words.ipynb
+      up to this claim without that setting gave the same outcome in the main reading.
