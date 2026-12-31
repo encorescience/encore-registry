@@ -164,34 +164,40 @@ def normals(seed, n):
 
 
 @nb.njit(cache=False)
-def _ks_logp(x, tc, te, ndt, nsim, limit):
+def _ks_logp(x, cc, ce, ndt, limit):
     """log P of the two-sample KS test (MATLAB kstest2's asymptotic formula) between the signed RTs
-    x (sorted, errors negative) and the model's: tc, te are sorted decision times (s) of correct and
-    error trials. `limit`: model trials slower than this are dropped (M2); inf keeps all (M1).
+    x (sorted, errors negative) and the model's: cc[t], ce[t] count the correct and the error trials decided
+    within t steps of DT. `limit`: model trials slower than this are dropped (M2); inf keeps all (M1).
     Returns (log P, model accuracy)."""
-    lim = limit - ndt + 1e-9
-    nc = np.searchsorted(tc, lim, side="right")
-    ne = np.searchsorted(te, lim, side="right")
+    last = len(cc) - 1
+    nc, ne = cc[last], ce[last]
+    if limit < np.inf:
+        t = min(int(np.floor((limit - ndt + 1e-9) / DT)), last)
+        nc, ne = (cc[t], ce[t]) if t >= 0 else (0, 0)
     m = nc + ne
     if m == 0:
         return -np.inf, 0.0
     n = len(x)
     D = 0.0
     for i in range(n):
-        v = x[i]
-        if v < 0:
-            hi = ne - np.searchsorted(te, -v - ndt - 1e-9, side="left")
-            lo = ne - np.searchsorted(te, -v - ndt + 1e-9, side="right")
-            hi, lo = max(hi, 0), max(lo, 0)
+        v = abs(x[i]) - ndt
+        up = min(int(np.floor((v + 1e-9) / DT)), last)        # decisions at or before this RT
+        dn = min(int(np.floor((v - 1e-9) / DT)), last)        # decisions before it
+        if x[i] < 0:
+            hi = max(ne - (ce[dn] if dn >= 0 else 0), 0)
+            lo = max(ne - (ce[up] if up >= 0 else 0), 0)
         else:
-            hi = ne + min(np.searchsorted(tc, v - ndt + 1e-9, side="right"), nc)
-            lo = ne + min(np.searchsorted(tc, v - ndt - 1e-9, side="left"), nc)
+            hi = ne + min(cc[up] if up >= 0 else 0, nc)
+            lo = ne + min(cc[dn] if dn >= 0 else 0, nc)
         D = max(D, abs(hi / m - (i + 1) / n), abs(lo / m - i / n))
     ne_ = n * m / (n + m)
     lam = max((np.sqrt(ne_) + 0.12 + 0.11 / np.sqrt(ne_)) * D, 0.0)
     p = 0.0
     for j in range(1, 102):
-        p += 2 * (-1) ** (j - 1) * np.exp(-2 * lam * lam * j * j)
+        term = np.exp(-2 * lam * lam * j * j)
+        p += 2 * (-1) ** (j - 1) * term
+        if term < 1e-18 * abs(p):                              # too small to change the sum
+            break
     p = min(max(p, 0.0), 1.0)
     return (np.log(p) if p > 0 else -np.inf), nc / m
 
@@ -205,9 +211,8 @@ def _fit_grid(pars, seeds, theta, ndt, X, start, acc, nsim, tmax, limits):
     for p in nb.prange(P):
         st = np.array([seeds[p]], np.uint64)
         lam, k, sig = pars[p]
-        T = np.empty((Q, nsim))
-        C = np.empty((Q, nsim), np.bool_)
         for v in range(4):
+            cc, ce = np.zeros((Q, tmax + 1), np.int64), np.zeros((Q, tmax + 1), np.int64)
             dr = k * (v + 1) * DT
             for i in range(nsim):
                 e, q, t = 0.0, 0, 0
@@ -215,21 +220,20 @@ def _fit_grid(pars, seeds, theta, ndt, X, start, acc, nsim, tmax, limits):
                     e += lam * e * DT + dr + sig * _normal(st)
                     t += 1
                     while q < Q and abs(e) > theta[q]:
-                        T[q, i] = t * DT
-                        C[q, i] = e > 0
+                        (cc if e > 0 else ce)[q, t] += 1
                         q += 1
                 while q < Q:
-                    T[q, i] = tmax * DT
-                    C[q, i] = e > 0
+                    (cc if e > 0 else ce)[q, tmax] += 1
                     q += 1
             for q in range(Q):
-                tc = np.sort(T[q][C[q]])
-                te = np.sort(T[q][~C[q]])
+                for t in range(1, tmax + 1):
+                    cc[q, t] += cc[q, t - 1]
+                    ce[q, t] += ce[q, t - 1]
                 for r in range(R):
                     for s in range(S):
                         x = X[start[s, v]:start[s, v + 1]]
                         for li in range(len(limits)):
-                            lp, am = _ks_logp(x, tc, te, ndt[r], nsim, limits[li])
+                            lp, am = _ks_logp(x, cc[q], ce[q], ndt[r], limits[li])
                             out[p, q, r, s, li] += lp - ((acc[s, v] - am) / 0.1) ** 2
     return out
 
@@ -316,7 +320,7 @@ def simulate_best(B, seed, m, nsim=5000):
 
 # ---------------------------------------------------------------- EEG
 # The files give no electrode names (a finding), and no published channel order was found that fits. LAYOUT
-# is an assumption read from the data. Channels 1 to 20 are taken to be the 10-20 sites in the order with which
+# is an assumption, in part read from the data. Channels 1 to 20 are taken to be the 10-20 sites in the order with which
 # BrainCap orders start. The order commonly given for the 64 channel BrainCap MR (FC1, FC2, CP1,
 # CP2, FC5 ... from channel 21; no source cited) was tried first and fits the correlations less well. Channels 21 to 63 were then named from
 # those correlations (infer_layout), keeping to left and right pairs, so their agreement with infer_layout is not
@@ -677,7 +681,8 @@ def to_ants(im, dtype=np.float32):
 
 def template():
     """MNI152 brain (ICBM 2009a symmetric, shipped with nilearn) at 2 mm, and its brain mask. FSL's own MNI152
-    (6th generation, asymmetric), which the paper used, is another template; the two differ by a few mm."""
+    (6th generation, asymmetric), which the paper used, is another template. How far the two differ is
+    not measured here."""
     from nilearn.datasets import load_mni152_brain_mask, load_mni152_template
     return load_mni152_template(resolution=2), load_mni152_brain_mask(resolution=2)
 
@@ -860,10 +865,10 @@ def subject_glm(files, sub, d, traces, ndt, noisy, reg_seeds=(0,)):
 
     d: trials with a `slow` column; traces: {name: (trial, EPOCH)} with "main" (best electrode) and others
     that replace it under their own name; ndt: {name: s}; noisy: trials flagged by noisy_trials. The main
-    trace enters every model of MODELS. The others do too, except G2, as "<name>:<model>". Noisy trials are
+    trace enters every model of MODELS. The others do too, except G2, as "<name>:<model>". For the name "no late"
+    the trials with a response after RT_LIMIT are left out of all regressors. Noisy trials are
     left out of the EEG and boundary regressors (Methods, EEG data analysis: "We excluded noisy trials"; their
-    onsets stay in the other regressors). Two variants of G1 with the main trace: "noisy kept", and "no late"
-    (responses after RT_LIMIT left out of all regressors). Returns a dict with `maps`
+    onsets stay in the other regressors), but for the variant "noisy kept" of G1 with the main trace. Returns a dict with `maps`
     {model: (beta, variance)} in the MNI brain mask, `roi` {model: mean coefficients in the 8 mm sphere at
     PMFC} (and "<model>_sc", every regressor scaled to height 1), the samplers, the mean EPI in MNI space, the
     registration quality, and series for the
@@ -906,15 +911,14 @@ def subject_glm(files, sub, d, traces, ndt, noisy, reg_seeds=(0,)):
         drop = OFFSET.get(sub, DROPPED)
         todo = []                                                  # (name, regressors, series)
         for name, tr in traces.items():
-            ns = neural_series(dr, tr[k], ndt[name], T, drop, nr)
+            q = early if name == "no late" else np.ones(len(dr), bool)
+            ns = neural_series(dr[q].reset_index(drop=True), tr[k][q], ndt[name], T, drop, nr[q])
             for m, cols in MODELS.items():
                 if name == "main":
                     todo.append((m, cols, ns))
                 elif m != "G2":
                     todo.append((name + ":" + m, cols, ns))
-        dl, tl = dr[early].reset_index(drop=True), traces["main"][k][early]
-        todo += [("noisy kept", MODELS["G1"], neural_series(dr, traces["main"][k], ndt["main"], T, drop)),
-                 ("no late", MODELS["G1"], neural_series(dl, tl, ndt["main"], T, drop, nr[early]))]
+        todo.append(("noisy kept", MODELS["G1"], neural_series(dr, traces["main"][k], ndt["main"], T, drop)))
         for m, cols, ns in todo:
             X, h = design(ns, cols, T, H)
             if m == "G1":
@@ -928,7 +932,7 @@ def subject_glm(files, sub, d, traces, ndt, noisy, reg_seeds=(0,)):
                 inroi.setdefault(m, []).append((b[:, ball], v[:, ball], h[:, None]))
             if ":" in m and kind[0] == "B":
                 continue                                           # coefficients in the sphere are enough
-            i = KEEP.get(kind, [0] if m in ("noisy kept", "no late") else slice(None))
+            i = KEEP.get(kind, [0] if m == "noisy kept" else slice(None))
             acc.setdefault(m, []).append((b[i], v[i], h[i][:, None]))
     maps, roi = {}, {}
     epi, seen = np.nan_to_num(np.stack(epi)), np.isfinite(epi)
@@ -1030,8 +1034,9 @@ def deconvolve(y, T, up=10, ridge=0.1):
 
 
 def subject_ppi(files, sub, d, jobs, noisy):
-    """PPI (Methods, PPI analysis). jobs: {name: (trace, ndt, sampler of each run, roi)}, roi being the seed
-    voxels within the MNI brain mask, taken back to each run's space through the sampler. PSY: boxcar from
+    """PPI (Methods, PPI analysis). jobs: {name: (trace, ndt, sampler of each run, roi, no_late)}, roi being the seed
+    voxels within the MNI brain mask, taken back to each run's space through the sampler, and no_late whether
+    trials with a response after RT_LIMIT are left out. PSY: boxcar from
     onset to response, height VD. Readings (claims file): a, PSY, PHY and their product only; b, with the four
     regressors of the main model (noisy trials left out of its EEG regressor); c, product of the convolved PSY and the measured seed; d, product formed
     after deconvolving the seed. Returns {name: {model: (beta, variance) of the product}}."""
@@ -1043,8 +1048,8 @@ def subject_ppi(files, sub, d, jobs, noisy):
         T = len(y)
         H = highpass_matrix(T)
         f = lambda v: (lambda q: q - q.mean())(H @ (v - v.mean()))
-        k = (d.run == r).values
-        for name, (trace, ndt, S, roi) in jobs.items():
+        for name, (trace, ndt, S, roi, no_late) in jobs.items():
+            k = (d.run == r).values & ~(no_late & (d.rt.values / 1000 > RT_LIMIT))
             w = np.asarray(S[r][0].T @ roi.astype(np.float32)).ravel()
             tot = np.asarray(S[r][0].sum(0)).ravel()
             share = w / np.maximum(tot, 1e-6)           # part of a native voxel's weight that is in the seed
@@ -1094,11 +1099,17 @@ LABELS = {"frontal medial cortex": ("cortex", (25,)), "juxtapositional lobule": 
           "subcallosal cortex": ("cortex", (27,)), "paracingulate gyrus": ("cortex", (28,)),
           "anterior cingulate gyrus": ("cortex", (29,)), "caudate": ("deep", (5, 16)),
           "putamen": ("deep", (6, 17)), "accumbens": ("deep", (11, 21))}
+# More labels of the same two files, used only to say where a cluster lies.
+PLACES = {"superior frontal gyrus": ("cortex", (3,)), "precentral gyrus": ("cortex", (7,)),
+          "juxtapositional lobule": ("cortex", (26,)), "paracingulate gyrus": ("cortex", (28,)),
+          "anterior cingulate gyrus": ("cortex", (29,)), "posterior cingulate gyrus": ("cortex", (30,))}
+TISSUE = {"white matter": ("deep", (1, 12)), "cerebral cortex": ("deep", (2, 13)), "lateral ventricle": ("deep", (3, 14))}
 
 
-def atlas_labels(brain, affine):
+def atlas_labels(brain, affine, labels=LABELS):
     """{label: mask} on the analysis grid. Both grids are 2 mm MNI152 grids and voxels are matched by
-    coordinate. The atlas is in FSL's space and the maps in the ICBM 2009a one, which differ by a few mm."""
+    coordinate. The atlas is in FSL's space and the maps in the ICBM 2009a one, a small mismatch that is not
+    corrected or measured. `labels`: {name: (file, label numbers)}."""
     vol = {}
     ijk = np.argwhere(brain)
     for k, (name, md5) in ATLAS.items():
@@ -1109,7 +1120,7 @@ def atlas_labels(brain, affine):
         ok = ((q >= 0) & (q < im.shape)).all(1)
         vol[k] = np.zeros(brain.shape, int)
         vol[k][tuple(ijk[ok].T)] = np.asarray(im.dataobj).astype(int)[tuple(q[ok].T)]
-    return {n: np.isin(vol[k], ids) for n, (k, ids) in LABELS.items()}
+    return {n: np.isin(vol[k], ids) for n, (k, ids) in labels.items()}
 
 
 def regions(labels, affine):

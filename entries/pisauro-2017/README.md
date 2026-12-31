@@ -42,19 +42,27 @@ paper's reward task and its control EEG experiment are not in it.
 | Build-up in the reward task | Blocked: data missing |
 | pMFC in the reward task | Blocked: data missing |
 
+Three outcomes rest on one of the readings the criterion allows: the cluster of nine electrodes (ten under the other alignment),
+the model parameters (only the leak is within tolerance when slow simulated trials are kept) and the stimulus map (partial with
+demeaned regressors). The pMFC claim fails on position: a weaker medial frontal cluster survives, 10 mm from the printed peak.
+
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 Checks made on the data: trial counts, RT, value difference and accuracy against the times and
 ratings; events files against the EEG events; EEG sampling rate, length and missing values; the order
 of the EEG channels (inferred, not established); the alignment of the EPI images with the template; the clock of BOLD and events in each run; copies among the runs; volumes, voxel
-sizes and headers. Problems found: the first BOLD run of sub-05 is a copy of sub-04's; both runs of
-sub-14 are about 5 s off their events; the EEG channels have no names and two could not be placed; run 2 of sub-20 is cut short.
+sizes and headers. Problems found: the first BOLD file of sub-05 holds sub-04's
+recording, processed or saved differently; both runs of sub-14 are about 5 s off their events; 39 of 44 BOLD headers carry
+an identity matrix as their sform, so software that reads the sform first gets a wrong geometry; the EEG channels have no
+names and two could not be placed; run 2 of sub-20 is cut short; the reward task, the control EEG experiment and the field
+maps are missing; the dataset has one participant more than the paper analyses and does not say which; 172 responses after
+the 1.25 s limit are kept unmarked.
 For run 2 of sub-15 the shared clock could not be established.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/pisauro-2017-01.yaml`](../../attempts/pisauro-2017-01.yaml).
 
-- `reproduce_pisauro_2017.ipynb`: the analysis. It takes about 55 minutes on 4 CPUs, most of it the
+- `reproduce_pisauro_2017.ipynb`: the analysis. It takes about 41 minutes on 4 CPUs, most of it the
   model grids, the registration and the fMRI models.
 - `vbd.py`: loading the files, the sequential sampling model and its grid fit, the EEG measures, and the
   fMRI models (registration, run-level, group and coupling), and the Harvard-Oxford labels, read from
