@@ -60,25 +60,34 @@
 #   Pain-sensitivity score (Methods, Calculation of pain sensitivity): mean of the z-scores of -HPT, CPT
 #   and -MPT, z-scored on Study 1 for all studies. The Methods do not say whether the Study 1 mean and
 #   SD are over all its participants or the 35 kept. qst.py and process_tables.py use the whole table,
-#   before exclusions, with the population SD (ddof 0); this is followed and the 35 kept is a variant.
+#   before exclusions, with the population SD (ddof 0). Supplementary Table 1 agrees, as the mean score
+#   of the 35 kept is 0.008 there and would be 0 if they gave the mean. This is followed and the 35 kept
+#   is a variant. Supplementary Note 1 prints the Study 1 means and SDs (HPT 44.21297 and 2.799718, CPT
+#   14.35385 and 7.595601, log MPT 3.617695 and 0.801178), a check on the score.
 #   Permutation p-values (Methods, mlxtend): scripts/model_diag.py calls mlxtend permutation_test with
 #   method 'approximate', 10000 rounds, seed 0. That function pools the observed and predicted values
 #   and shuffles them together. It is the paper's test; shuffling the pairing only is a variant.
 #
 # Inconsistencies inside the paper, for the author
 #   Motion exclusions in Study 3 are 7 in the Methods and 8 in Supplementary Table 2; 8 gives the 19
-#   analysed. External explained variance is 18% and 17% in the Results and "18-19%" in the Discussion.
-#   Supplementary Table 1 prints ">0.0001" for the Study 1 p-values where the Results print "<". In
-#   Table 1 the depression and state-anxiety columns are identical in every study, so one may be a copy
-#   of the other. The code lists 41 Study 1 time-series files against 39 recruited; Supplementary Table 2
-#   says that cases with incidental findings are not shown.
+#   analysed. External explained variance is 18% and 17% in the Results and "18-19%" in the
+#   Discussion. Supplementary Table 1 prints ">0.0001" for the Study 1 p-values where the Results
+#   print "<". In Table 1 the depression and state-anxiety columns are identical in every study, so
+#   one may be a copy of the other. The largest scores of Studies 1 and 3 are 1.52 and 0.55 in the
+#   Results and 1.53 and 0.56 in Supplementary Table 1. Table 2 gives index 36 to both pThal/Hb and
+#   vThal, so one is probably a misprint. Its 21 connections touch 37 nodes by index (38 if those two
+#   differ), which is 1.14 (1.11) links per node where the Discussion says 1.2. The Methods list 0.1
+#   in the L1/L2 grid where the code's commented exhaustive grid has 1. The code lists 41 Study 1
+#   time-series files against 39 recruited; Supplementary Table 2 says that cases with incidental
+#   findings are not shown.
 schema_version: 2
 paper: doi:10.1038/s41467-019-13785-z
 claims:
 - id: study1-motion-exclusions
   statement: In Study 1, 4 of the 39 participants are excluded for head motion and none for extreme
     pain thresholds, which leaves 35 with low motion (mean FD 0.08 mm, 7.1% of frames scrubbed).
-  source: Methods, fMRI preprocessing, paragraph 4; Supplementary Tables 1 and 2
+  source: Methods, fMRI preprocessing, paragraph 4, and Calculation of pain sensitivity, paragraph 2;
+    Supplementary Tables 1 and 2
   quote: Participants were excluded from further analysis if the mean FD exceeded 0.15 mm, or when more
     then 30% of frames were scrubbed. This resulted in exclusion of 4, 8 and 7 participants in Samples
     1, 2 and 3, respectively
@@ -99,10 +108,11 @@ claims:
     first frame (connectivity.py). A participant is excluded when mean FD exceeds 0.15 mm or more than
     30% of frames have FD above 0.15 mm. The pain-threshold screen of the Methods (Calculation of pain
     sensitivity), with the limits in connectivity.py, should exclude nobody. Reproduced when 4 are
-    excluded for motion and both means are within tolerance; partially reproduced when only the count or
-    only the means agree. The tolerance is 10%, as the SDs in Supplementary Table 1 (0.02 mm and 7.4%)
-    describe the spread between people and not the uncertainty of the means. If the dataset holds a
-    number of participants other than 39, the count is given with that number.
+    excluded for motion, none for pain thresholds, and both means are within tolerance; partially
+    reproduced when only the count or only the means agree. The tolerance is 10%, as the SDs in
+    Supplementary Table 1 (0.02 mm and 7.4%) describe the spread between people and not the uncertainty
+    of the means. If the dataset holds a number of participants other than 39, the count is given with
+    that number.
 - id: study1-pain-sensitivity-range
   statement: The composite pain-sensitivity score of the 35 Study 1 participants ranges from -1.45 to
     1.52, with a robust range (5th to 95th percentile) of 2.57.
@@ -126,11 +136,12 @@ claims:
     unit: a.u.
   criterion: Score as in the Methods, Calculation of pain sensitivity (mean of the z-scores of -HPT, CPT
     and -MPT; HPT and CPT the mean of the last five of six measurements, MPT the log-transformed
-    geometric mean, natural log in qst.py), for the 35 participants kept. The Methods leave open which
-    Study 1 participants give the mean and SD. The readings are (a) all with thresholds, before
-    exclusions, with ddof 0, as process_tables.py does; (b) the 35 kept. Reproduced when all three
-    values are within tolerance under one reading. The percentile interpolation is not given and the
-    usual linear one is a standard choice.
+    geometric mean, natural log in qst.py), for the 35 participants kept. The Methods do not say which
+    Study 1 participants give the mean and SD. They are all with thresholds, before exclusions, with
+    ddof 0, as in process_tables.py; the mean of 0.008 over the 35 kept (Supplementary Table 1) rules
+    out the 35 themselves, which would give 0 and are shown as a variant. Reproduced when all three
+    values are within tolerance. The percentile interpolation is not given and the usual linear one is a
+    standard choice.
 - id: fig2b-internal-validation
   statement: In Study 1, resting-state connectivity predicts the pain sensitivity of left-out
     participants, with MSE 0.32, 39% explained variance and a correlation of 0.63 between predicted and
@@ -157,6 +168,12 @@ claims:
     test: Pearson correlation
     statistic: r = 0.63
     p: 0.00006
+    n: 35 participants
+  - about: mean absolute error (Supplementary Table 1, which prints the bound as ">0.0001")
+    test: permutation test (mlxtend)
+    statistic: MAE = 0.271
+    p: 0.0001
+    p_relation: "<"
     n: 35 participants
   depends_on:
   - study1-motion-exclusions
@@ -185,13 +202,14 @@ claims:
     each left-out participant (scripts/predict.py, evaluate_crossval_prediction). So scaling and feature
     selection are inside the loop, while the choice of hyperparameters is not. The Methods call the grid
     search itself the internal validation, which agrees with the code. A nested search, which model.py
-    offers and train_model.py switches off, is shown as a variant. Explained variance has two readings,
-    (a) 1 - MSE / mean squared deviation of the observed scores from their mean, as model.py prints
-    first; (b) scikit-learn's explained_variance_score, which it also prints. p-values from the mlxtend
-    test of the header, with -MSE, -MAE and r as statistics. Reproduced when MSE, explained variance and
-    r are within tolerance and the permutation p-values of MSE and r are below 0.05; partially
-    reproduced when both p-values are below 0.05 with r positive but a value is out of tolerance; not
-    reproduced otherwise. MAE is reported beside them.
+    offers and train_model.py switches off, is shown as a variant. If the grid search selects other
+    values than the paper's, the result at the paper's values is shown as a variant too. Explained
+    variance has two readings, (a) 1 - MSE / mean squared deviation of the observed scores from their
+    mean, as model.py prints first; (b) scikit-learn's explained_variance_score, which it also prints.
+    p-values from the mlxtend test of the header, with -MSE, -MAE and r as statistics. Reproduced when
+    MSE, explained variance and r are within tolerance and the permutation p-values of MSE and r are
+    below 0.05; partially reproduced when both p-values are below 0.05 with r positive but a value is
+    out of tolerance; not reproduced otherwise. MAE is reported beside them.
 - id: study1-optimal-hyperparameters
   statement: The leave-one-out grid search in Study 1 selects K = 25 features, an L1/L2 ratio of 0.999
     and alpha = 0.005.
@@ -215,7 +233,8 @@ claims:
     (Methods; model.py). Grid of the Methods, K from 10 to 200 in steps of 5, L1/L2 ratio 0.1, 0.5, 0.7,
     0.9, 0.95, 0.99, 0.999, alpha 0.001, 0.005, 0.01, 0.05, 0.1, 0.5. The code's default is a shorter
     grid (K of 20, 25, 30, 35, 40, 45, 50, 60, 70 or 80, ratio 0.999 only), described there as for fast
-    recalculation, and is a variant. The ratio and alpha are points of a grid, so their tolerance is 0.
+    recalculation, and is a variant, as is its commented exhaustive grid, which has a ratio of 1 where
+    the Methods have 0.1. The ratio and alpha are points of a grid, so their tolerance is 0.
     Reproduced when all three are selected; partially reproduced when the ratio is 0.99 or more and
     either K or alpha is the paper's. The cross-validated MSE at the paper's values is reported beside
     the best.
@@ -369,9 +388,9 @@ claims:
     value: -0.086
     tolerance: 0.082
   criterion: Coefficient of this feature in the model of rpn-21-connections. Reproduced when it is
-    negative and within tolerance, the distance to the nearer bound of the paper's 95% bootstrap interval;
-    partially reproduced when another connection of the mean grey-matter signal has a non-zero weight;
-    not reproduced when none has.
+    negative and within tolerance, the distance to the nearer bound of the paper's 95% bootstrap
+    interval; partially reproduced when another connection of the mean grey-matter signal has a non-zero
+    weight; not reproduced when none has.
 - id: supp-table4-bootstrap-weights
   statement: In a bootstrap conditional on feature selection, 16 of the 21 connections, those with the
     largest absolute weights, have an uncorrected p below 0.05, and the five weakest have not.
@@ -384,12 +403,12 @@ claims:
     value: 16
     tolerance: 1.6
     unit: connections
-  criterion: Methods, 10000 samples of 35 participants with replacement, connectivity and score resampled
-    together, the model with the optimal hyperparameters fitted to each. As in bootstrap_learning.py,
-    the features are fixed to the 25 of the original fit, and scaling and elastic net are refitted. The
-    p-value of a connection is 1 minus the share of its non-zero bootstrap weights with the sign of the
-    original weight, one-sided and uncorrected. The interval is the 2.5th to 97.5th percentile of the
-    non-zero weights. The code sets no seed; any fixed seed is a standard choice.
+  criterion: Methods, 10000 samples of 35 participants with replacement, connectivity and score
+    resampled together, the model with the optimal hyperparameters fitted to each. As in
+    bootstrap_learning.py, the features are fixed to the 25 of the original fit, and scaling and elastic
+    net are refitted. The p-value of a connection is 1 minus the share of its non-zero bootstrap weights
+    with the sign of the original weight, one-sided and uncorrected. The interval is the 2.5th to 97.5th
+    percentile of the non-zero weights. The code sets no seed; any fixed seed is a standard choice.
 - id: rpn-links-per-node
   statement: The predictive network is sparse, with 1.2 links per predictive node on average.
   source: Discussion, paragraph on the sparsity of the predictive network ("The identified predictive
@@ -403,10 +422,10 @@ claims:
     value: 1.2
     tolerance: 0.12
     unit: links
-  criterion: In the model of rpn-21-connections, twice the number of non-zero connections over the number
-    of distinct nodes they touch, the mean grey-matter signal included. The paper does not say whether
-    that signal counts as a node; leaving it out is a second reading. Reproduced when one is within
-    tolerance.
+  criterion: In the model of rpn-21-connections, twice the number of non-zero connections over the
+    number of distinct nodes they touch, the mean grey-matter signal included. The paper does not say
+    whether that signal counts as a node; leaving it out is a second reading. Reproduced when one is
+    within tolerance.
 - id: fig3-key-nodes
   statement: The nodes of the RPN-signature include regions commonly associated with pain (PO/SII,
     posterior putamen, SI, dlPFC, habenula, pgACC and anterior insula), while the posterior insula is
@@ -418,13 +437,15 @@ claims:
     the predictive pattern
   depends_on:
   - rpn-21-connections
-  criterion: Nodes with a non-zero connection in the model of rpn-21-connections, by MIST 122 index. From
-    Table 2, PO/pSTG is 119, pPut 25, SI the postcentral regions 102 and 116, habenula 36, pgACC 115 and
-    anterior insula 12. The paper does not say which node is the dlPFC; the readings are its middle
-    frontal regions, (a) R aMFG 58 or (b) L vMFG 105. Reproduced when all seven regions have a
-    connection (either index for SI and for dlPFC) and no parcel whose MIST label names the posterior
-    insula has one; partially reproduced for four to six of the seven; not reproduced below four. That
-    these regions are associated with pain comes from the literature and is not tested.
+  criterion: Nodes with a non-zero connection in the model of rpn-21-connections, by MIST 122 index.
+    From Table 2, PO/pSTG is 119, pPut 25, SI the postcentral regions 102 and 116, habenula 36, pgACC
+    115 and anterior insula 12. Table 2 also gives index 36 to vThal, so the MIST label of 36 is checked
+    and, if it is not the habenula, the pThal/Hb parcel is found by its label. The paper does not say
+    which node is the dlPFC; the readings are its middle frontal regions, (a) R aMFG 58 or (b) L vMFG
+    105. Reproduced when all seven regions have a connection (either index for SI and for dlPFC) and no
+    parcel whose MIST label names the posterior insula has one; partially reproduced for four to six of
+    the seven; not reproduced below four. That these regions are associated with pain comes from the
+    literature and is not tested.
 - id: table1-study1-no-confounds
   statement: In Study 1 the predicted pain-sensitivity score is not significantly associated with any
     imaging, demographic, psychological, detection-threshold, T50 or MR spectroscopy variable.
@@ -467,7 +488,7 @@ claims:
     test: permutation-based linear model
     statistic: R2 = 0.26
     p: 0.107
-    n: Study 1, 35 participants after exclusions
+    n: women of Study 1 with a recorded day; number not stated
   - about: alcohol consumption against the predicted score
     test: permutation-based linear model
     statistic: R2 = 0.027
@@ -537,14 +558,16 @@ claims:
     number of permutations is not stated for this test and 10000, as elsewhere in the code, is a
     standard choice. model_diag.py computes the parametric p of the same regression (scipy linregress)
     in place of a permutation p; this is a variant. Education enters as the ordered code and sex as 0 or
-    1, as in the code. Day of menses covers the women with a value. GABA and GLX are the means over
+    1, as in the code. CDT and WDT enter as the log of the mean threshold (CDT_log_mean and WDT_log_mean
+    in the code; the Methods name no transform). Day of menses is counted on the MRI day (Table 1,
+    legend) and covers the women with a value. GABA and GLX are the means over
     pain-processing regions of reference 8 (Glx_mean and GABA_mean in the code). Mean FD, named in the
     Methods but not in the table, is reported beside them. A variable the dataset lacks is listed as not
     tested.
 - id: table1-study1-largest-effects
-  statement: In Study 1 the largest, though not significant, associations of the predicted score are with
-    the day of the menstrual cycle (R2 = 0.26) and with glutamate/glutamine levels in pain-processing
-    regions (R2 = 0.09).
+  statement: In Study 1 the predicted score has considerable, though not significant, associations with
+    the number of days since the first day of menses (R2 = 0.26) and with glutamate/glutamine levels in
+    pain-processing regions (R2 = 0.09).
   source: Results, Potential confounds and specificity to pain sensitivity, paragraph 2; Table 1
   quote: 'Effect size was, however, considerable for ... number of days from the first day of menses
     (Study 1: R 2 = 0.26, p = 0.11 ... and with Glutamate/Glutamine levels in pain-processing regions
@@ -570,8 +593,9 @@ claims:
     value: 0.089
     tolerance: 0.0089
   criterion: R2 of the regressions of table1-study1-no-confounds. Reproduced when both are within
-    tolerance; partially reproduced when one is, or when both are 0.09 or more, the paper's bound for a
-    medium effect (Table 1, legend). The paper does not say whether women using hormonal contraceptives
+    tolerance; partially reproduced when one is, or when both are 0.09 or more after rounding to two
+    decimals, the paper's bound for a medium effect (Table 1, legend), which its own 0.089 meets only
+    when rounded. The paper does not say whether women using hormonal contraceptives
     are included; the readings are (a) all women with a day recorded; (b) only those not using
     contraceptives.
 - id: fig2c-external-validation-study2
@@ -625,14 +649,16 @@ claims:
     value: 0.553
     tolerance: 0.055
     unit: a.u.
-  criterion: The Study 1 model, scaling included, applied unchanged to the connectivity of the 37 Study 2
-    participants kept, against scores z-scored on Study 1 (Methods). The Methods do not define explained
-    variance and the code prints two forms. The readings are (a) 1 - MSE / mean squared deviation of the
-    observed scores from the Study 1 mean, as model.py prints first; (b) scikit-learn's
-    explained_variance_score; (c) as (a) from the Study 2 mean. p-values from the mlxtend test of the
-    header. Reproduced when MSE, r and explained variance under one reading are within tolerance and the
-    p-values of MSE and r are below 0.05; partially reproduced when both p-values are below 0.05 with r
-    positive but a value is out of tolerance.
+  criterion: The Study 1 model, scaling included, applied unchanged to the connectivity of the 37 Study
+    2 participants kept, against scores z-scored on Study 1 (Methods). The Methods do not define
+    explained variance and the code prints two forms. It is scikit-learn's explained_variance_score, the
+    second form model.py prints, as the paper's own numbers rule out the others. With the MSE, mean and
+    SD of Supplementary Table 1, 1 - MSE / mean squared deviation of the observed scores is 22 to 27%
+    about the Study 1 mean (the form model.py prints first) and 13 to 17.5% about the Study 2 mean, and
+    not 18.1%. Both are shown as variants. p-values from the mlxtend test of the header. Reproduced when
+    MSE, r and explained variance are within tolerance and the p-values of MSE and r are below 0.05;
+    partially reproduced when both p-values are below 0.05 with r positive but a value is out of
+    tolerance.
 - id: fig2d-external-validation-study3
   statement: The model trained on Study 1 predicts pain sensitivity in the independent Study 3, with MSE
     0.17, 17% explained variance and r = 0.47.
@@ -683,12 +709,15 @@ claims:
     value: 0.248
     tolerance: 0.025
     unit: a.u.
-  criterion: As fig2c-external-validation-study2, on the 19 Study 3 participants kept. The code subtracts
-    the Study 3 mean from the observed scores before computing the errors and their p-values (predict.py
-    and model_diag.py), which the paper does not mention. The readings are (a) observed scores as the
-    Methods define them; (b) observed scores centred on the Study 3 mean, as in the code. They cannot
-    change r. Each is combined with the readings of explained variance of fig2c-external-validation-
-    study2. Same rule for the outcome; the notes say whether a match needs the centring.
+  criterion: As fig2c-external-validation-study2, on the 19 Study 3 participants kept. The code
+    subtracts the Study 3 mean from the observed scores before computing the errors and their p-values
+    (predict.py and model_diag.py), which the paper does not mention. The readings are (a) observed
+    scores as the Methods define them; (b) observed scores centred on the Study 3 mean, as in the code.
+    They change neither r nor scikit-learn's explained_variance_score. Explained variance is that score,
+    as in fig2c-external-validation-study2. 1 - MSE / mean squared deviation about the Study 3 mean also
+    fits the rounded values of Supplementary Table 1 (11 to 20%) and is a second reading; about the
+    Study 1 mean, without centring, it would be 56 to 59% and is a variant. Same rule for the outcome;
+    the notes say whether a match needs the centring.
 - id: studies23-pain-sensitivity-range
   statement: Pain-sensitivity scores range from -1.82 to 1.57 in Study 2 and from -1.2 to 0.55 in Study 3,
     with robust ranges of 2.3 and 1.43.
@@ -727,8 +756,8 @@ claims:
     Calculation of pain sensitivity). The Methods take the mechanical threshold over five ascending and
     five descending runs, while process_tables.py leaves out the first pair and uses the other four, and
     sets negative cold readings to -0.1 degC. The Methods are followed and the code's choice is a
-    variant. The Study 1 mean and SD have the two readings of study1-pain-sensitivity-range. Reproduced
-    when all six values are within tolerance under one reading; partially reproduced when the three
+    variant. The Study 1 mean and SD are those of study1-pain-sensitivity-range. Reproduced
+    when all six values are within tolerance; partially reproduced when the three
     values of one study are.
 - id: table1-study2-no-confounds
   statement: In Study 2 the predicted score is not significantly associated with any confounder variable.
@@ -786,7 +815,7 @@ claims:
     test: permutation-based linear model
     statistic: R2 = 0.11
     p: 0.173
-    n: Study 2, 37 participants after exclusions
+    n: women of Study 2 with a recorded day; number not stated
   - about: alcohol consumption against the predicted score
     test: permutation-based linear model
     statistic: R2 = 0.000
@@ -920,7 +949,7 @@ claims:
     test: permutation-based linear model
     statistic: R2 = 0.33
     p: 0.078
-    n: Study 3, 19 participants after exclusions
+    n: women of Study 3 with a recorded day; number not stated
   - about: pain catastrophising (PCS) against the predicted score
     test: permutation-based linear model
     statistic: R2 = 0.012
@@ -1033,6 +1062,10 @@ claims:
   - quantity: R2 with the MRI to QST delay, Study 2
     value: 0.099
     tolerance: 0.0099
+  criterion: R2 of the regressions of table1-study2-no-confounds and table1-study3-no-confounds.
+    Reproduced when all four are within tolerance; partially reproduced when some are, or when all four
+    are 0.08 or more, the smallest the paper calls considerable (Results). Women using hormonal
+    contraceptives have the two readings of table1-study1-largest-effects.
 - id: suppfig6-threshold-correlations
   statement: Over the three studies, the pain thresholds are moderately consistent with each other
     (McDonald's omega 0.62), with significant correlations of HPT with CPT (-0.51) and of HPT with MPT
@@ -1076,11 +1109,14 @@ claims:
     tolerance: 0.026
   criterion: As in Supplementary Note 1, participants kept after exclusions in the three studies pooled
     (91, less any with a missing value). Pearson correlations of HPT, CPT and log MPT, with one-sided
-    mlxtend permutation tests in the direction coded there, 10000 rounds, seed 0; omega total from
-    omega() of the R package psych with its defaults. Reproduced when the HPT with CPT and HPT with MPT
-    correlations have p < 0.05, CPT with MPT does not, and the values are within tolerance; partially
-    reproduced when the pattern of significance holds and a value is out of tolerance. Studies 2 and 3
-    come from outside the dataset (see the claims on them for where). Study 1 alone is a variant.
+    mlxtend permutation tests in the direction coded there, 10000 rounds, seed 0. For the mean absolute
+    correlation the note shuffles HPT and CPT together and keeps MPT fixed; its printed run has 1000
+    rounds, and its text says p < 0.001 where the legend of Supplementary Figure 6 has p < 0.0001. Omega
+    total from omega() of the R package psych with its defaults. Reproduced when the HPT with CPT and
+    HPT with MPT correlations have p < 0.05, CPT with MPT does not, and the values are within tolerance;
+    partially reproduced when the pattern of significance holds and a value is out of tolerance. Studies
+    2 and 3 come from outside the dataset (see the claims on them for where). Study 1 alone is a
+    variant.
 - id: suppfig8-shared-component
   statement: A component shared by all three pain modalities shapes the pain thresholds; the mechanical
     threshold loads significantly on the first principal component, which the thermal thresholds drive.
@@ -1112,7 +1148,9 @@ claims:
     share of permuted loadings above the observed one. Reproduced when p < 0.05 and the loadings are
     within tolerance; partially reproduced when p < 0.05 only. The paper's p is at the threshold (0.049,
     and 0.05 in the printed run of 1000), so the p is given to three decimals. The first component is
-    given the sign that makes the HPT loading positive, as the sign of a component is arbitrary.
+    given the sign that makes the HPT loading positive, in the data and in each permutation, as the sign
+    of a component is arbitrary. This is a choice made here; the note keeps the sign scikit-learn
+    returns, which is shown as a variant.
 - id: suppfig10-composite-captures-shared-component
   statement: The composite pain-sensitivity score captures the shared component; it correlates with the
     first principal component of the thresholds (0.93) and with each of the three thresholds.
@@ -1157,9 +1195,10 @@ claims:
   - quantity: r of the composite score with MPT
     value: -0.64
     tolerance: 0.064
-  criterion: Pooled sample and first component of suppfig8-shared-component; one-sided mlxtend permutation
-    tests, 10000 rounds, seed 0 (Supplementary Note 1). Reproduced when all four have p < 0.05 and are
-    within tolerance; partially reproduced when all four have p < 0.05 with the signs given.
+  criterion: Pooled sample and first component of suppfig8-shared-component; one-sided mlxtend
+    permutation tests, 10000 rounds, seed 0 (Supplementary Note 1). Reproduced when all four have p <
+    0.05 and are within tolerance; partially reproduced when all four have p < 0.05 with the signs
+    given.
 - id: suppfig11-12-prediction-by-modality
   statement: The predicted score is robust to which pain thresholds make up the composite; over the three
     studies it correlates with each two-modality composite (0.40 to 0.46) and with each single threshold
@@ -1223,11 +1262,12 @@ claims:
     value: -0.24
     tolerance: 0.024
   criterion: Pooled participants kept after exclusions (Supplementary Note 1), with left-out predictions
-    for Study 1 (predict.py writes them to the table the note loads) and external predictions for Studies
-    2 and 3. Two-modality composites are the mean of two z-scores with the Study 1 means and SDs printed
-    in the note (HPT 44.21297 and 2.799718, CPT 14.35385 and 7.595601, log MPT 3.617695 and 0.801178).
-    One-sided mlxtend permutation tests, 10000 rounds, seed 0. Reproduced when all six have p < 0.05 and
-    are within tolerance; partially reproduced when all six have p < 0.05 with the signs given.
+    for Study 1 (predict.py writes them to the table the note loads) and external predictions for
+    Studies 2 and 3. Two-modality composites are the mean of two z-scores with the Study 1 means and SDs
+    printed in the note (HPT 44.21297 and 2.799718, CPT 14.35385 and 7.595601, log MPT 3.617695 and
+    0.801178). One-sided mlxtend permutation tests, 10000 rounds, seed 0. Reproduced when all six have p
+    < 0.05 and are within tolerance; partially reproduced when all six have p < 0.05 with the signs
+    given.
 - id: suppfig13-no-modality-bias
   statement: The predicted score shows no bias against any pain modality; its correlation with each single
     threshold is no weaker than expected from its correlation with the composite score.
@@ -1289,10 +1329,39 @@ claims:
     quantity: largest number dropped with a mean correlation above 0.206
     value: 19
     tolerance: 1.9
-  criterion: As in Supplementary Note 2, model and pooled sample of suppfig14-robust-to-noise. For 0 to 21
-    dropped, 50 random draws each (seed 0), and the mean correlation of predicted and observed scores
+  criterion: As in Supplementary Note 2, model and pooled sample of suppfig14-robust-to-noise. For 0 to
+    21 dropped, 50 random draws each (seed 0), and the mean correlation of predicted and observed scores
     against 0.206, the r the note gives for p = 0.05. The text speaks of regions with their time course
-    set to zero, while the code printed in the note sets to zero the values of randomly chosen predictive
-    connections, of which there are 21. The readings are (a) regions; (b) connections, as in the code.
-    Reproduced when, under one reading, the mean stays above 0.206 for every number up to one within
-    tolerance of 19 and is lower at 19 dropped than at none.
+    set to zero, while the code printed in the note sets to zero the values of randomly chosen
+    predictive connections, of which there are 21. The readings are (a) regions, drawn from those with a
+    non-zero connection ("RPN-regions" in the note); (b) connections, as in the code. Reproduced when,
+    under one reading, the mean stays above 0.206 for every number up to one within tolerance of 19 and
+    is lower at 19 dropped than at none.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Read against the main text, the Supplementary Information PDF (its text, and the images of Supplementary Figures 14 and 15) and the scripts of both repositories at the commits the header names; no data or result file was opened. With the main text alone the checker reports 18 problems, all values printed only in the supplement; with the supplement's text added it reports none.
+  - Header and study1-pain-sensitivity-range, studies23-pain-sensitivity-range. The 35 kept were a second reading for the mean and SD of the z-scores in the criteria but a variant in the header. Now a variant throughout, because Supplementary Table 1 gives the 35 a mean score of 0.008, which would be 0 if they set the mean. The means and SDs printed in Supplementary Note 1 are added as a check.
+  - Header, inconsistencies. Added the 1.52 and 1.53, and 0.55 and 0.56, maxima; index 36 given to two regions in Table 2; the 1.14 links per node Table 2 gives against 1.2 in the Discussion; and the ratio grid that differs between Methods and code.
+  - study1-motion-exclusions. The source lacked the passage that says no Study 1 participant was excluded for pain thresholds; added, and the rule for the outcome now includes it, as the statement does.
+  - fig2b-internal-validation. Added the permutation p of the mean absolute error (Supplementary Table 1), which the claims on Studies 2 and 3 already had, and a variant at the paper's hyperparameters.
+  - study1-optimal-hyperparameters. Added the code's commented exhaustive grid as a variant; it has a ratio of 1 where the Methods have 0.1.
+  - fig3-key-nodes. Index 36 is printed for both pThal/Hb and vThal, so the habenula parcel is to be confirmed by its MIST label.
+  - table1-study1-no-confounds, table1-study2-no-confounds, table1-study3-no-confounds. The n of the menses rows said all participants; it is the women with a recorded day. In the first, added that CDT and WDT are log-transformed (code) and that the day is counted on the MRI day (Table 1 legend).
+  - table1-study1-largest-effects. "The largest" is not what the quoted sentence says; now "considerable". The partial rule asked for 0.09 or more, which the paper's own 0.089 fails; it now applies after rounding to two decimals.
+  - fig2c-external-validation-study2. Two of three readings of explained variance cannot give the paper's 18.1% with the MSE, mean and SD of Supplementary Table 1 (they give 22 to 27% and 13 to 17.5%), so they are now variants and scikit-learn's explained_variance_score is the measure.
+  - fig2d-external-validation-study3. Same correction; the form about the Study 3 mean fits the rounded values and stays a reading. Said that centring changes neither r nor explained_variance_score.
+  - table1-studies23-largest-effects. Had no criterion; added one that says when it is partially reproduced. The bound of 0.08 is the smallest effect the Results call considerable.
+  - suppfig6-threshold-correlations. Added how the mean absolute correlation is permuted, and that the note prints 1000 rounds and two different bounds for its p.
+  - suppfig8-shared-component. Marked the sign rule for the component as a choice made here, with the note's own handling as a variant.
+  - suppfig15-robust-to-dropout. Said which regions the first reading draws from (the note's "RPN-regions").
+  - Not settled, the paper gives only ds001900 for its raw images. ds002609 (Study 2), named under `where` in the claims on Study 2, is not in the paper; if it is the authors' deposit, the paper should be listed on it in papers/datasets/spisak-2020.yaml.
+  - Not settled, fig2d-external-validation-study3, the paper does not say that Study 3 scores were centred on their own mean before the errors were computed, as the code does. Both readings stay.
+  - Not settled, the Methods say 6 CompCor components and the code takes 5; the Methods are followed, and the features and the selected connections may depend on it.
+  - Not settled, rpn-four-strongest-half-of-variance, the paper does not define the share; three readings stay, and the third follows from the weights alone.
+  - Not settled, fig3-key-nodes, the paper does not say which region is the dlPFC.
+  - Not settled, table1-study1-largest-effects, the number of women with a recorded day, and whether those using contraceptives are among them, is not stated.
+  - Not settled, the Source Data file and the images of the main figures were not supplied, so Figures 2 and 3 were checked through their legends and the text only.
