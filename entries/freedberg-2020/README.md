@@ -32,6 +32,13 @@ written that discards the strongest effects, whose p-values sum to almost nothin
 shows every result with the usual sum of the test statistic, which is much closer to the paper's
 figures. The authors would have to say which one they used.
 
+A second open detail is which rules of tesa_compselect ran in the first round of ICA. A reader was asked
+and left the claims file as it was, with all the default rules. The Methods and the example script of
+TESA fit the pulse rule alone better. With it four outcomes would differ, two in each direction: the sham
+amplitudes would be reproduced, similarity before 80 ms and the M1 to DLPFC onset partially reproduced,
+and the drop at 136 ms partially reproduced in the main combination. The notebook shows every claim under
+both, and the outcomes in the table stay on the claims file's readings.
+
 Checks made on the data: counts of participants, recordings and pulses; the delay from marker to
 pulse; the side of the head where the coil's artifact is largest, for each site; duplicated
 recordings; channel names; electrodes at the amplifier's limit.

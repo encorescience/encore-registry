@@ -249,7 +249,12 @@ def clean(X):
     The second round is returned as components, not yet rejected, because everything after it is
     linear: each reading of O5 is a choice of the components kept. 'rules' has the default rules of
     tesa_compselect in round 1, as O5 (a) and (b) have it. 'pulse' has only its rule for TMS-evoked
-    muscle there, since the paper says round 1 was "to remove large pulse-related artifacts".
+    muscle there. Methods, Data preprocessing: "The first round of ICA included an automated artifact
+    detection algorithm (tesa_compselect) [12] to remove large pulse-related artifacts. The second round
+    was performed to eliminate small artifacts not rejected during the first round." The example
+    script of TESA (example_script_from_manual.m at commit d9d088ee0c6a, steps 13 and 18) does the same:
+    only 'tmsMuscle' is on in its first round, and every rule in its second. A reader left O5 as
+    written (questions/freedberg-2020.yaml), so 'pulse' is shown for every claim and decides none.
     """
     k, z = bad_channels(X)
     good = np.flatnonzero(~(np.abs(z) > KURT))
@@ -509,7 +514,7 @@ def zeros(a, P):
     return int((np.matmul(P.astype("f4"), a) == 0).sum())
 
 
-READINGS = ["rules", "eye", "pulse"]        # O5 (a), O5 (b), and a variant outside the claims file
+READINGS = ["rules", "eye", "pulse"]        # O5 (a), O5 (b), and the pulse rule only in round 1 (see clean)
 MAIN = ("hjorth4", "interp", "rules")
 VARIANTS = [MAIN] + [(t, c, r) for r in READINGS for c in CHANNELS for t in TRANSFORMS
                      if (t, c, r) != MAIN]

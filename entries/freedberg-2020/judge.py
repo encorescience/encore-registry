@@ -19,6 +19,7 @@ COMBOS = [MAIN] + [c for c in itertools.product(tep.TESTS, tep.BASELINES, tep.TR
                                               ["rules", "eye"]) if c != MAIN]
 OUTSIDE = [c[:4] + ("pulse",) for c in COMBOS if c[4] == "rules"]     # round 1 with the pulse rule only
 PLAIN = [MAIN[:2] + ("none",) + MAIN[3:]]                             # no Hjorth transform
+PULSE_MAIN, PULSE_PLAIN = MAIN[:4] + ("pulse",), PLAIN[0][:4] + ("pulse",)   # the same two, pulse rule only in round 1
 SIZES = ["by_p", "by_stat"]      # M5 as written, and the variant that sums the statistic
 
 
