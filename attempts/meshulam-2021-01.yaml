@@ -131,9 +131,9 @@ outcomes:
   output: claim:table2-lectures-amygdala
   notes: 'The correlation is -0.03 (paper 0.29) with FDR p = 0.552, and 0.552 to 0.591 over five seeds,
     so nothing is near the threshold. The result does depend on the first 12 s: with the runs as deposited
-    r is 0.43 with FDR p = 0.054, and 0.048 to 0.062 over the seeds. With the first 8 s cut r is 0.06.
-    Question for the authors: from which point of each video do the analysed lecture and recap runs
-    start?'
+    r is 0.43 with FDR p = 0.054, 0.048 to 0.062 over the seeds and 0.0499 with 100,000 shuffles, just
+    on the other side of the threshold. With the first 8 s cut r is 0.06. Question for the authors:
+    from which point of each video do the analysed lecture and recap runs start?'
   deviations:
   - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
     from a locked Python environment (preproc.py gives each step).
@@ -164,13 +164,14 @@ outcomes:
   output: claim:fig2d-lectures-searchlight
   notes: 'No searchlight survives FDR correction, with 20 or 19 students, with or without the warp,
     and with any cut of the runs. The smallest FDR p is 0.088 with 20 students, 0.096 with 19 and 0.076
-    with the warp. Before correction, p is below 0.05 in 52% of the anterior medial, 62% of the posterior
-    medial and 38% and 60% of the left and right angular searchlights, 29% of the temporal and 58% of
-    the insular ones. The effect is where the paper has it but too weak to survive the correction. Ten
-    thousand shuffles, which allow smaller p values, change nothing (smallest FDR p 0.080, and 0.060
-    with the first 8 s cut). No voxel under any of the five seeds. Question for the authors: from which
-    point of each video do the analysed lecture and recap runs start? Question for the authors: how
-    many students are in the lecture maps, and is the code of this map available?'
+    with the warp. Before correction, p is below 0.05 in 37% of the whole map. The share is higher in
+    the anterior medial (52%), posterior medial (62%), right angular (60%) and insular (58%) searchlights,
+    about the same in the left angular ones (38%) and lower in the temporal ones (29%). So before correction
+    the positive correlation is widespread, and only some of the paper''s regions stand out. Ten thousand
+    shuffles, which allow smaller p values, change nothing (smallest FDR p 0.080, and 0.060 with the
+    first 8 s cut). No voxel under any of the five seeds. Question for the authors: from which point
+    of each video do the analysed lecture and recap runs start? Question for the authors: how many students
+    are in the lecture maps, and is the code of this map available?'
   deviations:
   - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
     from a locked Python environment (preproc.py gives each step).
@@ -477,6 +478,8 @@ outcomes:
     output (446 TRs for a run of 436), the match of students' to experts' patterns, and the alignment
     values in the paper's Source Data, which fit best at 10 TRs. It is not the exam scores (cells finding-exam-timing-offset,
     finding-exam-timing-shift and check-published-exam).
+  - In reading (b) of the class matrix the other students' matrices are averaged without Fisher's z,
+    as the paper's code does. The outcome is the same under reading (a), which averages no matrices.
   assumed: true
 - claim: fig4d-same-question-searchlight
   outcome: reproduced
@@ -507,15 +510,16 @@ outcomes:
   notebook: reproduce_meshulam_2021.ipynb
   output: claim:suppfig2ab-same-question-length-control
   notes: 'With the residual as true minus predicted score, both maps keep surviving voxels in the anterior
-    and posterior medial regions, and the r maps correlate at 0.97 with those without the control. The
-    maps are smaller for alignment-to-class (3161 of 7006 voxels) and share about 60% of their voxels
-    with the originals (Dice 0.60 and 0.63). In the anterior medial region the alignment-to-experts
-    map has 1 voxel in the ACC, 54 with the neighbouring regions. With predicted minus true, as the
-    paper writes it, no voxel survives and the r maps are reversed. With the times moved by 9 TRs, or
-    by each student''s own shift, the alignment-to-class map keeps its voxels and the alignment-to-experts
-    map has none, as without the control. Reproduced under all five seeds under reading (a), and with
-    the warp. With the times as deposited nothing survives. Question for the authors: is the residual
-    true minus predicted score?'
+    and posterior medial regions, and the r maps correlate at 0.97 with those without the control. For
+    alignment-to-class 3161 voxels survive, against 7006 without the control; 3032 of the 3161 (96%)
+    lie in the original map and cover 43% of it (Dice 0.60). For alignment-to-experts, 832 of 1376 (60%)
+    lie in the original map and cover 65% of its 1282 (Dice 0.63). In the anterior medial region the
+    alignment-to-experts map has 1 voxel in the ACC, 54 with the neighbouring regions. With predicted
+    minus true, as the paper writes it, no voxel survives and the r maps are reversed. With the times
+    moved by 9 TRs, or by each student''s own shift, the alignment-to-class map keeps its voxels and
+    the alignment-to-experts map has none, as without the control, which would be partially reproduced.
+    Reproduced under all five seeds under reading (a), and with the warp. With the times as deposited
+    nothing survives. Question for the authors: is the residual true minus predicted score?'
   deviations:
   - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
     from a locked Python environment (preproc.py gives each step).
@@ -537,17 +541,19 @@ outcomes:
   - 0.138
   - 0.231
   notes: 'With the class matrix as the mean of the other students'' matrices, reading (b), all four
-    ROIs are significant after correction and within 10% of the paper''s r (0.16, 0.20, 0.14, 0.23).
-    The matrices are averaged as they are, as the authors'' code does. Averaged through Fisher''s z,
-    all four are significant but the angular gyrus (0.152) falls just below the tolerance (0.153), which
-    would be partially reproduced. With the matrix of the class averages, reading (a), three of four
-    are significant and two are within tolerance; the angular gyrus has FDR p = 0.082. With the times
-    moved by 9 TRs, the hippocampus is no longer significant under either reading. With each student''s
-    own shift all four are significant under reading (b) and three are within tolerance. With the times
-    as deposited none is significant. The criterion accepts either reading. Measured values are those
-    of reading (b), reproduced under all five seeds. Question for the authors: were 10 TRs cut from
-    the start of the students'' exam runs before deposit, so that exam_timing.tsv counts from 10 TRs
-    earlier?'
+    ROIs are significant after correction and within 10% of the paper''s r: angular gyrus 0.155 (paper
+    0.17), ACC 0.196 (0.21), hippocampus 0.138 (0.13), posterior STG 0.231 (0.23). This rests on averaging
+    the matrices as they are, as the authors'' code does. Averaged through Fisher''s z, all four are
+    significant but the angular gyrus (0.152) falls just below the tolerance (0.153), which would be
+    partially reproduced. With the warp all four are significant and one is within tolerance, also partially
+    reproduced. With the matrix of the class averages, reading (a), three of four are significant and
+    two are within tolerance; the angular gyrus has FDR p = 0.082. With the times moved by 9 TRs, the
+    hippocampus is no longer significant under either reading. With each student''s own shift all four
+    are significant under reading (b) and three are within tolerance, again partially reproduced. Of
+    the variants of reading (b) shown, only the main one reproduces the claim. With the times as deposited
+    none is significant. The criterion accepts either reading. Measured values are those of reading
+    (b), reproduced under all five seeds. Question for the authors: were 10 TRs cut from the start of
+    the students'' exam runs before deposit, so that exam_timing.tsv counts from 10 TRs earlier?'
   deviations:
   - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
     from a locked Python environment (preproc.py gives each step).
@@ -556,6 +562,12 @@ outcomes:
     output (446 TRs for a run of 436), the match of students' to experts' patterns, and the alignment
     values in the paper's Source Data, which fit best at 10 TRs. It is not the exam scores (cells finding-exam-timing-offset,
     finding-exam-timing-shift and check-published-exam).
+  - Assumed that, in reading (b) of the class matrix, the other students' matrices are averaged without
+    Fisher's z, as the paper's code does (np.mean, ROI_alignment_during_exam.ipynb); the criterion defines
+    reading (b) "as the code does". The Methods, Alignment during lectures, say "Throughout the manuscript,
+    correlation values were transformed by Fisher’s z prior to averaging" (M6). The choice decides the
+    outcome. With Fisher's z the angular gyrus is 0.152 against a bound of 0.153, which would be partially
+    reproduced.
   assumed: true
 - claim: table2-knowledge-experts-null
   outcome: not_reproduced
@@ -588,13 +600,13 @@ outcomes:
     ACC and 145 in the precuneus. With 1000 shuffles this is near the threshold: the smallest FDR p
     is 0.042, and under one of the five seeds none survives. With 10,000 shuffles 1592 to 1692 survive
     under each of three seeds, so the seeds differ only because 1000 shuffles are few. With the times
-    moved by 9 TRs or by each student''s own shift none survives. The comparison of the paper''s code
-    gives none with the paper''s 1000 shuffles, as in the ROI analysis, but 514 with 10,000. The outcome
-    concerns the test as the Methods describe it. The map resembles the alignment-to-class map only
-    in part (spatial r 0.41). Voxels surviving under the five seeds with 1000 shuffles: 1160, 1087,
-    1149, 1096, 0. With the times as deposited none survives. Question for the authors: were 10 TRs
-    cut from the start of the students'' exam runs before deposit, so that exam_timing.tsv counts from
-    10 TRs earlier? Question for the authors: is the comparison of the code the one intended?'
+    moved by 9 TRs or by each student''s own shift none survives, which would be reproduced. The comparison
+    of the paper''s code gives none with the paper''s 1000 shuffles, as in the ROI analysis, but 514
+    with 10,000. The outcome concerns the test as the Methods describe it. The map resembles the alignment-to-class
+    map only in part (spatial r 0.41). Voxels surviving under the five seeds with 1000 shuffles: 1160,
+    1087, 1149, 1096, 0. With the times as deposited none survives. Question for the authors: were 10
+    TRs cut from the start of the students'' exam runs before deposit, so that exam_timing.tsv counts
+    from 10 TRs earlier? Question for the authors: is the comparison of the code the one intended?'
   deviations:
   - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
     from a locked Python environment (preproc.py gives each step).
@@ -624,6 +636,8 @@ outcomes:
     output (446 TRs for a run of 436), the match of students' to experts' patterns, and the alignment
     values in the paper's Source Data, which fit best at 10 TRs. It is not the exam scores (cells finding-exam-timing-offset,
     finding-exam-timing-shift and check-published-exam).
+  - In reading (b) of the class matrix the other students' matrices are averaged without Fisher's z,
+    as the paper's code does. The outcome is the same under reading (a), which averages no matrices.
   assumed: true
 - claim: suppfig2c-knowledge-length-control
   outcome: reproduced
@@ -646,6 +660,8 @@ outcomes:
     finding-exam-timing-shift and check-published-exam).
   - Reading (a) of the residual, true minus predicted score, which keeps the sign of the original analysis.
     As the paper writes it (predicted minus true), the sign is reversed and no voxel survives.
+  - In reading (b) of the class matrix the other students' matrices are averaged without Fisher's z,
+    as the paper's code does. The outcome is the same under reading (a), which averages no matrices.
   assumed: true
 - claim: fig6a-class-intersection
   outcome: not_reproduced
@@ -669,6 +685,8 @@ outcomes:
     output (446 TRs for a run of 436), the match of students' to experts' patterns, and the alignment
     values in the paper's Source Data, which fit best at 10 TRs. It is not the exam scores (cells finding-exam-timing-offset,
     finding-exam-timing-shift and check-published-exam).
+  - In reading (b) of the class matrix the other students' matrices are averaged without Fisher's z,
+    as the paper's code does. The outcome is the same under reading (a), which averages no matrices.
 - claim: fig6b-same-question-intersection
   outcome: reproduced
   notebook: reproduce_meshulam_2021.ipynb
@@ -678,9 +696,9 @@ outcomes:
     STG. The largest cluster has 132 voxels. There is no overlap to measure with the intersection of
     the alignment-to-class maps, which is empty here. With the students'' times as deposited no voxel
     is shared. With 9 TRs, or each student''s own shift, none is shared either, as the alignment-to-experts
-    map is then empty. With the warp 559 are. Reproduced under all five seeds. Question for the authors:
-    were 10 TRs cut from the start of the students'' exam runs before deposit, so that exam_timing.tsv
-    counts from 10 TRs earlier?'
+    map is then empty, which would be not reproduced. With the warp 559 are. Reproduced under all five
+    seeds. Question for the authors: were 10 TRs cut from the start of the students'' exam runs before
+    deposit, so that exam_timing.tsv counts from 10 TRs earlier?'
   deviations:
   - Preprocessing with numpy, numba and SimpleITK in place of FSL 6.0.1 and AFNI, which cannot be installed
     from a locked Python environment (preproc.py gives each step).
@@ -695,16 +713,19 @@ findings:
   statement: The question times of the students in sourcedata/exam_timing.tsv do not fit their deposited
     exam runs (task wk6_placement). They count from a start about 10 TRs (20 s) before the first deposited
     volume. The experts' times fit. The students' runs end 0 to 3 TRs after the last answer and the
-    experts' 11 or 12 TRs after it, although the file starts both at TR 17. The authors' notebook ROI_alignment_during_exam.ipynb
-    prints 446 TRs for the exam run of s102, where the deposited run has 436, and 642 for the expert
-    s213, as deposited. The students' question patterns match the experts' best when their times are
-    moved by -9 TRs (median over students -9, range -12 to -7), and all 19 students match better at
-    -10 than at 0. The visual response to a new question peaks 3 TRs after it in experts, and in students
-    only after the move. That the missing volumes are exactly 10 is inferred from the run length of
-    one student and from the paper's Source Data (Fig. 3b and 4b), whose alignment values for the ACC
-    correlate best with those of this attempt at 10 TRs (r 0.89 to 0.98). Nothing in the files says
-    so, and an analysis with the times as given finds most of the paper's exam correlations absent or
-    reversed.
+    experts' 11 or 12 TRs after it, although the file starts both at TR 17 (cell finding-exam-timing-offset).
+    The authors' notebook ROI_alignment_during_exam.ipynb prints 446 TRs for the exam run of s102, where
+    the deposited run has 436, and 642 for the expert s213, as deposited (same cell). The students'
+    question patterns match the experts' best when their times are moved by -9 TRs (median over students
+    -9, range -12 to -7), and all 19 students match better at -10 than at 0. The visual response to
+    a new question peaks 3 TRs after it in experts, and in students only after the move (cell finding-exam-timing-shift).
+    That the missing volumes are exactly 10 is inferred from the run length of one student and from
+    the paper's Source Data (Fig. 3b and 4b), whose alignment values for the ACC correlate best with
+    those of this attempt at 10 TRs (r 0.89 to 0.98, cell check-published-exam). The README says that
+    filler clips were trimmed from the start and end of each task, but nothing in the files says that
+    the students' times are off. An analysis with the times as given finds most of the paper's exam
+    correlations absent or reversed (cells claim:table3-exam-roi, claim:table2-same-question-class,
+    claim:table2-same-question-experts and claim:table2-knowledge-class).
   severity: critical
   versions: &id001
   - 1.2.0
@@ -723,10 +744,11 @@ findings:
 - kind: selection_undocumented
   statement: The paper leaves the first 12 s of each video out of the analysis, and the deposited lecture
     and recap runs still hold them. The README says that TRs of filler clips were trimmed and does not
-    mention the 12 s. Early visual and auditory cortex respond within 4 TRs of the start of the runs,
-    and the lecture runs last 196.8 min, the paper's 197 min of video. An analysis that follows the
-    paper has to drop them. In this attempt that changes the stable prediction index of the hippocampus
-    from 5 to 17 and the amygdala's correlation with exam score during lectures from 0.43 to -0.03.
+    mention the 12 s, and none of the 689 JSON sidecars does. Early visual and auditory cortex respond
+    within 4 TRs of the start of the runs, and the lecture runs last 196.8 min, the paper's 197 min
+    of video. An analysis that follows the paper has to drop them. In this attempt that changes the
+    stable prediction index of the hippocampus from 5 to 17 and the amygdala's correlation with exam
+    score during lectures from 0.43 to -0.03.
   severity: minor
   versions: *id001
   about: data
@@ -740,8 +762,8 @@ findings:
   notebook: reproduce_meshulam_2021.ipynb
   output: finding-small-problems
 - kind: metadata_error
-  statement: The sidecar of the T1 image checked (s102, session wk2) carries a SliceTiming of 38 entries,
-    which are those of the functional images and have no meaning for a 3D T1 image.
+  statement: Of the 123 sidecars of T1 images, 113 carry a SliceTiming of 38 entries, the number of
+    slices of the functional images. Slice times have no meaning for a 3D T1 image.
   severity: minor
   versions: *id001
   notebook: reproduce_meshulam_2021.ipynb
@@ -762,7 +784,10 @@ findings:
 - kind: methods_unavailable
   statement: 'Question for the authors: were 10 TRs cut from the start of the students'' exam runs,
     and not of the experts'', before deposit, so that the times of exam_timing.tsv count from 10 TRs
-    earlier? This attempt assumes so. All exam claims depend on it.'
+    earlier? This attempt assumes so. The outcomes of the exam claims marked as assumed rest on it.
+    The three claims on scores and answer length do not use it, and fig3cd-class-expert-searchlight,
+    supptable2-exam-length-control, same-question-class-visual and fig6a-class-intersection have the
+    same outcome with the times as deposited.'
 - kind: methods_unavailable
   statement: 'Question for the authors: from which point of each video do the analysed lecture and recap
     runs start? The Methods leave out the first 12 s, which the deposited runs hold. The alignment values
@@ -808,10 +833,12 @@ findings:
     acquired first. If the sidecars are right, slice timing in the paper was off by about half a TR
     for each slice.
 - kind: code_mismatch
-  statement: The Methods say that correlations are averaged through Fisher's z throughout. The code
-    averages the bins of a video, and the students' matrices in the knowledge structure analysis, without
+  statement: 'The Methods say that correlations are averaged through Fisher''s z throughout. The code
+    averages the bins of a video, and the students'' matrices in the knowledge structure analysis, without
     it. The effect on r is small here, at most 0.003 for the ROIs listed in the knowledge structure
-    analysis.
+    analysis. It still decides one outcome. Without Fisher''s z the angular gyrus in table2-knowledge-class
+    is 0.155 and within tolerance, and with it 0.152 and just outside. Question for the authors: were
+    the students'' matrices behind Table 2 averaged with or without Fisher''s z?'
 - kind: paper_inconsistency
   statement: The Results list the early visual ROI among those where same-question alignment-to-class
     correlates with exam score, while Table 2 marks it not significant, and the authors' notebook prints
@@ -882,8 +909,8 @@ verifications:
       and early visual miss (FDR p 0.063–0.076). (Problem 1) The Methods and M3 omit the first 12 s.
       The deposited runs total 196.8 min against 197 min of stimuli, which suggests the 12 s are still
       there. The notebook still makes "as deposited" the main result. (Problem 8) The substitute preprocessing
-      was not compared with FSL on any run. It could explain part of the r mismatches and the empty
-      fig2d map.'
+      is stated and reasonable, but it was not compared with FSL on any run. It could explain part of
+      the r mismatches and the empty fig2d map.'
     response: 'The main result is now without the first 12 s. A new output shows that the deposited
       runs hold them: early visual and auditory cortex respond within 4 TRs of their start. The authors''
       values in the paper''s Source Data fit a cut of 8 s best, so that is shown as a variant. Four
@@ -901,7 +928,8 @@ verifications:
       omit the first 12 s. The deposited runs total 196.8 min against 197 min of stimuli, which suggests
       the 12 s are still there. The notebook still makes "as deposited" the main result. (Problem 3)
       The same data and test give FDR p = 0.037 in cell 25 and 0.054 in cell 27, differing only in seed.
-      With 1000 shuffles the outcome depends on the seed.'
+      With 1000 shuffles the outcome depends on the seed. The bins-without-Fisher and warp variants
+      are below 0.05.'
     response: 'The main result is now without the first 12 s. A new output shows that the deposited
       runs hold them: early visual and auditory cortex respond within 4 TRs of their start. The authors''
       values in the paper''s Source Data fit a cut of 8 s best, so that is shown as a variant. The correlation
@@ -927,8 +955,8 @@ verifications:
       runs total 196.8 min against 197 min of stimuli, which suggests the 12 s are still there. The
       notebook still makes "as deposited" the main result. The cut was not run for fig2b, fig2d, suppfig1a,
       the recaps or fig6a, so the searchlight outcomes are untested under the reading closest to the
-      Methods. (Problem 8) The substitute preprocessing was not compared with FSL on any run. It could
-      explain part of the r mismatches and the empty fig2d map.'
+      Methods. (Problem 8) The substitute preprocessing is stated and reasonable, but it was not compared
+      with FSL on any run. It could explain part of the r mismatches and the empty fig2d map.'
     response: 'The main result is now without the first 12 s. A new output shows that the deposited
       runs hold them: early visual and auditory cortex respond within 4 TRs of their start. The authors''
       values in the paper''s Source Data fit a cut of 8 s best, so that is shown as a variant. The map
@@ -1007,7 +1035,7 @@ verifications:
     reason: 'Cell 39: 8 of 8 significant, 5 of 8 in tolerance. (Problem 2) The -10 TR shift is the author''s
       own correction and is not in the paper. Every positive exam claim fails without it. It is stated
       openly, and I judge it reasonable. Matching students to experts is not fully independent of the
-      class-to-expert claims.'
+      class-to-expert claims. The run-length and visual evidence are.'
     response: The paper's Source Data were added as an outside check of the shift. They fit best at
       10 TRs. They are the authors' own values and so do not depend on the match of students to experts.
       A variant with each student's own shift was added. Outcome unchanged.
@@ -1036,7 +1064,7 @@ verifications:
       a rise even for a partial match. (Problem 2) The -10 TR shift is the author''s own correction
       and is not in the paper. Every positive exam claim fails without it. It is stated openly, and
       I judge it reasonable. Matching students to experts is not fully independent of the class-to-expert
-      claims.'
+      claims. The run-length and visual evidence are.'
     response: The paper's Source Data were added as an outside check of the shift. They fit best at
       10 TRs. A variant with each student's own shift was added. Outcome unchanged.
   - claim: table2-same-question-class
@@ -1195,3 +1223,242 @@ verifications:
       With 9 TRs or own shifts no voxel is shared, which the conclusion now says. The outcome stays
       with the shift that fits the published values. The region rule is set by the claims file and was
       kept.
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision with its conclusions and summary, the helper
+    modules, the record, the README, the claims file and the paper. The verifier read the printed outputs
+    and the helper code and did not re-run anything. Its report is transcripts/meshulam-2021/verifier-2-report.md.
+    Cell numbers are 0-based positions in that notebook, items are those of its section 2 and B numbers
+    those of round 1.
+  results:
+  - claim: fig1b-exam-gains
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 26).
+    response: No change.
+  - claim: exam-response-length
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 29).
+    response: No change.
+  - claim: expert-exam-scores
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree (cell 32). (B4) Partly resolved. The changed s.d. criterion is disclosed in the notebook
+      and record, but not in the README or the claims file''s checks. The latter is for the claims file''s
+      owner. (Item 8) "with n - 1 the claim would be partially reproduced": cell 32 shows only that
+      the s.d. fails. The current criterion has no rule for a partial match, so this rests on the earlier
+      criterion, which I was not given.'
+    response: The README now states the change. The summary now says only that the s.d. with n - 1 is
+      outside the tolerance and that the outcome depends on the change. The outcome under the earlier
+      criterion stays in this record and in questions/meshulam-2021.yaml. The claims file is not the
+      author's to edit, so its checks are left as they are.
+  - claim: fig2b-alignment-map
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced. Early auditory fails both readings in all five maps (cell 82).
+    response: No change.
+  - claim: table2-lectures-roi
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, partial, and seed-sensitive as marked. 4 of 7 ROIs hold with 100,000 shuffles (cell
+      35). The round-1 reason recorded drops that I judged the substitute preprocessing stated and reasonable.
+    response: The sentence was put back into the round-1 reason.
+  - claim: table2-lectures-amygdala
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced. FDR p = 0.552 (cell 38). (Item 10) Cell 39 and the notes give 0.048 to
+      0.062 for the runs as deposited, but not the 100,000-shuffle value of 0.0499 (cell 38). That value
+      falls just on the other side of the threshold. The round-1 reason recorded drops that the no-Fisher
+      and warp variants were below 0.05.
+    response: The 0.0499 was added to the conclusion and the notes, and the sentence was put back into
+      the round-1 reason.
+  - claim: table2-lectures-hippocampus-highest
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced under any cut (cell 41).
+    response: No change.
+  - claim: fig2d-lectures-searchlight
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced under any cut (cell 85). (Item 1) "The effect is where the paper has
+      it but too weak to survive the correction" is not supported. Cell 85 plots 18,218 of 49,391 searchlights
+      at uncorrected p < 0.05, which is 37% of the whole map. Temporal cortex (29%) is below that share
+      and the left angular gyrus (38%) is level with it. Only the medial, right angular and insular
+      regions exceed it. The round-1 reason recorded drops that I judged the substitute preprocessing
+      stated and reasonable.
+    response: The sentence was removed. The cell now prints the share over the whole map and outside
+      the six regions for every variant, and the conclusion and the notes compare the regions with it.
+      The sentence on the preprocessing was put back into the round-1 reason.
+  - claim: supptable1-shorter-bins
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, partial (cell 44).
+    response: No change.
+  - claim: supptable1-temporal-isc
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, partial (cell 47).
+    response: No change.
+  - claim: suppfig1b-hippocampus-accumulation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree with the change to not reproduced. The index is 17 or 21 with 12 s cut and 10 with
+      8 s cut (cell 50). Only the runs as deposited give 5. First 12 s: reasonable. It follows the Methods.
+      The authors'' data point to another cut, but 8 s also gives not reproduced.'
+    response: No change.
+  - claim: suppfig1a-prediction-index-map
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced (cell 88).
+    response: No change.
+  - claim: table3-recaps-roi
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, partial (cell 53). (B7, recap clock) Resolved. r changes by at most 0.03.
+    response: No change.
+  - claim: table3-exam-roi
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree, partial (cell 56). 10-TR shift: reasonable, and better supported than in round 1.
+      All five published ACC data sets correlate best at −10 (cell 13). That check covers one ROI only,
+      and the pattern match still peaks at −9 (cell 12). The round-1 reason recorded keeps "not fully
+      independent" but drops my next sentence, that the run-length and visual evidence are independent.'
+    response: The sentence was put back into the round-1 reason. The notebook now says that the check
+      against the published values covers one ROI.
+  - claim: fig3cd-class-expert-searchlight
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced (cell 91). Rightly unmarked as assumed, because the outcome is the same
+      with the times as deposited.
+    response: No change.
+  - claim: supptable2-exam-length-control
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced (cell 59). Rightly unmarked as assumed, because the outcome is the
+      same with the times as deposited. The round-1 reason recorded keeps "not fully independent" but
+      drops my next sentence, that the run-length and visual evidence are independent.
+    response: The sentence was put back into the round-1 reason.
+  - claim: table2-same-question-class
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree, partial (cell 62). 10-TR shift: reasonable, and better supported than in round 1.
+      All five published ACC data sets correlate best at −10 (cell 13). That check covers one ROI only,
+      and the pattern match still peaks at −9 (cell 12).'
+    response: No change.
+  - claim: same-question-class-visual
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced (cell 65). Rightly unmarked as assumed, because the outcome is the
+      same with the times as deposited.
+    response: No change.
+  - claim: table2-same-question-experts
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree, partial (cell 68). 10-TR shift: reasonable, and better supported than in round 1.
+      All five published ACC data sets correlate best at −10 (cell 13). That check covers one ROI only,
+      and the pattern match still peaks at −9 (cell 12).'
+    response: No change.
+  - claim: table2-exam-nonsignificant-rois
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree, reproduced (cell 77). 10-TR shift: reasonable, and better supported than in round
+      1. All five published ACC data sets correlate best at −10 (cell 13). That check covers one ROI
+      only, and the pattern match still peaks at −9 (cell 12).'
+    response: No change to the outcome. A deviation on the averaging without Fisher's z was added, as
+      for table2-knowledge-class.
+  - claim: fig4d-same-question-searchlight
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree. Reproduced, but only at 10 TRs. At 9 TRs or own shifts the experts map is empty
+      (cells 94, 97, 112). 10-TR shift: reasonable, and better supported than in round 1. All five published
+      ACC data sets correlate best at −10 (cell 13). That check covers one ROI only, and the pattern
+      match still peaks at −9 (cell 12).'
+    response: The conclusion, the summary and the README now say that the outcome needs the shift of
+      10 TRs.
+  - claim: suppfig2ab-same-question-length-control
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree. Reproduced, but only at 10 TRs. At 9 TRs or own shifts the experts map is empty
+      (cells 94, 97, 112). (Item 2) "share about 60% of their voxels with the originals (Dice 0.60 and
+      0.63)": Dice is not a share. For alignment-to-class, 3032 of 3161 controlled voxels (96%) lie
+      in the original map, and they cover 43% of it (cell 97). "3161 of 7006 voxels" is also wrong as
+      worded, because only 3032 of the 3161 are among the 7006.'
+    response: The cell now prints both shares, and the conclusion and the notes give them for both maps
+      in place of the sentence.
+  - claim: table2-knowledge-class
+    agrees: true
+    outcome: reproduced
+    reason: Agree conditionally. The outcome is "reproduced" only when the other students' matrices
+      are averaged without Fisher's z. M6 and the Methods ("throughout the manuscript") ask for Fisher's
+      z. With it, the angular gyrus is 0.152 against a bound of 0.153, so the result is partial (cell
+      71). I accept the outcome because the criterion defines reading (b) "as the code does". The choice
+      decides the outcome, yet it is missing from the claim's deviations. It must be listed there. (Item
+      5) Cell 72 and the notes leave out the warp variant, which is partial with 1 of 4 r values in
+      tolerance, and do not say that own shifts give a partial result. Of the reading (b) variants,
+      only the main one reproduces the claim. (Item 9) "within 10% of the paper's r (0.16, 0.20, 0.14,
+      0.23)" reads as if these were the paper's values.
+    response: The averaging is now listed as a deviation and an assumption, which meets the condition.
+      The conclusion, the notes, the summary and the README say that it decides the outcome. The warp
+      variant and the partial result with own shifts were added, and each r stands beside the paper's.
+  - claim: table2-knowledge-experts-null
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Not reproduced for the test as the Methods write it (cells 74, 106). (B6) Resolved
+      in the notebook and record. Not in the README, which lists both nulls as "Not reproduced" without
+      saying the code's test gives the paper's null.
+    response: The README now says that both outcomes concern the test as the Methods write it, and that
+      the code's comparison gives the paper's null.
+  - claim: suppfig3-knowledge-experts-searchlight-null
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Not reproduced for the test as the Methods write it (cells 74, 106). The outcome
+      also needs exactly 10 TRs. (B5, seeds) Resolved. 1592 to 1692 voxels survive with 10,000 shuffles
+      under three seeds. (B6) Resolved in the notebook and record. Not in the README, which lists both
+      nulls as "Not reproduced" without saying the code's test gives the paper's null.
+    response: The README now says so, as for table2-knowledge-experts-null. The conclusion and the summary
+      now say that the outcome needs the shift of 10 TRs.
+  - claim: fig5c-knowledge-class-searchlight
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced. It holds under every shift tried except the times as deposited (cell
+      100).
+    response: No change to the outcome. The printed comparison with the same-question map was labelled
+      as one with the map without the control, which was corrected. A deviation on the averaging without
+      Fisher's z was added.
+  - claim: suppfig2c-knowledge-length-control
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced. It holds under every shift tried except the times as deposited (cell
+      103).
+    response: No change to the outcome. A deviation on the averaging without Fisher's z was added.
+  - claim: fig6a-class-intersection
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced. The lecture map is empty (cell 109). Rightly unmarked as assumed,
+      because the outcome is the same with the times as deposited.
+    response: No change to the outcome. A deviation on the averaging without Fisher's z was added.
+  - claim: fig6b-same-question-intersection
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree. Reproduced, but only at 10 TRs. At 9 TRs or own shifts the experts map is empty
+      (cells 94, 97, 112). 10-TR shift: reasonable, and better supported than in round 1. All five published
+      ACC data sets correlate best at −10 (cell 13). That check covers one ROI only, and the pattern
+      match still peaks at −9 (cell 12).'
+    response: The conclusion, the summary and the README now say that the outcome needs the shift of
+      10 TRs.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: 'critical is right. The students'' times and signals are on different clocks, nothing in
+      the files says so, and an analysis that takes them as given comes out wrong. The outputs show
+      it: the best match at −9 TRs (median −9, range −12 to −7), 19 of 19 students closer to the experts
+      at −10 than at 0, and the visual peak at +3 TRs in experts, and in students only after the move
+      (cell 12). The finding should also name cell 10 (the TRs left after the last answer, the common
+      start at TR 17, the run lengths; the authors'' 446 and 642 appear there only as typed-in text),
+      cell 13 (the Source Data fit, r 0.89 to 0.98) and cells 56, 62, 68 and 71 (the exam correlations
+      absent or reversed with the times as given). The finding rightly calls exactly 10 TRs an inference.
+      No image and not exam_timing.tsv differ between 1.2.0 and 1.2.1, so the problem is in both.'
+    response: The finding now names these cells. The 446 and 642 are now read from the authors' notebook
+      in their repository and not typed in.
