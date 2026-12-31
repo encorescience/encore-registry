@@ -1,0 +1,786 @@
+schema_version: 3
+id: jahfari-2019-01
+datasets:
+- archive: openneuro
+  id: ds002543
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds002543.v1.0.1
+  relation: primary
+paper: doi:10.1093/cercor/bhz218
+date: '2026-12-31'
+entry: jahfari-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52903900452
+inputs:
+- what: ROI templates for the caudate, putamen, FFA, OC (file V1), DLPFC and preSMA (pearl/mni_masks),
+    and the code of the deconvolution and ROI signals with its settings, read for method details.
+  source: https://github.com/tknapen/pearl_3T at commit 1bf97ee3814d7e78316bffeba59f0c512b948128
+- what: The published single-trial matrix (Data/RF_data/forestDat_N43.Rdat), used to choose between readings
+    of the single-trial method and of the isolated regions, to check the forest, and for the authors'
+    labels of good learners. Also the R code of the behaviour and forest analyses, read for method details.
+  source: https://github.com/sarajahfari/Pearl3T at commit b9570f97d2d2859ecf852ff8813e1f657045e802
+- what: Harvard-Oxford and Juelich atlases of FSL (package fsl-data_atlases 2103.0), for the accumbens,
+    vmPFC and M1 templates and for atlas probabilities.
+  source: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/noarch/fsl-data_atlases-2103.0-0.tar.bz2
+- what: MNI152NLin6Asym T1 template and brain mask at 2 mm, the target of the registration.
+  source: https://templateflow.s3.amazonaws.com/tpl-MNI152NLin6Asym/ (TemplateFlow)
+outcomes:
+- claim: learning-above-chance
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:learning-above-chance
+  notes: Means AB 0.725, CD 0.758 and EF 0.622 over 43 participants, one-sample p = 2.7e-9, 1.5e-15 and
+    2.6e-5. Leaving omissions out changes nothing.
+- claim: learning-decreases-with-uncertainty
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:learning-decreases-with-uncertainty
+  measured:
+  - 13.49
+  notes: F(2,84) = 13.49, p = 8.3e-6 (tolerance 12.37 to 15.11), EF lowest. Rounding the accuracies to
+    two decimals as the code does gives 13.61, leaving omissions out 13.06. CD (0.758) is above AB (0.725),
+    so accuracy does not fall in the order AB, CD, EF.
+- claim: fig3a-delta-value-by-pair
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig3a-delta-value-by-pair
+  measured:
+  - 39.78
+  notes: With the paper's own trial values, F(2,84) = 39.78, p = 7e-13, mean differences AB 0.294, CD
+    0.253, EF 0.129. A fresh hierarchical fit with Q from 0.5 gives F = 42.57, also inside the tolerance
+    (35.73 to 43.67). A fit from 0 gives 47.11, outside it. One participant's parameters did not converge
+    in either fit (R-hat above 1.1).
+  deviations:
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  - The main result uses the Q values in the event files (reading c). The own fits use NumPyro in place
+    of Stan.
+- claim: fig3a-ef-smallest
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig3a-ef-smallest
+  notes: EF minus AB is -0.165 (z = -8.56, adjusted p = 3.4e-17) and EF minus CD -0.124 (z = -6.46, p
+    = 3.2e-10). EF is the smallest of the three in 39 of 43 participants. Both fits agree.
+  deviations:
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+- claim: fig3ce-model-captures-choices
+  outcome: not_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig3ce-model-captures-choices
+  notes: At least one of the 18 bins differs at uncorrected p < 0.05 in every run (5, 2, 3, 1 and 1 bins
+    under the five seeds). The fourth CD bin differs each time (observed 0.82, simulated 0.69 to 0.75).
+    The outcome is the same with own fits from 0.5 and 0. With 200 simulated series per participant five
+    bins differ (AB1, CD1, CD3, CD4, CD6). The model learns AB faster and CD less well than participants
+    did. The simulated curves still have the observed shape, with a mean absolute difference of 0.050
+    and a correlation of 0.78 over the 18 means. With 18 uncorrected tests one chance difference is expected,
+    so the criterion is strict, but the CD misfit is not chance.
+  deviations:
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+- claim: fig4a-dorsal-striatum-ab-value
+  outcome: partially_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig4a-dorsal-striatum-ab-value
+  notes: Putamen positive and significant (t = 3.14, p = 0.003, 4.5 to 6.5 s). The caudate has the same
+    sign and timing but does not pass 0.0125 (t = 2.51, p = 0.016 at 6.2 s). The cluster permutation test
+    of the authors' code finds both (p = 0.001 and 0.023). Every reading that uses the paper's trial values
+    gives the same outcome, as does leaving out any one participant. A start at 0, which the event files
+    rule out, and spreading the decision time to later samples make both significant.
+  deviations:
+  - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
+    a non-linear step follows the authors' settings.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+- claim: fig4a-accumbens-no-ab-value
+  outcome: not_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig4a-accumbens-no-ab-value
+  notes: The accumbens is positive and significant (t = 3.59, p = 0.0009, 4.5 to 5.8 s, peak 0.001% signal
+    change per unit), under every reading, without any one participant, and by the cluster test (p = 0.03).
+    It has the size and timing of the putamen's effect.
+  deviations:
+  - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
+    a non-linear step follows the authors' settings.
+  - The accumbens, vmPFC and M1 templates are not in the authors' repositories and are rebuilt from the
+    FSL atlases the Methods name, following the file names in the authors' code. The thresholds are an
+    assumption (Harvard-Oxford accumbens at 40% or more, frontal medial cortex at 31% or more, Juelich
+    BA4 at 25% or more).
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  assumed: true
+- claim: fig4b-visual-ab-value
+  outcome: partially_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig4b-visual-ab-value
+  notes: FFA positive and significant (t = 3.60, p = 0.0009, 5.1 to 6.5 s). OC is positive but does not
+    pass 0.0125 (t = 2.52, p = 0.016 at 7.8 s); the cluster test finds both (p = 0.014 and 0.039). All
+    readings with the paper's trial values and Q from 0.5 agree. sub-032 has no localizer and two others
+    have no FFA voxel above t 2.0, so 40 participants enter for the FFA and 41 for OC. The OC result is
+    close to the threshold. An earlier version of the preprocessing, not run here, gave a different outcome
+    for it.
+  deviations:
+  - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
+    a non-linear step follows the authors' settings.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+- claim: fig4-no-value-modulation-cd-ef
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig4-no-value-modulation-cd-ef
+  notes: None of the ten courses has a significant point in 0 to 8 s. The largest are OC for CD (t = 2.34,
+    p = 0.024) and FFA for EF (t = 2.28, p = 0.028), and no cluster is found. Leaving out one participant
+    changes the outcome in 1 of 43 cases. With localizer weighting and covariates together, or with the
+    decision time spread to later samples, a course becomes significant. Question for the authors, which
+    voxel weights and which group model were used for Figure 4.
+  deviations:
+  - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
+    a non-linear step follows the authors' settings.
+  - The accumbens, vmPFC and M1 templates are not in the authors' repositories and are rebuilt from the
+    FSL atlases the Methods name, following the file names in the authors' code. The thresholds are an
+    assumption (Harvard-Oxford accumbens at 40% or more, frontal medial cortex at 31% or more, Juelich
+    BA4 at 25% or more).
+  - The text allows two voxel weightings ("binary masks" and "weighting voxels according to ROI probability
+    masks") and does not say what the group GLM holds. The readings differ here. Those of the authors'
+    code are adopted as an assumption, unweighted templates with localizer t above 2.0 for FFA and OC,
+    and an intercept only.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  assumed: true
+- claim: fig5a-striatum-signed-rpe
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig5a-striatum-signed-rpe
+  notes: Positive and significant in the caudate (t = 4.65), putamen (5.41) and accumbens (5.42), peaks
+    at 5.5 to 6.5 s, under every reading and without any one participant.
+  deviations:
+  - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
+    a non-linear step follows the authors' settings.
+  - The accumbens, vmPFC and M1 templates are not in the authors' repositories and are rebuilt from the
+    FSL atlases the Methods name, following the file names in the authors' code. The thresholds are an
+    assumption (Harvard-Oxford accumbens at 40% or more, frontal medial cortex at 31% or more, Juelich
+    BA4 at 25% or more).
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  assumed: true
+- claim: fig5a-accumbens-unsigned-rpe
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig5a-accumbens-unsigned-rpe
+  notes: Negative and significant at 10.9 to 11.2 s (t = -2.74, p = 0.009), after the signed RPE peak
+    at 5.8 s. This rests on two time points. It is lost with probability weights, with the own fit from
+    0.5, and in 9 of 43 samples that leave out one participant, and the cluster test does not find it.
+    Question for the authors, which voxel weights were used and where the accumbens template can be found.
+  deviations:
+  - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
+    a non-linear step follows the authors' settings.
+  - The accumbens, vmPFC and M1 templates are not in the authors' repositories and are rebuilt from the
+    FSL atlases the Methods name, following the file names in the authors' code. The thresholds are an
+    assumption (Harvard-Oxford accumbens at 40% or more, frontal medial cortex at 31% or more, Juelich
+    BA4 at 25% or more).
+  - The text allows two voxel weightings ("binary masks" and "weighting voxels according to ROI probability
+    masks") and does not say what the group GLM holds. The readings differ here. Those of the authors'
+    code are adopted as an assumption, unweighted templates with localizer t above 2.0 for FFA and OC,
+    and an intercept only.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  assumed: true
+- claim: fig5b-visual-signed-rpe
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig5b-visual-signed-rpe
+  notes: Positive and significant in the FFA (t = 3.36, 6.2 to 7.8 s) and OC (t = 3.13, 6.2 to 7.8 s),
+    without any one participant and by the cluster test (p = 0.006 and 0.009). With all localizer t values
+    as weights, which are mostly negative for faces in OC, the outcome is not or partially reproduced.
+    sub-032 has no localizer and two others have no FFA voxel above t 2.0, so 40 participants enter for
+    the FFA and 41 for OC. Question for the authors, whether only t values above 2.0 were used, as in
+    the code.
+  deviations:
+  - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
+    a non-linear step follows the authors' settings.
+  - The text allows two voxel weightings ("binary masks" and "weighting voxels according to ROI probability
+    masks") and does not say what the group GLM holds. The readings differ here. Those of the authors'
+    code are adopted as an assumption, unweighted templates with localizer t above 2.0 for FFA and OC,
+    and an intercept only.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  assumed: true
+- claim: fig5b-ffa-unsigned-rpe
+  outcome: not_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig5b-ffa-unsigned-rpe
+  notes: The FFA course is positive and overlaps the signed RPE in time, as the paper says, but does not
+    pass 0.0125 (t = 2.46, p = 0.019 at 7.8 s; largest after that t = 2.50, p = 0.017 at 8.5 s). No reading
+    and no cluster test finds it. sub-032 has no localizer and two others have no FFA voxel above t 2.0,
+    so 40 participants enter for the FFA and 41 for OC. The effect has the paper's sign and is close to
+    the threshold, so this is weak evidence against it.
+  deviations:
+  - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
+    a non-linear step follows the authors' settings.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+- claim: fig5-unsigned-rpe-only-accumbens-ffa
+  outcome: not_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig5-unsigned-rpe-only-accumbens-ffa
+  notes: The putamen has a negative unsigned RPE modulation (t = -3.39, p = 0.0016, 4.1 to 6.2 s), under
+    every reading, without any one participant and by the cluster test (p = 0.012). Caudate (t = 2.44)
+    and OC (t = -1.32) are not significant.
+  deviations:
+  - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
+    a non-linear step follows the authors' settings.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+- claim: figs1-m1-ab-value
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:figs1-m1-ab-value
+  notes: M1 positive and significant (t = 3.24, p = 0.0024, 3.4 to 5.8 s). preSMA (t = 2.00), vmPFC (2.27)
+    and DLPFC (1.82) are not, under all readings with Q from 0.5 and without any one participant. The
+    cluster test over the whole course also marks the DLPFC, outside 0 to 8 s.
+  deviations:
+  - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
+    a non-linear step follows the authors' settings.
+  - The accumbens, vmPFC and M1 templates are not in the authors' repositories and are rebuilt from the
+    FSL atlases the Methods name, following the file names in the authors' code. The thresholds are an
+    assumption (Harvard-Oxford accumbens at 40% or more, frontal medial cortex at 31% or more, Juelich
+    BA4 at 25% or more).
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  assumed: true
+- claim: figs12-presma-no-learning-modulation
+  outcome: not_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:figs12-presma-no-learning-modulation
+  notes: CD value modulation in the preSMA is negative and significant (t = -2.97, p = 0.0049, 6.5 to
+    7.8 s), under every reading, without any one participant and by the cluster test (p = 0.003). AB,
+    EF and both RPE courses are not significant. Five courses are tested, so one of this size is not very
+    unlikely by chance.
+  deviations:
+  - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
+    a non-linear step follows the authors' settings.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+- claim: figs2-cortical-rpe
+  outcome: partially_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:figs2-cortical-rpe
+  notes: Three of the four statements hold. Signed RPE is positive in the vmPFC (t = 4.56) and M1 (4.85)
+    and the DLPFC shows neither. The unsigned RPE in M1 is negative but not significant (t = -1.96, p
+    = 0.056). The vmPFC has a strong negative unsigned RPE modulation (t = -4.31), which the criterion
+    does not judge. With an own fit from 0.5 all four hold.
+  deviations:
+  - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
+    a non-linear step follows the authors' settings.
+  - The accumbens, vmPFC and M1 templates are not in the authors' repositories and are rebuilt from the
+    FSL atlases the Methods name, following the file names in the authors' code. The thresholds are an
+    assumption (Harvard-Oxford accumbens at 40% or more, frontal medial cortex at 31% or more, Juelich
+    BA4 at 25% or more).
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  assumed: true
+- claim: good-learners-34
+  outcome: not_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:good-learners-34
+  measured:
+  - 19
+  notes: 19 of 43 participants are above 60% in each of the three pairs, with omissions counted as not
+    correct or left out, rounded or not. EF limits the count. Reading "across all three learning pairs"
+    as the mean over the pairs gives 31, or 32 with omissions left out, near the paper's 34. The authors'
+    published matrix labels 32 of 43 participants good. A question to a reader asks which reading the
+    text means.
+  deviations:
+  - Scanner learning runs only. The practice before scanning is not in the dataset.
+- claim: fig6b-accuracy-all
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig6b-accuracy-all
+  measured:
+  - 68.9
+  - 0.742
+  notes: Accuracy 68.9%, AUC 0.742 in the validation set (0.729 out of bag). Over the five seeds 68.0
+    to 68.9% and 0.731 to 0.742. All readings agree. Always answering optimal scores 70.7%, and a forest
+    with only subject_id and Trial Sign scores 66.2% with an AUC of 0.756. The accuracy is reproduced,
+    but these outputs do not show that BOLD adds to what participant and trial type predict. 42 of 43
+    participants and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031 are
+    not in the dataset (15354 trials in the authors' matrix).
+  deviations:
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  assumed: true
+- claim: fig6b-accuracy-good
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig6b-accuracy-good
+  measured:
+  - 75.7
+  - 0.792
+  notes: Accuracy 75.7%, AUC 0.792 (0.779 out of bag). Over the five seeds 73.8 to 75.7% and 0.779 to
+    0.792. All readings agree. Always answering optimal scores 81.9%, and a forest with only subject_id
+    and Trial Sign 74.8% with an AUC of 0.807. With the 32 participants the authors label good the accuracy
+    is 71.9% and the AUC 0.762, close to the paper.
+  deviations:
+  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  assumed: true
+- claim: rf-better-for-good-learners
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:rf-better-for-good-learners
+  notes: Good learners are 6.8 points higher (5.0 to 6.8 over the five seeds), and higher in all 20 other
+    splits (4.3 to 8.4) and under all readings. With the authors' labels the gain is 3.0 points. Good
+    learners choose the optimal face more often (81.9 against 70.7% of validation trials), so always answering
+    optimal would gain 11.3 points. The gain does not show better decoding.
+  deviations:
+  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  assumed: true
+- claim: rf-shuffled-labels
+  outcome: not_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:rf-shuffled-labels
+  measured:
+  - 54.4
+  - 64.4
+  notes: All participants 54.4% (tolerance 46.8 to 57.2), good learners 64.4% (50.4 to 61.6). Under the
+    five seeds all 54.4, 55.1, 54.1, 55.5, 56.5 and good 64.4, 61.5, 62.3, 61.1, 60.9, so three of the
+    five seeds reproduce the claim. The mean of 200 permutations under the claim's seed is 54.9 and 63.9.
+    Shuffled accuracy is far below the accuracy with true labels each time, as the paper says. The good
+    learners' value is high because the 19 strict good learners choose the optimal face more often; with
+    the authors' 32 it is expected at 58.9%, inside the tolerance.
+  deviations:
+  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  assumed: true
+  seed_sensitive: true
+- claim: rf-oob-matches-validation
+  outcome: partially_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:rf-oob-matches-validation
+  measured:
+  - 25.5
+  - 24.3
+  - 32.2
+  - 31.1
+  notes: OOB and validation error differ by 1.2 points in good learners (25.5 and 24.3%) and 1.1 in all
+    (32.2 and 31.1%), so they match as the paper says. The errors are lower than printed and three of
+    four fall outside the tolerance. Over the five seeds good OOB is 25.4 to 26.1 and validation 24.3
+    to 26.2, all OOB 31.5 to 32.2 and validation 31.1 to 32.0. With the authors' labels good learners
+    have 29.0 and 28.1%.
+  deviations:
+  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  assumed: true
+- claim: fig6c-uncertainty-tracks-delta-value
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig6c-uncertainty-tracks-delta-value
+  measured:
+  - 0.363
+  notes: Slope 0.43, adjusted R2 0.363 (0.346 to 0.400 over the five seeds, tolerance 0.342 to 0.418).
+    One of the four single-trial readings (one GLM, percent signal) gives 0.324, partially reproduced,
+    and Q from 0 gives 0.114. Within one Trial Sign the R2 is 0.004 to 0.050, so nearly all of the relation
+    comes from the Trial Sign predictor. Question for the authors, how the single-trial estimates were
+    made.
+  deviations:
+  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  assumed: true
+- claim: figs3a-uncertainty-all
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:figs3a-uncertainty-all
+  measured:
+  - 0.425
+  notes: Slope 0.45, adjusted R2 0.425 (0.399 to 0.428 over the five seeds, tolerance 0.369 to 0.451),
+    the same under all single-trial readings. Q from 0 gives 0.179. Within +/+ and -/- trials the R2 is
+    0.060 and 0.037, within +/- trials 0.374.
+  deviations:
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  - 42 of 43 participants and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031
+    are not in the dataset (15354 trials in the authors' matrix).
+  assumed: true
+- claim: fig6d-ranking-good
+  outcome: not_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig6d-ranking-good
+  notes: The order is M1, preSMA, caudate, FFA, vmPFC, putamen, accumbens, OC, DLPFC. Neither the claim's
+    order nor its partial form holds under any of the five seeds (Spearman correlation with the printed
+    order 0.53 to 0.67). One of the other readings (one GLM, percent signal) gives a partial match. The
+    ranking changes with the split more than with the forest, and the paper reports one split. With the
+    authors' labels the order is putamen, accumbens, M1, preSMA, FFA, caudate, OC, vmPFC, DLPFC.
+  deviations:
+  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  assumed: true
+- claim: figs3b-ranking-all
+  outcome: not_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:figs3b-ranking-all
+  notes: The order is preSMA, putamen, M1, caudate, accumbens, vmPFC, FFA, OC, DLPFC. OC ranks eighth,
+    just below the FFA (importance 1.45 and 1.52 in thousandths), so the claim is not reproduced under
+    its seed. Under the other four seeds OC ranks above the FFA and one of the FFA and vmPFC falls, which
+    is partially reproduced. With optimal defined by own Q it is reproduced. The FFA does rank low in
+    all participants (seventh to ninth) under every seed.
+  deviations:
+  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  - 42 of 43 participants and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031
+    are not in the dataset (15354 trials in the authors' matrix).
+  assumed: true
+  seed_sensitive: true
+- claim: fig6d-random-region-last
+  outcome: not_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:fig6d-random-region-last
+  notes: In all participants the random variable ranks last with negative importance (-0.49 in thousandths).
+    In good learners it is negative (-0.39) but ranks ninth, as the DLPFC is lower. Of the other seeds,
+    two give the same, one reproduces the claim and one reproduces it in part. Removing the variable changes
+    accuracy by 0.16 points in good learners and 0.29 in all, with both signs over the seeds.
+  deviations:
+  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  assumed: true
+  seed_sensitive: true
+- claim: figs5a-removal-no-effect
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:figs5a-removal-no-effect
+  notes: Removing the FFA, the FFA and OC, the putamen, or the putamen and caudate lowers accuracy by
+    at most 0.96 points in eight comparisons, and by at most 0.88 under the other seeds. The two readings
+    with one GLM for all trials have one or two drops above 1 point (up to 1.5), partially reproduced.
+    A forest without any region is also only 2.7 points lower in all participants. Question for the authors,
+    how the single-trial estimates were made.
+  deviations:
+  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  - '"Not affected" is read as at most 1 point lower, as the claims file says.'
+  assumed: true
+- claim: figs5b-isolated-sets-lower
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:figs5b-isolated-sets-lower
+  notes: With regions only, accuracy is 59.7, 59.5 and 56.3% (striatal, frontal, perceptual) in all participants
+    against 68.9%, and 67.6, 68.6 and 62.0% in good learners against 75.7%, lower in six of six under
+    every seed and single-trial reading. With subject_id and Trial Sign kept it is lower in three of six,
+    not reproduced; frontal regions alone then do as well as all nine. Regions only is adopted because
+    on the authors' own matrix it gives the paper's bars more closely (mean distance 3.0 against 6.3 points).
+    The drop then mixes the loss of regions with the loss of subject_id and Trial Sign. Question for the
+    authors, whether these two predictors were in the forests of Supplementary Figure 5b.
+  deviations:
+  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  - Whether subject_id and Trial Sign stay in is not stated ("evaluated in isolation") and the script
+    is not public. Regions only is an assumption.
+  assumed: true
+- claim: figs6a-accuracy-easy-hard
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:figs6a-accuracy-easy-hard
+  measured:
+  - 72.9
+  - 58.9
+  - 0.765
+  - 0.63
+  notes: Easy 72.9% (AUC 0.765), hard 58.9% (AUC 0.630). Over the five seeds easy is 72.0 to 75.6% (AUC
+    0.765 to 0.791) and hard 58.6 to 60.5% (0.621 to 0.647). One seed puts easy at 75.6%, above the tolerance
+    of 74.8, which is partially reproduced. All readings agree. Optimal choices are 83.6% of easy and
+    54.5% of hard trials.
+  deviations:
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  - 42 of 43 participants and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031
+    are not in the dataset (15354 trials in the authors' matrix).
+  assumed: true
+  seed_sensitive: true
+- claim: figs6b-ranking-easy
+  outcome: not_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:figs6b-ranking-easy
+  notes: The order is caudate, M1, accumbens, vmPFC, preSMA, OC, FFA, DLPFC, putamen. The caudate and
+    accumbens are first and third, and OC is negative (-0.76 in thousandths), but the putamen is last
+    and OC is sixth, so neither form of the claim holds. The five seeds agree. With Q from 0 it is partially
+    reproduced.
+  deviations:
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  - 42 of 43 participants and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031
+    are not in the dataset (15354 trials in the authors' matrix).
+  assumed: true
+- claim: figs6c-ranking-hard
+  outcome: not_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:figs6c-ranking-hard
+  notes: The order is M1, vmPFC, preSMA, FFA, caudate, OC, putamen, DLPFC, accumbens. Of the other four
+    seeds, one puts the FFA and OC in the first four (partially reproduced) and three do not. The order
+    changes with each split.
+  deviations:
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  - Optimal is defined by the feedback scheme (Methods, "correct"), with each participant's own Q as the
+    second reading.
+  - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
+    per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  - 42 of 43 participants and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031
+    are not in the dataset (15354 trials in the authors' matrix).
+  assumed: true
+  seed_sensitive: true
+- claim: figs4-single-trial-correlations
+  outcome: reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:figs4-single-trial-correlations
+  measured:
+  - 0.75
+  - 0.77
+  - 0.75
+  - 0.65
+  notes: All 36 correlations are positive (lowest 0.39). Caudate and putamen 0.75, OC and FFA 0.77, caudate
+    and preSMA 0.75, caudate and DLPFC 0.65, against 0.77, 0.76, 0.75 and 0.64. OC and M1 correlate as
+    strongly (0.76), which the statement does not mention. The other three single-trial readings keep
+    all correlations positive but miss the values. Question for the authors, how the single-trial estimates
+    were made.
+  deviations:
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - 42 of 43 participants and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031
+    are not in the dataset (15354 trials in the authors' matrix).
+  assumed: true
+- claim: figs4-no-delta-value-correlation
+  outcome: not_reproduced
+  notebook: reproduce_jahfari_2019.ipynb
+  output: claim:figs4-no-delta-value-correlation
+  notes: The preSMA correlates at -0.070 with Delta Value in good learners, outside the bound of 0.055.
+    The other 17 coefficients are inside (all participants -0.028 to 0.032). The coefficient is small,
+    and with the authors' 32 good learners all lie between -0.046 and 0.028, as in the paper. With percent
+    signal change in place of t values the claim is reproduced. The result does not show a relation of
+    practical size. Question for the authors, how the single-trial estimates were made.
+  deviations:
+  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
+    "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
+    voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
+    (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
+    four readings are shown.
+  - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
+    exactly. A start at 0 is shown.
+  - 42 of 43 participants and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031
+    are not in the dataset (15354 trials in the authors' matrix).
+  assumed: true
+findings:
+- kind: data_missing
+  statement: BOLD files are missing for two participants whose events are there. sub-031 lacks transfer
+    runs 1 and 2. sub-032 lacks learning run 2, all three transfer runs and the localizer. The authors'
+    published single-trial matrix holds 345 and 360 transfer trials for these two, so the scans existed.
+  severity: major
+  notebook: reproduce_jahfari_2019.ipynb
+  output: finding-bold-missing
+  versions: &id001
+  - 1.0.0
+  - 1.0.1
+- kind: data_missing
+  statement: sub-012, sub-017, sub-018 and sub-046 have BOLD for all learning and transfer runs but no
+    events files, so their task data cannot be used. They are among the six participants the authors'
+    code leaves out, which the dataset does not say.
+  severity: major
+  notebook: reproduce_jahfari_2019.ipynb
+  output: finding-events-missing
+  versions: *id001
+- kind: data_missing
+  statement: 48 of 86 learning runs of the 43 analysed participants list fewer than the 150 trials of
+    the Methods, and 32 participants have fewer than 300 trials (sub-014 has 247, sub-006 and sub-007
+    258). Nothing in the dataset says why. The model values in the files follow from the listed trials
+    alone.
+  severity: major
+  notebook: reproduce_jahfari_2019.ipynb
+  output: finding-trials-missing
+  versions: *id001
+- kind: other
+  about: data
+  statement: Runs are shorter than the Methods state. Of 124 transfer runs of the 43 analysed participants
+    20 have the stated 290 volumes, and the median per run is 273 to 274 (fewest 257). Of 85 learning
+    runs 73 have 340 (fewest 314). The last trial still starts inside every scan.
+  severity: minor
+  notebook: reproduce_jahfari_2019.ipynb
+  output: finding-volumes
+  versions: *id001
+- kind: metadata_insufficient
+  statement: The event columns (among them npair, Balance, Cond, eQdiff, Rv_diff and the capital letters
+    in Pair) have no description, as the dataset has no events.json. That Q_chosen, Q_notchosen, RPE,
+    Beta_Q, alpha_gain and alpha_loss are the paper's fitted model values, with Q starting at 0.5, can
+    be shown only by recomputing them. The README counts three learning runs where there are two.
+  severity: minor
+  notebook: reproduce_jahfari_2019.ipynb
+  output: finding-no-column-descriptions
+  versions: *id001
+- kind: methods_unavailable
+  statement: Question for the authors. How were the single-trial BOLD estimates made? The Methods refer
+    to Jahfari et al. (2018) and say "averaged normalized beta estimate across voxels in each ROI". One
+    GLM per trial with t values, averaged without weights, agrees best with the published matrix (mean
+    correlation 0.89) and is assumed here for all Random Forest claims. Is that right?
+- kind: methods_unavailable
+  statement: Question for the authors. Which voxel weights and which group model were used for Figures
+    4 and 5? The Methods say both "binary masks" and "weighting voxels according to ROI probability masks",
+    and the group GLM's regressors are not given. The code's choices are assumed here (unweighted templates,
+    localizer t above 2.0 for FFA and OC, intercept only). The outcomes of fig4-no-value-modulation-cd-ef,
+    fig5a-accumbens-unsigned-rpe and fig5b-visual-signed-rpe depend on them.
+- kind: methods_unavailable
+  statement: Question for the authors. The Methods say all anatomical masks can be downloaded from GitHub,
+    but the accumbens, vmPFC and M1 templates are not in the repositories. Which atlases and thresholds
+    were used? The centre of gravity printed for the accumbens (19, 12, -7) is 9 mm lateral to that of
+    the Harvard-Oxford accumbens (10, 12, -7), while those of the caudate, putamen, FFA and OC files match
+    the text. Is 19 a misprint?
+- kind: methods_unavailable
+  statement: Question for the authors. Were subject_id and Trial Sign kept as predictors in the forests
+    on isolated regions (Supplementary Figure 5b)? The text says "evaluated in isolation" and the script
+    is not public. With regions only the claim is reproduced, with both kept it is not. Regions only is
+    assumed because on the published matrix it gives the bars more closely.
+- kind: paper_inconsistency
+  statement: The paper counts 34 good learners by accuracy above 60% across all three learning pairs.
+    On the deposited behaviour 19 participants pass in each pair and 31 or 32 pass on the mean of the
+    pairs. The authors' published single-trial matrix labels 32 participants good, which is not 34 either.
+- kind: other
+  about: paper
+  statement: The Random Forest accuracy is near what the behaviour alone gives. On the deposited data
+    a forest with only subject_id and Trial Sign reaches 66.2% and an AUC of 0.756 in all participants,
+    against 68.9% and 0.742 with nine regions, and always answering optimal scores 70.7%. The paper reports
+    neither reference.
+- kind: other
+  about: paper
+  statement: The FIRDeconvolution package that the Methods name spreads the duration of an event towards
+    earlier samples. Spreading it to later samples, as a convolution with the event would, changes the
+    outcomes of fig4a-dorsal-striatum-ab-value and fig4-no-value-modulation-cd-ef here.
