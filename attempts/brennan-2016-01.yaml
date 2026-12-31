@@ -1,0 +1,752 @@
+schema_version: 3
+id: brennan-2016-01
+datasets:
+- archive: openneuro
+  id: ds002322
+  version: 1.0.4
+  doi: 10.18112/openneuro.ds002322.v1.0.4
+  relation: primary
+paper: doi:10.1016/j.bandl.2016.04.008
+date: '2026-12-31'
+entry: brennan-2016
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52891524709
+inputs:
+- what: Harvard-Oxford cortical and subcortical probabilistic atlas (atlas_harvard_oxford.nii.gz and its
+    labels), the atlas the paper names in Methods 2.4.3
+  source: https://github.com/miykael/atlasreader at commit 093fe0f360941a89bcc3e019ffbe54c57fc083e5
+- what: Brain mask of the MNI ICBM 152 average, for the mask of the paper's footnote 3, as shipped in
+    the nilearn package pinned in the entry's lock file
+  source: https://github.com/nilearn/nilearn, the release pinned in entries/brennan-2016/requirements.lock.txt
+outcomes:
+- claim: quiz-scores-above-chance
+  outcome: reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:quiz-scores-above-chance
+  measured:
+  - 10
+  - 7
+  - 12
+  - 0.0143
+  notes: With the paper's own cut of 7 applied, 24 participants have a median of 10 and a range of 7 to
+    12, and P(7 or more by guessing) is 0.0143, all as the paper reports. This is 24 participants, where
+    the paper has 26. The lower end follows partly from the cut. Among all 26 deposited participants two
+    score below 7 (range 5 to 12).
+  deviations:
+  - 24 participants. The 26 deposited are not the 26 the paper analysed; the paper's exclusion of scores
+    below 7 (Results 3.1) is applied to them.
+- claim: table1-roi-timecourse-counts
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-roi-timecourse-counts
+  measured:
+  - 21
+  - 21
+  - 16
+  - 16
+  - 15
+  - 11
+  notes: In the main reading LATL (21 against 23) and RATL (21 against 22) are within 10%, and LIFG (16
+    against 21), LPTL (16 against 24), LIPL (15 against 24) and LPreM (11 against 24) are below. There
+    are 23 participants here and 26 in the paper. No reading of LIFG, LPTL, LIPL or LPreM comes within
+    10%; the most found are 16, 21, 20 and 16. The authors picked peaks by eye, and their coordinates
+    (Table S1) were not available. Question for the paper's authors. Which covariates did the single participant
+    localizer have, and what were the centres in Table S1? With Word Rate alone the counts are 22, 22,
+    12, 21, 20 and 16. With frequency and breaks orthogonal to Word Rate they are 21, 17, 12, 19, 19 and
+    20 (reader asked).
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - The atlas is the Harvard-Oxford probabilistic atlas in atlasreader, sampled at the image voxels.
+  assumed: true
+- claim: predictor-correlations
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:predictor-correlations
+  measured:
+  - 0.845
+  - -0.082
+  - 0.425
+  - 0.384
+  - 0.42
+  - 0.904
+  notes: 'After orthogonalisation four of six correlations are within 10% of the paper: 0.845 against
+    0.84, 0.425 against 0.45, 0.420 against 0.43 and 0.904 against 0.90. cfg.surp with 3gram.p is 0.384
+    against about 0.45. cfg.surp with word frequency is -0.082 against -0.54. Before orthogonalisation
+    one of six is within tolerance. The paper''s -0.54 is close to what appears when word frequency is
+    also made orthogonal to Word Rate (-0.517), which the text does not say was done. Question for the
+    paper''s authors. Was word frequency made orthogonal to Word Rate, as r = -0.54 suggests? Methods
+    2.4.2 says so for ''all syntactic predictors''. A reader is asked about the criterion''s sentence
+    that only these were.'
+  deviations:
+  - Predictors are built from the authors' deposited word values. 31 clitics without a time are left out,
+    three cells with two values are summed, and missing values add nothing.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz
+    to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is shown as
+    a variant. The start was chosen before any outcome was seen. It changes no correlation by more than
+    0.003.
+- claim: fig4-cfg-surprisal-all-rois
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig4-cfg-surprisal-all-rois
+  notes: In the main reading CFG surprisal has an interval that excludes zero in four of six regions,
+    LATL, RATL, LPTL and LPreM, but the coefficient is negative in RATL and LPreM. It is not significant
+    in LIFG or LIPL. No joint reading gives all six regions, and 97.7% give some. Question for the paper's
+    authors. What were the region centres (Table S1), the scale of the BOLD timecourses, and the filtering
+    of the predictors? The passages are Methods 2.4.2, 2.4.3 and 2.5; the shares above show how the readings
+    differ.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: fig4-pos-ngrams-four-rois
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig4-pos-ngrams-four-rois
+  notes: Of the eight tests two are significant in the main reading, 2gram.p and 3gram.p in LPTL, both
+    positive. No joint reading gives all eight. In LPreM, where the paper mentions no effect, both are
+    significant and negative. Question for the paper's authors. What were the region centres (Table S1),
+    the scale of the BOLD timecourses, and the filtering of the predictors? The passages are Methods 2.4.2,
+    2.4.3 and 2.5; the shares above show how the readings differ.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: fig4-cfg-node-counts-latl-lptl
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig4-cfg-node-counts-latl-lptl
+  notes: In the main reading cfg.td is significant in LATL (+0.411). Neither count is significant in LPTL,
+    and cfg.bu is significant and negative in LIFG and LIPL, where the paper finds nothing. No joint reading
+    reproduces the claim, and 91.8% give it in part. Question for the paper's authors. What were the region
+    centres (Table S1), the scale of the BOLD timecourses, and the filtering of the predictors? The passages
+    are Methods 2.4.2, 2.4.3 and 2.5; the shares above show how the readings differ.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: fig4-mg-node-counts-four-rois
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig4-mg-node-counts-four-rois
+  notes: 'In the main reading both MG node counts are significant and positive in LATL, and neither is
+    in RATL, LIFG or LPTL. No joint reading gives all four regions. Two variants outside the criterion''s
+    readings do: frequency and breaks made orthogonal to Word Rate, and clitics added to the word before.
+    Question for the paper''s authors. What were the region centres (Table S1), the scale of the BOLD
+    timecourses, and the filtering of the predictors? The passages are Methods 2.4.2, 2.4.3 and 2.5; the
+    shares above show how the readings differ.'
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: table1-latl-markov
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-latl-markov
+  notes: 'In the main reading neither 3gram.l (p = 0.068 in order (a), 0.123 in (b)) nor 2gram.p (0.205
+    and 0.155) reaches 0.0083, and added directly to the null model neither does (0.123 and 0.155). The
+    readings disagree: 52.9% give neither, 32.4% one and 14.6% both. With frequency and breaks orthogonal
+    to Word Rate both are significant. Question for the paper''s authors. What were the region centres
+    (Table S1), the scale of the BOLD timecourses, and the filtering of the predictors? The passages are
+    Methods 2.4.2, 2.4.3 and 2.5; the shares above show how the readings differ.'
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: table1-latl-cfg
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-latl-cfg
+  notes: In order (a), adding cfg.td improves the fit in LATL (chi-square 11.84, p = 0.0006) and adding
+    cfg.surp does not (2.49, p = 0.115). In order (b) neither passes 0.0083 (p = 0.0110 and 0.0114). Over
+    the joint readings 53.8% give one, 39.5% neither and 6.7% both. Question for the paper's authors.
+    What were the region centres (Table S1), the scale of the BOLD timecourses, and the filtering of the
+    predictors? The passages are Methods 2.4.2, 2.4.3 and 2.5; the shares above show how the readings
+    differ.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Assumption. Where the two orders of comparison disagree, order (a) is adopted, each model against
+    the one a letter before, as Table 1 says 'add' and Methods 2.6 residualises against all lower-level
+    predictors.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: table1-latl-mg
+  outcome: reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-latl-mg
+  notes: In the main reading adding mg.td improves the fit in LATL in both orders (chi-square 7.64, p
+    = 0.0057, and 15.65, p = 0.00008), with positive coefficients. Only 4.1% of the joint readings give
+    this result. Of those 84 readings 80 take order (b), and most take the summed 50% rule with the temporal
+    pole, sound convolved, and predictors not filtered. This is weak support for the claim. Question for
+    the paper's authors. What were the region centres (Table S1), the scale of the BOLD timecourses, and
+    the filtering of the predictors? The passages are Methods 2.4.2, 2.4.3 and 2.5; the shares above show
+    how the readings differ.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: table1-ratl-pos-bigram-cfg-surprisal
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-ratl-pos-bigram-cfg-surprisal
+  notes: In the main reading no predictor passes 0.0083 in RATL. The nearest is cfg.surp (p = 0.016 in
+    order (a)), with a negative coefficient. Over the joint readings 49.2% give part of the claim and
+    none gives all of it. Question for the paper's authors. What were the region centres (Table S1), the
+    scale of the BOLD timecourses, and the filtering of the predictors? The passages are Methods 2.4.2,
+    2.4.3 and 2.5; the shares above show how the readings differ.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: table1-lifg-markov
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-lifg-markov
+  notes: In order (a) one of three additions passes in LIFG, 3gram.l (chi-square 8.15, p = 0.0043), with
+    a negative coefficient. In order (b) it just misses (p = 0.0085). 2gram.l (p = 0.090) and 2gram.p
+    (p = 0.343) do not pass. No joint reading gives all three. Question for the paper's authors. What
+    were the region centres (Table S1), the scale of the BOLD timecourses, and the filtering of the predictors?
+    The passages are Methods 2.4.2, 2.4.3 and 2.5; the shares above show how the readings differ.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Assumption. Where the two orders of comparison disagree, order (a) is adopted, each model against
+    the one a letter before, as Table 1 says 'add' and Methods 2.6 residualises against all lower-level
+    predictors.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: table1-lifg-no-hierarchical
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-lifg-no-hierarchical
+  notes: In LIFG adding cfg.bu (chi-square 17.18, p = 0.00003, negative) and cfg.td (13.66, p = 0.0002,
+    positive) both improve the fit in the main reading, and also in order (b). The two MG counts and cfg.surp
+    do not pass (cfg.surp p = 0.050, mg.td p = 0.022). 29.7% of the joint readings find no such effect,
+    as the paper does. Question for the paper's authors. What were the region centres (Table S1), the
+    scale of the BOLD timecourses, and the filtering of the predictors? The passages are Methods 2.4.2,
+    2.4.3 and 2.5; the shares above show how the readings differ.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: table1-lptl-markov
+  outcome: partially_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-lptl-markov
+  notes: In the main reading 2gram.l (chi-square 13.24, p = 0.0003) and 3gram.l (7.63, p = 0.0058, negative)
+    improve the fit in LPTL. 2gram.p (6.64, p = 0.00997) would pass without the correction but not with
+    it. 84.4% of the joint readings give part of the claim and 4.7% all of it. Question for the paper's
+    authors. What were the region centres (Table S1), the scale of the BOLD timecourses, and the filtering
+    of the predictors? The passages are Methods 2.4.2, 2.4.3 and 2.5; the shares above show how the readings
+    differ.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: table1-lptl-cfg
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-lptl-cfg
+  notes: In the main reading neither cfg.surp (p = 0.226) nor cfg.td (p = 0.026) passes 0.0083 in LPTL
+    in order (a), and neither does in order (b). About half of the joint readings (50.8%) give one of
+    the two, nearly always cfg.td; none gives both. Question for the paper's authors. What were the region
+    centres (Table S1), the scale of the BOLD timecourses, and the filtering of the predictors? The passages
+    are Methods 2.4.2, 2.4.3 and 2.5; the shares above show how the readings differ.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: table1-lptl-mg
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-lptl-mg
+  notes: In LPTL adding mg.bu (p = 0.492) or mg.td (p = 0.750) does not improve the fit in the main reading.
+    The coefficients are positive. No joint reading and no variant finds either effect.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - For each detail the criteria list as open, the outcome is that of the first reading listed (localizer
+    with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included, centre of
+    Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered, sound convolved,
+    correlated random effects). These follow the paper's wording most closely (Methods 2.4.2, 2.4.3 and
+    2.5). All readings are run and agree.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz
+    to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is shown as
+    a variant. The start was chosen before any outcome was seen.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+- claim: table1-lipl-lprem-cfg-surprisal-only
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-lipl-lprem-cfg-surprisal-only
+  notes: In the main reading adding cfg.surp improves the fit in neither LIPL (p = 0.215) nor LPreM (p
+    = 0.355), and cfg.bu does in LIPL (chi-square 22.68), with a negative coefficient. 78.9% of the joint
+    readings agree, 19.5% give part of the claim and 1.6% all of it. Question for the paper's authors.
+    What were the region centres (Table S1), the scale of the BOLD timecourses, and the filtering of the
+    predictors? The passages are Methods 2.4.2, 2.4.3 and 2.5; the shares above show how the readings
+    differ.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: table1-mg-absent-outside-left-temporal
+  outcome: reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:table1-mg-absent-outside-left-temporal
+  notes: In the main reading neither MG count improves the fit in RATL, LIFG, LIPL or LPreM. The smallest
+    p-values are 0.022 (mg.td in LIFG) and 0.024 (mg.td in LPreM), against 0.0083. 62.7% of the joint
+    readings agree. An absence is easier to find with the few timecourses available here (11 to 21). Question
+    for the paper's authors. What were the region centres (Table S1), the scale of the BOLD timecourses,
+    and the filtering of the predictors? The passages are Methods 2.4.2, 2.4.3 and 2.5; the shares above
+    show how the readings differ.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - Assumption. For each detail the criteria list as open, the outcome is that of the first reading listed
+    (localizer with all non-syntactic predictors, highest peak, summed 50% rule, temporal pole included,
+    centre of Heschl's gyrus, whole middle frontal gyrus, BOLD as extracted, predictors not filtered,
+    sound convolved, correlated random effects). These follow the paper's wording most closely (Methods
+    2.4.2, 2.4.3 and 2.5). All readings are run and disagree.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Peaks are picked by rule, where the authors chose among them by eye (Methods 2.4.3).
+  assumed: true
+- claim: fig5-word-rate-localizer
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig5-word-rate-localizer
+  notes: With the criterion's model, two positive clusters pass the voxel threshold, one in the left temporal
+    lobe (63 voxels) and one in the left frontal lobe (56), and neither survives cluster correction (p
+    = 0.108 and 0.163). The outcome turns on two details. When the predictors are sampled at the middle
+    of each volume, or when word frequency and breaks are also made orthogonal to Word Rate, large left
+    temporal and left frontal clusters survive and none on the right, as in the paper's Figure 5. Question
+    for the paper's authors. Where in the volume were predictors sampled, and were frequency and breaks
+    orthogonal to Word Rate? With sound not convolved the temporal cluster alone survives (130 voxels),
+    which would be partially reproduced; at 3 mm none does. Mid-volume sampling gives left clusters of
+    491 and 106 voxels, and orthogonal frequency and breaks five left clusters of 100 to 936 voxels, both
+    of which would be reproduced. A reader is asked about the second.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3
+    mm is shown by resampling the betas.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and
+    the random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Assumption. Sound power is convolved with the HRF, reading (a), as all other predictors are.
+  assumed: true
+- claim: fig5-pos-bigram-posterior-temporal
+  outcome: reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig5-pos-bigram-posterior-temporal
+  notes: Part-of-speech bigram surprisal has positive clusters in the posterior superior and middle temporal
+    gyri on the left (747 voxels, corrected p = 4.7e-13) and on the right (232 voxels, p = 1.7e-05). Every
+    reading and variant gives the same outcome.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3
+    mm is shown by resampling the betas.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and
+    the random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz
+    to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is shown as
+    a variant. The start was chosen before any outcome was seen.
+- claim: fig5-pos-bigram-fusiform
+  outcome: reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig5-pos-bigram-fusiform
+  notes: 'Positive clusters reach into the fusiform gyrus on the right (93 of 359 voxels, corrected p
+    = 1.2e-07) and on the left (63 of 90 voxels, p = 0.017), in its occipital part. The left cluster is
+    the weaker: with images at 3 mm it has 30 voxels, below the limit of 50, and without sub-53 its corrected
+    p is 0.066.'
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3
+    mm is shown by resampling the betas.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and
+    the random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz
+    to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is shown as
+    a variant. The start was chosen before any outcome was seen.
+- claim: whole-brain-no-cfg-mg-effects
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:whole-brain-no-cfg-mg-effects
+  notes: At the threshold of the paper cfg.surp has one significant cluster, negative, in the right temporal
+    lobe (148 voxels, corrected p = 0.0012), and mg.td has a positive one in LIFG (97 voxels, p = 0.0068)
+    and a negative one in the right angular gyrus (71 voxels, p = 0.035). At 3 mm, where 50 voxels are
+    a volume 3.4 times larger, there are none. Both signs are tested, as the paper says 'any statistically
+    reliable correlations'. Positive effects alone still give the mg.td cluster in LIFG.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3
+    mm is shown by resampling the betas.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and
+    the random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz
+    to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is shown as
+    a variant. The start was chosen before any outcome was seen.
+- claim: fig5-cfg-surprisal-uncorrected-trends
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:fig5-cfg-surprisal-uncorrected-trends
+  notes: At voxel p < 0.01 cfg.surp has two positive clusters of 50 voxels or more. One (218 voxels, corrected
+    p = 0.168) is mostly in the right postcentral gyrus and does not reach the precentral gyrus, so it
+    does not span the central sulcus. The other is mostly in the right insula. No cluster of that size
+    is in the left anterior temporal lobe; without a size limit the largest there has 13 voxels. Sampled
+    at mid-volume there is one of 97 voxels. The outcome is at reading (a), 50 voxels. With no size limit
+    a left anterior temporal cluster of 13 voxels makes it partially reproduced. Question for the paper's
+    authors. What cluster size was shown at p < 0.01, and where in the volume were predictors sampled?
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3
+    mm is shown by resampling the betas.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and
+    the random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Assumption. Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled
+    at 0.5 Hz to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is
+    shown as a variant. The start was chosen before any outcome was seen.
+  - Assumption. The smallest cluster shown is 50 voxels, the paper's only stated extent (Methods 2.6).
+  assumed: true
+- claim: whole-brain-mg-no-clusters-liberal
+  outcome: not_reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:whole-brain-mg-no-clusters-liberal
+  notes: At voxel p < 0.01 mg.td has 18 positive clusters of 50 voxels or more, the largest 461 voxels,
+    and four have a corrected p below 0.05. Every reading and variant finds some.
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3
+    mm is shown by resampling the betas.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and
+    the random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz
+    to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is shown as
+    a variant. The start was chosen before any outcome was seen.
+  - Assumption. A coherent cluster is one of at least 50 voxels, as the criterion says.
+  assumed: true
+- claim: whole-brain-frequency-lifg
+  outcome: reproduced
+  notebook: reproduce_brennan_2016.ipynb
+  output: claim:whole-brain-frequency-lifg
+  notes: 'Word frequency has a significant cluster in the pars triangularis of LIFG (100 voxels, corrected
+    p = 0.0145). The effect is negative: rarer words go with a stronger signal. With images at 3 mm, or
+    without sub-53, no cluster survives.'
+  deviations:
+  - 23 participants, where the paper has 26 (two are not deposited, sub-38 has no preprocessed image);
+    sub-53 is used from volume 15 of a damaged file.
+  - The six movement parameters are estimated here from the raw images with the settings in the deposited
+    SPM batch files, as the authors' are not deposited.
+  - Sound power is the mean squared amplitude of the deposited audio in 10 ms bins (Methods 2.5 names
+    'sound power' and no more); its root is shown as a variant.
+  - The voxel size is 2 mm, reading (a), as the deposited SPM batch files write the images at 2 mm; 3
+    mm is shown by resampling the betas.
+  - One AR(1) coefficient per participant, pooled over voxels, stands in for SPM8's pooled estimate, and
+    the random field theory p-values come from a reimplementation of SPM8's formulas.
+  - Predictors are sampled at the start of each volume. Figure 2, legend, says only 'sampled at 0.5 Hz
+    to match the sampling rate of the collected data'. Mid-volume sampling, SPM's default, is shown as
+    a variant. The start was chosen before any outcome was seen.
+findings:
+- kind: format_error
+  severity: critical
+  versions:
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  - 1.0.3
+  - 1.0.4
+  notebook: reproduce_brennan_2016.ipynb
+  output: finding-sub53-damaged
+  statement: The preprocessed image of sub-53 (derivatives/sub-53/sub-53_task-alice_bold_preprocessed.nii.gz)
+    is damaged as deposited. It matches its registered MD5 but fails its own gzip check and decompresses
+    to 600 bytes too many. Nibabel opens it without an error and returns volumes 11 to 14 scrambled and
+    volumes 15 to 371 displaced (correlation with volume 5 is 0.46, where it should be above 0.99). Counted
+    from the end of the file, volumes 15 to 371 are intact.
+- kind: metadata_error
+  severity: major
+  notebook: reproduce_brennan_2016.ipynb
+  output: finding-volumes-not-discarded
+  statement: The README says the preprocessed images are high-pass filtered at 1/128 Hz and lack the first
+    10 volumes. They have all 372 volumes from the start of the scan, including the start-up transient
+    (the first volume of sub-18 is 39% above the mean), and keep slow drift (36% of the variance of a
+    central block in sub-18). Taking the README at its word places every event 20 s late.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_brennan_2016.ipynb
+  output: finding-missing-derivatives
+  statement: Three of 26 participants have no preprocessed image. sub-38 has the SPM batch file of its
+    preprocessing but not the image; sub-46 and sub-52 have neither.
+- kind: selection_undocumented
+  about: data
+  severity: major
+  notebook: reproduce_brennan_2016.ipynb
+  output: finding-participants
+  statement: The 26 participants are not the 26 of the paper, though the README says the exclusions were
+    applied. sub-46 and sub-52 scored 6 and 5 of 12, below the cut of 7, and their stimulus onset is n/a.
+    The other 24 are 13 women and 11 men, where the paper analysed 15 and 11, so two women it analysed
+    are missing. sub-53 is 26 years old, outside the stated 18 to 24.
+- kind: data_missing
+  severity: minor
+  notebook: reproduce_brennan_2016.ipynb
+  output: finding-missing-derivatives
+  statement: The six movement parameters that every model of the paper uses are not deposited, nor are
+    the sound power predictor and the region centres. Movement can be estimated again from the raw images,
+    and sound power from the audio.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_brennan_2016.ipynb
+  output: finding-annotations
+  statement: code/annotations.tsv has no data dictionary, and some rows are irregular. 31 clitics have
+    no time; three cells of each n-gram column hold two values ('onto', 'Alice's', 'me'); 'suddenly' ends
+    before it starts (53.18 to 52.40 s); 15 words have a surprisal of exactly 0 (such as 'hole' after
+    'rabbit'); 'true' is stored as TRUE with a log frequency of 0; and up to 38 values are missing in
+    a column.
+- kind: paper_inconsistency
+  statement: Methods 2.4.2 says the syntactic predictors were made orthogonal to Word Rate, and does not
+    say so of word frequency. The reported correlation of cfg.surp with word frequency (-0.54) appears
+    with the authors' values only when frequency is made orthogonal too (-0.52, against -0.08). To the
+    authors, was this done for word frequency and prosodic breaks? It changes what Word Rate measures
+    in the localizer and the whole brain model.
+- kind: methods_unavailable
+  statement: To the authors, where in each volume were the predictors sampled? Figure 2 says only 'sampled
+    at 0.5 Hz'. Sampled at the start of the volume the Word Rate map has no significant positive cluster;
+    at the middle it has left temporal and left frontal ones, as in Figure 5.
+- kind: methods_unavailable
+  statement: To the authors, how were the regions chosen and the regression models set up? Open are the
+    covariates of the single participant localizer, the choice among peaks (made by eye), how the 50%
+    rule applies over several gyri, whether the temporal pole counts, the scale of the BOLD timecourses,
+    whether predictors were filtered, whether sound power was convolved, and which model each comparison
+    in Table 1 is made against. Over the 2048 joint readings here, 14 of the 15 claims on region models
+    have more than one outcome. Table S1 was not supplied and would settle the regions.
+- kind: methods_unavailable
+  statement: To the authors, how was head movement measured for the exclusion at 'an absolute threshold
+    of 1 mm' (Methods 2.4.1), which excluded one participant? By the estimate here 14 of the 23 participants
+    with images move more than 1 mm from the first volume.
