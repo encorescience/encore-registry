@@ -1,0 +1,1193 @@
+schema_version: 3
+id: aminoff-2015-01
+datasets:
+- archive: openneuro
+  id: ds000149
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds000149.v1.0.0
+  relation: primary
+paper: doi:10.1371/journal.pone.0128840
+date: '2026-12-30'
+entry: aminoff-2015
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52824870360
+inputs:
+- what: Template T1 image and brain mask in MNI space (MNI152NLin2009cAsym, 2 mm for the group maps), used
+    to register each participant.
+  source: TemplateFlow S3 bucket, tpl-MNI152NLin2009cAsym, object versions r_5ZfMndtNo.0OgO7HHFtCQnEQcH7Hpd
+    (T1) and BwC.I2PVm_9ELJ1ZwIJJhJjHRZ5VhX6A (mask)
+- what: Harvard-Oxford (lateralized, 25%) and FreeSurfer (aparc+aseg) labels in the same space, used to name
+    regions. The paper names no atlas.
+  source: TemplateFlow S3 bucket, tpl-MNI152NLin2009cAsym, object versions W.ZKY8GldsM2JbWe5GfBi61jFl_VeQJH
+    (Harvard-Oxford) and GiN4UR.E3ZDBXbPCkYyAoWs.s8.5WtEm (FreeSurfer)
+outcomes:
+- claim: behav-association-learning
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_aminoff_2015.ipynb
+  output: finding-missing-data
+  notes: Needs each participant's score in the tests of learning. The dataset has no such score; participants.tsv
+    holds sex and age only, and the paper names no other deposit.
+- claim: fig2a-overlap-scene-regions
+  outcome: not_reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:fig2a-overlap-scene-regions
+  notes: 'Under 4 mm smoothing, FDR q < .05 and clusters of 10 voxels, as the paper states them, the SPID map
+    is empty under both readings of the FDR and all five seeds, so no overlap can be found. One voxel, in the
+    cerebellum, passes the voxel-wise FDR and falls to the cluster size; none passes the peak FDR. The scene
+    map has 7747 voxels, in all six regions. The SPID effect is there below the threshold: 0.96% of voxels
+    pass p < .001 where chance gives 0.10%, and at that uncorrected level they overlap the scene map in all
+    five regions, with 1 voxel in left RSC against 21 in right RSC, the paper''s pattern. With 6 mm smoothing
+    the FDR is passed (1252 voxels) and all five regions overlap. So the failure is one of the threshold at
+    this smoothness, and is sensitive to details of the processing.'
+  deviations:
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - Contrast images are warped and smoothed after the model in place of the images before it, which is the
+    same for least squares but for the image weights.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive; the notebook also gives the result without sub-01.
+  - Two readings the criteria name were not run, as the SPID map is empty and they cannot change the outcome.
+    They are naming regions by the group localizer map and applying k = 10 to the overlap clusters.
+- claim: fig2a-overlap-other-regions
+  outcome: not_reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:fig2a-overlap-other-regions
+  notes: The SPID map is empty under 4 mm smoothing, FDR q < .05 and clusters of 10 voxels, under both readings
+    of the FDR and all five seeds, so there is no overlap in any of the four regions. At p < .001 without correction,
+    and with 6 mm smoothing, there is overlap in the fusiform gyrus (53 and 47 voxels) and the cerebellum (10
+    and 19), and none in the inferior temporal gyrus or the calcarine sulcus.
+  deviations:
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - Contrast images are warped and smoothed after the model in place of the images before it, which is the
+    same for least squares but for the image weights.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive; the notebook also gives the result without sub-01.
+  - Two readings the criteria name were not run, as the SPID map is empty and they cannot change the outcome.
+    They are naming regions by the group localizer map and applying k = 10 to the overlap clusters.
+- claim: scenes-more-extensive
+  outcome: reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:scenes-more-extensive
+  notes: The scene map has more significant voxels than the SPID map under both readings of the FDR, 7747 against
+    0 (voxel-wise) and 91 against 0 (peak), and under all five seeds. The criterion is met only because the
+    SPID map is empty, so no ratio can be given for "far more". Against the SPID map at p < .001 without correction
+    (1677 voxels) the scene map is 4.6 times as large.
+  deviations:
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - Contrast images are warped and smoothed after the model in place of the images before it, which is the
+    same for least squares but for the image weights.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive; the notebook also gives the result without sub-01.
+- claim: spid-unique-regions
+  outcome: not_reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:spid-unique-regions
+  notes: The SPID map is empty under 4 mm smoothing, FDR q < .05 and clusters of 10 voxels, under both readings
+    of the FDR and all five seeds. At p < .001 without correction four of the five regions hold SPID voxels
+    that are not in the scene map, but only 5 in the insula and none in the dorsal anterior cingulate.
+  deviations:
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - Contrast images are warped and smoothed after the model in place of the images before it, which is the
+    same for least squares but for the image weights.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive; the notebook also gives the result without sub-01.
+  - The atlas is not given in the paper. Harvard-Oxford labels are used.
+- claim: fig2b-association-main-effect
+  outcome: reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:fig2b-association-main-effect
+  assumed: true
+  notes: 'The effect of Association is significant in left PPA (F(3,42) = 3.27, p = .030), right RSC (p = .004),
+    left OPA (p = .004) and right OPA (p < .001), as the criterion asks. It is also significant in right PPA
+    and left RSC, which the paper calls marginal. All five seeds agree. Left PPA is fragile and leans on sub-01,
+    whose run 1 is cut off: without this participant it has p = .086 and the outcome would be partially reproduced.
+    The cut-off run is not the cause, as left PPA keeps p = .027 with run 2 alone for sub-01 and p = .029 with
+    the two runs weighed by their whole blocks. Of the 24 combinations of the readings 13 give reproduced and
+    11 partially reproduced, all of those with FreeSurfer labels or at p < .001 for everyone.'
+  deviations:
+  - Assumed, as the paper does not say which looser threshold was used where a participant had no region at
+    FWE p < .01 (O1 b) or how regions were bordered (O2 a). A region with fewer than 10 voxels takes the first
+    of FWE .05, p < .001, .01 and .05 that gives 10, inside Harvard-Oxford labels. The reported 14 degrees
+    of freedom support a looser threshold. By this attempt's own account it was fixed before any contrast of
+    the associative conditions was looked at. The notebook's outputs cannot show that order. Scenes against
+    objects in the experimental runs had been looked at by then, in a check of the localizer.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: fig2b-sp-above-na
+  outcome: partially_reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:fig2b-sp-above-na
+  assumed: true
+  notes: SP is above NA in all six regions and significantly so in five. In left PPA the difference is +0.30
+    with p = .080 (.079 to .090 over the seeds, which all agree). With regions taken as the cluster around
+    the peak (O2 b) all six are significant, and so they are when the PPA is limited to voxels in front of
+    y = -75 mm (left PPA p = .034), a variant added after the results were seen. Of the 24 combinations of
+    the readings 4 give reproduced, 17 partially and 3 not reproduced. The adopted reading, all significant
+    voxels in the region, is an assumption.
+  deviations:
+  - Assumed, as the paper does not say which looser threshold was used where a participant had no region at
+    FWE p < .01 (O1 b) or how regions were bordered (O2 a). A region with fewer than 10 voxels takes the first
+    of FWE .05, p < .001, .01 and .05 that gives 10, inside Harvard-Oxford labels. The reported 14 degrees
+    of freedom support a looser threshold. By this attempt's own account it was fixed before any contrast of
+    the associative conditions was looked at. The notebook's outputs cannot show that order. Scenes against
+    objects in the experimental runs had been looked at by then, in a check of the localizer.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: fig2b-spid-above-na
+  outcome: reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:fig2b-spid-above-na
+  assumed: true
+  notes: SPID is above NA in left PPA (+0.46, p = .011), right PPA (+0.34, p = .003), right RSC (+0.30, p =
+    .022), left OPA (+0.43, p = .008) and right OPA (+0.38, p < .001), and not significantly in left RSC (+0.21,
+    p = .12), as the paper has it. All five seeds agree. With peak clusters left RSC is significant too (p
+    = .049), and at p < .001 for everyone right RSC is not (p = .075); either would be partially reproduced.
+    Of the 24 combinations of the readings 10 give reproduced and 14 partially reproduced, so the outcome rests
+    on the rule for the regions.
+  deviations:
+  - Assumed, as the paper does not say which looser threshold was used where a participant had no region at
+    FWE p < .01 (O1 b) or how regions were bordered (O2 a). A region with fewer than 10 voxels takes the first
+    of FWE .05, p < .001, .01 and .05 that gives 10, inside Harvard-Oxford labels. The reported 14 degrees
+    of freedom support a looser threshold. By this attempt's own account it was fixed before any contrast of
+    the associative conditions was looked at. The notebook's outputs cannot show that order. Scenes against
+    objects in the experimental runs had been looked at by then, in a check of the localizer.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: fig2b-id-not-above-na
+  outcome: not_reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:fig2b-id-not-above-na
+  assumed: true
+  notes: ID is numerically above NA in all six regions, as in the paper, but the difference is also significant
+    in some. With the criterion's own rule, FWE p < .01, these are right PPA (+0.32, p = .007, 13 participants)
+    and right OPA (+0.29, p = .021, 12 participants). With the main rule they are both PPAs and both OPAs (p
+    = .014 to .044), under all five seeds. Of the 24 combinations of the readings 19 find a significant region
+    and 5 find none, all 5 at p < .001 for everyone or with FreeSurfer labels, so the outcome rests on the
+    labels too.
+  deviations:
+  - Assumed, as the paper names no atlas for the borders of PPA, RSC and OPA. Harvard-Oxford labels are used.
+    The threshold is FWE p < .01, as the criterion says, and the notebook gives the result under each other
+    rule.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: fig2b-no-roi-prefers-na
+  outcome: reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:fig2b-no-roi-prefers-na
+  assumed: true
+  notes: None of the 18 mean differences from NA is negative under any rule in the table or any seed. The smallest
+    under the main rule is ID in left RSC, +0.15. Of the 24 combinations of the readings 4, all with FreeSurfer
+    labels, have a negative difference that is not significant, which would be partially reproduced.
+  deviations:
+  - Assumed, as the paper does not say which looser threshold was used where a participant had no region at
+    FWE p < .01 (O1 b) or how regions were bordered (O2 a). A region with fewer than 10 voxels takes the first
+    of FWE .05, p < .001, .01 and .05 that gives 10, inside Harvard-Oxford labels. The reported 14 degrees
+    of freedom support a looser threshold. By this attempt's own account it was fixed before any contrast of
+    the associative conditions was looked at. The notebook's outputs cannot show that order. Scenes against
+    objects in the experimental runs had been looked at by then, in a check of the localizer.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: rsc-learning-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_aminoff_2015.ipynb
+  output: finding-missing-data
+  notes: Needs each participant's score in the tests of learning. The dataset has no such score; participants.tsv
+    holds sex and age only, and the paper names no other deposit.
+- claim: opa-learning-negative-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_aminoff_2015.ipynb
+  output: finding-missing-data
+  notes: Needs each participant's score in the tests of learning. The dataset has no such score; participants.tsv
+    holds sex and age only, and the paper names no other deposit.
+- claim: rh-ppa-learning-one-participant
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_aminoff_2015.ipynb
+  output: finding-missing-data
+  notes: Needs each participant's score in the tests of learning. The dataset has no such score; participants.tsv
+    holds sex and age only, and the paper names no other deposit.
+- claim: group-effect-rsc-opa
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_aminoff_2015.ipynb
+  output: finding-missing-data
+  notes: Needs each participant's score in the tests of learning. The dataset has no such score; participants.tsv
+    holds sex and age only, and the paper names no other deposit.
+- claim: fig2b-above-chance-group
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_aminoff_2015.ipynb
+  output: finding-missing-data
+  notes: Needs each participant's score in the tests of learning. The dataset has no such score; participants.tsv
+    holds sex and age only, and the paper names no other deposit.
+- claim: pattern-association-scene-correlation
+  outcome: reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:pattern-association-scene-correlation
+  measured:
+  - 0.232
+  - 0.15
+  - 0.063
+  - 0.149
+  - 0.215
+  - 0.217
+  assumed: true
+  notes: The association pattern correlates with the scene pattern in left PPA (mean r .23, paper .17), right
+    PPA (.15, .15), right RSC (.15, .15), left OPA (.22, .23) and right OPA (.22, .16), with p from .0003 to
+    .043. In left RSC it is .06 (paper .08), with p = .25. All six means are within tolerance and all five
+    seeds agree. Right PPA is the weak point (p = .043; .018 to .043 over the seeds). With FWE p < .01 for
+    everyone (13 participants, p = .052), ordinary least squares (.062) or without sub-01 (.051) it is not
+    significant, which would be partially reproduced. With the PPA limited to voxels in front of y = -75 mm,
+    a variant added after the results were seen, the mean r of left PPA (.303) leaves the tolerance, which
+    would be partially reproduced too. Of the 12 combinations of the readings 5 give reproduced, 6 partially
+    and 1 not reproduced. The outcome rests on how regions are drawn.
+  deviations:
+  - Assumed, as the paper does not say which looser threshold was used where a participant had no region at
+    FWE p < .01 (O1 b) or how regions were bordered (O2 a). A region with fewer than 10 voxels takes the first
+    of FWE .05, p < .001, .01 and .05 that gives 10, inside Harvard-Oxford labels. The reported 14 degrees
+    of freedom support a looser threshold. By this attempt's own account it was fixed before any contrast of
+    the associative conditions was looked at. The notebook's outputs cannot show that order. Scenes against
+    objects in the experimental runs had been looked at by then, in a check of the localizer.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: pattern-scenes-over-objects
+  outcome: partially_reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:pattern-scenes-over-objects
+  assumed: true
+  notes: The association patterns resemble the scene pattern more than the object pattern in left PPA (p =
+    .023), right RSC (p = .002) and right OPA (p = .016), but not in right PPA (+0.05, p = .39). Left RSC is
+    not significant (p = .11) and left OPA is (p < .001). All five seeds agree, and so do 11 of the 12 combinations
+    of the readings; the peak cluster at p < .001 gives all four regions. Right PPA is also significant (+0.16,
+    p = .012), and the criterion met, when the PPA is limited to voxels in front of y = -75 mm. That variant
+    was added after the results were seen and does not decide the outcome. It suggests that the shortfall comes
+    from voxels near the occipital pole that the lingual label lets in, but the same variant lowers pattern-association-scene-correlation
+    to partially reproduced.
+  deviations:
+  - Assumed, as the paper does not say which looser threshold was used where a participant had no region at
+    FWE p < .01 (O1 b) or how regions were bordered (O2 a). A region with fewer than 10 voxels takes the first
+    of FWE .05, p < .001, .01 and .05 that gives 10, inside Harvard-Oxford labels. The reported 14 degrees
+    of freedom support a looser threshold. By this attempt's own account it was fixed before any contrast of
+    the associative conditions was looked at. The notebook's outputs cannot show that order. Scenes against
+    objects in the experimental runs had been looked at by then, in a check of the localizer.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: lh-ppa-average-gradient
+  outcome: not_reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:lh-ppa-average-gradient
+  assumed: true
+  notes: In left PPA average activity shows no interaction of Association and Subregion (F(4,42) = 0.73, p
+    = .58) and no significant linear change of SP minus ID (F(1,13) = 2.61, p = .13). All five seeds agree,
+    and so does every claims-file reading that leaves enough participants. SP minus ID is largest in the most
+    posterior section (+0.15), but does not rise steadily. Only the variant that limits the PPA to voxels in
+    front of y = -75 mm, added after the results were seen, gives one of the two tests (linear, p = .046).
+  deviations:
+  - Assumed, as the paper does not give the threshold (O1), and no participant has all five sections at FWE
+    p < .01. Each section keeps FWE p < .01 where it has 10 voxels and is loosened by itself where it has not,
+    down to p < .05 in the localizer. A section with fewer than 10 voxels at p < .05 is left out for that participant,
+    because the Methods say the subregions "were then functionally masked to only include voxels that were
+    significantly active in the scene versus object contrast of the localizer". This replaces, after the first
+    verification, a rule that took the whole labelled section there. It was fixed from the localizer voxel
+    counts, before any result with it was computed but after the results of the earlier rule were known.
+  - Assumed, as the paper does not say how far the lingual section reaches (O8 b). The fifth section is limited
+    to the lingual gyrus label. The contiguous reading (O8 a) is shown as a variant.
+  - The parahippocampal cortex is labelled from the Harvard-Oxford atlas moved to each participant (O7 b),
+    not by the procedure of references 49 and 50 (O7 a), which are not in the supplied text.
+  - With sections left out, the ANOVA is the additive least-squares model with empty cells, and the linear
+    trend uses participants with at least three sections. Both equal the tests of the paper when no cell is
+    empty.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: rh-ppa-average-no-gradient
+  outcome: reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:rh-ppa-average-no-gradient
+  assumed: true
+  notes: 'The interaction is not found in right PPA (F(4,49) = 1.12, p = .36; linear contrast p = .85), nor
+    under any rule that can be tested, nor under any seed (smallest p .15). The criterion''s own rule, FWE
+    p < .01, cannot be tested: it leaves one of the four sections of the parahippocampal cortex in one participant.
+    The outcome comes from the looser rule for the sections, an assumption. It says little, as the same test
+    finds no effect in left PPA either, where the paper has one.'
+  deviations:
+  - The criterion names FWE p < .01 as the main rule. It leaves at most one of the four parahippocampal sections
+    in any participant on the right, so it cannot be tested, and the outcome comes from the looser rule.
+  - Assumed, as the paper does not give the threshold (O1), and no participant has all five sections at FWE
+    p < .01. Each section keeps FWE p < .01 where it has 10 voxels and is loosened by itself where it has not,
+    down to p < .05 in the localizer. A section with fewer than 10 voxels at p < .05 is left out for that participant,
+    because the Methods say the subregions "were then functionally masked to only include voxels that were
+    significantly active in the scene versus object contrast of the localizer". This replaces, after the first
+    verification, a rule that took the whole labelled section there. It was fixed from the localizer voxel
+    counts, before any result with it was computed but after the results of the earlier rule were known.
+  - Assumed, as the paper does not say how far the lingual section reaches (O8 b). The fifth section is limited
+    to the lingual gyrus label. The contiguous reading (O8 a) is shown as a variant.
+  - The parahippocampal cortex is labelled from the Harvard-Oxford atlas moved to each participant (O7 b),
+    not by the procedure of references 49 and 50 (O7 a), which are not in the supplied text.
+  - With sections left out, the ANOVA is the additive least-squares model with empty cells, and the linear
+    trend uses participants with at least three sections. Both equal the tests of the paper when no cell is
+    empty.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: fig3a-lh-pattern-gradient
+  outcome: not_reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:fig3a-lh-pattern-gradient
+  assumed: true
+  seed_sensitive: true
+  notes: 'SP minus ID in similarity to scenes rises from -0.13 in the most anterior section to +0.13 in the
+    most posterior, the direction of the paper, but neither test is significant: the linear trend has F(1,13)
+    = 1.51, p = .24 (paper 7.57, p < .016) and the interaction F(4,42) = 1.44, p = .24 (paper 2.69, p < .04).
+    The ID pattern by itself does not do what the claim says. Its correlation with the scene pattern is lowest
+    in the most anterior section (-0.01) and highest in the most posterior (0.16), a rise that is not significant
+    (p = .22). ID leads in front only because the SP correlation is negative there (-0.13). The result is seed
+    sensitive. Seeds +1000 and +4000 agree, seed +2000 has the trend (p = .009; partially reproduced) and seed
+    +3000 both tests (p = .011 and .007; reproduced). The earlier main rule, which filled sections without
+    localizer voxels with the whole labelled section, has the trend (p = .016) and not the interaction (p =
+    .17). Sections of 5 voxels give both tests (p = .038 and .016). The PPA limited to voxels in front of y
+    = -75 mm, a variant added after the results were seen, has the interaction (p = .047) and not the trend
+    (p = .087), which would be partially reproduced; the 6 participants with all five sections and the contiguous
+    fifth section give neither. The outcome rests on the rule for the sections and on few anterior sections
+    (6 of 15 participants).'
+  deviations:
+  - Assumed, as the paper does not give the threshold (O1), and no participant has all five sections at FWE
+    p < .01. Each section keeps FWE p < .01 where it has 10 voxels and is loosened by itself where it has not,
+    down to p < .05 in the localizer. A section with fewer than 10 voxels at p < .05 is left out for that participant,
+    because the Methods say the subregions "were then functionally masked to only include voxels that were
+    significantly active in the scene versus object contrast of the localizer". This replaces, after the first
+    verification, a rule that took the whole labelled section there. It was fixed from the localizer voxel
+    counts, before any result with it was computed but after the results of the earlier rule were known.
+  - Assumed, as the paper does not say how far the lingual section reaches (O8 b). The fifth section is limited
+    to the lingual gyrus label. The contiguous reading (O8 a) is shown as a variant.
+  - The parahippocampal cortex is labelled from the Harvard-Oxford atlas moved to each participant (O7 b),
+    not by the procedure of references 49 and 50 (O7 a), which are not in the supplied text.
+  - With sections left out, the ANOVA is the additive least-squares model with empty cells, and the linear
+    trend uses participants with at least three sections. Both equal the tests of the paper when no cell is
+    empty.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: s1fig-rh-pattern-no-interaction
+  outcome: reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:s1fig-rh-pattern-no-interaction
+  assumed: true
+  notes: The linear trend is not significant in right PPA (F(1,14) = 3.13, p = .099; paper 1.22), nor is the
+    interaction (F(4,49) = 2.21, p = .081). The five seeds agree (trend p .099 to .23), and so does every rule
+    that can be tested. The criterion's own rule, FWE p < .01, cannot be tested, as it leaves one of the four
+    sections of the parahippocampal cortex in one participant; the outcome comes from the looser rule for the
+    sections, an assumption. The slope is as large as on the left (0.053 against 0.048), so nothing here shows
+    a difference between the hemispheres.
+  deviations:
+  - The criterion names FWE p < .01 as the main rule. It leaves at most one of the four parahippocampal sections
+    in any participant on the right, so it cannot be tested, and the outcome comes from the looser rule.
+  - Assumed, as the paper does not give the threshold (O1), and no participant has all five sections at FWE
+    p < .01. Each section keeps FWE p < .01 where it has 10 voxels and is loosened by itself where it has not,
+    down to p < .05 in the localizer. A section with fewer than 10 voxels at p < .05 is left out for that participant,
+    because the Methods say the subregions "were then functionally masked to only include voxels that were
+    significantly active in the scene versus object contrast of the localizer". This replaces, after the first
+    verification, a rule that took the whole labelled section there. It was fixed from the localizer voxel
+    counts, before any result with it was computed but after the results of the earlier rule were known.
+  - Assumed, as the paper does not say how far the lingual section reaches (O8 b). The fifth section is limited
+    to the lingual gyrus label. The contiguous reading (O8 a) is shown as a variant.
+  - The parahippocampal cortex is labelled from the Harvard-Oxford atlas moved to each participant (O7 b),
+    not by the procedure of references 49 and 50 (O7 a), which are not in the supplied text.
+  - With sections left out, the ANOVA is the additive least-squares model with empty cells, and the linear
+    trend uses participants with at least three sections. Both equal the tests of the paper when no cell is
+    empty.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: s1fig-rh-spatial-gradient
+  outcome: partially_reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:s1fig-rh-spatial-gradient
+  assumed: true
+  notes: The correlation of the SP and scene patterns in right PPA is -.02, -.04, .05, .03 and .13 (Fisher
+    z) from anterior to posterior. It is higher at the posterior than at the anterior end, but does not fall
+    at every step, and the trend is not significant (p = .40). The five seeds agree. No rule gives a rise at
+    every step, and with voxels that must also be active for scenes (O6 b) the claim would not be reproduced.
+    FreeSurfer labels under the main rule cannot be tested, as they leave no most anterior section; with empty
+    sections filled by the whole labelled section, without a functional mask, the claim would not be reproduced.
+  deviations:
+  - Assumed, as the paper does not give the threshold (O1), and no participant has all five sections at FWE
+    p < .01. Each section keeps FWE p < .01 where it has 10 voxels and is loosened by itself where it has not,
+    down to p < .05 in the localizer. A section with fewer than 10 voxels at p < .05 is left out for that participant,
+    because the Methods say the subregions "were then functionally masked to only include voxels that were
+    significantly active in the scene versus object contrast of the localizer". This replaces, after the first
+    verification, a rule that took the whole labelled section there. It was fixed from the localizer voxel
+    counts, before any result with it was computed but after the results of the earlier rule were known.
+  - Assumed, as the paper does not say how far the lingual section reaches (O8 b). The fifth section is limited
+    to the lingual gyrus label. The contiguous reading (O8 a) is shown as a variant.
+  - The parahippocampal cortex is labelled from the Harvard-Oxford atlas moved to each participant (O7 b),
+    not by the procedure of references 49 and 50 (O7 a), which are not in the supplied text.
+  - With sections left out, the ANOVA is the additive least-squares model with empty cells, and the linear
+    trend uses participants with at least three sections. Both equal the tests of the paper when no cell is
+    empty.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: fig3b-cumulative-extent
+  outcome: reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:fig3b-cumulative-extent
+  assumed: true
+  seed_sensitive: true
+  notes: From the posterior end SP minus ID is +0.126, 0.106, 0.073, 0.074 and 0.066 as sections are added,
+    and from the anterior end -0.127, -0.095, 0.004, 0.006 and 0.066. Both ends are the extremes, and the whole
+    PPA has about half their size. The lead of ID at the anterior end comes from a negative SP correlation
+    (-0.13); the ID correlation itself is lowest there (-0.01, against 0.16 in the most posterior section).
+    The result is seed sensitive. Seeds +1000 and +3000 agree; under seeds +2000 and +4000 two sections together
+    exceed one at both ends, which would be not reproduced. The 6 participants with all five sections, one
+    threshold per side, sections of 5 voxels and FreeSurfer labels with empty sections filled give partially
+    reproduced, and p < .05 for all sections not reproduced. The outcome rests on the rule for the sections.
+  deviations:
+  - Assumed, as the paper does not give the threshold (O1), and no participant has all five sections at FWE
+    p < .01. Each section keeps FWE p < .01 where it has 10 voxels and is loosened by itself where it has not,
+    down to p < .05 in the localizer. A section with fewer than 10 voxels at p < .05 is left out for that participant,
+    because the Methods say the subregions "were then functionally masked to only include voxels that were
+    significantly active in the scene versus object contrast of the localizer". This replaces, after the first
+    verification, a rule that took the whole labelled section there. It was fixed from the localizer voxel
+    counts, before any result with it was computed but after the results of the earlier rule were known.
+  - Assumed, as the paper does not say how far the lingual section reaches (O8 b). The fifth section is limited
+    to the lingual gyrus label. The contiguous reading (O8 a) is shown as a variant.
+  - The parahippocampal cortex is labelled from the Harvard-Oxford atlas moved to each participant (O7 b),
+    not by the procedure of references 49 and 50 (O7 a), which are not in the supplied text.
+  - With sections left out, the ANOVA is the additive least-squares model with empty cells, and the linear
+    trend uses participants with at least three sections. Both equal the tests of the paper when no cell is
+    empty.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: fig3a-gradient-within-halves
+  outcome: reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:fig3a-gradient-within-halves
+  assumed: true
+  seed_sensitive: true
+  notes: SP minus ID is -0.127, -0.078, 0.000, 0.079 and 0.126 from anterior to posterior under the claim's
+    own seed, so the preference for SP is largest in the last section and that for ID in the first. ID leads
+    in the first section because the SP correlation is negative there (-0.13); the ID correlation itself is
+    lowest there (-0.01) and highest in the last section (0.16). The result is seed sensitive, and the evidence
+    is weak. Seeds +1000 and +3000 agree, seed +2000 (-0.133, -0.157, -0.006, 0.055, 0.108) keeps only the
+    posterior half (partially reproduced), and seed +4000 (-0.099, -0.169, -0.045, 0.124, 0.101) neither (not
+    reproduced). The 6 participants with all five sections, one threshold per side, p < .05 for all sections
+    and sections of 5 voxels each give partially reproduced, and FreeSurfer labels with empty sections filled
+    not reproduced. No test is made of the differences between neighbouring sections. The outcome is the one
+    under the claim's own seed and is flagged where other seeds differ, as the protocol asks. On that condition
+    the verifier agrees with it in round 2; in round 1 it would have given partially reproduced.
+  deviations:
+  - Assumed, as the paper does not give the threshold (O1), and no participant has all five sections at FWE
+    p < .01. Each section keeps FWE p < .01 where it has 10 voxels and is loosened by itself where it has not,
+    down to p < .05 in the localizer. A section with fewer than 10 voxels at p < .05 is left out for that participant,
+    because the Methods say the subregions "were then functionally masked to only include voxels that were
+    significantly active in the scene versus object contrast of the localizer". This replaces, after the first
+    verification, a rule that took the whole labelled section there. It was fixed from the localizer voxel
+    counts, before any result with it was computed but after the results of the earlier rule were known.
+  - Assumed, as the paper does not say how far the lingual section reaches (O8 b). The fifth section is limited
+    to the lingual gyrus label. The contiguous reading (O8 a) is shown as a variant.
+  - The parahippocampal cortex is labelled from the Harvard-Oxford atlas moved to each participant (O7 b),
+    not by the procedure of references 49 and 50 (O7 a), which are not in the supplied text.
+  - With sections left out, the ANOVA is the additive least-squares model with empty cells, and the linear
+    trend uses participants with at least three sections. Both equal the tests of the paper when no cell is
+    empty.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: gradient-individual-participants
+  outcome: not_reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:gradient-individual-participants
+  assumed: true
+  seed_sensitive: true
+  notes: The trend has the group's sign in 9 of the 14 participants with at least three sections (one-sided
+    sign test p = .21), and the two end sections compare the same way in 5 of the 6 who have both (p = .11,
+    where only 6 of 6 would pass). This is seed sensitive. The trend holds in 10, 11, 10 and 9 of 14 participants
+    under the four other seeds, and seed +2000 (11 of 14, p = .029) would be reproduced. The earlier main rule,
+    which filled sections without localizer voxels with the whole labelled section, gave 13 and 12 of 15 (p
+    = .004 and .018). Four more variants would be reproduced too. They are sections of 5 voxels (11 of 14),
+    p < .05 for all sections (6 of 6), FreeSurfer labels with empty sections filled (12 of 15), and the PPA
+    limited to voxels in front of y = -75 mm (11 of 14 and 6 of 6), which was added after the results were
+    seen. The outcome rests on the rule for the sections.
+  deviations:
+  - Assumed, as the paper does not give the threshold (O1), and no participant has all five sections at FWE
+    p < .01. Each section keeps FWE p < .01 where it has 10 voxels and is loosened by itself where it has not,
+    down to p < .05 in the localizer. A section with fewer than 10 voxels at p < .05 is left out for that participant,
+    because the Methods say the subregions "were then functionally masked to only include voxels that were
+    significantly active in the scene versus object contrast of the localizer". This replaces, after the first
+    verification, a rule that took the whole labelled section there. It was fixed from the localizer voxel
+    counts, before any result with it was computed but after the results of the earlier rule were known.
+  - Assumed, as the paper does not say how far the lingual section reaches (O8 b). The fifth section is limited
+    to the lingual gyrus label. The contiguous reading (O8 a) is shown as a variant.
+  - The parahippocampal cortex is labelled from the Harvard-Oxford atlas moved to each participant (O7 b),
+    not by the procedure of references 49 and 50 (O7 a), which are not in the supplied text.
+  - With sections left out, the ANOVA is the additive least-squares model with empty cells, and the linear
+    trend uses participants with at least three sections. Both equal the tests of the paper when no cell is
+    empty.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: ppa-subregion-voxel-counts
+  outcome: not_reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:ppa-subregion-voxel-counts
+  measured:
+  - 26.8
+  - 30.5
+  assumed: true
+  notes: The sections hold 26.8 voxels on average on the left and 30.5 on the right, where the paper has 127
+    and 141. On a 2 mm grid they are 40.2 and 45.7. The counts differ over sections (p < .001 on both sides),
+    but the most posterior section is the largest, not the middle ones. One threshold per side on a 2 mm grid
+    gives both means (135.5 and 153.0, in the 6 and 11 participants it leaves) and would be partially reproduced.
+    No rule gives larger middle sections.
+  deviations:
+  - Assumed, as the paper does not give the threshold (O1), and no participant has all five sections at FWE
+    p < .01. Each section keeps FWE p < .01 where it has 10 voxels and is loosened by itself where it has not,
+    down to p < .05 in the localizer. A section with fewer than 10 voxels at p < .05 is left out for that participant,
+    because the Methods say the subregions "were then functionally masked to only include voxels that were
+    significantly active in the scene versus object contrast of the localizer". This replaces, after the first
+    verification, a rule that took the whole labelled section there. It was fixed from the localizer voxel
+    counts, before any result with it was computed but after the results of the earlier rule were known.
+  - Assumed, as the paper does not say how far the lingual section reaches (O8 b). The fifth section is limited
+    to the lingual gyrus label. The contiguous reading (O8 a) is shown as a variant.
+  - The parahippocampal cortex is labelled from the Harvard-Oxford atlas moved to each participant (O7 b),
+    not by the procedure of references 49 and 50 (O7 a), which are not in the supplied text.
+  - With sections left out, the ANOVA is the additive least-squares model with empty cells, and the linear
+    trend uses participants with at least three sections. Both equal the tests of the paper when no cell is
+    empty.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive. A condition is the mean of the two runs, as for the
+    others. The notebook also gives the result without sub-01, with its run 2 alone and with its runs weighed
+    by whole blocks.
+- claim: tables2-missed-trials-runs-1-2
+  outcome: partially_reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:tables2-missed-trials-runs-1-2
+  measured:
+  - 0.667
+  - 0.8
+  notes: Participants missed 0.667 changes in run 1 (SD 1.11, 0 to 3) and 0.867 in run 2 (SD 1.13, 0 to 3)
+    with a press counted within the trial (b), and 0.667 and 0.800 with reading (a). Table S2 has 0.66 (1.11)
+    and 0.866 (1.12). Runs 3 to 6 are not in the dataset, so whether these were the only such runs cannot be
+    tested. The values under measured are those of reading (a).
+  deviations:
+  - Only runs 1 and 2 are in the dataset; the part on runs 3 to 6 is not tested.
+- claim: tables3-movement-runs
+  outcome: partially_reproduced
+  notebook: reproduce_aminoff_2015.ipynb
+  output: claim:tables3-movement-runs
+  notes: 'With reading (a) all four values are within tolerance: translation 0.61 and 0.98 mm (paper 0.58 and
+    0.92) and rotation 0.57 and 0.89 degrees (0.51 and 0.89). With reading (b) one of the four is. The growth
+    to run 6 cannot be tested, as runs 3 to 6 are not in the dataset. No list of measured values is given,
+    as two of the six expected values are for run 6.'
+  deviations:
+  - Only runs 1 and 2 are in the dataset; the part on runs 3 to 6 is not tested.
+  - SPM8's realignment, GLM and the rWLS toolbox are re-implemented in Python, and coregistration and normalization
+    are done with ANTs.
+  - sub-01 run 1 holds 132 of 224 volumes in the archive; the notebook also gives the result without sub-01.
+- claim: figs2-adaptation-decrease
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_aminoff_2015.ipynb
+  output: finding-missing-data
+  notes: Needs experimental runs 3 to 6, which are not in the dataset. It holds runs 1 and 2 only.
+- claim: figs2-adaptation-lh-opa
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_aminoff_2015.ipynb
+  output: finding-missing-data
+  notes: Needs experimental runs 3 to 6, which are not in the dataset. It holds runs 1 and 2 only.
+verifications:
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper's full text. The verifier tested the helper functions on synthetic
+    data and queried the OpenNeuro API for the file list. It had no attempt record. Its report is transcripts/aminoff-2015/verifier-1-report.md.
+    For the two claims whose outcome changed afterwards, agrees refers to the outcome it reviewed. Its problem
+    12 belongs to no claim. It said that cell 7 gave the T1 to template r as 0.81 to 0.91, where the table
+    in cell 5 shows a minimum of 0.82; the text was corrected to 0.82.
+  results:
+  - claim: behav-association-learning
+    agrees: true
+    outcome: blocked
+    reason: The archive has no learning-test scores. participants.tsv holds only id, sex and age.
+    response: No change.
+  - claim: fig2a-overlap-scene-regions
+    agrees: true
+    outcome: not_reproduced
+    reason: The SPID>NA map has 0 significant voxels under both FDR readings and all five seeds, so 0 of 5
+      regions overlap. Overlap in 5/5 appears only with 6 or 8 mm smoothing or p<.001 uncorrected, which are
+      not the paper's method. (Problem 8) Two readings were not run, naming regions by the group localizer
+      map and applying k=10 to overlap clusters; both are moot, because the SPID map is empty. (Problem 9)
+      The empty map is sensitive to smoothness, so the failures should be worded as "under 4 mm and FDR as
+      stated". It asked for unthresholded t-maps, or peak coordinates with cluster sizes.
+    response: The conclusion is worded as asked, and the two readings not run are named. A new cell shows the
+      unthresholded t maps, the 20 largest clusters at p < .001 with peak coordinates, and the t values in
+      each region. It also corrected this attempt's own text, which said no voxel passes the FDR. One voxel,
+      in the cerebellum, passes the voxel-wise FDR and falls to the cluster size. Outcome unchanged.
+  - claim: fig2a-overlap-other-regions
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 4 regions, for the same reason. The off-method variants reach 2 of 4.
+    response: Worded as under 4 mm and the FDR as stated. Outcome unchanged.
+  - claim: scenes-more-extensive
+    agrees: true
+    outcome: reproduced
+    reason: Scenes against SPID is 7747 to 0 voxels (voxel FDR) and 91 to 0 (peak FDR). The SPID map is empty,
+      so the ratio is undefined and "far more" is met only trivially.
+    response: The conclusion now says that the criterion is met only because the SPID map is empty. Outcome
+      unchanged.
+  - claim: spid-unique-regions
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 5 regions under either reading of "uniquely".
+    response: Worded as under 4 mm and the FDR as stated. Outcome unchanged.
+  - claim: fig2b-association-main-effect
+    agrees: true
+    outcome: reproduced
+    reason: LH PPA p=.030, RH RSC .0035, LH OPA .0036, RH OPA .0007. It also holds under O1a, O2b, O4b and
+      all seeds. LH PPA is fragile, p=.086 without sub-01. (Problem 5) sub-01 run 1 is truncated to 132 volumes,
+      yet gets equal weight with run 2, and sub-01 also has the largest differences (up to +2.3). (Problem
+      7) Readings are mostly varied one at a time. (Problem 10) The RSC label covers the whole precuneus and
+      posterior cingulate, and the OPA label the whole superior lateral occipital cortex. Both are broader
+      than the paper's regions, but they are stated as assumptions and masked by the localizer. It asked for
+      a variant using only sub-01's run 2, or weighting runs by their number of blocks.
+    response: Both variants are added to every table. Left PPA keeps p = .027 with run 2 alone and p = .029
+      with the runs weighed by blocks, so the effect leans on the participant and not on the cut-off run. Every
+      combination of the readings is now run and counted (13 of 24 reproduced, 11 partially). Peak coordinates
+      and overlays of the regions on each mean EPI are added. They show that the lingual label reaches the
+      occipital pole, so a variant without voxels behind y = -75 mm is added. The text now says that the labels
+      are wider than the paper's regions and that only the localizer narrows them. Outcome unchanged.
+  - claim: fig2b-sp-above-na
+    agrees: true
+    outcome: partially_reproduced
+    reason: Significant in 5 of 6 ROIs; LH PPA p=.080. Only the peak-cluster reading gives 6 of 6.
+    response: The added variant without voxels near the occipital pole also gives 6 of 6. It was made after
+      the results were seen and does not decide the outcome. Outcome unchanged.
+  - claim: fig2b-spid-above-na
+    agrees: true
+    outcome: reproduced
+    reason: All five required ROIs have p≤.022 and LH RSC has p=.12. It is partial under O2b, where LH RSC
+      has p=.049.
+    response: The count over every combination of the readings is added (10 of 24 reproduced, 14 partially).
+      Outcome unchanged.
+  - claim: fig2b-id-not-above-na
+    agrees: true
+    outcome: not_reproduced
+    reason: Under the criterion's own rule (FWE .01), RH PPA p=.007 and RH OPA p=.021. The main rule gives
+      four significant ROIs. (Problem 14) There is one internal tension in the claims file. Its header says
+      the degrees of freedom favour O1(b), yet three absence claims fix FWE p<.01 as the main result; this
+      claim fails under both.
+    response: The tension is stated in the notebook. It is not a misreading of the paper, so no question is
+      asked. The combinations show that FreeSurfer labels can remove the effect, so the outcome is now marked
+      as resting on an assumption (the labels). Outcome unchanged.
+  - claim: fig2b-no-roi-prefers-na
+    agrees: true
+    outcome: reproduced
+    reason: None of the 18 differences is negative under any rule or seed.
+    response: Four of the 24 combinations now run, all with FreeSurfer labels, have a negative difference that
+      is not significant, so the outcome is marked as resting on an assumption. Outcome unchanged.
+  - claim: rsc-learning-correlation
+    agrees: true
+    outcome: blocked
+    reason: Needs learning scores.
+    response: No change.
+  - claim: opa-learning-negative-correlation
+    agrees: true
+    outcome: blocked
+    reason: Needs learning scores.
+    response: No change.
+  - claim: rh-ppa-learning-one-participant
+    agrees: true
+    outcome: blocked
+    reason: Needs learning scores.
+    response: No change.
+  - claim: group-effect-rsc-opa
+    agrees: true
+    outcome: blocked
+    reason: The groups cannot be formed without scores.
+    response: No change.
+  - claim: fig2b-above-chance-group
+    agrees: true
+    outcome: blocked
+    reason: The groups cannot be formed without scores.
+    response: No change.
+  - claim: pattern-association-scene-correlation
+    agrees: true
+    outcome: reproduced
+    reason: Five of five required ROIs have p<.05, and all six means are within tolerance. RH PPA is borderline,
+      p=.043, and .052 under O1a, which gives partial. (Problem 11) O4 (beta scale) is listed as a reading
+      for t-value correlations, where it cannot matter; those rows add no evidence of robustness.
+    response: The O4 rows are removed from every claim on correlations. The count over the combinations is
+      added (5 of 12 reproduced, 6 partially, 1 not). Outcome unchanged.
+  - claim: pattern-scenes-over-objects
+    agrees: true
+    outcome: partially_reproduced
+    reason: Significant in LH PPA (.023), RH RSC (.002) and RH OPA (.016), but not RH PPA (.39).
+    response: The text said that no rule gives right PPA. One combination now run (peak cluster at p < .001)
+      does, and so does the variant without voxels near the occipital pole, which was made after the results
+      were seen. The text is corrected and the outcome marked as resting on an assumption. Outcome unchanged.
+  - claim: lh-ppa-average-gradient
+    agrees: true
+    outcome: not_reproduced
+    reason: Interaction p=.52 and linear p=.85. No variant that could be computed is significant. (Problem
+      1) The main subregion rule is the author's own. It loosens the threshold separately for each section,
+      down to "none", the whole labelled section with no functional mask, while the paper masks each section
+      with significant voxels. (Problem 6) O7(a), the labelling procedure of references 49 and 50, was not
+      run. Harvard-Oxford posterior parahippocampal labels warped to each participant stand in for individual
+      labelling. The claims file allows this as O7(b), but FreeSurfer labels weaken or remove the LH gradient.
+    response: The rule for the sections is replaced (problem 1). A section now holds only voxels significant
+      in the localizer (p < .05 or stricter), and is left out for a participant without 10 of them. The notebook
+      prints the threshold and voxel count of every section and how often the earlier rule used the whole label
+      (9 of 15 most anterior sections on the left). Interaction p = .58 and linear p = .13 now. The procedure
+      of references 49 and 50 is still not run, as the supplied text does not hold those references; the notebook
+      and a deviation say so. Outcome unchanged.
+  - claim: rh-ppa-average-no-gradient
+    agrees: true
+    outcome: reproduced
+    reason: Interaction p=.22. This is weak evidence, as the same test also misses the LH effect, and the criterion's
+      FWE .01 main analysis has no participants. (Problem 4) The verdict comes from a substitute rule, and
+      this should be stated beside it.
+    response: The rule for the sections is replaced (problem 1). A section now holds only voxels significant
+      in the localizer (p < .05 or stricter), and is left out for a participant without 10 of them. The notebook
+      prints the threshold and voxel count of every section and how often the earlier rule used the whole label
+      (9 of 15 most anterior sections on the left). The conclusion says that FWE p < .01 cannot be tested,
+      that the outcome comes from the looser rule, and that it says little. Interaction p = .36 now. Outcome
+      unchanged.
+  - claim: fig3a-lh-pattern-gradient
+    agrees: true
+    outcome: partially_reproduced
+    reason: The linear trend has p=.016 in the right direction; the interaction has p=.17. The same holds for
+      all five seeds. Across readings it runs from reproduced (one threshold per side) to not reproduced (O8a,
+      FreeSurfer). (Problem 1) All nine subregion claims depend on the author's own rule for the sections,
+      and this one changes outcome under other rules. A variant that excludes "none" sections would test the
+      gradient claims properly.
+    response: The rule for the sections is replaced (problem 1). A section now holds only voxels significant
+      in the localizer (p < .05 or stricter), and is left out for a participant without 10 of them. The notebook
+      prints the threshold and voxel count of every section and how often the earlier rule used the whole label
+      (9 of 15 most anterior sections on the left). The verifier agreed with the outcome partially reproduced,
+      which came from the earlier rule. The outcome is changed to not reproduced, because with localizer-defined
+      sections neither test is significant (trend p = .24, interaction p = .24). It is seed sensitive, and
+      the earlier rule is kept as a variant.
+  - claim: s1fig-rh-pattern-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: Trend p=.16, and non-significant in every computable variant. The FWE .01 caveat above applies
+      here too.
+    response: The rule for the sections is replaced (problem 1). A section now holds only voxels significant
+      in the localizer (p < .05 or stricter), and is left out for a participant without 10 of them. The notebook
+      prints the threshold and voxel count of every section and how often the earlier rule used the whole label
+      (9 of 15 most anterior sections on the left). The conclusion says that FWE p < .01 cannot be tested and
+      that the slope is as large as on the left. Trend p = .099 now. Outcome unchanged.
+  - claim: s1fig-rh-spatial-gradient
+    agrees: true
+    outcome: partially_reproduced
+    reason: The posterior section is highest (.131 against .020) and the slope is positive, but the rise is
+      not monotonic. The trend has p=.22.
+    response: The rule for the sections is replaced (problem 1). A section now holds only voxels significant
+      in the localizer (p < .05 or stricter), and is left out for a participant without 10 of them. The notebook
+      prints the threshold and voxel count of every section and how often the earlier rule used the whole label
+      (9 of 15 most anterior sections on the left). The ends are .131 and -.017 now, and the trend has p =
+      .40. Outcome unchanged.
+  - claim: fig3b-cumulative-extent
+    agrees: true
+    outcome: reproduced
+    reason: The ends are +.126 and −.108, and the whole PPA is .016. This holds for all five seeds, but only
+      partially under one threshold per side and O8a, and not with FreeSurfer labels.
+    response: The rule for the sections is replaced (problem 1). A section now holds only voxels significant
+      in the localizer (p < .05 or stricter), and is left out for a participant without 10 of them. The notebook
+      prints the threshold and voxel count of every section and how often the earlier rule used the whole label
+      (9 of 15 most anterior sections on the left). The ends are +0.126 and -0.127 and the whole PPA 0.066
+      now. Two of the four other seeds give not reproduced under this rule, so the outcome is marked seed sensitive.
+      Outcome unchanged.
+  - claim: fig3a-gradient-within-halves
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'The first seed meets the criterion. The five seeds give reproduced ×3, partial ×1 and not ×1,
+      and O8a, one threshold per side and 5 voxels all give partial. I do not accept "reproduced" on the first
+      seed alone. (Problem 2) The result depends on the registration seed, and the printed "main rule: reproduced"
+      overstates it.'
+    response: The rule for the sections is replaced (problem 1). A section now holds only voxels significant
+      in the localizer (p < .05 or stricter), and is left out for a participant without 10 of them. The notebook
+      prints the threshold and voxel count of every section and how often the earlier rule used the whole label
+      (9 of 15 most anterior sections on the left). The outcome is kept and the disagreement recorded. The
+      protocol says that the outcome is the one under the claim's own seed and that others which differ are
+      shown by seed_sensitive, which is set. The new rule gives the same split over the seeds (3, 1 and 1).
+      The conclusion now says that the evidence is weak, gives each seed, and names the rules that give partially
+      reproduced.
+  - claim: gradient-individual-participants
+    agrees: true
+    outcome: reproduced
+    reason: 13/15 (p=.004) and 12/15 (p=.018) show the gradient. It is fragile, as seed +4000 (11/15), O8a
+      and one threshold per side all fail. (Problem 3) It should be reported as fragile.
+    response: The rule for the sections is replaced (problem 1). A section now holds only voxels significant
+      in the localizer (p < .05 or stricter), and is left out for a participant without 10 of them. The notebook
+      prints the threshold and voxel count of every section and how often the earlier rule used the whole label
+      (9 of 15 most anterior sections on the left). The verifier agreed with the outcome reproduced, which
+      came from the earlier rule. The outcome is changed to not reproduced, because with localizer-defined
+      sections the trend holds in 9 of 14 participants (p = .21) and the comparison of the ends in 5 of 6 (p
+      = .11). It is seed sensitive, and the earlier rule is kept as a variant.
+  - claim: ppa-subregion-voxel-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: Means are 39.5 and 34.5 (59 and 52 on a 2 mm grid) against 127 and 141. The middle sections are
+      smaller than the ends, the reverse of the paper. (Problem 1) The resulting ROIs hold about 30% of the
+      paper's voxels in the LH and 25% in the RH.
+    response: The rule for the sections is replaced (problem 1). A section now holds only voxels significant
+      in the localizer (p < .05 or stricter), and is left out for a participant without 10 of them. The notebook
+      prints the threshold and voxel count of every section and how often the earlier rule used the whole label
+      (9 of 15 most anterior sections on the left). The means are 26.8 and 30.5 now. One threshold per side
+      on a 2 mm grid gives both means in the few participants it leaves, and the text now says so. Outcome
+      unchanged.
+  - claim: tables2-missed-trials-runs-1-2
+    agrees: true
+    outcome: partially_reproduced
+    reason: Means are .667 and .867 under reading b (.667 and .800 under a), with a maximum of 3. Runs 3 to
+      6 are absent, so the criterion caps this at partial. (Problem 13) The event files code the colour change
+      as green, while the paper says green turns to red; the swap inferred from the presses is sound.
+    response: No change.
+  - claim: tables3-movement-runs
+    agrees: true
+    outcome: partially_reproduced
+    reason: All four run 1 and 2 values are within tolerance under reading a, .613, .569, .984 and .888. Run
+      6 is absent. It asked for plots of the motion parameters per participant, as it checked the aligner only
+      on synthetic volumes.
+    response: Plots of the six parameters per participant are added. Outcome unchanged.
+  - claim: figs2-adaptation-decrease
+    agrees: true
+    outcome: blocked
+    reason: Needs runs 5 and 6.
+    response: No change.
+  - claim: figs2-adaptation-lh-opa
+    agrees: true
+    outcome: blocked
+    reason: Needs runs 5 and 6.
+    response: No change.
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the first revision with its conclusions and summary, the
+    attempt record and the README. The verifier did not have docs/protocol.md. Its report is transcripts/aminoff-2015/verifier-2-report.md.
+    It agreed with all 30 outcomes, one of them conditionally, and found each assumption stated and reasonable.
+    No finding was rated critical, and it would raise none to critical. It would lean to minor for finding
+    2 (the order of sub-06's localizer events), because negative durations make it evident and sorting by onset
+    repairs it, though it called major defensible; the rating is changed to minor, which is what the protocol
+    gives a problem that is evident from the values and easy to work around. It noted that the outputs gave
+    the fixation gap for run 2 only and the localizer labels by first letter only; the notebook now prints
+    both runs and the full labels. It noted that the README does not say that the earlier results were already
+    known when the section rule was adopted; it now does.
+  results:
+  - claim: behav-association-learning
+    agrees: true
+    outcome: blocked
+    reason: Agree. The listing shows only runs 1 and 2, the localizer and T1, with no learning scores.
+    response: No change.
+  - claim: fig2a-overlap-scene-regions
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced. The SPID map is empty under both FDR readings and all seeds.
+    response: No change.
+  - claim: fig2a-overlap-other-regions
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced. The SPID map is empty under both FDR readings and all seeds.
+    response: No change.
+  - claim: scenes-more-extensive
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced, but trivially, with 7747 against 0 voxels.
+    response: No change; the note says that the criterion is met only because the SPID map is empty.
+  - claim: spid-unique-regions
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced. The SPID map is empty under both FDR readings and all seeds.
+    response: No change.
+  - claim: fig2b-association-main-effect
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced and fragile, as LH PPA has p = .086 without sub-01. It added that the outputs
+      cannot show that the rule was fixed before the contrasts were looked at, which the notebook admits and
+      the record does not.
+    response: The deviation now says that the outputs cannot show the order. The wording was also wrong and
+      is corrected in the record and the notebook, as scenes against objects in the experimental runs had been
+      looked at before the rule was fixed. Outcome unchanged.
+  - claim: fig2b-sp-above-na
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, partial.
+    response: No change but for the deviation on when the rule was fixed.
+  - claim: fig2b-spid-above-na
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced, though only 10 of 24 combinations give it.
+    response: No change but for the deviation on when the rule was fixed.
+  - claim: fig2b-id-not-above-na
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced under the criterion's own rule and the main rule.
+    response: No change.
+  - claim: fig2b-no-roi-prefers-na
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced.
+    response: No change but for the deviation on when the rule was fixed.
+  - claim: rsc-learning-correlation
+    agrees: true
+    outcome: blocked
+    reason: Agree. The listing shows only runs 1 and 2, the localizer and T1, with no learning scores.
+    response: No change.
+  - claim: opa-learning-negative-correlation
+    agrees: true
+    outcome: blocked
+    reason: Agree. The listing shows only runs 1 and 2, the localizer and T1, with no learning scores.
+    response: No change.
+  - claim: rh-ppa-learning-one-participant
+    agrees: true
+    outcome: blocked
+    reason: Agree. The listing shows only runs 1 and 2, the localizer and T1, with no learning scores.
+    response: No change.
+  - claim: group-effect-rsc-opa
+    agrees: true
+    outcome: blocked
+    reason: Agree. The listing shows only runs 1 and 2, the localizer and T1, with no learning scores.
+    response: No change.
+  - claim: fig2b-above-chance-group
+    agrees: true
+    outcome: blocked
+    reason: Agree. The listing shows only runs 1 and 2, the localizer and T1, with no learning scores.
+    response: No change.
+  - claim: pattern-association-scene-correlation
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced and borderline. RH PPA has p = .043, and 5 of 12 combinations give it. The y
+      = -75 mm variant lowers this claim to partial, because LH PPA r = .303 is out of tolerance, and neither
+      the finding, the conclusion nor the note says so.
+    response: The conclusion, the note and the finding on the regions now say so, and the notebook lists every
+      claim that the variant would change, five up and one down. Outcome unchanged.
+  - claim: pattern-scenes-over-objects
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, partial.
+    response: The conclusion now adds that the variant which would meet this claim lowers pattern-association-scene-correlation.
+      Outcome unchanged.
+  - claim: lh-ppa-average-gradient
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced.
+    response: No change.
+  - claim: rh-ppa-average-no-gradient
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced under a substitute rule. It is nearly uninformative, because the LH test is not
+      significant either.
+    response: No change; the conclusion says both.
+  - claim: fig3a-lh-pattern-gradient
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree with the change to not reproduced; p = .24 for both tests. Seeds give not ×3, partial ×1,
+      reproduced ×1. The LH ID correlation is lowest at the anterior end (-.006) and highest at the posterior
+      end (.161), the opposite of the claim that ID resembles scenes most in anterior sections, and the anterior
+      "ID preference" comes from a negative SP correlation (-.134). The text and note should say this too.
+      The conclusion also omits that the y = -75 mm variant gives partial (interaction p = .047).
+    response: The text and the note now say this. The notebook also prints SP and ID by themselves with their
+      slopes, for the main rule, the complete cases and each seed. The rise of ID is not significant (p = .22)
+      and is absent in the complete cases. The y = -75 mm variant is added. Outcome unchanged.
+  - claim: s1fig-rh-pattern-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced under a substitute rule. It is nearly uninformative, because the LH test is not
+      significant either.
+    response: No change; the conclusion names the substitute rule and says that nothing here shows a difference
+      between the hemispheres.
+  - claim: s1fig-rh-spatial-gradient
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, partial. The sentence on FreeSurfer labels is imprecise. The row "FreeSurfer labels (O7)"
+      is not testable; the row that fails is "FreeSurfer, whole", which fills empty sections without a functional
+      mask.
+    response: Corrected in the conclusion and the note. Outcome unchanged.
+  - claim: fig3b-cumulative-extent
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced under the claim's seed. Seeds give reproduced ×3, not ×2. With complete cases
+      it drops to partial. The LH ID correlation is lowest at the anterior end (-.006) and highest at the posterior
+      end (.161), the opposite of the claim that ID resembles scenes most in anterior sections, and the anterior
+      "ID preference" comes from a negative SP correlation (-.134). The text and note should say this too.
+    response: The text and the note now say this. The notebook also prints SP and ID by themselves with their
+      slopes, for the main rule, the complete cases and each seed. The rise of ID is not significant (p = .22)
+      and is absent in the complete cases. Outcome unchanged.
+  - claim: fig3a-gradient-within-halves
+    agrees: true
+    outcome: reproduced
+    reason: Agree conditionally. The criterion is met under the claim's seed. If the protocol takes that seed
+      and flags disagreement, as the author says, "reproduced, seed sensitive" is right. The round-1 objection
+      was to an unflagged result. The evidence remains weak, and with complete cases it drops to partial. The
+      LH ID correlation is lowest at the anterior end (-.006) and highest at the posterior end (.161), the
+      opposite of the claim that ID resembles scenes most in anterior sections, and the anterior "ID preference"
+      comes from a negative SP correlation (-.134). The text and note should say this too.
+    response: The protocol does so (docs/protocol.md, Author, step 3, "Say how much the seed matters"), so
+      the condition is met. The conclusion and the note now give this agreement in place of the round-1 view.
+      The text and the note now say this. The notebook also prints SP and ID by themselves with their slopes,
+      for the main rule, the complete cases and each seed. The rise of ID is not significant (p = .22) and
+      is absent in the complete cases. Outcome unchanged.
+  - claim: gradient-individual-participants
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree with the change to not reproduced, with 9/14 and 5/6. The list of variants that would be
+      reproduced too omits two, "PPA before y = -75 mm" (11/14 and 6/6) and "FreeSurfer, whole" (12/15).
+    response: Both are added to the conclusion and the note. Outcome unchanged.
+  - claim: ppa-subregion-voxel-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced.
+    response: No change.
+  - claim: tables2-missed-trials-runs-1-2
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, partial.
+    response: No change.
+  - claim: tables3-movement-runs
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, partial.
+    response: No change.
+  - claim: figs2-adaptation-decrease
+    agrees: true
+    outcome: blocked
+    reason: Agree. The listing shows only runs 1 and 2, the localizer and T1, with no learning scores.
+    response: No change.
+  - claim: figs2-adaptation-lh-opa
+    agrees: true
+    outcome: blocked
+    reason: Agree. The listing shows only runs 1 and 2, the localizer and T1, with no learning scores.
+    response: No change.
+findings:
+- kind: format_error
+  about: data
+  severity: major
+  statement: sub-01's image file of experimental run 1 (task-picturemanualresponse_run-01_bold.nii.gz) is cut
+    off. Its gzip stream ends early, and it holds 132 of the 224 volumes its header states. Its size and MD5
+    match the archive's own, so the archive holds the file as it was deposited.
+  notebook: reproduce_aminoff_2015.ipynb
+  output: finding-truncated-run
+  versions: &id001
+  - 5b4f3968a2fbf1001d88ad0b
+  - 1.0.0
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The localizer events of sub-06 are not in order of time, and their durations were computed from
+    the wrong order. Four are negative, one of them -259 s, and 27 of 192 picture rows are longer than 2.1
+    s. The onsets are intact, so sorting by onset and taking each duration from the next onset restores the
+    12 blocks. It is the only one of 45 events files out of order.
+  notebook: reproduce_aminoff_2015.ipynb
+  output: finding-events-order
+  versions: *id001
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds runs 1 and 2 of the six experimental runs, and no result of the tests of learning.
+    Eight of the 30 claims cannot be tested, and two only in part.
+  notebook: reproduce_aminoff_2015.ipynb
+  output: finding-missing-data
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The events columns are not described (no events.json and no README). The codes of block_kind are
+    not explained (NC is the paper's NA, wkobj its objects), and one column is named stim_n/ame. fixation_kind
+    has two green trials per block, which participants answered in 1057 of 1080 cases, while the paper says
+    the cross turned from green to red; the responses show that green marks the change to detect.
+  notebook: reproduce_aminoff_2015.ipynb
+  output: finding-event-codes
+- kind: other
+  about: data
+  severity: minor
+  statement: The two experimental runs of sub-01 have 36 slices, of which 5 are empty. The other runs checked
+    have 31, as the paper states.
+  notebook: reproduce_aminoff_2015.ipynb
+  output: finding-empty-slices
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods give 10 s of fixation between the experimental blocks. The events have 8 s (7.98 to
+    8.00 s on average in each of the 30 runs), and only 8 s fits 18 blocks of 16 s in the 224 volumes.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Results call the localizer contrast scenes versus objects/scrambled, while the Methods describe
+    a localizer with scenes and objects only. The localizer events hold no scrambled images; their labels are
+    Scene, Object and fix in all 15 participants.
+- kind: methods_unavailable
+  about: paper
+  statement: Questions for the authors on the regions. Which threshold was used for a participant without a
+    region at FWE p < .01, and for whom? In this data 2 to 9 of 15 participants lack a given region at that
+    level. How were the borders of PPA, RSC and OPA drawn? Were voxels in the lingual gyrus near the occipital
+    pole counted in the PPA? With voxels behind y = -75 mm left out, two claims that hold only in part here
+    are met in full (fig2b-sp-above-na and pattern-scenes-over-objects) and gradient-individual-participants
+    is met, two gradient claims that fail are met in part (lh-ppa-average-gradient and fig3a-lh-pattern-gradient),
+    and one that is met in full holds only in part (pattern-association-scene-correlation).
+- kind: methods_unavailable
+  about: paper
+  statement: Questions for the authors on the PPA subregions. At what threshold were the localizer voxels taken,
+    by which procedure was the parahippocampal cortex labelled (references 49 and 50), how far did the fifth,
+    lingual section reach, and in which voxel size were the subregions counted? In this data no participant
+    has all five at FWE p < .01, and 6 of 15 on the left and 11 on the right at p < .05. Only one threshold
+    per side on a 2 mm grid comes near the 127 and 141 voxels of the paper, and no rule gives larger middle
+    sections.
+- kind: methods_unavailable
+  about: paper
+  statement: Questions for the authors on the group maps. Was the FDR voxel-wise or topological, and over which
+    search volume? In this data one voxel of SPID against NA passes the voxel-wise FDR at 4 mm smoothing and
+    none the topological one, and no cluster reaches 10 voxels.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. By what measure was the gradient highly reliable in individual participants?
