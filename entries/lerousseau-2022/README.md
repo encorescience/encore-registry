@@ -48,16 +48,18 @@ audiovisual sequences.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
 
-Checks made on the data. The photodiode links every trigger code to a sequence of the paper's
-Supplementary Table 1. The stimulus codes of MEG and behavior agree in all linked trials. One
+Checks made on the data. The photodiode links the trigger codes of all blocks with flashes to the
+sequences of the paper's Supplementary Table 1. The codes of the auditory blocks are read by their
+last digit, which the responses to the sounds support. The stimulus codes of MEG and behavior agree in all linked trials. One
 recording is deposited twice and is used once. The channel named EOG063 holds the heartbeat and is
-used as such. The removal of blinks is doubtful in four participants, and variants leave them out.
+used as such, while the eye channel EOG062 is less certain. The removal of blinks is doubtful in four participants, and variants leave them out.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/lerousseau-2022-01.yaml`](../../attempts/lerousseau-2022-01.yaml).
 
-- `reproduce_lerousseau_2022.ipynb`: the analysis. It takes about 52 minutes, 20 of them streaming
-  and cleaning about 80 GB of MEG, and needs about 11 GB of memory.
+- `reproduce_lerousseau_2022.ipynb`: the analysis. The last two runs took 43 and 54 minutes,
+  17 and 21 of them streaming and cleaning 77 GB of MEG. Its own process used up to 9.9 GB of
+  memory, and each of the two loading processes up to 4.4 GB.
 - `meg_io.py`: streaming and preprocessing of the recordings, without writing files.
 - `meg_stats.py`: evoked responses, cluster permutation tests and temporal response functions.
 - `mcd.py`: the Multisensory Correlation Detector, its fit to judgments, and mixed models.

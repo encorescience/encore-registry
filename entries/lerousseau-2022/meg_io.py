@@ -15,9 +15,8 @@ reduced as it arrives. Steps and where they come from ("Methods" is the paper's)
   used: components for 99% of the variance, fitted outside stretches that exceed the paper's
   peak-to-peak limits, and the components that correlate with the heartbeat and with blinks (MNE's
   default thresholds), at most two of each. The labels of the auxiliary channels do not match what
-  they hold: the channel named EOG063 carries the heartbeat and EOG062 follows the frontal sensors,
-  while ECG064 is the clearest heartbeat in nobody. The channels are used for what they hold
-  (ROLE). Blinks are also sought with the frontal magnetometers MEG0121 and MEG1411, in everyone.
+  they hold: the channel named EOG063 carries the heartbeat and ECG064 is the clearest heartbeat in
+  nobody. EOG062 is taken as the eye channel, for which the evidence is weaker (ROLE). Blinks are also sought with the frontal magnetometers MEG0121 and MEG1411, in everyone.
   The two participants without these channels get a heartbeat signal built from the magnetometers.
 * Epochs, peak-to-peak limits and the mapping to 102 virtual magnetometers: Methods, MEG data
   processing and evoked activity, paragraph 1.
