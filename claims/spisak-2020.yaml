@@ -83,6 +83,19 @@
 schema_version: 2
 paper: doi:10.1038/s41467-019-13785-z
 claims:
+- id: study1-images-link
+  kind: link
+  statement: The images of the dataset can be linked by participant number to the behavioural table, the
+    regional time series and the framewise displacement that the paper's authors keep in their
+    repository, which the dataset lacks.
+  source: Data availability; GitHub spisakt/RPN-signature at commit e000e38, data/bochum-sample
+  data: with_inputs
+  criterion: Records are matched by number, sub-NNN with bochum-NNN and with the ID of the table. For each
+    participant the regional series computed from the images are correlated with every participant's
+    series in the repository. The link holds (reproduced) when every image has a file and a row of its
+    number and the best match is the file of the same number for all of them; partially reproduced when
+    that is so for at least 90%; not reproduced below. The correlation of the FD traces, matched the same
+    way, and the brain volumes of the men and women of the table are reported beside it.
 - id: study1-motion-exclusions
   statement: In Study 1, 4 of the 39 participants are excluded for head motion and none for extreme
     pain thresholds, which leaves 35 with low motion (mean FD 0.08 mm, 7.1% of frames scrubbed).
@@ -91,6 +104,9 @@ claims:
   quote: Participants were excluded from further analysis if the mean FD exceeded 0.15 mm, or when more
     then 30% of frames were scrubbed. This resulted in exclusion of 4, 8 and 7 participants in Samples
     1, 2 and 3, respectively
+  data: with_inputs
+  depends_on:
+  - study1-images-link
   expected:
   - quantity: Study 1 participants excluded for motion
     value: 4
@@ -119,6 +135,8 @@ claims:
   source: Results, Functional connectivity-based prediction and multicentre validation, paragraph 4
   quote: In Study 1, QST-based pain sensitivity values ranged from −1.45 to 1.52 with a robust range
     (range between the 5th and 95th percentiles) of 2.57 (arbitrary units).
+  data: elsewhere
+  where: GitHub spisakt/RPN-signature at commit e000e38 (behavioural table of the Bochum sample)
   depends_on:
   - study1-motion-exclusions
   expected:
@@ -175,7 +193,9 @@ claims:
     p: 0.0001
     p_relation: "<"
     n: 35 participants
+  data: with_inputs
   depends_on:
+  - study1-images-link
   - study1-motion-exclusions
   - study1-pain-sensitivity-range
   - study1-optimal-hyperparameters
@@ -215,7 +235,9 @@ claims:
     and alpha = 0.005.
   source: Methods, Predictive model training and validation, paragraph 2
   quote: Optimal hyperparameters were found to be K = 25, L 1 /L 2 -ratio = 0.999 and alpha = 0.005.
+  data: with_inputs
   depends_on:
+  - study1-images-link
   - study1-motion-exclusions
   - study1-pain-sensitivity-range
   expected:
@@ -245,7 +267,9 @@ claims:
     paragraph 5
   quote: The learning-curve ( a ) suggests that the size of the training sample (Study 1) was sufficient
     to substantially reduce overfitting and improve generalisation.
+  data: with_inputs
   depends_on:
+  - study1-images-link
   - study1-optimal-hyperparameters
   criterion: The Methods do not describe the curve; the code does (model.py learning_curve and
     model_diag.py). For sample sizes 20, 22, 24, 26, 28, 30, 32, 34 and 35, ten random draws without
@@ -261,7 +285,9 @@ claims:
   source: Results, The predictive resting-state network of the pain sensitivity, paragraph 2; Table 2
   quote: The RPN-signature model, trained in Study 1, retained 21 non-zero links out of the total number
     of 7503 functional connections.
+  data: with_inputs
   depends_on:
+  - study1-images-link
   - study1-optimal-hyperparameters
   expected:
   - quantity: connections with a non-zero coefficient
@@ -325,7 +351,9 @@ claims:
       level: 0.95
       low: 0.02
       high: 0.3
+  data: with_inputs
   depends_on:
+  - study1-images-link
   - rpn-21-connections
   expected:
   - quantity: weight of PO/pSTG (119) with pPut (25)
@@ -352,7 +380,9 @@ claims:
   source: Results, The predictive resting-state network of the pain sensitivity, paragraph 3
   quote: Almost half of the variance in the predicted pain sensitivity score is explained by the four
     strongest connections.
+  data: with_inputs
   depends_on:
+  - study1-images-link
   - rpn-four-strongest-connections
   expected:
     quantity: share explained by the four strongest connections
@@ -381,7 +411,9 @@ claims:
       level: 0.95
       low: -0.2
       high: -0.004
+  data: with_inputs
   depends_on:
+  - study1-images-link
   - rpn-21-connections
   expected:
     quantity: weight of L IPL (114) with the mean grey-matter signal
@@ -396,7 +428,9 @@ claims:
     largest absolute weights, have an uncorrected p below 0.05, and the five weakest have not.
   source: Supplementary Table 4; Methods, Predictive model training and validation, paragraph 3
   inferred: Counted from the p column of Supplementary Table 4; no sentence states the number.
+  data: with_inputs
   depends_on:
+  - study1-images-link
   - rpn-21-connections
   expected:
     quantity: connections with bootstrap p below 0.05
@@ -415,7 +449,9 @@ claims:
     connectivity network is relatively sparse")
   quote: The identified predictive connectivity network is relatively sparse (a predictive node has on
     average 1.2 links)
+  data: with_inputs
   depends_on:
+  - study1-images-link
   - rpn-21-connections
   expected:
     quantity: mean number of predictive links per node with at least one
@@ -435,7 +471,9 @@ claims:
     aIns (Fig. 3 ), have commonly been associated with pain ... However, other brain areas often
     associated with nociception and pain, such as the posterior insula, are not directly represented in
     the predictive pattern
+  data: with_inputs
   depends_on:
+  - study1-images-link
   - rpn-21-connections
   criterion: Nodes with a non-zero connection in the model of rpn-21-connections, by MIST 122 index.
     From Table 2, PO/pSTG is 119, pPut 25, SI the postcentral regions 102 and 116, habenula 36, pgACC
@@ -549,7 +587,9 @@ claims:
     statistic: R2 = 0.000
     p: 1.000
     n: Study 1, 35 participants after exclusions
+  data: with_inputs
   depends_on:
+  - study1-images-link
   - fig2b-internal-validation
   criterion: A claim of absence, judged on the paper's test. The left-out predictions of
     fig2b-internal-validation (Methods, Confounder analysis) against each variable of Table 1 and
@@ -583,7 +623,9 @@ claims:
     statistic: R2 = 0.089
     p: 0.081
     n: Study 1, 35 participants after exclusions
+  data: with_inputs
   depends_on:
+  - study1-images-link
   - table1-study1-no-confounds
   expected:
   - quantity: R2 of the predicted score with days since the first day of the last menses
@@ -1093,7 +1135,8 @@ claims:
     statistic: mean absolute r = 0.255
     p: 0.0001
     p_relation: "<"
-  data: with_inputs
+  data: elsewhere
+  where: GitHub spisakt/RPN-signature at commit e000e38 (behavioural tables of the three samples)
   expected:
   - quantity: r of HPT with CPT
     value: -0.506
@@ -1129,7 +1172,8 @@ claims:
     test: permutation test, one-sided, 10000 permutations of MPT
     statistic: loading = 0.221
     p: 0.049
-  data: with_inputs
+  data: elsewhere
+  where: GitHub spisakt/RPN-signature at commit e000e38 (behavioural tables of the three samples)
   depends_on:
   - suppfig6-threshold-correlations
   expected:
@@ -1179,7 +1223,8 @@ claims:
     statistic: r = -0.64
     p: 0.0001
     p_relation: "<"
-  data: with_inputs
+  data: elsewhere
+  where: GitHub spisakt/RPN-signature at commit e000e38 (behavioural tables of the three samples)
   depends_on:
   - suppfig8-shared-component
   expected:
@@ -1239,6 +1284,7 @@ claims:
     p: 0.0129
   data: with_inputs
   depends_on:
+  - study1-images-link
   - fig2b-internal-validation
   - fig2c-external-validation-study2
   - fig2d-external-validation-study3
@@ -1286,6 +1332,7 @@ claims:
     p: 0.166
   data: with_inputs
   depends_on:
+  - study1-images-link
   - suppfig11-12-prediction-by-modality
   criterion: A claim of absence, judged on the test of Supplementary Note 1. 1000 simulated scores (seed
     1), each the composite score plus orthogonalised Gaussian noise so that its correlation with the
@@ -1302,6 +1349,7 @@ claims:
     parcellation).
   data: with_inputs
   depends_on:
+  - study1-images-link
   - rpn-21-connections
   - fig2c-external-validation-study2
   - fig2d-external-validation-study3
@@ -1324,6 +1372,7 @@ claims:
     parcellation).
   data: with_inputs
   depends_on:
+  - study1-images-link
   - suppfig14-robust-to-noise
   expected:
     quantity: largest number dropped with a mean correlation above 0.206
