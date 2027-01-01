@@ -1,72 +1,71 @@
-The reproduction attempt for `mascalchi-2018` is finished: 9 claims reproduced, 3 partially reproduced, 1 not reproduced, and 2 blocked by missing clinical data. The final clean run passed, `entry.py check` gives 0 errors, and the handover is built. I have not verified my own work, and nothing is committed.
+The repeat attempt at `mascalchi-2018` is finished. The final clean run passed, `entry.py check` gives 0 errors with the record in place, and the handover is built. Nothing was committed, and I saw no earlier attempt's results.
 
-**Please deal with this before publishing:** image headers in the public snapshot appear to hold people's names. All 100 images have non-empty free-text header fields, and the six I printed look like real names.
-- I left this out of the notebook, README and attempt record, because publishing it would point people to the names.
-- This run's transcript contains those printed values, so redact it before sharing.
-- OpenNeuro and the data owner should be told privately.
+Of the 16 claims, 10 are reproduced (one rests on an assumption), 2 partially, 2 are not reproduced and 2 are blocked.
 
 ## 1. Outcomes
 
-"Main" is the claims file's first reading of the methods. "Corrected" means after Holm-Bonferroni correction. Medians are given as controls / SCA2. "Brainstem-cerebellum" is shortened to BC.
+Values are controls, then SCA2, and p is corrected. Diffusivities are in 10^-3 mm2/s. BC is the brainstem-cerebellum.
 
-| Claim | Outcome | Main numbers |
+| Claim | Outcome | Result |
 |---|---|---|
-| `baseline-bc-diffusivity-medians` | partially reproduced | MD 0.851 / 1.340, AD 1.089 / 1.546, RD 0.755 / 1.236. All tests hold, 0 of 6 values in tolerance |
-| `baseline-bc-fa-median` | reproduced | 0.192 / 0.141 |
-| `baseline-bc-mo-median` | reproduced | 0.380 / 0.212. Corrected p 0.002 to 0.017, not the paper's < 0.001 |
-| `baseline-bc-diffusivity-peak-locations` | reproduced, on an assumption | MD 0.707 / 0.859, AD 0.909 / 1.111, RD 0.606 / 0.808 |
-| `baseline-bc-fa-peak-location` | reproduced | 0.152 / 0.121 |
-| `baseline-bc-fa-peak-height` | reproduced | 0.143 / 0.185 |
-| `baseline-bc-diffusivity-mo-peak-heights` | partially reproduced | All 4 tests hold, 2 of 8 values in tolerance |
-| `baseline-bc-mo-peak-location-same` | reproduced | 0.917 / 0.917 |
-| `baseline-cerebrum-no-difference` | reproduced | 0 of 15 metrics significant |
-| `fig3b-mo-negative-values` | reproduced | SCA2 higher in 12 of 12 bins, at both visits |
-| `followup-same-pattern` | reproduced | 14 of 14 metrics |
-| `rate-bc-md-median` | partially reproduced, on an assumption | 0.0035 / 0.0251 per year. The test holds, but the values are out of tolerance |
-| `rate-other-metrics-no-difference` | not reproduced, on an assumption | BC medians of AD and RD also rise faster in SCA2 |
-| `srm-bc-md-median` | reproduced, on an assumption | 1.19 (main reading 1.34, out of tolerance) |
-| `rate-clinical-no-correlation` | blocked | Clinical data missing |
-| `srm-md-between-clinical-scales` | blocked | Clinical data missing |
+| `baseline-bc-diffusivity-medians` | partially reproduced | MD 0.819, 1.246; AD 1.055, 1.460; RD 0.713, 1.154; all p 2.9e-05; 2 of 6 values within tolerance |
+| `baseline-bc-fa-median` | reproduced | 0.198, 0.142; p 2.9e-05 |
+| `baseline-bc-mo-median` | reproduced | 0.355, 0.245; p 0.008 (the paper has p < 0.001) |
+| `baseline-bc-diffusivity-peak-locations` | reproduced | all 6 values within tolerance; largest p 1.1e-03 |
+| `baseline-bc-fa-peak-location` | reproduced | 0.152, 0.121; p 5.2e-04 |
+| `baseline-bc-fa-peak-height` | reproduced | 0.133, 0.191; p 2.9e-05 |
+| `baseline-bc-diffusivity-mo-peak-heights` | partially reproduced | all four lower in SCA2; 3 of 8 values within tolerance |
+| `baseline-bc-mo-peak-location-same` | reproduced | 0.917 in both groups |
+| `baseline-cerebrum-no-difference` | reproduced, on an assumption | smallest p 0.056; 0.045 under the other reading |
+| `fig3b-mo-negative-values` | reproduced | SCA2 higher in 12 of 12 bins |
+| `followup-same-pattern` | reproduced | 14 of 14 metrics in the paper's direction |
+| `rate-bc-md-median` | reproduced | -0.0035, 0.0188 per year; p 5.6e-04 |
+| `rate-other-metrics-no-difference` | not reproduced | BC medians of AD (p 0.0038) and RD (p 0.0013) also change at different rates |
+| `rate-clinical-no-correlation` | blocked, data missing | no clinical data in the dataset |
+| `srm-bc-md-median` | not reproduced | 1.56 on the change, 1.53 on the rate; the paper has 1.2 ± 0.12 |
+| `srm-md-between-clinical-scales` | blocked, data missing | no IACRS or ICARS scores |
+
+**Two outcomes depend on the segmentation masks.** With my first, cruder masks, the cerebrum claim would fail (p 0.036) and the response mean would pass (1.26 on the rate). I improved the masks because they looked uneven, but only after seeing group results from the first version. The notebook and record say so, and the first version is kept as a variant.
 
 ## 2. Dataset, assumptions and questions
 
 **Dataset findings**
-- **Clinical data (major):** triplet number, disease duration, IACRS and ICARS are absent.
-- **Visits not equivalent (major):** the diffusion images differ between visits in both groups. More weighted signal is cut to zero at visit 1, and the MD of CSF is higher at visit 1 in 24 of 25 subjects. The cause is not documented.
-- **Missing directions (minor):** sub-SCA206 has 11 of 15 diffusion directions at follow-up.
-- **Intervals (minor):** the days between visits do not give the paper's summary (patients 3.40 ± 0.56 years, against 3.6 ± 0.7).
-- **Sidecars (minor):** the 50 T1 JSON files are not valid UTF-8, and the archive returns an error for them.
-- **Coverage (minor):** 4% to 11% of the brainstem and cerebellum lies outside the follow-up image in three controls.
+- **Major:** there are no clinical data (triplets, disease duration, IACRS, ICARS).
+- **Minor:**
+  - The follow-up of `sub-SCA206` has 11 of 15 diffusion directions, and neither the README nor the paper mentions it.
+  - Ages and intervals between examinations differ slightly from the paper.
+  - The T1 images are described as sagittal but stored as 160 slices from foot to head.
+  - The diffusion images have no JSON sidecar.
 
-**Assumptions**
-- **Masks:** unedited SynthSeg labels stand in for the paper's hand-edited FreeSurfer labels, and this decides the longitudinal results. With CSF-like voxels removed, both MD rates match the paper, but the MD test is no longer significant after correction. That would make `rate-bc-md-median` not reproduced.
-- **Voxels with no value:** I left these out of the MD, AD and RD histograms because Figure 3b shows MD and RD empty at 0. **I made this choice after seeing the results of every reading.** Under the main reading, the peak locations would be partially reproduced in two of the three correction families, and the SRM not reproduced.
+**Assumption:** voxels without a diffusion value are counted, as 0. The paper says the histograms are "normalized over the total number of voxels". This decides the cerebrum claim.
+
+**Main substitutions:** SynthSeg 1.0 replaces FreeSurfer 5.3 with manual edits. The FSL and CAMINO steps are re-implemented.
 
 **Questions for the paper's authors**
-1. Can the edited masks be shared, or the rule used for CSF between the cerebellar folia?
-2. Were voxels with no diffusion value counted in the histograms and medians?
-3. Over which comparisons was the Holm-Bonferroni correction made?
-4. What noise level was RESTORE given?
-5. Was the SRM computed from the change or the yearly rate, and with what formula?
+- Are voxels without a diffusion value counted, and as what value?
+- Which tests form the family for the Holm-Bonferroni correction?
+- Is the response mean computed on the change or on the yearly rate?
+- Can the edited masks and in-house scripts be shared?
 
-The record also notes that the abstract gives peak heights a diffusivity unit. I asked a reader no questions.
+**Questions asked of a reader:** none.
 
 ## 3. Protocol points
 
-1. **File ids in the header:** the protocol asks for the `id` of every file read, which is impractical for over 200 files. A notebook cell prints the ids of the 100 images instead.
-2. **Which reading decides:** the claims file calls the first reading "main", but the protocol says to adopt the best supported one when readings differ. I followed the protocol and disclosed the timing.
-3. **Software that cannot be run:** it is unclear when to substitute and when to mark a claim not runnable. I substituted SynthSeg and ran a variant without CSF.
-4. **Pretrained weights:** the outside-data rule does not mention them. I listed them under `inputs` with their checksum.
-5. **Personal data in a dataset:** there is no guidance. I kept it out of the public record and reported it here.
-6. **Scope of `assumed`:** it is unclear whether it covers substituted software. I marked only the claims whose outcome depends on it.
-7. **Seeds:** the rule has no effect here, because no claim uses random draws.
-8. **Not reading other attempts:** listing the folder shows their filenames. I opened none except the permitted example.
+1. **Software that cannot be locked:** the protocol does not clearly separate substituting such software (FreeSurfer, FSL, CAMINO) from `not_runnable`. I substituted and recorded deviations.
+2. **Readings that disagree:** "the outcome all readings give" and "reproduced under any reading" are not reconciled with step 1.6. I followed each claim's criterion, and used `assumed` for the cerebrum claim.
+3. **Changing a pipeline after seeing results:** there is no rule for this. I disclosed the change and kept the old version as a variant.
+4. **Text-only edits:** correcting a number in the prose forces a full rerun, because the run stamp covers the whole entry. I did the rerun.
+5. **Local-path check:** `entry.py check` flags `/data/` inside a URL as a local path. I reworded the string.
 
 ## 4. Runtime and failures
 
-- **Runtime:** the final clean run took 2,923 s (49 minutes) on 4 CPUs, with about 10 GB of memory at peak. Two clean runs gave the same results. The second was needed only to correct wording.
-- **`antspyx`:** it would not build, so I dropped it.
-- **SynthSeg conversion:** the automatic conversion to OpenVINO failed, so I built the network by hand. In a test, 1 voxel in 4.9 million differed from the PyTorch version.
-- **My own errors, both fixed:** voxels with zero b0 signal first returned negative MD, and the first draft of the attempt record was invalid YAML.
+- **Runtime:** the final run took 2588 s (43 minutes) on four cores. The work ran from 03:47 to 08:04 UTC.
+- **Stale numbers:** six passages in the notebook text quoted an earlier run. I corrected them and reran, and the output was identical to the run before. No outcome changed.
+- **Unreadable file:** OpenNeuro returned HTTP 500 for the object behind all 50 `T1w.json` sidecars, so I never read them. The analysis does not need them.
+- **Fixed during development:**
+  - T1-to-diffusion registration failed in about 13 examinations.
+  - The tensor fit crashed on non-finite values.
+  - Brain extraction stalled inside the brain.
+  - One step ran out of memory.
 
-The new files are `attempts/mascalchi-2018-01.yaml` and the folder `entries/mascalchi-2018/`. The handover is in `executed/mascalchi-2018/handover`, which git ignores.
+The record is `attempts/mascalchi-2018-02.yaml`, the entry is in `entries/mascalchi-2018`, and the verifier's files are in `executed/mascalchi-2018/handover`.

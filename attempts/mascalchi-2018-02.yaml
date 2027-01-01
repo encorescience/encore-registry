@@ -1,0 +1,412 @@
+schema_version: 3
+id: mascalchi-2018-02
+datasets:
+- archive: openneuro
+  id: ds001378
+  version: '00003'
+  doi: 10.18112/openneuro.ds001378.v00003
+  relation: primary
+paper: doi:10.1371/journal.pone.0200258
+date: 2027-01-01
+entry: mascalchi-2018
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53084172647
+inputs:
+- what: SynthSeg 1.0 network weights and label tables, used to segment the T1 images
+  source: https://github.com/BBillot/SynthSeg at commit 2a2aa3bbfccb83f8253a51ca8b329b9938a2646d
+outcomes:
+- claim: baseline-bc-diffusivity-medians
+  outcome: partially_reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:baseline-bc-diffusivity-medians
+  measured:
+  - 0.819
+  - 1.246
+  - 1.055
+  - 1.46
+  - 0.713
+  - 1.154
+  notes: All three medians are higher in SCA2 (corrected p 2.9e-05 each, so the paper's p < 0.001 holds).
+    Two of six values are within tolerance, MD and RD in controls. The patients' medians are above the
+    paper's (1.246, 1.460 and 1.154 against 1.11, 1.30 and 1.03), and AD in controls is 1.055 against
+    a limit of 1.05. All readings and families give this outcome. A region that takes in more of the
+    fluid between the folia would raise the patients' medians; the paper's edited masks are not available
+    to test this.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+- claim: baseline-bc-fa-median
+  outcome: reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:baseline-bc-fa-median
+  measured:
+  - 0.198
+  - 0.142
+  notes: Lower in SCA2, corrected p 2.9e-05, with no overlap between groups. All readings and families
+    agree.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+- claim: baseline-bc-mo-median
+  outcome: reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:baseline-bc-mo-median
+  measured:
+  - 0.355
+  - 0.245
+  notes: Lower in SCA2, corrected p 0.008 (0.0009 and 0.021 under the other two families), so the paper's
+    p < 0.001 is not reached with its likely family. The groups overlap. All readings and families agree
+    on the outcome.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+- claim: baseline-bc-diffusivity-peak-locations
+  outcome: reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:baseline-bc-diffusivity-peak-locations
+  measured:
+  - 0.707
+  - 0.859
+  - 0.909
+  - 1.111
+  - 0.631
+  - 0.808
+  notes: All three peaks lie higher in SCA2 and all six values are within tolerance. Corrected p is
+    4.7e-04 (MD), 1.1e-03 (AD) and 9.2e-04 (RD), so the paper's p < 0.001 narrowly fails for AD. All
+    readings and families agree on the outcome.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+- claim: baseline-bc-fa-peak-location
+  outcome: reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:baseline-bc-fa-peak-location
+  measured:
+  - 0.152
+  - 0.121
+  notes: Lower in SCA2, corrected p 5.2e-04. The controls' value is one bin below the paper's, at the
+    edge of the tolerance. All readings and families agree.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+- claim: baseline-bc-fa-peak-height
+  outcome: reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:baseline-bc-fa-peak-height
+  measured:
+  - 0.133
+  - 0.191
+  notes: Higher in SCA2, corrected p 2.9e-05, with no overlap between groups. All readings and families
+    agree.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+- claim: baseline-bc-diffusivity-mo-peak-heights
+  outcome: partially_reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:baseline-bc-diffusivity-mo-peak-heights
+  measured:
+  - 0.113
+  - 0.052
+  - 0.085
+  - 0.049
+  - 0.099
+  - 0.051
+  - 0.088
+  - 0.075
+  notes: All four peaks are lower in SCA2 (corrected p 9.8e-05 for MD, AD and RD, 5.9e-04 for MO). Three
+    of eight values are within tolerance, MD in SCA2 and MO in both groups. The other five are below
+    the paper's by 0.011 to 0.027. All readings and families give this outcome.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+- claim: baseline-bc-mo-peak-location-same
+  outcome: reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:baseline-bc-mo-peak-location-same
+  measured:
+  - 0.917
+  - 0.917
+  notes: The group medians are equal (p 0.44 before correction), and the other 14 metrics of the region
+    all differ. In 4 of 16 controls and 1 of 9 patients the highest bin is the one at 0, where voxels
+    without a diffusion value are counted. With those voxels left out all 25 subjects peak at 0.917.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+- claim: baseline-cerebrum-no-difference
+  outcome: reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:baseline-cerebrum-no-difference
+  notes: No metric differs in the main reading. The smallest corrected p is 0.056, 0.053 and 0.151 under
+    the three families, all for the MO peak height (0.084 in controls, 0.079 in SCA2). With only tensor
+    voxels counted, M5(b), it is 0.045, 0.042 and 0.121, so the readings disagree. Among variants that
+    decide nothing it is 0.017 with a BET threshold of 0.7, 0.036 without the mirrored pass, 0.154 with
+    the noise level from air and 0.265 with a linear fit. The result is close to the threshold and depends
+    on the masks.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+  - Assumed that voxels without a diffusion value are counted, as 0, because the paper says the histograms
+    are normalized over the total number of voxels (Methods, Histogram analysis). Leaving them out gives
+    the other outcome.
+  assumed: true
+- claim: fig3b-mo-negative-values
+  outcome: reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:fig3b-mo-negative-values
+  notes: The SCA2 group histogram is higher in 12 of 12 bins below 0, at baseline and at follow-up,
+    in every reading. These bins hold 0.287 of voxels in controls and 0.355 in SCA2 at baseline, 0.298
+    and 0.381 at follow-up.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+  - The follow-up examination of SCA206 has 11 of 15 directions and is kept.
+- claim: followup-same-pattern
+  outcome: reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:followup-same-pattern
+  notes: All 14 metrics differ in the direction of Table 1 in every reading, and all 14 are significant
+    after correction. The MO peak location also differs at follow-up (median 0 in controls and 0.917
+    in SCA2, corrected p 0.021), where Table 1 has no difference at baseline.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+  - The follow-up examination of SCA206 has 11 of 15 directions and is kept.
+- claim: rate-bc-md-median
+  outcome: reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:rate-bc-md-median
+  measured:
+  - -0.0035
+  - 0.0188
+  notes: Rises faster in SCA2, corrected p 5.6e-04 (2.8e-04 and 9.7e-04 under the other families; 1.9e-05
+    uncorrected). It rises in 8 of 9 patients and 5 of 16 controls. The patients' rate is almost twice
+    the paper's, within a wide tolerance. With voxels without a diffusion value left out corrected p
+    is 7.5e-03, above the paper's 0.001. Without SCA206 the uncorrected p is 5.2e-05. All readings and
+    families agree on the outcome.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+  - The follow-up examination of SCA206 has 11 of 15 directions and is kept.
+  - Rates are per year of 365.25 days.
+- claim: rate-other-metrics-no-difference
+  outcome: not_reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:rate-other-metrics-no-difference
+  notes: Two other metrics of the brainstem-cerebellum differ in every reading and family, the AD median
+    (0.0243 per year in SCA2, -0.0020 in controls, corrected p 0.0038) and the RD median (0.0181 and
+    -0.0044, corrected p 0.0013). The MO peak height is added in family b (0.042). None differs in the
+    cerebrum. The rates of the AD and RD medians correlate with that of the MD median at 0.963 and 0.984,
+    so this is one change seen in three related indices. Table 1 has the same directions without significance.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+  - The follow-up examination of SCA206 has 11 of 15 directions and is kept.
+  - Rates are per year of 365.25 days.
+- claim: rate-clinical-no-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no number of triplets, disease duration, IACRS or ICARS. participants.tsv
+    has group, age, sex and the interval between examinations only (cell finding-no-clinical-data),
+    and the paper gives no values per patient.
+- claim: srm-bc-md-median
+  outcome: not_reproduced
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: claim:srm-bc-md-median
+  measured: 1.56
+  notes: 1.56 on the change and 1.53 on the rate per year, both above 1.2 +/- 0.12. Over the readings
+    it runs from 1.35 to 1.59. Leaving out one patient moves the first from 1.43 to 2.24. Without the
+    mirrored pass, a variant that decides nothing, it is 1.40 and 1.26, and the second would be within
+    tolerance, so the outcome depends on the masks.
+  deviations:
+  - SynthSeg 1.0 labels the T1 images in place of FreeSurfer 5.3 with manual editing of brainstem and
+    cerebellum (S1 Appendix). It is automatic and nothing was edited.
+  - Motion correction, brain extraction, registration and the RESTORE fit are re-implementations of
+    the methods the paper names (Methods, Data analysis; S1 Appendix), not FSL 5.0.8 and CAMINO. Details
+    the paper leaves open take standard choices (b0 image as reference, trilinear resampling, BET threshold
+    0.5, noise level from the fit residuals), and variants of them are shown.
+  - SynthSeg's averaging over the mirrored image is done only around the brainstem and cerebellum. It
+    was added after the group results of a first version without it had been seen, because the cerebellar
+    masks looked uneven. The first version is kept as the variant 'no mirrored pass'.
+  - Voxels without a diffusion value, which include those outside the field of view of any volume after
+    motion correction, are counted as 0 in the main reading (M5); leaving them out is run as well.
+  - The follow-up examination of SCA206 has 11 of 15 directions and is kept.
+  - Rates are per year of 365.25 days.
+- claim: srm-md-between-clinical-scales
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no IACRS or ICARS scores at either examination (cell finding-no-clinical-data),
+    so neither scale's response mean can be computed.
+findings:
+- kind: data_missing
+  about: data
+  statement: No clinical data are shared. The number of triplets, disease duration, IACRS and ICARS
+    that the paper correlates with the diffusion metrics are in no file, which blocks two claims.
+  severity: major
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: finding-no-clinical-data
+- kind: data_missing
+  about: data
+  statement: The diffusion series of sub-SCA206 ses-02 has 11 of the 15 directions, the first 11 of
+    the table the other 49 examinations share. Neither the README nor the paper mentions it.
+  severity: minor
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: finding-missing-directions
+- kind: metadata_error
+  about: data
+  statement: Ages and intervals in participants.tsv differ slightly from the paper. The interval is
+    1.64 to 4.61 years in controls (paper 1.9 to 4.7) and 3.40 +/- 0.56 years in SCA2 from 2.11 (paper
+    3.6 +/- 0.7 from 2.2). The controls' mean age is 49.8 (paper 50.3).
+  severity: minor
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: finding-intervals
+- kind: metadata_error
+  about: data
+  statement: The README and the paper describe the T1 images as sagittal. The files hold 160 slices
+    along the axis that runs foot to head, and nothing says they were reformatted.
+  severity: minor
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: finding-t1-orientation
+- kind: metadata_insufficient
+  about: data
+  statement: The diffusion images have no JSON sidecar, so the phase-encoding direction and echo spacing,
+    needed for distortion correction, are not given.
+  severity: minor
+  notebook: reproduce_mascalchi_2018.ipynb
+  output: finding-t1-orientation
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say whether voxels without a diffusion value are counted in the histograms
+    and medians, nor as what value. This decides the claim that no metric differs in the cerebrum. It
+    also leaves open the family of the Holm-Bonferroni correction and the formula of the standardised
+    response mean, which decide no outcome here.
+- kind: methods_unavailable
+  about: paper
+  statement: The manually edited segmentations and the in-house histogram scripts are not shared. The
+    patients' medians, the peak heights and the standardised response mean depend on the masks.
