@@ -34,7 +34,7 @@ Assumptions
   because its maps agree better with the authors' deposited maps over the whole gray matter; the nonlinear one is run
   as a variant.
 - Gray matter and the covariance, which the paper leaves open, are run in several readings (`participant`, `keys`); the
-  notebook takes the one whose maps agree best with the authors' deposited maps for the claims of presence.
+  notebook takes the one whose maps agree best with the authors' deposited maps for the trait claims of presence.
 """
 import os
 
@@ -70,6 +70,8 @@ TEMPLATE = {  # TemplateFlow, MNI152NLin2009cAsym at 2 mm, each at a fixed S3 ob
     "brain": "desc-brain_mask.nii.gz?versionId=BwC.I2PVm_9ELJ1ZwIJJhJjHRZ5VhX6A"}
 ATLAS = {"cortical": "atlas-HOCPA_desc-th25_dseg.nii.gz?versionId=mY2abewQ0ux7CuKoejUscE5nQJRO3Egx",
          "subcortical": "atlas-HOSPA_desc-th25_dseg.nii.gz?versionId=AjCB8htrZrzC277oeOkDlsRBwC6jLg18"}
+REGIONS = {"frontal medial cortex": ("cortical", 25), "paracingulate gyrus": ("cortical", 28),      # Harvard-Oxford numbers
+           "left hippocampus": ("subcortical", 9), "right hippocampus": ("subcortical", 19)}
 PEAKS = {"right TPJ": (56, -56, 18), "left IFG": (-48, 30, 12), "left OFC": (-26, 24, -22),   # SI, Table S1
          "left SFG": (-24, 54, 26), "left STS": (-56, -14, -14), "right PMC": (42, 6, 36)}
 TABLE_S1 = {"right TPJ": (518, 4.71), "left IFG": (371, 4.30), "left OFC": (143, 4.64),
@@ -315,6 +317,8 @@ def searchlight(e1, e2, p1, p2, table, df1, df2, b, d, pos, off, lut, member, re
     the derivative's distance added. p1, p2, table: `pair_products` of each run and `pair_table`. Also the number of voxels and shrinkage weight of each mask's searchlight."""
     m, q, masks, half = len(pos), np.empty(len(off), np.int64), len(member), table.shape[0] // 2
     n1, n2 = e1.shape[1], e2.shape[1]
+    side, flat = table.shape[0], table.ravel()           # a displacement is one number, the difference of two voxels' codes
+    code, middle = (pos[:, 0] * side + pos[:, 1]) * side + pos[:, 2], (half * side + half) * side + half
     out, info = np.full((len(readings), m, 190), np.nan, np.float32), np.zeros((masks, m, 2))
     for c in range(m):
         k = 0
@@ -350,10 +354,10 @@ def searchlight(e1, e2, p1, p2, table, df1, df2, b, d, pos, off, lut, member, re
                     continue
                 if not ready:
                     for i in range(n):
-                        rhs[i, :20], rhs[i, 20:] = b[0, :, q[w[i]]], b[1, :, q[w[i]]]
+                        x = q[w[i]]
+                        rhs[i, :20], rhs[i, 20:], start = b[0, :, x], b[1, :, x], middle - code[x]
                         for j in range(n):
-                            x, y = q[w[i]], q[w[j]]
-                            o = table[pos[y, 0] - pos[x, 0] + half, pos[y, 1] - pos[x, 1] + half, pos[y, 2] - pos[x, 2] + half]
+                            o = flat[code[q[w[j]]] + start]
                             if o >= 0:
                                 h1[i, j], h2[i, j] = p1[x, o], p2[x, o]
                                 h1[j, i], h2[j, i] = h1[i, j], h2[i, j]
@@ -519,6 +523,11 @@ def participant(sub, files, rdms, choices, recipients):
     checks = [clock_checks(y[r][:, use], ev[r], motion[r], mni[tuple(ijk[use].T)]) for r in (0, 1)]
     tick("clock")
     native, out = {}, {}
+    nearest = np.rint((mni - epi.affine[:3, 3]) @ np.linalg.inv(epi.affine[:3, :3]).T).astype(int)
+    inside = ((nearest >= 0) & (nearest < epi.shape)).all(-1)
+    nearest = tuple(np.moveaxis(np.clip(nearest, 0, np.array(epi.shape) - 1), -1, 0))
+    place = {k: inside & (np.rint(template(a).get_fdata())[nearest] == v) for k, (a, v) in REGIONS.items()}
+    out["region_voxels"] = {"in the image": {k: int((v & (mean > 0)).sum()) for k, v in place.items()}}
     keys = {"main": ("most", 0), "train": ("most", 1), "derivative": ("most", 2), "over": ("over", 0), "over_train": ("over", 1),
             "over_low": ("over_low", 0), "most_all": ("most_all", 0), "over_all": ("over_all", 0),
             "over_all_train": ("over_all", 1)}
@@ -536,12 +545,14 @@ def participant(sub, files, rdms, choices, recipients):
         pos, here = ijk[ok], rdm.pop(key)[ok].astype(float)
         ranked = unit_ranks(here)
         z = correlate(ranked, rdms["trait"], rdms["line"])
+        out["region_voxels"][key] = {k: int(v[tuple(pos.T)].sum()) for k, v in place.items()}
         native[key] = (pos, z)
         if key == "main":
             native.update(name=(pos, correlate(ranked, rdms["trait"], rdms["name"])), none=(pos, correlate(ranked, rdms["trait"])))
             out.update(voxels=info[0, ok, 0].astype(np.int16), weight=info[0, ok, 1].astype(np.float32))
-        kinds = {"main": [("plain", "answered", None), ("partial", "answered", rdms["line"]), ("missing", "missing", None)],
-                 **{k: [("plain", "answered", None)] for k in ("over", "over_train", "over_all")}}.get(key, [])
+        kinds = {"main": [("plain", "answered", None), ("partial", "answered", rdms["line"]), ("partial_name", "answered", rdms["name"]),
+                          ("missing", "missing", None)],
+                 **{k: [("plain", "answered", None)] for k in ("over", "over_train", "over_low", "over_all", "most_all")}}.get(key, [])
         for label, which, control in kinds:
             out[f"choice_{key}_{label}"] = np.stack(
                 [np.broadcast_to(correlate_choice(here, ranked, c, control), (len(pos),)) for c in choices[which]], 1).astype(np.float32)
@@ -550,7 +561,9 @@ def participant(sub, files, rdms, choices, recipients):
             out[f"trait_{key}"] = z.astype(np.float32)
     at = np.unravel_index(np.linalg.norm(mni - np.array(PEAKS["left OFC"]), axis=-1).argmin(), shape)
     near = {w: np.linalg.norm(v - np.array(PEAKS["left OFC"]), axis=-1) <= 10 for w, v in (("affine", mni), ("syn", mni_syn))}
-    out["ofc"] = dict(voxel=at, epi=mean[:, :, at[2]].astype(np.float32), gray={k: gray[k][:, :, at[2]] for k in ("over", "over_all")},
+    left_first = slice(None, None, -1 if aff[0][0, 0] < 0 else 1)      # so that the left of the head is at low indices
+    out["ofc"] = dict(voxel=(shape[0] - 1 - at[0] if aff[0][0, 0] < 0 else at[0], *at[1:]), epi=mean[left_first, :, at[2]].astype(np.float32),
+                      gray={k: gray[k][left_first, :, at[2]] for k in ("over", "over_all")},
                       counts={(w, k): int((near[w] & g).sum()) for w in near for k, g in gray.items()})
     tick("correlate")
 
@@ -663,28 +676,48 @@ def tfce(t, near, steps=100):
 
 @nb.njit(cache=True, fastmath=True)
 def _tfce_max(t, near, steps, b, order, count, first, parent, size, best, roots):
-    """The largest value of `tfce`, without the map."""
+    """The largest value of `tfce`, without the map. near: as `neighbours`, with a number past the last voxel for outside."""
     if t.max() <= 0:
         return 0.0
-    dh, nr = _bins(t, steps, b, order, count, first), 0
+    dh, n, nr = t.max() / steps, 0, 0
+    count[:] = 0
+    for i in range(t.size):                     # as `_bins`, for the voxels above 0 alone
+        if t[i] > 0:
+            k = min(int(t[i] / dh + 1e-9), steps)
+            if k > 0:
+                roots[n], b[n] = i, k
+                count[k] += 1
+                n += 1
+    first[steps] = 0
+    for k in range(steps - 1, -1, -1):
+        first[k] = first[k + 1] + count[k + 1]
+    at = first.copy()
+    for q in range(n):
+        order[at[b[q]]] = roots[q]
+        at[b[q]] += 1
     parent[:] = -1
     for k in range(steps, 0, -1):
         for q in range(first[k], first[k] + count[k]):
-            a = order[q]
-            parent[a], size[a], best[a], roots[nr] = a, 1, 0, a
-            nr += 1
+            i = a = order[q]
+            parent[a], size[a], best[a] = a, 1, 0
             for z in range(near.shape[1]):
-                j = near[order[q], z]
-                if j >= 0 and parent[j] >= 0:
-                    while parent[j] != j:
-                        parent[j] = parent[parent[j]]
-                        j = parent[j]
+                j = near[i, z]
+                p = parent[j]
+                if p >= 0 and p != a:
+                    while p != j:
+                        up = parent[p]
+                        parent[j] = up
+                        j = up
+                        p = parent[j]
                     if j != a:
                         if size[a] < size[j]:
                             a, j = j, a
                         parent[j] = a
                         size[a] += size[j]
                         best[a] = max(best[a], best[j])
+            if a == i:
+                roots[nr] = i
+                nr += 1
         m = 0
         for r in range(nr):
             i = roots[r]
@@ -708,7 +741,7 @@ def _null(y, near, signs, threads):
         for j in range(v):
             ss[j] += y[i, j] ** 2
     for th in nb.prange(threads):
-        m, b, order, parent = np.empty(v, np.float32), np.empty(v, np.int32), np.empty(v, np.int32), np.empty(v, np.int32)
+        m, b, order, parent = np.empty(v, np.float32), np.empty(v, np.int32), np.empty(v, np.int32), np.empty(v + 1, np.int32)
         size, best, roots = np.empty(v, np.int32), np.empty(v), np.empty(v, np.int32)
         count, first = np.empty(101, np.int64), np.empty(101, np.int64)
         for p in range(th, its, threads):
@@ -742,7 +775,8 @@ class Group:
     def corrected(self, s, iterations=4999):
         """P = (permuted maxima at or above the voxel's TFCE + 1) / (iterations + 1), as a volume (1 outside)."""
         signs = np.random.default_rng(s).choice([-1.0, 1.0], size=(iterations, len(self.y))).astype(np.float32)
-        null = np.sort(_null(self.y, self.near, signs, nb.get_num_threads()))
+        near = np.where(self.near < 0, self.y.shape[1], self.near).astype(np.int32)
+        null = np.sort(_null(self.y, near, signs, nb.get_num_threads()))
         above = iterations - np.searchsorted(null, self.enhanced * (1 - 1e-5))
         return self.volume((above + 1) / (iterations + 1), 1.0)
 
