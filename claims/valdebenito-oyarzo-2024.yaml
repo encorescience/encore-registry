@@ -20,6 +20,8 @@
 # components were not opened. The paper also names github.com/neurocics; that account holds the
 # general LAN toolbox (LAN_current, commit 60ea0f05) and no repository for this paper. Of LAN only
 # the file list was seen, and no criterion rests on it.
+# The OSF project's other components are titled MRI Raw Data (86r3g), EEG Raw Data (68mtw), BEHAVIOR
+# Raw Data (43ya7) and Preprint (r24wt); only their titles were read.
 #
 # Data the paper used. 74 healthy participants aged 18 to 45.
 # - fMRI session: 39 participants (behaviour n = 38; the code reads subjects 1 to 36, 38 and 39),
@@ -44,6 +46,11 @@
 #   serve as the PPI result.
 # - By S1 Table and the DIC formula of the code, tau_i + Wr has a slightly lower DIC (1507) than
 #   tau_i (1510), and Figure 2C shows the same.
+# - S1 Table, model tau_i + Wr, gives the Wr of the Results in a row named Er; its row Wr sits where
+#   gamma is expected.
+# - p_MCMC is two-sided in the code, but the Logit model of S3 Table prints one-sided values.
+# - The PPI seed is the joint activity of two contrasts in the Results and one contrast in the legend
+#   of Figure 3.
 # - "p = 5-e7" and "p < 2e16" are printed so in the Results and are read as 5e-7 and 2e-16.
 # A range printed as "[-4.6–3.1]" is read as -4.6 to -3.1, as S1 and S3 Tables show.
 #
@@ -211,17 +218,17 @@ claims:
     value: 1.2
     tolerance: 0.45
   criterion: 'Mixed model: left choice ~ P + P:Pa + Rw + Rw:Pa + Pa with random intercept and slopes
-    for all of them by participant, binomial, on all trials (glm.model1 in the code; Eq 19, which
-    prints P + Pa where P and Rw terms are expected). P is the visible share of the left option (pv
-    in the code), Rw the left reward, Pa the hidden proportion, unscaled. The Results speak of differences
-    between options; these are linear in the left value, as the two options are complementary, and
-    the code''s coding fixes the scale. Bayesian model: Modelo_logic_bayesiano.txt, with Rw and Pa
-    z-scored and P unscaled, burn-in 20,000. Posterior from JAGS, 3 chains, burn-in of at least 10,000,
-    thinning 10, 3,000 kept samples, Gelman-Rubin statistic near 1 (Methods, Statistical analysis
-    of the behavior); 95% HDI as the shortest interval (HDIofMCMC.r); p_MCMC is twice the smaller
-    posterior tail beyond the reference value (fmri_paper_V2_OSF.R). Reproduced when all four are
-    positive with p < 0.05 and within tolerance; partially reproduced when all are positive with p
-    < 0.05.'
+    for all of them by participant, binomial, on all trials (glm.model1 in the code; Eq 19, whose
+    last two terms are printed P + Pa where Rw:Pa is expected). P is the visible share of the left
+    option (pv in the code), Rw the left reward, Pa the hidden proportion, unscaled. The Results
+    speak of differences between options; these are linear in the left value, as the two options are
+    complementary, and the code''s coding fixes the scale. Bayesian model:
+    Modelo_logic_bayesiano.txt, with Rw and Pa z-scored and P unscaled, burn-in 20,000. Posterior
+    from JAGS, 3 chains, burn-in of at least 10,000, thinning 10, 3,000 kept samples, Gelman-Rubin
+    statistic near 1 (Methods, Statistical analysis of the behavior); 95% HDI as the shortest
+    interval (HDIofMCMC.r); p_MCMC is twice the smaller posterior tail beyond the reference value
+    (fmri_paper_V2_OSF.R). Reproduced when all four are positive with p < 0.05 and within tolerance;
+    partially reproduced when all are positive with p < 0.05.'
 - id: fig2d-ambiguity-lowers-probability-weight
   statement: Ambiguity lowered the weight of probability in the choice.
   source: Results, Behavior, paragraph 2; Figure 2D; S1 Table
@@ -396,7 +403,7 @@ claims:
 - id: fig2d-no-reward-bias
   statement: Ambiguity did not bias choices towards the option with the greater reward (Wr not different
     from zero).
-  source: Results, Cognitive modeling of behavior, paragraph 5; Figure 2D
+  source: Results, Cognitive modeling of behavior, paragraph 5; Figure 2D; S1 Table, tau_i + Wr, row Er
   quote: the W r parameter was no different from zero, indicating no evidence of ambiguity biasing
     decisions toward options with greater rewards (W r mean = 0.5; HDI = [−0.05 1.3]; p MCMC = 0.08
   statistics:
@@ -407,22 +414,25 @@ claims:
       level: 0.95
       low: -0.05
       high: 1.3
-  criterion: 'Hierarchical prospect theory model of Eqs 1 to 18: v(x) = x^alpha, the weighting function
-    of Eq 6 with gamma, a logistic choice rule with beta_0 and beta_1, participant parameters normal
-    (tau_i, gamma and alpha positive), group means uniform(0.01, 100) for alpha, tau_i and gamma and
-    normal(0, 100) for Wr and beta, group SDs uniform(0.001, 100). Rewards are on the 0 to 1 scale
-    with the right option 1 minus the left, and the visible probability is the visible share times
-    1 - Pa, as in the code. The code''s choices that differ from the Methods are run as a variant:
-    no truncation at zero, mu_alpha uniform(0.1, 5), sigma_alpha uniform(0.001, 1), mu_gamma uniform(0.1,
-    10), beta_0 added to beta_1 times U. Posterior from JAGS, 3 chains, burn-in of at least 10,000,
-    thinning 10, 3,000 kept samples, Gelman-Rubin statistic near 1 (Methods, Statistical analysis
-    of the behavior); 95% HDI as the shortest interval (HDIofMCMC.r); p_MCMC is twice the smaller
-    posterior tail beyond the reference value (fmri_paper_V2_OSF.R). Model tau_i + Wr: under ambiguity
-    Wr is added to alpha for the option with the greater reward (Eq 7). The code multiplies Wr by
-    the hidden proportion Pa, where Eq 7 has Wr alone; that, with its prior mu_alpha uniform(0.8,
-    1.2), is the variant. The code names a tau_m it never defines; tau_b = 0.5 is meant, as for the
-    tau_i model. A claim of absence: reproduced when p_MCMC >= 0.05 for mu.Wr against 0, not reproduced
-    otherwise; the mean is reported.'
+  criterion: 'Hierarchical prospect theory model of Eqs 1 to 18: v(x) = x^alpha, the weighting
+    function of Eq 6 with gamma, a logistic choice rule with beta_0 and beta_1, participant
+    parameters normal (tau_i, gamma and alpha positive), group means uniform(0.01, 100) for alpha,
+    tau_i and gamma and normal(0, 100) for Wr and beta, group SDs uniform(0.001, 100). Rewards are
+    on the 0 to 1 scale with the right option 1 minus the left, and the visible probability is the
+    visible share times 1 - Pa, as in the code. The code''s choices that differ from the Methods are
+    run as a variant: no truncation at zero, mu_alpha uniform(0.1, 5), sigma_alpha uniform(0.001,
+    1), mu_gamma uniform(0.1, 10), beta_0 added to beta_1 times U. Posterior from JAGS, 3 chains,
+    burn-in of at least 10,000, thinning 10, 3,000 kept samples, Gelman-Rubin statistic near 1
+    (Methods, Statistical analysis of the behavior); 95% HDI as the shortest interval (HDIofMCMC.r);
+    p_MCMC is twice the smaller posterior tail beyond the reference value (fmri_paper_V2_OSF.R).
+    Model tau_i + Wr: under ambiguity Wr is added to alpha for the option with the greater reward
+    (Eq 7). The code multiplies Wr by the hidden proportion Pa, where Eq 7 has Wr alone; that, with
+    its prior mu_alpha uniform(0.8, 1.2), is the variant. The code names a tau_m it never defines;
+    tau_b = 0.5 is meant, as for the tau_i model. A claim of absence: reproduced when p_MCMC >= 0.05
+    for mu.Wr against 0, not reproduced otherwise; the mean is reported. S1 Table gives this
+    parameter in the row Er (mean 0.531, interval -0.122 to 1.287); its row Wr (mean 2.425, interval
+    0.165 to 4.254) does not match the Results or Figure 2D and sits where the other models list
+    gamma, so it is not the value to compare.'
 - id: fig2d-prediction-error-lowers-tau-i
   statement: After a larger probability prediction error, tau_i was lower on the next trial.
   source: Results, Cognitive modeling of behavior, paragraph 5; Figure 2D
@@ -619,11 +629,14 @@ claims:
   criterion: Independent sample of 20 participants, 150 trials each, options shown as two lotteries
     and the mask division never revealed. Methods as for the fMRI sample, which the paper calls a
     similar analysis. A choice counts as the highest probability when the chosen side has the larger
-    visible share (MayorP in fmri_paper_V2_OSF.R). Correlation of the rates per participant and ambiguity
-    degree with the degree, and the coefficient of Pa in the mixed model, as in fig2b-ambiguity-degree.
-    The printed d.f. of 48 implies 50 points, which the paper does not explain for 20 participants;
-    the number of points is reported. Reproduced when both are negative with p < 0.05 and within tolerance;
-    partially reproduced when outside tolerance.
+    visible share (MayorP in fmri_paper_V2_OSF.R). Trials with equal visible shares are excluded in
+    the code for the fMRI sample; here the printed d.f. of 2,991 plus the 9 parameters of that model
+    make 3,000, all the trials of 20 participants, so the readings are (a) all trials kept and (b)
+    equal-share trials excluded. Correlation of the rates per participant and ambiguity degree with
+    the degree, and the coefficient of Pa in the mixed model, as in fig2b-ambiguity-degree. The
+    printed d.f. of 48 implies 50 points, which the paper does not explain for 20 participants; the
+    number of points is reported. Reproduced when both are negative with p < 0.05 and within
+    tolerance; partially reproduced when outside tolerance.
 - id: figs1-replication-tau-i-model
   statement: In the replication sample the tau_i model again fitted best and tau_i correlated with
     the decision shift.
@@ -892,7 +905,8 @@ claims:
     IPS, the PCC, the somatosensory area in the left hemisphere, and the SMA (all corrected p -value
     < 1e-10)
   statistics:
-  - test: cluster threshold detection, Z = 3.1
+  - about: IPS, posterior parietal cortex (printed PCC), left somatosensory cortex and SMA
+    test: cluster threshold detection, Z = 3.1
     p: 0.0000000001
     p_relation: <
     corrected: cluster
@@ -1013,25 +1027,27 @@ claims:
   depends_on:
   - fig3a-chosen-probability-right-ips
   - fig3a-underestimated-uncertainty-parietal
-  criterion: 'Volumes registered to the 2 mm standard image with FSL''s nonlinear algorithm, regressors
-    convolved with a double gamma function, motion parameters included (Methods, Functional MRI data);
-    group maps thresholded at Z = 3.1 with cluster correction (Figure 3 legend), cluster p < 0.05.
-    The paper does not give the smoothing, the high-pass filter, the group model or the cluster null.
-    As FSL is the named package, its defaults (5 mm, 100 s, FLAME 1, Gaussian random field) are a
-    standard choice, stated as an assumption. Feedback model (Methods, Functional MRI data): win dummy,
-    Rw obtained, uPE-P_all[A], uPE-P_all[nA] and uPE-Rw. uPE-P_all is the unsigned difference between
-    winning (1 or 0) and P_all of the chosen option. The event duration is not given; the readings
-    are (a) the 3 s of the feedback and (b) a brief event at its onset. The paper names regions without
-    an atlas. A region counts as found when a significant cluster (e) covers the peak or local maximum
-    S2 Table lists for it, or (f) overlaps the region in the Harvard-Oxford or Juelich atlas supplied
-    with FSL. Psychophysiological interaction with the seed in the joint activity for P_all[A > nA]
-    and P_all(tau_i = 0) (Results): the overlap of the two thresholded maps in the right IPS. Interaction
-    of the seed''s time course with ambiguity minus no ambiguity at feedback, added to the seed and
-    task regressors. Left open: whether the seed signal is (c) the raw time course or (d) deconvolved.
-    S2 Table cannot give peaks, as its PPI list repeats the Win list. Reproduced when the positive
-    interaction has significant clusters in the MCC and the striatum; partially reproduced for one.
-    The outcome is the one the readings give; where they differ the protocol''s rule for readings
-    applies.'
+  criterion: 'Volumes registered to the 2 mm standard image with FSL''s nonlinear algorithm,
+    regressors convolved with a double gamma function, motion parameters included (Methods,
+    Functional MRI data); group maps thresholded at Z = 3.1 with cluster correction (Figure 3
+    legend), cluster p < 0.05. The paper does not give the smoothing, the high-pass filter, the
+    group model or the cluster null. As FSL is the named package, its defaults (5 mm, 100 s, FLAME
+    1, Gaussian random field) are a standard choice, stated as an assumption. Feedback model
+    (Methods, Functional MRI data): win dummy, Rw obtained, uPE-P_all[A], uPE-P_all[nA] and uPE-Rw.
+    uPE-P_all is the unsigned difference between winning (1 or 0) and P_all of the chosen option.
+    The event duration is not given; the readings are (a) the 3 s of the feedback and (b) a brief
+    event at its onset. The paper names regions without an atlas. A region counts as found when a
+    significant cluster (e) covers the peak or local maximum S2 Table lists for it, or (f) overlaps
+    the region in the Harvard-Oxford or Juelich atlas supplied with FSL. Psychophysiological
+    interaction. The seed is given in two ways, so the readings are (g) the joint activity for
+    P_all[A > nA] and P_all(tau_i = 0) (Results), the overlap of the two thresholded maps in the
+    right IPS, and (h) the right IPS cluster of the P_all[A > nA] contrast alone (Figure 3B legend).
+    Interaction of the seed''s time course with ambiguity minus no ambiguity at feedback, added to
+    the seed and task regressors. Left open: whether the seed signal is (c) the raw time course or
+    (d) deconvolved. S2 Table cannot give peaks, as its PPI list repeats the Win list. Reproduced
+    when the positive interaction has significant clusters in the MCC and the striatum; partially
+    reproduced for one. The outcome is the one the readings give; where they differ the protocol''s
+    rule for readings applies.'
 - id: parietal-bold-attenuates-shift
   statement: Higher parietal activity at the decision weakened the shift towards the more rewarding
     option under ambiguity, and had no effect without ambiguity.
@@ -1062,15 +1078,17 @@ claims:
     value: 0.27
     tolerance: 0.24
   criterion: 'Mixed logit model of choosing the more probable option per trial (1) on ambiguity, the
-    ROI signal and their interaction, with participants as the random factor. The ROI signal is the
-    BOLD at the decision. Left open: how a trial''s signal is taken, as (a) single-trial GLM estimates
-    or (b) the mean signal from 4 to 6 s after the options'' onset, a standard choice for the peak
-    of the response; and the random effects, as (c) intercept only or (d) intercept and ambiguity
-    slope. The ROI is the parietal cluster of the tau_i = 0 regressor of fMRI Model 2. Reproduced
-    when the interaction is positive with p < 0.05 and within tolerance, the likelihood ratio test
-    of adding it has p < 0.05, and the parietal regressor alone has p >= 0.05; partially reproduced
-    when the interaction holds and another part fails. The outcome is the one the readings give; where
-    they differ the protocol''s rule for readings applies.'
+    ROI signal and their interaction, with participants as the random factor. Trials with equal
+    visible shares have no more probable option and are excluded, as in the code''s mixed models;
+    the printed d.f. of 1,436 fits this (1,449 such trials in the code''s models, 1,520 in all). The
+    ROI signal is the BOLD at the decision. Left open: how a trial''s signal is taken, as (a)
+    single-trial GLM estimates or (b) the mean signal from 4 to 6 s after the options'' onset, a
+    standard choice for the peak of the response; and the random effects, as (c) intercept only or
+    (d) intercept and ambiguity slope. The ROI is the parietal cluster of the tau_i = 0 regressor of
+    fMRI Model 2. Reproduced when the interaction is positive with p < 0.05 and within tolerance,
+    the likelihood ratio test of adding it has p < 0.05, and the parietal regressor alone has p >=
+    0.05; partially reproduced when the interaction holds and another part fails. The outcome is the
+    one the readings give; where they differ the protocol''s rule for readings applies.'
 - id: mcc-bold-no-effect-on-shift
   statement: Midcingulate activity at the decision did not change the shift under ambiguity, though
     the parietal and midcingulate models did not differ in fit.
@@ -1091,13 +1109,16 @@ claims:
   depends_on:
   - fig3b-prediction-error-mcc
   criterion: 'Mixed logit model of choosing the more probable option per trial (1) on ambiguity, the
-    ROI signal and their interaction, with participants as the random factor. The ROI signal is the
-    BOLD at the decision. Left open: how a trial''s signal is taken, as (a) single-trial GLM estimates
-    or (b) the mean signal from 4 to 6 s after the options'' onset, a standard choice for the peak
-    of the response; and the random effects, as (c) intercept only or (d) intercept and ambiguity
-    slope. The ROI is the MCC cluster of uPE-P_all[A]. A claim of absence: reproduced when the interaction
-    has p >= 0.05, not reproduced otherwise. The comparison of the parietal and MCC models is not
-    described (they are not nested) and is reported as the difference in deviance only.'
+    ROI signal and their interaction, with participants as the random factor. Trials with equal
+    visible shares have no more probable option and are excluded, as in the code''s mixed models;
+    the printed d.f. of 1,436 fits this (1,449 such trials in the code''s models, 1,520 in all). The
+    ROI signal is the BOLD at the decision. Left open: how a trial''s signal is taken, as (a)
+    single-trial GLM estimates or (b) the mean signal from 4 to 6 s after the options'' onset, a
+    standard choice for the peak of the response; and the random effects, as (c) intercept only or
+    (d) intercept and ambiguity slope. The ROI is the MCC cluster of uPE-P_all[A]. A claim of
+    absence: reproduced when the interaction has p >= 0.05, not reproduced otherwise. The comparison
+    of the parietal and MCC models is not described (they are not nested) and is reported as the
+    difference in deviance only.'
 - id: fig4b-shift-under-both-stimulations
   statement: Under vertex and under parietal TMS, participants chose the highest probability less
     often with ambiguity than without.
@@ -1188,20 +1209,21 @@ claims:
   - quantity: ambiguity degree by TMS coefficient
     value: -0.7
     tolerance: 0.59
-  criterion: 'Trials are the last 20 of each 40-trial run of one TMS site (Results, Parietal inhibition
-    increased the assignment of ambiguous probability; the response to reviewer 1, A.1.2, gives 20
-    ambiguity and 20 no-ambiguity trials per participant and site). Parietal pools IPS and PPC against
-    the vertex. A choice counts as the highest probability when the chosen side has the larger visible
-    share (MayorP in fmri_paper_V2_OSF.R). Trials with equal visible shares are excluded in the code
-    for the fMRI sample; the paper does not say so for this sample, so the readings are (g) excluded
-    and (h) kept. Model: choice of the highest probability ~ Pa * TMS (parietal 1, vertex 0). It is
-    called linear but has z values, so it is read as the logit link model of the fMRI sample. The
-    code for the fMRI sample fits random slopes for all fixed effects by participant; the paper gives
-    no random effects for the TMS models. The readings are (e) random intercept and random slopes
-    for all fixed effects by participant, as in the fMRI code; (f) a random intercept by participant
-    only. Reproduced when the interaction is negative with p < 0.05 and within tolerance; partially
-    reproduced when outside tolerance. The outcome is the one the readings give; where they differ
-    the protocol''s rule for readings applies.'
+  criterion: 'Trials are the last 20 of each 40-trial run of one TMS site (Results, Parietal
+    inhibition increased the assignment of ambiguous probability; the response to reviewer 1, A.1.2,
+    gives 20 ambiguity and 20 no-ambiguity trials per participant and site). Parietal pools IPS and
+    PPC against the vertex. A choice counts as the highest probability when the chosen side has the
+    larger visible share (MayorP in fmri_paper_V2_OSF.R). Trials with equal visible shares are
+    excluded in the code for the fMRI sample; the paper does not say so for this sample, so the
+    readings are (g) excluded and (h) kept. The printed d.f. (2,737, where 24 participants with 120
+    trials give 2,880) support (g). Model: choice of the highest probability ~ Pa * TMS (parietal 1,
+    vertex 0). It is called linear but has z values, so it is read as the logit link model of the
+    fMRI sample. The code for the fMRI sample fits random slopes for all fixed effects by
+    participant; the paper gives no random effects for the TMS models. The readings are (e) random
+    intercept and random slopes for all fixed effects by participant, as in the fMRI code; (f) a
+    random intercept by participant only. Reproduced when the interaction is negative with p < 0.05
+    and within tolerance; partially reproduced when outside tolerance. The outcome is the one the
+    readings give; where they differ the protocol''s rule for readings applies.'
 - id: ips-ppc-tms-no-difference-behavior
   statement: IPS and PPC stimulation did not differ in their effect on behaviour.
   source: Results, Parietal inhibition increased the assignment of ambiguous probability, paragraph
@@ -1212,19 +1234,21 @@ claims:
   - test: linear mixed model, PPC minus IPS
     statistic: beta = 0.6, s.e. = 0.43, z = 1.4, d.f. = 2,722
     p: 0.14
-  criterion: 'Trials are the last 20 of each 40-trial run of one TMS site (Results, Parietal inhibition
-    increased the assignment of ambiguous probability; the response to reviewer 1, A.1.2, gives 20
-    ambiguity and 20 no-ambiguity trials per participant and site). Parietal pools IPS and PPC against
-    the vertex. A choice counts as the highest probability when the chosen side has the larger visible
-    share (MayorP in fmri_paper_V2_OSF.R). Trials with equal visible shares are excluded in the code
-    for the fMRI sample; the paper does not say so for this sample, so the readings are (g) excluded
-    and (h) kept. The logit mixed model of parietal-tms-ambiguity-degree with separate IPS and PPC
-    terms. The term tested is not named; it is read as the difference of the two interactions with
-    (a) the degree of ambiguity, as in the preceding sentence, with (b) the ambiguity dummy as a variant.
-    The code for the fMRI sample fits random slopes for all fixed effects by participant; the paper
-    gives no random effects for the TMS models. The readings are (e) random intercept and random slopes
-    for all fixed effects by participant, as in the fMRI code; (f) a random intercept by participant
-    only. A claim of absence: reproduced when the difference has p >= 0.05, not reproduced otherwise.'
+  criterion: 'Trials are the last 20 of each 40-trial run of one TMS site (Results, Parietal
+    inhibition increased the assignment of ambiguous probability; the response to reviewer 1, A.1.2,
+    gives 20 ambiguity and 20 no-ambiguity trials per participant and site). Parietal pools IPS and
+    PPC against the vertex. A choice counts as the highest probability when the chosen side has the
+    larger visible share (MayorP in fmri_paper_V2_OSF.R). Trials with equal visible shares are
+    excluded in the code for the fMRI sample; the paper does not say so for this sample, so the
+    readings are (g) excluded and (h) kept. The printed d.f. (2,722, where 24 participants with 120
+    trials give 2,880) support (g). The logit mixed model of parietal-tms-ambiguity-degree with
+    separate IPS and PPC terms. The term tested is not named; it is read as the difference of the
+    two interactions with (a) the degree of ambiguity, as in the preceding sentence, with (b) the
+    ambiguity dummy as a variant. The code for the fMRI sample fits random slopes for all fixed
+    effects by participant; the paper gives no random effects for the TMS models. The readings are
+    (e) random intercept and random slopes for all fixed effects by participant, as in the fMRI
+    code; (f) a random intercept by participant only. A claim of absence: reproduced when the
+    difference has p >= 0.05, not reproduced otherwise.'
 - id: ips-and-ppc-tms-each-modulate
   statement: Stimulation of the IPS and of the PPC each strengthened the effect of ambiguity, and
     of its degree, on choices.
@@ -1262,20 +1286,21 @@ claims:
   - quantity: ambiguity degree by PPC
     value: -0.59
     tolerance: 0.45
-  criterion: Trials are the last 20 of each 40-trial run of one TMS site (Results, Parietal inhibition
-    increased the assignment of ambiguous probability; the response to reviewer 1, A.1.2, gives 20
-    ambiguity and 20 no-ambiguity trials per participant and site). Parietal pools IPS and PPC against
-    the vertex. A choice counts as the highest probability when the chosen side has the larger visible
-    share (MayorP in fmri_paper_V2_OSF.R). Trials with equal visible shares are excluded in the code
-    for the fMRI sample; the paper does not say so for this sample, so the readings are (g) excluded
-    and (h) kept. Two logit mixed models, one with the ambiguity dummy and one with Pa, each interacting
-    with IPS and PPC dummies (vertex the reference). The code for the fMRI sample fits random slopes
-    for all fixed effects by participant; the paper gives no random effects for the TMS models. The
-    readings are (e) random intercept and random slopes for all fixed effects by participant, as in
-    the fMRI code; (f) a random intercept by participant only. Reproduced when all four interactions
-    are negative with p < 0.05 and within tolerance; partially reproduced when two or three are, or
-    when all hold outside tolerance. The outcome is the one the readings give; where they differ the
-    protocol's rule for readings applies.
+  criterion: Trials are the last 20 of each 40-trial run of one TMS site (Results, Parietal
+    inhibition increased the assignment of ambiguous probability; the response to reviewer 1, A.1.2,
+    gives 20 ambiguity and 20 no-ambiguity trials per participant and site). Parietal pools IPS and
+    PPC against the vertex. A choice counts as the highest probability when the chosen side has the
+    larger visible share (MayorP in fmri_paper_V2_OSF.R). Trials with equal visible shares are
+    excluded in the code for the fMRI sample; the paper does not say so for this sample, so the
+    readings are (g) excluded and (h) kept. The printed d.f. (2,737, where 24 participants with 120
+    trials give 2,880) support (g). Two logit mixed models, one with the ambiguity dummy and one
+    with Pa, each interacting with IPS and PPC dummies (vertex the reference). The code for the fMRI
+    sample fits random slopes for all fixed effects by participant; the paper gives no random
+    effects for the TMS models. The readings are (e) random intercept and random slopes for all
+    fixed effects by participant, as in the fMRI code; (f) a random intercept by participant only.
+    Reproduced when all four interactions are negative with p < 0.05 and within tolerance; partially
+    reproduced when two or three are, or when all hold outside tolerance. The outcome is the one the
+    readings give; where they differ the protocol's rule for readings applies.
 - id: parietal-tms-lowers-probability-weight
   statement: Parietal TMS made ambiguity lower the weight of probability even more.
   source: Results, Parietal inhibition increased the assignment of ambiguous probability, paragraph
@@ -1300,24 +1325,28 @@ claims:
   - quantity: probability by ambiguity by TMS, posterior mean
     value: -3.3
     tolerance: 3.65
-  criterion: 'Trials are the last 20 of each 40-trial run of one TMS site (Results, Parietal inhibition
-    increased the assignment of ambiguous probability; the response to reviewer 1, A.1.2, gives 20
-    ambiguity and 20 no-ambiguity trials per participant and site). Parietal pools IPS and PPC against
-    the vertex. Logit mixed model of the left choice as in logit-probability-and-reward-weights (Eq
-    19: P, Rw, Pa, P:Pa and Rw:Pa), with each term also interacting with the TMS dummy. The printed
-    size depends on the coding of ambiguity, left open here: (a) the hidden proportion Pa, as in the
-    fMRI code; (b) the ambiguity dummy, as "ambiguity condition" in the sentence suggests. The code
-    for the fMRI sample fits random slopes for all fixed effects by participant; the paper gives no
-    random effects for the TMS models. The readings are (e) random intercept and random slopes for
-    all fixed effects by participant, as in the fMRI code; (f) a random intercept by participant only.
-    Bayesian version: Modelo_logic_bayesiano.txt with the TMS terms of S3 Table. Posterior from JAGS,
-    3 chains, burn-in of at least 10,000, thinning 10, 3,000 kept samples, Gelman-Rubin statistic
-    near 1 (Methods, Statistical analysis of the behavior); 95% HDI as the shortest interval (HDIofMCMC.r);
-    p_MCMC is twice the smaller posterior tail beyond the reference value (fmri_paper_V2_OSF.R). Reproduced
-    when both coefficients are negative with p < 0.05 and within tolerance; partially reproduced when
-    one is. The Bayesian tail is printed one-sided in S3 Table or two-sided, which the paper does
-    not say for this sample; both are reported. The outcome is the one the readings give; where they
-    differ the protocol''s rule for readings applies.'
+  criterion: 'Trials are the last 20 of each 40-trial run of one TMS site (Results, Parietal
+    inhibition increased the assignment of ambiguous probability; the response to reviewer 1, A.1.2,
+    gives 20 ambiguity and 20 no-ambiguity trials per participant and site). Parietal pools IPS and
+    PPC against the vertex. Logit mixed model of the left choice as in
+    logit-probability-and-reward-weights (Eq 19: P, Rw, Pa, P:Pa and Rw:Pa), with each term also
+    interacting with the TMS dummy. The printed size depends on the coding of ambiguity, left open
+    here: (a) the hidden proportion Pa, as in the fMRI code; (b) the ambiguity dummy, as "ambiguity
+    condition" in the sentence suggests. The code for the fMRI sample fits random slopes for all
+    fixed effects by participant; the paper gives no random effects for the TMS models. The readings
+    are (e) random intercept and random slopes for all fixed effects by participant, as in the fMRI
+    code; (f) a random intercept by participant only. Bayesian version: Modelo_logic_bayesiano.txt
+    with the TMS terms of S3 Table. Posterior from JAGS, 3 chains, burn-in of at least 10,000,
+    thinning 10, 3,000 kept samples, Gelman-Rubin statistic near 1 (Methods, Statistical analysis of
+    the behavior); 95% HDI as the shortest interval (HDIofMCMC.r); p_MCMC is here the smaller
+    posterior tail itself, one-sided, as the means and SDs of the Logit model in S3 Table show
+    (PV*TMS, mean 1.011, SD 0.991, printed 0.155; Rw*AM*TMS, mean 0.325, SD 1.976, printed 0.434);
+    the two-sided value of the fMRI code is a variant. S3 Table does not say how the regressors were
+    scaled; the readings are (c) Rw and ambiguity z-scored, as in the fMRI code, and (d) unscaled,
+    which its intercept of -5.4 beside weights of 7.8 and 3.5 suggests. Reproduced when both
+    coefficients are negative with p < 0.05 and within tolerance; partially reproduced when one is.
+    The outcome is the one the readings give; where they differ the protocol''s rule for readings
+    applies.'
 - id: parietal-tms-spares-reward-weight
   statement: Parietal TMS did not change the effect of ambiguity on the weight of reward.
   source: Results, Parietal inhibition increased the assignment of ambiguous probability, paragraph
@@ -1335,22 +1364,27 @@ claims:
       level: 0.95
       low: -3.1
       high: 4.2
-  criterion: 'Trials are the last 20 of each 40-trial run of one TMS site (Results, Parietal inhibition
-    increased the assignment of ambiguous probability; the response to reviewer 1, A.1.2, gives 20
-    ambiguity and 20 no-ambiguity trials per participant and site). Parietal pools IPS and PPC against
-    the vertex. Logit mixed model of the left choice as in logit-probability-and-reward-weights (Eq
-    19: P, Rw, Pa, P:Pa and Rw:Pa), with each term also interacting with the TMS dummy. The printed
-    size depends on the coding of ambiguity, left open here: (a) the hidden proportion Pa, as in the
-    fMRI code; (b) the ambiguity dummy, as "ambiguity condition" in the sentence suggests. The code
-    for the fMRI sample fits random slopes for all fixed effects by participant; the paper gives no
-    random effects for the TMS models. The readings are (e) random intercept and random slopes for
-    all fixed effects by participant, as in the fMRI code; (f) a random intercept by participant only.
-    Bayesian version: Modelo_logic_bayesiano.txt with the TMS terms of S3 Table. Posterior from JAGS,
-    3 chains, burn-in of at least 10,000, thinning 10, 3,000 kept samples, Gelman-Rubin statistic
-    near 1 (Methods, Statistical analysis of the behavior); 95% HDI as the shortest interval (HDIofMCMC.r);
-    p_MCMC is twice the smaller posterior tail beyond the reference value (fmri_paper_V2_OSF.R). A
-    claim of absence: reproduced when the reward by ambiguity by TMS term has p >= 0.05 in both models,
-    not reproduced when it is below in both.'
+  criterion: 'Trials are the last 20 of each 40-trial run of one TMS site (Results, Parietal
+    inhibition increased the assignment of ambiguous probability; the response to reviewer 1, A.1.2,
+    gives 20 ambiguity and 20 no-ambiguity trials per participant and site). Parietal pools IPS and
+    PPC against the vertex. Logit mixed model of the left choice as in
+    logit-probability-and-reward-weights (Eq 19: P, Rw, Pa, P:Pa and Rw:Pa), with each term also
+    interacting with the TMS dummy. The printed size depends on the coding of ambiguity, left open
+    here: (a) the hidden proportion Pa, as in the fMRI code; (b) the ambiguity dummy, as "ambiguity
+    condition" in the sentence suggests. The code for the fMRI sample fits random slopes for all
+    fixed effects by participant; the paper gives no random effects for the TMS models. The readings
+    are (e) random intercept and random slopes for all fixed effects by participant, as in the fMRI
+    code; (f) a random intercept by participant only. Bayesian version: Modelo_logic_bayesiano.txt
+    with the TMS terms of S3 Table. Posterior from JAGS, 3 chains, burn-in of at least 10,000,
+    thinning 10, 3,000 kept samples, Gelman-Rubin statistic near 1 (Methods, Statistical analysis of
+    the behavior); 95% HDI as the shortest interval (HDIofMCMC.r); p_MCMC is here the smaller
+    posterior tail itself, one-sided, as the means and SDs of the Logit model in S3 Table show
+    (PV*TMS, mean 1.011, SD 0.991, printed 0.155; Rw*AM*TMS, mean 0.325, SD 1.976, printed 0.434);
+    the two-sided value of the fMRI code is a variant. S3 Table does not say how the regressors were
+    scaled; the readings are (c) Rw and ambiguity z-scored, as in the fMRI code, and (d) unscaled,
+    which its intercept of -5.4 beside weights of 7.8 and 3.5 suggests. A claim of absence:
+    reproduced when the reward by ambiguity by TMS term has p >= 0.05 in both models, partially
+    reproduced when it is below in one, not reproduced when it is below in both.'
 - id: parietal-tms-no-change-in-earnings
   statement: Parietal TMS changed neither the reward obtained nor the rate of winning.
   source: Results, Parietal inhibition increased the assignment of ambiguous probability, paragraph
@@ -1376,15 +1410,17 @@ claims:
     test: mixed model
     statistic: beta = 0.003, s.e. = 0.1, z = -0.01
     p: 0.9
-  criterion: 'Trials are the last 20 of each 40-trial run of one TMS site (Results, Parietal inhibition
-    increased the assignment of ambiguous probability; the response to reviewer 1, A.1.2, gives 20
-    ambiguity and 20 no-ambiguity trials per participant and site). Parietal pools IPS and PPC against
-    the vertex. The sentence does not say whether this analysis uses those trials or all; the main
-    reading is the last 20, as for the behavioural effects it follows up, with all trials as a variant.
-    Outcome ~ TMS * ambiguity dummy (terms in the response to reviewer 1, A.1.3), with a random factor
-    for participant, for win (logit link) and for the reward obtained. The response prints z values
-    for the reward model, so a logit link is read there too, on rewards scaled 0 to 1. A claim of
-    absence: reproduced when none of the four TMS terms has p < 0.05, not reproduced when one has.'
+  criterion: 'Trials are the last 20 of each 40-trial run of one TMS site (Results, Parietal
+    inhibition increased the assignment of ambiguous probability; the response to reviewer 1, A.1.2,
+    gives 20 ambiguity and 20 no-ambiguity trials per participant and site). Parietal pools IPS and
+    PPC against the vertex. The sentence does not say whether this analysis uses those trials or
+    all; the main reading is the last 20, as for the behavioural effects it follows up, with all
+    trials as a variant. Outcome ~ TMS * ambiguity dummy (terms in the response to reviewer 1,
+    A.1.3), with a random factor for participant (whether intercept only or with slopes is not
+    stated; both are run, and an outcome that differs between them rests on an assumption), for win
+    (logit link) and for the reward obtained. The response prints z values for the reward model, so
+    a logit link is read there too, on rewards scaled 0 to 1. A claim of absence: reproduced when
+    none of the four TMS terms has p < 0.05, not reproduced when one has.'
 - id: fig4c-parietal-tms-raises-tau-i
   statement: Parietal TMS raised tau_i, the share of hidden probability taken into the decision.
   source: Results, Cognitive computational modeling for TMS stimulation; Figure 4C; S3 Table, tau_i
@@ -1639,19 +1675,21 @@ claims:
     in for it, as an assumption. Morlet wavelets of 5 cycles, 1 to 40 Hz in 1 Hz steps, every 10 ms,
     in dB against the fixation phase at the beginning of the experiment. Per participant, a linear
     model over trials of the power with win, Rw, uPE-P_all(tau_i = 0), uPE-P_all(tau_i = 1), uPE-Rw,
-    an ambiguity dummy, TMS regressors and their interactions with the preceding regressors (Methods).
-    The vertex effect is the main term and the TMS effect the interaction. uPE-P_all(tau_i = 0) is
-    orthogonalized to uPE-P_all(tau_i = 1) (Results). The trials of this analysis are not stated;
-    the readings are (a) all artifact-free trials, as the 229 of 240 kept suggest, and (b) the last
-    20 per run, as for the decision period. Mean over Fz, CFz, Cz, F1, FC1, C1, F2, FC2 and C2 (Methods;
-    CFz is read as FCz, the acquisition reference, recovered by the average reference), from -0.25
-    to 0.8 s around feedback. Wilcoxon signed-rank test across participants at each point, clusters
-    at p < 0.05, cluster statistic the sum of the test statistics, 5,000 permutations of the tested
-    regressor within participants (Methods, Cluster-based permutation test). The sign is positive
-    in Figure 5A. Reproduced when a positive cluster with corrected p < 0.05 overlaps 1.5 to 4 Hz
-    and 0.2 to 0.75 s after feedback. Figure 5A prints corrected p = 0.1 for the tau_i = 1 regressor
-    in the same analysis; it is reported beside it. The outcome is the one the readings give; where
-    they differ the protocol''s rule for readings applies.'
+    an ambiguity dummy, TMS regressors and their interactions with the preceding regressors
+    (Methods). The vertex effect is the main term and the TMS effect the interaction.
+    uPE-P_all(tau_i = 0) is orthogonalized to uPE-P_all(tau_i = 1) (Results). The trials of this
+    analysis are not stated; the readings are (a) all artifact-free trials, as the 229 of 240 kept
+    suggest, and (b) the last 20 per run, as for the decision period. The Figure 5 legend calls the
+    cluster test whole-scalp; the Results and Methods, followed here, test the mean of the frontal
+    electrodes. Mean over Fz, CFz, Cz, F1, FC1, C1, F2, FC2 and C2 (Methods; CFz is read as FCz, the
+    acquisition reference, recovered by the average reference), from -0.25 to 0.8 s around feedback.
+    Wilcoxon signed-rank test across participants at each point, clusters at p < 0.05, cluster
+    statistic the sum of the test statistics, 5,000 permutations of the tested regressor within
+    participants (Methods, Cluster-based permutation test). The sign is positive in Figure 5A.
+    Reproduced when a positive cluster with corrected p < 0.05 overlaps 1.5 to 4 Hz and 0.2 to 0.75
+    s after feedback. Figure 5A prints corrected p = 0.1 for the tau_i = 1 regressor in the same
+    analysis; it is reported beside it. The outcome is the one the readings give; where they differ
+    the protocol''s rule for readings applies.'
 - id: fig5a-parietal-tms-disrupts-delta
   statement: Parietal TMS weakened this delta prediction error signal.
   source: Results, Parietal inhibition interrupts the prediction error signal related to ambiguous
@@ -1673,19 +1711,21 @@ claims:
     in for it, as an assumption. Morlet wavelets of 5 cycles, 1 to 40 Hz in 1 Hz steps, every 10 ms,
     in dB against the fixation phase at the beginning of the experiment. Per participant, a linear
     model over trials of the power with win, Rw, uPE-P_all(tau_i = 0), uPE-P_all(tau_i = 1), uPE-Rw,
-    an ambiguity dummy, TMS regressors and their interactions with the preceding regressors (Methods).
-    The vertex effect is the main term and the TMS effect the interaction. uPE-P_all(tau_i = 0) is
-    orthogonalized to uPE-P_all(tau_i = 1) (Results). The trials of this analysis are not stated;
-    the readings are (a) all artifact-free trials, as the 229 of 240 kept suggest, and (b) the last
-    20 per run, as for the decision period. Mean over Fz, CFz, Cz, F1, FC1, C1, F2, FC2 and C2 (Methods;
-    CFz is read as FCz, the acquisition reference, recovered by the average reference), from -0.25
-    to 0.8 s around feedback. Wilcoxon signed-rank test across participants at each point, clusters
-    at p < 0.05, cluster statistic the sum of the test statistics, 5,000 permutations of the tested
-    regressor within participants (Methods, Cluster-based permutation test). The joint parietal effect
-    can be taken as (c) one dummy for both parietal sites or (d) the mean of the IPS and PPC interactions,
-    as the Methods list a regressor for each site. Reproduced when a negative cluster for TMS by uPE-P_all(tau_i
-    = 0) with corrected p < 0.05 overlaps 1.8 to 4 Hz and 0.3 to 0.78 s. The outcome is the one the
-    readings give; where they differ the protocol''s rule for readings applies.'
+    an ambiguity dummy, TMS regressors and their interactions with the preceding regressors
+    (Methods). The vertex effect is the main term and the TMS effect the interaction.
+    uPE-P_all(tau_i = 0) is orthogonalized to uPE-P_all(tau_i = 1) (Results). The trials of this
+    analysis are not stated; the readings are (a) all artifact-free trials, as the 229 of 240 kept
+    suggest, and (b) the last 20 per run, as for the decision period. The Figure 5 legend calls the
+    cluster test whole-scalp; the Results and Methods, followed here, test the mean of the frontal
+    electrodes. Mean over Fz, CFz, Cz, F1, FC1, C1, F2, FC2 and C2 (Methods; CFz is read as FCz, the
+    acquisition reference, recovered by the average reference), from -0.25 to 0.8 s around feedback.
+    Wilcoxon signed-rank test across participants at each point, clusters at p < 0.05, cluster
+    statistic the sum of the test statistics, 5,000 permutations of the tested regressor within
+    participants (Methods, Cluster-based permutation test). The joint parietal effect can be taken
+    as (c) one dummy for both parietal sites or (d) the mean of the IPS and PPC interactions, as the
+    Methods list a regressor for each site. Reproduced when a negative cluster for TMS by
+    uPE-P_all(tau_i = 0) with corrected p < 0.05 overlaps 1.8 to 4 Hz and 0.3 to 0.78 s. The outcome
+    is the one the readings give; where they differ the protocol''s rule for readings applies.'
 - id: fig5b-delta-source-mcc
   statement: The delta prediction error signal and its reduction by parietal TMS had sources in the
     midcingulate cortex, near the fMRI cluster.
@@ -1815,7 +1855,7 @@ claims:
     electrode and the FEF region in the source space
   statistics:
   - test: cluster-based permutation test
-    p: 0.05
+    p: 0.03
     p_relation: <
     corrected: cluster-based permutation
   depends_on:
@@ -1826,22 +1866,24 @@ claims:
     left out, average reference. The inspection by eye cannot be repeated; the automatic rules stand
     in for it, as an assumption. Morlet wavelets of 5 cycles, 1 to 40 Hz in 1 Hz steps, every 10 ms,
     in dB against the fixation phase at the beginning of the experiment. Epochs are aligned to the
-    button press and cover about -0.9 to 0.1 s (Figure 6A). Trials are the last 20 per run (Results).
-    Per participant, a linear model of the power with P_all of the chosen option under ambiguity and
-    without it and "multiple regressors", which the Results call similar to the fMRI analysis; they
-    are read as those of fMRI Model 1 (Pa, Rw, reaction time, ambiguity dummy) with TMS terms and
-    interactions. tau_i for P_all is (a) each participant''s from the TMS sample, as in Model 1, or
-    (b) 1 for all. The effect is P_all[A] minus P_all[nA]. Wilcoxon signed-rank test across participants
-    at each point, clusters at p < 0.05, cluster statistic the sum of the test statistics, 5,000 permutations
-    of the tested regressor within participants (Methods, Cluster-based permutation test). Sources
-    as in Methods, EEG source estimation: LORETA minimum norm in Brainstorm, unconstrained, individual
-    cortex of about 8,000 vertices, five-layer FEM (DUNEuro), first principal component per vertex,
-    wavelets in source space, Wilcoxon test over participants, FDR q < 0.05. The p value is the legend''s
-    bound; the panel prints corrected p < .03. The source window is 4 to 8 Hz and -0.6 to -0.4 s (Figure
-    6B). Reproduced when the TMS by P_all[A > nA] term has a negative cluster with corrected p < 0.05
-    in frontocentral electrodes that overlaps theta before the response, and significant negative
-    sources overlap the right FEF cluster; partially reproduced for one. The outcome is the one the
-    readings give; where they differ the protocol''s rule for readings applies.'
+    button press and cover about -0.9 to 0.1 s (Figure 6A). Trials are the last 20 per run
+    (Results). Per participant, a linear model of the power with P_all of the chosen option under
+    ambiguity and without it and "multiple regressors", which the Results call similar to the fMRI
+    analysis; they are read as those of fMRI Model 1 (Pa, Rw, reaction time, ambiguity dummy) with
+    TMS terms and interactions. tau_i for P_all is (a) each participant''s from the TMS sample, as
+    in Model 1, or (b) 1 for all. The effect is P_all[A] minus P_all[nA]. Wilcoxon signed-rank test
+    across participants at each point, clusters at p < 0.05, cluster statistic the sum of the test
+    statistics, 5,000 permutations of the tested regressor within participants (Methods,
+    Cluster-based permutation test). Sources as in Methods, EEG source estimation: LORETA minimum
+    norm in Brainstorm, unconstrained, individual cortex of about 8,000 vertices, five-layer FEM
+    (DUNEuro), first principal component per vertex, wavelets in source space, Wilcoxon test over
+    participants, FDR q < 0.05. The corrected p < .03 is printed in the panel; the 0.05 of the
+    legend is the threshold that forms the clusters. The source window is 4 to 8 Hz and -0.6 to -0.4
+    s (Figure 6B). Reproduced when the TMS by P_all[A > nA] term has a negative cluster with
+    corrected p < 0.05 in frontocentral electrodes that overlaps theta before the response, and
+    significant negative sources overlap the right FEF cluster; partially reproduced for one. The
+    outcome is the one the readings give; where they differ the protocol''s rule for readings
+    applies.'
 - id: fig6c-only-ips-tms-modulates-fef
   statement: Taken separately, only IPS stimulation significantly changed theta in the frontal eye
     field, and the two stimulations did not differ.
@@ -1871,3 +1913,54 @@ claims:
     contrast of the two has none there; partially reproduced when the IPS part holds and one other
     fails. The outcome is the one the readings give; where they differ the protocol''s rule for readings
     applies.'
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, S1 to S3 Tables, both response files, the OSF scripts and models
+    (yptue), the publisher's equations and Figures 2, 5 and 6. The one value the checker does not
+    find, 5e-7, is printed "5-e7" in the Results.
+  - Opening comment, added the titles of the other OSF components, which hold raw data of the paper,
+    and three more places where the paper disagrees with itself.
+  - logit-probability-and-reward-weights, the note on the misprint in Eq 19 named the wrong missing
+    term; it is Rw:Pa.
+  - fig2d-no-reward-bias, S1 Table lists the parameter as Er and has another row called Wr whose
+    interval excludes zero; noted, so that the wrong row is not compared.
+  - fig3a-objective-uncertainty-regions, the p < 1e-10 is the legend's for four regions and not for
+    the midcingulate cortex or the striatum; said so under about.
+  - fig3b-ips-connectivity, the legend of Figure 3 gives a different seed from the Results; added as
+    a reading.
+  - parietal-bold-attenuates-shift and mcc-bold-no-effect-on-shift, the treatment of equal-share
+    trials was not given; added from the code, and the printed d.f. fit it.
+  - parietal-tms-ambiguity-degree, ips-ppc-tms-no-difference-behavior and
+    ips-and-ppc-tms-each-modulate, added that the printed d.f. support excluding equal-share trials.
+  - figs1-replication-ambiguity-degree, the criterion followed the fMRI sample in excluding
+    equal-share trials, but the printed d.f. imply all 3,000 trials; both are now readings.
+  - parietal-tms-lowers-probability-weight and parietal-tms-spares-reward-weight, the criterion used
+    a two-sided p_MCMC, but the means and SDs in S3 Table show one-sided values for this model; the
+    one-sided value now decides. The scaling of the regressors was not named as open; added with
+    readings.
+  - parietal-tms-spares-reward-weight, a significant term in one of the two models had no outcome;
+    now partially reproduced.
+  - parietal-tms-no-change-in-earnings, the random effects are not stated and this was not named;
+    added.
+  - fig5a-delta-prediction-error and fig5a-parietal-tms-disrupts-delta, the legend calls the test
+    whole-scalp where the Results and Methods use frontal electrodes; noted, and the Methods are
+    followed.
+  - fig6b-parietal-tms-lowers-theta, the recorded p < 0.05 was the cluster-forming threshold of the
+    legend; replaced by the corrected p < .03 printed in the panel.
+  - Not settled, the prediction error model and the discount model have no printed equation and no
+    deposited script; the criteria rest on readings of the text.
+  - Not settled, the smoothing, high-pass filter, group model and event durations of the fMRI
+    analysis are not given; the FSL defaults are an assumption.
+  - Not settled, how the BOLD signal of a trial was extracted (parietal-bold-attenuates-shift,
+    mcc-bold-no-effect-on-shift) is not given; the window of 4 to 6 s is a choice of this file and
+    not the paper's.
+  - Not settled, the band of 0.5 to 1.5 for a peak near 1 (figs3-simulated-tau-i-consequences) and
+    the grid of 0 to 3 (figs2-tau-i-recovery) are choices of this file, said to be so.
+  - Not settled, the Results and S3 Table give different means for the TMS effect on tau_i (0.66 and
+    0.497); both lie within the tolerance.
+  - Not settled, the 48 d.f. of the replication correlation do not follow from 20 participants and
+    five degrees of ambiguity.
