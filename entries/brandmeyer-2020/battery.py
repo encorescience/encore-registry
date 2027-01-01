@@ -36,6 +36,8 @@ DATASET, VERSION = "ds004350", "2.0.0"   # openneuro:ds004350/2.0.0
 SEP = "_BDFdata_Testdata-Deci"
 # 2-back recordings before training that are a copy of another participant's (see the notebook)
 COPIES = {(7, "pre", "NB2"): 6, (12, "pre", "NB2"): 9}
+# what is left of sub-012's own 2-back before training: 184 s saved as a MATLAB file, and a 77 s BDF file
+OWN_12 = ("sourcedata/GE/GE1_NB2_1BDFdata_Testdata-Deci.bdf", "sourcedata/GE/GE1_NB2_1_BDFdata_Testdata-Deci.bdf")
 FS = 256
 
 
@@ -91,6 +93,33 @@ def bdf_header(files, name):
     b = fetch(files[name], 0, 256)
     return dict(file=name.split("/")[-1], date=b[168:176].decode("latin1"), time=b[176:184].decode("latin1"),
                 records=int(b[236:244]), channels=int(b[252:256]), checksum=files[name]["id"][-70:-50])
+
+
+def _codes_to_events(sample, code):
+    """An events table like the dataset's, from trigger codes (1 to 4 letters A to D, 8 the space bar; code/tasks/nback.m)."""
+    value = np.array([dict(zip("1234", "ABCD")).get(str(c), "rt" if str(c) == "8" else "") for c in code])
+    ok = value != ""
+    return pd.DataFrame(dict(value=value[ok], sample=np.asarray(sample, float)[ok], response_type=None, stimulus=None))
+
+
+def mat_struct(rec):
+    """The EEGLAB structure of a source file that is named .bdf but is a MATLAB file."""
+    return scipy.io.loadmat(io.BytesIO(fetch(rec)), squeeze_me=True, struct_as_record=False)["EEG"]
+
+
+def mat_events(eeg):
+    return _codes_to_events([e.latency for e in eeg.event], [e.type for e in eeg.event])
+
+
+def bdf_events(rec):
+    """Events from the trigger (last) channel of a small source BDF file with 1 s records at 256 Hz."""
+    b = fetch(rec)
+    n = int(b[252:256])
+    d = np.frombuffer(b[256 * (n + 1):], np.uint8)
+    d = d[:len(d) // (n * FS * 3) * n * FS * 3].reshape(-1, n, FS, 3)[:, -1].reshape(-1, 3)
+    code = d[:, 0].astype(int)
+    on = np.flatnonzero((np.diff(code, prepend=code[0]) != 0) & (code > 0))
+    return _codes_to_events(on + 1, code[on])
 
 
 # ---------------------------------------------------------------- trials
@@ -266,6 +295,18 @@ def read_set(rec):
     return m["data"], [c.labels for c in m["chanlocs"]], xyz / np.linalg.norm(xyz, axis=1)[:, None], float(m["srate"])
 
 
+def map_checks(maps, xyz):
+    """Does the listed channel order fit the maps? Each electrode's value is predicted from the others by spherical
+    splines; the correlation of predicted and listed values, for the order used and for the map moved by one channel."""
+    A = np.array(maps).T
+    W = np.zeros((len(xyz), len(xyz)))
+    for i in range(len(xyz)):
+        o = np.arange(len(xyz)) != i
+        W[i, o] = spline_matrix(xyz[o], xyz[i:i + 1])[0]
+    r = lambda M: [float(np.corrcoef(a, b)[0, 1]) for a, b in zip(M.T, (W @ M).T)]
+    return r(A), r(np.roll(A, 1, axis=0))
+
+
 def spline_matrix(src, dst, m=4, n=50, lam=1e-5):
     """Spherical spline interpolation (Perrin et al. 1989): values at dst = matrix @ values at src."""
     k = np.arange(1, n + 1)
@@ -310,7 +351,10 @@ def band_db(P):
 def eeg_measures(job):
     """Band power per electrode of one recording, under each time range, with and without component removal."""
     rec, key, trials, clean = job
-    X, names, xyz, fs = read_set(rec)
+    X, names, xyz, fs = read_set(rec["like"] if "like" in rec else rec)
+    if "like" in rec:             # sub-012's own 2-back: Biosemi order A1 to B32, the order of the .set files
+        m = mat_struct(rec)
+        X, fs = m.data[:64], float(m.srate)
     assert fs == FS and X.shape[0] == 64
     out = dict(key=key, seconds=X.shape[1] / FS, raw_mean=float(np.median(np.abs(X.mean(1)))),
                raw_ref=float(np.median(np.abs(X.mean(0)))))
@@ -336,6 +380,13 @@ def eeg_measures(job):
            "c": clear(np.concatenate([s[trials["correct"].to_numpy()] + o for o in off]))}
     fits = len(clean["maps"]) > 0 and all(len(m) == len(gn) for m in clean["maps"])
     Y = remove_components(X, clean["maps"] if fits else blink_map(X, gn, keep), keep)
+    if fits:
+        out["map_r"], out["map_r_moved"] = map_checks(clean["maps"], xyz[good])
+        A = np.array(clean["maps"]).T
+        act = np.linalg.lstsq(A, (X - Y)[:, keep], rcond=None)[0]     # time courses of the removed components
+        front = X[[gn.index(c) for c in ("Fp1", "Fpz", "Fp2", "AF7", "AF8") if c in gn]][:, keep].mean(0)
+        out["front_r"] = [float(abs(np.corrcoef(a, front)[0, 1])) for a in act]
+        out["maps"] = [(gn, m) for m in clean["maps"]]
     I = np.eye(64)[:, good]
     I[~good] = spline_matrix(xyz[good], xyz[~good])
     for lab, Z in (("ica", Y), ("noica", X)):
@@ -343,7 +394,10 @@ def eeg_measures(job):
         for r, st in win.items():
             if lab == "noica" and r != "a":
                 continue
-            out[lab, r] = band_db(spectra(Z, st))
+            P = spectra(Z, st)
+            out[lab, r] = band_db(P)
+            if r == "a" and task == "NB2":
+                out["spectrum", lab] = (10 * np.log10(P[:, 1:101])).astype(np.float32)    # 1 to 100 Hz
         if lab == "ica":
             # evoked response, for the check of the clock: -0.2 to 1 s, 1-30 Hz, by answered or not
             B = scipy.signal.sosfiltfilt(scipy.signal.butter(4, 30, fs=FS, output="sos"), Z, axis=1)
