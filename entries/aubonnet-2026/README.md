@@ -20,36 +20,36 @@ people with first-episode psychosis (FEP) and 60 controls (CTR).
 | Static path length does not differ | Reproduced |
 | Five states by the meta-criterion | Reproduced (assumption) |
 | Three visual and two default mode states | Not reproduced |
-| CV of CPL lower in FEP in BNS 1 | Blocked: other (no matching state) |
+| CV of CPL lower in FEP in BNS 1 | Blocked: methods underspecified (no matching state) |
 | No other group difference in the state metrics | Reproduced (assumption) |
 | No static correlation with scores in the whole groups | Reproduced |
-| Occurrence of BNS 1 and social cognition, CTR | Blocked: other (no matching state) |
-| Total explained variance and PFTD, all FEP | Not reproduced (assumption) |
-| No other state metric correlates with a score in the whole groups | Reproduced |
+| Occurrence of BNS 1 and social cognition, CTR | Blocked: methods underspecified (no matching state) |
+| Total explained variance and PFTD, all FEP | Not reproduced |
+| No other state metric correlates with a score in the whole groups | Reproduced (assumption) |
 | No static difference for the subgroups | Reproduced |
-| Total explained variance lower in medicated FEP | Not reproduced |
-| CV of CPL lower in medicated FEP in BNS 2 | Blocked: other (no matching state) |
-| CV of CPL lower in unmedicated FEP in BNS 1 | Blocked: other (no matching state) |
-| Unmedicated FEP lack the differences of medicated FEP | Blocked: other (no matching state) |
+| Total explained variance lower in medicated FEP | Not reproduced (assumption) |
+| CV of CPL lower in medicated FEP in BNS 2 | Blocked: methods underspecified (no matching state) |
+| CV of CPL lower in unmedicated FEP in BNS 1 | Blocked: methods underspecified (no matching state) |
+| Unmedicated FEP lack the differences of medicated FEP | Blocked: methods underspecified (no matching state) |
 | Medicated and unmedicated FEP do not differ in the state metrics | Not reproduced (assumption) |
 | No static correlation with cognition in the subgroups | Reproduced |
-| Coverage of BNS 2 and social cognition, unmedicated FEP | Blocked: other (no matching state) |
-| Occurrence of BNS 5 and social cognition, unmedicated FEP | Blocked: other (no matching state) |
-| GCP and explained variance with cognition, subgroups | Blocked: other (no matching state) |
+| Coverage of BNS 2 and social cognition, unmedicated FEP | Blocked: methods underspecified (no matching state) |
+| Occurrence of BNS 5 and social cognition, unmedicated FEP | Blocked: methods underspecified (no matching state) |
+| GCP and explained variance with cognition, subgroups | Blocked: methods underspecified (no matching state) |
 | Static metrics and PFTD, medicated FEP | Not reproduced |
 | Static metrics and BIZB, unmedicated FEP | Not reproduced |
-| GCP and BIZB, unmedicated FEP | Blocked: other (no matching state) |
-| Graph metrics and BIZB, unmedicated FEP | Blocked: other (no matching state) |
-| CV of GCP in BNS 5 and hallucinations, unmedicated FEP | Blocked: other (no matching state) |
+| GCP and BIZB, unmedicated FEP | Blocked: methods underspecified (no matching state) |
+| Graph metrics and BIZB, unmedicated FEP | Blocked: methods underspecified (no matching state) |
+| CV of GCP in BNS 5 and hallucinations, unmedicated FEP | Blocked: methods underspecified (no matching state) |
 | Total explained variance and PFTD, medicated FEP | Not reproduced |
 | Static metrics and ANA, unmedicated FEP | Reproduced |
 | Static metrics and AVA, unmedicated FEP | Reproduced |
 | GCP, total explained variance and ANA, unmedicated FEP | Partially reproduced (assumption) |
 | GCP, total explained variance and AVA, unmedicated FEP | Not reproduced (assumption) |
-| Graph metrics and AVA, unmedicated FEP | Blocked: other (no matching state) |
-| Graph metrics of BNS 5 and alogia, unmedicated FEP | Blocked: other (no matching state) |
-| Graph metrics of BNS 5 and attention symptoms | Blocked: other (no matching state) |
-| Temporal measures of BNS 4 and attention symptoms, medicated FEP | Blocked: other (no matching state) |
+| Graph metrics and AVA, unmedicated FEP | Blocked: methods underspecified (no matching state) |
+| Graph metrics of BNS 5 and alogia, unmedicated FEP | Blocked: methods underspecified (no matching state) |
+| Graph metrics of BNS 5 and attention symptoms | Blocked: methods underspecified (no matching state) |
+| Temporal measures of BNS 4 and attention symptoms, medicated FEP | Blocked: methods underspecified (no matching state) |
 | First 5 and 10 components explain 62% and 79%, participation ratio 9.6 | Not reproduced (assumption) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
@@ -59,9 +59,11 @@ attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/aubonnet-2026-01.yaml`](../../attempts/aubonnet-2026-01.yaml).
 
 Checks made on the data: counts by group, sex and age; sampling rates and durations; units and amplitude; channel
-names against the distribution of alpha; copies among the recordings; missing scores; stretches of zeros.
+names against the distribution of alpha; copies among the recordings; missing scores; stretches of zeros. Checks
+made on the method: convergence of every ICA, simulated sources through the inverse operators, and the wPLI and
+states that pure noise gives.
 
-- `reproduce_aubonnet_2026.ipynb`: the analysis. It takes about 47 minutes, most of it cleaning the 143 recordings.
+- `reproduce_aubonnet_2026.ipynb`: the analysis. It takes about 56 minutes, most of it cleaning the 143 recordings.
 - `prep.py`: reading a snapshot, cleaning, source time series, wPLI and graph metrics of one recording.
 - `source.py`: the head model and the inverse operators of the 68 regions.
 - `states.py`: k-means, backfitting and the state metrics.

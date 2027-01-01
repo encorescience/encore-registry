@@ -8,7 +8,7 @@ import os
 for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
     os.environ.setdefault(_k, "1")
 os.environ.setdefault("OPENBLAS_L2_SIZE", "2048")
-import io, json, time, urllib.request, warnings, zlib
+import contextlib, io, json, time, urllib.request, warnings, zlib
 import numpy as np
 import numba
 import scipy.signal as ss
@@ -45,7 +45,8 @@ def load_eeg(url, names, sfreq):
     """The 60 EEG channels (microvolts) of a BrainVision file (64 channels, float32, one channel after another), at 250 Hz.
     M2, VEOG, ECG and Misc are left out: they are not in the supplement's lists of the 60 channels."""
     x = np.frombuffer(fetch(url), "<f4").reshape(64, -1)[:60]
-    zero = float((x == 0).all(0).sum() / sfreq)                   # seconds in which every channel is exactly 0
+    z = (x == 0).all(0); t = np.flatnonzero(z) / sfreq            # times at which every channel is exactly 0
+    zero = dict(seconds=float(z.sum() / sfreq), windows=np.array([((t >= k * STEP) & (t < k * STEP + WIN)).mean() > 0 if len(t) else False for k in range(NWIN)]))
     sd = x.std(1)
     x = x - x.mean(1, keepdims=True)
     down = int(round(sfreq / FS))
@@ -153,53 +154,82 @@ def _gdatav4(x, y, v, xq, yq):
     return xq, yq, (_TOPO[key] @ np.ravel(v)).reshape(xq.shape)
 
 
+@numba.njit(cache=False)
+def _ma_loop(Y, N):
+    X = np.empty((Y.shape[0], Y.shape[1] - N)); a, b = -1.0 / N, 1.0 / N
+    for c in range(Y.shape[0]):
+        s = 0.0
+        for i in range(X.shape[1]):
+            s += Y[c, i] * a; s += Y[c, i + N] * b; X[c, i] = s
+    return X
+
+
+def _ma_filter(N, X, Zi):
+    """asrpy.asr_utils.ma_filter compiled, with the same additions in the same order (speed only; same result)."""
+    Y = np.concatenate([np.zeros([len(X), N]) if Zi is None else Zi, X], axis=1)
+    X = _ma_loop(Y, N)
+    return X, np.concatenate([-(X[:, -1] * N - Y[:, -N])[:, np.newaxis], Y[:, -N + 1:]], axis=-1)
+
+
 def use_fast_versions():
     import asrpy.asr
     import mne_icalabel.iclabel.features as F
     asrpy.asr.fit_eeg_distribution = _fit_eeg_distribution
+    asrpy.asr.ma_filter = _ma_filter
+    import onnxruntime as ort
+    if not hasattr(ort, "_one_thread"):                           # one thread per process: four processes share the processor
+        ort._one_thread = ort.InferenceSession
+        def session(*args, **kw):
+            o = ort.SessionOptions(); o.intra_op_num_threads = o.inter_op_num_threads = 1
+            return ort._one_thread(*args, sess_options=o, **kw)
+        ort.InferenceSession = session
     F._gdatav4 = _gdatav4
 
 
 def asr(x):
-    """Artifact subspace reconstruction, burst criterion 20 [O2, default]."""
+    """Artifact subspace reconstruction, burst criterion 20 [O2, default]. Also returns the share of samples it was calibrated on."""
     from asrpy.asr import asr_calibrate, asr_process, clean_windows
     from asrpy.asr_utils import yulewalk
     f = np.array([0, 2, 3, 13, 16, 40, min(80.0, FS / 2 - 1), FS / 2]) * 2 / FS
     B, A = yulewalk(8, f, np.array([3, .75, .33, .33, 1, 1, 3, 3]))
-    clean, _ = clean_windows(x, sfreq=FS, win_len=0.5, win_overlap=0.66, max_bad_chans=0.1)
+    with contextlib.redirect_stdout(io.StringIO()):               # asrpy prints "Try calibrating ASR with cleaner data" when it removes nothing; the notebook counts these cases
+        clean, kept = clean_windows(x, sfreq=FS, win_len=0.5, win_overlap=0.66, max_bad_chans=0.1)
     clean = clean[:, :clean.shape[1] // 100 * 100]                # asrpy fails when its 100-sample blocks do not fit
     M, T = asr_calibrate(clean, sfreq=FS, cutoff=20, ab=(A, B))
     la = int(FS * 0.25)
     y = asr_process(np.concatenate([x, np.zeros((len(x), la))], 1), FS, M, T, 0.5, 0.25, 32, 0.66, (A, B), None, None, None,
                     None, False, "euclid", 15)
-    return y[:, la:]
+    return y[:, la:], float(np.mean(kept))
 
 
 def clean_window_mask(x):
     """clean_rawdata's final step [O2, reading (b), default]: drop 1 s windows where more than 25% of channels exceed 7 SD."""
     from asrpy.asr import clean_windows
-    _, m = clean_windows(x, sfreq=FS, win_len=1.0, win_overlap=0.66, max_bad_chans=0.25, zthresholds=(-np.inf, 7))
+    with contextlib.redirect_stdout(io.StringIO()):
+        _, m = clean_windows(x, sfreq=FS, win_len=1.0, win_overlap=0.66, max_bad_chans=0.25, zthresholds=(-np.inf, 7))
     return np.asarray(m).ravel().astype(bool)
 
 
-def picard32(z, max_iter=300, tol=1e-4, m=7, block=2048):
+def picard32(z, max_iter=300, tol=1e-4, m=7, block=2048, W=None):
     """Unmixing matrix of whitened signals z by PICARD in its standard mode (not orthogonal, not extended, tanh score), the
     PICARD plug-in's mode. Same iteration as picard._core_picard.core_picard, whose Hessian and L-BFGS steps it calls, but
-    single precision and in blocks of samples that fit the processor's cache. It starts from the whitened axes: no random draw."""
+    single precision and in blocks of samples that fit the processor's cache. It starts from the whitened axes, or from W: no random draw."""
     import picard._core_picard as cp
     X = np.asfortranarray(z.astype(np.float32)); N, T = X.shape
 
-    def evaluate(W):
+    def evaluate(W, derivatives=True):
         W32 = W.astype(np.float32); G = np.zeros((N, N)); H = np.zeros((N, N)); loss = 0.0
         for i in range(0, T, block):
             Y = W32 @ X[:, i:i + block]
             a = np.abs(Y); e = np.exp(-2 * a)
             loss += float((a + np.log(1 + e)).sum(dtype=float))    # log cosh, up to a constant
+            if not derivatives:
+                continue
             s = np.copysign((1 - e) / (1 + e), Y)                  # tanh
             G += s @ Y.T; H += (1 - s * s) @ (Y * Y).T
         return loss / T - np.linalg.slogdet(W)[1], G / T - np.eye(N), H / T
 
-    W = np.eye(N); off = np.ones(N); S, Yl, Rl = [], [], []
+    W = np.eye(N) if W is None else W; off = np.ones(N); S, Yl, Rl = [], [], []
     loss, G, H = evaluate(W); n = 0
     for n in range(max_iter):
         if np.abs(G).max() < tol:
@@ -207,11 +237,13 @@ def picard32(z, max_iter=300, tol=1e-4, m=7, block=2048):
         h = cp._regularize_hessian(H, off, 0.01)
         for d in (cp._l_bfgs_direction(G, h, off, S, Yl, Rl, False), -G):
             alpha, found = 1.0, False
-            for _ in range(10):
+            for trial in range(10):                                # a shortened step is tried on the loss alone, to save time
                 W2 = W + alpha * d @ W
-                l2, G2, H2 = evaluate(W2)
+                l2, G2, H2 = evaluate(W2, trial == 0)
                 if np.isfinite(l2) and l2 < loss:
                     found = True
+                    if trial:
+                        l2, G2, H2 = evaluate(W2)
                     break
                 alpha /= 2
             if found:
@@ -226,8 +258,9 @@ def picard32(z, max_iter=300, tol=1e-4, m=7, block=2048):
     return W, dict(n_iterations=n, gradient=float(np.abs(G).max()))
 
 
-def ica_reject(x, info, rules):
-    """PICARD ICA, ICLabel, and removal of non-brain components [Methods, Preprocessing]; {rule: (cleaned data, kept, n)}.
+def ica_reject(x, info, rules, start=None):
+    """PICARD ICA, ICLabel, and removal of non-brain components [Methods, Preprocessing]; {rule: (cleaned data, kept, n)}, the unmixing
+    matrix in channels, and (iterations, final gradient). start: an unmixing matrix in channels to begin from, when the rank is the same.
     rule 'argmax' [O1 a]: the most probable class is not Brain. rule 'flag' [O1 b]: muscle or eye at 0.9 or more."""
     from mne_icalabel.iclabel import iclabel_label_components
     import mne
@@ -236,7 +269,7 @@ def ica_reject(x, info, rules):
     keep = ev > ev.max() * 1e-7                                   # the data lose rank at each rejection
     ev, V = ev[keep], V[:, keep]
     K = (V / np.sqrt(ev)).T; Kinv = V * np.sqrt(ev)
-    W, _ = picard32(K @ c)                                        # no random draw
+    W, fit = picard32(K @ c, W=start @ Kinv if start is not None and len(start) == len(ev) else None)      # no random draw
     raw = mne.io.RawArray(c * 1e-6, info, verbose=False)
     n = len(ev)
     ica = mne.preprocessing.ICA(n, method="picard", fit_params=dict(ortho=False))
@@ -255,17 +288,17 @@ def ica_reject(x, info, rules):
         if good.sum() < 2:
             good[np.argsort(-p[:, 0])[:2]] = True
         out[rule] = (Ainv[:, good] @ (U[good] @ c), int(good.sum()), n)
-    return out
+    return out, U, (fit["n_iterations"], fit["gradient"])
 
 
 def preprocess(x, names, montage_pos, seed, rules=("argmax", "flag")):
-    """{rule: 60-channel cleaned data} and a log. Order as in the Methods: high-pass, channels, line noise, ASR, ICA, ICLabel,
-    interpolation, average reference, second ICA and ICLabel."""
+    """{rule: 60-channel cleaned data}, {rule: the same with bad windows deleted before the ICA} and a log. Order as in the Methods:
+    high-pass, channels, line noise, ASR (and deletion, [O2 b]), ICA, ICLabel, interpolation, average reference, second ICA and ICLabel."""
     import mne
     mne.set_log_level("ERROR"); warnings.filterwarnings("ignore")
     use_fast_versions()
     rng = np.random.default_rng(seed)
-    log = {}
+    log = {"ica": {}}
     pos = np.array([montage_pos[n] for n in names]); upos = pos / np.linalg.norm(pos, axis=1, keepdims=True)
     taps = ss.firwin(825, 1.0, pass_zero=False, fs=FS)     # 1 Hz high-pass, zero phase
     x = ss.fftconvolve(np.pad(x, ((0, 0), (412, 412)), mode="reflect"), taps[None], mode="valid", axes=1)
@@ -276,22 +309,30 @@ def preprocess(x, names, montage_pos, seed, rules=("argmax", "flag")):
     log.update(flat=[names[i] for i in np.flatnonzero(flat)], noisy=[names[i] for i in np.flatnonzero(noisy)],
                lowcorr=[names[i] for i in np.flatnonzero(low)])
     g = np.flatnonzero(~bad)
-    y = asr(x[g])
+    y, log["asr_calibration"] = asr(x[g])
     log["asr_changed"] = float((np.abs(y - x[g]).max(0) > 1e-3).mean())
     mask = clean_window_mask(y); log["windows_kept"] = float(mask.mean())
     mk = lambda nm: _info(nm, montage_pos)
-    first = ica_reject(y, mk([names[i] for i in g]), rules)
-    out = {}
-    for rule in rules:
-        z, k1, n1 = first[rule]
-        full = np.zeros((60, z.shape[1])); full[g] = z
-        if bad.any():
-            full[bad] = _interp_matrix(upos[g], upos[bad]) @ z
-        full -= full.mean(0)
-        z2, k2, n2 = ica_reject(full, mk(names), (rule,))[rule]
-        out[rule] = z2 - z2.mean(0)
-        log[rule] = (k1, n1, k2, n2)
-    return out, mask, log
+
+    def clean(y, tag, start=None):
+        first, U, log["ica"][tag + "first"] = ica_reject(y, mk([names[i] for i in g]), rules, start)
+        out = {}
+        for rule in rules:
+            z, k1, n1 = first[rule]
+            full = np.zeros((60, z.shape[1])); full[g] = z
+            if bad.any():
+                full[bad] = _interp_matrix(upos[g], upos[bad]) @ z
+            full -= full.mean(0)
+            o, _, log["ica"][tag + rule] = ica_reject(full, mk(names), (rule,)); z2, k2, n2 = o[rule]
+            out[rule] = z2 - z2.mean(0)
+            log[tag + rule] = (k1, n1, k2, n2)
+        return out, U
+    kept, U = clean(y, "")
+    # Windows are deleted before the ICA, as clean_rawdata does. To save time this starts from the ICA of the whole recording, and
+    # where less than 10% is deleted the windows are cut from the cleaned recording in place of a new ICA [deviation].
+    log["new_ica"] = bool(mask.mean() < 0.9)
+    deleted = clean(y[:, mask], "deleted ", U)[0] if log["new_ica"] else {r: z[:, mask] for r, z in kept.items()}
+    return kept, deleted, log
 
 
 def _info(names, montage_pos):
@@ -382,13 +423,18 @@ def graph_metrics(V, ii, jj, n):
 
 
 # ---------------------------------------------------------------- one recording, every reading
-READINGS = {                       # one open detail changed at a time from the main reading
+READINGS = {                       # one open detail changed at a time from the main reading, then two together
     "main": "non-brain = most probable class, windows kept, sign-aligned mean, band-pass and Hilbert",
     "iclabel_flags": "O1 (b): components removed only when muscle or eye has probability of 0.9 or more",
-    "windows_deleted": "O2 (b): bad windows deleted by clean_rawdata's default rule (after cleaning)",
+    "windows_deleted": "O2 (b): bad windows deleted by clean_rawdata's default rule, before the ICA",
     "plain_mean": "O3 (b): plain mean of the sources of a region",
     "window_spectrum": "O4 (b): cross-spectrum within each window",
+    "flags_and_deletion": "O1 (b) with O2 (b): EEGLAB's defaults for both choices",
 }
+# every combination of O1 to O3, for the static matrices: (rule, windows, mean, phase)
+COMBOS = [(r, w, m, "hilbert") for r in ("argmax", "flag") for w in ("kept", "deleted") for m in ("flip", "mean")]
+AS_COMBO = {"main": COMBOS[0], "plain_mean": COMBOS[1], "windows_deleted": COMBOS[2], "iclabel_flags": COMBOS[4], "flags_and_deletion": COMBOS[6],
+            "window_spectrum": ("argmax", "kept", "flip", "window")}
 
 
 def process(job):
@@ -398,23 +444,23 @@ def process(job):
         x, names, zero, sd = load_eeg(job["url"], job["names"], job["sfreq"])
         t1 = time.time()
         fr, raw_psd = ss.welch(x - x.mean(0), FS, nperseg=2 * FS)
-        res = dict(id=job["id"], zero_s=zero, tp9_sd=float(sd[names.index("TP9")]) if "TP9" in names else np.nan, seconds=x.shape[1] / FS, sd_uV=float(np.median(x.std(1))), load_s=t1 - t0,
+        res = dict(id=job["id"], zero_s=zero["seconds"], zero_windows=zero["windows"], tp9_sd=float(sd[names.index("TP9")]) if "TP9" in names else np.nan, seconds=x.shape[1] / FS, sd_uV=float(np.median(x.std(1))), load_s=t1 - t0,
                    raw_psd=raw_psd.astype(np.float32), cz=x[names.index("Cz")].astype(np.float32))
-        clean, mask, log = preprocess(x, names, job["pos"], job["seed"])
-        res["log"] = log; res["clean_psd"] = ss.welch(clean["argmax"], FS, nperseg=2 * FS)[1].astype(np.float32)
-        t2 = time.time(); W = job["W"]
-        rois = {"main": W["flip"] @ clean["argmax"], "iclabel_flags": W["flip"] @ clean["flag"],
-                "plain_mean": W["mean"] @ clean["argmax"]}
-        rois["windows_deleted"] = rois["main"][:, mask]
-        rois["window_spectrum"] = rois["main"]
+        kept, deleted, log = preprocess(x, names, job["pos"], job["seed"])
+        res["log"] = log; res["clean_psd"] = ss.welch(kept["argmax"], FS, nperseg=2 * FS)[1].astype(np.float32)
+        t2 = time.time(); W = job["W"]; name = {c: k for k, c in AS_COMBO.items()}
         res["V"], res["G"], res["alpha"], res["static"], res["Gstatic"] = {}, {}, {}, {}, {}
-        for k in READINGS:
-            V = (wpli_fourier if k == "window_spectrum" else wpli_hilbert)(rois[k])
-            res["G"][k] = graph_metrics(V.astype(float), *TRIL, NROI).astype(np.float32)
+        for c in COMBOS + [AS_COMBO["window_spectrum"]]:
+            rule, win, mean, phase = c; k = name.get(c, c)
+            roi = W[mean] @ (kept if win == "kept" else deleted)[rule]
+            V = (wpli_fourier if phase == "window" else wpli_hilbert)(roi)
             res["static"][k] = V.mean(0, dtype=float)
             res["Gstatic"][k] = graph_metrics(res["static"][k][None], *TRIL, NROI)[0]
+            if k not in READINGS:
+                continue
+            res["G"][k] = graph_metrics(V.astype(float), *TRIL, NROI).astype(np.float32)
             res["V"][k] = V.astype(np.float16)
-            f, p = ss.welch(rois[k], FS, nperseg=2 * FS)          # absolute PSD, 2 s segments with 50% overlap (claims file)
+            f, p = ss.welch(roi, FS, nperseg=2 * FS)              # absolute PSD, 2 s segments with 50% overlap (claims file)
             res["alpha"][k] = p[:, (f >= BAND[0]) & (f <= BAND[1])].mean(1)
         res["times"] = (round(t1 - t0, 1), round(t2 - t1, 1), round(time.time() - t2, 1))
         return res

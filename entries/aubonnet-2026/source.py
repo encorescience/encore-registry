@@ -10,7 +10,7 @@ import numpy as np
 
 
 def roi_operators(arrays, montage_pos, ico=3, snr=3.0, subjects_dir=None, solver="openmeeg"):
-    """{array: {'flip': W, 'mean': W}}, labels. W (68 x 60) turns average-referenced EEG into 68 region signals.
+    """{array: {'flip': W, 'mean': W, 'simulated': test on simulated sources, 'centre': region centres}}, labels. W (68 x 60) turns average-referenced EEG into 68 region signals.
     Three-shell OpenMEEG model [Methods, Source Estimation], conductivities 1 : 0.0125 : 1 (Brainstorm's default); eLORETA
     [Methods]; sources constrained to the cortical normal [O3, Brainstorm's default]; identity noise covariance and
     regularisation 1/9 (SNR 3) [O3, default]. The boundary meshes have 642 vertices each [standard]. 'flip' is the sign-aligned mean over the region's sources [O3 a], 'mean' the
@@ -41,6 +41,12 @@ def roi_operators(arrays, montage_pos, ico=3, snr=3.0, subjects_dir=None, solver
         kw = dict(labels=labels, src=inv["src"], return_generator=False)
         out[key] = {"flip": mne.extract_label_time_course(stc, mode="mean_flip", **kw),
                     "mean": mne.extract_label_time_course(stc, mode="mean", **kw), "nsrc": fwd["nsource"]}
+        # Test on simulated sources: each region active alone (all its sources, sign-aligned), projected to the electrodes and back
+        G = fwd["sol"]["data"]; G = G - G.mean(0); S = np.zeros((60, len(labels))); centre = np.zeros((len(labels), 3))
+        for q, l in enumerate(labels):
+            h = 0 if l.hemi == "lh" else 1; v = inv["src"][h]["vertno"]; m = np.flatnonzero(np.isin(v, l.vertices))
+            S[:, q] = G[:, m + h * inv["src"][0]["nuse"]] @ mne.label_sign_flip(l, inv["src"]); centre[q] = inv["src"][h]["rr"][v[m]].mean(0) * 1000
+        out[key].update(simulated=out[key]["flip"] @ S, centre=centre)      # estimated region x active region; centres in mm
     return out, [l.name for l in labels]
 
 

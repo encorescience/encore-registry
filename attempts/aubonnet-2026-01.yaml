@@ -96,46 +96,59 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:tables3-array-no-effect
-  notes: 'The array effect is not significant in any reading (main: F(1,134) = 0.51, p = 0.48), nor is
-    the interaction (p = 0.12). Assigning arrays by channel names or by dataset gives the same groups.'
+  notes: 'The array effect is not significant in any reading (main: F(1,134) = 0.47, p = 0.49; 0.41 to
+    0.89 in the others), nor is the interaction (p = 0.12 in the main reading). Assigning arrays by channel
+    names or by dataset gives the same groups.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
 - claim: tables3-alpha-power-group
   outcome: reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:tables3-alpha-power-group
-  notes: 'The group effect has p < 0.05 in every reading (main: F(1,134) = 4.42, p = 0.037; range of p
-    0.023 to 0.037). Mean alpha power in FEP is 0.64 of that in CTR.'
+  notes: 'The group effect has p < 0.05 in every reading (main: F(1,134) = 4.36, p = 0.039; range of p
+    0.021 to 0.039). Mean alpha power in FEP is 0.64 of that in CTR.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
 - claim: figs1-nbs-lower-connectivity
   outcome: partially_reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:figs1-nbs-lower-connectivity
   measured:
-  - 75
-  - 44
+  - 92
+  - 48
   assumed: true
-  notes: 'One network is lower in FEP with p = 0.044 by extent and by intensity (0.043 to 0.046 over five
-    seeds), but it has 75 edges and 44 nodes against the paper''s 1694 and 68. Almost all edges (96%)
-    lean the same way. Edge-wise FDR finds none. With a plain mean over each region''s sources the same
-    network just misses (p = 0.052 and 0.063), so the outcome rests on the main reading. A threshold of
-    1.5 in place of 2.5 gives 1033 edges over all 68 nodes. Question for the paper''s authors: see the
-    methods_unavailable findings.'
+  notes: 'One network is lower in FEP with p = 0.038 by extent and 0.041 by intensity (0.038 to 0.040
+    and 0.040 to 0.042 over five seeds), but it has 92 edges and 48 nodes against the paper''s 1694 and
+    68. Almost all edges (97%) lean the same way. Edge-wise FDR finds none. With a plain mean over each
+    region''s sources the network just misses (p = 0.051 and 0.056), so the outcome rests on the main
+    reading. The network is fragile. Without the ten people of `no_asr_message` it has 6 edges and p =
+    0.14, and leaving out any ten people leaves between 8 and 322 edges above the threshold (95% of 1000
+    draws, in the section on combined readings). A threshold of 1.5 in place of 2.5 gives 1054 edges over
+    all 68 nodes. Question for the paper''s authors: see the methods_unavailable findings.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together, and
+    O1 to O3 in every combination.
   - Assumed, because the readings of the open details do not all give this outcome. The main reading was
     adopted as the best supported by the paper's words ('components classified as non-brain activity';
     979 windows for every person) and by the defaults of the software it names.
@@ -147,29 +160,39 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:fig2-static-strength-lower
-  notes: The difference has the paper's direction (38.36 in FEP, 38.96 in CTR) but p = 0.087 in the main
-    reading (0.082 to 0.087 over five seeds), and between 0.077 and 0.108 in the others. It comes from
-    ds003944 alone (p = 0.027); in ds003947 there is none (p = 0.91).
+  notes: The difference has the paper's direction (38.35 in FEP, 38.96 in CTR) but p = 0.084 in the main
+    reading (0.080 to 0.084 over five seeds) and between 0.071 and 0.104 in the other readings. It comes
+    from ds003944 alone (p = 0.029); in ds003947 there is none (p = 0.96). Without the windows that touch
+    zeros p = 0.085, and without the ten people of `no_asr_message` p = 0.24.
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together, and
+    O1 to O3 in every combination.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: fig2-static-clustering-lower
   outcome: not_reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:fig2-static-clustering-lower
-  notes: The difference has the paper's direction (0.572 in FEP, 0.581 in CTR) but p = 0.083 in the main
-    reading (0.083 to 0.088 over five seeds), and between 0.076 and 0.106 in the others.
+  notes: The difference has the paper's direction (0.572 in FEP, 0.581 in CTR) but p = 0.080 in the main
+    reading (0.080 to 0.085 over five seeds) and between 0.067 and 0.101 in the other readings. Without
+    the windows that touch zeros p = 0.081.
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together, and
+    O1 to O3 in every combination.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: fig2-static-edgeni-lower
@@ -177,17 +200,21 @@ outcomes:
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:fig2-static-edgeni-lower
   assumed: true
-  notes: 'The index over the 75 edges of the network is lower in FEP (0.575 against 0.593, p = 0.0015;
-    0.0010 to 0.0015 over five seeds). The test is circular: after shuffling the groups, an index built
+  notes: 'The index over the 92 edges of the network is lower in FEP (0.573 against 0.591, p = 0.0016;
+    0.0013 to 0.0016 over five seeds). The test is circular: after shuffling the groups, an index built
     the same way is significant in every shuffle that leaves any edge. It therefore adds nothing to the
-    network result. With the plain mean NBS gives no network at p < 0.05, so the outcome rests on the
-    main reading. Question for the paper''s authors: see the methods_unavailable findings.'
+    network result and is not independent evidence. With the plain mean NBS gives no network at p < 0.05,
+    so the outcome rests on the main reading. Question for the paper''s authors: see the methods_unavailable
+    findings.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
   - Assumed, because the readings of the open details do not all give this outcome. The main reading was
     adopted as the best supported by the paper's words ('components classified as non-brain activity';
     979 windows for every person) and by the defaults of the software it names.
@@ -197,15 +224,19 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:static-cpl-no-difference
-  notes: Path length is 1.754 in FEP and 1.728 in CTR, p = 0.093 (0.093 to 0.103 over five seeds); no
-    reading has p < 0.05. Its difference is about as large as those of strength and clustering (t = 1.65
-    against -1.73 and -1.74).
+  notes: Path length is 1.754 in FEP and 1.729 in CTR, p = 0.090 (0.090 to 0.101 over five seeds); no
+    reading has p < 0.05 (0.075 to 0.117). This is weak evidence of absence, as the difference is about
+    as large as those of strength and clustering (t = 1.67 against -1.75 and -1.75).
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together, and
+    O1 to O3 in every combination.
   - Lengths are the inverse of the weights and no threshold is applied (O5).
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
@@ -215,368 +246,494 @@ outcomes:
   output: claim:figs11-five-states
   measured: 5
   assumed: true
-  notes: 'The maximum is at k = 5 in every combination that reverses the low-is-good criteria, which the
-    aim of agreement implies, and in one that does not. With the ranks the value at k = 5 is infinite
-    because the criteria''s interquartile range is zero. The choice is fragile: in the four runs under
-    other seeds the combinations pick k from 3 to 6, though each run has at least one that picks 5. Question
-    for the paper''s authors: see the methods_unavailable findings.'
+  notes: 'In the main reading the maximum is at k = 5 in the four combinations that reverse the low-is-good
+    criteria, which the stated aim of agreement implies, and at k = 3 in the four that do not, so the
+    outcome rests on that reading. With scaled values k = 5 wins by 1.34 against 1.23 at k = 4 with all
+    11 criteria, and by 1.85 against 1.06 without SV; with ranks by 11.1 against 3.6 and 12.0 against
+    4.5. The choice is unstable. Each of the other four seeds has at least one combination that picks
+    5 (one to three of eight), but the others pick 3 or 4. In each of the other five readings two to five
+    of the eight pick 5. In a test outside the notebook with 20 restarts in place of 40, one of the four
+    extra seeds had no combination that picks 5. Question for the paper''s authors: see the methods_unavailable
+    findings.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
-  - To fit the time limit the 200 restarts run on every tenth window, and the best few solutions are then
-    refined on all windows. The four extra seeds use every tenth window and 40 restarts.
-  - The scan over k was run on the main reading of O1 to O4 only, for time, so the outcome rests on that
-    reading as an assumption.
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
+  - To fit the time limit the 200 restarts run on every tenth window, only the better half of them goes
+    on after 5, 10 and 20 iterations, and the best two solutions are then refined on all windows. The
+    four extra seeds use every tenth window and 40 restarts, the other readings every tenth window and
+    20.
+  - Assumed, that criteria where low is good are reversed before they are combined, as the stated aim
+    of agreement implies. Without the reversal the main reading gives k = 3.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: fig3-bns-topography
   outcome: not_reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:fig3-bns-topography
-  notes: One state is led by the visual network; the others are led by motor (three) and auditory nodes.
-    No state is led by the default mode network in any reading or under any seed. Two motor states lean
-    to one side each, by about 3% (+0.028 and -0.032). No state matches the descriptions of BNS 1 to 5,
-    except that one visual state without lateralisation resembles BNS 2. Claims on numbered states cannot
-    be judged, as the criterion says, since no assignment fits.
+  notes: 'One state is led by the visual network; the others are led by motor (three) and auditory nodes.
+    No state is led by the default mode network in any reading or under any seed. The networks differ
+    little in strength within a state (by 6 to 14% of the mean). Three states resemble the paper''s in
+    part: the visual state has no lateralisation (-0.005), as the paper describes BNS 2, and two states
+    lean to one side each, by about 3% (+0.029 and -0.032), as BNS 4 and 5 do, but motor nodes lead both.
+    The variant with centred windows is not used here, because its centroids have no sign of their own.
+    Claims on numbered states cannot be judged, as the criterion says, since no assignment meets its rule.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 and O6 and the backfit's centring were run one at a time against the main reading.
-  - To fit the time limit the 200 restarts run on every tenth window, and the best few solutions are then
-    refined on all windows.
+    The reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
+  - To fit the time limit the 200 restarts run on every tenth window, only the better half of them goes
+    on after 5, 10 and 20 iterations, and the best five solutions are then refined on all windows. Readings
+    other than the main one use 40 restarts.
   - The laterality index is the standard one the criterion gives.
+  - The variant with centred windows is not used as evidence, as k-means ignores polarity and its centroids
+    have no sign of their own.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: fig4-cpl-cv-bns1-lower
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. The CV
-    of CPL does not differ between FEP and CTR in any of the five states (smallest corrected p = 0.69),
-    nor in any other reading, so no numbering would reproduce it. All five states are shown in the cell
-    numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    The CV of CPL does not differ between FEP and CTR in any of the five states (smallest corrected p
+    = 0.66), nor in any other reading, so no numbering would reproduce it. All five states are shown in
+    the cell numbered-states.
 - claim: dynamic-no-other-group-difference
   outcome: reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:dynamic-no-other-group-difference
   assumed: true
-  notes: 'In the main reading none of the 76 values has corrected p < 0.05 (smallest 0.068, total explained
-    variance), nor under the other four seeds. Coverage (p of 0.25 or more) and occurrence (0.20 or more)
-    do not differ. One other reading, the cross-spectrum within windows, gives a single difference (duration
-    of one state, p between 0.04 and 0.05), so the outcome rests on the main reading. As no state could
-    be matched to BNS 1, the CV of CPL is shown apart, for every state (cell numbered-states); none differs.
-    Question for the paper''s authors: see the methods_unavailable findings.'
+  notes: 'In the main reading none of the 76 values has corrected p < 0.05 (smallest 0.069, total explained
+    variance), nor under the other four seeds. Coverage (p of 0.40 or more) and occurrence (0.45 or more)
+    do not differ. Two other readings give a difference, ICLabel''s flags (CV of GCP in one state, p =
+    0.031) and the flags with bad windows deleted (occurrence of one state, p = 0.009, and two SDs near
+    0.05), so the outcome rests on the main reading. The other forms of explained variance give none in
+    the main reading (smallest p = 0.077), but the total with Pearson''s correlation has p = 0.049 and
+    0.045 in those same two readings, and the mean over a state''s windows has p = 0.026 in one state
+    under one of the other seeds. As no state could be matched to BNS 1, the CV of CPL is shown apart,
+    for every state (cell numbered-states); none differs in the main reading. Question for the paper''s
+    authors: see the methods_unavailable findings.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 and O6 and the backfit's centring were run one at a time against the main reading.
-  - To fit the time limit the 200 restarts run on every tenth window, and the best few solutions are then
-    refined on all windows.
+    The reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
+  - To fit the time limit the 200 restarts run on every tenth window, only the better half of them goes
+    on after 5, 10 and 20 iterations, and the best five solutions are then refined on all windows. Readings
+    other than the main one use 40 restarts.
   - Assumed, because the readings of the open details do not all give this outcome. The main reading was
     adopted as the best supported by the paper's words ('components classified as non-brain activity';
     979 windows for every person) and by the defaults of the software it names.
+  - Assumed, that the spatial correlation in the explained variance is the uncentred one. The paper writes
+    Corr. Pearson's correlation gives a total near 0.02, which the ranges plotted in Figures S3 and S8
+    do not fit, and the uncentred one a total near 0.78. This was decided after seeing both totals. Pearson's
+    correlation is shown beside it.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: static-no-correlation-whole-group
   outcome: reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:static-no-correlation-whole-group
-  notes: No correlation has |r| > 0.5 in FEP or CTR in any reading; the largest in the main reading is
-    0.29. Nine correlations in CTR have p < 0.05 with |r| of 0.26 to 0.29, mostly with IQ and matrix reasoning.
+  notes: No correlation has |r| > 0.5 in FEP or CTR in any reading; the largest is 0.30 in the main reading
+    and 0.31 in any. Eight correlations in CTR have p of 0.05 or less with |r| of 0.25 to 0.30, with social
+    cognition, IQ and matrix reasoning.
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: fig5a-occurrence-bns1-social-cognition
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. In CTR
-    the correlation is near zero in all five states (|r| of 0.08 or less), so no numbering would reproduce
-    it. All five states are shown in the cell numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    In CTR the correlation is weak in all five states (|r| of 0.17 or less) and no state meets the criterion
+    in any reading, so no numbering would reproduce it. All five states are shown in the cell numbered-states.
 - claim: fig5b-total-ev-pftd
   outcome: not_reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:fig5b-total-ev-pftd
-  assumed: true
-  notes: 'The sign is the paper''s but r = -0.29 (n = 39) with p = 0.072 (0.070 to 0.075 over five seeds).
-    One reading, with bad windows deleted, has p = 0.043 at r = -0.33, which would be a partial reproduction,
-    so the outcome rests on the main reading. Question for the paper''s authors: see the methods_unavailable
-    findings.'
+  notes: The sign is the paper's but r = -0.29 (n = 39) with p = 0.070 (0.068 to 0.073 over five seeds),
+    and no reading has p < 0.05 (smallest 0.059). Pearson's correlation in the formula gives r = -0.18,
+    p = 0.28.
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 and O6 and the backfit's centring were run one at a time against the main reading.
-  - To fit the time limit the 200 restarts run on every tenth window, and the best few solutions are then
-    refined on all windows.
-  - Assumed, because the readings of the open details do not all give this outcome. The main reading was
-    adopted as the best supported by the paper's words ('components classified as non-brain activity';
-    979 windows for every person) and by the defaults of the software it names.
-  - Explained variance uses the uncentred correlation (totals near 0.78, as the ranges in Figure S8 suggest);
-    Pearson's correlation is shown beside it and gives weaker correlations.
+    The reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
+  - To fit the time limit the 200 restarts run on every tenth window, only the better half of them goes
+    on after 5, 10 and 20 iterations, and the best five solutions are then refined on all windows. Readings
+    other than the main one use 40 restarts.
+  - Assumed, that the spatial correlation in the explained variance is the uncentred one. The paper writes
+    Corr. Pearson's correlation gives a total near 0.02, which the ranges plotted in Figures S3 and S8
+    do not fit, and the uncentred one a total near 0.78. This was decided after seeing both totals. Pearson's
+    correlation is shown beside it.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: dynamic-no-other-correlation-whole-group
   outcome: reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:dynamic-no-other-correlation-whole-group
-  notes: No correlation has |r| > 0.5 in FEP or CTR, in any reading or under any seed (largest 0.49).
-    Occurrence with social cognition, the pair of Figure 5A, is left out in every state, as no state could
-    be matched to BNS 1. It is printed apart and is near zero in CTR (|r| of 0.08 or less).
+  assumed: true
+  notes: 'No correlation has |r| > 0.5 in FEP or CTR in the main reading (largest 0.47) or under any seed
+    (largest 0.48). One reading, ICLabel''s flags with bad windows deleted, gives one: duration of one
+    state with speed of processing in CTR, r = -0.51, p < 0.001. The outcome therefore rests on the main
+    reading. The other forms of explained variance give none in any reading (largest 0.48). Occurrence
+    with social cognition, the pair of Figure 5A, is left out in every state, as no state could be matched
+    to BNS 1. It is printed apart and is weak in CTR (|r| of 0.17 or less). Question for the paper''s
+    authors: see the methods_unavailable findings.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 and O6 and the backfit's centring were run one at a time against the main reading.
-  - To fit the time limit the 200 restarts run on every tenth window, and the best few solutions are then
-    refined on all windows.
+    The reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
+  - To fit the time limit the 200 restarts run on every tenth window, only the better half of them goes
+    on after 5, 10 and 20 iterations, and the best five solutions are then refined on all windows. Readings
+    other than the main one use 40 restarts.
+  - Assumed, because the readings of the open details do not all give this outcome. The main reading was
+    adopted as the best supported by the paper's words ('components classified as non-brain activity';
+    979 windows for every person) and by the defaults of the software it names.
+  - Assumed, that the spatial correlation in the explained variance is the uncentred one. The paper writes
+    Corr. Pearson's correlation gives a total near 0.02, which the ranges plotted in Figures S3 and S8
+    do not fit, and the uncentred one a total near 0.78. This was decided after seeing both totals. Pearson's
+    correlation is shown beside it.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: static-no-subgroup-difference
   outcome: reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:static-no-subgroup-difference
-  notes: No test of strength, clustering or path length has p < 0.05 in any of the three comparisons and
-    any reading (smallest p = 0.117), and NBS finds no network. The closest is medicated FEP against CTR,
-    48 edges, p = 0.057 (0.054 to 0.057 over five seeds).
+  notes: 'No test of strength, clustering or path length has p < 0.05 in any of the three comparisons
+    and any reading (smallest p = 0.104; 0.111 in the main reading), and NBS finds no network. The absence
+    is close to the threshold: medicated FEP against CTR gives a network of 55 edges with p = 0.053 by
+    extent (0.0517 to 0.0527 over five seeds), and p = 0.0503 with bad windows deleted.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: fig6-medicated-total-ev-lower
   outcome: not_reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:fig6-medicated-total-ev-lower
-  notes: The direction is the paper's (0.7799 against 0.7843) but p = 0.085 (0.081 to 0.085 over five
-    seeds), and no reading reaches 0.05.
+  assumed: true
+  notes: 'The direction is the paper''s (0.7798 against 0.7842) but p = 0.082 (0.079 to 0.084 over five
+    seeds), and no reading reaches 0.05 with the uncentred correlation. With Pearson''s correlation p
+    = 0.11 in the main reading, and one reading, ICLabel''s flags with bad windows deleted, has p = 0.039,
+    so the outcome rests on the main reading. Question for the paper''s authors: see the methods_unavailable
+    findings.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 and O6 and the backfit's centring were run one at a time against the main reading.
-  - To fit the time limit the 200 restarts run on every tenth window, and the best few solutions are then
-    refined on all windows.
-  - The similarity in the explained variance is the uncentred correlation, which gives totals near 0.78
-    and the range seen in Figure S8; Pearson's correlation, the formula as written, is shown beside it
-    and gives p = 0.11.
+    The reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
+  - To fit the time limit the 200 restarts run on every tenth window, only the better half of them goes
+    on after 5, 10 and 20 iterations, and the best five solutions are then refined on all windows. Readings
+    other than the main one use 40 restarts.
+  - Assumed, that the spatial correlation in the explained variance is the uncentred one. The paper writes
+    Corr. Pearson's correlation gives a total near 0.02, which the ranges plotted in Figures S3 and S8
+    do not fit, and the uncentred one a total near 0.78. This was decided after seeing both totals. Pearson's
+    correlation is shown beside it.
+  - Assumed, because the readings of the open details do not all give this outcome. The main reading was
+    adopted as the best supported by the paper's words ('components classified as non-brain activity';
+    979 windows for every person) and by the defaults of the software it names.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: fig6-medicated-cpl-cv-bns2-lower
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. The CV
-    of CPL is not lower in medicated FEP than in CTR at corrected p < 0.05 in any state (smallest 0.45).
-    With ICLabel''s flags it is lower in three states. All five states are shown in the cell numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    The CV of CPL is not lower in medicated FEP than in CTR at corrected p < 0.05 in any state (smallest
+    0.36). With ICLabel's flags it is lower in two states, and with the flags and deletion in one. With
+    the nearest states standing for BNS 2, 4 and 5 (a loose match, as motor nodes lead the last two) BNS
+    2 has t = -0.69, p = 0.92, which would fail. All five states are shown in the cell numbered-states.
 - claim: fig6-unmedicated-cpl-cv-bns1-lower
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. The CV
-    of CPL leans higher, not lower, in unmedicated FEP than in CTR in all five states (smallest corrected
-    p = 0.093), so no numbering would reproduce it. All five states are shown in the cell numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    The CV of CPL leans higher, not lower, in unmedicated FEP than in CTR in all five states (smallest
+    corrected p = 0.063), so no numbering would reproduce it. All five states are shown in the cell numbered-states.
 - claim: unmedicated-lacks-medicated-differences
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. Total
-    explained variance does not differ between unmedicated FEP and CTR (p = 0.31), and the CV of CPL in
-    no state (smallest corrected p = 0.096), so the absence would hold under any numbering. All five states
-    are shown in the cell numbered-states.'
+  notes: 'Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper''s numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    The half of the claim that needs no numbering holds: total explained variance does not differ between
+    unmedicated FEP and CTR (t = -0.98, p = 0.33; 0.20 or more in every reading). The CV of CPL differs
+    in no state (smallest corrected p = 0.067), so in the main reading the absence would hold under any
+    numbering. All five states are shown in the cell numbered-states.'
 - claim: dynamic-medicated-unmedicated-no-difference
   outcome: not_reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:dynamic-medicated-unmedicated-no-difference
   assumed: true
-  notes: 'In the main reading the CV of GCP is lower in medicated FEP in one state (t = -2.79, corrected
-    p = 0.015), and a difference of this kind appears under each of the other four seeds. Two readings
-    (ICLabel''s flags, the cross-spectrum within windows) find none, so the outcome rests on the main
-    reading. With 76 values tested and no correction across metrics, one such difference is not surprising.
-    Question for the paper''s authors: see the methods_unavailable findings.'
+  seed_sensitive: true
+  notes: 'In the main reading three values are lower in medicated FEP: the CV of strength (t = -2.48,
+    corrected p = 0.044) and of clustering (t = -2.55, p = 0.038) in one state, and the SD of CPL in another
+    (t = -2.32, p = 0.047). Three of the other four seeds give such differences and one gives none, so
+    the result depends on the seed. Three readings (ICLabel''s flags, the flags with deletion, the cross-spectrum
+    within windows) find none, so it also rests on the main reading. No form of explained variance differs.
+    With 76 values tested and no correction across metrics, a few such differences are not surprising.
+    Values with corrected p < 0.05 under the five seeds are 3, 5, 4, 0 and 7 of 76, so the seed +3000
+    would give the outcome reproduced. Question for the paper''s authors: see the methods_unavailable
+    findings.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 and O6 and the backfit's centring were run one at a time against the main reading.
-  - To fit the time limit the 200 restarts run on every tenth window, and the best few solutions are then
-    refined on all windows.
+    The reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
+  - To fit the time limit the 200 restarts run on every tenth window, only the better half of them goes
+    on after 5, 10 and 20 iterations, and the best five solutions are then refined on all windows. Readings
+    other than the main one use 40 restarts.
   - Assumed, because the readings of the open details do not all give this outcome. The main reading was
     adopted as the best supported by the paper's words ('components classified as non-brain activity';
     979 windows for every person) and by the defaults of the software it names.
+  - Assumed, that the spatial correlation in the explained variance is the uncentred one. The paper writes
+    Corr. Pearson's correlation gives a total near 0.02, which the ranges plotted in Figures S3 and S8
+    do not fit, and the uncentred one a total near 0.78. This was decided after seeing both totals. Pearson's
+    correlation is shown beside it.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: static-no-cognition-correlation-subgroups
   outcome: reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:static-no-cognition-correlation-subgroups
-  notes: No correlation has |r| > 0.5 in either subgroup in any reading (largest 0.31).
+  notes: No correlation has |r| > 0.5 in either subgroup in any reading (largest 0.32).
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: fig7a-coverage-bns2-social-cognition
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. No state
-    meets it (the most negative r is -0.23). All five states are shown in the cell numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    No state meets it in any reading. With the nearest states standing for BNS 2, 4 and 5 (a loose match,
+    as motor nodes lead the last two) BNS 2 has r = -0.20, p = 0.79, which would fail. All five states
+    are shown in the cell numbered-states.
 - claim: fig7b-occurrence-bns5-social-cognition
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. No state
-    meets it (the largest r is 0.34, corrected p = 0.35). All five states are shown in the cell numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    No state meets it in any reading (the largest r in the main reading is 0.28). With the nearest states
+    standing for BNS 2, 4 and 5 (a loose match, as motor nodes lead the last two) BNS 5 has r = 0.23,
+    p = 0.72, which would fail. All five states are shown in the cell numbered-states.
 - claim: figs3-gcp-ev-cognition
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. None
-    of the four kinds of correlation is met in any state in the main reading. All five states are shown
-    in the cell numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    None of the four correlations is met in any state in the main reading, so no numbering would reproduce
+    it there. With the nearest states standing for BNS 2, 4 and 5 (a loose match, as motor nodes lead
+    the last two) none of the four holds. All five states are shown in the cell numbered-states.
 - claim: figs4-static-pftd-medicated
   outcome: not_reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:figs4-static-pftd-medicated
   notes: The signs are the paper's but the correlations are weaker (r = -0.30, -0.30 and +0.31, n = 29)
-    and not significant (p = 0.099 to 0.109; no reading below 0.077). None of the three meets the criterion.
+    and not significant (p = 0.097 to 0.108; no reading of the open details below 0.081). None of the
+    three meets the criterion.
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together, and
+    O1 to O3 in every combination.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: figs4-static-bizb-unmedicated
   outcome: not_reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:figs4-static-bizb-unmedicated
-  notes: The signs are the paper's and the correlations are close to its -0.5, -0.5 and 0.5 (r = -0.47,
-    -0.47 and +0.46, n = 18, p = 0.050 to 0.057), but none exceeds 0.5 in any reading, so none of the
-    three meets the criterion. This is a near miss.
+  notes: This is a near miss. The signs are the paper's, and r = -0.469, -0.468 and +0.456 (n = 18, p
+    = 0.049, 0.050 and 0.057) would print as its -0.5, -0.5 and 0.5, as the paper gives one digit. The
+    criterion asks for |r| > 0.5, which none reaches in any reading, so none of the three meets it. With
+    bad windows deleted strength and clustering have p = 0.047 and 0.048.
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together, and
+    O1 to O3 in every combination.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: figs5-gcp-bizb-unmedicated
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. GCP correlates
-    with BIZB in all five states in the main reading (r = -0.54 to -0.61, corrected p = 0.014 to 0.037),
-    so the claim would hold under any numbering; in the other readings it holds in none to five of the
-    states. The variant without outliers was not run. All five states are shown in the cell numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    GCP correlates with BIZB in all five states in the main reading (r = -0.54 to -0.63, corrected p =
+    0.010 to 0.040), so the claim would hold under any numbering there; in the other readings it holds
+    in none to five of the states. The variant without outliers was not run. All five states are shown
+    in the cell numbered-states.
 - claim: figs6-graph-bizb-unmedicated
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. Mean
-    CPL correlates with BIZB in two states (r = 0.59 and 0.56). Mean strength and clustering have the
-    expected sign with r down to -0.52 without reaching corrected p < 0.05, and their CVs do not meet
-    the criterion. The variant without outliers was not run. All five states are shown in the cell numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    Mean CPL correlates with BIZB in three states (r = 0.54 to 0.61). Mean strength and clustering have
+    the expected sign with r down to -0.53 without reaching corrected p < 0.05, and their CVs do not meet
+    the criterion. The variant without outliers was not run. All five states are shown in the cell numbered-states.
 - claim: figs5-gcp-cv-bns5-hallucinations
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. The sign
-    is negative in every state (r = -0.34 to -0.43) but no corrected p is below 0.05. All five states
-    are shown in the cell numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    The sign is negative in every state (r = -0.33 to -0.53) and one state meets the criterion (r = -0.53,
+    p = 0.023), so the outcome would depend on the numbering. With the nearest states standing for BNS
+    2, 4 and 5 (a loose match, as motor nodes lead the last two) BNS 5 has r = -0.33, p = 0.23, which
+    would fail. All five states are shown in the cell numbered-states.
 - claim: figs5-total-ev-pftd-medicated
   outcome: not_reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:figs5-total-ev-pftd-medicated
-  notes: The sign is the paper's but r = -0.33 (n = 29) with p = 0.085 (0.084 to 0.087 over five seeds);
-    no reading has p < 0.05.
+  notes: The sign is the paper's but r = -0.33 (n = 29) with p = 0.083 (0.083 to 0.090 over five seeds);
+    no reading has p < 0.05, with either correlation in the formula.
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 and O6 and the backfit's centring were run one at a time against the main reading.
-  - To fit the time limit the 200 restarts run on every tenth window, and the best few solutions are then
-    refined on all windows.
-  - Explained variance uses the uncentred correlation (totals near 0.78, as the ranges in Figure S8 suggest);
-    Pearson's correlation is shown beside it and gives weaker correlations.
+    The reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
+  - To fit the time limit the 200 restarts run on every tenth window, only the better half of them goes
+    on after 5, 10 and 20 iterations, and the best five solutions are then refined on all windows. Readings
+    other than the main one use 40 restarts.
+  - Assumed, that the spatial correlation in the explained variance is the uncentred one. The paper writes
+    Corr. Pearson's correlation gives a total near 0.02, which the ranges plotted in Figures S3 and S8
+    do not fit, and the uncentred one a total near 0.78. This was decided after seeing both totals. Pearson's
+    correlation is shown beside it.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: figs7-static-ana-unmedicated
   outcome: reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:figs7-static-ana-unmedicated
-  notes: All three correlations hold (r = -0.64, -0.64 and +0.65, n = 22, p about 0.001; at most 0.0021
-    over five seeds), in every reading. Medicated FEP show nothing similar in the plot.
+  notes: All three correlations hold (r = -0.656, -0.655 and +0.666, n = 22, p of 0.0008 or less; at most
+    0.0017 over five seeds), in every reading. Medicated FEP show nothing similar in the plot.
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together, and
+    O1 to O3 in every combination.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: figs7-static-ava-unmedicated
   outcome: reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:figs7-static-ava-unmedicated
-  notes: All three correlations hold (r = -0.68, -0.67 and +0.66, n = 22, p of 0.0010 or less; at most
-    0.0016 over five seeds), in every reading.
+  notes: All three correlations hold (r = -0.696, -0.696 and +0.678, n = 22, p of 0.0005 or less; at most
+    0.0013 over five seeds), in every reading.
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 were run one at a time against the main reading (most probable ICLabel class,
-    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording).
+    bad windows kept, sign-aligned mean, band-pass and Hilbert transform on the whole recording). The
+    reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together, and
+    O1 to O3 in every combination.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: figs8-gcp-ana-unmedicated
@@ -584,24 +741,31 @@ outcomes:
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:figs8-gcp-ana-unmedicated
   assumed: true
-  notes: 'Five of the six correlations meet the criterion in the main reading: GCP in four states (r =
-    -0.50 to -0.53) and total explained variance (r = -0.61, p = 0.003); GCP in the fifth state has r
-    = -0.46, p = 0.057. Under the other seeds four, four, three and four hold, always at least half. Two
-    readings fall to one of six (the cross-spectrum within windows, which turns the sign of the GCP correlations,
-    and centred windows), so the outcome rests on the main reading. Question for the paper''s authors:
+  notes: 'Four of the six correlations meet the criterion in the main reading: GCP in three states (r
+    = -0.51 to -0.58) and total explained variance (r = -0.63, p = 0.002). GCP in a fourth state has r
+    = -0.496, p = 0.041, and in the fifth r = -0.43, p = 0.089. Under the other seeds four, three, four
+    and four hold, always at least half. Total explained variance with Pearson''s correlation (r = -0.65,
+    p = 0.001) leaves the count at four. The cross-spectrum within windows turns the sign of the GCP correlations
+    and leaves one of six, so the outcome rests on the main reading. Question for the paper''s authors:
     see the methods_unavailable findings.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 and O6 and the backfit's centring were run one at a time against the main reading.
-  - To fit the time limit the 200 restarts run on every tenth window, and the best few solutions are then
-    refined on all windows.
+    The reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
+  - To fit the time limit the 200 restarts run on every tenth window, only the better half of them goes
+    on after 5, 10 and 20 iterations, and the best five solutions are then refined on all windows. Readings
+    other than the main one use 40 restarts.
   - Assumed, because the readings of the open details do not all give this outcome. The main reading was
     adopted as the best supported by the paper's words ('components classified as non-brain activity';
     979 windows for every person) and by the defaults of the software it names.
-  - Explained variance uses the uncentred correlation (totals near 0.78, as the ranges in Figure S8 suggest);
-    Pearson's correlation is shown beside it and gives weaker correlations.
+  - Assumed, that the spatial correlation in the explained variance is the uncentred one. The paper writes
+    Corr. Pearson's correlation gives a total near 0.02, which the ranges plotted in Figures S3 and S8
+    do not fit, and the uncentred one a total near 0.78. This was decided after seeing both totals. Pearson's
+    correlation is shown beside it.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: figs9-gcp-ava-unmedicated
@@ -609,85 +773,104 @@ outcomes:
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:figs9-gcp-ava-unmedicated
   assumed: true
-  notes: 'Two of the six correlations meet the criterion in the main reading (GCP in one state, r = -0.51,
-    and total explained variance, r = -0.65, p = 0.001), fewer than half; under the other seeds only one
-    does. GCP has the paper''s sign in every state (r = -0.41 to -0.51). With ICLabel''s flags three of
-    six hold, which would be a partial reproduction, so the outcome rests on the main reading. Question
-    for the paper''s authors: see the methods_unavailable findings.'
+  notes: 'Two of the six correlations meet the criterion in the main reading (GCP in one state, r = -0.52,
+    and total explained variance, r = -0.68, p = 0.0005), fewer than half; under the other seeds two,
+    one, one and one do. GCP has the paper''s sign in every state (r = -0.34 to -0.52). With Pearson''s
+    correlation in the formula the total has r = -0.46 and one of six holds. Three readings reach half,
+    which would be a partial reproduction (ICLabel''s flags four, bad windows deleted four, both together
+    three), so the outcome rests on the main reading. Question for the paper''s authors: see the methods_unavailable
+    findings.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 and O6 and the backfit's centring were run one at a time against the main reading.
-  - To fit the time limit the 200 restarts run on every tenth window, and the best few solutions are then
-    refined on all windows.
+    The reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
+  - To fit the time limit the 200 restarts run on every tenth window, only the better half of them goes
+    on after 5, 10 and 20 iterations, and the best five solutions are then refined on all windows. Readings
+    other than the main one use 40 restarts.
   - Assumed, because the readings of the open details do not all give this outcome. The main reading was
     adopted as the best supported by the paper's words ('components classified as non-brain activity';
     979 windows for every person) and by the defaults of the software it names.
-  - Explained variance uses the uncentred correlation (totals near 0.78, as the ranges in Figure S8 suggest);
-    Pearson's correlation is shown beside it and gives weaker correlations.
+  - Assumed, that the spatial correlation in the explained variance is the uncentred one. The paper writes
+    Corr. Pearson's correlation gives a total near 0.02, which the ranges plotted in Figures S3 and S8
+    do not fit, and the uncentred one a total near 0.78. This was decided after seeing both totals. Pearson's
+    correlation is shown beside it.
   - Every result under the five seeds repeats the clustering and the permutations, not the preprocessing,
     whose only random part (the channel check of clean_rawdata) ran under one seed for time.
 - claim: figs10-graph-ava-unmedicated
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. Mean
-    strength and clustering meet the criterion in all five states (r = -0.52 to -0.64) and mean CPL in
-    four (r = 0.51 to 0.57; 0.46 in the other), so most of the claim would hold under any numbering. The
-    variant without outliers was not run. All five states are shown in the cell numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    Mean strength and clustering meet the criterion in all five states (r = -0.54 to -0.67) and mean CPL
+    in four (r = 0.52 to 0.57; 0.45 in the other), so in the main reading the claim would be reproduced
+    at least in part under any numbering. The variant without outliers was not run. All five states are
+    shown in the cell numbered-states.
 - claim: fig8a-graph-bns5-alogia
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. No state
-    meets it for any of the three metrics (|r| of 0.27 or less). All five states are shown in the cell
-    numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    No state meets it for any of the three metrics in any reading (|r| of 0.28 or less in the main reading),
+    so no numbering would reproduce it. All five states are shown in the cell numbered-states.
 - claim: fig8b-graph-bns5-attention
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. No state
-    meets it in either group, and in three of the states strength and clustering lean the other way in
-    unmedicated FEP. All five states are shown in the cell numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    No state meets it in either group in any reading, so no numbering would reproduce it. All five states
+    are shown in the cell numbered-states.
 - claim: fig8b-temporal-bns4-attention
   outcome: blocked
-  blocked_by: other
+  blocked_by: methods_underspecified
   notebook: reproduce_aubonnet_2026.ipynb
   output: numbered-states
-  notes: 'Blocked because the claim is on a numbered state and no state found here fits the paper''s descriptions
-    of its states (fig3-bns-topography): none is led by the default mode network, and the one visual state
-    is not lateralised. The criterion of that claim says that such claims then cannot be judged. No state
-    meets it (the largest r is 0.14). All five states are shown in the cell numbered-states.'
+  notes: Blocked because the claim is on a numbered state, and the states found here cannot be matched
+    to the paper's numbers. The paper describes its states in words and gives no centroids. Here no state
+    is led by the default mode network, and the one visual state is not lateralised, so no assignment
+    meets the matching rule of fig3-bns-topography, which says that such claims then cannot be judged.
+    No state meets it in any reading (the largest r in the main reading is 0.38, corrected p = 0.079),
+    so no numbering would reproduce it. All five states are shown in the cell numbered-states.
 - claim: figs2-pca-dimensionality
   outcome: not_reproduced
   notebook: reproduce_aubonnet_2026.ipynb
   output: claim:figs2-pca-dimensionality
   measured:
-  - 82.5
-  - 92.7
-  - 4.31
+  - 81.6
+  - 92.8
+  - 4.32
   assumed: true
-  notes: 'The state metrics are more interdependent here than in the paper: 82.5% and 92.7% of the variance
-    in 5 and 10 components and a participation ratio of 4.3 with 81 metrics, 78.0%, 89.3% and 5.2 with
-    91. No combination of list, scaling, reading or seed has any of the three values within tolerance.
+  notes: 'The state metrics are more interdependent here than in the paper: 81.6% and 92.8% of the variance
+    in 5 and 10 components and a participation ratio of 4.3 with 81 metrics, 76.9%, 89.4% and 5.2 with
+    91. No combination of list, scaling, reading or seed has any of the three values within tolerance,
+    and the other forms of explained variance change little (80.2 to 81.1%, 90.2 to 91.9%, 4.1 to 4.3).
     Question for the paper''s authors: see the methods_unavailable findings.'
   deviations:
   - The shared pipeline is rebuilt in Python with the differences listed in the notebook's summary (resampling
     to 250 Hz before ICA, asrpy, python-picard, mne-icalabel, and MNE with OpenMEEG on the fsaverage template
-    in place of EEGLAB and Brainstorm).
+    in place of EEGLAB and Brainstorm). The ICA amplifies differences in rounding between processors,
+    so single connections, and p-values near a threshold, can change a little on another machine.
   - Open details O1 to O4 and O6 and the backfit's centring were run one at a time against the main reading.
-  - To fit the time limit the 200 restarts run on every tenth window, and the best few solutions are then
-    refined on all windows.
+    The reading with deletion now deletes bad windows before the ICA, with a new ICA only where more than
+    10% of a recording is deleted (33 recordings), for time. O1 and O2 were also changed together.
+  - To fit the time limit the 200 restarts run on every tenth window, only the better half of them goes
+    on after 5, 10 and 20 iterations, and the best five solutions are then refined on all windows. Readings
+    other than the main one use 40 restarts.
   - Assumed, as the criterion says, that the metrics are those the claims file lists (81, or 91 with SD
     and CV of duration); the paper does not list its 91.
   - A few values are undefined (the SD over a single episode or window) and are set to the metric's mean.
@@ -761,8 +944,10 @@ findings:
     ASR run at its default threshold of 20, and were bad windows deleted, and if so how does every person
     have 979 windows? Which template, source orientation and averaging over a region were used? The most
     probable class, no deletion and a sign-aligned mean of constrained sources were assumed; the network
-    test, the edge-wise index, Figure 5B and Figures S8 and S9 come out differently under another of these
-    readings.'
+    test, the edge-wise index, the absence of other group differences and correlations in the state metrics,
+    the comparison of medicated with unmedicated FEP, total explained variance in medicated FEP (with
+    Pearson''s correlation) and Figure S9 come out differently under another of these readings or two
+    of them together.'
 - kind: methods_unavailable
   statement: Was the phase for the wPLI taken from a band-pass filter and Hilbert transform over the whole
     recording, or from the cross-spectrum within each 600 ms window? The first was assumed. The second
@@ -771,9 +956,10 @@ findings:
 - kind: methods_unavailable
   statement: Questions on the states. Was the input of the k-means raw, normalised by GCP or centred,
     was polarity ignored, and is the spatial correlation in the explained variance and the backfitting
-    centred? Were low-is-good criteria reversed in the meta-criterion of Appendix 4? The centroid matrices
-    of the five states, or their network strengths, would let others match their states to BNS 1 to 5.
-    No state found here fits the published descriptions, which blocks 15 claims.
+    centred? Is a state's explained variance a sum or an average over its windows? Were low-is-good criteria
+    reversed in the meta-criterion of Appendix 4? The centroid matrices of the five states, or their network
+    strengths, would let others match their states to BNS 1 to 5. No assignment of the states found here
+    meets the published descriptions, which blocks 15 claims.
 - kind: methods_unavailable
   statement: The list of the 91 metrics in the principal component analysis is not given, nor whether
     they were scaled. The text supports 16 metrics per state, 81 in all; the 91 tested here are a guess
@@ -799,3 +985,350 @@ findings:
     legend of Figure 8 in medicated FEP. The notes under Figures S5, S6 and S10 say a correlation remained
     not significant without outliers where the figure shows a significant one. The legend of Figure S9
     names ANA where its axes say AVA.
+- kind: paper_inconsistency
+  statement: The note of Figure S1 gives a threshold of t = 2.5 for the network test, but most coloured
+    edges in the heatmap of Figure S1B look nearer t = 2 on its colour scale (read by eye). A lower threshold
+    would also fit the size of the paper's network. Here a threshold of 2.5 gives 92 edges, 2.0 gives
+    408 and 1.5 gives 1054, against the 1694 printed. Which threshold was used?
+verifications:
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The verifier worked from the executed notebook with the conclusion cells and the
+    summary removed, the helper modules, the claims file and the paper. It ran helper functions on synthetic
+    input, recomputed the ages, and looked at the archive's file lists. It did not download the EEG or
+    re-run the notebook, and the paper's main Figures 2 to 8 were not supplied to it. It agreed with every
+    outcome it could compare (16 reproduced, 2 partially, 11 not, 15 blocked) and would give the 15 blocked
+    claims the reason methods_underspecified. It reported no misreading in the claims file. Cell numbers
+    and values in the reasons are those of the notebook it was given. Where a reason points to its list
+    of problems (B) or of things it could not check (C), the point is added in brackets. Points not tied
+    to one claim were answered as follows. The choice of the uncentred correlation in the explained variance
+    is stated as an assumption in the notebook (B2). A noise reference is added (B7). Noise gives a single-window
+    wPLI of 0.52 against 0.58 in the recordings, and an uncentred total explained variance of 0.755 against
+    0.782. The windows that touch zeros are left out in a variant (B8). asrpy's message is explained (it
+    finds no bad window to remove), its ten recordings are named and left out in a variant, and the iterations
+    and final gradient of every ICA are summarised, with the few runs above the tolerance named (B9).
+    The restarts stay on every tenth window and are now also halved on the way, both stated as deviations,
+    and the variation over seeds is given (B10). Bad windows are deleted before the ICA, with a new ICA
+    where more than 10% is deleted (B11). A test with simulated sources and the regional alpha power show
+    that the inverse operator localises (C). Combined readings are added (C). The numbers moved between
+    the two runs because the ICA amplifies differences in rounding between processors. Outside the notebook,
+    the earlier code gave the same connectivity as the new code for four recordings on the new machine,
+    in the readings whose method did not change.
+  results:
+  - claim: cohort
+    agrees: true
+    outcome: reproduced
+    reason: 'All six counts are exact (cell 18). I recomputed the ages from participants.tsv: 22.842 and
+      22.896, both within 0.1. Age p = 0.95.'
+    response: No change.
+  - claim: tables1-cognition-lower
+    agrees: true
+    outcome: reproduced
+    reason: Under Welch, all ten scores are lower (IQ p = 0.0449) and vocabulary has p = 0.84. The four
+      means are within tolerance. The pooled reading fails on IQ (p = 0.056), but one reading is enough.
+    response: No change.
+  - claim: tables2-symptoms-not-different
+    agrees: true
+    outcome: reproduced
+    reason: The smallest p is 0.055 when the two people without scales count as 0, which gives exactly
+      the paper's presence/absence counts. Leaving them out gives hallucinations p = 0.040, so this rests
+      on the missing-data rule.
+    response: No change. The notes already say that one test depends on the rule for the two people without
+      scales.
+  - claim: tables2-gas-higher-medicated
+    agrees: true
+    outcome: reproduced
+    reason: 51.1 against 43.5, t(72) = 2.48, p = 0.015.
+    response: No change.
+  - claim: tables3-array-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: Array p = 0.476; 0.40 to 0.86 in the other readings.
+    response: No change of outcome. The numbers in the text are those of the new run.
+  - claim: tables3-alpha-power-group
+    agrees: true
+    outcome: reproduced
+    reason: Group F = 4.42, p = 0.037; p < 0.05 in every reading. FEP is lower.
+    response: No change of outcome. The numbers in the text are those of the new run.
+  - claim: figs1-nbs-lower-connectivity
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'There is a single network with p = 0.044, but it has 75 edges and 44 nodes against 1694 and
+      68. It is fragile: the plain-mean reading gives p = 0.052. (B13) Most coloured edges in the Figure
+      S1B heatmap look nearer t = 2 than the stated threshold of 2.5, and the size mismatch may come from
+      the paper''s threshold.'
+    response: No change of outcome. Every combination of O1 to O3 is now run (60 to 123 edges), with variants
+      that leave out the windows of zeros and the ten people with asrpy's message, and the effect of leaving
+      out any ten people is shown. The network has 92 edges in the new run, a change that comes from the
+      processor. The likely mismatch of the threshold in Figure S1B is added as a finding, and a threshold
+      of 2.0 is shown beside 1.5 and 3.0.
+  - claim: fig2-static-strength-lower
+    agrees: true
+    outcome: not_reproduced
+    reason: The direction is right, but p = 0.087 (0.077 to 0.108 over readings).
+    response: No change of outcome. Every combination of O1 to O3 and the two variants on zeros and asrpy's
+      message are added. None reaches p < 0.05.
+  - claim: fig2-static-clustering-lower
+    agrees: true
+    outcome: not_reproduced
+    reason: p = 0.083 (0.076 to 0.106 over readings).
+    response: No change of outcome. Every combination of O1 to O3 and the two variants on zeros and asrpy's
+      message are added. None reaches p < 0.05.
+  - claim: fig2-static-edgeni-lower
+    agrees: true
+    outcome: reproduced
+    reason: 'p = 0.0015. The test is circular: 100% of the 92 shuffles that leave any edge are also significant
+      (cell 38). This is not independent evidence.'
+    response: No change of outcome. The conclusion now says that this is not independent evidence.
+  - claim: static-cpl-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.093. The effect (t = +1.65) is as large as for strength (t = −1.73), so this is weak
+      evidence of absence.
+    response: No change of outcome. The conclusion now says that this is weak evidence of absence.
+  - claim: figs11-five-states
+    agrees: true
+    outcome: reproduced
+    reason: k = 5 is the maximum in 5 of 8 combinations, and one suffices. The four subsampled seeds give
+      3, 4, 5 or 6, so the selection is unstable. (B12) The ranks combinations give an infinite meta-criterion
+      because the IQR is 0. The finite scaled-value combinations with low-is-good reversed are the better
+      support.
+    response: No change of outcome. The scan over k is now run in all six readings, and two to five of
+      the eight combinations pick 5 in each of the added ones. The conclusion rests on the scaled values
+      and gives their margins. In the new run the ranks combinations with low-is-good reversed are finite.
+      The extra seeds still use a tenth of the windows, for time.
+  - claim: fig3-bns-topography
+    agrees: true
+    outcome: not_reproduced
+    reason: No state is led by DMN in any reading or seed. In the main reading one state is led by VIS,
+      three by MOT and one by AUD. "Partially" needs both kinds of state. (B3) "No state found here fits
+      the descriptions" is slightly too strong. State 1 is VIS-prevalent with laterality −0.007, which
+      is how the paper describes BNS 2. States 4 and 5 are the left- and right-leaning pair, but MOT leads
+      both. (B6) The sign of a centred centroid is arbitrary, so the centred variant should not be used
+      as evidence on topography.
+    response: No change of outcome. The text now says which states resemble BNS 2, 4 and 5 and why no
+      assignment meets the criterion, and the small spread of strength between networks is printed. The
+      centred variant now gets a fixed sign for its centroids and is marked as not used as evidence.
+  - claim: fig4-cpl-cv-bns1-lower
+    agrees: true
+    outcome: blocked
+    reason: No BNS 1 can be identified. (B4) It meets its criterion in no state in any reading.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The notes say that no numbering would reproduce it.
+  - claim: dynamic-no-other-group-difference
+    agrees: true
+    outcome: reproduced
+    reason: Nothing is significant in the main reading or any seed. One reading has one marginal hit (window_spectrum,
+      duration, p = 0.047). See B1. (B1) Reading O7(b), explained variance averaged over a state's windows,
+      is computed but never tested or printed, and the per-state Pearson form is never used. This absence
+      claim is therefore not shown under every reading the paper allows, and a hit would flip it.
+    response: No change of outcome. The mean form of O7(b), both Pearson forms per state and the Pearson
+      total are now tested in every reading and seed. None differs in the main reading. The Pearson total
+      reaches p = 0.049 and 0.045 in two other readings, and the mean form p = 0.026 in one state under
+      one other seed. The outcome was already marked as resting on an assumption, and the notes now name
+      these cases.
+  - claim: static-no-correlation-whole-group
+    agrees: true
+    outcome: reproduced
+    reason: The largest |r| is 0.29 in the main reading and 0.31 in any.
+    response: No change of outcome. The numbers in the text are those of the new run.
+  - claim: fig5a-occurrence-bns1-social-cognition
+    agrees: true
+    outcome: blocked
+    reason: No BNS 1 can be identified. (B4) It meets its criterion in no state in any reading.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The notes say that no numbering would reproduce it.
+  - claim: fig5b-total-ev-pftd
+    agrees: true
+    outcome: not_reproduced
+    reason: r = −0.29, p = 0.072. The windows-deleted reading alone (r = −0.33, p = 0.043) would give
+      "partially".
+    response: No change of outcome. Bad windows are now deleted before the ICA, as the verifier asked,
+      and that reading no longer reaches p < 0.05 (r = -0.31, p = 0.059). As no reading does, the mark
+      that the outcome rests on an assumption is removed.
+  - claim: dynamic-no-other-correlation-whole-group
+    agrees: true
+    outcome: reproduced
+    reason: No correlation counts in any reading or seed; the largest |r| is 0.49. See B1. (B1) Reading
+      O7(b), explained variance averaged over a state's windows, is computed but never tested or printed,
+      and the per-state Pearson form is never used. This absence claim is therefore not shown under every
+      reading the paper allows, and a hit would flip it.
+    response: No change of outcome. The mean form of O7(b), both Pearson forms and the Pearson total are
+      added to the grid and give no hit in any reading or seed. An added reading, ICLabel's flags together
+      with deletion, gives one correlation (duration and speed in CTR, r = -0.51), so the outcome is now
+      marked as resting on an assumption.
+  - claim: static-no-subgroup-difference
+    agrees: true
+    outcome: reproduced
+    reason: The smallest p is 0.117. The closest NBS network has p = 0.057.
+    response: No change of outcome. NBS for the subgroups is now run in every reading and under five seeds.
+      The closest network (medicated FEP against CTR) has p = 0.053, and 0.0503 with bad windows deleted,
+      which the conclusion states.
+  - claim: fig6-medicated-total-ev-lower
+    agrees: true
+    outcome: not_reproduced
+    reason: The direction is right, but p = 0.085. No reading reaches 0.05.
+    response: No change of outcome. Both forms of explained variance are now shown in the added reading
+      too. With Pearson's correlation, ICLabel's flags and deletion together p = 0.039, so the outcome
+      is now marked as resting on an assumption.
+  - claim: fig6-medicated-cpl-cv-bns2-lower
+    agrees: true
+    outcome: blocked
+    reason: Numbered state; see B3. (B3) With state 1 as BNS 2 this fails (t = −0.68, p = 0.93). I keep
+      it blocked because the criterion's own matching rule needs three VIS states and two DMN states.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The test under the nearest assignment is now printed and discussed. It fails (t = -0.69,
+      p = 0.92).
+  - claim: fig6-unmedicated-cpl-cv-bns1-lower
+    agrees: true
+    outcome: blocked
+    reason: Numbered state.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The notes say that no numbering would reproduce it.
+  - claim: unmedicated-lacks-medicated-differences
+    agrees: true
+    outcome: blocked
+    reason: One half does not need a state number; see B4. (B4) The total explained variance half holds
+      (p = 0.31). CV of CPL differs in no state either, so the claim would hold under any numbering in
+      the main reading.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The notes now say that the half without a numbered state holds, with its p-value in every
+      reading, and that the absence would hold under any numbering in the main reading.
+  - claim: dynamic-medicated-unmedicated-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: CV of GCP in state 3 has p = 0.015, and every seed has such a hit. Two readings (iclabel_flags,
+      window_spectrum) have none, so the outcome depends on the reading.
+    response: No change of outcome. In the new run the differences are in the CV of strength and clustering
+      and the SD of CPL, and one of the five seeds gives none, so the outcome is now also marked as depending
+      on the seed. The added reading gives none either. The other forms of explained variance are added
+      and do not differ.
+  - claim: static-no-cognition-correlation-subgroups
+    agrees: true
+    outcome: reproduced
+    reason: The largest |r| is 0.31 over all readings.
+    response: No change of outcome. The numbers in the text are those of the new run.
+  - claim: fig7a-coverage-bns2-social-cognition
+    agrees: true
+    outcome: blocked
+    reason: Numbered state. (B3) With state 1 as BNS 2 this fails (r = −0.23, p = 0.72). I keep it blocked
+      because the criterion's own matching rule needs three VIS states and two DMN states.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The test under the nearest assignment is now printed and discussed. It fails (r = -0.20,
+      p = 0.79).
+  - claim: fig7b-occurrence-bns5-social-cognition
+    agrees: true
+    outcome: blocked
+    reason: Numbered state.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The test under the nearest assignment is now printed and discussed. It fails (r = 0.23,
+      p = 0.72).
+  - claim: figs3-gcp-ev-cognition
+    agrees: true
+    outcome: blocked
+    reason: Numbered states.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The four tests under the nearest assignment are now printed. None holds.
+  - claim: figs4-static-pftd-medicated
+    agrees: true
+    outcome: not_reproduced
+    reason: r = −0.30, −0.30 and +0.31, p about 0.10. 0 of 3 in every reading.
+    response: No change of outcome. Every combination of O1 to O3 is added, with 0 of 3 in each.
+  - claim: figs4-static-bizb-unmedicated
+    agrees: true
+    outcome: not_reproduced
+    reason: 'r = −0.47, −0.47 and +0.46, p = 0.050 to 0.057. None passes |r| > 0.5. A near miss: see B5.
+      (B5) The paper prints r = −0.5 to one digit, and −0.47 rounds to that. In the windows-deleted reading
+      all three p are below 0.05. "Not reproduced" follows the strict criterion, but the effect is close
+      to the paper''s and this should be said.'
+    response: No change of outcome. The conclusion now says that the values would print as the paper's
+      -0.5, -0.5 and 0.5 and gives the reading in which strength and clustering have p < 0.05. Every combination
+      of O1 to O3 is added, with 0 of 3 in each.
+  - claim: figs5-gcp-bizb-unmedicated
+    agrees: true
+    outcome: blocked
+    reason: Numbered states; see B4. (B4) It meets its criterion in 5 of 5 states in the main reading,
+      but only 0 to 5 in the others.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The notes say that it would hold under any numbering in the main reading but not in every
+      other reading.
+  - claim: figs6-graph-bizb-unmedicated
+    agrees: true
+    outcome: blocked
+    reason: Numbered states.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The numbers are those of the new run.
+  - claim: figs5-gcp-cv-bns5-hallucinations
+    agrees: true
+    outcome: blocked
+    reason: Numbered state. (B4) It meets its criterion in no state in any reading.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. In the new run one state meets the criterion, so this is no longer a claim that fails
+      under every numbering, and the notes say so. The nearest state to BNS 5 fails (r = -0.33, p = 0.23).
+  - claim: figs5-total-ev-pftd-medicated
+    agrees: true
+    outcome: not_reproduced
+    reason: r = −0.33, p = 0.085.
+    response: No change of outcome. The form of explained variance is now stated as an assumption in the
+      notebook.
+  - claim: figs7-static-ana-unmedicated
+    agrees: true
+    outcome: reproduced
+    reason: r = −0.64, −0.64 and +0.65, p about 0.001. 3 of 3 in every reading.
+    response: No change of outcome. Every combination of O1 to O3 is added, with 3 of 3 in each.
+  - claim: figs7-static-ava-unmedicated
+    agrees: true
+    outcome: reproduced
+    reason: r = −0.68, −0.67 and +0.66, p ≤ 0.001. 3 of 3 in every reading.
+    response: No change of outcome. Every combination of O1 to O3 is added, with 3 of 3 in each.
+  - claim: figs8-gcp-ana-unmedicated
+    agrees: true
+    outcome: partially_reproduced
+    reason: 5 of 6 in the main reading, 3 to 5 in most others. It is 1 of 6 in window_spectrum, where
+      GCP reverses sign, and in centred_windows. (B2, C) Add the Pearson total. At worst this falls from
+      5 to 4 of 6 and stays partial.
+    response: No change of outcome. The Pearson total is added to the count and changes it in no reading.
+      In the new run four of six hold in the main reading and three or four under the other seeds.
+  - claim: figs9-gcp-ava-unmedicated
+    agrees: true
+    outcome: not_reproduced
+    reason: 2 of 6 in the main reading, where 3 are needed. Only iclabel_flags reaches 3. Total explained
+      variance itself holds (r = −0.65). (C) Add the Pearson total.
+    response: No change of outcome. The Pearson total is added and lowers the count to one of six in the
+      main reading. Three readings now reach half (ICLabel's flags, deletion, and both together), which
+      the notes say.
+  - claim: figs10-graph-ava-unmedicated
+    agrees: true
+    outcome: blocked
+    reason: Numbered states; see B4. (B4) It would be at least partial under any numbering, with 5, 5
+      and 4 of 5 states.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The notes say that it would be at least partly reproduced under any numbering in the main
+      reading.
+  - claim: fig8a-graph-bns5-alogia
+    agrees: true
+    outcome: blocked
+    reason: Numbered state. (B4) It meets its criterion in no state in any reading.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The notes say that no numbering would reproduce it.
+  - claim: fig8b-graph-bns5-attention
+    agrees: true
+    outcome: blocked
+    reason: Numbered state. (B4) It meets its criterion in no state in any reading.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The notes say that no numbering would reproduce it.
+  - claim: fig8b-temporal-bns4-attention
+    agrees: true
+    outcome: blocked
+    reason: Numbered state. (B4) It meets its criterion in no state in any reading.
+    response: Still blocked. The reason is now methods_underspecified, as the verifier gives it, in place
+      of other. The notes say that no numbering would reproduce it.
+  - claim: figs2-pca-dimensionality
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 3 values are within tolerance in every combination. The main z-scored readings give 78
+      to 83%, 89 to 93% and a ratio of 4.3 to 5.2. (B1) The PCA is affected in principle by the untested
+      forms of explained variance, but it is far from tolerance.
+    response: No change of outcome. The three other forms of explained variance are now run in the PCA
+      and none of the values comes within tolerance.

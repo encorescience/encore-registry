@@ -4,14 +4,19 @@ Sources in brackets as in prep.py. Tests are two-tailed with pooled variance [O8
 multiples of 0.0002, as doubled one-tailed p-values of 10,000 permutations are, which supports two tails."""
 import prep                                                       # sets the thread limits first
 import numpy as np
+import numba
 
 NPERM = 10_000                                                    # [Methods, Statistical Analysis]
 
 
 def _tstat(X, L):
     """Pooled-variance t of group 1 minus group 0 for each column of X (NaN left out), for each row of labels L (perm x n)."""
-    M = ~np.isnan(X); Z = np.where(M, X, 0.0); M = M.astype(float); L = L.astype(float)
-    n1 = L @ M; n = M.sum(0); n0 = n - n1; s1 = L @ Z; s = Z.sum(0); s0 = s - s1; q = (Z ** 2).sum(0)
+    M = ~np.isnan(X); Z = np.where(M, X, 0.0); L = L.astype(float)
+    if M.all():                                                   # nothing missing: the group sizes are the same in every column
+        n1 = L.sum(1, keepdims=True); n = np.full(X.shape[1], float(len(X)))
+    else:
+        M = M.astype(float); n1 = L @ M; n = M.sum(0)
+    n0 = n - n1; s1 = L @ Z; s = Z.sum(0); s0 = s - s1; q = (Z ** 2).sum(0)
     with np.errstate(all="ignore"):
         m1, m0 = s1 / n1, s0 / n0
         v = (q - n1 * m1 ** 2 - n0 * m0 ** 2) / (n - 2)
@@ -61,10 +66,33 @@ def perm_corr(X, y, cov, rng, nperm=NPERM):
     return r, np.array([(np.sum(mx >= abs(v) - 1e-12) + 1) / (nperm + 1) if np.isfinite(v) else np.nan for v in r]), n
 
 
-def nbs(X, hi, rng, nperm=50_000, thr=2.5):
+@numba.njit(nogil=True)
+def _largest(T, thr, ii, jj, nodes):
+    """Largest component by edges and by summed (t - thr) among the edges with t > thr, for each row of T."""
+    size = np.zeros(len(T)); inten = np.zeros(len(T)); up = np.empty(nodes, np.int64)
+    for r in range(len(T)):
+        for q in range(nodes): up[q] = q
+        for e in range(len(ii)):
+            if T[r, e] > thr:
+                a, b = ii[e], jj[e]
+                while up[a] != a: a = up[a]
+                while up[b] != b: b = up[b]
+                up[max(a, b)] = min(a, b)
+        s = np.zeros(nodes); w = np.zeros(nodes)
+        for e in range(len(ii)):
+            if T[r, e] > thr:
+                a = ii[e]
+                while up[a] != a: a = up[a]
+                s[a] += 1; w[a] += T[r, e] - thr
+        size[r] = s.max(); inten[r] = w.max()
+    return size, inten
+
+
+def nbs(X, hi, rng, nperm=50_000, thr=2.5, components_only=False):
     """Network-based statistic [Methods, Static Connectivity Metrics: t-test, threshold 2.5, 50,000 permutations], contrast
     hi (True) above the rest. Returns the observed edge t, its components [(edges, nodes, p by extent, p by intensity)], and
-    the edges passing edge-wise FDR at 0.05 with permutation p-values (the toolbox's third option)."""
+    the edges passing edge-wise FDR at 0.05 with permutation p-values (the toolbox's third option). components_only: no
+    permutations when no edge passes the threshold, as there is then no network to test."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     i, j = prep.TRIL; n = prep.NROI; X = X - X.mean(0)
@@ -77,11 +105,12 @@ def nbs(X, hi, rng, nperm=50_000, thr=2.5):
         c = lab[i[e]]; size = np.bincount(c, minlength=n); inten = np.bincount(c, t[e] - thr, minlength=n)
         return [(e[c == q], size[q], inten[q]) for q in np.flatnonzero(size)]
     t = _tstat(X, hi[None])[0]; obs = comps(t)
+    if components_only and not obs:
+        return t, [], np.array([], int)
     ms = np.zeros(nperm); mi = np.zeros(nperm); exceed = np.zeros(len(t))
     for a in range(0, nperm, 2000):
         T = _tstat(X, rng.permuted(np.tile(hi, (min(2000, nperm - a), 1)), axis=1)); exceed += (T >= t).sum(0)
-        for q in np.flatnonzero((T > thr).any(1)):
-            c = comps(T[q]); ms[a + q] = max(v[1] for v in c); mi[a + q] = max(v[2] for v in c)
+        ms[a:a + len(T)], mi[a:a + len(T)] = _largest(T, thr, i, j, n)
     out = [dict(edges=e, n=int(s), nodes=len(set(i[e]) | set(j[e])), p_extent=(np.sum(ms >= s) + 1) / (nperm + 1),
                 p_intensity=(np.sum(mi >= w) + 1) / (nperm + 1)) for e, s, w in obs]
     p = (exceed + 1) / (nperm + 1); o = np.sort(p); m = len(p); ok = np.flatnonzero(o <= 0.05 * np.arange(1, m + 1) / m)
@@ -119,10 +148,11 @@ def _solution(X, lab, k, resid):
     # S_Dbw: density around midpoints against density at centres, radius = mean SD of the states
     rad = np.sqrt(np.linalg.norm(var, axis=1).sum()) / k
     dens = np.zeros((k, k))
-    for a in range(k):
-        for b in range(k):
-            u = (c[a] + c[b]) / 2; z = X[(lab == a) | (lab == b)]
-            dens[a, b] = sum((np.linalg.norm(z[s:s + 20000] - u, axis=1) <= rad).sum() for s in range(0, len(z), 20000))
+    pairs = [(a, b) for a in range(k) for b in range(a, k)]; U = np.stack([(c[a] + c[b]) / 2 for a, b in pairs]); uu = (U ** 2).sum(1)
+    for s in range(0, n, 20000):                                  # squared distances to all midpoints at once
+        x = X[s:s + 20000].astype(float); near = (x ** 2).sum(1)[:, None] - 2 * x @ U.T + uu <= rad ** 2; l = lab[s:s + 20000]
+        for q, (a, b) in enumerate(pairs):
+            dens[a, b] += near[(l == a) | (l == b), q].sum(); dens[b, a] = dens[a, b]
     return dict(n=n, d=d, k=k, N=N, c=c, m=m, D=D, D0=D0, var=var, cc=cc, off=off, dens=dens, resid=resid, lab=lab,
                 W=(D ** 2).sum(), B=(N * ((c - m) ** 2).sum(1)).sum(), total_var=X.var(0, dtype=float))
 
