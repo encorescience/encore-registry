@@ -1,0 +1,1360 @@
+# Claims for Aubonnet et al. (2026), "What Static Connectivity Misses: Dynamic Alpha-Band Brain
+# Network States in First-Episode Psychosis", Brain Topography, doi:10.1007/s10548-026-01249-9,
+# tested on OPENNEURO:ds003944 and OPENNEURO:ds003947.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2027-01-01,
+# protocol as stated in docs/protocol.md.
+#
+# Text read. The article as served by PubMed Central (PMC13569610, JATS flattened to text), with
+# Methods, and its supplement (MOESM1, docx), with Figures S1 to S12, Tables S1 to S4 and
+# Appendices 1 to 4. The r and p values printed inside Figures S3 to S10 were read from the images.
+# No PDF and no image of main Figures 2 to 8 was supplied: the legends were read, but any p or r
+# value printed inside those figures was not. Claims resting on them record the paper's stated
+# threshold (alpha = 0.05) as a bound, and |r| > 0.5 as its reporting rule.
+#
+# Code. None is linked ("Analysis scripts are available from the corresponding author upon
+# reasonable request"), so none was read. No data file of either dataset was looked at.
+#
+# Data the paper used, as it reports them. 138 people from the two OpenNeuro datasets (versions
+# 1.0.1 of each), retrieved November 29, 2023: 78 with first-episode psychosis (FEP; 23 female) and
+# 60 controls (CTR; 26 female). FEP is split into medicated (51) and unmedicated (27, being 14
+# drug-free and 13 drug-naive, Table S1). One 5 min resting EEG with eyes open per person, 60-channel
+# cap, 1000 Hz, in two channel arrays (listed in the supplement). Scores: MCCB (seven domains and
+# overall), WASI (IQ, vocabulary, matrix reasoning), and for FEP SAPS (HALL, DELU, BIZB, PFTD), SANS
+# (AFB, ALO, AVA, ANA, ATT) and GAS; age; chlorpromazine equivalents. Every analysis pools both
+# datasets, so every claim rests on both.
+#
+# SHARED METHOD, referred to in the criteria as "the shared pipeline".
+# P1 Preprocessing (Methods, Preprocessing): EEGLAB with default settings; 1 Hz high-pass; flat
+#    channels removed (5 s); line noise criterion 5; channels correlating below 0.6 with their
+#    neighbours removed; ASR; PICARD ICA, ICLabel, non-brain components rejected; removed channels
+#    interpolated (spherical); average reference; a second ICA, ICLabel and rejection.
+# P2 Sources (Methods, Source Estimation): three-shell OpenMEEG head model on a standard template MRI
+#    in Brainstorm; eLORETA; 15,000 sources averaged into the 68 Desikan-Killiany regions.
+# P3 Connectivity (Methods, Connectivity Computation): wPLI, 7 to 13 Hz, 600 ms windows with 50%
+#    overlap, a 68 x 68 x 979 tensor per person; the static matrix is its mean over windows.
+# P4 Graph metrics (Methods, Static Connectivity Metrics; Appendix 2): Brain Connectivity Toolbox,
+#    weighted undirected; mean node strength, mean weighted clustering coefficient (geometric mean of
+#    triangles) and characteristic path length (CPL, mean shortest weighted path).
+# P5 States (Methods, Brain Network States Clustering; Smoothing and Backfitting): lower triangles
+#    (2278 values) of all windows of all 138 people concatenated; modified k-means, 200 restarts, 1000
+#    iterations, k = 5; backfitting by global map dissimilarity; segments under five windows
+#    reassigned to the neighbouring state of highest spatial similarity.
+# P6 State metrics (Methods, BNS Metrics and Function; Appendix 3): GCP is the standard deviation of
+#    the connectivity values in a window; explained variance of window n is
+#    corr(x_n, a_ln)^2 GCP_n^2 / sum GCP^2; coverage, duration and occurrence (number of episodes);
+#    strength, clustering coefficient and CPL per window, then mean, SD and coefficient of variation
+#    (CV, SD over mean) over the windows of a state.
+# P7 Group tests (Methods, Statistical Analysis): two-sample permutation t-tests, 10,000
+#    permutations, maximum-statistic FWER correction over the five states within one metric, none
+#    across metrics, alpha 0.05. A metric with one value per person (static metrics, total explained
+#    variance) has nothing to correct over.
+# P8 Correlations (same section): Pearson, same permutation scheme and correction; zeros of symptom
+#    scales excluded; residuals of a linear regression on age (all groups) and also chlorpromazine
+#    equivalents (medicated FEP); reported only when |r| > 0.5.
+#
+# OPEN DETAILS that none of the sources fixes, with the readings the text allows. An attempt runs
+# the readings that could change an outcome, as the protocol says, and records each as a deviation.
+# O1 ICLabel rule for "components classified as non-brain activity": (a) the most probable class is
+#    not Brain; (b) EEGLAB's default flags (muscle or eye probability of at least 0.9).
+# O2 ASR: the burst threshold is not given, "default settings" points to EEGLAB's default (20).
+#    Whether bad time windows were then deleted is not said: (a) kept, which the equal 979 windows per
+#    person suggest; (b) deleted by the default rule. How every person comes to 979 windows (about
+#    294 s) is not said; taking the first 979 is a standard choice, people with fewer keep what they have.
+# O3 Source orientation and averaging: (a) orientation constrained to the cortex, sign-aligned mean
+#    (Brainstorm's default); (b) constrained, plain mean. Noise covariance and regularisation: the
+#    software's defaults.
+# O4 Phase for wPLI: (a) band-pass 7 to 13 Hz and Hilbert on the whole recording, then windows of
+#    samples; (b) cross-spectrum within each window. The filter is not named.
+# O5 Lengths for CPL: inverse of the weight, the Brain Connectivity Toolbox's convention. Whether
+#    matrices are thresholded is not said; no threshold is mentioned, so none is applied.
+# O6 k-means input: (a) raw vectors; (b) each window normalised by its GCP. Whether polarity is
+#    ignored is not said; the modified k-means it cites ignores it.
+# O7 Explained variance per state: Methods define a proportion explained by each state, a sum over its
+#    windows; Appendix 3 says "the average of the explained variances of its sample". The range of the
+#    residuals in Figure S3 (about -0.1 to 0.2) fits the sum (a); the mean over the state's windows is (b).
+# O8 Tails and variances of the t-tests, and tails of the correlation tests: not stated. No directional
+#    test is mentioned, so two-tailed; equal variances, the usual form of a two-sample t-test.
+# O9 Which variable is residualised: the axes of Figures S3 to S10 are centred on zero for both, so
+#    both the metric and the score are. For FEP as a whole, the text gives age alone as covariate.
+#
+# STATE NUMBERS. k-means returns states in no fixed order, so claims on a numbered state need the
+# matching set in fig3-bns-topography, and depend on it.
+#
+# Numbers printed for correlations are recorded under statistics, not expected: they are rounded to
+# one digit, and the findings are their sign and significance.
+# tools/claims_check.py does not find the p-values of Tables S1 to S3 and Figures S3 to S10 in the main
+# text; they were confirmed by reading the supplement's tables and figure images.
+#
+# Discrepancies in the paper, for the record. (1) The Methods give mean age 22.9 (SD 4.8) for FEP and
+# 22.8 (4.9) for CTR; Table S1 gives them the other way round. (2) Table S1 names Welch's t-test but
+# prints 136 degrees of freedom, that of the pooled test. (3) The Results and Discussion place the
+# BNS 5 correlations with ATT in unmedicated FEP, the legend of Figure 8 in medicated FEP. (4) Table S4
+# lists 11 criteria, the legend inside Figure S11 shows ten (no SV index). (5) The static group
+# differences are called significant in the Results; the Discussion says they would not survive
+# correction for multiple comparisons. (6) Figure S6 prints a significant correlation of opposite sign
+# in medicated FEP (BNS 3 CPL and BIZB, r = -0.6, p = 0.0208) that the text does not mention.
+schema_version: 2
+paper: doi:10.1007/s10548-026-01249-9
+claims:
+- id: cohort
+  statement: The pooled sample is 78 people with FEP (23 female) and 60 controls (26 female) of similar
+    age, with 51 FEP medicated and 27 unmedicated.
+  source: Methods, Participants, paragraphs 1 and 3; Tables S1 and S2
+  quote: The dataset comprised 78 individuals with FEP (23 female; mean age 22.9 ± 4.8 years) and 60
+    age-matched CTR (26 female; mean age 22.8 ± 4.9 years) ... The FEP group was further subdivided
+    into medicated (n = 51) and unmedicated (n = 27) subgroups
+  statistics:
+  - about: age, FEP against CTR
+    test: Welch's t-test
+    statistic: t136 = 0.07, g = 0.01
+    p: 0.94
+    n: 78 FEP and 60 CTR
+  - about: sex, FEP against CTR
+    test: chi-squared test
+    statistic: chi2(1) = 2.84
+    p: 0.09
+    n: 78 FEP and 60 CTR
+  expected:
+  - quantity: FEP participants
+    value: 78
+    tolerance: 0
+  - quantity: CTR participants
+    value: 60
+    tolerance: 0
+  - quantity: FEP female
+    value: 23
+    tolerance: 0
+  - quantity: CTR female
+    value: 26
+    tolerance: 0
+  - quantity: FEP medicated
+    value: 51
+    tolerance: 0
+  - quantity: FEP unmedicated
+    value: 27
+    tolerance: 0
+  - quantity: mean age, FEP
+    value: 22.9
+    tolerance: 0.1
+    unit: years
+  - quantity: mean age, CTR
+    value: 22.8
+    tolerance: 0.1
+    unit: years
+  criterion: Counted over the two datasets together. Counts are exact, so their tolerance is 0; the
+    age tolerance of 0.1 years covers the swap of the two means between the Methods and Table S1. Unmedicated
+    is drug-free plus drug-naive (Table S1, 14 and 13). Reproduced when all counts and both ages match
+    and the t-test on age (Table S1) has p > 0.05. Partially reproduced when the group sizes match but
+    another number does not.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: tables1-cognition-lower
+  statement: FEP score lower than controls on every MCCB domain and on the overall composite, and on
+    WASI full IQ and matrix reasoning, but not on WASI vocabulary.
+  source: Supplement, Table S1, WASI and MCCB rows
+  inferred: Numbers from Table S1 of the supplement; no sentence of the paper states them.
+  statistics:
+  - about: MCCB Attention/Vigilance
+    test: Welch's t-test
+    statistic: t136 = 5.07, g = 0.85
+    p: 0.001
+    p_relation: <
+    n: 78 FEP and 60 CTR
+  - about: MCCB Speed of processing
+    test: Welch's t-test
+    statistic: t136 = 5.67, g = 0.96
+    p: 0.001
+    p_relation: <
+    n: 78 FEP and 60 CTR
+  - about: MCCB Working memory
+    test: Welch's t-test
+    statistic: t136 = 3.48, g = 0.58
+    p: 0.001
+    p_relation: <
+    n: 78 FEP and 60 CTR
+  - about: MCCB Verbal learning
+    test: Welch's t-test
+    statistic: t136 = 5.82, g = 0.99
+    p: 0.001
+    p_relation: <
+    n: 78 FEP and 60 CTR
+  - about: MCCB Visual learning
+    test: Welch's t-test
+    statistic: t136 = 3.13, g = 0.52
+    p: 0.002
+    n: 78 FEP and 60 CTR
+  - about: MCCB Reasoning and problem-solving
+    test: Welch's t-test
+    statistic: t136 = 3.81, g = 0.64
+    p: 0.001
+    p_relation: <
+    n: 78 FEP and 60 CTR
+  - about: MCCB Social cognition
+    test: Welch's t-test
+    statistic: t136 = 5.71, g = 0.95
+    p: 0.001
+    p_relation: <
+    n: 78 FEP and 60 CTR
+  - about: MCCB Overall
+    test: Welch's t-test
+    statistic: t136 = 6.89, g = 1.15
+    p: 0.001
+    p_relation: <
+    n: 78 FEP and 60 CTR
+  - about: WASI full IQ
+    test: Welch's t-test
+    statistic: t136 = 2.03, g = 0.34
+    p: 0.045
+    n: 78 FEP and 60 CTR
+  - about: WASI matrix reasoning
+    test: Welch's t-test
+    statistic: t136 = 3.82, g = 0.63
+    p: 0.001
+    p_relation: <
+    n: 78 FEP and 60 CTR
+  - about: WASI vocabulary
+    test: Welch's t-test
+    statistic: t136 = 0.2, g = 0.03
+    p: 0.84
+    n: 78 FEP and 60 CTR
+  expected:
+  - quantity: MCCB overall, FEP mean
+    value: 36.8
+    tolerance: 3.68
+  - quantity: MCCB overall, CTR mean
+    value: 50.1
+    tolerance: 5.01
+  - quantity: MCCB social cognition, FEP mean
+    value: 44.5
+    tolerance: 4.45
+  - quantity: MCCB social cognition, CTR mean
+    value: 54.1
+    tolerance: 5.41
+  criterion: Welch's t-test per score, as Table S1's caption names; the pooled test that its 136 degrees
+    of freedom imply is the second reading. How missing scores were handled is not said; they are left
+    out per score. Reproduced when, under one reading, the eight MCCB scores, full IQ and matrix reasoning
+    are lower in FEP at p < 0.05, vocabulary has p > 0.05, and the four means are within tolerance.
+    Partially reproduced when at least eight of the eleven tests agree.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: tables2-symptoms-not-different
+  statement: Medicated and unmedicated FEP do not differ in the presence of SAPS and SANS symptoms,
+    nor in their scores, with or without zero values.
+  source: Methods, Statistical Analysis, paragraph 4; Table S2
+  quote: The distribution of symptom presence/absence did not differ significantly between medicated
+    and unmedicated FEP subgroups, nor did psychopathological symptom scores differ between the two
+    subgroups, regardless of the inclusion or exclusion of zero values
+  statistics:
+  - about: Hallucinations, presence
+    test: chi-squared test
+    p: 0.22
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Delusions, presence
+    test: chi-squared test
+    p: 0.96
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Bizarre Behavior, presence
+    test: chi-squared test
+    p: 0.14
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Positive Formal Thought Disorder, presence
+    test: chi-squared test
+    p: 0.1
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Affective Flattening or Blunting, presence
+    test: chi-squared test
+    p: 0.92
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Alogia, presence
+    test: chi-squared test
+    p: 0.41
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Avolition-Apathy, presence
+    test: chi-squared test
+    p: 0.16
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Anhedonia-Asociality, presence
+    test: chi-squared test
+    p: 0.92
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Attention, presence
+    test: chi-squared test
+    p: 0.14
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Hallucinations, score with zeros
+    test: Welch's t-test
+    p: 0.06
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Delusions, score with zeros
+    test: Welch's t-test
+    p: 0.46
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Bizarre Behavior, score with zeros
+    test: Welch's t-test
+    p: 0.39
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Positive Formal Thought Disorder, score with zeros
+    test: Welch's t-test
+    p: 0.88
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Affective Flattening or Blunting, score with zeros
+    test: Welch's t-test
+    p: 0.66
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Alogia, score with zeros
+    test: Welch's t-test
+    p: 0.48
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Avolition-Apathy, score with zeros
+    test: Welch's t-test
+    p: 0.91
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Anhedonia-Asociality, score with zeros
+    test: Welch's t-test
+    p: 0.71
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Attention, score with zeros
+    test: Welch's t-test
+    p: 0.39
+    n: 51 medicated and 27 unmedicated FEP
+  - about: Hallucinations, score without zeros
+    test: Welch's t-test
+    p: 0.14
+    n: FEP with the symptom
+  - about: Delusions, score without zeros
+    test: Welch's t-test
+    p: 0.45
+    n: FEP with the symptom
+  - about: Bizarre Behavior, score without zeros
+    test: Welch's t-test
+    p: 0.79
+    n: FEP with the symptom
+  - about: Positive Formal Thought Disorder, score without zeros
+    test: Welch's t-test
+    p: 0.15
+    n: FEP with the symptom
+  - about: Affective Flattening or Blunting, score without zeros
+    test: Welch's t-test
+    p: 0.63
+    n: FEP with the symptom
+  - about: Alogia, score without zeros
+    test: Welch's t-test
+    p: 0.86
+    n: FEP with the symptom
+  - about: Avolition-Apathy, score without zeros
+    test: Welch's t-test
+    p: 0.31
+    n: FEP with the symptom
+  - about: Anhedonia-Asociality, score without zeros
+    test: Welch's t-test
+    p: 0.56
+    n: FEP with the symptom
+  - about: Attention, score without zeros
+    test: Welch's t-test
+    p: 0.85
+    n: FEP with the symptom
+  criterion: A claim of absence, judged on the tests of Table S2 for the nine SAPS and SANS scales.
+    Presence is a score above zero; chi-squared test on presence (without continuity correction, which
+    the printed chi-squared of 2.22 for 25/26 against 18/9 implies), and Welch's t-tests on scores with
+    and without zeros. Reproduced when none of the 27 tests has p < 0.05; not reproduced when any does.
+    GAS is a separate claim.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: tables2-gas-higher-medicated
+  statement: The Global Assessment Scale score is higher in medicated than in unmedicated FEP.
+  source: Supplement, Table S2, GAS row
+  inferred: From Table S2 of the supplement; no sentence of the paper states it.
+  statistics:
+  - test: Welch's t-test
+    statistic: t72 = 2.48, g = 0.55
+    p: 0.015
+    n: 51 medicated and 27 unmedicated FEP
+  expected:
+  - quantity: GAS, medicated FEP mean
+    value: 51
+    tolerance: 5.1
+  - quantity: GAS, unmedicated FEP mean
+    value: 43.5
+    tolerance: 4.35
+  criterion: Welch's t-test (Table S2 caption). Reproduced when medicated FEP are higher at p < 0.05
+    and both means are within tolerance; partially reproduced when only one of these holds.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: tables3-array-no-effect
+  statement: The two EEG channel arrays do not affect alpha-band power of the source-space regions.
+  source: Methods, EEG Recordings; Table S3
+  quote: This analysis confirmed that the different arrays did not influence the ROIs estimation
+  statistics:
+  - about: array
+    test: repeated measures ANOVA, between-subject effect
+    statistic: F(1, 134) = 1.682
+    p: 0.197
+    n: 138 participants
+  - about: group by array
+    test: repeated measures ANOVA, between-subject effect
+    statistic: F(1, 134) = 3.200
+    p: 0.076
+    n: 138 participants
+  criterion: Absolute power spectral density by Welch's method, 7 to 13 Hz, of the 68 regional time
+    series of steps P1 and P2, in an ANOVA with region as the repeated measure and group and array as
+    between-subject factors, type III sums of squares (Methods, EEG Recordings; Table S3). The paper
+    does not say how a person is assigned an array; the readings are (a) the channel names, matched
+    to the two lists in the supplement; (b) the OpenNeuro dataset. Welch segment length is not given;
+    a standard 2 s with 50% overlap is used. A claim of absence. Reproduced when the array effect has
+    p > 0.05, the test the supplement draws the conclusion from; not reproduced otherwise. The interaction
+    is reported too.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: tables3-alpha-power-group
+  statement: In the same ANOVA, alpha-band power of the source-space regions differs between FEP and
+    controls.
+  source: Supplement, Table S3, row 'type'
+  inferred: From the 'type' row of Table S3; no sentence of the paper comments on it, and the direction
+    is not given.
+  statistics:
+  - about: group (type)
+    test: repeated measures ANOVA, between-subject effect
+    statistic: F(1, 134) = 5.920
+    p: 0.016
+    n: 138 participants
+  criterion: Absolute power spectral density by Welch's method, 7 to 13 Hz, of the 68 regional time
+    series of steps P1 and P2, in an ANOVA with region as the repeated measure and group and array as
+    between-subject factors, type III sums of squares (Methods, EEG Recordings; Table S3). The paper
+    does not say how a person is assigned an array; the readings are (a) the channel names, matched
+    to the two lists in the supplement; (b) the OpenNeuro dataset. Welch segment length is not given;
+    a standard 2 s with 50% overlap is used. Reproduced when the group effect has p < 0.05. The direction
+    is reported, not judged.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs1-nbs-lower-connectivity
+  statement: A network-based statistic on the static alpha matrices finds one network of 1694 edges
+    over all 68 regions with lower connectivity in FEP than in controls.
+  source: Supplement, Figure S1 (panel A prints the network's size and p); Discussion, Whole-Group Analysis,
+    Group Differences, paragraph 1
+  quote: The NBS analysis provided convergent, though exploratory, support for a trend toward lower
+    alpha connectivity in FEP
+  statistics:
+  - test: Network-Based Statistic, t-test, 50,000 permutations
+    p: 0.05
+    n: 78 FEP and 60 CTR
+  expected:
+  - quantity: edges in the network
+    value: 1694
+    tolerance: 169.4
+  - quantity: nodes in the network
+    value: 68
+    tolerance: 6.8
+  criterion: Shared pipeline, steps P1 to P3, then NBS with a t threshold of 2.5 and 50,000 permutations
+    (Methods, Static Connectivity Metrics). The paper names 'FDR correction', but Figure S1A prints
+    a network with its own p, which is the component test. The readings are (a) NBS component test by
+    extent; (b) by intensity; (c) edge-wise FDR in the NBS toolbox. The contrast is CTR above FEP. Reproduced
+    when, under one reading, there is a single network with p at most 0.05 and both sizes are within
+    tolerance. Partially reproduced when such a network exists with another size.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig2-static-strength-lower
+  statement: Static alpha-band mean node strength is lower in FEP than in controls.
+  source: Results, FEP vs. CTR, Static Connectivity; Figure 2
+  quote: FEP exhibited significantly lower clustering coefficient, strength, and edge-wise index than
+    CTR
+  statistics:
+  - test: two-sample permutation t-test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    n: 78 FEP and 60 CTR
+  criterion: Shared pipeline, steps P1 to P4, then the test of P7. Reproduced when the FEP mean is lower
+    with p < 0.05, uncorrected across metrics; not reproduced otherwise.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig2-static-clustering-lower
+  statement: Static alpha-band mean clustering coefficient is lower in FEP than in controls.
+  source: Results, FEP vs. CTR, Static Connectivity; Figure 2
+  quote: FEP exhibited significantly lower clustering coefficient, strength, and edge-wise index than
+    CTR
+  statistics:
+  - test: two-sample permutation t-test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    n: 78 FEP and 60 CTR
+  criterion: Shared pipeline, steps P1 to P4, then the test of P7. Reproduced when the FEP mean is lower
+    with p < 0.05, uncorrected across metrics; not reproduced otherwise.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig2-static-edgeni-lower
+  statement: The edge-wise index (mean connectivity over the edges of the significant NBS network) is
+    lower in FEP than in controls.
+  source: Results, FEP vs. CTR, Static Connectivity; Figure 2; Appendix 2, Edgewise index
+  quote: FEP exhibited significantly lower clustering coefficient, strength, and edge-wise index than
+    CTR
+  statistics:
+  - test: two-sample permutation t-test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    n: 78 FEP and 60 CTR
+  criterion: Per person, the mean static wPLI over the edges of the network found in figs1-nbs-lower-connectivity
+    (Appendix 2), then the test of P7. Reproduced when the FEP mean is lower with p < 0.05. Not reproduced
+    when it is not, or when NBS gives no network, since the index then does not exist. The edges are
+    chosen for the group difference that is then tested on the same people, so the test is circular;
+    the notes say so.
+  depends_on:
+  - figs1-nbs-lower-connectivity
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: static-cpl-no-difference
+  statement: Static characteristic path length does not differ between FEP and controls.
+  source: Results, FEP vs. CTR, Static Connectivity
+  quote: Characteristic path length (CPL) did not differ between groups
+  statistics:
+  - test: two-sample permutation t-test, 10,000 permutations
+    p: 0.05
+    p_relation: '>'
+    n: 78 FEP and 60 CTR
+  criterion: Shared pipeline, steps P1 to P4, then the test of P7. A claim of absence. Reproduced when
+    p > 0.05; not reproduced otherwise. The difference and its direction are reported.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs11-five-states
+  statement: The clustering meta-criterion selects five brain network states as the best solution.
+  source: Results, Clustering Results, paragraph 1; Methods, Brain Network States Clustering, paragraph
+    3; Figure S11B
+  quote: Five distinct BNS were identified from the EEG dynamic connectivity matrices
+  expected:
+  - quantity: number of states with the highest meta-criterion
+    value: 5
+    tolerance: 0
+  criterion: Step P5 for k = 3 to 7 (200 restarts, 1000 iterations), the 11 validity criteria of Table
+    S4, each ranked over k, and the meta-criterion IQM^2/IQR over criteria (Appendix 4). The tolerance
+    is 0, as the number is a selection. The paper does not fix (a) whether criteria where low is good
+    are reversed before ranking, as the stated aim of agreement implies, or (b) ranked as they are,
+    from lowest to highest as Appendix 4 writes; and whether (c) ranks or (d) values scaled to 0 to
+    1, as Figure S11A plots, are merged. Appendix 4 restricts the choice to k of 4 or more, while Figure
+    S11 includes 3; both are shown. Reproduced when the maximum is at k = 5 under one combination. The
+    first exploration, k = 2 to 20, is not needed for the claim.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig3-bns-topography
+  statement: Of the five states, two are dominated by default mode nodes (BNS 1 and 3) and three by
+    visual nodes (BNS 2, 4 and 5); BNS 4 is lateralised to the left and BNS 5 to the right hemisphere,
+    and BNS 2 to neither.
+  source: Results, Clustering Results; Figure 3
+  quote: BNS 2, 4, and 5 were characterized by greater strength in visual regions. BNS 4 was lateralized
+    to the left hemisphere, whereas BNS 5 showed right-hemisphere lateralization ... BNS 2 showed no
+    significant lateralization. BNS 1 and 3 showed greater strength in DMN nodes
+  criterion: Step P5 with k = 5. Node strength of each state's centroid matrix, averaged over the nodes
+    of each of the seven networks of Figure S12 (note that it puts pericalcarine cortex in Other); a
+    network is prevalent when it exceeds the mean plus 1 SD over the seven (Methods, BNS Function).
+    The paper gives no measure of lateralisation; a standard one is used, (left - right)/(left + right)
+    of summed node strength. Matching to the paper's numbers, as the Results describe them, is as follows.
+    Among states with VIS the strongest network, the most left-lateralised is BNS 4, the most right-lateralised
+    BNS 5 and the other BNS 2; of the states with DMN the strongest, the one with salience and motor
+    nodes more left-lateralised is BNS 1 and the other BNS 3. Reproduced when VIS is prevalent in three
+    states and DMN in two, with one visual state leaning left and one right. Partially reproduced when
+    both kinds of state occur in other numbers. When the matching is not unique, claims on numbered
+    states are run under every assignment these descriptions allow; the one that fits them best is adopted
+    as an assumption, and when none fits, those claims cannot be judged.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig4-cpl-cv-bns1-lower
+  statement: The coefficient of variation of characteristic path length within BNS 1 is lower in FEP
+    than in controls.
+  source: Results, FEP vs. CTR, Dynamic Connectivity, Pairwise Comparisons; Figure 4
+  quote: the only significant difference between FEP and CTR was a lower coefficient of variation of
+    CPL in BNS 1 for FEP
+  statistics:
+  - test: two-sample permutation t-test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    corrected: maximum-statistic FWER across BNS
+    n: 78 FEP and 60 CTR
+  criterion: Shared pipeline, steps P1 to P7, with states matched as in fig3-bns-topography. Reproduced
+    when the FEP mean is lower with corrected p < 0.05 in BNS 1. Partially reproduced when that holds
+    in the other default mode state only. The five states' results are all shown.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: dynamic-no-other-group-difference
+  statement: No other state or graph metric differs between FEP and controls; in particular the states'
+    coverage and occurrence are alike in both groups.
+  source: Results, FEP vs. CTR, Dynamic Connectivity, Pairwise Comparisons; Discussion, Interpretation
+    of Identified BNS, paragraph 1
+  quote: these five states were observed in both groups without significant differences in coverage
+  statistics:
+  - test: two-sample permutation t-test, 10,000 permutations
+    p: 0.05
+    p_relation: '>'
+    corrected: maximum-statistic FWER across BNS
+    n: 78 FEP and 60 CTR
+  criterion: Shared pipeline, steps P1 to P7. A claim of absence, over every metric the Methods define
+    other than the CV of CPL in BNS 1, namely GCP and its CV, explained variance per state and in total,
+    coverage, duration, occurrence, and mean, SD and CV of strength, clustering coefficient and CPL.
+    Reproduced when none has corrected p < 0.05; not reproduced when any does. Coverage and occurrence
+    are reported on their own.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: static-no-correlation-whole-group
+  statement: Static connectivity metrics correlate with no cognitive or psychopathological score, in
+    FEP as a whole or in controls.
+  source: Results, FEP vs. CTR, Correlation Analysis, Static Connectivity
+  quote: No significant correlations were found between static connectivity metrics and cognitive or
+    psychopathological measures in either FEP or CTR
+  statistics:
+  - test: Pearson correlation, permutation test, 10,000 permutations
+    p: 0.05
+    p_relation: '>'
+    n: 78 FEP and 60 CTR
+  criterion: Shared pipeline, steps P1 to P4 and P8. A claim of absence, over strength, clustering coefficient,
+    CPL and the edge-wise index (when it exists) with the eight MCCB and three WASI scores in each group,
+    and the nine symptom scales and GAS in FEP. By the paper's rule a correlation counts when p < 0.05
+    and |r| > 0.5. Reproduced when none counts; not reproduced when any does. Those with p < 0.05 and
+    a smaller |r| are listed.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig5a-occurrence-bns1-social-cognition
+  statement: In controls, but not in FEP, the occurrence of BNS 1 is negatively correlated with the
+    MCCB social cognition score.
+  source: Results, FEP vs. CTR, Correlation Analysis, Dynamic Connectivity, paragraph 1; Figure 5A
+  quote: A significant negative correlation was observed between the social cognition score and the
+    mean occurrence of BNS 1 in CTR, but not in FEP
+  statistics:
+  - about: CTR
+    test: Pearson correlation, permutation test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    corrected: maximum-statistic FWER across BNS
+    n: 60 CTR
+  - about: FEP
+    test: Pearson correlation, permutation test, 10,000 permutations
+    p: 0.05
+    p_relation: '>'
+    corrected: maximum-statistic FWER across BNS
+    n: 78 FEP
+  criterion: Shared pipeline, steps P1 to P8, with states matched as in fig3-bns-topography. Occurrence
+    is the number of episodes (Methods). Reproduced when in CTR r < -0.5 with corrected p < 0.05 and
+    in FEP p > 0.05. Partially reproduced when CTR has a negative r with p < 0.05 but |r| is at most
+    0.5, or FEP is significant too.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig5b-total-ev-pftd
+  statement: In FEP, total explained variance is negatively correlated with positive formal thought
+    disorder.
+  source: Results, FEP vs. CTR, Correlation Analysis, Dynamic Connectivity, paragraph 2; Figure 5B
+  quote: a significant negative correlation was observed between total explained variance and Positive
+    Formal Thought Disorder (PFTD) scores in FEP
+  statistics:
+  - test: Pearson correlation, permutation test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    n: FEP with a PFTD score above zero (29 medicated and 10 unmedicated, Table S2)
+  criterion: Shared pipeline, steps P1 to P8. Zero PFTD scores excluded, residuals on age. Reproduced
+    when r < -0.5 with p < 0.05; partially reproduced when r is negative with p < 0.05 and |r| at most
+    0.5.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: dynamic-no-other-correlation-whole-group
+  statement: In the whole groups no other state metric correlates with a cognitive or psychopathological
+    score; none correlates with negative symptoms.
+  source: Results, FEP vs. CTR, Correlation Analysis, Dynamic Connectivity, paragraph 3; Discussion,
+    Relationship with Psychopathological Symptoms, paragraph 1
+  quote: No other connectivity-derived features were significantly correlated with cognitive or psychopathological
+    scales
+  statistics:
+  - test: Pearson correlation, permutation test, 10,000 permutations
+    p: 0.05
+    p_relation: '>'
+    corrected: maximum-statistic FWER across BNS
+    n: 78 FEP and 60 CTR
+  criterion: Shared pipeline, steps P1 to P8. A claim of absence, over the metrics listed in dynamic-no-other-group-difference
+    and the scores listed in static-no-correlation-whole-group, leaving out the pairs of fig5a and fig5b.
+    A correlation counts when corrected p < 0.05 and |r| > 0.5. Reproduced when none counts; not reproduced
+    when any does.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: static-no-subgroup-difference
+  statement: Static connectivity does not differ for medicated FEP against controls, unmedicated FEP
+    against controls, or medicated against unmedicated FEP.
+  source: Results, Subgroup Analysis, Pairwise Comparisons, Static Connectivity; Figure S1 note
+  quote: No significant differences were observed for any subgroup comparison (medicated FEP vs. CTR,
+    unmedicated FEP vs. CTR, medicated FEP vs. unmedicated FEP)
+  statistics:
+  - test: two-sample permutation t-test, 10,000 permutations
+    p: 0.05
+    p_relation: '>'
+    n: 51 medicated FEP, 27 unmedicated FEP and 60 CTR
+  criterion: Shared pipeline, steps P1 to P4, then the test of P7. A claim of absence, over strength,
+    clustering coefficient and CPL in the three comparisons. NBS with the same settings is run for each
+    too, as the note under Figure S1 reports no significant network. The edge-wise index needs such
+    a network, so it does not exist for the subgroups; computed on the network of all FEP against CTR
+    it is a variant. Reproduced when no test has p < 0.05 and NBS finds no network; not reproduced when
+    any does.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig6-medicated-total-ev-lower
+  statement: Total explained variance is lower in medicated FEP than in controls.
+  source: Results, Subgroup Analysis, Pairwise Comparisons, Dynamic Connectivity, paragraph 1; Figure
+    6, top row
+  quote: Medicated FEP exhibited lower total explained variance and a lower coefficient of variation
+    of CPL in BNS 2 compared to CTR
+  statistics:
+  - test: two-sample permutation t-test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    n: 51 medicated FEP and 60 CTR
+  criterion: Shared pipeline, steps P1 to P7. Total explained variance is the sum over all windows (Methods,
+    Microstate-Derived Metrics). Reproduced when the medicated mean is lower with p < 0.05; not reproduced
+    otherwise.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig6-medicated-cpl-cv-bns2-lower
+  statement: The coefficient of variation of characteristic path length within BNS 2 is lower in medicated
+    FEP than in controls.
+  source: Results, Subgroup Analysis, Pairwise Comparisons, Dynamic Connectivity, paragraph 1; Figure
+    6, top row
+  quote: Medicated FEP exhibited lower total explained variance and a lower coefficient of variation
+    of CPL in BNS 2 compared to CTR
+  statistics:
+  - test: two-sample permutation t-test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    corrected: maximum-statistic FWER across BNS
+    n: 51 medicated FEP and 60 CTR
+  criterion: Shared pipeline, steps P1 to P7, with states matched as in fig3-bns-topography. Reproduced
+    when the medicated mean is lower with corrected p < 0.05 in BNS 2. Partially reproduced when that
+    holds in another visual state only.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig6-unmedicated-cpl-cv-bns1-lower
+  statement: The coefficient of variation of characteristic path length within BNS 1 is lower in unmedicated
+    FEP than in controls, as in the whole group.
+  source: Results, Subgroup Analysis, Pairwise Comparisons, Dynamic Connectivity, paragraph 2; Figure
+    6, bottom row
+  quote: Unmedicated FEP showed a lower coefficient of variation of CPL in BNS 1 compared to CTR (Fig.
+    6 , bottom row), replicating the whole-group finding
+  statistics:
+  - test: two-sample permutation t-test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    corrected: maximum-statistic FWER across BNS
+    n: 27 unmedicated FEP and 60 CTR
+  criterion: Shared pipeline, steps P1 to P7, with states matched as in fig3-bns-topography. Reproduced
+    when the unmedicated mean is lower with corrected p < 0.05 in BNS 1. Partially reproduced when that
+    holds in the other default mode state only.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: dynamic-medicated-unmedicated-no-difference
+  statement: No state metric differs between medicated and unmedicated FEP.
+  source: Results, Subgroup Analysis, Pairwise Comparisons, Dynamic Connectivity, paragraph 2
+  quote: No significant differences were observed between medicated and unmedicated FEP
+  statistics:
+  - test: two-sample permutation t-test, 10,000 permutations
+    p: 0.05
+    p_relation: '>'
+    corrected: maximum-statistic FWER across BNS
+    n: 51 medicated and 27 unmedicated FEP
+  criterion: Shared pipeline, steps P1 to P7. A claim of absence, over all metrics listed in dynamic-no-other-group-difference
+    and the CV of CPL in all states. Reproduced when none has corrected p < 0.05; not reproduced when
+    any does.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: static-no-cognition-correlation-subgroups
+  statement: Static connectivity metrics do not correlate with cognitive scores in medicated or unmedicated
+    FEP.
+  source: Results, Subgroup Analysis, Correlation Analysis, Cognition
+  quote: No significant correlations were observed between static connectivity metrics and cognitive
+    measures
+  statistics:
+  - test: Pearson correlation, permutation test, 10,000 permutations
+    p: 0.05
+    p_relation: '>'
+    n: 51 medicated and 27 unmedicated FEP
+  criterion: Shared pipeline, steps P1 to P4 and P8. A claim of absence, over strength, clustering coefficient
+    and CPL with the eight MCCB and three WASI scores in each subgroup. A correlation counts when p
+    < 0.05 and |r| > 0.5. Reproduced when none counts; not reproduced when any does.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig7a-coverage-bns2-social-cognition
+  statement: In unmedicated FEP the coverage of BNS 2 has a negative correlation with the MCCB social
+    cognition score.
+  source: Results, Subgroup Analysis, Correlation Analysis, Cognition; Figure 7A
+  quote: In unmedicated FEP, coverage of BNS 2 was negatively correlated with social cognition, whereas
+    mean occurrence of BNS 5 was positively correlated with social cognition
+  statistics:
+  - test: Pearson correlation, permutation test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    corrected: maximum-statistic FWER across BNS
+    n: 27 unmedicated FEP
+  criterion: Shared pipeline, steps P1 to P8, with states matched as in fig3-bns-topography. Reproduced
+    when r < -0.5 with corrected p < 0.05 in unmedicated FEP. Partially reproduced when the sign and
+    p hold with a smaller |r|. Medicated FEP are shown beside them, as in the figure.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig7b-occurrence-bns5-social-cognition
+  statement: In unmedicated FEP the occurrence of BNS 5 has a positive correlation with the MCCB social
+    cognition score.
+  source: Results, Subgroup Analysis, Correlation Analysis, Cognition; Figure 7B
+  quote: In unmedicated FEP, coverage of BNS 2 was negatively correlated with social cognition, whereas
+    mean occurrence of BNS 5 was positively correlated with social cognition
+  statistics:
+  - test: Pearson correlation, permutation test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    corrected: maximum-statistic FWER across BNS
+    n: 27 unmedicated FEP
+  criterion: Shared pipeline, steps P1 to P8, with states matched as in fig3-bns-topography. Reproduced
+    when r > 0.5 with corrected p < 0.05 in unmedicated FEP. Partially reproduced when the sign and
+    p hold with a smaller |r|. Medicated FEP are shown beside them, as in the figure.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs3-gcp-ev-cognition
+  statement: Further state metrics correlate with cognition in the subgroups, namely explained variance
+    of BNS 2 (negative) and BNS 5 (positive) with social cognition and the CV of GCP in BNS 2 with working
+    memory (negative) in unmedicated FEP, and explained variance of BNS 5 with visual learning (negative)
+    in medicated FEP.
+  source: Results, Subgroup Analysis, Correlation Analysis, Cognition; Figure S3
+  quote: Additional correlations between connectivity-derived measures (GCP and explained variance)
+    and social cognition, working memory, and visual learning scores are reported in the supplementary
+    material
+  statistics:
+  - about: unmedicated, BNS 2 explained variance and social cognition
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.0086
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, BNS 5 explained variance and social cognition
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.5
+    p: 0.0476
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, BNS 2 CV of GCP and working memory
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.5
+    p: 0.0424
+    corrected: maximum-statistic FWER across BNS
+  - about: medicated, BNS 5 explained variance and visual learning
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.5
+    p: 0.0014
+    corrected: maximum-statistic FWER across BNS
+  criterion: Shared pipeline, steps P1 to P8, with states matched as in fig3-bns-topography. Reproduced
+    when every correlation listed under statistics has the printed sign, |r| > 0.5 and corrected p <
+    0.05. Partially reproduced when at least half of them do.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs4-static-pftd-medicated
+  statement: In medicated FEP, static strength and clustering coefficient correlate negatively and CPL
+    positively with positive formal thought disorder.
+  source: Results, Subgroup Analysis, Positive Symptoms; Figure S4, top row
+  quote: In medicated FEP, strength and clustering coefficient were negatively correlated, and CPL was
+    positively correlated with PFTD
+  statistics:
+  - about: medicated, strength and PFTD
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.5
+    p: 0.0102
+  - about: medicated, clustering coefficient and PFTD
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.5
+    p: 0.0084
+  - about: medicated, CPL and PFTD
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.5
+    p: 0.0068
+  criterion: Shared pipeline, steps P1 to P4 and P8. Zero scores excluded. Reproduced when every correlation
+    listed under statistics has the printed sign, |r| > 0.5 and p < 0.05. Partially reproduced when
+    at least half of them do.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs4-static-bizb-unmedicated
+  statement: In unmedicated FEP, static strength and clustering coefficient correlate negatively and
+    CPL positively with bizarre behavior.
+  source: Results, Subgroup Analysis, Positive Symptoms; Figure S4, bottom row
+  quote: A similar pattern was observed in unmedicated FEP with bizarre behavior (BIZB) scales
+  statistics:
+  - about: unmedicated, strength and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.5
+    p: 0.0232
+  - about: unmedicated, clustering coefficient and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.5
+    p: 0.0268
+  - about: unmedicated, CPL and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.5
+    p: 0.0298
+  criterion: Shared pipeline, steps P1 to P4 and P8. Zero scores excluded. Reproduced when every correlation
+    listed under statistics has the printed sign, |r| > 0.5 and p < 0.05. Partially reproduced when
+    at least half of them do.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs5-gcp-bizb-unmedicated
+  statement: In unmedicated FEP, GCP in BNS 1 to 4 correlates negatively with bizarre behavior.
+  source: Results, Subgroup Analysis, Positive Symptoms; Figure S5, top row
+  quote: Significant correlations with positive symptoms were observed, particularly with BIZB in unmedicated
+    FEP, for connectivity-derived metrics (GCP and explained variance) and graph theory metrics across
+    most BNS
+  statistics:
+  - about: unmedicated, GCP of BNS 1 and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.5
+    p: 0.0402
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, GCP of BNS 2 and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.014
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, GCP of BNS 3 and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.0146
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, GCP of BNS 4 and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.022
+    corrected: maximum-statistic FWER across BNS
+  criterion: Shared pipeline, steps P1 to P8, with states matched as in fig3-bns-topography. GCP of
+    a state is its mean over the state's windows. Reproduced when every correlation listed under statistics
+    has the printed sign, |r| > 0.5 and corrected p < 0.05. Partially reproduced when at least half
+    of them do. The text also names explained variance, but no figure or number shows which state's;
+    it is reported, not judged.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs6-graph-bizb-unmedicated
+  statement: In unmedicated FEP, CPL of BNS 2 to 5 and the CV of strength and clustering coefficient
+    in BNS 2 correlate positively, and mean strength and clustering coefficient of BNS 4 negatively,
+    with bizarre behavior.
+  source: Results, Subgroup Analysis, Positive Symptoms; Figure S6
+  quote: Significant correlations with positive symptoms were observed, particularly with BIZB in unmedicated
+    FEP, for connectivity-derived metrics (GCP and explained variance) and graph theory metrics across
+    most BNS
+  statistics:
+  - about: unmedicated, CPL of BNS 2 and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.7
+    p: 0.01
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, CPL of BNS 3 and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.6
+    p: 0.0164
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, CPL of BNS 4 and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.7
+    p: 0.0124
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, CPL of BNS 5 and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.6
+    p: 0.031
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, CV of strength in BNS 2 and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.6
+    p: 0.0328
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, CV of clustering coefficient in BNS 2 and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.6
+    p: 0.0158
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, strength of BNS 4 and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.041
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, clustering coefficient of BNS 4 and BIZB
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.0456
+    corrected: maximum-statistic FWER across BNS
+  criterion: Shared pipeline, steps P1 to P8, with states matched as in fig3-bns-topography. Reproduced
+    when every correlation listed under statistics has the printed sign, |r| > 0.5 and corrected p <
+    0.05. Partially reproduced when at least half of them do. The result without points beyond 1.5 IQR,
+    which a note under the figure mentions, is a variant.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs5-gcp-cv-bns5-hallucinations
+  statement: In unmedicated FEP, the CV of GCP in BNS 5 correlates negatively with hallucination scores.
+  source: Results, Subgroup Analysis, Positive Symptoms; Figure S5, bottom row
+  quote: In BNS 5, the coefficient of variation of GCP was negatively correlated with hallucination
+    scores in unmedicated FEP
+  statistics:
+  - about: unmedicated, CV of GCP in BNS 5 and HALL
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.021
+    corrected: maximum-statistic FWER across BNS
+  criterion: Shared pipeline, steps P1 to P8, with states matched as in fig3-bns-topography. Reproduced
+    when r < -0.5 with corrected p < 0.05 in unmedicated FEP; partially reproduced when the sign and
+    p hold with a smaller |r|.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs5-total-ev-pftd-medicated
+  statement: In medicated FEP, total explained variance correlates negatively with positive formal thought
+    disorder.
+  source: Results, Subgroup Analysis, Positive Symptoms; Figure S5, bottom row
+  quote: In medicated FEP, total explained variance was negatively correlated with PFTD
+  statistics:
+  - about: medicated, total explained variance and PFTD
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.5
+    p: 0.0094
+  criterion: Shared pipeline, steps P1 to P8. Residuals on age and chlorpromazine equivalents. Reproduced
+    when r < -0.5 with p < 0.05 in medicated FEP; partially reproduced when the sign and p hold with
+    a smaller |r|.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs7-static-ana-unmedicated
+  statement: In unmedicated FEP, static strength and clustering coefficient correlate negatively and
+    CPL positively with anhedonia-asociality.
+  source: Results, Subgroup Analysis, Negative Symptoms; Figure S7, top row
+  quote: In unmedicated FEP, strength and clustering coefficient were negatively correlated, and CPL
+    was positively correlated with anhedonia-asociality (ANA) and avolition-apathy (AVA) scales
+  statistics:
+  - about: unmedicated, strength and ANA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.7
+    p: 0.001
+  - about: unmedicated, clustering coefficient and ANA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.7
+    p: 0.0004
+  - about: unmedicated, CPL and ANA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.7
+    p: 0.0004
+  criterion: Shared pipeline, steps P1 to P4 and P8. Zero scores excluded. Reproduced when every correlation
+    listed under statistics has the printed sign, |r| > 0.5 and p < 0.05. Partially reproduced when
+    at least half of them do.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs7-static-ava-unmedicated
+  statement: In unmedicated FEP, static strength and clustering coefficient correlate negatively and
+    CPL positively with avolition-apathy.
+  source: Results, Subgroup Analysis, Negative Symptoms; Figure S7, bottom row
+  quote: In unmedicated FEP, strength and clustering coefficient were negatively correlated, and CPL
+    was positively correlated with anhedonia-asociality (ANA) and avolition-apathy (AVA) scales
+  statistics:
+  - about: unmedicated, strength and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.7
+    p: 0.0006
+  - about: unmedicated, clustering coefficient and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.7
+    p: 0.0004
+  - about: unmedicated, CPL and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.6
+    p: 0.0018
+  criterion: Shared pipeline, steps P1 to P4 and P8. Zero scores excluded. Reproduced when every correlation
+    listed under statistics has the printed sign, |r| > 0.5 and p < 0.05. Partially reproduced when
+    at least half of them do.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs8-gcp-ana-unmedicated
+  statement: In unmedicated FEP, GCP in all five states and total explained variance correlate negatively
+    with anhedonia-asociality.
+  source: Results, Subgroup Analysis, Negative Symptoms; Figure S8
+  quote: The same directional pattern was observed across most BNS for both connectivity-derived and
+    graph theory metrics, with particularly strong correlations for ANA and AVA
+  statistics:
+  - about: unmedicated, GCP of BNS 1 and ANA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.0052
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, GCP of BNS 2 and ANA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.0154
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, GCP of BNS 3 and ANA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.0138
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, GCP of BNS 4 and ANA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.7
+    p: 0.002
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, GCP of BNS 5 and ANA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.0118
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, total explained variance and ANA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.0054
+  criterion: Shared pipeline, steps P1 to P8. GCP of a state is its mean over the state's windows. All
+    five states are tested, so the result does not hang on their numbering. Correction over states applies
+    to GCP, not to total explained variance. Reproduced when every correlation listed under statistics
+    has the printed sign, |r| > 0.5 and p < 0.05. Partially reproduced when at least half of them do.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs9-gcp-ava-unmedicated
+  statement: In unmedicated FEP, GCP in all five states and total explained variance correlate negatively
+    with avolition-apathy.
+  source: Results, Subgroup Analysis, Negative Symptoms; Figure S9
+  quote: The same directional pattern was observed across most BNS for both connectivity-derived and
+    graph theory metrics, with particularly strong correlations for ANA and AVA
+  statistics:
+  - about: unmedicated, GCP of BNS 1 and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.005
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, GCP of BNS 2 and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.7
+    p: 0.0024
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, GCP of BNS 3 and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.0072
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, GCP of BNS 4 and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.0056
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, GCP of BNS 5 and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.5
+    p: 0.019
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, total explained variance and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.5
+    p: 0.0114
+  criterion: Shared pipeline, steps P1 to P8. GCP of a state is its mean over the state's windows. All
+    five states are tested, so the result does not hang on their numbering. Correction over states applies
+    to GCP, not to total explained variance. Reproduced when every correlation listed under statistics
+    has the printed sign, |r| > 0.5 and p < 0.05. Partially reproduced when at least half of them do.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs10-graph-ava-unmedicated
+  statement: In unmedicated FEP, mean strength and clustering coefficient of BNS 2, 3 and 4 correlate
+    negatively, and their CPL positively, with avolition-apathy.
+  source: Results, Subgroup Analysis, Negative Symptoms; Figure S10
+  quote: The same directional pattern was observed across most BNS for both connectivity-derived and
+    graph theory metrics, with particularly strong correlations for ANA and AVA
+  statistics:
+  - about: unmedicated, BNS 2, strength and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.013
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, BNS 2, clustering coefficient and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.6
+    p: 0.0162
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, BNS 2, CPL and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.6
+    p: 0.008
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, BNS 3, strength and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.7
+    p: 0.0034
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, BNS 3, clustering coefficient and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.7
+    p: 0.0028
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, BNS 3, CPL and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.7
+    p: 0.0028
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, BNS 4, strength and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.7
+    p: 0.0002
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, BNS 4, clustering coefficient and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = -0.7
+    p: 0.0014
+    corrected: maximum-statistic FWER across BNS
+  - about: unmedicated, BNS 4, CPL and AVA
+    test: Pearson correlation, permutation test, 10,000 permutations
+    statistic: r = 0.7
+    p: 0.0022
+    corrected: maximum-statistic FWER across BNS
+  criterion: Shared pipeline, steps P1 to P8, with states matched as in fig3-bns-topography. Reproduced
+    when every correlation listed under statistics has the printed sign, |r| > 0.5 and corrected p <
+    0.05. Partially reproduced when at least half of them do. The result without points beyond 1.5 IQR,
+    which a note under the figure mentions, is a variant.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig8a-graph-bns5-alogia
+  statement: In unmedicated FEP, graph metrics of BNS 5 correlate strongly with alogia.
+  source: Results, Subgroup Analysis, Negative Symptoms; Figure 8A
+  quote: graph theory metrics of BNS 5 showed strong correlations with alogia (ALO) and attention deficit
+    (ATT) in unmedicated FEP
+  statistics:
+  - test: Pearson correlation, permutation test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    corrected: maximum-statistic FWER across BNS
+    n: unmedicated FEP with an ALO score above zero (16, Table S2)
+  criterion: Shared pipeline, steps P1 to P8, with states matched as in fig3-bns-topography. The paper's
+    text does not say which graph metrics, nor their signs; Figure 8 was not available to this reader.
+    The three the Methods define are tested as state means, the form Figure S10 uses, and the signs
+    are those of the 'same directional pattern' the section describes (strength and clustering coefficient
+    negative, CPL positive). Reproduced when at least two of the three have |r| > 0.5 with corrected
+    p < 0.05 and those signs; partially reproduced when one does. SD and CV are shown as variants.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig8b-graph-bns5-attention
+  statement: In unmedicated FEP, graph metrics of BNS 5 correlate strongly with the SANS attention score.
+  source: Results, Subgroup Analysis, Negative Symptoms; Figure 8B
+  quote: graph theory metrics of BNS 5 showed strong correlations with alogia (ALO) and attention deficit
+    (ATT) in unmedicated FEP
+  statistics:
+  - test: Pearson correlation, permutation test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    corrected: maximum-statistic FWER across BNS
+    n: unmedicated FEP with an ATT score above zero (17, Table S2)
+  criterion: Shared pipeline, steps P1 to P8, with states matched as in fig3-bns-topography. The paper's
+    text does not say which graph metrics, nor their signs; Figure 8 was not available to this reader.
+    The three the Methods define are tested as state means, the form Figure S10 uses, and the signs
+    are those of the 'same directional pattern' the section describes (strength and clustering coefficient
+    negative, CPL positive). The group is (a) unmedicated FEP, as the Results and Discussion say, or
+    (b) medicated FEP, as the legend of Figure 8 can be read. Reproduced when, in one of these, at least
+    two of the three have |r| > 0.5 with corrected p < 0.05 and those signs; partially reproduced when
+    one does. The notes say which group matches.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: fig8b-temporal-bns4-attention
+  statement: In medicated FEP, temporal measures of BNS 4 correlate positively with the SANS attention
+    score.
+  source: Results, Subgroup Analysis, Negative Symptoms; Figure 8B
+  quote: In medicated FEP, temporal measures of BNS 4 were positively correlated with ATT
+  statistics:
+  - test: Pearson correlation, permutation test, 10,000 permutations
+    p: 0.05
+    p_relation: <
+    corrected: maximum-statistic FWER across BNS
+    n: medicated FEP with an ATT score above zero (40, Table S2)
+  criterion: Shared pipeline, steps P1 to P8, with states matched as in fig3-bns-topography. The text
+    does not say which temporal measures; the Methods name three, coverage, duration and occurrence,
+    and the plural means at least two. Reproduced when at least two have r > 0.5 with corrected p <
+    0.05; partially reproduced when one does.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: figs2-pca-dimensionality
+  statement: The 91 connectivity metrics are strongly interdependent, as five principal components explain
+    62% and ten explain 79% of their variance, and their effective dimensionality is 9.6.
+  source: Methods, Statistical Analysis, paragraph 6; Appendix 1; Figure S2
+  quote: The first 5 principal components explained 62%, and the first 10 explained 79% of the total
+    variance; the effective dimensionality of the metric space, estimated as the participation ratio
+    of the eigenvalue spectrum, was 9.6
+  expected:
+  - quantity: variance explained by 5 components
+    value: 62
+    tolerance: 6.2
+    unit: '%'
+  - quantity: variance explained by 10 components
+    value: 79
+    tolerance: 7.9
+    unit: '%'
+  - quantity: participation ratio
+    value: 9.6
+    tolerance: 0.96
+  criterion: Shared pipeline, steps P1 to P6, then PCA over the 138 people and the participation ratio
+    (sum of eigenvalues squared, over the sum of squared eigenvalues). The paper does not list the 91
+    metrics. 91 is 18 per state for five states plus total explained variance; the Methods name 16 per
+    state at most (mean, SD and CV of strength, clustering coefficient, CPL and GCP; explained variance,
+    coverage, duration, occurrence). The readings are (a) these 16 per state plus total explained variance,
+    81 in all; (b) the same with SD and CV of duration, 91 in all. Scaling is not stated either, so
+    each is run on (c) z-scored metrics, the usual choice for mixed units, and (d) unscaled ones. Reproduced
+    when all three values are within tolerance under one combination; partially reproduced when two
+    are.
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
