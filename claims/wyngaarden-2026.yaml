@@ -42,6 +42,9 @@
 # - The legend of Supplementary Figure 2 places the significant region "at lower behavioral
 #   motivation" and then describes it for higher motivation. The plotted region is at negative LL>N,
 #   which the paper defines as higher motivation, as the Results say.
+# - The Results sentence on LL>N slopes ends with "no relationship at moderate or higher levels", where
+#   "higher" can only mean more positive LL>N, as the first half of the sentence has the significant
+#   slope at high motivation.
 #
 # SHARED METHODS, cited by letter in the criteria.
 #
@@ -80,7 +83,8 @@
 #   derivatives. Nuisance: six motion parameters, first six aCompCor components, framewise
 #   displacement, and discrete cosine terms with a 128 s cutoff. The Methods do not name the HRF; the
 #   activation template uses FSL's double gamma for all regressors but N, which has the single gamma.
-#   Follow the template; double gamma for all seven is a variant.
+#   Follow the template; double gamma for all seven is a variant. The nPPI template has the double
+#   gamma for all seven, N included, and is followed for the connectivity model.
 #   Two runs are combined with a fixed-effects second level; with one run, its first-level z-stat
 #   is used (L2stats.sh, gen_zstats.sh, which lists 20 participants with two runs and 27 with one).
 #   Open detail: why a participant has one run is not stated. Readings are (F1) all runs passing S;
@@ -92,6 +96,13 @@
 #   Open detail: the probability threshold of the mask is not given and the file is not in the
 #   repository. Readings are the thresholds at which the atlas is distributed; each is run. The mask
 #   is drawn at y = 12 in Supplementary Figures 1 and 2 for comparison.
+#   Small Gain and Small Loss. gen_zstats.sh and extract_merged.sh do not extract the z-stats of SG and
+#   SL. In total_df_n46.xlsx (row 2 formulas) the SG value is the LG z-stat minus the z-stat of the
+#   contrast LG-SG, and the SL value is the LL z-stat minus the z-stat of LL-SL. A z-stat of a contrast
+#   is not a difference of z-stats, so these are not the responses to SG and SL. The Results say signal
+#   was extracted "across all trial types". Main result with each condition's own mean z-stat; the
+#   code's derived SG and SL values, which the printed values of Figure 3 and Supplementary Table 2
+#   appear to rest on, are a variant and must be shown.
 #   Contrasts on VS values: LG>N and LL>N are differences of the two conditions' mean z-stats, not
 #   the z-stat of a contrast (formulas in total_df_n46.xlsx; neither template has such a contrast).
 #   Activation HS>LS is the z-stat of the template's "Salience" contrast, weights LG 2, SG -1, LL 2,
@@ -241,8 +252,10 @@ claims:
     value: 0.55
     tolerance: 0.055
   criterion: Sample as in S, scores as in Q. The paper does not name the coefficient here; the code uses
-    Pearson's (pearsonr in H2.ipynb and Behave_pub.ipynb). Reproduced when r is within tolerance and
-    p < 0.05. Partially reproduced when r is positive with p < 0.05 and outside the tolerance.
+    Pearson's (pearsonr in H2.ipynb and Behave_pub.ipynb). The paper does not say over which participants
+    r was computed. Readings are (a) the sample as in S and (b) everyone with TEPS scores, as in H2.ipynb
+    (cell 2), which prints r squared = 0.283. Reproduced when r is within tolerance and p < 0.05 under
+    either. Partially reproduced when r is positive with p < 0.05 and outside the tolerance under both.
 - id: fig2c-motivation-not-correlated-with-traits
   statement: Behavioral motivation (HS>LS) is not correlated with anticipatory pleasure or with reward
     sensitivity.
@@ -349,7 +362,9 @@ claims:
     n: 46 participants, from the degrees of freedom
   data: with_inputs
   criterion: Sample as in S, activation model as in F, VS value per condition as in V, ANOVA as in A. Reproduced
-    when the effect of condition has p < 0.05. The F value is reported beside 30.84.
+    when the effect of condition has p < 0.05. The F value is reported beside 30.84. The result with
+    the code's derived Small Gain and Small Loss values (V) is shown as a variant, here and in the
+    claims on pairs, and the notes say whether it alone gives the printed effect.
 - id: fig3-vs-large-gain-highest
   statement: Ventral striatum activation is higher in anticipation of Large Gain than of Neutral, Small
     Loss and Large Loss.
@@ -648,3 +663,32 @@ claims:
     and LL>N, which the code's heatmap also sets against average RT, are reported as well. Reproduced
     when HS>LS has p of 0.05 or more; not reproduced when it is below. The paper prints no value; the
     heatmap in its code has r = 0.22 for HS>LS, 0.0 for LG>N and -0.1 for LL>N, none marked as significant.
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, V, and fig3-vs-condition-effect (with the three claims on pairs that use its values). The
+    file did not say that the code never extracts Small Gain and Small Loss z-stats and derives them
+    from the z-stat of LG-SG and LL-SL (gen_zstats.sh, extract_merged.sh, formulas in total_df_n46.xlsx).
+    Each condition's own z-stat stays the main result, as the Results describe it, and the derived
+    values are now a variant that must be shown.
+  - Header, F. The HRF was described from the activation template only. The nPPI template has the double
+    gamma for Neutral as well, which is now stated for the connectivity model.
+  - teps-subscales-correlated. The sample behind r = .55 is not stated in the paper and was fixed as
+    the final sample. Everyone with TEPS scores, as in H2.ipynb, is now a second reading.
+  - Header, inconsistencies. Added the unclear end of the Results sentence on LL>N slopes ("no relationship
+    at moderate or higher levels"). The claim suppfig2-dmn-vs-lln-slopes is unchanged and agrees with
+    the plot in Supplementary Figure 2.
+  - Confirmed, no change. The checker does not find nine p-values of rt-other-pairs-null and fig3-vs-other-incentives-similar
+    in the main text. All nine were read in Supplementary Tables 1 and 2 of the docx, with their t values.
+  - Confirmed, no change. The code details cited in the header and criteria were compared with the repository
+    at commit e546e42, and hold (templates, contrast weights, nPPI contrast order, models, printed
+    values, heatmap values, Johnson-Neyman code).
+  - Not settled. The 46 participants are not listed, and the paper gives 46 and 48.
+  - Not settled. The probability threshold of the ventral striatum mask is not given, and the mask file
+    is not in the repository.
+  - Not settled. The repository does not say how the old and new RT measures (V_beta and V_beta_new) differ.
+  - Not settled. Neither the paper nor the code gives the model that tests moderation by consummatory
+    pleasure; the three readings stand.
