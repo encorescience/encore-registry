@@ -66,5 +66,7 @@ The attempt record, with the reasons and the differences from the paper's method
 
 - `reproduce_hristova_2025.ipynb`: the analysis. It takes about eight minutes, most of it streaming
   the EEG.
+- `earlier_findings.ipynb`: written after the attempt, when it was compared with the earlier attempt on this
+  dandiset. It checks that attempt's findings on this version, in under a minute.
 - `grin2b.py`: loading the files, sleep and SWD measures, spectra, the statistical tests and the port
   of the lab's SWD detector. Other notebooks on this dandiset can import it.

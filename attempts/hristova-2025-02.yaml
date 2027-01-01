@@ -600,6 +600,41 @@ findings:
     by frequency gives (53 in the main analysis, at most 662 in the other runs) and nearest to that of
     log10 power over one number per animal. Question for the authors. Which average and which scale were
     used, and which Het is missing from Figure 4?
+- kind: other
+  about: data
+  found: on_prompt
+  statement: GRIN2B-228 (Het) has 2 SWDs in its two days, both on BL2, and neither follows a wake-NREM transition in the
+    six epochs before it. The dandiset's description says its animals are those the paper analysed, and the paper
+    says that all 15 Grin2b+/- rats had SWDs at these transitions. Nothing in the files explains the difference.
+  severity: minor
+  notebook: earlier_findings.ipynb
+  output: finding-228-transitions
+- kind: code_mismatch
+  found: on_prompt
+  statement: The Methods exclude SWD times from the sleep states, and the lab's scorer (AUTOMATIC-SLEEP-SCORER at commit
+    95b25fb) takes out only the epochs flagged at one point near their start, a median of 48% by animal of the epochs
+    that SWD events overlap. Wake depends on how SWD epochs are treated. With the stored scores, which keep them in their
+    state, Het have fewer wake bouts than WT (193.9 against 236.5 per day) and SWD time does not correlate with wake
+    time (R = -0.23, p = .41). With all overlapped epochs taken out Het have more bouts (576.4 against 266.7) and R
+    is -0.75, and with the flagged epochs taken out 595.5 against 246.6 and -0.70. Question for the authors. Which epochs
+    were taken out for Figures 3 and 5?
+  notebook: earlier_findings.ipynb
+  output: finding-scorer-swd-epochs
+- kind: paper_inconsistency
+  found: on_prompt
+  statement: Some statistics in the legend of Figure 5 do not fit each other. NREM time has T = -1.47 and R = -.13 with df
+    = 13, and that R gives T = -0.47. REM bouts have T = .704 and R = -.19, of opposite sign. REM bout duration and wake
+    bouts have the same T, R and p (.61, .17 and .55). In Figure 5A the effect of genotype has F = 1, df = 1 and p = .98,
+    where F = 1 gives p = .32.
+  notebook: earlier_findings.ipynb
+  output: finding-figure-5-statistics
+- kind: paper_inconsistency
+  found: on_prompt
+  statement: The legend of Figure 3 says that no net differences between genotypes were observed for wake and gives, in
+    the same sentence, an effect of genotype on wake of F = 7.14, p = .014. The Results say that Grin2b+/- rats spent
+    less time awake.
+  notebook: earlier_findings.ipynb
+  output: finding-figure-3-wake
 verifications:
 - date: 2027-01-01
   kind: agent
@@ -1101,3 +1136,171 @@ verifications:
     response: Rating kept. The finding now names the cells that show its other parts, and the cell on
       the whole days has a tag of its own. The archive still lists one published version, so `versions`
       is left out.
+reconciliation:
+  earlier: hristova-2025-01
+  date: 2027-01-01
+  blind: false
+  blind_note: The author's transcripts show it opening no record, entry, notebook, question, summary or transcript of
+    hristova-2025-01. The lines of tools/blind.sh audit are links in the protocol it was given, its own run's address,
+    a clone of a public code repository, and listings that show the name of summaries/hristova-2025-01.md, which it says
+    it did not open. It did read the opening comment of the claims file, which the earlier author wrote and the protocol
+    lets the new attempt keep. That comment gives two measured values of figs5b-transition-percent (36.3% under the first
+    rule, outside tolerance, and 22.9% under the corrected one, inside it) and the results of the earlier data check (17
+    rats with two WT, GRIN2B-132 without genotype, and SWD flags that cover about half of the epochs SWD events overlap).
+    The author disclosed this in its report, its record and its README. It saw no other earlier outcome or measured value.
+  findings:
+  - finding: 1
+    status: partly_fixed
+    now: 7
+    note: The version holds all 15 Het and 9 WT, where the draft had 14 Het, 2 WT and one rat without genotype. The
+      drug recordings, western blots, development measures and visual sleep scores are still missing, which finding 7
+      reports.
+  - finding: 2
+    status: fixed
+    note: In earlier_findings.ipynb GRIN2B-132 is a male WT, and all 24 files give a genotype and a sex.
+  - finding: 3
+    status: partly_fixed
+    now: 12
+    note: The description now says that the animals are those the paper analysed, 23 of them and GRIN2B-424, and the version
+      holds all 24. GRIN2B-228 is therefore one of the paper's 15 Het and still has 2 SWDs in two days, none at a wake-NREM
+      transition; the blind attempt gives this in its notes on fig5c-transition-swds and not as a finding.
+  - finding: 4
+    status: fixed
+    note: In earlier_findings.ipynb the description of sleep_states gives codes 0 to 2, the codes the files hold, and
+      says that the scores are those before SWD epochs are relabelled.
+  - finding: 5
+    status: fixed
+    note: The table is now swd_epochs with a true or false flag, and its description gives the scorer's rule, which the
+      flags follow in all 45 days (earlier_findings.ipynb). That the flags cover about half of the epochs SWD events
+      overlap is now as described.
+  - finding: 6
+    status: fixed
+    note: The table is now seizure_counts_by_zt_hour with a single described column of counts, equal to the events that
+      end in each hour in 1122 of 1128 hours. The other six are in GRIN2B-424, whose event times are on another clock
+      (finding 1).
+  - finding: 7
+    status: fixed
+    note: The description of sleep_state_power_spectra now gives the scorer's steps and the scale, log10 amplitude relative
+      to each frequency's 5th percentile, and says it is not a power spectral density. Finding 3 reports another problem
+      of the same table, the shifted scale of seven days.
+  - finding: 8
+    status: fixed
+    note: The offset is now -0.0065 V, which leaves a median of 1.5 to 2.1 mV in the samples read, and the descriptions
+      name 32767 as lost samples and mention the values outside 0 to 4095 (earlier_findings.ipynb). How much is lost
+      in each recording is still not given, which finding 6 reports.
+  - finding: 9
+    status: fixed
+    note: The assets summary and the version both have 24 files and 24 animals (earlier_findings.ipynb).
+  - finding: 10
+    status: still_present
+    now: 13
+    note: The scorer's repository is still at the same commit, and in earlier_findings.ipynb the wake bouts still reverse
+      and the correlation is still absent with the stored scores. The blind attempt gives these numbers in its notes
+      and deviations and not as a finding.
+  - finding: 11
+    status: still_present
+    now: 14
+    note: Not reported by the blind attempt. The legend's values are recomputed in earlier_findings.ipynb, where R = -.13
+      gives T = -0.47 and not -1.47, and F = 1 gives p = .32 and not .98.
+  - finding: 12
+    status: still_present
+    now: 15
+    note: Not reported by the blind attempt. The legend still denies a net difference in wake and gives F = 7.14, p =
+      .014, which agree with each other at df 1 and 22.
+  - finding: 13
+    status: fixed
+    note: The epochs table of all 24 files names the EEG and EMG channel used on each day (earlier_findings.ipynb). The
+      EEG channels are over M2 and not S1, which finding 2 reports, and the description of the stored spectra still says
+      that the channel is not recorded.
+  - finding: 14
+    status: still_present
+    now: 8
+    note: Finding 8 reports the missing band limits and adds the channel. The Welch segment length, the definition of a
+      bout and the exact rule for a transition are still not in the paper, and the two linked repositories, at the same
+      commits, hold no statistics or figure code; the blind attempt takes these choices from the claims file.
+  outcomes:
+  - claim: fig2b-swd-hourly
+    earlier: reproduced
+    cause: dataset_changed
+    note: The effect of hour decides it. This attempt's code on the earlier 16 animals gives the earlier p = 0.069 by type
+      II sums of squares, which the earlier code used, and on all 24 it gives p = .0002 by type II and .0484 by type III,
+      the type this attempt judged on. By type III alone the outcome is fragile, with p = .17 without GRIN2B-132 and
+      .27 without GRIN2B-424.
+    confidence: high
+  - claim: fig2c-swd-mean-duration
+    earlier: partially_reproduced
+    cause: dataset_changed
+    note: The draft had one WT with SWDs and this version has seven. This attempt's code gives p = .16 on the earlier 16
+      animals, as recorded then, and p = .0003 on all 24, with similar means (4.54 against 1.47 s, and 4.58 against
+      1.38 s).
+    supports: reproduced
+    confidence: high
+  - claim: disc-het-swd-minutes
+    earlier: partially_reproduced
+    cause: dataset_changed
+    note: The WT mean decides it. It was 1.37 min over two WT, one of them GRIN2B-240 with 2.75 min, and is 0.79 min over
+      nine, below the limit of 1 min. The Het mean is within tolerance in both (57.77 and 59.95 min).
+    supports: reproduced
+    confidence: high
+  - claim: fig2e-swd-delta-power
+    earlier: blocked
+    cause: dataset_changed
+    note: The draft had one WT with SWDs and the criterion needs two. In this version three WT have at least 5 usable SWD
+      epochs in the windows, so the test runs, and delta is not higher in Het (-0.010, Tukey p = 1.0).
+    confidence: high
+  - claim: fig3g-rem-bout-duration
+    earlier: partially_reproduced
+    cause: dataset_changed
+    note: This attempt's code gives W = 2, p = .067 on the earlier 16 animals, as recorded then, and W = 32, p = .035 on
+      all 24. It is p = .039 without GRIN2B-424 and .0042 without GRIN2B-132, and .064 only with the event times of 424
+      as stored, which are on another clock.
+    supports: reproduced
+    confidence: high
+  - claim: fig3h-nrem-bouts
+    earlier: partially_reproduced
+    cause: dataset_changed
+    note: The number of bouts decides it. This attempt's code gives p = .10 on the earlier 16 animals, as recorded then,
+      and p = .030 on all 24 (.023 without GRIN2B-424), and the duration has p < .05 in both. It is p = .064 only with
+      the event times of 424 as stored.
+    supports: reproduced
+    confidence: high
+  - claim: fig3i-wake-total
+    earlier: partially_reproduced
+    cause: dataset_changed
+    note: The difference is about the same, -110.8 min with two WT and -105.9 min with nine, and the Welch test gives p =
+      .35 and p = .0019. Both attempts take out every epoch an SWD overlaps, and the difference rests on that.
+    supports: reproduced
+    confidence: high
+  - claim: fig3i-wake-bouts
+    earlier: partially_reproduced
+    cause: dataset_changed
+    note: This attempt's code gives p = .067 for the number of bouts and .31 for their duration on the earlier 16 animals,
+      as recorded then, and p = .0001 and < .0001 on all 24. In both attempts the direction rests on SWD epochs ending
+      a wake bout.
+    supports: reproduced
+    confidence: high
+  - claim: fig4a-rem-spectrum
+    earlier: reproduced
+    cause: dataset_changed
+    note: The earlier attempt's spectral code, run on this version outside the entry, gives its recorded F = 3.30, p = .073
+      on the earlier 16 animals and F = 18.53, p < .0001 on all 24, so the added animals are enough to change it. The
+      codes differ too, in the raw windows read and the handling of lost samples, and this attempt's gives F = 5.62,
+      p = .021 on the same 16. Both use the channel and the baseline of the claims file, on which the outcome depends,
+      so neither outcome is settled.
+    confidence: medium
+  - claim: fig5a-het-more-nrem-swds
+    earlier: blocked
+    cause: dataset_changed
+    note: The draft had one WT with SWDs and the criterion needs two. This version has seven, and the share of SWDs in NREM
+      is 6.0% in Het and 0.7% in WT (Tukey p = .0085, interaction p = .00001).
+    supports: reproduced
+    confidence: high
+  protocol: The protocol changed from pilot-7 to pilot-21 and the changes caused none of the ten changed outcomes, since
+    the earlier record applies the same criteria as the present claims file and the added animals account for the differences. Pilot-12 made the
+    attempt blind, with a new entry and notebook, so the agreement of its numbers on the earlier 16 animals is an independent
+    check. Pilot-10 sends doubts about the claims file to a reader, which is why five questions are open. Pilot-9 asks for
+    every reading the paper allows, and this attempt shows each spectral outcome under 64 combinations. Pilot-8 (quotes
+    and statistics), pilot-13 (an hour per notebook) and pilot-14 (records by paper) changed nothing here. From docs/protocol.md,
+    findings now carry a severity (pilot-18), the code that shows them (pilot-19) and plots (pilot-21), and a check that
+    passed is not a finding (pilot-20). docs/pilot-notes.md has no section for pilot-11 or for any version after pilot-14,
+    so what pilot-11 and pilot-15 to pilot-17 changed is not known here.
