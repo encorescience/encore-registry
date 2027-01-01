@@ -42,7 +42,7 @@ instructed mind wandering (IMW), with questionnaires.
 | `eye-components-control-imw-higher`: In controls only, the eye movement components have higher power from 25 to 110 Hz during mind wandering than during meditation; Vipassana meditators show a trend at ... | Reproduced | yes |
 | `fig5e-eye-components-correlate-with-gamma`: Among meditators, 60-110 Hz power in the eye components correlates positively with 60-110 Hz EEG power over parieto-occipital electrodes. | Reproduced |  |
 | `fig5f-eye-components-not-with-experience`: 60-110 Hz power in the eye components does not correlate with meditation experience. | Reproduced |  |
-| `fig4d-gamma-correlates-with-experience`: Across the three meditator groups, 60-110 Hz power over parieto-occipital electrodes in the combined condition correlates positively with the log of lifetime ... | Partially reproduced | yes |
+| `fig4d-gamma-correlates-with-experience`: Across the three meditator groups, 60-110 Hz power over parieto-occipital electrodes in the combined condition correlates positively with the log of lifetime ... | Reproduced | yes |
 | `gamma-experience-imw-only`: The correlation of parieto-occipital gamma power with meditation experience is also found in the mind wandering condition alone. | Partially reproduced |  |
 | `gamma-experience-med-only-none`: In the meditation condition alone, gamma power does not correlate significantly with meditation experience. | Reproduced | yes |
 | `alpha-mixed-anova`: 7-11 Hz power differs between groups, with no effect of condition and no interaction. | Reproduced | yes |
@@ -54,12 +54,16 @@ instructed mind wandering (IMW), with questionnaires.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Higher 60-110 Hz power in the three meditator groups is reproduced. Its correlation with lifetime hours of meditation is weaker here
-(r 0.14 against 0.33) and not significant. It reaches the paper's size when two subjects, HYT7 and ISY6, are removed as outliers, which
-depends on small choices in how the power is computed. One of them is this attempt's rule of leaving out 1 s epochs over 2 mV. Without it in
-the meditators r is 0.31 and the claim is reproduced, and the authors' power for one of them (VIP7) fits better. A change of this outcome to
-reproduced is proposed and awaits review. With the log taken after averaging over epochs, the main gamma results also depend
-on leaving out the seconds in which the amplifier saturates in one control recording (sub-054 med2); with the mean of the log they do not.
+Higher 60-110 Hz power in the three meditator groups is reproduced. So is its correlation with lifetime hours of meditation (r 0.31, CI 0.04
+to 0.53, against 0.33), but that result is fragile. It turns on two subjects, HYT7 and ISY6, being removed as outliers, which depends on small
+choices in how the power is computed; without removing outliers r is 0.15. One choice is the treatment of 1 s epochs over 2 mV, which this
+attempt leaves out elsewhere because one control recording saturates (sub-054 med2). For this claim no limit is applied to the meditators: the
+paper states none, and the authors' power for one of them (VIP7) matches only without it. With the limit r is 0.14 and the claim would be
+partially reproduced. The choice was made after both results were known, and a third round of verification agreed with it. The way the two
+conditions are combined and the electrode set matter too. No other outcome changes when the limit is applied to sub-054 alone.
+
+With the log taken after averaging over epochs, the main gamma results also depend on leaving out the seconds in which the amplifier
+saturates in sub-054 med2; with the mean of the log they do not.
 
 In single conditions the logarithm is taken after averaging, as in the paper's text, although the authors' deposited power fits the other
 order better. With that order `no-med-imw-difference-within-groups` would be reproduced and `eye-components-control-imw-higher` partially

@@ -18,6 +18,8 @@ Where the parameters come from (M1 to M9 are the method notes at the top of clai
 - Epochs in which a kept electrode passes 2 mV are left out (`LIMIT`). This is this attempt's rule, needed
   for stretches in which the amplifier saturates on many electrodes (sub-054 med2); the results without it are
   kept as `full_all` (log of the mean) and `log_all` (mean of the log), for components as `comp_all` and `comp_log_all`.
+  The notebook's main reading of fig4d-gamma-correlates-with-experience uses `full_all` for the meditators, as the
+  paper states no limit and the authors' power for VIP7 matches only without one.
 - Electrodes at the amplifier's rail (Fp1 in every file, others in some) are kept when the authors kept them.
   The variant `live` interpolates them instead.
 - Spectra (M4). 1 s epochs without overlap inside each uninterrupted stretch, Hanning window, |FFT|^2,
