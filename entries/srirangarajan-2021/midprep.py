@@ -23,6 +23,8 @@ at the head of claims/srirangarajan-2021.yaml, which cites the paper.
   lie at least half inside the atlas region, with no regridding.
 - CSF and white matter signals: the paper does not say which VOIs; the template's own tissue maps above 0.95,
   eroded once, are used (a standard choice).
+- High-pass filter: the paper gives the cutoff and AFNI, not the program. `bandpass` is the filter of the main analysis and
+  `fourier_afni` that of 3dFourier, with which the notebook repeats every criterion.
 - Haemodynamic response: t^8.6 exp(-t/0.547), the single gamma function of Cohen (1997), which the Methods cite.
 """
 
@@ -52,6 +54,7 @@ VOX = 3.4                     # acquisition voxel, mm; group grid (O10)
 # claims share the alignment; the first seed gives the results, the other four show how much the draws matter.
 SEEDS = [(zlib.crc32(b"srirangarajan-2021/registration") + 1000 * k) % 2 ** 31 for k in range(5)]
 SEED_MAPS = ("first100_mean", "first100_sd", "first100_tsnr", "first100_tsnrd", "down_tsnr", "down_tsnrd", "z", "resid_sd")
+AFNI_MAPS = ("z_afni", "resid_sd_afni")          # the task model with the filter as 3dFourier applies it
 VOIS = ("nacc", "mpfc", "ains", "v1", "m1")
 
 TF = "https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009aAsym/tpl-MNI152NLin2009aAsym_res-1_"
@@ -306,8 +309,9 @@ def align_t1(files, sub, at, seeds=SEEDS):
 
     The T1 is corrected for bias and aligned with its whole head; that is then refined with the metric taken over the
     template's brain (3 voxels wider) only. The first version of this entry cut the T1 with the mask that the whole
-    head alignment gave, whose edge then held the fit in place: eleven subjects lay 2 to 3 mm off along z and sub-10 far
-    off. It was replaced after round 1 of the verification on the agreement of the images alone (registration_check)."""
+    head alignment gave, whose edge then held the fit in place: eleven subjects lay 2 to 4 mm off along z and sub-10 far
+    off. It was replaced after round 1 of the verification on the agreement of the images alone (registration_check, which
+    the notebook prints for both forms; `earlier_alignments`)."""
     im = nib.as_closest_canonical(nifti(get(files[f"{sub}/anat/{sub}_T1w.nii.gz"]["urls"][0])))
     t1, aff = two_mm(np.squeeze(im.get_fdata(dtype=np.float32)), im.affine)
     d, hdr = stream_bold(files[bold_name(sub, 1)]["urls"][0])
@@ -318,14 +322,42 @@ def align_images(t1, aff, ref, ref_aff, at, seeds=SEEDS):
     tpl, tpl_aff = two_mm(at["t1"], at["t1_affine"])
     br = two_mm(at["brain1"].astype(np.float32), at["t1_affine"])[0]
     wide = ndimage.binary_dilation(br > 0.5, iterations=3)
-    t1 = even(t1, aff)
+    raw, t1 = t1, even(t1, aff)
     head = register(tpl, tpl_aff, t1, aff, "Affine")
     tos = [register(tpl, tpl_aff, t1, aff, "Affine", wide, k, head, **FINE) for k in seeds]
     brain = resample(br, tpl_aff, t1.shape, aff, np.linalg.inv(tos[0])) > 0.5
     out = {"t1": t1, "affine": aff, "brain": brain, "mni2t1": tos[0], "ref": ref, "ref_affine": ref_aff}
     out["mni2ref"] = [to_t1(out, ref, ref_aff, k) @ m for k, m in zip(seeds, tos)]      # one per seed
     out["check"] = registration_check(out, tos, at)
+    out["check"]["earlier"] = earlier_alignments(out, raw, at, seeds)
     return out
+
+
+def earlier_alignments(t1, raw, at, seeds=SEEDS):
+    """The two earlier forms of the alignment, for the check only: no result of the entry uses them.
+
+    "round 1": the form the first verification round saw, under the first seed. The uncorrected T1 is cut with the mask that
+    the whole head fit gives and aligned to the template cut at the same edge; the T1 cut 2 voxels outside the brain is then
+    aligned to the MB1 mean image. It is scored on the same bias corrected T1 as the present form. "no rigid start": the
+    present form with the step from T1 to MB1 started without a rigid fit, under every seed."""
+    tpl, tpl_aff = two_mm(at["t1"], at["t1_affine"])
+    br = two_mm(at["brain1"].astype(np.float32), at["t1_affine"])[0]
+    wide, aff, k = ndimage.binary_dilation(br > 0.5, iterations=3), t1["affine"], seeds[0]
+    inside = lambda v, m: resample(v, tpl_aff, raw.shape, aff, np.linalg.inv(m)) > 0.5
+    first = register(tpl, tpl_aff, raw, aff, "Affine", seed=k)
+    to = register(np.where(wide, tpl, 0), tpl_aff, np.where(inside(wide.astype(np.float32), first), raw, 0), aff, "Affine", seed=k)
+    cut = np.where(ndimage.binary_dilation(inside(br, to), iterations=2), raw, 0)
+    step = register(cut, aff, t1["ref"], t1["ref_affine"], "Affine", seed=k)
+    old = registration_check({**t1, "mni2ref": [step @ to]}, [to], at)
+    g = mni_grid()[1]
+    pts = np.argwhere(at["voi"]["nacc"]) @ g[:3, :3].T + g[:3, 3]
+    far = lambda a, b: float(np.linalg.norm(pts @ (a - b)[:3, :3].T + (a - b)[:3, 3], axis=1).mean())
+    near = ndimage.binary_dilation(t1["brain"], iterations=2)
+    free = [register(t1["t1"], aff, t1["ref"], t1["ref_affine"], "Affine", near, k) for k in seeds]
+    size = [np.linalg.svd(m[:3, :3])[1] for m in free]
+    return {"round 1": {**old["rows"][0], "NAcc moved in T1 (mm)": far(to, t1["mni2t1"]), "NAcc moved in MB1 (mm)": far(step @ to, t1["mni2ref"][0])}, "round 1 t1": old["t1"],
+            "no rigid start": {"least scale": min(x.min() for x in size), "largest scale": max(x.max() for x in size),
+                               "NAcc between seeds (mm)": max(far(m @ t1["mni2t1"], free[0] @ t1["mni2t1"]) for m in free)}}
 
 
 CROP = ((40, 30, 26), np.array([[2.0, 0, 0, -39], [0, 2, 0, -19], [0, 0, 2, -31], [0, 0, 0, 1]]))     # 2 mm, about the NAcc
@@ -377,8 +409,8 @@ def mean_image(d):
 
 def to_t1(t1, vol, aff, seed=SEEDS[0], start=None):
     """Affine (12 parameters) from the T1 to a run's mean image, with the metric taken over the brain (2 voxels wider),
-    started from a rigid fit: both are images of one head. (The first version cut the T1 at that edge, and squeezed some
-    runs by up to 9% along z to fit it. Without the rigid start, some seeds stretched the brain by 10 to 30%.)"""
+    started from a rigid fit: both are images of one head. (The first version cut the T1 at that edge, and squeezed
+    some runs to fit it. Without the rigid start, some seeds stretch the brain by up to 30%; see `earlier_alignments`.)"""
     near = ndimage.binary_dilation(t1["brain"], iterations=2)
     if start is None:
         start = register(t1["t1"], t1["affine"], vol, aff, "Rigid", near, seed)
@@ -496,6 +528,27 @@ def bandpass(y, tr, lo=HIGHPASS, hi=None):
     return sfft.irfft(sfft.rfft(y, axis=0) * highpass_basis(n, tr, lo, hi).reshape((-1,) + (1,) * (y.ndim - 1)), n, axis=0)
 
 
+def _one35(n):
+    """The shortest length of at least n that is a power of two times at most one 3 and at most one 5, as 3dFourier pads to."""
+    return min(k * 2 ** a for k in (1, 3, 5, 15) for a in range(1, 16) if k * 2 ** a >= n)
+
+
+def fourier_afni(y, tr, lo=HIGHPASS, hi=None):
+    """The filter as AFNI's 3dFourier applies it (src/fourier_filter.c): the line through the first and last sample is taken
+    out, the series is padded with zeros, and a cutoff is rounded down to a Fourier bin, which is kept. For a run of this
+    dataset the padded length is 960 s, so 1/90 Hz becomes 10/960 = 0.0104 Hz. `bandpass` rounds up, to 10/872 = 0.0115 Hz."""
+    n = len(y)
+    m = _one35(n)
+    w = np.linspace(0, 1, n, dtype=y.dtype)
+    y = y - np.multiply.outer(1 - w, y[0]) - np.multiply.outer(w, y[-1])
+    k = np.arange(m // 2 + 1)
+    keep = (k >= int(lo * m * tr)) & ((k <= int(hi * m * tr)) if hi is not None else True)
+    return sfft.irfft(sfft.rfft(y, m, axis=0) * keep.reshape((-1,) + (1,) * (y.ndim - 1)), m, axis=0)[:n]
+
+
+FILTERS = {"bins": bandpass, "3dFourier": fourier_afni}
+
+
 def regressors(ev, n, tr):
     """The four contrast and two unit regressors of M8, in seconds from the first kept volume, sampled at each volume."""
     dt = 0.1
@@ -551,7 +604,10 @@ def _valid(a, b):
 
 
 def remlfit(Y, X):
-    """ARMA(1,1) GLS per voxel with (a, b) by REML over the 3dREMLfit grid, searched at step 0.2 and then 0.1."""
+    """ARMA(1,1) GLS per voxel with (a, b) by REML over the 3dREMLfit grid, searched at step 0.2 and then 0.1.
+
+    With a = -b the process is white noise for every a, so those grid points tie, and rounding decides which one the finer
+    search starts from. Single voxels near that line can so get another fit when only the order of the arithmetic changes."""
     V = Y.shape[1]
     best = np.full(V, -np.inf)
     ab = np.zeros((V, 2), int)               # in tenths
@@ -738,15 +794,17 @@ def process_run(url, sidecar, ev, mb, t1, at, threads=1, glm=True, keep=False, a
            "mni2epi_own": own, "mni2epi_seeds": chain, "covered": covered,
            "epi_grid": grid(mean), "nuisance": np.array(nuis)}
     if glm:
-        Y = bandpass(Y, tr).astype(np.float32)
-        tick("filter")
-        X = np.column_stack([regressors(ev, n, tr), P - P.mean(0), bandpass(np.array(nuis).T, tr)])
-        # a volume moved by more than 1 mm from the one before (O6, reading a) gets its own regressor
-        bad = np.flatnonzero(displacement(P) > 1)
-        X = np.column_stack([bandpass(X, tr), np.ones(n), np.linspace(-1, 1, n)] + [np.eye(n)[:, [b]] for b in bad])
-        f = remlfit(Y[:, ok], X)
         full = lambda x: np.where(ok, np.bincount(np.flatnonzero(ok), x, len(ok)), 0)
-        df = n - X.shape[1]
+        def fit(filt):
+            X = np.column_stack([regressors(ev, n, tr), P - P.mean(0), filt(np.array(nuis).T, tr)])
+            # a volume moved by more than 1 mm from the one before (O6, reading a) gets its own regressor
+            bad = np.flatnonzero(displacement(P) > 1)
+            X = np.column_stack([filt(X, tr), np.ones(n), np.linspace(-1, 1, n)] + [np.eye(n)[:, [b]] for b in bad])
+            return remlfit(filt(Y, tr).astype(np.float32)[:, ok], X), n - X.shape[1]
+        if not as_listed:
+            f, df = fit(fourier_afni)
+            maps["z_afni"], maps["resid_sd_afni"] = full(t_to_z(f["coef"] / f["se"], df)), full(f["resid_sd"])
+        f, df = fit(bandpass)
         maps["coef"], maps["se"], maps["resid_sd"] = full(f["coef"]), full(f["se"]), full(f["resid_sd"])
         maps["z"] = full(t_to_z(f["coef"] / f["se"], df))
         # the same with the frequencies taken out by the high-pass filter counted as lost degrees of freedom
@@ -756,7 +814,7 @@ def process_run(url, sidecar, ev, mb, t1, at, threads=1, glm=True, keep=False, a
         out["ab"] = np.array([np.mean(f["ab"][:, 0]), np.mean(f["ab"][:, 1]), np.mean(f["ab"][:, 0] >= 0.8)])
         tick("glm")
     out["maps"] = {k: grid(x) for k, x in maps.items()}
-    out["maps_seeds"] = [out["maps"]] + [{k: grid(maps[k], i) for k in SEED_MAPS if k in maps} for i in range(1, len(Wn))]
+    out["maps_seeds"] = [out["maps"]] + [{k: grid(maps[k], i) for k in (*SEED_MAPS, *AFNI_MAPS) if k in maps} for i in range(1, len(Wn))]
     out["maps_own"] = {k: np.where(own_covers, W_all @ maps[k].astype(np.float32), np.nan).astype(np.float32) for k in SEED_MAPS if k in maps}
     import resource
     info["peak_gb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6

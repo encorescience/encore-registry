@@ -78,12 +78,13 @@ def test(df, y, terms, drop, order="number"):
 
 # --- VOI time courses --------------------------------------------------------------------------------
 
-def courses(runs, voi, lowpass=None, censor="enorm", outlier="run"):
+def courses(runs, voi, lowpass=None, censor="enorm", outlier="run", highpass=mp.HIGHPASS, filt="bins"):
     """Filtered VOI time course of every run, with excluded values as NaN. censor: O6, 'enorm' (a) or 'translation'
-    (b). outlier: O5, 'run' (a), 'all' (b, over the subjects of a protocol), or None."""
+    (b). outlier: O5, 'run' (a), 'all' (b, over the subjects of a protocol), or None. highpass: the cutoff of M1, or 0 for none (a variant).
+    filt: how the filter is made (midprep.FILTERS)."""
     y = {}
     for k, r in runs.items():
-        x = mp.bandpass(np.asarray(r["voi"][voi], float), mp.TR[k[1]], hi=lowpass)
+        x = mp.FILTERS[filt](np.asarray(r["voi"][voi], float), mp.TR[k[1]], lo=highpass, hi=lowpass)
         P = r["motion"]
         move = mp.displacement(P) if censor == "enorm" else np.r_[0, np.abs(np.diff(P[:, 3:], axis=0)).max(1)]
         x[move > 1] = np.nan
@@ -200,9 +201,12 @@ def at_seed(runs, i):
     return {k: {**r, "voi": r["voi_seeds"][i], "maps": r["maps_seeds"][i]} for k, r in runs.items()}
 
 
-def judge(runs, ev, order, at, seed_of):
+def judge(runs, ev, order, at, seed_of, filt="bins"):
     """Each claim's outcome by its criterion, with the numbers that decide it. Found effects: reproduced when one
-    combination of readings holds; claims of absence: the first reading. Assumptions as stated in the notebook."""
+    combination of readings holds; claims of absence: the first reading. Assumptions as stated in the notebook. The two
+    mediation claims are judged on their first readings with order as a number (O4 a), as the authors' table settles that
+    coding; the notebook shows every other combination with the claim. filt: how the VOI time courses are filtered."""
+    summary = lambda *a, **kw: globals()["summary"](*a, filt=filt, **kw)
     R, P, N = "reproduced", "partially_reproduced", "not_reproduced"
     T, out = ["mb", "order"], {}
     first = {v: summary(runs, ev, order, v) for v in mp.VOIS}
@@ -246,7 +250,7 @@ def judge(runs, ev, order, at, seed_of):
     from scipy import signal
     pk = {}
     for mb in (4, 8):
-        X = mp.bandpass(np.stack([np.asarray(r["voi"]["nacc"], float) for k, r in sorted(runs.items()) if k[1] == mb], 1), mp.TR[mb])
+        X = mp.FILTERS[filt](np.stack([np.asarray(r["voi"]["nacc"], float) for k, r in sorted(runs.items()) if k[1] == mb], 1), mp.TR[mb])
         f, w = signal.periodogram(X, 1 / mp.TR[mb], axis=0)
         pk[f"peak MB{mb} (Hz)"] = f[f > 0.2][w.mean(1)[f > 0.2].argmax()]
     n = sum(0.7 <= x <= 1 for x in pk.values())
