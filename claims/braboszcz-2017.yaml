@@ -48,7 +48,8 @@
 #    electrodes were (a) interpolated or (b) left missing.
 # M4 Spectra. 1 s epochs without overlap, Hanning window, FFT, squared amplitude, 10*log10, per
 #    channel and condition (Data processing, last paragraph). Statistics are on the log power
-#    (Statistics, paragraph 2). The region around 50 Hz is excluded (Figure 3 legend). Open: the log
+#    (Statistics, paragraph 2). The region around 50 Hz is excluded (Figure 3 legend); its
+#    bounds are not stated, and the image blanks about 47 to 53 Hz. Open: the log
 #    of the mean over epochs, or the mean of the log; the first is the order of the paper's text
 #    (log last), the second is a variant.
 # M5 Median band power. "Median 60-110 Hz gamma power over the frontal and parieto-occipital
@@ -56,7 +57,8 @@
 #    Parieto-occipital electrodes, never listed: (a) the electrodes that differ from controls in Fig
 #    4A, which the correlation section gives as the reason for its choice. Read off the image, those
 #    marked in all three maps are CP1, CPz, P7, P5, P3, P1, Pz, P2, P10, PO7, PO3, POz, PO4, PO8, O1,
-#    Oz, O2 and Iz; (b) every P, PO, O and Iz electrode of the 64-channel cap; (c) PO and O only.
+#    Oz and O2 (Iz is marked for HYT and VIP; for ISY it carries a small dot with a stray square
+#    beside it, so its mark is unclear); (b) every P, PO, O and Iz electrode of the 64-channel cap; (c) PO and O only.
 #    Frontal electrodes, never listed: (a) Fp, AF and F; (b) the same with FC.
 #    Order of averaging: (i) one median over all electrode and frequency bins; (ii) mean over the
 #    band at each electrode, then the median over electrodes.
@@ -85,12 +87,20 @@
 # values are printed to one digit, so they are recorded under statistics and the criteria rest on
 # significance. Significance is p < 0.05 unless the criterion says otherwise.
 #
+# Tolerances. Means in Tables 1 and 2 get 10% of the value. The printed SDs are the spread between
+# subjects, not the uncertainty of the mean, and would admit almost any value (15475 +/- 12748
+# hours), so they are not used. Correlations use the paper's confidence interval.
+#
 # Inconsistencies in the paper. Table 2's columns are headed Habitual and Exp. for all four measures,
 # but the text gives the thought density values as after MED and after IMW; the relaxation and
 # hindrance columns fit MED and IMW as well. The gamma over low frequency ratio is given as 60-110 Hz
 # and as 60-100 Hz. The boxplot script titles the gamma plot "during meditation", the Fig 4C legend
 # says combined MED and IMW. Parieto-occipital values in Fig 4D reach about 43 dB, above the
-# largest value in Fig 4C (about 40), though both are said to show the same measure.
+# largest value in Fig 4C (about 40), though both are said to show the same measure. The depth scale is
+# 1 to 10 in the Methods and 0 to 10 in the Results. The Discussion (Psychometric data, paragraph 2)
+# says HYT scored lower on relaxation after meditation than after mind wandering, while the Results
+# report no significant difference. The Abstract and Discussion give HYT a state-related 10-11 Hz
+# decrease, while the Results and Discussion say no state effect was found.
 schema_version: 2
 paper: doi:10.1371/journal.pone.0170647
 claims:
@@ -156,8 +166,8 @@ claims:
   criterion: Subjects as in M1; lifetime hours as estimated from the subjects' reports of daily
     practice and retreats (Participants). Rank-sum tests (M9). Reproduced when VIP and HYT each exceed
     ISY at p < 0.05, HYT and VIP do not differ at p < 0.05, and the means are within tolerance;
-    partially reproduced when the tests hold but a mean does not, or when one of the two differences
-    from ISY holds.
+    partially reproduced when the tests hold but a mean does not, when one of the two differences
+    from ISY holds, or when both hold but HYT and VIP also differ.
 - id: table2-depth-ratings
   statement: After the meditation block meditators rated their depth of meditation at 6.3 (HYT), 7.5
     (ISY) and 6.0 (VIP) on the 10-point scale, against habitual ratings of 6.9, 7.0 and 5.1.
@@ -222,7 +232,7 @@ claims:
     n: 16 subjects per group
   criterion: Rank-sum tests (M9) on the habitual depth rating. Reproduced when ISY and HYT each exceed
     VIP at p < 0.05 and ISY and HYT do not differ; partially reproduced when one of the two
-    differences from VIP holds.
+    differences from VIP holds, or both do but ISY and HYT also differ.
 - id: experiment-depth-isha-over-vipassana
   statement: After the meditation block the Isha Shoonya group reported deeper meditation than the
     Vipassana group, and no other pair of meditator groups differed.
@@ -321,7 +331,11 @@ claims:
     (Psychometric data collection). The paper does not say how items are combined. The readings are
     (a) the sum of a subject's items, which suits Table 2's means of 10 to 13 on a 1 to 4 scale, and
     (b) all items of all subjects pooled as separate pairs, which would suit p-values as small as
-    these with 16 subjects. Reproduced when ISY and VIP are higher after meditation at p < 0.05 and
+    these with 16 subjects. The coding is open too, since the hindrance means of 4.2 with an SD of 4.5
+    in Table 2 suit sums only if items are counted from 0 and not from the stated 1; an offset does not
+    change a signed-rank or rank-sum test. Table 2's relaxation means (first column, then second) are CTR
+    10 and 10, HYT 10 and 11, ISY 13 and 11, VIP 12 and 10, given for comparison only, as the columns
+    are headed Habitual and Exp. Reproduced when ISY and VIP are higher after meditation at p < 0.05 and
     HYT and CTR do not differ; partially reproduced when one of ISY and VIP shows the effect, or both
     do and HYT or CTR also differs.
 - id: relaxation-between-groups
@@ -385,7 +399,9 @@ claims:
   criterion: Signed-rank test within each group (M9) on the hindrance score, with the two readings of a
     score given in relaxation-higher-after-meditation. Reproduced when VIP and ISY are lower and HYT
     higher after meditation at p < 0.05 and CTR does not differ; partially reproduced when two of the
-    three effects hold.
+    three effects hold, or all three do but CTR also differs. Table 2's hindrance means (first column,
+    then second) are CTR 7.8 and 7.7, HYT 13 and 10, ISY 4.2 and 9.0, VIP 5.4 and 9, given for
+    comparison only.
 - id: himalayan-drowsiness-mind-wandering
   statement: Himalayan yoga meditators scored higher on the drowsiness and mind-wandering items after
     meditation than after mind wandering, and after meditation scored higher on them than all other
@@ -415,8 +431,9 @@ claims:
     without the region around 50 Hz. Permutation tests at each frequency as in M6. The paper does not
     say which groups are compared. The readings are (a) any of the six pairs of groups; (b) each
     meditator group against controls for gamma and VIP against the others for alpha, as in its later
-    tests. Figure 3 shows Oz, so the result is read at Oz. Reproduced when more than half of the 1 Hz
-    bins in each of the two ranges are significant; partially reproduced when this holds for one
+    tests. Figure 3 shows Oz, so the result is read at Oz. The paper shades both ranges whole and states
+    no rule for a range, so half of its bins is this file's dividing line. Reproduced when more than half
+    of the 1 Hz bins in each of the two ranges are significant; partially reproduced when this holds for one
     range. The significant bins outside the two ranges are reported.
 - id: no-med-imw-difference-within-groups
   statement: Within groups, EEG power did not differ significantly between the meditation and mind
@@ -426,7 +443,9 @@ claims:
     instructed mind-wandering periods
   criterion: A claim of absence, on the paper's test, the paired permutation t-test with cluster
     correction over electrodes (M6), MED against IMW in each of the four groups, for 60-110 Hz and 7-11
-    Hz power (M1 to M4). Reproduced when no cluster has p < 0.05 in any group and band; not reproduced
+    Hz power (M1 to M4). The sentence names no band; these two are the ranges of interest the same
+    section defines, and the Discussion repeats the result for gamma in every group (Gamma activity as a
+    trait effect, paragraph 1) and for alpha in VIP. Reproduced when no cluster has p < 0.05 in any group and band; not reproduced
     when one does. The largest difference per group is reported. A test at every frequency from 2 to
     110 Hz is shown as a variant. The abstract's lower 10-11 Hz power in HYT is judged apart, in
     himalayan-lower-high-alpha.
@@ -676,6 +695,7 @@ claims:
     corrected: Bonferroni
     n: 16 subjects per group
   criterion: M1 to M4, MED and IMW apart; two-tailed t-test, Bonferroni corrected. Open, with readings.
+    Power in a band, not named, (a) mean or (b) median over its bins, as in M6.
     Band, (a) 60-110 Hz as the ratio is defined, (b) 60-100 Hz as the result is worded. Ratio, (a) of
     linear power, (b) of power in dB. Electrodes, not named, (a) all 64, (b) the parieto-occipital set
     of M5. Test, 15 degrees of freedom for two groups of 16 means (a) a paired test over matched
@@ -714,8 +734,8 @@ claims:
     components
   criterion: A claim of absence. Components from the ICA of M3, picked by eye for temporal muscle and
     clustered over subjects by scalp map correlation with the Corrmap plugin; the paper's cluster has 30
-    components (18 right, 12 left) from 24 subjects. Spectra as in M4, left and right pooled (Figure
-    5D). The component choice and the Corrmap threshold are not given, and the test is not named; the
+    components (18 right, 12 left) from 24 subjects. Spectra as in M4, left and right pooled, groups
+    compared in MED (Figure 5D). The component choice and the Corrmap threshold are not given, and the test is not named; the
     permutation t-tests of M6, without electrodes to cluster over, are the paper's default for EEG
     data. Open is whether the test is made (a) at each frequency or (b) on the median 60-110 Hz power.
     Reproduced when neither groups nor MED against IMW differ at p < 0.05 after correction; not
@@ -937,7 +957,8 @@ claims:
   criterion: M1 to M4, MED only, 7-11 Hz; the unpaired test of M6 for VIP against each other group. Reproduced
     when in all three contrasts a cluster with higher power in VIP has p < 0.05 and covers all 64
     electrodes; partially reproduced when all three are significant but not at every electrode, or one or
-    two are significant. Whether the paper's stricter levels (0.01, and 0.005 for HYT) are met is reported.
+    two are significant. Whether the paper's stricter levels (0.01, and 0.005 for HYT) are met is reported, with the electrodes at p < 0.01, the
+    level of the dots in Figure 6A.
 - id: fig6b-alpha-distribution
   statement: During meditation all but three Vipassana meditators have higher median 7-11 Hz power than most of
     the participants in the other groups.
@@ -956,7 +977,8 @@ claims:
     smallest usable tolerance).
 - id: vipassana-alpha-mind-wandering
   statement: During mind wandering too the Vipassana group has higher 7-11 Hz power than each other group, mainly
-    at frontal and central sites against controls and Isha Shoonya and at all sites against Himalayan yoga.
+    at frontal and fronto-central sites against controls, at frontal and central sites against Isha
+    Shoonya, and at all sites against Himalayan yoga.
   source: Results, Alpha frequency band activity, paragraph 2
   quote: During the instructed mind-wandering period, we observed higher 7–11 Hz power in the Vipassana group
     compared to the control group ... mainly at frontal and fronto-central electrodes sites ... the Isha
@@ -971,7 +993,8 @@ claims:
     n: 16 subjects per group
   criterion: M1 to M4, IMW only, 7-11 Hz; the unpaired test of M6 for VIP against each other group. Reproduced
     when all three contrasts have a cluster with higher power in VIP at p < 0.05, including frontal (Fp, AF,
-    F or FC) electrodes against CTR and ISY and all electrodes against HYT; partially reproduced when all
+    F or FC) electrodes against CTR, frontal and central (C) electrodes against ISY, and all electrodes
+    against HYT; partially reproduced when all
     three are significant with another extent, or one or two are significant.
 - id: vipassana-alpha-no-state-effect
   statement: In the Vipassana group alpha power does not differ between meditation and mind wandering.
@@ -992,3 +1015,49 @@ claims:
     the Himalayan yoga group during meditation only"). 10-11 Hz power (M1 to M4) with the permutation tests
     of M6, paired for (a) and (b) and unpaired for (c). Reproduced when a cluster of lower power in HYT during
     meditation has p < 0.05, in (c) against each of the other groups.
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the images of Figures 3 to 6 at the publisher's site and the two R
+    scripts on Zenodo (checksums as stated). No data file of the dataset or of Zenodo was opened.
+  - Opening comment, M5, Iz was listed as marked in all three maps of Figure 4A; the ISY map does not
+    clearly mark it, so it is out of the list and the doubt is stated.
+  - Opening comment, M4, the bounds of the excluded region around 50 Hz were not named as open; added,
+    with the range blanked in Figure 3.
+  - Opening comment, tolerances, the 10% used for means printed with an SD had no reason; added.
+  - Opening comment, inconsistencies, added the two depth scales, the Discussion's lower HYT relaxation
+    against the Results, and the HYT 10-11 Hz decrease against the absence of state effects.
+  - table1-meditation-experience, habitual-depth-between-groups and hindrance-within-groups, the case where
+    the effects hold but the stated absence fails had no outcome; now partially reproduced.
+  - relaxation-higher-after-meditation and hindrance-within-groups, Table 2's means were not given; added for
+    comparison only, because the column headings conflict with the text. The item coding is named as open.
+  - fig3-bands-differ-in-meditation, the rule of half the bins is not in the paper; now marked as this
+    file's choice.
+  - no-med-imw-difference-within-groups, the choice of the two bands had no source; the passages that
+    support it are cited.
+  - gamma-low-ratio-hyt-over-ctr, how power is summarised within a band is not stated and was not named as
+    open; added, with readings. The two claims that depend on it take the same readings.
+  - fig5d-muscle-components-no-difference, the group comparison is for meditation in the legend of Figure
+    5D; added.
+  - fig6a-vipassana-alpha-meditation, the dots of Figure 6A are at p < 0.01 by its legend; added to what is
+    reported.
+  - vipassana-alpha-mind-wandering, the statement gave central sites for the contrast with controls, where
+    the paper says fronto-central; corrected, and the criterion now asks for central electrodes against ISY.
+  - Not settled, M1, the paper does not list the 64 subjects or the matching rule, and every claim on
+    groups rests on them.
+  - Not settled, M3, the electrodes and components removed by eye are not listed, so an automatic stand-in
+    is an assumption.
+  - Not settled, M5, neither electrode set is listed; the readings of the frontal set are this file's.
+  - Not settled, several dividing lines are this file's and not the paper's, namely p up to 0.10 for a trend
+    (depth-not-different-from-habitual, gamma-imw-trend), half of the electrode set
+    (fig4a-gamma-trait-topography) and half of the controls for "most" (fig4c-gamma-distribution).
+  - Not settled, gamma-low-ratio-hyt-over-ctr, 15 degrees of freedom does not fit an unpaired test of two
+    groups of 16; both readings stay.
+  - Not settled, himalayan-lower-high-alpha, no test of it is in the Results, so its comparison stays open.
+  - Not checked, the opening comment's account of the archive's four blocks, which is not from the paper.
+  - No claim was added. The remark that the gamma difference is larger at medial frontal and occipital than
+    at temporal sites (Analysis of muscular and ocular artifactual activity, last paragraph) has no test
+    and no claim of its own.
