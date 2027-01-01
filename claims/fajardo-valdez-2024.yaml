@@ -33,7 +33,8 @@
 #
 # SAMPLES. Neuropsychology (Figure 2) n = 53, 28 TLE and 25 controls (response to reviewers, point
 # 5). Resting state with neuropsychology n = 46, 21 TLE (12 left, 9 right) and 25 controls. Task
-# fMRI n = 62, 29 TLE and 33 controls. Task fMRI with neuropsychology n = 49 (S2 Fig B).
+# fMRI n = 62, 29 TLE and 33 controls. Task fMRI with neuropsychology n = 49 (S2 Fig B); the r and p
+# printed in Figure 6B imply 26 TLE and 23 controls (inferred, not stated).
 # S1 Fig shows who is in each. Its two legend labels are exchanged: only if teal means
 # included do the rows count 53, 46, 62 and 49. Read so, the participants left out are
 # - neuropsychology (13): 00373 04001 04004 04005 04009 04015 04018 04027 04028 04169 29073 32907 35232
@@ -115,6 +116,9 @@
 # - The Figure 6B legend speaks of three memory indices; S5 Fig B shows two, AMI and DMI.
 # - SCA text describes the contralateral hippocampus; Figure 6C and the repository show the
 #   ipsilateral hippocampus as seed.
+# - The Figure 4 legend gives the coloured cells as "p < 0.05"; Methods set the threshold at 0.0055.
+# - The repository's count map for Figure 6B (zstat_maps/fig6B/sum_ancovas.nii.gz) reaches 3, as the
+#   legend's three indices would give, but holds maps for AMI and DMI only.
 #
 # THE 53 GLM PAIRS of S4C Fig (n = 46), with r; they match the coloured cells of Figure 4A.
 # AMI: C.HIPP-I.HIPP 0.46, C.INS-C.FP 0.41, C.MTG-I.MTG 0.41, I.HIPP-C.INS -0.37, I.HIPP-C.SMG -0.41,
@@ -145,7 +149,9 @@
 # partially reproduced, the count is this file's rule for judging, fixed before any analysis; the
 # method being judged is the paper's.
 #
-# NOT CLAIMED: the covariate-adjusted score models of S4E Fig (the text states no finding from
+# NOT CLAIMED: the within-group variability of TLE scores (Abstract; Discussion, paragraph 1), for
+# which Results give no measure; the lack of correlation between reaction time and WMI, printed only in
+# Figure 5A (r = -0.14, p = 0.53 in controls; r = 0.13, p = 0.62 in TLE); the covariate-adjusted score models of S4E Fig (the text states no finding from
 # them) and the Discussion's interpretations (compensation, comparison with earlier reports).
 schema_version: 2
 paper: doi:10.1371/journal.pone.0295142
@@ -175,7 +181,9 @@ claims:
     Partially reproduced when all nine are lower and at least five of the eight survive correction.
     The p-values printed in Figure 2 are shown beside the result: AMI 0.0058, WMI 0.00372, VWMI
     0.0502, VMI 0.0167, VCI 0.00782, PS 0.0417, PR 0.0162, IMI 0.0162, DMI 0.00465. That they are
-    already corrected is inferred from VWMI, which fails at 0.0502.
+    already corrected is inferred from VWMI, which fails at 0.0502. PR and IMI share one value, as
+    a step-wise adjustment (Holm, Benjamini-Hochberg) often gives and a plain Bonferroni seldom does;
+    the text says Bonferroni, which is the test judged, and Holm is shown as a variant.
 - id: fig2-controls-at-norm
   statement: >-
     Controls obtain average scores according to the population norm, while the group means of TLE
@@ -286,8 +294,8 @@ claims:
     five of Figure 3A: PCG-I.INS, PCG-C.INS, PCG-C.SMG, I.INS-C.INS and I.INS-C.SMG.
 - id: fig3-nbs-dmn-tpn-anticorrelation-lost
   statement: >-
-    Controls show the typical anticorrelation between DMN and TPN, and TLE patients do not show it
-    to the same degree, in a sub-network that involves the ipsilateral hippocampus and middle
+    Controls show the typical anticorrelation between DMN and TPN, and TLE patients do not show such
+    divergent activity, in a sub-network that involves the ipsilateral hippocampus and middle
     temporal gyrus.
   source: Results, Network analysis, paragraph 1; Figure 3A, 3B and 3E (third component)
   quote: >-
@@ -304,7 +312,8 @@ claims:
     As fig3-nbs-dmn-decrease, with the same readings, for controls < patients (Methods test both
     directions). Reproduced when a significant component of DMN-TPN edges includes I.HIPP and I.MTG,
     and over its edges the mean FC of controls is below zero and that of TLE patients is closer to
-    zero or above it. Partially reproduced when the component is significant with that pattern but
+    zero or above it (Discussion, paragraph 1, "a less marked decoupling"; Figure 3E, where most TLE
+    medians are still below zero). Partially reproduced when the component is significant with that pattern but
     lacks one of the two nodes. The edges found are shown beside the 14 of Figure 3A and the 15 of
     Figure 3E.
 - id: fig3-edges-fdr
@@ -348,9 +357,10 @@ claims:
     hippocampal sclerosis; with ipsilateral and contralateral hippocampal volume; with onset years and
     sclerosis; and with onset years and both volumes. Three details are open. (1) The onset value given to controls.
     Readings are (a) zero and (b) the participant's age; leaving controls out would remove the
-    group term. (2) Onset means age at onset in Methods and "TLE Onset Years" in S3 Fig. Readings
-    are (a) age at onset and (b) years since onset, as the Discussion's "duration of illness"
-    allows. (3) How volumes were measured and normalised is not said; values supplied with the
+    group term. (2) The onset covariate is "age at diagnosis" in Methods for this analysis, "age at
+    seizure onset" in Results and "TLE Onset Years" in S3 Fig. Readings are (a) age at onset or
+    diagnosis, whichever the dataset gives, and (b) years since onset, as the Discussion's "duration
+    of illness" allows. (3) How volumes were measured and normalised is not said; values supplied with the
     dataset are used. Reproduced when nine edges, within tolerance, pass in all seven models and, in
     the six with covariates, no edge passes FDR over 210 edges and no NBS component is significant.
     Partially reproduced when only one of these two parts holds. Which edges pass is listed; S3
@@ -552,6 +562,27 @@ claims:
     the ANCOVA at p < 0.0055, with the two FC scales as readings. Reproduced when both interactions
     pass and both TLE coefficients are within tolerance. Partially reproduced when both TLE
     correlations are negative with p < 0.05 but another part fails.
+- id: ps-negative-fc-pairs-in-tle
+  statement: >-
+    In TLE patients, higher connectivity between the ipsilateral posterior parietal lobule and the
+    ipsilateral supramarginal gyrus, and between the ipsilateral precentral gyrus and the ipsilateral
+    frontal pole, also goes with lower processing speed.
+  source: Discussion, paragraph 3; Figure 4B; S4D Fig
+  quote: >-
+    this negative effect was also seen for the increased connectivity between ipsilateral posterior
+    parietal lobule and ipsilateral supramarginal gyrus, and ipsilateral precentral gyrus and
+    ipsilateral frontal pole
+  expected:
+  - quantity: Pearson r, I.PPL-I.SMG connectivity and PS, TLE patients (S4D Fig)
+    value: -0.57
+    tolerance: 0.057
+  - quantity: Pearson r, I.PrG-I.FP connectivity and PS, TLE patients (S4D Fig)
+    value: -0.46
+    tolerance: 0.046
+  criterion: >-
+    As pcc-cpos-fc-negative-in-tle, with the same readings, for these two edges and PS. Reproduced
+    when both interactions pass p < 0.0055 and both TLE coefficients are within tolerance. Partially
+    reproduced when both TLE correlations are negative with p < 0.05 but another part fails.
 - id: accuracy-no-group-difference
   statement: Controls and TLE patients do not differ in the number of correct responses in Sternberg's task.
   source: Results, Sternberg's memory task, Behavioral paradigm; Figure 5A
@@ -590,7 +621,8 @@ claims:
   criterion: >-
     Correlation over participants of both groups between correct responses over the 12 trials and WMI.
     The coefficient is called r; Pearson is the paper's coefficient elsewhere (Figure 4 legend) and
-    is the reading taken, with Spearman a variant. The sample is not given. Readings are (a) all
+    is the reading taken, with Spearman a variant. The sample is not given; the printed r and p imply
+    about 48 participants (22 controls and 26 TLE from the coefficients by group). Readings are (a) all
     participants with both measures and (b) the 49 of the task fMRI sample with scores. Reproduced
     when r is within tolerance with p < 0.05. Partially reproduced when r is positive with p < 0.05 but out
     of tolerance. The coefficients by group in Figure 5A, 0.51 (p = 0.016) in controls and 0.41 (p =
@@ -819,6 +851,8 @@ claims:
     the ROI test of fig5c-iprg-iins-lower-in-tle for a 4 mm sphere at the retention map's local
     maximum in that region. Reproduced when TLE is significantly greater under one reading. Open
     details 5 and 6 apply.
+  depends_on:
+  - fig5b-retention-activation
 - id: fig5c-controls-greater-everywhere
   statement: >-
     In the regions active during retention, controls show a greater BOLD signal change than TLE
@@ -847,6 +881,7 @@ claims:
     value: 0.43
     tolerance: 0.043
   criterion: >-
+    Figure 6A prints r = 0.43 with p = 0.0018.
     Voxelwise GLM of each of the nine scores on retention BOLD and group (Results, Association between
     BOLD activity during retention phase and cognitive scores; Methods, which give the same models
     as for FC), 49 participants, within the regions active during retention, corrected for
@@ -924,13 +959,16 @@ claims:
   criterion: >-
     Whole-brain Pearson correlation of each seed's mean time series with every voxel, groups compared
     with FSL randomise, 5000 permutations and TFCE (Methods, Association between BOLD activity during
-    retention phase and cognitive abilities), at corrected p < 0.05, the bar of Figure 6C and the cut
-    of the repository's corrected maps. Data by the shared RS method. Seeds are 4 mm spheres at (-32,
+    retention phase and cognitive abilities), at p < 0.05, the bar of Figure 6C and the cut of the
+    repository's maps (values of 1 - p above 0.95). Neither says whether p is corrected over voxels;
+    randomise's family-wise corrected TFCE p is the standard choice and is used, and the small extent
+    of the maps fits it. Data by the shared RS method. Seeds are 4 mm spheres at (-32,
     16, 8) and (34, 18, 6), the centres of the repository's seed masks. Correlations as r or Fisher z
     are readings. Covariates are not mentioned, so none is used. Reproduced when both seeds have
     voxels with controls > TLE. Partially reproduced when one has. For the ipsilateral seed, whether
     they reach the paracingulate or juxtapositional cortex and insula, as in the repository's map
-    (peak 6, 14, 60), is reported. The contralateral map there is small, 26 voxels near (44, -50, 48).
+    (peak 6, 14, 60), is reported. The contralateral map there is small, 26 voxels, 22 of them
+    parietal, near (44, -50, 48), and 4 frontal, near (48, 46, 8).
 - id: fig6c-ismg-ifp-seeds
   statement: >-
     Resting connectivity of the ipsilateral supramarginal and ipsilateral frontal pole seeds is lower
@@ -974,3 +1012,39 @@ claims:
     contralateral frontal and contralateral parietal cortex. Partially reproduced when only one of
     the two directions holds. The repository's map for (b) has 10 voxels near (30, -18, -14) for the
     first and peaks at (46, 38, 32), (48, -52, 54), (32, 0, 68) and (34, -38, 38) for the second.
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, both response files, the images of Figures 2 to 6 and S1 to S5 on the
+    journal's site (S4E Fig was not viewed; no claim uses it), and the maps of the repository at the commit named. The 53 pairs, the 8 pairs, the
+    edges of Figure 3, the p-values of Figure 2 and S2 Fig and the lists of S1 Fig agree with the images.
+  - Opening comment, added the Figure 4 legend's "p < 0.05" against the 0.0055 of Methods, the
+    repository's count map that reaches 3, the group sizes implied by Figure 6B, and two findings not
+    claimed (variability of TLE scores, reaction time against WMI), each with its reason.
+  - fig2-scores-lower-in-tle, noted that the equal p-values of PR and IMI suggest a step-wise
+    adjustment where the text says Bonferroni; Holm added as a variant, the criterion is unchanged.
+  - fig3-nbs-dmn-tpn-anticorrelation-lost, the statement said "not to the same degree", which is softer
+    than Results; now in the words of Results. The passage that supports the criterion is now cited.
+  - s3-covariates, the criterion said Methods call the covariate age at onset; for this analysis they say
+    "age at diagnosis". Corrected.
+  - ps-negative-fc-pairs-in-tle, new claim; the Discussion sentence quoted in pcc-cpos-fc-negative-in-tle
+    goes on to two more edges that no claim stated.
+  - accuracy-wmi-correlation, added the sample size that the printed r and p imply.
+  - contralateral-frontal-operculum-greater, added depends_on, since reading (b) uses the retention map.
+  - fig6a-bold-score-correlation, added the p-value printed in Figure 6A.
+  - fig6c-insula-seeds, the criterion called the repository's maps corrected, which neither they nor the
+    paper say; now named as a standard choice. This applies to the other two fig6c claims as well.
+  - fig6c-insula-seeds, the contralateral seed's 26 voxels were given one place; 4 of them are
+    frontal, and the criterion now says so.
+  - Not settled, s3-covariates, the onset value given to controls and the source of the hippocampal volumes
+    are not in the paper, and the part on absence after correction may depend on them.
+  - Not settled, fig3-edges-fdr, the text and Figure 3A name PCG-I.INS, Figure 3D marks PCG-C.INS; the
+    claim follows the text.
+  - Not settled, contralateral-frontal-operculum-greater, the next sentence of the paper and Figure 5C
+    contradict it; it is tested as written.
+  - Not settled, the task model (period of the load regressors, smoothing, ROI coordinates) is open in the
+    paper and the repository has no code for it, so the fig5 and fig6 task claims rest on readings.
+  - Not settled, the samples of the behavioural tests; their df match no sample the paper describes.
