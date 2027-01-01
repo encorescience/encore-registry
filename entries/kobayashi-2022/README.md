@@ -21,9 +21,12 @@ The outcome of every claim is in the summary at the end of each notebook and in
 - No T1 image of the snapshot can be read: the archive lists 32 and answers "no such version" for each.
   Gray matter and the normalisation therefore come from the mean EPI and a template.
 - SPM12 and FSL are replaced by Python code written for this entry.
-- The paper leaves the definition of gray matter open. The reading adopted is the one whose maps agree
-  best with the 32 maps the authors deposited on OSF ([qkrhm](https://osf.io/qkrhm)). The other readings
-  are shown beside it.
+- The paper leaves the definition of gray matter and the residuals behind the covariance open. The
+  reading adopted for the claims of presence is the one whose maps agree best with the 32 maps the
+  authors deposited on OSF ([qkrhm](https://osf.io/qkrhm)). The other readings are shown beside it.
+- The deposited maps show the orbitofrontal cluster in the group test used here, and the maps made from
+  the raw data do not. The two orbitofrontal claims fail in this substitute pipeline; that is not
+  evidence against the paper.
 - The masks of the choice analysis come from the deposited maps, as the raw data give no cluster in the
   orbitofrontal cortex.
 
@@ -31,11 +34,14 @@ The outcome of every claim is in the summary at the end of each notebook and in
 
 - The events files against the authors' choice logs, trial by trial.
 - The printed correlations against the ones computed here, with each of two rules for repeated pairs.
-- The side of the button press in the images, and its timing against the events.
+- The side of the button press in the images, and its timing against the events, and the trait analysis
+  with the events moved by -2 s.
+- What the signal mask removes around the orbitofrontal peak, and the analysis without it.
+- The group test without the three participants over the paper's motion limit.
 - Each participant's map against the one the authors deposited, and against another participant's.
 - The same group test on the deposited maps, which separates the group stage from the steps before it.
 
 ## Running it
 
-`python tools/entry.py all entries/kobayashi-2022`, about one hour, with up to four processes of 2 GB
+`python tools/entry.py all entries/kobayashi-2022`, about one hour, with up to four processes of 3 GB
 each. Nothing is written to disk.

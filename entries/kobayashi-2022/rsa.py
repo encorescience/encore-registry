@@ -19,13 +19,22 @@ Standard choices, which the paper does not state
   orthogonal to it; one AR(1) coefficient per run, pooled over voxels, corrected for the bias the regressors give.
 - TFCE with FSL's defaults (H 2, E 0.5, 6 neighbours, 100 steps), no variance smoothing; clusters by 26 neighbours.
 
+- Voxels without signal are left out of gray matter and of every searchlight, by SPM12's default masking threshold: a
+  voxel stays where the signal exceeds 0.8 of the image's global mean (the mean of the voxels above an eighth of the
+  plain mean). SPM12 asks this of every volume; here it is asked of the mean image. The paper does not mention a mask, so
+  this could change a result: no mask at all and a laxer cut (0.3 of the brain's median) are run as variants.
+
 Assumptions
+- The line shown for each recipient, whose characters are counted, is put together from Methods, Recipient Identities;
+  the paper prints two in full (see `dictator.SHOWN`).
 - Shrinkage is Ledoit and Wolf's, toward the diagonal, as in the RSA toolbox; the paper cites its reference 94.
 - The snapshot's T1 images cannot be read (see the notebook), so gray matter and the normalisation come from the mean
   EPI: tissue from the template's probability maps, brought to the participant by a nonlinear (SyN) registration of
   the mean EPI to an EPI template; maps are taken to MNI space by the affine part alone. The affine was preferred
   because its maps agree better with the authors' deposited maps over the whole gray matter; the nonlinear one is run
   as a variant.
+- Gray matter and the covariance, which the paper leaves open, are run in several readings (`participant`, `keys`); the
+  notebook takes the one whose maps agree best with the authors' deposited maps for the claims of presence.
 """
 import os
 
@@ -50,6 +59,8 @@ import dictator as dg
 
 TR, RADIUS, FWHM = 2.0, 10.0, 8.0
 GM_THRESHOLD = 0.1          # the "fixed threshold" reading of gray matter
+SIGNAL = 0.8                # SPM12's default masking threshold, a share of the image's global mean
+LOW_SIGNAL = 0.3            # a laxer cut, a share of the brain's median, run as a variant
 _TF = "https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_res-02_"
 TEMPLATE = {  # TemplateFlow, MNI152NLin2009cAsym at 2 mm, each at a fixed S3 object version
     "epi": "desc-fMRIPrep_boldref.nii.gz?versionId=0orJ9YHWLoY_yShoiJpqabAK0J9YMfNn",
@@ -64,6 +75,7 @@ PEAKS = {"right TPJ": (56, -56, 18), "left IFG": (-48, 30, 12), "left OFC": (-26
 TABLE_S1 = {"right TPJ": (518, 4.71), "left IFG": (371, 4.30), "left OFC": (143, 4.64),
             "left SFG": (110, 4.25), "left STS": (48, 4.52), "right PMC": (36, 4.47)}
 SHIFTS = np.arange(-12, 13, 2.0)
+SHIFTED = (-2,)             # seconds by which the events are moved in a check of the timing
 _cache = {}
 
 
@@ -195,35 +207,70 @@ def ar1(confounds, observed):
     return float(np.interp(observed, expected, grid))
 
 
-def glm(y, x):
-    """Coefficients, whitened residuals, their degrees of freedom and the AR(1) coefficient."""
+def glm(y, x, use):
+    """Coefficients, whitened residuals, their degrees of freedom, the AR(1) coefficient, and the norm of the first
+    recipients' derivative regressors over that of their canonical ones. use: the voxels the coefficient is pooled over."""
     k = cosines(len(y))
     filt = lambda a: a - k @ (k.T @ a)
-    yf, xf = filt(y / y.mean() * 100), filt(x)
+    yf, xf = filt(y / y[:, use].mean() * 100), filt(x)
     scale = np.linalg.norm(xf, axis=0)
     xf = xf / scale
     e = yf - xf @ (np.linalg.pinv(xf) @ yf)
+    e = e[:, use]
     rho = ar1(np.c_[k, x], float((e[1:] * e[:-1]).sum() / (e ** 2).sum()))
     white = lambda a: np.r_[a[:1] * np.sqrt(1 - rho ** 2), a[1:] - rho * a[:-1]]
     xw, yw = white(xf), white(yf)
     b = np.linalg.pinv(xw) @ yw
-    return b / scale[:, None], (yw - xw @ b).astype(np.float32), len(y) - np.linalg.matrix_rank(xw) - k.shape[1], rho
+    return (b / scale[:, None], (yw - xw @ b).astype(np.float32), len(y) - np.linalg.matrix_rank(xw) - k.shape[1], rho,
+            float(np.mean(scale[1:40:2] / scale[0:40:2])))
 
 
 # --- searchlight ----------------------------------------------------------------------------------------------------
 
+def pair_table(off):
+    """A number for each displacement between two voxels of one searchlight, one of each pair of opposite ones."""
+    r = np.abs(off).max()
+    d = np.unique((off[:, None] - off[None]).reshape(-1, 3), axis=0)
+    d = d[[tuple(x) >= (0, 0, 0) for x in d]]
+    table = np.full((4 * r + 1,) * 3, -1)
+    table[tuple((d + 2 * r).T)] = np.arange(len(d))
+    return d, table
+
+
 @nb.njit(cache=True, fastmath=True)
-def shrink(gram, e, df):
+def pair_products(e, pos, lut, d):
+    """Sum over time of the product of each voxel's residuals with those of the voxel displaced by each row of d. The
+    searchlights share these, so each is worked out once. e: voxels by time."""
+    out = np.zeros((len(pos), len(d)), np.float32)
+    for i in range(len(pos)):
+        for o in range(len(d)):
+            x, y, z = pos[i, 0] + d[o, 0], pos[i, 1] + d[o, 1], pos[i, 2] + d[o, 2]
+            if 0 <= x < lut.shape[0] and 0 <= y < lut.shape[1] and 0 <= z < lut.shape[2] and lut[x, y, z] >= 0:
+                j, t = lut[x, y, z], np.float32(0)
+                for k in range(e.shape[1]):
+                    t += e[i, k] * e[j, k]
+                out[i, o] = t
+    return out
+
+
+@nb.njit(cache=True, fastmath=True)
+def _fourth(e, w):
+    """Sum over time of the squared sum of squares less the sum of fourth powers, for the voxels w of e."""
+    a, total = np.zeros(e.shape[1], np.float32), 0.0
+    for i in w:
+        for t in range(e.shape[1]):
+            s = e[i, t] * e[i, t]
+            a[t] += s
+            total -= s * s
+    for t in range(len(a)):
+        total += a[t] * a[t]
+    return total
+
+
+@nb.njit(cache=True, fastmath=True)
+def shrink(gram, fourth, n, df):
     """Ledoit-Wolf shrinkage of the residual covariance toward its diagonal, and the weight."""
-    n, p = e.shape
-    fourth = below = 0.0
-    for t in range(n):
-        u = w = np.float32(0)
-        for i in range(p):
-            s = e[t, i] * e[t, i]
-            u += s
-            w += s * s
-        fourth += u * u - w
+    p, below = len(gram), 0.0
     cov = gram.astype(np.float64) / n
     for i in range(p):
         for j in range(p):
@@ -262,11 +309,13 @@ def _distances(g):
 
 
 @nb.njit(cache=True)
-def searchlight(e1, e2, df1, df2, b, d, pos, off, lut, variants):
-    """Cross-validated Mahalanobis RDM at each voxel [covariance pooled over runs; of the training run alone;
-    derivative's coefficients added], and the number of voxels and shrinkage weight of each searchlight."""
-    m, q = len(pos), np.empty(len(off), np.int64)
-    out, info = np.full((3, m, 190), np.nan), np.zeros((m, 2))
+def searchlight(e1, e2, p1, p2, table, df1, df2, b, d, pos, off, lut, member, readings):
+    """Cross-validated Mahalanobis RDM at each voxel, for several masks of gray matter in one pass. member: masks by
+    voxels. readings: rows of (mask, kind), kind 0 covariance pooled over runs, 1 of the training run alone, 2 pooled with
+    the derivative's distance added. p1, p2, table: `pair_products` of each run and `pair_table`. Also the number of voxels and shrinkage weight of each mask's searchlight."""
+    m, q, masks, half = len(pos), np.empty(len(off), np.int64), len(member), table.shape[0] // 2
+    n1, n2 = e1.shape[1], e2.shape[1]
+    out, info = np.full((len(readings), m, 190), np.nan, np.float32), np.zeros((masks, m, 2))
     for c in range(m):
         k = 0
         for o in range(len(off)):
@@ -274,26 +323,54 @@ def searchlight(e1, e2, df1, df2, b, d, pos, off, lut, variants):
             if 0 <= x < lut.shape[0] and 0 <= y < lut.shape[1] and 0 <= z < lut.shape[2] and lut[x, y, z] >= 0:
                 q[k] = lut[x, y, z]
                 k += 1
-        info[c, 0] = k
-        if k < 10:
-            continue
-        u1, u2 = np.empty((len(e1), k), np.float32), np.empty((len(e2), k), np.float32)
-        b1, b2, d1, d2 = np.empty((20, k)), np.empty((20, k)), np.empty((20, k)), np.empty((20, k))
-        for j in range(k):
-            u1[:, j], u2[:, j] = e1[:, q[j]], e2[:, q[j]]
-            b1[:, j], b2[:, j], d1[:, j], d2[:, j] = b[0, :, q[j]], b[1, :, q[j]], d[0, :, q[j]], d[1, :, q[j]]
-        g1, g2 = u1.T @ u1, u2.T @ u2
-        cov, info[c, 1] = shrink(g1 + g2, np.concatenate((u1, u2)), df1 + df2)
-        rhs = np.empty((k, 80 if variants else 40))
-        rhs[:, :20], rhs[:, 20:40] = b1.T, b2.T
-        if variants:
-            rhs[:, 40:60], rhs[:, 60:] = d1.T, d2.T
-        w = _whiten(cov, rhs)
-        out[0, c] = _distances(w[:20] @ w[20:40].T)
-        if variants:
-            out[2, c] = out[0, c] + _distances(w[40:60] @ w[60:].T)
-            w1, w2 = _whiten(shrink(g1, u1, df1)[0], rhs[:, :40].copy()), _whiten(shrink(g2, u2, df2)[0], rhs[:, :40].copy())
-            out[1, c] = (_distances(w1[:20] @ w1[20:].T) + _distances(w2[:20] @ w2[20:].T)) / 2
+        for a in range(masks):
+            if not member[a, c] or not (readings[:, 0] == a).any():
+                continue
+            w = np.array([j for j in range(k) if member[a, q[j]]])
+            n = len(w)
+            info[a, c, 0] = n
+            if n < 10:
+                continue
+            same = -1                       # an earlier mask with the same voxels here and the same readings
+            for z in range(a):
+                if same < 0 and info[z, c, 0] == n and np.all(member[z][q[w]]):
+                    same = z
+            h1, h2, ready = np.empty((n, n), np.float32), np.empty((n, n), np.float32), False
+            rhs, extra = np.empty((n, 40)), np.empty((n, 40))
+            cov, pooled, f1, f2 = np.empty((0, 0)), np.empty(0), 0.0, 0.0
+            for r in range(len(readings)):
+                if readings[r, 0] != a:
+                    continue
+                twin = -1
+                for z in range(r):
+                    if same >= 0 and readings[z, 0] == same and readings[z, 1] == readings[r, 1]:
+                        twin = z
+                if twin >= 0:
+                    out[r, c], info[a, c, 1] = out[twin, c], info[same, c, 1]
+                    continue
+                if not ready:
+                    for i in range(n):
+                        rhs[i, :20], rhs[i, 20:] = b[0, :, q[w[i]]], b[1, :, q[w[i]]]
+                        for j in range(n):
+                            x, y = q[w[i]], q[w[j]]
+                            o = table[pos[y, 0] - pos[x, 0] + half, pos[y, 1] - pos[x, 1] + half, pos[y, 2] - pos[x, 2] + half]
+                            if o >= 0:
+                                h1[i, j], h2[i, j] = p1[x, o], p2[x, o]
+                                h1[j, i], h2[j, i] = h1[i, j], h2[i, j]
+                    f1, f2 = _fourth(e1, q[w]), _fourth(e2, q[w])
+                    cov, info[a, c, 1] = shrink(h1 + h2, f1 + f2, n1 + n2, df1 + df2)
+                    white = _whiten(cov, rhs)
+                    pooled, ready = _distances(white[:20] @ white[20:].T), True
+                if readings[r, 1] == 0:
+                    out[r, c] = pooled
+                elif readings[r, 1] == 1:
+                    w1, w2 = _whiten(shrink(h1, f1, n1, df1)[0], rhs), _whiten(shrink(h2, f2, n2, df2)[0], rhs)
+                    out[r, c] = (_distances(w1[:20] @ w1[20:].T) + _distances(w2[:20] @ w2[20:].T)) / 2
+                else:
+                    for i in range(n):
+                        extra[i, :20], extra[i, 20:] = d[0, :, q[w[i]]], d[1, :, q[w[i]]]
+                    we = _whiten(cov, extra)
+                    out[r, c] = pooled + _distances(we[:20] @ we[20:].T)
     return out, info
 
 
@@ -411,51 +488,71 @@ def participant(sub, files, rdms, choices, recipients):
     tissue = {k: to_native(to_ants(template(k).get_fdata(), template(k).affine), "syn") for k in ("gm", "wm", "csf", "brain")}
     grid = (epi.affine @ np.r_[np.indices(epi.shape).reshape(3, -1), np.ones((1, np.prod(epi.shape)))])[:3]
     mni = np.stack([to_native(to_ants(g.reshape(epi.shape), epi.affine), "affine") for g in grid], -1)
-    signal = mean > 0.3 * np.median(mean[tissue["brain"] > .5])
-    gray = {"most": signal & (tissue["brain"] > .5) & (tissue["gm"] > tissue["wm"]) & (tissue["gm"] > tissue["csf"]),
-            "over": signal & (tissue["gm"] > GM_THRESHOLD)}
+    mni_syn = np.stack([to_native(to_ants(g.reshape(epi.shape), epi.affine), "syn") for g in grid], -1)
+    most = (tissue["brain"] > .5) & (tissue["gm"] > tissue["wm"]) & (tissue["gm"] > tissue["csf"])
+    over, signal = tissue["gm"] > GM_THRESHOLD, mean > SIGNAL * mean[mean > mean.mean() / 8].mean()
+    low = mean > LOW_SIGNAL * np.median(mean[tissue["brain"] > .5])
+    gray = {"most": most & signal, "over": over & signal, "over_low": over & low,
+            "most_all": most & (mean > 0), "over_all": over & (mean > 0)}
     tick("register")
 
-    ijk = np.argwhere(gray["most"] | gray["over"])
-    b, d, e, df, rho, checks = [], [], [], [], [], []
-    for r in (0, 1):
-        y = resample(data[r], maps[r], ijk).astype(float)
-        data[r] = None
-        coef, res, dof, ar = glm(y, design(ev[r], len(y), recipients, motion[r]))
-        checks.append(clock_checks(y, ev[r], motion[r], mni[tuple(ijk.T)]))
-        b.append(coef[0:40:2]), d.append(coef[1:40:2]), e.append(res), df.append(dof), rho.append(ar)
-    b, d = np.stack(b), np.stack(d)
-    tick("glm")
-
+    ijk = np.argwhere(np.any(list(gray.values()), 0))
+    member, use = np.stack([g[tuple(ijk.T)] for g in gray.values()]), signal[tuple(ijk.T)]
+    lut = -np.ones(shape, np.int64)
+    lut[tuple(ijk.T)] = np.arange(len(ijk))
+    y = [resample(data[r], maps[r], ijk).astype(float) for r in (0, 1)]
+    del data
     n = int(np.ceil(RADIUS / min(zoom)))
     off = np.array([o for o in np.ndindex(2 * n + 1, 2 * n + 1, 2 * n + 1)]) - n
     off = off[np.linalg.norm(off * np.array(zoom), axis=1) <= RADIUS + 1e-6]
+
+    pairs, table = pair_table(off)
+
+    def search(shift, readings):
+        """RDMs of the readings with every event moved by `shift` seconds."""
+        fits = [glm(y[r], design(ev[r].assign(onset=ev[r].onset + shift), len(y[r]), recipients, motion[r]), use) for r in (0, 1)]
+        b, d = np.stack([f[0][0:40:2] for f in fits]), np.stack([f[0][1:40:2] for f in fits])
+        e = [np.ascontiguousarray(f[1].T) for f in fits]
+        found, info = searchlight(*e, *(pair_products(x, ijk, lut, pairs) for x in e), table, fits[0][2], fits[1][2], b, d, ijk, off, lut,
+                                  member, np.array([(list(gray).index(m), k) for m, k in readings]))
+        return found, info, [f[2] for f in fits], [f[3] for f in fits], fits[0][4] * fits[1][4]
+    checks = [clock_checks(y[r][:, use], ev[r], motion[r], mni[tuple(ijk[use].T)]) for r in (0, 1)]
+    tick("clock")
     native, out = {}, {}
-    for name, mask in gray.items():
-        ix = np.flatnonzero(mask[tuple(ijk.T)])
-        pos, lut = ijk[ix], -np.ones(shape, np.int64)
-        lut[tuple(pos.T)] = np.arange(len(pos))
-        found, info = searchlight(np.asfortranarray(e[0][:, ix]), np.asfortranarray(e[1][:, ix]), df[0], df[1],
-                                  b[:, :, ix], d[:, :, ix], pos, off, lut, name == "most")
-        ok = np.isfinite(found[0][:, 0])
-        pos, info = pos[ok], info[ok]
-        ranked = unit_ranks(found[0][ok])
-        main = correlate(ranked, rdms["trait"], rdms["line"])
-        if name == "most":
-            native.update(main=(pos, main), name=(pos, correlate(ranked, rdms["trait"], rdms["name"])),
-                          none=(pos, correlate(ranked, rdms["trait"])),
-                          train=(pos, correlate(unit_ranks(found[1][ok]), rdms["trait"], rdms["line"])),
-                          derivative=(pos, correlate(unit_ranks(found[2][ok]), rdms["trait"], rdms["line"])))
-            out.update(voxels=info[:, 0].astype(np.int16), weight=info[:, 1].astype(np.float32))
-        else:
-            native["over"] = (pos, main)
-        out[f"mni_{name}"] = mni[tuple(pos.T)].astype(np.float32)
-        kinds = [("plain", "answered", None), ("partial", "answered", rdms["line"]), ("missing", "missing", None)]
-        for label, which, control in kinds if name == "most" else kinds[:1]:
-            out[f"choice_{name}_{label}"] = np.stack(
-                [np.broadcast_to(correlate_choice(found[0][ok], ranked, c, control), (len(pos),))
-                 for c in choices[which]], 1).astype(np.float32)
-        tick(f"search_{name}")
+    keys = {"main": ("most", 0), "train": ("most", 1), "derivative": ("most", 2), "over": ("over", 0), "over_train": ("over", 1),
+            "over_low": ("over_low", 0), "most_all": ("most_all", 0), "over_all": ("over_all", 0),
+            "over_all_train": ("over_all", 1)}
+    found, info, df, rho, ratio = search(0, list(keys.values()))
+    tick("search")
+    rdm = dict(zip(keys, found))
+    rdm["derivative_scaled"] = rdm["main"] + ratio * (rdm["derivative"] - rdm["main"])
+    keys["derivative_scaled"] = ("most", 2)
+    for s in SHIFTED:
+        rdm[f"shift{s:+d}"], keys[f"shift{s:+d}"] = search(s, [("over", 0)])[0][0], ("over", 0)
+    tick("shifted")
+    del y
+    for key, (name, _) in keys.items():
+        ok = member[list(gray).index(name)] & np.isfinite(rdm[key][:, 0])
+        pos, here = ijk[ok], rdm.pop(key)[ok].astype(float)
+        ranked = unit_ranks(here)
+        z = correlate(ranked, rdms["trait"], rdms["line"])
+        native[key] = (pos, z)
+        if key == "main":
+            native.update(name=(pos, correlate(ranked, rdms["trait"], rdms["name"])), none=(pos, correlate(ranked, rdms["trait"])))
+            out.update(voxels=info[0, ok, 0].astype(np.int16), weight=info[0, ok, 1].astype(np.float32))
+        kinds = {"main": [("plain", "answered", None), ("partial", "answered", rdms["line"]), ("missing", "missing", None)],
+                 **{k: [("plain", "answered", None)] for k in ("over", "over_train", "over_all")}}.get(key, [])
+        for label, which, control in kinds:
+            out[f"choice_{key}_{label}"] = np.stack(
+                [np.broadcast_to(correlate_choice(here, ranked, c, control), (len(pos),)) for c in choices[which]], 1).astype(np.float32)
+        if kinds:
+            out[f"mni_{key}"], out[f"mnisyn_{key}"] = (v[tuple(pos.T)].astype(np.float32) for v in (mni, mni_syn))
+            out[f"trait_{key}"] = z.astype(np.float32)
+    at = np.unravel_index(np.linalg.norm(mni - np.array(PEAKS["left OFC"]), axis=-1).argmin(), shape)
+    near = {w: np.linalg.norm(v - np.array(PEAKS["left OFC"]), axis=-1) <= 10 for w, v in (("affine", mni), ("syn", mni_syn))}
+    out["ofc"] = dict(voxel=at, epi=mean[:, :, at[2]].astype(np.float32), gray={k: gray[k][:, :, at[2]] for k in ("over", "over_all")},
+                      counts={(w, k): int((near[w] & g).sum()) for w in near for k, g in gray.items()})
+    tick("correlate")
 
     def to_mni(key, kind):
         pos, z = native[key]
@@ -469,12 +566,13 @@ def participant(sub, files, rdms, choices, recipients):
         w = ants.apply_transforms(fixed, moving, transformlist=chain).numpy()
         q = brain & (w > 0)
         out[f"match_{kind}"] = float(np.corrcoef(w[q], epi.get_fdata()[q])[0, 1])
-        out[f"epi_{kind}"] = w.astype(np.float32)
+        if kind == "affine":
+            out["epi_affine"] = w.astype(np.float32)
     for f in set(reg["fwdtransforms"] + reg["invtransforms"]):
         if os.path.exists(f):
             os.remove(f)
     tick("end")
-    out.update(motion=motion, rho=rho, df=df, checks=checks, gray={k: int(v.sum()) for k, v in gray.items()}, clock=clock,
+    out.update(motion=motion, rho=rho, df=df, checks=checks, gray={k: int(v.sum()) for k, v in gray.items()}, ratio=ratio, clock=clock,
                memory_gb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6)
     return out
 
@@ -482,7 +580,7 @@ def participant(sub, files, rdms, choices, recipients):
 def all_participants(subs, files, rdms, choices, recipients, workers=4, report=None):
     """`participant` for each, in separate processes, in the order of `subs`."""
     done = {}
-    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) as pool:
+    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"), max_tasks_per_child=4) as pool:
         jobs = {pool.submit(participant, s, files, rdms, choices, recipients): s for s in subs}
         for job in as_completed(jobs):
             done[jobs[job]] = job.result()
@@ -681,20 +779,23 @@ def regions(group, p, affine, alpha=0.05, near_mm=10):
 
 # --- choices and neural RDMs ----------------------------------------------------------------------------------------
 
-def choice_matrix(people, key, gray, masks, affine):
+def choice_matrix(people, key, reading, masks, affine, place="mni"):
     """[region, participant i, participant j]: mean over i's voxels in the region of the correlation of i's neural RDM
-    with j's choice RDM, and the number of those voxels. A group mask is read at each native voxel's MNI position."""
+    with j's choice RDM, the number of those voxels, and the mean of their trait correlation. A group mask is read at each
+    native voxel's MNI position, by the affine ("mni") or the nonlinear ("mnisyn") registration."""
     inv, subs = np.linalg.inv(affine), list(people)
     out, count = np.full((len(masks), len(subs), len(subs)), np.nan), np.zeros((len(masks), len(subs)), int)
+    trait = np.full((len(masks), len(subs)), np.nan)
     for i, s in enumerate(subs):
-        at = np.rint(people[s][f"mni_{gray}"] @ inv[:3, :3].T + inv[:3, 3]).astype(int)
+        at = np.rint(people[s][f"{place}_{reading}"] @ inv[:3, :3].T + inv[:3, 3]).astype(int)
         at = np.clip(at, 0, np.array(masks[0].shape) - 1)
         for r, m in enumerate(masks):
             inside = m[tuple(at.T)]
             count[r, i] = inside.sum()
             if inside.any():
-                out[r, i] = people[s][f"choice_{gray}_{key}"][inside].mean(0)
-    return out, count
+                out[r, i] = people[s][f"choice_{reading}_{key}"][inside].mean(0)
+                trait[r, i] = people[s][f"trait_{reading}"][inside].mean()
+    return out, count, trait
 
 
 def choice_test(c, s, iterations=4999, own=False, zero=False):

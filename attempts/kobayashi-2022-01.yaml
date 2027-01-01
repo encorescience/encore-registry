@@ -111,7 +111,8 @@ outcomes:
   notes: The difference r(warmth) minus r(competence) is 0.320, in the reported direction, with a one-tailed
     P of 0.0508 under the claim's seed. The five seeds give 0.0508, 0.0513, 0.0489, 0.0488 and 0.0503,
     so two of five would pass. With 400,000 permutations P is 0.0511. The paper prints 0.049, which agrees
-    within the sampling error of 9,999 permutations (0.0022). Only the side of the threshold differs.
+    within the sampling error of 9,999 permutations (0.0022). The number matches the paper while the threshold
+    is missed.
   deviations:
   - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
     This is followed, and matters in the four participants in whom pairs repeat.
@@ -237,12 +238,15 @@ outcomes:
   outcome: not_reproduced
   notebook: fmri_rsa.ipynb
   output: claim:fig2b-ofc-trait
-  notes: No voxel within 10 mm of the peak has corrected P below 0.05 in any reading or seed. In the adopted
-    reading the smallest P is 0.221 (0.214 to 0.237 over five seeds) and the largest T 2.75; in the main
-    reading 0.422 and 1.82. The lowest P of any reading is 0.073, without partialling out the characters.
-    In the same group test the authors' deposited maps give P 0.018 and T 5.18, so the difference arises
-    before the group stage. The EPI signal at the peak is 0.64 of the brain's median, the lowest of the
-    six regions. Fitting each map to the deposited one with 12 parameters raises T to 2.92 (P 0.186).
+  notes: No voxel within 10 mm of the peak has corrected P below 0.05 in the adopted reading (smallest
+    P 0.123, 0.122 to 0.140 over five seeds, largest T 3.78) or the main one (0.443, 0.441 to 0.461, T
+    2.30). Without a signal mask P is 0.203 and 0.779. The only row from the raw data below 0.05 (0.041)
+    does not partial out the characters, which the paper's method does. In the same group test the authors'
+    deposited maps give P 0.018 and T 5.18, so the difference arises before the group stage. This is a
+    failure of the substitute pipeline used here, which lacks the T1 images, and not evidence against
+    the paper. The EPI signal at the peak is 0.64 of the brain's median, the lowest of the six regions,
+    and the median agreement with the deposited maps is 0.62 within 10 mm of it. Fitting each map to the
+    deposited one with 12 parameters leaves P at 0.180.
   deviations:
   - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
     come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
@@ -250,23 +254,35 @@ outcomes:
   - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
     defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
     Voxels are 2 mm after normalisation.
+  - Voxels without signal are left out of gray matter and of every searchlight by SPM12's default masking
+    threshold (0.8 of the image's global mean), asked here of the mean image. The paper does not mention
+    a mask. No mask, and a cut at 0.3 of the brain's median, are run as variants.
   - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
     94 for it, which the supplied text does not identify.
-  - Assumed, gray matter is a tissue probability above 0.1. The paper gives no definition. Of the readings
-    run, this one gives the maps that agree best with the 32 maps the authors deposited (median r 0.753
-    over gray matter, against 0.691 in the main reading, and better in 32 of 32 participants).
+  - Assumed, the line shown for each recipient, whose characters are counted, is put together from the
+    attributes and names of Methods, Recipient Identities. The paper prints two of the 20 lines in full.
+    The count of the name alone is run as a variant.
+  - Assumed, gray matter is a tissue probability above 0.1 and the residual covariance is that of the
+    training run. The paper fixes neither. Of the readings run, this one gives the maps that agree best
+    with the 32 maps the authors deposited (median r 0.773 over gray matter, against 0.693 in the criterion's
+    main reading, and better than the main reading in 32 of 32 participants). It was chosen by that agreement
+    alone. The main reading is shown beside it.
   assumed: true
   seed_sensitive: false
 - claim: fig2b-mentalizing-trait
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: fmri_rsa.ipynb
   output: claim:fig2b-mentalizing-trait
-  notes: Smallest corrected P within 10 mm, adopted reading, right TPJ 0.046 (0.040 to 0.046 over five
-    seeds) and left STS 0.011. Main reading 0.040 and 0.047, deposited maps 0.039 and 0.039. Under reading
-    (a) only the left STS passes (P 0.033; the right TPJ's printed peak has 0.059), which would be a partial
-    reproduction. In development runs, in which the registration's random sampling was not fixed (not
-    run in the notebook), the smallest P at the right TPJ was 0.052 to 0.055, so the margin is smaller
-    than the variation between registrations.
+  notes: The readings disagree, and the outcome is taken from reading (a), the first the criterion lists,
+    in the adopted maps. Under (a) the right TPJ's printed peak is in a significant cluster (P 0.043)
+    and the left STS's is not (P 0.055), so one of two regions passes. Over the five seeds the left STS
+    peak has P 0.0550, 0.0502, 0.0474, 0.0516 and 0.0510, so under one seed both pass. Under (b), a significant
+    voxel within 10 mm, both pass under all five seeds (right TPJ 0.038, left STS 0.033). In the main
+    reading (b) gives one region under the claim's seed (right TPJ 0.041, left STS 0.053) and both under
+    three of five, and (a) gives none. With nonlinear normalisation the right TPJ has 0.095, and with
+    the covariance of the training run alone the left STS has 0.074. The deposited maps have both under
+    (a) and (b) (0.039 and 0.039 within 10 mm). Open for the paper's authors, how gray matter was defined
+    and which residuals gave the covariance.
   deviations:
   - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
     come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
@@ -274,67 +290,82 @@ outcomes:
   - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
     defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
     Voxels are 2 mm after normalisation.
+  - Voxels without signal are left out of gray matter and of every searchlight by SPM12's default masking
+    threshold (0.8 of the image's global mean), asked here of the mean image. The paper does not mention
+    a mask. No mask, and a cut at 0.3 of the brain's median, are run as variants.
   - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
     94 for it, which the supplied text does not identify.
-  - Assumed, gray matter is a tissue probability above 0.1. The paper gives no definition. Of the readings
-    run, this one gives the maps that agree best with the 32 maps the authors deposited (median r 0.753
-    over gray matter, against 0.691 in the main reading, and better in 32 of 32 participants).
-  - Assumed, a region counts as found when a significant voxel lies within 10 mm of the printed peak,
-    reading (b), because the normalisation lacks the T1 image and the maps sit a median of 3.2 mm from
-    the deposited ones.
-  assumed: true
-  seed_sensitive: false
-- claim: fig2b-frontal-trait
-  outcome: reproduced
-  notebook: fmri_rsa.ipynb
-  output: claim:fig2b-frontal-trait
-  notes: Smallest corrected P within 10 mm, adopted reading and claim's seed, left IFG 0.008, left SFG
-    0.044, right PMC 0.047. Over the five seeds the right PMC gives 0.0470, 0.0448, 0.0510, 0.0486 and
-    0.0526, so under two seeds only two of three regions pass; the left SFG gives 0.042 to 0.047 and the
-    left IFG 0.007 to 0.010. Main reading 0.034, 0.032 and 0.002, deposited maps 0.024, 0.043 and 0.029.
-    Under reading (a) the right PMC does not pass (P 0.070). In development runs, in which the registration's
-    random sampling was not fixed (not run in the notebook), all three passed in the adopted reading and
-    only the right PMC in the main one.
-  deviations:
-  - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
-    come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
-    (Methods, MRI data analysis, trait perception).
-  - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
-    defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
-    Voxels are 2 mm after normalisation.
-  - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
-    94 for it, which the supplied text does not identify.
-  - Assumed, gray matter is a tissue probability above 0.1. The paper gives no definition. Of the readings
-    run, this one gives the maps that agree best with the 32 maps the authors deposited (median r 0.753
-    over gray matter, against 0.691 in the main reading, and better in 32 of 32 participants).
-  - Assumed, a region counts as found when a significant voxel lies within 10 mm of the printed peak,
-    reading (b), because the normalisation lacks the T1 image and the maps sit a median of 3.2 mm from
-    the deposited ones.
+  - Assumed, the line shown for each recipient, whose characters are counted, is put together from the
+    attributes and names of Methods, Recipient Identities. The paper prints two of the 20 lines in full.
+    The count of the name alone is run as a variant.
+  - Assumed, gray matter is a tissue probability above 0.1 and the residual covariance is that of the
+    training run. The paper fixes neither. Of the readings run, this one gives the maps that agree best
+    with the 32 maps the authors deposited (median r 0.773 over gray matter, against 0.693 in the criterion's
+    main reading, and better than the main reading in 32 of 32 participants). It was chosen by that agreement
+    alone. The main reading is shown beside it.
+  - Assumed, a region counts as found when its printed peak lies in a significant cluster, reading (a).
+    Reading (b) alone would give a reproduction in the adopted maps. Both are shown.
   assumed: true
   seed_sensitive: true
+- claim: fig2b-frontal-trait
+  outcome: partially_reproduced
+  notebook: fmri_rsa.ipynb
+  output: claim:fig2b-frontal-trait
+  notes: Smallest corrected P within 10 mm, adopted reading and claim's seed, left IFG 0.006, left SFG
+    0.048, right PMC 0.080, so two of three regions pass under reading (b). Over the five seeds the left
+    SFG gives 0.0484, 0.0440, 0.0484, 0.0492 and 0.0516, and the right PMC 0.080 to 0.087. Under reading
+    (a) only the left IFG passes, under every seed. Both readings give a partial reproduction under all
+    five seeds. The main reading has all three under (b) with every seed (0.035, 0.033 and 0.002 under
+    the claim's seed) and two or three under (a), and the deposited maps have all three (0.024, 0.043
+    and 0.029), so the right PMC depends on the definition of gray matter and the covariance, which are
+    questions for the paper's authors.
+  deviations:
+  - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
+    come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
+    (Methods, MRI data analysis, trait perception).
+  - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
+    defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
+    Voxels are 2 mm after normalisation.
+  - Voxels without signal are left out of gray matter and of every searchlight by SPM12's default masking
+    threshold (0.8 of the image's global mean), asked here of the mean image. The paper does not mention
+    a mask. No mask, and a cut at 0.3 of the brain's median, are run as variants.
+  - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
+    94 for it, which the supplied text does not identify.
+  - Assumed, the line shown for each recipient, whose characters are counted, is put together from the
+    attributes and names of Methods, Recipient Identities. The paper prints two of the 20 lines in full.
+    The count of the name alone is run as a variant.
+  - Assumed, gray matter is a tissue probability above 0.1 and the residual covariance is that of the
+    training run. The paper fixes neither. Of the readings run, this one gives the maps that agree best
+    with the 32 maps the authors deposited (median r 0.773 over gray matter, against 0.693 in the criterion's
+    main reading, and better than the main reading in 32 of 32 participants). It was chosen by that agreement
+    alone. The main reading is shown beside it.
+  assumed: true
+  seed_sensitive: false
 - claim: tables1-peaks
   outcome: not_reproduced
   notebook: fmri_rsa.ipynb
   output: claim:tables1-peaks
   measured:
-  - 4.44
-  - 5.45
-  - 2.75
-  - 3.57
-  - 4.97
-  - 5.1
-  - 17
-  - 1090
+  - 4.52
+  - 5.75
+  - 3.78
+  - 3.56
+  - 4.55
+  - 4.79
+  - 178
+  - 1065
   - 0
-  - 49
-  - 990
   - 0
-  notes: Under the claim's seed four of six clusters are found (not the OFC, nor the right PMC, which
-    three of the other four seeds give), two T values are within tolerance and no size is. For the OFC
-    and the right PMC the measured T is the largest within 10 mm of the peak and the size is 0. The measured
-    values are in the order of the expected ones, T at the largest voxel first, then sizes. The T at the
-    TFCE maximum gives the same count. The authors' deposited maps give all six clusters, five T values
-    within tolerance (OFC 5.18) and no size (100, 482, 169, 46, 67 and 138 voxels).
+  - 317
+  - 0
+  notes: Under the claim's seed three of six clusters are found in the adopted reading (right TPJ, left
+    IFG, left STS), three or four under the other seeds, and never the OFC. Two T values are within tolerance
+    and no size is. For the OFC, the left SFG and the right PMC the measured T is the largest within 10
+    mm of the peak and the size is 0. The measured values are in the order of the expected ones, T at
+    the largest voxel first, then sizes. The T at the TFCE maximum gives the same count. The main reading
+    finds four clusters, with three T values and no size within tolerance. The authors' deposited maps
+    give all six clusters, five T values within tolerance (OFC 5.18) and no size (100, 482, 169, 46, 67
+    and 138 voxels).
   deviations:
   - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
     come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
@@ -342,22 +373,30 @@ outcomes:
   - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
     defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
     Voxels are 2 mm after normalisation.
+  - Voxels without signal are left out of gray matter and of every searchlight by SPM12's default masking
+    threshold (0.8 of the image's global mean), asked here of the mean image. The paper does not mention
+    a mask. No mask, and a cut at 0.3 of the brain's median, are run as variants.
   - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
     94 for it, which the supplied text does not identify.
-  - Assumed, gray matter is a tissue probability above 0.1. The paper gives no definition. Of the readings
-    run, this one gives the maps that agree best with the 32 maps the authors deposited (median r 0.753
-    over gray matter, against 0.691 in the main reading, and better in 32 of 32 participants).
-  - Assumed, a region counts as found when a significant voxel lies within 10 mm of the printed peak,
-    reading (b), because the normalisation lacks the T1 image and the maps sit a median of 3.2 mm from
-    the deposited ones.
+  - Assumed, the line shown for each recipient, whose characters are counted, is put together from the
+    attributes and names of Methods, Recipient Identities. The paper prints two of the 20 lines in full.
+    The count of the name alone is run as a variant.
+  - Assumed, gray matter is a tissue probability above 0.1 and the residual covariance is that of the
+    training run. The paper fixes neither. Of the readings run, this one gives the maps that agree best
+    with the 32 maps the authors deposited (median r 0.773 over gray matter, against 0.693 in the criterion's
+    main reading, and better than the main reading in 32 of 32 participants). It was chosen by that agreement
+    alone. The main reading is shown beside it.
+  - A region counts as found here when a significant voxel lies within 10 mm of the printed peak, reading
+    (b), the more lenient of the criterion's two.
   assumed: true
   seed_sensitive: false
 - claim: disc-no-mpfc-trait
   outcome: reproduced
   notebook: fmri_rsa.ipynb
   output: claim:disc-no-mpfc-trait
-  notes: Smallest corrected P 0.703 and largest T 2.57 in both regions (a) and (b), no voxel below 0.05
-    under any of five seeds. Gray matter above 0.1 gives P 0.393, the deposited maps 0.261.
+  notes: Smallest corrected P 0.680 (0.680 to 0.709 over five seeds) and largest T 2.14 in both regions
+    (a) and (b), no voxel below 0.05. The reading adopted for the claims of presence gives P 0.366, the
+    deposited maps 0.261.
   deviations:
   - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
     come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
@@ -365,9 +404,16 @@ outcomes:
   - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
     defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
     Voxels are 2 mm after normalisation.
+  - Voxels without signal are left out of gray matter and of every searchlight by SPM12's default masking
+    threshold (0.8 of the image's global mean), asked here of the mean image. The paper does not mention
+    a mask. No mask, and a cut at 0.3 of the brain's median, are run as variants.
   - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
     94 for it, which the supplied text does not identify.
-  - Main reading of the criterion, gray matter where it is the most probable tissue.
+  - Assumed, the line shown for each recipient, whose characters are counted, is put together from the
+    attributes and names of Methods, Recipient Identities. The paper prints two of the 20 lines in full.
+    The count of the name alone is run as a variant.
+  - Main reading of the criterion, gray matter where it is the most probable tissue, with the covariance
+    pooled over the two runs.
   - Assumed, the region is the Harvard-Oxford label (maximum probability, threshold 25%), as the criterion
     says; the paper names no atlas.
   assumed: true
@@ -376,8 +422,9 @@ outcomes:
   outcome: reproduced
   notebook: fmri_rsa.ipynb
   output: claim:disc-no-hippocampus-trait
-  notes: Smallest corrected P 0.982 (left) and 0.416 (right), largest T 1.06 and 1.91, no voxel below
-    0.05 under any of five seeds. The deposited maps give 0.991 and 0.281.
+  notes: Smallest corrected P 0.982 (left) and 0.580 (right, 0.565 to 0.580 over five seeds), largest
+    T 1.06 and 1.65, no voxel below 0.05. The reading adopted for the claims of presence gives 0.992 and
+    0.674, the deposited maps 0.991 and 0.281.
   deviations:
   - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
     come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
@@ -385,9 +432,16 @@ outcomes:
   - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
     defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
     Voxels are 2 mm after normalisation.
+  - Voxels without signal are left out of gray matter and of every searchlight by SPM12's default masking
+    threshold (0.8 of the image's global mean), asked here of the mean image. The paper does not mention
+    a mask. No mask, and a cut at 0.3 of the brain's median, are run as variants.
   - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
     94 for it, which the supplied text does not identify.
-  - Main reading of the criterion, gray matter where it is the most probable tissue.
+  - Assumed, the line shown for each recipient, whose characters are counted, is put together from the
+    attributes and names of Methods, Recipient Identities. The paper prints two of the 20 lines in full.
+    The count of the name alone is run as a variant.
+  - Main reading of the criterion, gray matter where it is the most probable tissue, with the covariance
+    pooled over the two runs.
   - Assumed, the region is the Harvard-Oxford label (maximum probability, threshold 25%), as the criterion
     says; the paper names no atlas.
   assumed: true
@@ -396,11 +450,14 @@ outcomes:
   outcome: not_reproduced
   notebook: fmri_rsa.ipynb
   output: claim:fig3b-ofc-predicts-choice
-  notes: Mean z 0.016 in the left OFC, P corrected over the six regions 0.983 (0.980 to 0.984 over five
-    seeds), P of the region alone 0.143. No reading or mask gives a corrected P below 0.05; the lowest
-    is 0.816. The P of the OFC alone is 0.061 to 0.166. 31 participants, as sub-ITSFVT made the same choice
-    for every recipient and has no defined choice RDM. The neural distances are those that do not show
-    the trait effect in this region.
+  notes: Mean z 0.024 in the left OFC, P corrected over the six regions 0.910 (0.907 to 0.914 over five
+    seeds), P of the region alone 0.078. No reading, mask or placement gives a corrected P below 0.05;
+    the lowest is 0.297, with the neural distances of the reading adopted above. The P of the OFC alone
+    is 0.006 to 0.237 over the variants, so there is a weak tendency in the reported direction. 31 participants,
+    as sub-ITSFVT made the same choice for every recipient and has no defined choice RDM. This is a weak
+    test and not evidence against the paper. The region holds a median of 12 native voxels (fewest 3),
+    and the trait signal averaged over them is z 0.027 (T 1.8), the weakest of the six regions, against
+    0.050 in the deposited, smoothed maps.
   deviations:
   - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
     come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
@@ -408,21 +465,30 @@ outcomes:
   - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
     defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
     Voxels are 2 mm after normalisation.
+  - Voxels without signal are left out of gray matter and of every searchlight by SPM12's default masking
+    threshold (0.8 of the image's global mean), asked here of the mean image. The paper does not mention
+    a mask. No mask, and a cut at 0.3 of the brain's median, are run as variants.
   - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
     94 for it, which the supplied text does not identify.
+  - Assumed, the line shown for each recipient, whose characters are counted, is put together from the
+    attributes and names of Methods, Recipient Identities. The paper prints two of the 20 lines in full.
+    The count of the name alone is run as a variant.
+  - Main reading of the criterion, gray matter where it is the most probable tissue, with the covariance
+    pooled over the two runs.
   - Assumed, the masks are the six clusters of the authors' deposited first-level maps in the group test
     used here. The raw data give no OFC cluster, and the criterion would then leave the test without a
-    mask. The deposited maps are the nearest available to the paper's own. Masks from the raw data's clusters
-    and 10 mm spheres are shown as variants.
+    mask. The deposited maps are the nearest available to the paper's own. Masks from the raw data's clusters,
+    10 mm spheres, and placement by the nonlinear registration in place of the affine are shown as variants.
   assumed: true
   seed_sensitive: false
 - claim: fig3b-other-regions-no-choice
   outcome: reproduced
   notebook: fmri_rsa.ipynb
   output: claim:fig3b-other-regions-no-choice
-  notes: Corrected P, right TPJ 0.969, left STS 0.999, left IFG 0.923, left SFG 0.634, right PMC 0.728,
-    with mean z 0.018, 0.006, 0.023, 0.036 and 0.032. All are above 0.50 as reported, under each of five
-    seeds. The OFC does not pass either, so the absence does not set these regions apart from it.
+  notes: Corrected P, right TPJ 0.969, left STS 1.000, left IFG 0.918, left SFG 0.624, right PMC 0.725,
+    with mean z 0.018, 0.003, 0.023, 0.036 and 0.032. All are above 0.50 as reported, under each of five
+    seeds. With the masks found from the raw data three are between 0.43 and 0.50. The support is weak,
+    as the OFC does not pass either and the pipeline finds no relation to choices anywhere.
   deviations:
   - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
     come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
@@ -430,12 +496,20 @@ outcomes:
   - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
     defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
     Voxels are 2 mm after normalisation.
+  - Voxels without signal are left out of gray matter and of every searchlight by SPM12's default masking
+    threshold (0.8 of the image's global mean), asked here of the mean image. The paper does not mention
+    a mask. No mask, and a cut at 0.3 of the brain's median, are run as variants.
   - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
     94 for it, which the supplied text does not identify.
+  - Assumed, the line shown for each recipient, whose characters are counted, is put together from the
+    attributes and names of Methods, Recipient Identities. The paper prints two of the 20 lines in full.
+    The count of the name alone is run as a variant.
+  - Main reading of the criterion, gray matter where it is the most probable tissue, with the covariance
+    pooled over the two runs.
   - Assumed, the masks are the six clusters of the authors' deposited first-level maps in the group test
     used here. The raw data give no OFC cluster, and the criterion would then leave the test without a
-    mask. The deposited maps are the nearest available to the paper's own. Masks from the raw data's clusters
-    and 10 mm spheres are shown as variants.
+    mask. The deposited maps are the nearest available to the paper's own. Masks from the raw data's clusters,
+    10 mm spheres, and placement by the nonlinear registration in place of the affine are shown as variants.
   assumed: true
   seed_sensitive: false
 findings:
@@ -488,11 +562,187 @@ findings:
   output: sanity
   statement: The paper excluded people whose displacement exceeded 2 mm or 2.5 degrees. By the realignment
     used here three of the 32 exceed 2 mm (sub-FPAEIY 2.73, sub-HCQVVC 2.06, sub-MFYQGO 2.21). The reference
-    volume behind the paper's figure is not stated, so this may be a difference of measure.
+    volume behind the paper's figure is not stated, so this may be a difference of measure. Without the
+    three, the adopted reading finds the same regions.
 - kind: methods_unavailable
   statement: No code for the imaging analyses is deposited, and these points are open, as questions for
-    the paper's authors. How gray matter and the group mask were defined. The target and weight of the
-    covariance shrinkage. The exact strings whose characters were counted and the distance between counts.
-    How missing responses, and a participant with the same choices for every recipient, were handled in
-    the choice RDM. Which T Table S1 gives for a cluster, and why its sizes differ from those of the deposited
-    maps. Which atlas bounds the medial prefrontal cortex and the hippocampus.
+    the paper's authors. How gray matter and the group mask were defined, and whether voxels with low
+    signal were left out. The target and weight of the covariance shrinkage, and whether the residuals
+    were those of the training run or of both runs. The exact strings whose characters were counted and
+    the distance between counts. How missing responses, and a participant with the same choices for every
+    recipient, were handled in the choice RDM. Which T Table S1 gives for a cluster, and why its sizes
+    differ from those of the deposited maps. Which atlas bounds the medial prefrontal cortex and the hippocampus.
+verifications:
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 1. The first executed notebooks with the conclusion cells and the summaries removed,
+    the helper modules and the claims file, with the paper's text. It gave its own outcomes without seeing
+    the attempt's. It tested the helper functions on synthetic data and checked the archive for the T1
+    images. Its report is transcripts/kobayashi-2022/verifier-1-report.md, and cell numbers in its reasons
+    are those of the version it reviewed. Its problems not tied to one claim were answered so. Problem
+    6, the timing check is now discussed and the trait analysis was run with the events moved by -2 s.
+    Problem 7, a reading with the derivative's distance scaled by the regressors' norms was added (agreement
+    with the deposited maps 0.520, OFC P 0.079). Problems 10 and 11, on the claims file, were put to a
+    reader in questions/kobayashi-2022.yaml. Problem 12, the three participants over 2 mm are now discussed
+    and the group test was repeated without them.
+  results:
+  - claim: figs1-ratings-consistent
+    agrees: true
+    outcome: reproduced
+    reason: Raw ratings give r = .945 (warmth) and .978 (competence). Both are within tolerance, also
+      when z-scored within participant.
+    response: No change.
+  - claim: fig1c-adv-warmth
+    agrees: true
+    outcome: reproduced
+    reason: r = -.599, P = .0040; same outcome under all five seeds.
+    response: No change.
+  - claim: fig1c-adv-no-competence
+    agrees: true
+    outcome: reproduced
+    reason: r = -.093, P = .34.
+    response: No change.
+  - claim: fig1c-adv-warmth-stronger
+    agrees: true
+    outcome: reproduced
+    reason: Difference -.506, P = .0049.
+    response: No change.
+  - claim: fig1c-disadv-competence
+    agrees: true
+    outcome: reproduced
+    reason: r = -.428, one-tailed P = .0395 (.037 to .041 over seeds). The two-tailed P is .059.
+    response: No change.
+  - claim: fig1c-disadv-no-warmth
+    agrees: true
+    outcome: reproduced
+    reason: r = -.108, P = .31.
+    response: No change.
+  - claim: fig1c-disadv-competence-stronger
+    agrees: true
+    outcome: not_reproduced
+    reason: Borderline. The difference is positive (.320), but P = .0508 at the claim's seed and .0511
+      with 400,000 permutations. Two of five seeds fall below .05. This differs from the printed .049
+      only by permutation noise (SE .0022), and the criterion has no partial outcome.
+    response: No change of outcome. The conclusion now says that the number matches the paper while the
+      threshold is missed (problem 5).
+  - claim: figs2a-adv-warmth-by-payoff
+    agrees: true
+    outcome: reproduced
+    reason: r = -.681, -.474 and -.603, all within tolerance; P ≤ .025 under every seed. The 14-6 payoff
+      also matches the printed value.
+    response: No change.
+  - claim: figs2a-adv-no-competence-by-payoff
+    agrees: true
+    outcome: reproduced
+    reason: P = .30, .40 and .34.
+    response: No change.
+  - claim: figs2a-adv-warmth-stronger-by-payoff
+    agrees: true
+    outcome: reproduced
+    reason: P = .0017, .0135 and .0034.
+    response: No change.
+  - claim: figs2b-disadv-competence-by-payoff
+    agrees: true
+    outcome: reproduced
+    reason: r = -.279, -.440 and -.517; P = .117, .034 and .017, the reported pattern.
+    response: No change.
+  - claim: figs2b-disadv-no-warmth-by-payoff
+    agrees: true
+    outcome: reproduced
+    reason: P = .43, .30 and .27.
+    response: No change.
+  - claim: figs2b-disadv-competence-stronger-by-payoff
+    agrees: true
+    outcome: reproduced
+    reason: All three differences have the right sign. P = .024 for 5-20 (.024 to .026 over seeds).
+    response: No change.
+  - claim: figs2c-equity-warmth-competence
+    agrees: true
+    outcome: reproduced
+    reason: r = .575 and .511. P is below .05 in one and two tails.
+    response: No change.
+  - claim: figs2c-equity-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: P = .36.
+    response: No change.
+  - claim: figs2d-equity-by-payoff
+    agrees: true
+    outcome: reproduced
+    reason: All four r are within tolerance. The largest two-tailed P over seeds is .043.
+    response: No change.
+  - claim: figs2d-equity-no-difference-by-payoff
+    agrees: true
+    outcome: reproduced
+    reason: P = .29 and .45.
+    response: No change.
+  - claim: fig2b-ofc-trait
+    agrees: true
+    outcome: not_reproduced
+    reason: Smallest corrected P within 10 mm is .21 to .24 (adopted) and .42 (main). No raw-data reading
+      in cell 10 goes below .073. The authors' deposited first-level maps do give the cluster (P = .018).
+    response: The unstated signal mask (problem 2) is replaced by SPM12's default one, stated, with no
+      mask and the old cut as variants, and the voxels lost are shown by participant. The conclusion now
+      says that this is a failure of the substitute pipeline and not evidence against the paper (problem
+      3). Readings were combined (problem 9), and the best agreeing one, now adopted, gives P 0.123. Overlays
+      of each participant's EPI, gray matter and OFC peak, five seeds for the main reading, and the analysis
+      with events moved by -2 s (P 0.251, agreement with the deposited maps 0.465 against 0.760) were
+      added.
+  - claim: fig2b-mentalizing-trait
+    agrees: false
+    outcome: partially_reproduced
+    reason: Reading (b), a cluster within 10 mm, finds both regions under adopted and main. Reading (a),
+      the peak inside a cluster, finds only the STS under adopted and neither under main. TPJ also fails
+      with nonlinear normalisation (.097), and STS with training-run covariance (.068).
+    response: Outcome changed from reproduced to partially_reproduced. The readings disagree, and reading
+      (b) alone carried the first outcome. Combining gray matter above 0.1 with the training run's covariance
+      (problem 9) agrees best with the deposited maps and is now adopted, and the criterion's main reading
+      is shown beside it under five seeds (problem 1). Reading (a) in the adopted maps gives one of two
+      regions.
+  - claim: fig2b-frontal-trait
+    agrees: false
+    outcome: partially_reproduced
+    reason: Reading (a) finds one or two of three regions. Reading (b) finds three under main, but under
+      adopted the PMC is lost at two of five seeds (P = .045 to .053).
+    response: Outcome changed from reproduced to partially_reproduced. In the reading now adopted the
+      right PMC is not found under any seed. The criterion's main reading is shown beside it under five
+      seeds (problem 1), and it has all three regions within 10 mm.
+  - claim: tables1-peaks
+    agrees: true
+    outcome: not_reproduced
+    reason: There is no OFC cluster, so "all six clusters found" fails. No cluster size is within tolerance,
+      and at most three T values are.
+    response: No change of outcome. The numbers are those of the reading now adopted, in which three of
+      six clusters are found. A table of every cluster, in and outside Table S1, was added for the adopted,
+      main and deposited maps (problem 8).
+  - claim: disc-no-mpfc-trait
+    agrees: true
+    outcome: reproduced
+    reason: 'Main reading: smallest P is .70, with no significant voxel in region (a) or (b).'
+    response: No change of outcome. The unstated signal mask (problem 2) is replaced by SPM12's default
+      one, stated, with no mask and the old cut as variants, and the voxels lost are shown by participant.
+      The smallest P is now 0.68.
+  - claim: disc-no-hippocampus-trait
+    agrees: true
+    outcome: reproduced
+    reason: 'Main reading: smallest P is .40 (right) and .98 (left).'
+    response: No change of outcome. The unstated signal mask (problem 2) is replaced by SPM12's default
+      one, stated, with no mask and the old cut as variants, and the voxels lost are shown by participant.
+      The smallest P is now 0.58 (right) and 0.98 (left).
+  - claim: fig3b-ofc-predicts-choice
+    agrees: true
+    outcome: not_reproduced
+    reason: Weak test. Mean z = .016, corrected P = .98. P is at least .82 under every reading with an
+      OFC mask. The masks come from the authors' maps, because the raw data gave no OFC cluster.
+    response: No change of outcome. Added the trait correlation averaged over the same native voxels in
+      all six regions (OFC z 0.027, T 1.8, the weakest), placement of the masks by the nonlinear registration
+      (corrected P 0.69), and the reading now adopted above (0.297). The conclusion calls the test weak
+      and not evidence against the paper (problems 3 and 4). That the criterion gives no mask here is
+      asked of a reader.
+  - claim: fig3b-other-regions-no-choice
+    agrees: true
+    outcome: reproduced
+    reason: All five corrected P are at least .63 in the main reading. This is weak support, since the
+      same pipeline detects no choice effect anywhere.
+    response: No change of outcome. The conclusion now says that the support is weak, for the reason given.
