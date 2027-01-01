@@ -10,11 +10,14 @@ Where each parameter comes from:
 
 Import this module before numpy. Which minimum the basin-hopping fits reach depends on the last bits of the arithmetic, and the
 linear-algebra library picks its code by processor. Two runs of an earlier version from the same seed ended in other fits, which is
-put down to this. The two settings below fix that choice. The outcomes use one start from the code's seed, as M4 says; `lowest` takes the best of five starts, as a check.
+put down to this. The settings below fix that choice. The outcomes use one start from the code's seed, as M4 says; `lowest` takes the best of five starts, as a check.
 """
 import os
 
 os.environ["OPENBLAS_CORETYPE"] = "Haswell"
+# OpenBLAS 0.3.34 (in numpy 2.5.2 and later) can crash with the Haswell kernels on AMD Zen 4 and 5 processors, unless
+# it is given an L2 size other than 1024 KB (OpenMathLib/OpenBLAS#6021). No effect on other processors.
+os.environ["OPENBLAS_L2_SIZE"] = "2048"
 os.environ["NUMBA_CPU_NAME"] = "generic"
 
 import hashlib

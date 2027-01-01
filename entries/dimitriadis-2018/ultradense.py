@@ -40,6 +40,9 @@ import zlib
 os.environ.setdefault("ATEN_CPU_CAPABILITY", "avx2")
 os.environ.setdefault("MKL_CBWR", "AVX2")
 os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
+# OpenBLAS 0.3.34 (in numpy 2.5.2 and later) can crash with the Haswell kernels on AMD Zen 4 and 5 processors, unless
+# it is given an L2 size other than 1024 KB (OpenMathLib/OpenBLAS#6021). No effect on other processors.
+os.environ.setdefault("OPENBLAS_L2_SIZE", "2048")
 os.environ.setdefault("KILOSORT_LOCAL_DOWNLOADS_PATH", os.path.join(tempfile.gettempdir(), "kilosort"))
 
 import numpy as np

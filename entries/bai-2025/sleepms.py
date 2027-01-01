@@ -44,6 +44,9 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 
 os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
+# OpenBLAS 0.3.34 (in numpy 2.5.2 and later) can crash with the Haswell kernels on AMD Zen 4 and 5 processors, unless
+# it is given an L2 size other than 1024 KB (OpenMathLib/OpenBLAS#6021). No effect on other processors.
+os.environ.setdefault("OPENBLAS_L2_SIZE", "2048")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("NPY_DISABLE_CPU_FEATURES", "X86_V4 AVX512_ICL AVX512_SPR")
 
