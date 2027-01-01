@@ -302,7 +302,8 @@ def load_mat_light(animal):
 
 # ---------------------------------------------------------------- imaging
 # A field of view is a dict:
-#   name, mouse, depth (um, NaN when the copy does not give it), ct cell label, xy ROI centre in pixels
+#   name, mouse, depth (um, NaN when the copy does not give it), ct cell label,
+#   xy      ROI centre in pixels, image row then column in both copies (the pixel lists of alm-2 are MATLAB indices)
 #   A       cells x trials x frames, F - 0.7 neuropil, frames LEAD before to TAIL after the cue frame
 #   f0_start  cells x trials, the same signal averaged over the 0.5 s before the trial start
 #   mf, mn  mean fluorescence of the ROI and of its neuropil over the session
@@ -346,7 +347,7 @@ def load_crcns_ophys(_=None):
             px = [np.atleast_1d(p).astype(int) - 1 for p in roi.pixel_list]
             d = dict(name=key, mouse=key[:5], depth=float(roi.depth),
                      ct=np.array([c if isinstance(c, str) else "" for c in roi.cellType]),
-                     xy=np.array([[(p // 512).mean(), (p % 512).mean()] for p in px]),
+                     xy=np.array([[(p % 512).mean(), (p // 512).mean()] for p in px]),  # image row, column
                      npix=np.array([len(p) for p in px]), F=roi.valueMatrix, N=neu.valueMatrix, Fmean=roi.valueMatrix.mean(1), t=roi.time,
                      start=st, pole_in=st + pin, pole_out=st + pout, cue=st + cue,
                      right=mat["HitR"] | mat["ErrR"] | mat["NoLickR"],
