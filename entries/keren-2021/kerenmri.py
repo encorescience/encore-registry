@@ -23,7 +23,7 @@ import os
 for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"):
     os.environ.setdefault(k, "1")
 import gzip, hashlib, io, json, re, resource, tarfile, tempfile, time
-import ants, nibabel as nib, numpy as np, pandas as pd
+import ants, nibabel as nib, numba as nb, numpy as np, pandas as pd
 from scipy import ndimage as ndi
 from scipy.optimize import minimize
 from scipy.stats import norm, t as T
@@ -444,6 +444,47 @@ def outfrac(Y):
     return (np.abs(r - np.median(r, 0)) > norm.isf(0.001 / T) * np.sqrt(np.pi / 2) * mad).mean(1)
 
 
+@nb.njit(nogil=True, cache=False)
+def cubic(C, A, q, out):
+    """ndi.map_coordinates(C, A @ q, order=3, prefilter=False, mode="constant") for spline coefficients C, with the same values, compiled for speed"""
+    n0, n1, n2 = C.shape
+    N = (n0, n1, n2)
+    w = np.empty((3, 4))
+    ix = np.empty((3, 4), np.int64)
+    for p in range(q.shape[1]):
+        ok = True
+        for a in range(3):
+            x = A[a, 0] * q[0, p] + A[a, 1] * q[1, p] + A[a, 2] * q[2, p] + A[a, 3]
+            n = N[a]
+            if not (0 <= x <= n - 1):
+                ok = False
+                break
+            f = int(np.floor(x))
+            t = x - f
+            u = 1 - t
+            w[a, 0] = u * u * u / 6
+            w[a, 1] = (t * t * (t - 2) * 3 + 4) / 6
+            w[a, 2] = (u * u * (u - 2) * 3 + 4) / 6
+            w[a, 3] = 1 - w[a, 0] - w[a, 1] - w[a, 2]
+            for k in range(4):
+                i = f - 1 + k
+                if i < 0:
+                    i = -i
+                elif i >= n:
+                    i = 2 * n - 2 - i
+                ix[a, k] = i
+        s = 0.0
+        if ok:
+            for i in range(4):
+                for j in range(4):
+                    v = w[0, i] * w[1, j]
+                    r = 0.0
+                    for k in range(4):
+                        r += w[2, k] * C[ix[0, i], ix[1, j], ix[2, k]]
+                    s += v * r
+        out[p] = s
+
+
 def subject(s, U, e, T, LAB, G, Ga, seed, log=False):
     """U: urls (t1, [bold], [json]); G: grid shape, Ga: its affine; returns maps on the grid. `seed` is one seed or several: the
     registration and everything after it is repeated for each, and the maps of the later seeds are under "again"."""
@@ -542,8 +583,10 @@ def subject(s, U, e, T, LAB, G, Ga, seed, log=False):
             ia = np.linalg.inv(af)
             Yr = np.empty((D.shape[3], len(Q)), np.float32)
             B = np.zeros(G, np.float32)
+            v = np.empty(len(Q), np.float32)
             for t in range(D.shape[3]):
-                B[ix] = ndi.map_coordinates(D[..., t], ((ia @ M[t]) @ q)[:3], order=3, prefilter=False, mode="constant")
+                cubic(np.ascontiguousarray(D[..., t]), ia @ M[t], q, v)
+                B[ix] = v
                 Yr[t] = (ndi.gaussian_filter(B, sg) / norm_)[ix]
             mu = Yr.mean(0)
             P[at : at + len(Yr)] = np.where(mu > 0, np.clip(100 * Yr / np.where(mu > 0, mu, 1), 0, 200), 0)

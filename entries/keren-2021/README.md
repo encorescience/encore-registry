@@ -25,7 +25,7 @@ adults are not in the dataset. Their trial tables come from the paper's OSF proj
 | Mood changes do not differ between adults and adolescents | Reproduced |
 | Mood changes do not differ between healthy and depressed adolescents | Reproduced |
 | Primacy beats models with a decaying window | Partially reproduced |
-| The expectation weight exceeds the RPE weight | Reproduced |
+| The expectation weight exceeds the RPE weight | Reproduced (a change to partially reproduced is proposed) |
 | Primacy is better without telling gambles from certain trials | Partially reproduced |
 | Simulated data are attributed to the right model | Partially reproduced |
 | Activity before ratings follows the expectation weight in ACC and vmPFC, and the cluster's values (two claims) | Not reproduced |
@@ -44,17 +44,20 @@ task's outcomes against its design; the clock of the events against the scans (i
 participants, and could not be shown for sub-23613 and sub-23937); overlap of the scans with the
 template brain, with pictures of every participant; the paper's deposited group images against the
 same clusters computed here; the fitted weights against those the authors' notebooks print; the
-structured task again with one file for each participant number.
+claims on the structured task again with one file for each participant number.
 
-Three points to know before using the outcomes. The scale of the lab's mood ratings is not described
+Four points to know before using the outcomes. The scale of the lab's mood ratings is not described
 and is assumed, one scale for all claims. The printed medians of the model comparisons are matched
-only when a pair is a rating position, which the paper does not state. And the brain analysis would
-find an effect of the expectation weight as large as the paper's in little more than half of samples,
-so what it does not find is weak evidence.
+only when a pair is a rating position, which the paper does not state. Fourteen participant numbers of
+the structured task have two files each. All are used, and with one file per number the size of the
+difference between the two weights no longer agrees with the paper, which is why a change is proposed
+for that claim. And the brain analysis would find an effect of the expectation weight as large as the
+paper's in little more than half of samples, so not finding that effect is weak evidence. An effect of
+mood as strong as the printed one would be found in about nine of ten.
 
 - `reproduce_keren_2021_behavior.ipynb`: the sample, mood over time and the mood models. It takes
-  about five minutes.
-- `reproduce_keren_2021_brain.ipynb`: preprocessing and group tests of the fMRI. It takes about 55
+  about four minutes.
+- `reproduce_keren_2021_brain.ipynb`: preprocessing and group tests of the fMRI. It takes about 50
   minutes with four processes, under 2 GB each.
 - `keren.py`: loading the dataset's and the OSF project's trials, the mood models, their fit and
   streaming error, and a mixed model.

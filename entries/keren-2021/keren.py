@@ -54,6 +54,10 @@ FIG4 = {
 }
 SCALES = {"(x-72)/880": (72.0, 880.0), "x/1000": (0.0, 1000.0)}
 LAB = "(x-72)/880"
+SCRIPTS = {  # the paper's deposited fMRI scripts
+    "afni_proc": ("5f40e20df5791500e1eacce7", "99389739a908412689f6fe035490ed922a647a87d059c0bf5737594af680f363"),
+    "3dMVM": ("5f40e20dbacde8013d33c45d", "2d849c919c60420ac33a9415b17e8eb6a8cb8377c082018ce11a49a6b69b08ed"),
+}
 CODE = {  # the paper's deposited modeling notebooks
     "mturk_preprocessing": ("5f404b04bacde8012233fbb7", "b85ba8d8cb72f663b7903728a97188aa699f782270ecd50dd35968e4793e2994"),
     "mturk_lta_indiv": ("5f404b04f5791500cfea9ee1", "0e8140e9617be8dead6c83e59cf2b993a2e6032c872327239ef36efd9feb16e0"),
@@ -152,6 +156,14 @@ def notebook(name):
     b = get(OSF + i)
     assert hashlib.sha256(b).hexdigest() == h, "the notebook has changed"
     return json.loads(b)["cells"]
+
+
+def script(name):
+    """the text of one of the paper's deposited fMRI scripts, checked by sha256"""
+    i, h = SCRIPTS[name]
+    b = get(OSF + i)
+    assert hashlib.sha256(b).hexdigest() == h, "the script has changed"
+    return b.decode()
 
 
 def printed_weights(name):
