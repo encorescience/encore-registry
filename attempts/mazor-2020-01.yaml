@@ -1,0 +1,1481 @@
+schema_version: 3
+id: mazor-2020-01
+datasets:
+- archive: openneuro
+  id: ds003669
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds003669.v1.0.0
+  relation: primary
+paper: doi:10.7554/elife.53900
+date: 2026-12-31
+entry: mazor-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52965944700
+inputs:
+- what: First-level and slice timing settings (project_params.mat, SPM.mat), the exclusion and figure
+    code, and, for a variant only, 14 physiological columns per run from the authors' SPM.mat files. The
+    authors' single-trial values of FPl and right STS (analyzed/DM200) are compared with the readings
+    of switch-against-repeat and decide nothing
+  source: https://github.com/matanmazor/detectionVsDiscrimination_fMRI at commit 300b45439756c90dfc3656255305675b50e60f46
+- what: Tissue probability map and intracranial mask of SPM12 (tpm/TPM.nii, tpm/mask_ICV.nii)
+  source: https://github.com/spm/spm12 at commit 03ac9473cad402407b6472228377c0167fdc54b8
+- what: Oxford-Imanova striatal structural atlas and the parcellation of Neubert et al. (2014), from FSL's
+    atlas package, SHA-256 3ac89f5f67de84054e1e576c9ad5f7ef6f562cef7b2504a3fa992c079cf72f8c
+  source: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/noarch/fsl-data_atlases-2103.0-0.tar.bz2
+- what: The authors' group maps, used for the four regions defined by clusters and for comparison; the
+    SHA-256 of each file is printed in the notebook
+  source: https://neurovault.org/collections/6065/
+- what: Clustering, mask and grid settings of the group pipeline, read and not run
+  source: https://github.com/metacoglab/MetaLabCore at commit 5b540b3
+outcomes:
+- claim: performance-matched
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:performance-matched
+  measured:
+  - 75.1
+  - 76.1
+  - 1.48
+  - 1.5
+  notes: Accuracy t(34) = -0.90, p = 0.37, BF01 = 5.15; d' t(34) = -0.30, p = 0.76, BF01 = 7.28. No sample
+    tried shows a difference.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+- claim: responses-balanced
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:responses-balanced
+  measured:
+  - 0.493
+  - 0.503
+  notes: Rate of yes t(34) = -0.39, p = 0.70; rate of clockwise t(34) = 0.22, p = 0.83.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+- claim: highest-confidence-most-common
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:highest-confidence-most-common
+  notes: Mean count of level 6 is 37.7 for yes, 23.2 for no, 23.9 for clockwise and 23.5 for anticlockwise,
+    the highest level in each. Mean proportions agree.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+- claim: confidence-higher-for-yes
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:confidence-higher-for-yes
+  notes: Mean confidence 4.71 for yes and 4.09 for no, t(34) = 4.82, p = 0.00003 (paper 4.85).
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+- claim: maximum-confidence-share
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:maximum-confidence-share
+  measured:
+  - 45.5
+  - 26.2
+  notes: Reading (a), mean over participants, t(34) = 5.63. Pooled trials give 45.6% and 27.6%. Mean confidence
+    below 6 is still higher for yes, t(34) = 2.39, p = 0.022.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+- claim: auroc2-yes-above-no
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:auroc2-yes-above-no
+  notes: Mean area 0.78 for yes and 0.60 for no, t(34) = 8.29, p < 0.00001 (paper 7.83; see the finding
+    on zeros in the figure code).
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+- claim: auroc2-no-below-discrimination
+  outcome: partially_reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:auroc2-no-below-discrimination
+  notes: No against discrimination t(34) = -5.63 (mean of the two orientations' areas) and -5.45 (one
+    area for all discrimination trials). Yes against discrimination t(34) = 4.03, p = 0.0003, and 4.21,
+    where the paper has t(34) = 1.84, p = 0.07. With the detection areas of MP02333 set to 0, as the paper's
+    figure code leaves them, the tests give -4.20 and 1.41 (p = 0.17), which explains the difference from
+    the paper's -4.89 and 1.84 only in part.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+- claim: auroc2-equal-for-orientations
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:auroc2-equal-for-orientations
+  notes: t(34) = 0.06, p = 0.95, BF01 = 7.6, as printed.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+- claim: rt-correct-faster
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:rt-correct-faster
+  measured:
+  - 850
+  - 939
+  notes: Reading (a), means of raw times; reading (b) gives 832 and 918 ms. Log times t(34) = 10.49, p
+    < 0.00001 (paper 10.59).
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+- claim: rt-yes-faster
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:rt-yes-faster
+  measured:
+  - 850
+  - 896
+  notes: Reading (a), means of raw times; reading (b) gives 832 and 880 ms. Log times t(34) = 3.37, p
+    = 0.002 (paper 3.16).
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+- claim: button-presses-equal
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:button-presses-equal
+  notes: Presses are most frequent at levels 1 and 6 (2.5 to 2.8) and fewest at 3 and 4 (1.8 to 1.9) in
+    both tasks. The smallest uncorrected p over the six levels is 0.14.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+- claim: zroc-slopes
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:zroc-slopes
+  notes: Slope for discrimination 1.007 to 1.015 and for detection 0.682 to 0.713 over the four readings;
+    difference -0.33 and -0.30, p < 0.00001.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+- claim: confidence-linear-rois
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:confidence-linear-rois
+  notes: Confidence goes with more activation in vmPFC (t(34) = 3.37), ventral striatum (3.00) and precuneus
+    (2.87) and with less in pMFC (-6.19), each p < 0.01. Reading (b) and every variant agree.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: confidence-linear-no-interaction-rois
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:confidence-linear-no-interaction-rois
+  notes: None of the 12 tests is significant (smallest p = 0.26), and none is in any variant (smallest
+    p = 0.24).
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: confidence-linear-no-interaction-fpc
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:confidence-linear-no-interaction-fpc
+  notes: No voxel in the frontopolar mask survives in either contrast or direction. The highest peak is
+    t = 3.52 for yes above no (corrected p = 0.37). No cluster survives under reading (b), and the variants
+    and the atlas thresholds agree.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: wholebrain-no-task-by-confidence
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:wholebrain-no-task-by-confidence
+  notes: No cluster survives in either direction, in any variant. The largest in the main reading has
+    10 voxels (p = 0.82).
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: rtpj-confidence-by-response
+  outcome: not_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:rtpj-confidence-by-response
+  measured:
+  - 14
+  - 3.7
+  notes: 'No cluster survives correction. The largest one is where the paper''s is: its peak is the printed
+    voxel, (54, -46, 26), with 14 voxels in place of 101, z = 3.70 in place of 5.10 and cluster p = 0.62.
+    The effect is there without the correction: in the authors'' cluster yes is above no with t(34) =
+    3.38, p = 0.002, though that cluster was selected for this difference. With the authors'' physiological
+    columns a cluster of 40 voxels survives (z = 4.76, p = 0.023) and holds the printed peak, which would
+    make the claim partially reproduced. The other variants find none, and leaving out the six runs with
+    an unsettled clock does not change this (18 voxels, p = 0.43). The failure may reflect missing data,
+    as the paper''s models have physiological regressors and the dataset has no recordings.'
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: rtpj-quadratic
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:rtpj-quadratic
+  notes: 'In the authors'' cluster (O9b, as none survives here) the quadratic coefficient is positive
+    over all responses (t(34) = 5.57, p < 0.0001; paper 5.21) and larger in detection (t(34) = 2.11, p
+    = 0.042; paper 2.06). The second part depends on the reading: p = 0.13 with the authors'' physiological
+    columns, 0.12 without the six runs with an unsettled clock and 0.07 with 39 participants, each of
+    which would make the claim partially reproduced. In the cluster found with the authors'' columns (O9a)
+    both parts hold (t = 5.17 and 2.19).'
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster of the
+    main reading holds the printed peaks. They come from the same participants, so tests in them are not
+    independent of their selection.
+- claim: rtpj-linear-interaction-survives
+  outcome: not_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:rtpj-linear-interaction-survives
+  notes: The linear coefficient is not reliably higher for yes than for no (t(33) = 0.81, p = 0.43; paper
+    2.09). The sign is the paper's in every variant, and in the authors' cluster p is lowest without the
+    six runs with an unsettled clock (0.062) and with the authors' physiological columns (0.073). In the
+    cluster found with those columns (O9a) it is 0.066. One participant has no fit for one response, as
+    in the paper.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster of the
+    main reading holds the printed peaks. They come from the same participants, so tests in them are not
+    independent of their selection.
+- claim: prespecified-rois-no-quadratic
+  outcome: partially_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:prespecified-rois-no-quadratic
+  notes: vmPFC, pMFC and precuneus show no quadratic effect (p = 0.39, 0.14 and 0.82). The ventral striatum
+    shows a small positive one (t(34) = 2.34, p = 0.025). It is not significant with the authors' physiological
+    columns (p = 0.13) or with slice timing first (p = 0.055), and under either the claim would be reproduced.
+    In the other variants it is significant. The authors' design files show that slice timing first is
+    the order they used in all 35 participants, so under the paper's actual processing order the claim
+    would be reproduced. The outcome follows the order the Methods state, as the claims file asks.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: prespecified-rois-no-interaction-categorical
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:prespecified-rois-no-interaction-categorical
+  notes: 'None of the 16 tests is significant (smallest p = 0.12). The outcome depends on the reading.
+    In two variants one test is significant, which would make the claim partially reproduced: the linear
+    yes minus no difference in vmPFC, with voxel means (p = 0.041) and with the authors'' physiological
+    columns (p = 0.012).'
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: fpc-positive-quadratic
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:fpc-positive-quadratic
+  notes: The coefficient is positive in FPl (t(34) = 3.23, p = 0.003), FPm (2.24, p = 0.031) and BA46
+    (3.22, p = 0.003). FPm loses significance with voxel means (p = 0.071), with the authors' physiological
+    columns (p = 0.090) and without the six runs with an unsettled clock (p = 0.11), which would make
+    the claim partially reproduced.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: fpc-quadratic-in-detection
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:fpc-quadratic-in-detection
+  notes: The quadratic coefficient in detection is positive in FPm (t(34) = 2.89, p = 0.007; paper 3.04)
+    and FPl (4.35, p = 0.0001; paper 3.90), and in every variant. It is also larger than in discrimination
+    in both (p = 0.019 and 0.013).
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: fpc-no-quadratic-in-discrimination
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:fpc-no-quadratic-in-discrimination
+  notes: The coefficient in discrimination does not differ from zero in FPm (t(34) = 0.02, p = 0.99) or
+    FPl (0.96, p = 0.35), nor in any variant.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: fpm-linear-interactions
+  outcome: partially_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:fpm-linear-interactions
+  notes: The linear coefficient is more negative in detection than in discrimination (t(34) = -2.50, p
+    = 0.018; paper -2.11). The difference between yes and no has the paper's sign but is not significant
+    (t(33) = 0.90, p = 0.38; paper 2.10), in any variant.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: wholebrain-quadratic-detection-clusters
+  outcome: not_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:wholebrain-quadratic-detection-clusters
+  notes: One cluster survives (45 voxels, z = 4.17, p = 0.024), in medial frontal cortex at (6, 35, 32),
+    16 mm from the printed pre-SMA peak, and it holds none of the three printed peaks. At those the contrast
+    is positive (t = 1.94, 2.99 and 3.26) but below the threshold. With the authors' physiological columns
+    that cluster has 78 voxels and holds the pre-SMA peak, which would make the claim partially reproduced,
+    so the failure may reflect missing data. The cluster shares 17 of its 45 voxels with the authors'
+    pre-SMA cluster. Without the six runs with an unsettled clock, and with 39 participants, no cluster
+    survives (p = 0.38 and 0.14). No values are recorded as measured, since none of the three clusters
+    was found.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: wholebrain-no-quadratic-discrimination
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:wholebrain-no-quadratic-discrimination
+  notes: No cluster survives in this direction, in any variant. The largest in the main reading has 4
+    voxels.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+- claim: rba10-linear-by-task
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:rba10-linear-by-task
+  notes: In the authors' right frontopolar cluster the linear coefficient is more negative in detection
+    (t(34) = -3.09, p = 0.004; paper -3.13). With the authors' physiological columns p is 0.060, which
+    would make the claim not reproduced. In every other variant p is 0.015 or lower.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster of the
+    main reading holds the printed peaks. They come from the same participants, so tests in them are not
+    independent of their selection.
+- claim: quadratic-similar-for-yes-and-no
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:quadratic-similar-for-yes-and-no
+  notes: The quadratic coefficients of yes and no do not differ in any of the five regions (smallest p
+    = 0.15). One variant finds a difference, in pre-SMA without the six runs with an unsettled clock (p
+    = 0.047), which would make the claim partially reproduced. The mean coefficients are positive for
+    both responses in all five.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster of the
+    main reading holds the printed peaks. They come from the same participants, so tests in them are not
+    independent of their selection.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: metacognitive-efficiency-uncorrelated
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:metacognitive-efficiency-uncorrelated
+  notes: None of the 12 Spearman correlations is significant (largest 0.31, p = 0.07), nor any Pearson
+    correlation. The criterion judges uncorrected Spearman correlations, and with 39 participants one
+    is significant (linear effect in discrimination in pre-SMA, 0.38, p = 0.019), which would make the
+    claim partially reproduced. Pearson correlations, the other reading, give one below 0.05 with voxel
+    means, one without the six runs with an unsettled clock and one with 39 participants. None of either
+    kind survives correction over the 12.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster of the
+    main reading holds the printed peaks. They come from the same participants, so tests in them are not
+    independent of their selection.
+- claim: variance-ratio-uncorrelated
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:variance-ratio-uncorrelated
+  notes: None of the six Spearman correlations is significant with either treatment of rates of 0 and
+    1. All are below 0.25, also in absolute value (largest 0.24 and 0.12). With treatment (i) three variants
+    exceed 0.25 (0.31 with voxel means, 0.30 without the six runs with an unsettled clock and 0.27 with
+    the authors' physiological columns), without significance.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster of the
+    main reading holds the printed peaks. They come from the same participants, so tests in them are not
+    independent of their selection.
+- claim: switch-against-repeat
+  outcome: partially_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:switch-against-repeat
+  notes: The paper gives no model. With the reading its words fit best, immediately successive trials
+    of the same category (a) in one model with a switch and a repeat regressor (i), FPl is higher for
+    switches but not significantly (t(34) = 1.60, p = 0.12; paper t = 2.03, p = 0.05). FPm, pre-SMA, right
+    BA10 and right STS show no difference (p of 0.22 or higher), so one of the two parts holds. In the
+    main sample the other three readings of the criterion give the same outcome, with p = 0.24, 0.056
+    and 0.070 in FPl. Four variants of reading (b) reach the paper's threshold in FPl with nothing elsewhere
+    (p of 0.039 to 0.054) and would make the claim reproduced. They are (b)(i) with voxel means, with
+    the atlas at 50% and with 39 participants, and (b)(ii) with voxel means. With the authors' physiological
+    columns reading (a)(i) gives nothing in FPl (p = 0.76) and a difference in FPm (p = 0.038), which
+    would make it not reproduced. Round 1 paired detection trials by orientation as well, which gave p
+    = 0.0547 and the outcome reproduced; those rows are kept as a variant. The authors' own single-trial
+    values for FPl and right STS, paired in the same ways, give t of 1.08 to 2.18 in FPl over all pairs
+    and none gives 2.03, so they do not settle how the paper formed its pairs. A question to a reader
+    asks whether the criterion's words 'same stimulus' mean the same category.
+  assumed: true
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - The regions are the authors' clusters from NeuroVault collection 6065 (O9b), as no cluster of the
+    main reading holds the printed peaks. They come from the same participants, so tests in them are not
+    independent of their selection.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants. They agree for the four readings of the criterion except (b)(i) at 50%, which gives
+    reproduced.
+  - Pairs are of the same stimulus category (present or absent, clockwise or anticlockwise), as the statement
+    says and as the paper's example has it, 'a signal present trial that was followed by a signal present
+    trial' (Results, Computational models, paragraph 4). Pairing by the exact stimulus code is a variant.
+  - What is assumed is that pairs are immediately successive trials of a block and that one model has
+    a switch and a repeat regressor for each task. The Results speak of 'sequential pairs of trials' and
+    name no model. In the main sample the other three readings of the criterion give the same outcome.
+    Some region and sample variants give reproduced, and reading (a)(i) with the authors' physiological
+    columns gives not reproduced. The question for the authors is which pairs and which model were used.
+- claim: global-confidence-correct-trials
+  outcome: not_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:global-confidence-correct-trials
+  notes: The confidence modulator of correct trials is positive in vmPFC (t(34) = 3.36) and negative in
+    BA46 (-3.64), the opposite of the paper's table and the direction the paper expected, and pMFC (-5.70)
+    and ventral striatum (2.91) pass the corrected threshold too. In every variant these four have the
+    same signs and p < 0.05 before correction. The table seems to hold another contrast, which is strong
+    evidence and not proof, as FPl has the opposite sign. The main effect of correct trials in the same
+    model gives -3.22, -2.42, 1.05, -3.11, -1.61, -2.64 and 4.55 where the table has -3.06, -2.48, 2.30,
+    -1.51, 1.52, -1.46 and 3.77. The values are close in vmPFC, pMFC and BA46, and only the signs agree
+    in precuneus, ventral striatum and FPm. The authors' own map of the global confidence contrast correlates
+    with that main effect at 0.89 and with the confidence modulator at -0.04.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: no-main-effect-of-task
+  outcome: reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:no-main-effect-of-task
+  notes: None of the seven regions differs between tasks (smallest p = 0.29), nor in any variant, and
+    no cluster survives over the whole brain. In three variants one cluster does, with more activation
+    in discrimination, sharing no voxel with the seven regions (slice timing first, 38 voxels, p = 0.046;
+    without the six runs with an unsettled clock, 77 voxels, p = 0.001; 39 participants, 37 voxels, p
+    = 0.047).
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold. The maps at 25% and
+    50% are variants and agree.
+- claim: cross-classification-visibility
+  outcome: not_reproduced
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:cross-classification-visibility
+  notes: Accuracy exceeds chance by 0.6 to 2.6 points in pMFC (smallest p = 0.099, before correction)
+    and lies between 1.9 below and 1.9 above chance in BA46 (smallest p = 0.098). Neither region passes
+    the corrected threshold under any reading of the median split, the correction or the sidedness (lowest
+    corrected p = 0.147). With 39 participants pMFC has p = 0.039 in reading (a)(i) and BA46 p = 0.038
+    in (b)(i) before correction, and neither passes after it (lowest corrected p = 0.078 and 0.057). In
+    reading (a)(i) three of the 29 participants have too few correct trials rated above their median to
+    train a classifier and are left out, so 26 are tested.
+  deviations:
+  - The confidence rule for excluding participants is applied to the last run only, as commented-out lines
+    of the paper's excludeSubjects.m have it. It gives the paper's 35 participants and run counts; the
+    rule as the Methods state it gives 39 (variant).
+  - SPM12 (MATLAB) is replaced by a Python pipeline written for this entry. Normalization uses ANTs, unwarping
+    leaves out the interaction of motion and field, and one AR(1) coefficient per run is estimated with
+    DM-1 and used in every model.
+  - No physiological regressors (O4b). The Methods include them, but the dataset has no recordings. A
+    variant adds the columns kept in the authors' design files.
+  - First-level settings (128 s high-pass filter, AR(1), slice order 1 to 48, no orthogonalization of
+    modulators) are read from the design files in the paper's repository.
+  - Slice timing follows realignment, as in the Methods (fMRI data preprocessing). The design files point
+    to the reverse order, run as a variant.
+  - Atlas regions use the maximum-probability labels; the paper gives no threshold, and other thresholds
+    were not run for this claim.
+  - scikit-learn's linear support vector classifier (C = 1) stands in for The Decoding Toolbox.
+  - The median split and the correction are open. All readings of the criterion were run and none passes.
+- claim: model-sdt
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:model-sdt
+  notes: Quadratic coefficient for yes 0.574 (0.543 to 0.607 over five seeds), others -0.037 to 0.057,
+    t of the differences 23.9 or more. With equal variances yes and no differ with p = 0.126 under the
+    claim's seed and 0.668, 0.038, 0.592 and 0.418 under the other four; under the seed plus 2000 the
+    claim would be partially reproduced.
+  seed_sensitive: true
+- claim: model-dynamic-criterion
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:model-dynamic-criterion
+  notes: Detection 0.0105, p = 0.0015 (0.0068 to 0.0105 over five seeds, p of 0.027 or lower); discrimination
+    -0.0129, p = 0.095 (-0.0201 to -0.0076), never positive. With the grid search of the paper's code
+    in place of the Appendix's rule for the criterion, and the Appendix's distributions, detection shows
+    no effect (p = 0.93); with all the code's values it does (p = 0.0002).
+  deviations:
+  - The criterion is the rightmost point where the two estimated distributions are equally likely, from
+    Appendix 10 (before Equation 14); the paper's code uses a grid search instead.
+- claim: model-attention-monitoring
+  outcome: reproduced
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:model-attention-monitoring
+  notes: Quadratic coefficients under the claim's seed yes 0.0081, no 0.0206, clockwise 0.0156, anticlockwise
+    0.0171, all p < 0.002; over five seeds the smallest is 0.0066 and each p is below 0.005. The linear
+    coefficient of yes minus no is -0.0149, p = 0.0003, and under the other seeds -0.0047 (p = 0.14),
+    -0.0086 (0.029), -0.0100 (0.002) and -0.0043 (0.26). Over 100 more seeds the linear difference is
+    negative in all and significant in 58, and all four quadratic coefficients are significant in 94.
+    Over the 3500 simulated participants it is -0.0077 (t = -21.9), so the model predicts it but one sample
+    of 35 often misses it.
+  seed_sensitive: true
+findings:
+- kind: metadata_error
+  statement: The onsets in the events files of MP02376 and MP02408 count from the sixth volume and those
+    of all others from the first. The first trial starts at 10.03 or 10.08 s in the ten runs of these
+    two and at 26.83 to 26.89 s elsewhere, a shift of 16.8 s, five volumes. The BOLD signal fits the events
+    best with each set on its own clock. An analysis that takes the files as given places the events of
+    these two participants 16.8 s early.
+  severity: critical
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-onset-clocks
+- kind: metadata_error
+  statement: The five events files of sub-MP02340 are identical to those of sub-MP02319 in every value
+    (1664 rows), and sub-MP02340 has no images. One participant's behaviour is deposited under two names,
+    so an analysis of the events alone counts it twice.
+  severity: critical
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-duplicate-participant
+- kind: data_missing
+  statement: The dataset has no physiological recordings, though the paper's first-level models include
+    regressors for physiological measures. The authors' design files have such columns for 133 of the
+    148 runs used here. Adding those columns changes two whole-brain outcomes from not reproduced to partially
+    reproduced.
+  severity: major
+  notebook: fmri_mazor_2020.ipynb
+  output: finding-physiology-missing
+- kind: metadata_error
+  statement: SliceTiming is zero for all 48 slices in the sidecars of 103 of the 230 BOLD runs, in 42
+    participants. The other 127 runs give ascending times from 0 to 3.29 s. The zeros are wrong for a
+    2D sequence with a repetition time of 3.36 s, and a pipeline that reads them makes no slice timing
+    correction in those runs.
+  severity: minor
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-slice-timing
+- kind: metadata_insufficient
+  statement: sub-MP02523 has events for six runs and images for five. The images of run 5 fit the events
+    of run 5 only somewhat better than those of run 6, so which events belong to them is not settled.
+    Nothing in the dataset explains the extra file.
+  severity: minor
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-missing-descriptions
+- kind: metadata_insufficient
+  statement: There is no README, participants table or description of the events columns. The meaning
+    of trial_type, stimulus, response and key_id has to be read from the experiment's code.
+  severity: minor
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-missing-descriptions
+- kind: format_error
+  statement: The time step in the NIfTI header of the BOLD file examined is 0.07 s, the time of one slice,
+    where the repetition time is 3.36 s as in its sidecar.
+  severity: minor
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-slice-timing
+- kind: code_mismatch
+  statement: The Methods exclude participants who gave one confidence level in more than 80% of trials.
+    In the published excludeSubjects.m the whole exclusion block is commented out, so it does not show
+    what was run. Its lines compute a matrix over all runs (the row for yes over the last run only) and
+    then test the matrix of the last run. That rule gives the paper's 35 participants; the stated rule
+    gives 39, with three of the 35 left out and seven others included.
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-exclusion-rule
+- kind: code_mismatch
+  statement: makeFig2.mlx computes the detection AUROC2 only for participants with more than one false
+    alarm, and the entries of one participant with a single false alarm (MP02333) stay at 0. With zeros,
+    yes against no gives t(34) = 7.84 (paper 7.83) and yes no longer differs from discrimination; with
+    the areas computed, yes is significantly above discrimination (t(34) = 4.03).
+  notebook: behaviour_mazor_2020.ipynb
+  output: claim:auroc2-no-below-discrimination
+- kind: paper_inconsistency
+  statement: The table of the global confidence model in Appendix 3 and its map on NeuroVault seem to
+    show the main effect of correct trials and not the effect of confidence in them. Here the main effect
+    has the table's signs in six of seven regions, with similar values in vmPFC, pMFC and BA46, and correlates
+    with the authors' map at 0.89, while the confidence effect has the opposite sign in vmPFC and BA46
+    and correlates at -0.04.
+  notebook: fmri_mazor_2020.ipynb
+  output: claim:global-confidence-correct-trials
+- kind: other
+  statement: Two of the group maps in NeuroVault collection 6065, those for the main effect of task and
+    for the interaction of confidence and task, are the same image. It follows the interaction computed
+    here (correlation 0.60) and not the main effect of task (0.06).
+  about: paper
+  notebook: fmri_mazor_2020.ipynb
+  output: finding-neurovault-identical-maps
+- kind: code_mismatch
+  statement: The Methods put slice timing after realignment and unwarping. The file prefix in the authors'
+    design files (swuaf) shows that slice timing came first, in all 35 participants.
+  notebook: fmri_mazor_2020.ipynb
+  output: sanity
+- kind: methods_unavailable
+  statement: Which physiological measures were recorded, and which model turned them into regressors?
+    The Methods say only 'regressors for physiological measures'. The design files have 14 columns per
+    run, without names, and two outcomes depend on them.
+- kind: methods_unavailable
+  statement: How were switch and repeat trials modelled? The Results give the comparison but no model,
+    and the code has none. The authors' single-trial values for FPl (analyzed/DM200 in the repository)
+    do not give the printed t = 2.03 under any pairing tried. It is open whether a pair is two immediately
+    successive trials, and whether the trials had their own regressors or single-trial estimates. FPl
+    gives p = 0.119, 0.239, 0.056 and 0.070 over the criterion's four readings.
+- kind: methods_unavailable
+  statement: How was confidence split at the median for the cross-classification (over the participant
+    or by run, and where did ratings equal to the median go), and which correction and sidedness were
+    used? None of the readings tried gives accuracy above chance in pMFC or BA46 after correction.
+- kind: methods_unavailable
+  statement: Which threshold was applied to the two atlases to make the masks of the ventral striatum,
+    FPl, FPm and BA46? The paper gives none. The thresholds tried for the frontopolar regions give the
+    same outcomes, except that one reading of switch-against-repeat, (b)(i), gives reproduced at 50% and
+    partially reproduced otherwise.
+- kind: metadata_insufficient
+  statement: The readout time and echo spacing of the BOLD sidecars, which field-map correction needs,
+    are missing in the ten runs of MP02350 and MP02417 and differ between runs of the same participant
+    in 28 others (0.030625 s in 181 runs, 0.0328125 s in 39), though every run names the same sequence.
+    Nothing in the dataset says which value is right. The two differ by 7%.
+  severity: minor
+  notebook: behaviour_mazor_2020.ipynb
+  output: finding-readout-time
+verifications:
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebooks with the conclusion cells and the summary removed, the helper
+    modules and the claims file, with the paper's full text. It ran no analysis on the recordings; it
+    tested the helper functions on synthetic inputs and queried the archive's file list. Its report is
+    transcripts/mazor-2020/verifier-1-report.md. The cell numbers in its reasons are those of the first
+    notebooks.
+  results:
+  - claim: performance-matched
+    agrees: true
+    outcome: reproduced
+    reason: Accuracy is 75.1% and 76.1%, d' is 1.479 and 1.502. Paired tests give t = -0.90 and -0.30
+      (B17).
+    response: No change.
+  - claim: responses-balanced
+    agrees: true
+    outcome: reproduced
+    reason: Rates are 0.493 (p = 0.70) and 0.503 (p = 0.83), within tolerance (B19).
+    response: No change.
+  - claim: highest-confidence-most-common
+    agrees: true
+    outcome: reproduced
+    reason: Level 6 has the highest mean count for all four responses, and also in proportions (B21).
+    response: No change.
+  - claim: confidence-higher-for-yes
+    agrees: true
+    outcome: reproduced
+    reason: 4.71 against 4.09, t(34) = 4.82 (B23).
+    response: No change.
+  - claim: maximum-confidence-share
+    agrees: true
+    outcome: reproduced
+    reason: Shares are 45.5% and 26.2%, t = 5.63. Without the top rating, t = 2.39, p = 0.022 (B25).
+    response: No change.
+  - claim: auroc2-yes-above-no
+    agrees: true
+    outcome: reproduced
+    reason: t(34) = 8.29, yes higher (B27).
+    response: No change.
+  - claim: auroc2-no-below-discrimination
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"No" is below the baseline (t = -5.63 and -5.45). "Yes" is significantly above it under both
+      readings (t = 4.03 and 4.21), where the paper has p = 0.07 (B29). (Problem 11) [does not affect
+      a conclusion] AUROC2 variant, B29. Setting one participant''s two detection areas to 0 gives yes
+      minus no t = 7.84, against 7.83 printed. It does not recover the paper''s other two values (-4.20
+      against -4.89, and 1.41 against 1.84), so it explains the discrepancy only in part.'
+    response: Outcome kept. The conclusion now says that the zeros explain the difference only in part,
+      and the cell prints the lines of makeFig2.mlx.
+  - claim: auroc2-equal-for-orientations
+    agrees: true
+    outcome: reproduced
+    reason: t(34) = 0.06, p = 0.95 (B31).
+    response: No change.
+  - claim: rt-correct-faster
+    agrees: true
+    outcome: reproduced
+    reason: Raw means are 850 and 939 ms; log-time t = 10.49 (B33).
+    response: No change.
+  - claim: rt-yes-faster
+    agrees: true
+    outcome: reproduced
+    reason: Raw means are 850 and 896 ms; t = 3.37, p = 0.002 (B35).
+    response: No change.
+  - claim: button-presses-equal
+    agrees: true
+    outcome: reproduced
+    reason: No level differs (smallest p = 0.143). Levels 1 and 6 need more presses than 3 and 4 in both
+      tasks (B37).
+    response: No change.
+  - claim: zroc-slopes
+    agrees: true
+    outcome: reproduced
+    reason: Discrimination slopes are 1.007 to 1.015 and detection slopes 0.68 to 0.71, in all readings
+      (B39).
+    response: No change.
+  - claim: confidence-linear-rois
+    agrees: true
+    outcome: reproduced
+    reason: All four signs are as stated, p ≤ 0.007, in every reading (F18). (Problem 9) [does not affect
+      a conclusion] SPM replaced by Python and ANTs. This is stated and reasonable. Agreement with the
+      authors' maps is moderate (0.60 to 0.85), so exact cluster sizes should not be expected. (Problem
+      10) [does not affect a conclusion] Unsourced or unprinted settings. The readout time (0.030625 s)
+      and echo difference (2.46 ms) are typed into `preprocess` and `field_hz` without a source. O5(b)
+      is not run because the authors' `orth` field is 0, but that value is never printed.
+    response: No change to the outcome. The echo difference is now read from each field map's sidecar.
+      The readout time is sourced from the BOLD sidecars, which part 1 lists; they disagree, which is
+      a new finding. The orth field, the 35 names and runs and the onset shifts are printed from the authors'
+      files, overlays of the three worst normalizations are shown, and the direction of the field-map
+      correction is tested in all 42 participants (subtracting is best in each). Agreement with the authors'
+      maps was already stated.
+  - claim: confidence-linear-no-interaction-rois
+    agrees: true
+    outcome: reproduced
+    reason: None of the 12 tests is significant in any reading (F20).
+    response: No change.
+  - claim: confidence-linear-no-interaction-fpc
+    agrees: true
+    outcome: reproduced
+    reason: Nothing survives at voxel or cluster level under any mask (F22).
+    response: No change.
+  - claim: wholebrain-no-task-by-confidence
+    agrees: true
+    outcome: reproduced
+    reason: No cluster survives in either direction (F24).
+    response: No change.
+  - claim: rtpj-confidence-by-response
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The main cluster has 14 voxels at the exact printed peak, z 3.70, FWE p = 0.615. It survives
+      (40 voxels, z 4.76) only with the authors'' physiological columns, which are not in the dataset
+      (F26). (Problem 3) [affects a conclusion] No physiological regressors, F11, F26, F44. The Methods
+      include them and the dataset lacks them, so O4(b) is the right main reading. However, two "not reproduced"
+      outcomes become "partially reproduced" with the authors'' columns: rtpj-confidence-by-response and
+      wholebrain-quadratic-detection-clusters. The conclusions should say that these failures may reflect
+      missing data. (Problem 8) [does not affect a conclusion] Unsettled run timing, F8 and F9. In six
+      runs the best-fitting clock is 6.7 to 26.9 s away from the one used. They are kept, with no check
+      that leaves them out. Its effect on the cluster claims is unknown.'
+    response: Outcome kept. The conclusion now says that the failure may reflect missing data. A new variant
+      refits every model without the six runs whose clock is unsettled; no cluster survives there either
+      (18 voxels, p = 0.43).
+  - claim: rtpj-quadratic
+    agrees: true
+    outcome: reproduced
+    reason: Overall t = 5.57; detection minus discrimination t = 2.11, p = 0.042. The task part is lost
+      with physiology (p = 0.130) and with 39 participants (p = 0.074) (F28). (Problem 4) [affects a conclusion]
+      Outcomes near threshold depend on the reading. They are prespecified-rois-no-quadratic, prespecified-rois-no-interaction-categorical,
+      fpc-positive-quadratic, rtpj-quadratic and rba10-linear-by-task. The tables show this; the conclusions
+      must state it. (Problem 7) [does not affect a conclusion] Regions under O9. The introduction says
+      the authors' clusters are used "where this analysis finds none". `fmri.regions` uses them always,
+      even though F44 finds its own medial frontal cluster and the physiology variant finds an rTPJ cluster.
+      These clusters come from the same participants, so tests in them are not independent of selection.
+    response: Outcome kept. The conclusion now says that the second part depends on the reading and names
+      the variants, to which the one without the six runs is added (p = 0.12). Both parts are also shown
+      in the cluster found with the authors' columns.
+  - claim: rtpj-linear-interaction-survives
+    agrees: true
+    outcome: not_reproduced
+    reason: t(33) = 0.81, p = 0.43; not significant in any reading (F30).
+    response: No change.
+  - claim: prespecified-rois-no-quadratic
+    agrees: true
+    outcome: partially_reproduced
+    reason: The ventral striatum is significant (t = 2.34, p = 0.025); the other three are not. With slice
+      timing first it is p = 0.055, which would be "reproduced" (F32). (Problem 4) [affects a conclusion]
+      Outcomes near threshold depend on the reading. They are prespecified-rois-no-quadratic, prespecified-rois-no-interaction-categorical,
+      fpc-positive-quadratic, rtpj-quadratic and rba10-linear-by-task. The tables show this; the conclusions
+      must state it.
+    response: Outcome kept. The conclusion now says that the claim would be reproduced with slice timing
+      first or the authors' physiological columns.
+  - claim: prespecified-rois-no-interaction-categorical
+    agrees: true
+    outcome: reproduced
+    reason: None of 16 tests is significant in main. One is (vmPFC, linear yes minus no) under O7b, p
+      = 0.041 (F34). (Problem 4) [affects a conclusion] Outcomes near threshold depend on the reading.
+      They are prespecified-rois-no-quadratic, prespecified-rois-no-interaction-categorical, fpc-positive-quadratic,
+      rtpj-quadratic and rba10-linear-by-task. The tables show this; the conclusions must state it.
+    response: Outcome kept. The conclusion now says that the outcome depends on the reading and names
+      the two variants that would change it.
+  - claim: fpc-positive-quadratic
+    agrees: true
+    outcome: reproduced
+    reason: FPl, FPm and BA46 give p = 0.003, 0.031 and 0.003. FPm fails under O7b (p = 0.071) (F36).
+      (Problem 4) [affects a conclusion] Outcomes near threshold depend on the reading. They are prespecified-rois-no-quadratic,
+      prespecified-rois-no-interaction-categorical, fpc-positive-quadratic, rtpj-quadratic and rba10-linear-by-task.
+      The tables show this; the conclusions must state it.
+    response: Outcome kept. The conclusion now says that FPm depends on the reading and what the claim
+      would then be. Leaving out the six runs also takes FPm above the threshold (p = 0.11).
+  - claim: fpc-quadratic-in-detection
+    agrees: true
+    outcome: reproduced
+    reason: FPm t = 2.89 and FPl t = 4.35; holds in every reading (F38).
+    response: No change.
+  - claim: fpc-no-quadratic-in-discrimination
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.99 and 0.35; null in every reading (F40).
+    response: No change.
+  - claim: fpm-linear-interactions
+    agrees: true
+    outcome: partially_reproduced
+    reason: Detection is more negative than discrimination (t = -2.50, p = 0.018). Yes minus no is not
+      significant (t = 0.90, p = 0.38) (F42).
+    response: No change.
+  - claim: wholebrain-quadratic-detection-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: 'One cluster survives (45 voxels at [6,35,32]) and it holds none of the three printed peaks.
+      With the authors'' physiology it holds the pre-SMA peak, which would be "partial" (F44). (Problem
+      3) [affects a conclusion] No physiological regressors, F11, F26, F44. The Methods include them and
+      the dataset lacks them, so O4(b) is the right main reading. However, two "not reproduced" outcomes
+      become "partially reproduced" with the authors'' columns: rtpj-confidence-by-response and wholebrain-quadratic-detection-clusters.
+      The conclusions should say that these failures may reflect missing data. (Problem 7) [does not affect
+      a conclusion] Regions under O9. The introduction says the authors'' clusters are used "where this
+      analysis finds none". `fmri.regions` uses them always, even though F44 finds its own medial frontal
+      cluster and the physiology variant finds an rTPJ cluster. These clusters come from the same participants,
+      so tests in them are not independent of selection. (Problem 8) [does not affect a conclusion] Unsettled
+      run timing, F8 and F9. In six runs the best-fitting clock is 6.7 to 26.9 s away from the one used.
+      They are kept, with no check that leaves them out. Its effect on the cluster claims is unknown.'
+    response: Outcome kept. The conclusion says that the failure may reflect missing data. Added are the
+      overlap with the authors' pre-SMA cluster (17 of 45 voxels), the region tests in this entry's own
+      cluster (O9a), and the variant without the six runs, where no cluster survives. The introduction
+      now says that the authors' clusters are used because no cluster of the main reading holds a printed
+      peak, and that they come from the same participants.
+  - claim: wholebrain-no-quadratic-discrimination
+    agrees: true
+    outcome: reproduced
+    reason: Nothing survives; the largest cluster has 4 voxels (F46).
+    response: No change.
+  - claim: rba10-linear-by-task
+    agrees: true
+    outcome: reproduced
+    reason: t(34) = -3.09, p = 0.004, in the authors' cluster. With physiology p = 0.060 (F48). (Problem
+      4) [affects a conclusion] Outcomes near threshold depend on the reading. They are prespecified-rois-no-quadratic,
+      prespecified-rois-no-interaction-categorical, fpc-positive-quadratic, rtpj-quadratic and rba10-linear-by-task.
+      The tables show this; the conclusions must state it.
+    response: Outcome kept. The conclusion now says that it depends on the physiological regressors.
+  - claim: quadratic-similar-for-yes-and-no
+    agrees: true
+    outcome: reproduced
+    reason: None of five regions differs (smallest p = 0.147) (F50).
+    response: No change to the outcome. The new variant without the six runs with an unsettled clock finds
+      a difference in pre-SMA (p = 0.047), which the conclusion states.
+  - claim: metacognitive-efficiency-uncorrelated
+    agrees: true
+    outcome: reproduced
+    reason: 0 of 12 Spearman correlations are significant (F52).
+    response: No change to the outcome. The conclusion gave two significant Spearman correlations with
+      39 participants where the output has one; this is corrected.
+  - claim: variance-ratio-uncorrelated
+    agrees: true
+    outcome: reproduced
+    reason: 0 of 6 are significant and all are below 0.25 in absolute value, under (i) and (ii) (F54).
+    response: No change.
+  - claim: switch-against-repeat
+    agrees: false
+    outcome: partially_reproduced
+    reason: Rated 'partially_reproduced, provisional'. The four "none" regions hold. FPl is p = 0.0547
+      under (a)(i), which rounds to 0.05 and passes, but p = 0.060 to 0.134 under the other three readings
+      (F56). The pair coding is also wrong (B1). (Problem 1) [affects a conclusion] `fmri.pair_kind`,
+      F56. The paper pairs trials of the same stimulus *category*, for example signal present followed
+      by signal present. The function compares raw `stimulus` codes. In detection, "present" is coded
+      1 or 3 by grating orientation, so a present trial followed by a present trial of the other orientation
+      is not a pair. My synthetic test confirmed this. About a quarter of valid detection pairs are lost
+      (14.6 against 19.5 per 40-trial block). Reading (b) has the same fault. FPl sits at p = 0.0547,
+      so the outcome could move either way. Fix the coding and rerun. (Problem 2) [affects a conclusion]
+      Missing readings for switch-against-repeat, F56. The criterion names O3 and O7. The table omits
+      the voxel mean (O7b), although those betas exist, and slice timing first, which was never fitted
+      for this model. Neither omission is stated in the notebook.
+    response: Outcome changed to partially reproduced. pair_kind now pairs by category, and pairing by
+      the stimulus code is a variant. FPl gives p = 0.12 in the main reading and all four readings of
+      the criterion give partially reproduced. The voxel mean, slice timing first, the authors' physiology
+      and the variant without the six runs are added to the table. A cell applies the readings to the
+      authors' own single-trial values. The wording of the criterion is asked of a reader.
+  - claim: global-confidence-correct-trials
+    agrees: true
+    outcome: not_reproduced
+    reason: vmPFC is positive (t = 3.36) and BA46 negative (t = -3.64), both opposite to the paper; pMFC
+      and ventral striatum also pass correction (F58). (Problem 5) [affects a conclusion] Appendix 3 may
+      be mislabelled, F58. The authors' "global confidence" map correlates 0.89 with the notebook's *main
+      effect of correct trials* and -0.04 with its confidence modulator. That main effect also gives vmPFC
+      -3.22, pMFC -2.42 and BA46 +4.55, close to the printed -3.06, -2.48 and 3.77. FPl does not match
+      (-1.61 against +1.52). This is strong evidence of a wrong contrast, not proof. The outcome stays
+      "not reproduced".
+    response: Outcome kept. The conclusion now calls this strong evidence and not proof, and names the
+      region that does not fit. The variants with physiology and slice timing first are added.
+  - claim: no-main-effect-of-task
+    agrees: true
+    outcome: reproduced
+    reason: None of seven ROIs is significant (smallest p = 0.29). No main whole-brain cluster survives,
+      but one does in each of two variants (p = 0.046 and 0.047) (F60).
+    response: No change to the outcome. The conclusion now names the whole-brain clusters of the variants,
+      including one in the new variant without the six runs (77 voxels, p = 0.001).
+  - claim: cross-classification-visibility
+    agrees: true
+    outcome: not_reproduced
+    reason: Neither region passes correction in any split, correction or sidedness; the smallest corrected
+      p is 0.147 (F62). (Problem 12) [does not affect a conclusion] Dropped participants in cross-classification,
+      F62. Split (a)(i) uses 26 of 29 participants. This shows only in the degrees of freedom.
+    response: No change to the outcome. The cell now names the three participants left out in split (a)(i),
+      and the conclusion says that 26 are tested.
+  - claim: model-sdt
+    agrees: true
+    outcome: reproduced
+    reason: '"Yes" exceeds the other three (t > 23, all seeds). With signal SD 1 the yes/no difference
+      is gone in 4 of 5 seeds; the fifth has p = 0.038 (B43).'
+    response: No change.
+  - claim: model-dynamic-criterion
+    agrees: true
+    outcome: reproduced
+    reason: With the Appendix values, detection is positive in all 5 seeds and discrimination is never
+      positive. It fails if the Appendix values are combined with the code's criterion search (B45).
+    response: No change.
+  - claim: model-attention-monitoring
+    agrees: true
+    outcome: reproduced
+    reason: Rated 'reproduced, fragile'. All four quadratic terms are positive in every seed. The linear
+      yes/no difference is significant at the base seed (p = 0.0003) but in only 3 of 5 seeds (B47). (Problem
+      6) [affects a conclusion] Seed dependence of model-attention-monitoring, B47. In my 40 extra simulations
+      the linear yes/no difference was significant in 48%, and all four quadratic terms in 98%. The direction
+      was the same in all five notebook seeds, but one run of 35 simulated participants is close to a
+      coin flip.
+    response: Outcome kept, marked as sensitive to the seed. The notebook now runs 100 more seeds. The
+      linear difference is significant in 58 and negative in all, and the quadratic terms are all significant
+      in 94. The conclusion says that one sample of 35 often misses it.
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebooks after the first revision, with their conclusions and summaries,
+    the helper modules, the claims file, the README and the attempt record, with the paper's full text.
+    It did not re-run the notebooks or download data. It fetched the authors' excludeSubjects.m at the
+    cited commit to check a finding. It agreed with all 38 outcomes and listed ten sentences the outputs
+    do not support, two of them bearing on a conclusion. Cell numbers are 0-based, B for the behaviour
+    notebook and F for the imaging notebook. Its report is transcripts/mazor-2020/verifier-2-report.md.
+  results:
+  - claim: performance-matched
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (B21).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: responses-balanced
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (B24).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: highest-confidence-most-common
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (B27).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: confidence-higher-for-yes
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (B30).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: maximum-confidence-share
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (B33).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: auroc2-yes-above-no
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (B36).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: auroc2-no-below-discrimination
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"No" is below the baseline, but "yes" is significantly above it (t = 4.03 and 4.21) (B39).
+      The round-1 point on AUROC2 zeros is resolved. B40 says "only in part".'
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: auroc2-equal-for-orientations
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (B42).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: rt-correct-faster
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (B45).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: rt-yes-faster
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (B48).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: button-presses-equal
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (B51).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: zroc-slopes
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (B54).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: confidence-linear-rois
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F19).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: confidence-linear-no-interaction-rois
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F22).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: confidence-linear-no-interaction-fpc
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F25).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: wholebrain-no-task-by-confidence
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F28).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: rtpj-confidence-by-response
+    agrees: true
+    outcome: not_reproduced
+    reason: 14 voxels, p = 0.615 (F31). F32, F59, F88 and the README say the failures may reflect missing
+      data.
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: rtpj-quadratic
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F34). Near-threshold outcomes are resolved for the five named in round
+      1.
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: rtpj-linear-interaction-survives
+    agrees: true
+    outcome: not_reproduced
+    reason: p = 0.425 (F37). F38 and its note say p "is lowest without the unsettled runs (0.062) and
+      with the authors' physiological columns (0.073)". F31 also prints p = 0.0656 for this test in the
+      cluster found with the authors' columns.
+    response: The outcome stays. The conclusion and the note now limit the sentence to the authors' cluster
+      and add the value in the cluster found with the authors' columns (p = 0.066). The deviation now
+      says that the confidence rule comes from commented-out lines of excludeSubjects.m.
+  - claim: prespecified-rois-no-quadratic
+    agrees: true
+    outcome: partially_reproduced
+    reason: Only the ventral striatum is significant (p = 0.025) (F40). It would be reproduced with slice
+      timing first (p = 0.055). F8 and F10 show that this is the order the authors actually used in all
+      35 participants. The conclusion treats it as one variant among others and should say this. The main
+      reading follows the Methods and the claims file, so the outcome stands.
+    response: The outcome stays. The conclusion, the note, the Summary and the README now say that slice
+      timing first is the order the authors used in all 35 participants and that the claim would be reproduced
+      under it. The main reading keeps the order of the Methods. The deviation now says that the confidence
+      rule comes from commented-out lines of excludeSubjects.m.
+  - claim: prespecified-rois-no-interaction-categorical
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F43).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: fpc-positive-quadratic
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F46).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: fpc-quadratic-in-detection
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F49).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: fpc-no-quadratic-in-discrimination
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F52).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: fpm-linear-interactions
+    agrees: true
+    outcome: partially_reproduced
+    reason: The task part holds (p = 0.018); the response part does not (p = 0.38) (F55).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: wholebrain-quadratic-detection-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: The one surviving cluster holds no printed peak (F58). Tests in this entry's own clusters
+      are added, and the variant without the six unsettled runs removes the medial frontal cluster (F58),
+      and F59 says so.
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: wholebrain-no-quadratic-discrimination
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F61).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: rba10-linear-by-task
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F64).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: quadratic-similar-for-yes-and-no
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F67).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: metacognitive-efficiency-uncorrelated
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F70). With 39 participants, F70 prints one Spearman correlation below
+      0.05. The criterion judges uncorrected Spearman, so that variant gives "partially reproduced". F71
+      and the record's note say only that "none survives correction". They should say that the outcome
+      would change, and the near-threshold lists of F88 and the README lack the claim.
+    response: The outcome stays. The notebook now prints the outcome of each variant and which correlation
+      is significant (Spearman 0.38, p = 0.019, linear effect in discrimination in pre-SMA, with 39 participants).
+      The conclusion, the note, the Summary and the README say that this variant would make the claim
+      partially reproduced. The deviation now says that the confidence rule comes from commented-out lines
+      of excludeSubjects.m.
+  - claim: variance-ratio-uncorrelated
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F73).
+    response: No change to the outcome. The deviation now says that the confidence rule comes from commented-out
+      lines of excludeSubjects.m.
+  - claim: switch-against-repeat
+    agrees: true
+    outcome: partially_reproduced
+    reason: FPl has p = 0.119 and the other four regions show nothing. All four readings of the criterion
+      give "partially" (F76). The assumption, that pairs are immediately successive trials, in one model
+      with a switch and a repeat regressor, is stated and reasonable, and the outcome barely depends on
+      it, since all four readings agree in the main sample. F76 also prints "not" for reading (a)(i) with
+      the authors' physiology; F78 and the note give the p-values but not that outcome. "The maps at 25%
+      and 50% are variants and agree" does not always hold for this claim, as (b)(i) is "partially" in
+      main and "reproduced" at 50%. The question to a reader on "the same stimulus" is appropriate.
+    response: The outcome stays. The conclusion and the note now name the four variants that give reproduced
+      and say that reading (a)(i) with the authors' physiological columns gives not reproduced. The deviations
+      and finding 16 state the exception at 50%. The deviation now says that the confidence rule comes
+      from commented-out lines of excludeSubjects.m.
+  - claim: global-confidence-correct-trials
+    agrees: true
+    outcome: not_reproduced
+    reason: vmPFC and BA46 have signs opposite to the paper's (F80). Finding 10's "with similar values"
+      holds for vmPFC, pMFC and BA46. It is loose for precuneus (1.05 against 2.30), ventral striatum
+      (-3.11 against -1.51) and FPm (-2.64 against -1.46). F81 says "strong evidence … and not proof"
+      and names FPl.
+    response: The outcome stays. Finding 10, the conclusion and the note now say that the values are close
+      in vmPFC, pMFC and BA46 and that only the signs agree in precuneus, ventral striatum and FPm. The
+      deviation now says that the confidence rule comes from commented-out lines of excludeSubjects.m.
+  - claim: no-main-effect-of-task
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (F83). The note says the variant clusters lie "outside the seven regions".
+      F83 prints only peaks, not overlap. F84's wording, about peaks, is safer.
+    response: The outcome stays. The notebook now prints the voxels that each surviving variant cluster
+      shares with the seven regions. It is 0 for all three clusters and all seven regions, and the conclusion
+      and the note say so. The deviation now says that the confidence rule comes from commented-out lines
+      of excludeSubjects.m.
+  - claim: cross-classification-visibility
+    agrees: true
+    outcome: not_reproduced
+    reason: The smallest corrected p is 0.147 (F86). Finding 15 should say "after correction". With 39
+      participants, pMFC has p = 0.039 and BA46 p = 0.038, uncorrected.
+    response: The outcome stays. Finding 15 says "after correction". The notebook now prints the corrected
+      p with 39 participants as well. The lowest are 0.078 in pMFC and 0.057 in BA46, and the conclusion
+      and the note say that neither passes. The deviation now says that the confidence rule comes from
+      commented-out lines of excludeSubjects.m.
+  - claim: model-sdt
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (B59).
+    response: No change to the outcome.
+  - claim: model-dynamic-criterion
+    agrees: true
+    outcome: reproduced
+    reason: Agreed as reproduced (B62).
+    response: No change to the outcome.
+  - claim: model-attention-monitoring
+    agrees: true
+    outcome: reproduced
+    reason: 'Agreed as reproduced (B65). Seed dependence is resolved. 100 more seeds: the linear difference
+      is significant in 58 and negative in all (B65).'
+    response: No change to the outcome.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Shown, and `critical` is right. B7 prints first onsets near 10.0 to 10.1 s in ten runs, all
+      from MP02376 and MP02408, and near 26.8 to 26.9 s in the other 226. The signal fits best at a shift
+      of 0 for those two and at -16.8 s for the two comparison participants. B7 tests two runs in each
+      of four participants. F8 supports the rest, as with the corrected onsets 174 of 180 runs fit best
+      within one volume. The authors' design files confirm it for MP02376 only, as MP02408 is not in their
+      sample. The exact values 10.08, 26.83 and 26.89 s are printed only in rounded form. This is a case
+      of signals on different clocks, with nothing in the files to say so.
+    response: The rating stays. The cell now prints the first onsets to two decimals (10.03 and 10.08
+      s against 26.83 to 26.89 s), and the text below it says that the authors' design files have none
+      for MP02408.
+  - finding: 2
+    agrees: true
+    reason: Shown, and `critical` is right. B5 prints 1664 rows in each, every value identical, five events
+      files each, and no image files for MP02340. The missing images are a hint, but nothing marks the
+      events as a copy. An analysis of behaviour alone would count one person twice. Imaging analyses
+      are unaffected.
+    response: The rating stays. No change.
