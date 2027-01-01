@@ -1,0 +1,693 @@
+schema_version: 3
+id: hermes-2022-01
+datasets:
+- archive: openneuro
+  id: ds004213
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds004213.v1.0.1
+  relation: primary
+paper: doi:10.1002/hbm.26128
+date: 2027-01-01
+entry: hermes-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53135405424
+inputs:
+- what: T1 and T2* of gray matter, blood and CSF at 3 T for signal-equation-t1-sensitivity (legacy/literature/Bianciardi_Test_OurScans.m),
+    the voxel coordinates of Figure 2 (roi_labeling/bb_subs_rois.m) and the arterial zone of each Freesurfer
+    label (roi_labeling/dkt_areas_surface.tsv). Read from the paper's code; the code is not run.
+  source: https://github.com/vistalab/BrainBeat at commit 7de86c289332d1e0dcd14df138befe0d20b5745e
+outcomes:
+- claim: fig2a-reliable-voxels
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig2a-reliable-voxels
+  notes: Share of voxels with R2 above 50 by scan, veins 30 to 79%, ventricles 18 to 51%, other CSF 14
+    to 31%, gray matter of zone 1 17 to 34%; all gray matter 8 to 19%, white matter 3 to 8%. In the whole
+    volume 9367, 4213, 7655, 6772, 5030 and 9389 voxels. With each beat moved by its own random time of
+    up to one cycle, 0 to 55 voxels pass over the claim's five seeds and the six scans. The null does
+    not decide the outcome.
+  deviations:
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant and gives 6 of 6 scans too.
+  - The random shift of beats is this attempt's form of the variant the criterion names; the paper has
+    no chance level.
+- claim: fig2bc-sinus-minimum
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig2bc-sinus-minimum
+  notes: Sagittal sinus R2 98.8, straight sinus R2 94.8; both local minima at 0.05 s, inside readings
+    (a) and (b).
+  deviations:
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant, with the same times.
+- claim: fig2de-csf-maximum
+  outcome: partially_reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig2de-csf-maximum
+  notes: Subarachnoid voxel R2 73.2, local maximum at 0.20 s, inside reading (b) (0.244 s) and outside
+    (a) (0.1 s). Lateral ventricle voxel R2 82.7; its highest point is at 0 s, but [SIGN] classes it a
+    local minimum at 0.20 s, as its steepest fall (3.31% per 50 ms) is slightly larger than its steepest
+    rise (3.21). One of two voxels meets the criterion, under reading (b). The paper names no rule for
+    the measured curves of Figure 2; by the highest point alone the ventricle voxel would agree with it.
+  deviations:
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant, with the same result.
+  - The criterion has no partial outcome for this claim; partially reproduced is used because one of the
+    two voxels meets it.
+- claim: fig2fgh-arteries-early-minimum
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig2fgh-arteries-early-minimum
+  measured:
+  - 0.1
+  - 0.2
+  notes: PCA, basilar and ACA voxels have R2 77.0, 97.1 and 98.6 and are local minima at -0.10, -0.15
+    and -0.05 s. Reading (b), before the sinus minimum at 0.05 s, gives 0.15, 0.20 and 0.10 s, which is
+    measured here and matches. Reading (a), before the PPG peak, gives 0.05 to 0.15 s, which alone would
+    be a partial result, as the ACA voxel is one 50 ms sample short.
+  deviations:
+  - What the minimum is earlier than is open; the criterion accepts either reading, and (b) matches.
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant.
+- claim: fig2i-distant-gray-matter-small
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig2i-distant-gray-matter-small
+  notes: R2 0, amplitude 0.55%, against 2.21% for the smallest of the other seven voxels (PCA). Both parts
+    hold with the code's filter too.
+  deviations:
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant.
+- claim: fig2j-group-reliability-map
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig2j-group-reliability-map
+  notes: Reading (b), MNI voxels of 1 mm with mean R2 above 30, veins 3168 of 3519, lateral ventricles
+    10851 of 21042, zone 1 of the ACA 8752 of 21390, insula 6059 of 17256; white matter 3.5%. Each structure
+    also passes when one, two or four of six segmentations are asked for, and with the five subjects alone.
+    Reading (a), by eye at x 1, y 12 and z 4 mm, agrees.
+  deviations:
+  - A MNI voxel belongs to a region when at least three of the six segmentations carried to MNI put it
+    there; the paper names regions by eye.
+  - The normalization uses the deposited SPM12 deformation fields in Python. It matches subject 1's deposited
+    MNI map in all but 3 of 5.6 million voxels. The deposited maps run right to left.
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant.
+- claim: fig3d-anterior-cingulate-minimum
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig3d-anterior-cingulate-minimum
+  notes: The mean curve is a local minimum at -0.106 cycles under reading (a), left caudal label, and
+    reading (b), all four labels. With (a) five of six scans are minima before the peak; S4 is classed
+    a maximum. True axis -0.122 and -0.106.
+  deviations:
+  - Times are on the heartbeat axis of the code, which puts the PPG peak at -0.065 and -0.035 in subject
+    1's two sessions; the true fraction of the heartbeat is a variant.
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant.
+- claim: fig3d-sagittal-sinus-minimum
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig3d-sagittal-sinus-minimum
+  notes: The mean curve of the vein mask is a local minimum at 0.051 cycles, inside both readings; scans
+    from -0.04 to 0.11. Vein voxels at the midline above the ventricles, a variant, give 0.020 (S3 has
+    none).
+  deviations:
+  - Every vein voxel is used, as in the code; the sinus alone is a variant whose cut is this attempt's.
+  - Times are on the heartbeat axis of the code, which puts the PPG peak at -0.065 and -0.035 in subject
+    1's two sessions; the true fraction of the heartbeat is a variant.
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant.
+- claim: fig3d-ventricle-maximum
+  outcome: partially_reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig3d-ventricle-maximum
+  notes: In the main analysis the mean curve is a local maximum at -0.106 cycles, which passes reading
+    (b), 20% of the cycle, and misses (a), 0.1 cycle. Its steepest rise and fall are nearly tied (0.037
+    and 0.036), and with the code's filter or on the true axis the rule classes the same curve a local
+    minimum. The highest point stays before the peak in all versions (-0.106 to -0.059). Four of six scans
+    are maxima.
+  deviations:
+  - Assumed, that the effect is present in part. The two readings of about time zero disagree and the
+    type of extremum changes with the filter and the axis, neither of which the paper settles, so neither
+    reproduced nor not reproduced is adopted.
+  - Times are on the heartbeat axis of the code, which puts the PPG peak at -0.065 and -0.035 in subject
+    1's two sessions; the true fraction of the heartbeat is a variant.
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant.
+  assumed: true
+- claim: fig3d-shapes-consistent
+  outcome: partially_reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig3d-shapes-consistent
+  notes: 15 of 18 curves have the expected sign; the exceptions are the anterior cingulate of S4 and the
+    ventricles of S2 and S4. With the wider cingulate region 16, with the code's filter 17. Correlation
+    with the mean of the other scans, anterior cingulate 0.73 to 0.95, veins 0.69 to 0.96, ventricles
+    0.18 to 0.92.
+  deviations:
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant.
+- claim: fig3d-opposite-carotid-flow
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Not testable. The flow curve is redrawn from figures of Enzmann et al. (1994) and Wagshul et
+    al. (2011); its values are not in the paper, its supplement, its code at 7de86c2 or this snapshot
+    (looked for in derivatives/figures, whose Figure3D files show no flow trace), and the paper does not
+    say how it was placed in time. The half the dataset holds, the steepest fall of the mean anterior
+    cingulate curve, is at -0.248 cycles (-0.201 on the true axis). Question for the authors, in the findings,
+    what the values and the placement of the curve are.
+- claim: fig4d-decrease-with-distance
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig4d-decrease-with-distance
+  notes: Mean amplitudes of zones 1 to 4 by reading (a), ACA 1.33, 0.82, 0.24, 0.24; PCA 1.22, 0.56, 0.50,
+    0.25; MCA 0.94, 0.40, 0.25, 0.24%. By (b), ACA 1.15 to 0.15, PCA 1.10 to 0.17, MCA 0.86 to 0.09%.
+    The fall is at every step for PCA and MCA and not for ACA, whose zones 3 and 4 are equal.
+  deviations:
+  - Times are on the heartbeat axis of the code, which puts the PPG peak at -0.065 and -0.035 in subject
+    1's two sessions; the true fraction of the heartbeat is a variant.
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant.
+- claim: fig4d-decrease-across-subjects
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig4d-decrease-across-subjects
+  notes: Zone 1 exceeds zone 4 in 6 of 6 scans for each artery, by a factor of 1.8 to 12.7. Both readings
+    hold.
+  deviations:
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant.
+- claim: fig4d-one-low-subject
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig4d-one-low-subject
+  notes: Reading (a), subject 2 is lowest for ACA (0.52%), PCA (0.56%) and MCA (0.27%); the next lowest
+    are 1.17, 0.82 and 0.97%. Reading (b), no scan is lowest in its own zone 1.
+  deviations:
+  - The legend allows two readings; (a) matches and (b) does not.
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant.
+- claim: fig4c-early-minima-three-arteries
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig4c-early-minima-three-arteries
+  notes: Local minima of the mean zone 1 curves at -0.106 (ACA), -0.122 (PCA) and -0.106 (MCA) cycles;
+    correlations 0.91 to 0.98. All ten areas taken by hemisphere are minima before the peak.
+  deviations:
+  - Times are on the heartbeat axis of the code, which puts the PPG peak at -0.065 and -0.035 in subject
+    1's two sessions; the true fraction of the heartbeat is a variant.
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant.
+- claim: fig5a-components-consistent
+  outcome: partially_reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig5a-components-consistent
+  notes: The two canonical components hold 95.7% of the variance of the subjects' components with two
+    per subject, reading (i), and 67.4% with three, reading (ii). The criterion asks for more than 70%
+    under both. Absolute correlation between subjects, component 1 0.81 to 0.97 (mean 0.91), component
+    2 0.69 to 0.96 (mean 0.87).
+  deviations:
+  - Assumed, the 70% limit, which the criterion borrows from another use in the Methods, as the paper
+    gives no measure of consistency.
+  - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant.
+  assumed: true
+- claim: fig5b-two-components-variance
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig5b-two-components-variance
+  measured:
+  - 69.3
+  notes: Held-out variance explained by two components, S1 70.8, S2 81.4, S3 69.3, S4 75.3, S5 71.2, S1
+    ses-2 73.3%. Four of five subjects are above 70%. In-sample 71.3 to 83.4%.
+  deviations:
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant and gives a lowest value of 69.0%.
+- claim: fig5d-model-beats-retest
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig5d-model-beats-retest
+  measured:
+  - 45.1
+  - 83.1
+  notes: Share of voxels with relative RMSE below 1, reading (i), S1 57.3, S2 83.1, S3 45.1, S4 76.3,
+    S5 62.6, S1 ses-2 65.7%. Reading (ii) gives 45.4 to 85.7%. The range is the same for five subjects
+    and six scans. No voxel is NaN, so that variant changes nothing. Voxels with R2 of 0 (80 to 91% of
+    the volume) are left out, as in the code.
+  deviations:
+  - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant and gives 46.9 to 84.9% with three components.
+- claim: fig6a-arterial-minima-earlier
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig6a-arterial-minima-earlier
+  notes: Median times in cycles, anterior cingulate, insula and veins. Reading (i), MNI -0.030, -0.064,
+    0.016, own space -0.054, -0.085, 0.038. Reading (ii), MNI -0.004, -0.043, 0.043, own space -0.030,
+    -0.062, 0.052. All have the claimed signs. On the true axis the anterior cingulate is at 0.012 in
+    MNI under (ii), which alone would be a partial result. The sinus is last in every version.
+  deviations:
+  - Assumed, that the paper's time zero is that of the code's axis, as its figures were made with it.
+    The true axis is shown.
+  - A MNI voxel belongs to a region when at least three of the six segmentations carried to MNI put it
+    there; the paper names regions by eye.
+  - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
+  - The superior sagittal sinus is represented by the vein mask.
+  assumed: true
+- claim: fig6a-artery-vein-separation
+  outcome: partially_reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig6a-artery-vein-separation
+  measured: 12.3
+  notes: Sinus minus anterior cingulate, insula and both pooled, reading (i), MNI 4.6, 8.0 and 6.2%, own
+    space 9.2, 12.3 and 11.0%; reading (ii), MNI 4.7, 8.7, 6.6%, own space 8.3, 11.4, 9.3%. None reaches
+    18%. The sinus is later in all, and own space gives values in 10 to 30%. The value recorded is the
+    largest, insula in own space, reading (i). The 10th to 90th percentile of all plotted minima is -8.3
+    to 3.3%.
+  deviations:
+  - The MNI assignment alone stays below 10%.
+  - A MNI voxel belongs to a region when at least three of the six segmentations carried to MNI put it
+    there; the paper names regions by eye.
+  - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
+  - Times are on the heartbeat axis of the code, which puts the PPG peak at -0.065 and -0.035 in subject
+    1's two sessions; the true fraction of the heartbeat is a variant.
+- claim: fig6b-ventricle-maxima-earlier
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig6b-ventricle-maxima-earlier
+  notes: Median times in cycles, lateral ventricles and subarachnoid space. Reading (i), MNI -0.028 and
+    0.004, own space -0.072 and 0.028. Reading (ii), MNI -0.001 and 0.033, own space -0.051 and 0.043.
+    All have the claimed signs. Under (ii) in MNI the ventricles are at 0.016 on the true axis and 0.004
+    with the five subjects, which alone would be partial. The ventricles are earlier in every version.
+  deviations:
+  - Assumed, that the paper's time zero is that of the code's axis, and that its map averages six datasets,
+    as the code does.
+  - A MNI voxel belongs to a region when at least three of the six segmentations carried to MNI put it
+    there; the paper names regions by eye.
+  - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
+  - The cisterns are not separated from other CSF; the paper does not say how it identified them.
+  assumed: true
+- claim: fig6b-csf-separation
+  outcome: not_reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig6b-csf-separation
+  measured: 3.1
+  notes: Subarachnoid minus lateral ventricle time, MNI 3.1% and own space 9.97% with reading (i), 3.4
+    and 9.4% with (ii). All are below 10%. The own space value is at the edge of the limit for a partial
+    result, and with the five subjects it is 10.4%. By scan 4.7 to 18.9%. The 10th to 90th percentile
+    of all plotted maxima is -7.0 to 4.9%.
+  deviations:
+  - The recorded value is assignment reading (a), the first the criterion lists.
+  - A MNI voxel belongs to a region when at least three of the six segmentations carried to MNI put it
+    there; the paper names regions by eye.
+  - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
+  - Times are on the heartbeat axis of the code, which puts the PPG peak at -0.065 and -0.035 in subject
+    1's two sessions; the true fraction of the heartbeat is a variant.
+- claim: fig7ab-individual-minima
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig7ab-individual-minima
+  notes: Veins minus zone 1 in cycles, S1 0.110, S2 0.079, S3 0.079, S4 0.126, S5 0.173; all five positive,
+    also with component reading (ii) and with the left hemisphere alone. 44 to 107 artery voxels and 32
+    to 79 vein voxels per subject.
+  deviations:
+  - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
+- claim: fig7c-arteries-200ms-earlier
+  outcome: partially_reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig7c-arteries-200ms-earlier
+  measured:
+  - 192
+  - 129
+  notes: Reading (b), voxels after against before the PPG peak, 192 ms in subject 1 and 129 ms in subject
+    2. Reading (a), zone 1 against the veins, 135 and 65 ms. With component reading (ii), (b) 211 and
+    129, (a) 173 and 58 ms; with the components of all five subjects, (b) 211 and 116 ms. Heart rates
+    49.1 and 73.2 beats per minute. No version has both subjects in 180 to 220 ms.
+  deviations:
+  - The value recorded is reading (b), the one nearest the claim.
+  - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
+  - The cycle of subject 1 is stretched on the code's axis, which makes its times in ms about 6% too long.
+- claim: fig8-individual-maxima
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig8-individual-maxima
+  notes: Other CSF minus ventricles in cycles, S1 0.063, S2 0.110, S3 0.079, S4 0.173, S5 0.031; all five
+    positive, also with component reading (ii) and with the lateral ventricles alone. 24 to 160 ventricle
+    voxels per subject.
+  deviations:
+  - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
+- claim: fig8-individual-differences
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig8-individual-differences
+  notes: Mean Dice overlap over ten pairs of subjects, reading (b), early maxima in the ventricles 0.140
+    and later ones outside 0.052, lower in 9 of 10 pairs. Reading (a), all early 0.058 and all later 0.054.
+    With component reading (ii), (b) 0.131 and 0.059, (a) 0.052 and 0.062, so (a) reverses there.
+  deviations:
+  - Assumed, comparison set (b), as the Discussion compares the ventricles with the subarachnoid spaces.
+  - Dice is the criterion's measure; the paper judges by eye.
+  - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
+  assumed: true
+- claim: suppfig4b-two-weight-groups
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:suppfig4b-two-weight-groups
+  notes: Share of voxels in the two quadrants by scan, components (i), reading (a) 64 to 88%, (b) 66 to
+    83%; components (ii), 57 to 84% and 66 to 81%. At least 99% of voxels in the first are minima and
+    in the second maxima. In several scans the two groups join in a ring.
+  deviations:
+  - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
+  - The signs of the components are set as in Supplemental Figure 4A, as they are arbitrary in the SVD.
+- claim: suppfig4b-heart-rates
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:suppfig4b-heart-rates
+  measured:
+  - 49.1
+  - 73.2
+  - 74.6
+  - 65.9
+  - 59.6
+  - 54.4
+  notes: All within 0.4 beats per minute of the paper.
+  deviations:
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant and gives 72.9 for subject 2 and the same elsewhere.
+- claim: fig9a-resting-insula-minimum
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig9a-resting-insula-minimum
+  notes: The mean curve of the left insula is a local minimum at -0.145 cycles (steepest fall 0.038, rise
+    0.035); three of five subjects are minima. The right insula, which the code plots, gives a minimum
+    at -0.115. Leaving out the zero-filled end of the averages (from 1.245 cycles) changes nothing. Over
+    -0.5 to 0.5 cycle alone the steepest slope is a rise (0.0345 against 0.0307), and the rule calls the
+    curve a maximum at -0.375, so the type of extremum rests on a small margin.
+  deviations:
+  - Only reading (a), the deposited averages, could be run. Reading (b) needs the resting-state series
+    and PPG, which are not in the dataset. How the averages were smoothed or interpolated is in neither
+    text nor code.
+- claim: fig9b-resting-ventricle-maximum
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig9b-resting-ventricle-maximum
+  notes: The mean curve is a local maximum at -0.025 cycles, and so it is without the zero-filled end
+    of the averages and over -0.5 to 0.5 cycle alone. Each of the five subjects is a maximum by the rule,
+    and four of five without the zero-filled end, where IRIS010 is a minimum.
+  deviations:
+  - Only reading (a), the deposited averages, could be run. Reading (b) needs the resting-state series
+    and PPG, which are not in the dataset. How the averages were smoothed or interpolated is in neither
+    text nor code.
+- claim: fig9d-resting-decrease-with-distance
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig9d-resting-decrease-with-distance
+  notes: Mean amplitudes of zones 1 to 4 in the code's window, ACA 0.44, 0.35, 0.25, 0.17; PCA 0.48, 0.30,
+    0.23, 0.23; MCA 0.79, 0.31, 0.25, 0.17%. The SMS window gives the same order of zones 1 and 4. Zone
+    1 exceeds zone 4 in 5 of 5 subjects for each artery.
+  deviations:
+  - Only reading (a), the deposited averages, could be run. Reading (b) needs the resting-state series
+    and PPG, which are not in the dataset. How the averages were smoothed or interpolated is in neither
+    text nor code.
+- claim: fig9-resting-noisier
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The criterion needs both readings. Reading (a), odd against even R2 per voxel, needs the resting-state
+    fMRI series with PPG. They are not in the dataset, and the paper cites Hack et al. (2021) for them
+    without an archive. Reading (b) can be computed and points the claim's way; the standard error over
+    the amplitude of the mean curve is 0.135 against 0.083 in the left insula and 0.144 against 0.120
+    in the lateral ventricles (0.142 with five SMS subjects, a near tie).
+- claim: fig9-sms-larger-modulation
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig9-sms-larger-modulation
+  notes: Mean amplitudes, SMS against resting state, zone 1 of ACA 1.33 and 0.44, PCA 1.22 and 0.48, MCA
+    0.94 and 0.79%; left insula 0.57 and 0.30, right insula 0.53 and 0.36, lateral ventricles 0.62 and
+    0.37%. With the median over voxels for both, the MCA zone (0.67 and 0.79) and the right insula (0.26
+    and 0.36) reverse; with the mean for both they reverse too.
+  deviations:
+  - SMS regions take the mean over voxels and resting-state regions the median, as in the code. This favors
+    SMS; one statistic for both is a variant.
+  - Only reading (a), the deposited averages, could be run. Reading (b) needs the resting-state series
+    and PPG, which are not in the dataset. How the averages were smoothed or interpolated is in neither
+    text nor code.
+- claim: signal-equation-t1-sensitivity
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:signal-equation-t1-sensitivity
+  notes: Relative signal change per relative change in T1, SMS against resting state, gray matter 0.67
+    and 0.34, blood 0.73 and 0.44, CSF 0.87 and 0.71. For T2* the ratio is 0.42 in every tissue, the ratio
+    of the echo times, which is more than slightly lower. Absolute signal change gives the claimed T1
+    order for gray matter only (blood 0.138 and 0.180, CSF 0.094 and 0.271).
+  deviations:
+  - Assumed, sensitivity is the signal change relative to the signal, as responses are in percent. The
+    paper does not define it.
+  - The tissue values are those of the code's legacy script; the paper does not give its own. Two published
+    3 T values are a variant with the same result.
+  assumed: true
+- claim: waveform-not-sinusoidal
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:waveform-not-sinusoidal
+  notes: Steepest fall over steepest rise, anterior cingulate 2.4 and veins 2.4 (1.8 and 1.9 on the true
+    axis). Time of the fall and of the rise to the next maximum in cycles, 0.20 and 0.82, 0.31 and 0.69.
+  deviations:
+  - For reading (b) the maximum before the minimum is sought in the half cycle before it and the next
+    one in the cycle after it, a standard choice.
+  - Times are on the heartbeat axis of the code, which puts the PPG peak at -0.065 and -0.035 in subject
+    1's two sessions; the true fraction of the heartbeat is a variant.
+- claim: suppfig1-fewer-false-peaks
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:suppfig1-fewer-false-peaks
+  notes: Reading (a), 20 s, scanner 27 peaks, 10 intervals below 70% of the period, SD 0.252 s; authors'
+    method 21 peaks, 0 and 0.126 s. Reading (b), the scan, 23 and 0.196 s against 0 and 0.087 s; the whole
+    recording gives 25 and 0.193 against 0 and 0.088. No interval is above 150% of the period, so the
+    scanner's missed peaks, which the statement names, are not seen in this recording.
+  deviations:
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant.
+- claim: suppfig2-ecg-ppg-delay
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:suppfig2-ecg-ppg-delay
+  measured:
+  - 0.158
+  - 0.2009
+  notes: With the code's filter 0.1580 s (95% interval 0.1567 to 0.1593, SD 10.3 ms, 241 beats) and 0.2009
+    s (0.1998 to 0.2020, SD 7.9 ms, 199 beats). With the third-order filter 0.1529 and 0.1937 s, within
+    10% and with intervals 0.0026 s wide, which alone would be partially reproduced.
+  deviations:
+  - Assumed, the filter order of the code (buttord, 10 for the PPG and 3 for the ECG) and not the third
+    order of the Methods. The criterion asks for both, they disagree, and the code's order reproduces
+    the authors' deposited R2 maps.
+  - The ECG passes the filter twice, and the last ECG peak of subject 1 session 2 is dropped, as in physioGet.m
+    and bb11.
+  assumed: true
+- claim: suppfig3-heart-rate-variability
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:suppfig3-heart-rate-variability
+  measured:
+  - 27.2
+  - 39.4
+  - 48.8
+  - 56.7
+  - 61.0
+  - 19.5
+  notes: All within 10% of the values read from the figure. Four of six are below 50 ms. All are inside
+    the 19 to 75 ms that Shaffer and Ginsberg (2017), Table 1, give as the range of norms (mean 42, SD
+    15).
+  deviations:
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant and gives 27.0, 36.8, 48.8, 57.4, 61.5 and 18.9.
+- claim: suppfig5a-fewer-reliable-voxels
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:suppfig5a-fewer-reliable-voxels
+  measured:
+  - 0.438
+  - 0.745
+  - 0.905
+  notes: Reading (b), share of the reliable voxels of the full run 2, is 0.046, 0.130, 0.438, 0.745 and
+    0.905 at 30, 60, 120, 180 and 220 s. Reading (c), share of the full run 1, is 0.086, 0.208, 0.551,
+    0.852 and 1, also within tolerance. Reading (a), percent of all voxels, is 0.54, 1.22, 3.18, 4.86
+    and 5.64, which rises but does not match.
+  deviations:
+  - The axis and legend say percentage and the code computes a fraction of a second scan; (b) matches
+    and is recorded.
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant and gives 0.038, 0.094, 0.435, 0.747 and 0.892.
+- claim: suppfig5c-spatial-pattern-correlation
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:suppfig5c-spatial-pattern-correlation
+  measured:
+  - 0.475
+  - 0.582
+  - 0.72
+  - 0.756
+  - 0.765
+  notes: All five within tolerance. The values at 120 and 180 s are 94 and 99% of that at 220 s.
+  deviations:
+  - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
+    code's buttord picks is a variant, with values within 0.02 of these.
+  - Maps are resliced to 4 mm in T1 space by trilinear interpolation in Python, where the paper used SPM.
+- claim: suppfig6-respiration-stable
+  outcome: reproduced
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:suppfig6-respiration-stable
+  notes: Second half over first half of the mean breath interval 1.00 to 1.17, coefficient of variation
+    0.10 to 0.21, over the six scans. Intervals range from 2.28 to 8.36 s. S2 and S5 slow down by 17 and
+    9%.
+  deviations:
+  - Assumed, both limits, which are the criterion's; the paper gives no measure of stable.
+  - The belt filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 22 that
+    the code's buttord picks is a variant.
+  assumed: true
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The resting-state fMRI series of the five further subjects (IRIS009, 010, 021, 029, 032)
+    and their PPG recordings are not in the dataset. It holds one finished average response per subject,
+    a segmentation and a time axis, and no description of how the average was made. The claim that resting-state
+    responses are noisier cannot be tested, and those of Figure 9 rest on the averages. No plot, as the
+    files are absent.
+  notebook: reproduce_hermes_2022.ipynb
+  output: finding-resting-series-missing
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: In three of the five resting-state averages (avgGatedSignalNormalizedPercentage) missing
+    samples at the end of the time axis are stored as 0 and not as missing, and nothing says so. In IRIS009
+    up to 96% of brain voxels are exactly 0 at one time from 1.245 cycles on, in IRIS029 up to 73% from
+    1.255 and in IRIS010 up to 21% from 1.395. Curves drop to 0 there, which makes false slopes; the sign
+    of the ventricle curve of IRIS010 changes when they are left out.
+  notebook: reproduce_hermes_2022.ipynb
+  output: finding-resting-zero-filled
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: The MR venogram, the Freesurfer volumes and the SPM tissue maps behind the region masks are
+    not in the dataset. The masks are deposited in the functional grid, so the analysis runs, but they
+    cannot be rebuilt or changed (such as the venogram threshold of 800).
+  notebook: reproduce_hermes_2022.ipynb
+  output: finding-anatomy-sources-missing
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Three image files under derivatives/figures hold another panel's picture. The PosteriorGM
+    file of Figure 2 holds the plot of the lateral ventricle voxel, the Subarachnoid file that of the
+    straight sinus voxel, and Figure6A_MNI_Axial4 the sagittal view. The pairs have identical image data.
+    The EPS files of Figure 2 are distinct.
+  notebook: reproduce_hermes_2022.ipynb
+  output: finding-figure-files-mislabelled
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Small errors in the metadata. The column of all 12 ECG recordings is named ppg. The fMRI
+    JSON files give no echo time, and the header text gives te=0.01 in eight scans, 11.60 in one and 11.50
+    in one, where the paper has 11.6 ms. Two scans (sub-1 and sub-2, ses-1) have 879 volumes, not 878.
+    The licence is CC0 in dataset_description.json and CC-BY in the README.
+  notebook: reproduce_hermes_2022.ipynb
+  output: finding-metadata-small
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The README says the acquisition direction was reversed in the second run of four scans. The
+    slice axis in the header is reversed for sub-3, sub-4 and sub-1 ses-2 and not for sub-5, whose two
+    runs have the same direction.
+  notebook: reproduce_hermes_2022.ipynb
+  output: finding-run2-direction
+- kind: code_mismatch
+  about: paper
+  statement: The Methods give a third-order low-pass for the PPG; the code takes the order from buttord,
+    which is 10 at 100 Hz. The deposited R2 maps are reproduced to rounding with order 10 and not with
+    order 3 (largest differences 26 and 78 points of R2 in subjects 1 and 2). The mean ECG to PPG delays
+    of Supplemental Figure 2 match only with the code's order.
+  notebook: reproduce_hermes_2022.ipynb
+  output: finding-filter-and-components
+- kind: code_mismatch
+  about: paper
+  statement: Figure 5a and the comments of bb05 describe a second SVD over two components per subject;
+    the code enters three. Subject 1's deposited peak times are reproduced in all voxels with three and
+    in 40% with two. The two canonical components then hold 67% and not 96% of the subjects' components.
+  notebook: reproduce_hermes_2022.ipynb
+  output: finding-filter-and-components
+- kind: code_mismatch
+  about: paper
+  statement: The code resamples the response from -0.5 to 1.5 heartbeats onto its axis as if the data
+    covered that span. The response starts at -0.5 s, so with a heartbeat longer than 1 s it starts later,
+    and the PPG peak falls at -0.065 (subject 1) and -0.035 (subject 1 session 2) on the axis and not
+    at 0. Group times near zero in Figure 6 change sign with the correct axis under some readings.
+  notebook: reproduce_hermes_2022.ipynb
+  output: finding-cycle-axis
+- kind: code_mismatch
+  about: paper
+  statement: bb09_restingStatefMRI_Fig9.m plots row 62 of its table, the right insula, for Figure 9a,
+    where the text says left insula. The result has the same sign for both.
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig9a-resting-insula-minimum
+- kind: code_mismatch
+  about: paper
+  statement: The code of Figure 9 takes the median over the voxels of a region and the SMS code the mean.
+    This raises the SMS amplitudes relative to the resting-state ones. With one statistic for both, the
+    closest MCA zone and the right insula are larger in the resting state.
+  notebook: reproduce_hermes_2022.ipynb
+  output: claim:fig9-sms-larger-modulation
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods say two components explain over 70% of the variance and the Results over 68%.
+    Here the lowest subject has 69.3%.
+- kind: paper_inconsistency
+  about: paper
+  statement: The legend of Supplemental Figure 2 prints the delays in ms (0.157-0.159 ms); they are in
+    seconds. The axis of Supplemental Figure 5A says percentage, and its values match a fraction of the
+    voxels of a second scan.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. How was the cardiac aligned average of the resting-state scans
+    smoothed and interpolated to 248 points, and can the series and PPG be shared? Affects fig9a-resting-insula-minimum,
+    fig9b-resting-ventricle-maximum, fig9d-resting-decrease-with-distance and fig9-resting-noisier.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. What are the values of the carotid flow curve in Figure 3d, and
+    how was it placed in time against the PPG peak? Blocks fig3d-opposite-carotid-flow.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Which voxels or regions give the separations of about 20% of the
+    cardiac cycle in Figure 6 and about 200 ms in Figure 7c, and how were arteries, veins and cisterns
+    identified? Region medians give 3 to 12% here. Affects fig6a-artery-vein-separation, fig6b-csf-separation
+    and fig7c-arteries-200ms-earlier.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Is time zero in Figure 6 meant to be the PPG peak exactly, given
+    the axis of the code, and was a rule used to call the measured curves of Figures 2, 3 and 9 local
+    minima or maxima? Affects fig3d-ventricle-maximum, fig6a-arterial-minima-earlier and fig6b-ventricle-maxima-earlier.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Which T1 and T2* values were used in the signal equation, and was
+    sensitivity taken relative to the signal or as an absolute change? The two give different answers
+    for blood and CSF. Affects signal-equation-t1-sensitivity.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. What measure stands behind highly consistent components (Figure
+    5a), more spatial variability of the later maxima (Figure 8) and a quite stable respiratory rate (Supplemental
+    Figure 6)? The limits used here are the claims file's. Affects fig5a-components-consistent, fig8-individual-differences
+    and suppfig6-respiration-stable.
