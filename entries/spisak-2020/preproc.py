@@ -12,19 +12,23 @@ import json
 import os
 import urllib.request
 
+# The arithmetic of OpenBLAS and numpy depends on the processor, and the registrations amplify differences in the last
+# digit. Both are held to what every x86-64 processor with AVX2 has. This works only if it is set before numpy loads.
+os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
+os.environ.setdefault("NPY_DISABLE_CPU_FEATURES", "AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR")
+
 import nibabel as nib
 import numpy as np
 from scipy import linalg, ndimage, optimize
 
 from rpn import REPO, fetch
 
-# ANTs samples voxels at random in its rigid and affine stages and ignores the seed antspyx passes it; without this
-# variable two runs differ slightly. The seed is a standard choice.
-os.environ["ANTS_RANDOM_SEED"] = "1"
+SEEDS = (1, 1001, 2001)  # of ANTs; the first, a standard choice, decides the outcomes
 
 DATASET, TAG = "ds002608", "1.0.2"  # doi:10.18112/openneuro.ds002608.v1.0.2
 TR = 2.5  # s (Table 4 and the image headers)
 BAND = (0.008, 0.08)  # Hz (Methods)
+SYN_ITERATIONS = (40, 20, 10)  # at 8, 4 and 2 mm; the paper gives none
 N_COMPCOR = 6  # Methods; the code takes 5, a variant
 SLOPE_MM = 2.0  # mm on either side of the white-matter surface, FLIRT's BBR default
 
@@ -94,40 +98,65 @@ def _upsample(bias, img):
     return b.new_image_like(np.where((v > 0.2) & (v < 5), v, 1).astype(np.float32))
 
 
-def anatomical(t1, std):
-    """Brain extraction, tissue segmentation and registration to MNI152.
+def _box(mask, margin=5):
+    """Slices around the non-zero voxels of an image, `margin` voxels wider."""
+    at = np.argwhere(mask.numpy() > 0)
+    return tuple(slice(max(a - margin, 0), b + margin + 1) for a, b in zip(at.min(0), at.max(0)))
+
+
+def set_seed(seed):
+    """Seed of the voxel sampling in ANTs' linear stages; antsRegistration reads this variable at each call."""
+    os.environ["ANTS_RANDOM_SEED"] = str(seed)
+
+
+def segment(t1, std, seed):
+    """Brain extraction and tissue segmentation of the T1.
 
     In place of bet, the template's brain mask is carried to the T1 by a first ANTs registration of the whole heads.
-    In place of fast, ANTs Atropos with three k-means classes and a Markov prior on the N4-corrected brain.
-    The registration (rigid, affine, SyN) is ANTs as in the paper, at 2 mm where the paper used the 1 mm template."""
+    In place of fast, ANTs Atropos with three k-means classes and a Markov prior on the N4-corrected brain."""
     import ants
 
     ref = {k: to_ants(v.get_fdata(dtype=np.float32), v.affine) for k, v in std.items()}
     img = to_ants(t1.get_fdata(dtype=np.float32), t1.affine)
     low = ants.resample_image(img, (2, 2, 2), use_voxels=False, interp_type=0)
-    lin = ants.registration(ref["head"], low, "Affine", random_seed=1)
-    first = ants.registration(ref["head"], low, "SyNOnly", initial_transform=lin["fwdtransforms"][0], random_seed=1,
-                              reg_iterations=(40, 20, 0))
-    box = ants.threshold_image(ref["brain"], 1, None)
-    small, mask = (ants.apply_transforms(i, box, first["invtransforms"], interpolator="nearestNeighbor") for i in (low, img))
+    set_seed(seed)
+    lin = ants.registration(ref["head"], low, "Affine")["fwdtransforms"][0]
+    first = ants.registration(ref["head"], low, "SyNOnly", initial_transform=lin, reg_iterations=(40, 20, 0))
+    whole = ants.threshold_image(ref["brain"], 1, None)
+    small, mask = (ants.apply_transforms(i, whole, first["invtransforms"], interpolator="nearestNeighbor") for i in (low, img))
     bias = ants.n4_bias_field_correction(low, mask=small, shrink_factor=4, return_bias_field=True,
                                          convergence=dict(iters=[20] * 3, tol=1e-4))
     n4 = img / _upsample(bias, img)
     # bright vessels would otherwise take one of the three classes in some participants
     v = n4.numpy()
     lo, hi = np.percentile(v[mask.numpy() > 0], [0.5, 98.5])
-    n4 = n4.new_image_like(np.clip(v, lo, hi))
-    seg = ants.atropos(a=n4 * mask, x=mask, i="kmeans[3]", m="[0.1,1x1x1]", c="[5,0]", r=0)  # r=0: a fixed seed
-    order = np.argsort([(n4.numpy() * p.numpy()).sum() / p.numpy().sum() for p in seg["probabilityimages"]])
-    csf, gm, wm = (seg["probabilityimages"][i].numpy() for i in order)
-    reg = ants.registration(ref["brain"], low / bias * small, "SyNOnly", initial_transform=lin["fwdtransforms"][0],
-                            random_seed=1, reg_iterations=(40, 20, 10))
+    n4 = n4.new_image_like(np.clip(v, lo, hi)) * mask
+    box = _box(mask)  # the same segmentation without the empty space around the brain
+    seg = ants.atropos(a=n4[box], x=mask[box], i="kmeans[3]", m="[0.1,1x1x1]", c="[5,0]", r=0)  # r=0: a fixed seed
+    part = [q.numpy() for q in seg["probabilityimages"]]
+    tissue = np.zeros((3, *mask.shape), np.float32)
+    for v, q in zip(tissue, sorted(part, key=lambda q: (n4[box].numpy() * q).sum() / q.sum())):
+        v[box] = q
+    return dict(affine=t1.affine, brain=n4.numpy(), mask=mask.numpy() > 0, csf=tissue[0], gm=tissue[1], wm=tissue[2],
+                images=(ref, img, low, low / bias * small), linear=lin)
+
+
+def normalise(an, seed, again=True):
+    """The MIST parcels and ventricles in the space of the T1, by ANTs (rigid, affine, SyN) as in the paper.
+
+    At 2 mm where the paper used the 1 mm template. With `again` the linear stage is run anew with this seed."""
+    import ants
+
+    ref, img, low, brain = an["images"]
+    set_seed(seed)
+    lin = ants.registration(ref["head"], low, "Affine")["fwdtransforms"][0] if again else an["linear"]
+    fixed = ref["brain"][_box(ref["brain"])]
+    reg = ants.registration(fixed, brain, "SyNOnly", initial_transform=lin, reg_iterations=SYN_ITERATIONS)
     back = lambda im: ants.apply_transforms(img, im, reg["invtransforms"], interpolator="nearestNeighbor").numpy()
-    m, w = ref["brain"].numpy(), reg["warpedmovout"].numpy()
+    m, w = fixed.numpy(), reg["warpedmovout"].numpy()
     both = (m > 0) | (w > 0)
-    return dict(affine=t1.affine, brain=(n4 * mask).numpy(), mask=mask.numpy() > 0, csf=csf, gm=gm, wm=wm,
-                atlas=np.rint(back(ref["atlas"])).astype(np.int16), ventricles=back(ref["ventricles"]) > 0.5,
-                mni_r=np.corrcoef(m[both], w[both])[0, 1])
+    return {**an, "atlas": np.rint(back(ref["atlas"])).astype(np.int16), "ventricles": back(ref["ventricles"]) > 0.5,
+            "mni_r": np.corrcoef(m[both], w[both])[0, 1]}
 
 
 # ------------------------------------------------------------------ functional series
@@ -261,8 +290,8 @@ def despike(x, c1=2.5, c2=4.0, iters=8):
     return out
 
 
-def coregister(mean_func, faff, an):
-    """Rigid registration of the EPI to the T1: ANTs mutual information, then boundary-based refinement.
+def coregister(mean_func, faff, an, seed):
+    """Rigid registration of the EPI to the T1: ANTs mutual information at 2 mm, then boundary-based refinement at 1 mm.
 
     The second step is the cost of FLIRT's BBR, written here: the contrast across the white-matter surface. Returns
     the matrix from functional to anatomical world coordinates (RAS), and the cost before and after."""
@@ -270,7 +299,9 @@ def coregister(mean_func, faff, an):
 
     taff = an["affine"]
     f, a = to_ants(mean_func, faff), to_ants(an["brain"], taff)
-    reg = ants.registration(a, f, "Rigid", random_seed=1, aff_metric="mattes")
+    a = ants.resample_image(a, (2, 2, 2), use_voxels=False, interp_type=0)
+    set_seed(seed)
+    reg = ants.registration(a, f, "Rigid", aff_metric="mattes")
     # the affine file maps fixed points to moving points, in LPS
     tx = ants.read_transform(reg["fwdtransforms"][0])
     corners = np.array([[0, 0, 0], [50, 0, 0], [0, 50, 0], [0, 0, 50.0]])
@@ -336,23 +367,11 @@ def clean(y, confounds):
     return np.fft.irfft(s, n, axis=0)
 
 
-def subject(func_url, anat_url, std, order):
-    """The 123 cleaned signals of one participant (mean grey matter, then the parcels in `order`), its FD and checks."""
-    f = open_nifti(func_url)
-    raw = np.asarray(f.dataobj, dtype=np.float32)
-    faff, shape = f.affine, raw.shape[:3]
-    info = dict(shape=raw.shape, zooms=tuple(float(z) for z in f.header.get_zooms()))
-    mc, pars = realign(raw, faff)
-    slow = mcflirt_like(raw, faff, pars)
-    del raw, f
-    mean = mc.mean(-1)
-    t1 = open_nifti(anat_url)
-    info.update(t1_shape=t1.shape, t1_zooms=tuple(float(z) for z in t1.header.get_zooms()[:3]))
-    an = anatomical(t1, std)
-    f2a, c0, c1, shift = coregister(mean, faff, an)
-
+def regional(mc, pars, faff, an, f2a, order):
+    """The cleaned regional signals of a realigned series, with the T1's masks and parcels taken to its grid."""
     # masks to the functional grid by nearest neighbour; thresholds and morphology as in PUMI (Func2Anat.py,
     # Compcor.py): GM 0.1, WM 0.5 eroded in functional space, ventricle CSF 0.8 eroded and dilated
+    shape = mc.shape[:3]
     where = np.rint(points(np.linalg.inv(an["affine"]) @ f2a @ faff, grid(shape))).astype(int)
     ok = ((where >= 0) & (where < an["mask"].shape)).all(1)
 
@@ -363,7 +382,8 @@ def subject(func_url, anat_url, std, order):
 
     cube = np.ones((3, 3, 3))
     vent = ndimage.binary_dilation(ndimage.binary_erosion(an["csf"] * an["ventricles"] > 0.8, cube), cube)
-    gm, wm = pull(an["gm"] > 0.1), ndimage.binary_erosion(pull(an["wm"] > 0.5), cube)
+    gm, white = pull(an["gm"] > 0.1), pull(an["wm"] > 0.5)
+    wm = ndimage.binary_erosion(white, cube)
     noise = wm | pull(vent)
     atlas = np.where(gm, pull(an["atlas"]), 0)
     brain = (gm | noise) & (mc.std(-1) > 1e-3)
@@ -373,22 +393,48 @@ def subject(func_url, anat_url, std, order):
     size = np.array([(lab == r).sum() for r in order])
     # every later step is linear, so the regional means are taken first
     y = np.column_stack([x[:, g].mean(1)] + [x[:, lab == r].mean(1) if n else np.zeros(len(x)) for r, n in zip(order, size)])
-    fr = friston24(pars)
-    info.update(mni_r=an["mni_r"], bbr_start=c0, bbr_end=c1, bbr_shift=shift, gm_voxels=int(gm.sum()), noise_voxels=int(noise.sum()),
-                empty=int((size == 0).sum()), smallest=int(size.min()), brain_ml=float(an["mask"].sum() * abs(np.linalg.det(an["affine"][:3, :3])) / 1000),
+    fr, mean = friston24(pars), mc.mean(-1)
+    info = dict(gm_voxels=int(gm.sum()), noise_voxels=int(noise.sum()), empty=int((size == 0).sum()), smallest=int(size.min()),
                 gm_wm_epi=float(mean[gm & ~noise].mean() / mean[wm].mean()))
-    out = dict(series=clean(y, np.column_stack([comps, fr])), series5=clean(y, np.column_stack([comps[:, :5], fr])),
-               fd=power_fd(slow), fd_ls=power_fd(pars), pars=pars, sizes=size, info=info)
     k = int(np.argwhere(gm).mean(0)[2]) + 4
-    out["slice"] = dict(epi=mean[:, :, k], atlas=atlas[:, :, k], wm=pull(an["wm"] > 0.5)[:, :, k])
-    return out
+    return dict(series=clean(y, np.column_stack([comps, fr])), series5=clean(y, np.column_stack([comps[:, :5], fr])),
+                info=info, slice=dict(epi=mean[:, :, k], wm=white[:, :, k]))
 
 
-def run_all(ids, order, n_jobs=4):
+def subject(func_url, anat_url, std, order, more_seeds=()):
+    """The 123 cleaned signals of one participant (mean grey matter, then the parcels in `order`), its FD and checks.
+
+    `more_seeds` runs the registrations to the template and to the T1 again with other seeds of ANTs in place of the
+    first, on the same brain mask and tissue maps, and returns only the FD and the signals under each."""
+    f = open_nifti(func_url)
+    raw = np.asarray(f.dataobj, dtype=np.float32)
+    faff = f.affine
+    info = dict(shape=raw.shape, zooms=tuple(float(z) for z in f.header.get_zooms()))
+    mc, pars = realign(raw, faff)
+    out = dict(fd=power_fd(mcflirt_like(raw, faff, pars)), fd_ls=power_fd(pars))
+    del raw, f
+    mean = mc.mean(-1)
+    t1 = open_nifti(anat_url)
+    info.update(t1_shape=t1.shape, t1_zooms=tuple(float(z) for z in t1.header.get_zooms()[:3]))
+    an = segment(t1, std, SEEDS[0])
+    if more_seeds:
+        for seed in more_seeds:
+            one = normalise(an, seed)
+            out[seed] = regional(mc, pars, faff, one, coregister(mean, faff, one, seed)[0], order)["series"]
+        return out
+    an = normalise(an, SEEDS[0], again=False)
+    f2a, c0, c1, shift = coregister(mean, faff, an, SEEDS[0])
+    got = regional(mc, pars, faff, an, f2a, order)
+    info.update(got.pop("info"), mni_r=an["mni_r"], bbr_start=c0, bbr_end=c1,
+                brain_ml=float(an["mask"].sum() * abs(np.linalg.det(an["affine"][:3, :3])) / 1000))
+    return dict(**out, **got, info=info)
+
+
+def run_all(ids, order, n_jobs=4, more_seeds=()):
     """`subject` for every participant, a few at a time (about 2 GB of memory each)."""
     from joblib import Parallel, delayed
 
     files, std = list_files(), standard_images()
     url = lambda i, kind: files[f"sub-{i:03d}/" + ("func/sub-%03d_task-rest_bold.nii" if kind == "f" else "anat/sub-%03d_T1w.nii") % i]["urls"][0]
     return Parallel(n_jobs=n_jobs, batch_size=1, pre_dispatch=n_jobs)(
-        delayed(subject)(url(i, "f"), url(i, "a"), std, order) for i in ids)
+        delayed(subject)(url(i, "f"), url(i, "a"), std, order, more_seeds) for i in ids)

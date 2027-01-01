@@ -435,3 +435,130 @@ def dropped_regions_r(series, y, form, nodes, count, reps, seed):
             p.append(ledoit_wolf_partial(z)[f] @ w + b)
         out[k] = np.corrcoef(p, y)[0, 1] if np.std(p) > 1e-12 else np.nan
     return out
+
+
+# ------------------------------------------------------------------ the image-based claims for one set of features
+
+KEY_NODES = {"PO/SII": [119], "posterior putamen": [25], "SI": [102, 116], "habenula": [36], "pgACC": [115],
+             "anterior insula": [12], "dlPFC": [58, 105]}  # criterion of fig3-key-nodes
+PAPER_FOUR = {(119, 25): 0.270, (75, 48): 0.245, (9, 28): -0.200, (62, 93): 0.150}  # Table 2
+STUDY1_VARIABLES = {"median FD": "medianFD", "maximum FD": "maxFD", "% scrubbed": "perc_scrubbed", "age": "Age", "sex": "Male", "BMI": "BMI",
+                    "days since menses": "day_menses", "alcohol": "alk_per_w", "education": "edu", "PCS": "pcs_catastrophizing", "PSQ": "psq",
+                    "ADS-K": "ads_k", "STAI state": "anx_state", "STAI trait": "anx_trait", "CDT": "CDT_log_mean", "WDT": "WDT_log_mean",
+                    "T50": "t50", "GABA": "GABA_mean", "GLX": "Glx_mean"}
+NOTE_NORM = dict(HPT=(44.21297, 2.799718), CPT=(14.35385, 7.595601), MPT=(3.617695, 0.801178))  # printed in Supplementary Note 1
+
+
+def share_of(model, x, features, w):
+    """The three readings of the share of the predicted score that some connections explain (criterion)."""
+    full = model.predict(x)
+    a = np.column_stack([np.ones(len(x)), x[:, features]])
+    left = full - a @ np.linalg.lstsq(a, full, rcond=None)[0]
+    sel = {f: c for f, c in zip(np.flatnonzero(model["fsel"].get_support()), model["model"].coef_)}
+    v = np.array([sel.get(f, 0.0) for f in features])
+    part = model["scaler"].transform(x)[:, features] @ v
+    return [1 - (left**2).sum() / ((full - full.mean()) ** 2).sum(),
+            np.corrcoef(full, part)[0, 1] ** 2 if np.std(part) > 1e-12 else 0.0, np.abs(v).sum() / np.abs(model["model"].coef_).sum()]
+
+
+def modality_targets(df):
+    """Two-modality composites and single thresholds of the pooled participants (Supplementary Note 1)."""
+    zz = {k: (df[k] - mu) / sd * (1 if k == "CPT" else -1) for k, (mu, sd) in NOTE_NORM.items()}
+    return {"HPT and CPT": (zz["HPT"] + zz["CPT"]) / 2, "HPT and MPT": (zz["HPT"] + zz["MPT"]) / 2, "CPT and MPT": (zz["CPT"] + zz["MPT"]) / 2,
+            "HPT": df.HPT, "CPT": df.CPT, "MPT": df.MPT}
+
+
+def key_values(X, y, regs, table, others):
+    """The numbers that decide the claims on the images, for one set of Study 1 features.
+
+    `table` is the Study 1 table of the same participants with the FD measures; `others` the pooled thresholds and
+    features of Studies 2 and 3. Permutation seed 0 or the claim's own, as in the main notebook."""
+    at = lambda p: (K_GRID.index(p["k"]), L1_GRID.index(p["l1_ratio"]), ALPHA_GRID.index(p["alpha"]))
+    out = {}
+    grid = grid_predictions(X, y)
+    best, _, mse = best_of(grid, y)
+    p = grid[at(best)]
+    d = performance(y, p)
+    out["grid search"] = "K %d, %.3f, %.3f" % tuple(best.values())
+    out["left-out MSE"], out["left-out EV"], out["left-out r"] = d["MSE"], d["EV"], d["r"]
+    out["p of MSE"], out["p of r"] = pooled_permutation(y, p, NEG_MSE), pooled_permutation(y, p, corr)
+    out["MSE at paper's values"] = mse[at(PAPER_PARAMS)]
+    m = make_model(**PAPER_PARAMS).fit(X, y)
+    w = weights(m, regs)
+    nodes = set(w.a) | set(w.b)
+    out["connections"], out["links per node"] = len(w), 2 * len(w) / len(nodes)
+    weight = dict(zip(w.feature, w.weight))
+    for a, b in PAPER_FOUR:
+        out[f"weight {a}-{b}"] = weight.get(feature_of(a, b, regs), 0.0)
+    for k, v in zip("abc", share_of(m, X, w.feature.to_numpy()[:4], None)):
+        out[f"own four, ({k})"] = v
+    out["paper's four, (a)"] = share_of(m, X, [feature_of(a, b, regs) for a, b in PAPER_FOUR], None)[0]
+    out["grey matter with L IPL"] = weight.get(feature_of(114, 0, regs), 0.0)
+    out["other grey-matter connections"] = sum(1 for a, b in zip(w.a, w.b) if 0 in (a, b) and 114 not in (a, b))
+    coef = m["model"].coef_
+    bw = bootstrap_weights(X, y, m, 10000, seed("supp-table4-bootstrap-weights"))[:, coef != 0]
+    out["bootstrap p < 0.05"] = sum((1 - (np.sign(v[v != 0]) == np.sign(c)).mean()) < 0.05 for v, c in zip(bw.T, coef[coef != 0]))
+    out["key regions of 7"] = sum(any(i in nodes for i in v) for v in KEY_NODES.values())
+    c = {n: r2_permutation(table[col], p, seed=seed("table1-study1-no-confounds")) for n, col in STUDY1_VARIABLES.items()}
+    out["confounders"] = ", ".join(n for n, v in c.items() if v["p_perm"] < 0.05) or "none"
+    out["R2 menses"], out["R2 GLX"] = c["days since menses"]["R2"], c["GLX"]["R2"]
+    ext = {s: m.predict(o["X"]) for s, o in others.items()}
+    for s, o in others.items():
+        out["r in " + s] = np.corrcoef(ext[s], o["pool"].score)[0, 1]
+    first = pd.DataFrame(dict(HPT=table.HPT, CPT=table.CPT, MPT=table.MPT_log_geom, score=table.score))
+    df = pd.concat([first.assign(prediction=p)] + [o["pool"].assign(prediction=ext[s]) for s, o in others.items()]).dropna()
+    for n, v in modality_targets(df).items():
+        r = np.corrcoef(v, df.prediction)[0, 1]
+        out[f"pooled r, {n}"] = r
+        out[f"pooled p, {n}"] = pooled_permutation(v, df.prediction, lambda a, b: np.sign(r) * corr(a, b))
+    return out
+
+
+def outcomes_of(v):
+    """The outcome each criterion gives for the numbers of `key_values`."""
+    near = lambda x, c, t: abs(x - c) <= t
+    three = lambda full, part: "reproduced" if full else "partially_reproduced" if part else "not_reproduced"
+    o = {}
+    sig = v["p of MSE"] < 0.05 and v["p of r"] < 0.05
+    o["study1-optimal-hyperparameters"] = three(v["grid search"] == "K 25, 0.999, 0.005", False)
+    o["fig2b-internal-validation"] = three(sig and near(v["left-out MSE"], 0.316, 0.032) and near(v["left-out EV"], 39.2, 3.9) and near(v["left-out r"], 0.63, 0.063), sig and v["left-out r"] > 0)
+    o["rpn-21-connections"] = three(near(v["connections"], 21, 2.1), False)
+    o["rpn-links-per-node"] = three(near(v["links per node"], 1.2, 0.12), False)
+    present = [v[f"weight {a}-{b}"] for a, b in PAPER_FOUR]
+    o["rpn-four-strongest-connections: pairs present"] = sum(x != 0 for x in present)
+    o["rpn-four-strongest-half-of-variance"] = three(any(near(v[f"own four, ({k})"], 0.5, 0.05) for k in "abc"), False)
+    g = v["grey matter with L IPL"]
+    o["rpn-global-signal"] = three(g < 0 and near(g, -0.086, 0.082), v["other grey-matter connections"] > 0)
+    o["supp-table4-bootstrap-weights: count"] = "in tolerance" if near(v["bootstrap p < 0.05"], 16, 1.6) else "out of tolerance"
+    o["fig3-key-nodes"] = three(v["key regions of 7"] == 7, v["key regions of 7"] >= 4)
+    o["table1-study1-no-confounds"] = three(v["confounders"] == "none", False)
+    a, b = near(v["R2 menses"], 0.26, 0.026), near(v["R2 GLX"], 0.089, 0.0089)
+    o["table1-study1-largest-effects"] = three(a and b, a or b or (round(v["R2 menses"], 2) >= 0.09 and round(v["R2 GLX"], 2) >= 0.09))
+    paper = {"HPT and CPT": (0.458, 0.046), "HPT and MPT": (0.429, 0.043), "CPT and MPT": (0.4, 0.04), "HPT": (-0.436, 0.044), "CPT": (0.356, 0.036), "MPT": (-0.24, 0.024)}
+    s6 = all(v[f"pooled p, {n}"] < 0.05 and np.sign(v[f"pooled r, {n}"]) == np.sign(c) for n, (c, _) in paper.items())
+    o["suppfig11-12-prediction-by-modality"] = three(s6 and all(near(v[f"pooled r, {n}"], c, t) for n, (c, t) in paper.items()), s6)
+    return o
+
+
+def pooled_others(studies):
+    """Thresholds, score and features of the participants kept in Studies 2 and 3."""
+    out = {}
+    for s in ("essen", "szeged"):
+        t, k = studies[s]["table"], studies[s]["kept"]
+        out[s] = dict(X=studies[s]["X"], pool=pd.DataFrame(dict(HPT=t.HPT[k], CPT=t.CPT[k], MPT=t.MPT_log_geom[k], score=t.score[k])))
+    return out
+
+
+def load_studies():
+    """The three studies' tables, series, FD, features and the participants kept, from the authors' repository."""
+    lists, norm, studies = file_lists(), norm_of(load_table("bochum")), {}
+    for s in ("bochum", "essen", "szeged"):
+        ts, fd = authors_series(lists[s])
+        t = pd.concat([load_table(s), fd_measures(fd, ts)], axis=1)
+        t["score"], t["score_code"] = score(t, norm), score(t, norm, code_choice=True)
+        motion, thresholds, before = exclusions(t)
+        kept = ~(motion | thresholds | before)
+        i = np.flatnonzero(kept)
+        studies[s] = dict(table=t, ts=ts, fd=fd, kept=kept, motion=motion, thresholds=thresholds, before=before,
+                          X=features([ts[j] for j in i], [fd[j] for j in i]))
+    return studies
