@@ -140,6 +140,7 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_freedberg_2020.ipynb
   output: claim:fig5-repeatability-peaks-early
+  assumed: true
   notes: The group curves are largest at 22 ms (M1), 19 ms (PPC) and 19 ms (DLPFC), the same under all five
     seeds, and at 18 to 22 ms under every reading of O3 to O5. A second peak before 150 ms means that the decay
     is not monotonic. Without the Hjorth transform the maxima are at 37, 20 and 136 ms. With the pulse rule
@@ -173,18 +174,20 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_freedberg_2020.ipynb
   output: claim:fig5-repeatability-duration
+  assumed: true
   seed_sensitive: true
   notes: With clusters sized by summed p-values, none of the 64 combinations gives significance from 15 ms
     at all three sites. Under the five seeds the number that does is 0, 0, 0, 1 and 0, so the outcome is not
     reproduced under four and partially reproduced under one. This reflects the wording of the Methods and
     not an absent effect. In the main combination the first clusters run from 15 to 277, 288 and 399 ms with
     a smallest p below 1e-14, but the summed p of M1 and DLPFC (0.110 and 0.360) is under the threshold (0.34
-    and 0.38). With the summed statistic repeatability is significant from 15 ms at every site in 59 of 64,
-    to 334, 346 and 425 ms in the main one (mean 368, 366 to 369 over the seeds), which would be partially
-    reproduced, as DLPFC lasts longer than the paper's 339 ms in every combination. No values are given as
-    measured because two sites have no kept cluster in the main combination. With the pulse rule only in round
-    1 of ICA, or with raw kurtosis, none of 32 combinations gives it either. The question for the authors (pointwise
-    test, baseline value, Hjorth neighbours, removed channels, cluster size) is in the findings.
+    and 0.38), for DLPFC narrowly. PPC is kept (0.521 against 0.25). M1 is lost under all five seeds and DLPFC
+    under the first only. With the summed statistic repeatability is significant from 15 ms at every site in
+    59 of 64, to 334, 346 and 425 ms in the main one (mean 368, 366 to 369 over the seeds), which would be
+    partially reproduced, as DLPFC lasts longer than the paper's 339 ms in every combination. No values are
+    given as measured because two sites have no kept cluster in the main combination. With the pulse rule only
+    in round 1 of ICA, or with raw kurtosis, none of 32 combinations gives it either. The question for the
+    authors (pointwise test, baseline value, Hjorth neighbours, removed channels, cluster size) is in the findings.
   deviations:
   - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter order
     (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA start
@@ -217,10 +220,11 @@ outcomes:
   assumed: true
   notes: The largest fall starts at 129, 146 and 136 ms, a mean of 137 ms, under all five seeds. Reading (a)
     is in tolerance under all readings of O3 to O5 (128 to 146 ms) and other smoothing (128 to 137 ms). Reading
-    (b), the steepest fall, gives a mean of 155 ms in the main combination. Mean repeatability before the drop
-    is about twice that after it at each site. With the pulse rule only in round 1 of ICA the main combination
-    gives 132 ms and is reproduced too, while leaving removed channels out gives 157 ms and would be partially
-    reproduced.
+    (b), the steepest fall, gives a mean of 155 ms in the main combination. It is partially reproduced in the
+    four combinations without the review by eye and in tolerance in the four with it. Mean repeatability before
+    the drop is about twice that after it at each site. With the pulse rule only in round 1 of ICA the main
+    combination gives 132 ms and is reproduced too, while leaving removed channels out gives 157 ms with the
+    nearest four neighbours, which would be partially reproduced, and 135 ms with the Laplacian.
   deviations:
   - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter order
     (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA start
@@ -263,8 +267,9 @@ outcomes:
     be reproduced. With the summed statistic all 64 have the first epoch (100 to 152 ms in the main one) and
     2 have one that overlaps 230 to 233 ms. Similarity peaks at 118 to 133 ms in all six. No values are given
     as measured because no second epoch was found. With the pulse rule only in round 1 of ICA 2 of 32 combinations
-    have the first epoch, also partially reproduced. The question for the authors (pointwise test, baseline
-    value, Hjorth neighbours, removed channels, cluster size) is in the findings.
+    have the first epoch, also partially reproduced. With other rounding (the data multiplied by 3, first seed)
+    3 of 64 have it. The question for the authors (pointwise test, baseline value, Hjorth neighbours, removed
+    channels, cluster size) is in the findings.
   deviations:
   - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter order
     (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA start
@@ -305,7 +310,8 @@ outcomes:
     seed only, 91.0 ms under (b), and no common epoch under the others. It does not need the review by eye
     (3 of 32 without it). With raw kurtosis, and with the pulse rule only in round 1 of ICA, none of 32 has
     it and it would not be reproduced. With the summed statistic 20 of 64 have both onsets in tolerance, the
-    main one included. The question for the authors (pointwise test, baseline value, Hjorth neighbours, removed
+    main one included. With other rounding (the data multiplied by 3, first seed) 4 of 64 have it, not all
+    the same ones. The question for the authors (pointwise test, baseline value, Hjorth neighbours, removed
     channels, cluster size) is in the findings.
   deviations:
   - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter order
@@ -392,10 +398,12 @@ outcomes:
     two are at a time (paper four), with a mean of 0.77 over all time points and 1.31 over those with any (paper
     two). Over five seeds the first mean is 0.77 to 1.53, the second 1.31 to 2.35 and the maximum 2, 4, 3,
     2 and 2, so the outcome is reproduced under the second seed and partially reproduced under the others.
-    Three of 64 combinations are reproduced and 61 partially. With the summed statistic the main one gives
-    means of 1.64 and 2.08 and a maximum of 5. With the pulse rule only in round 1 of ICA the main combination
-    has means of 1.52 and 2.86 and a maximum of 3, also partially reproduced. The question for the authors
-    (pointwise test, baseline value, Hjorth neighbours, removed channels, cluster size) is in the findings.
+    The margin is small. In the copy the verifier read in round 2, whose arithmetic rounded differently, the
+    second seed gave a maximum of 3 and partially reproduced. Three of 64 combinations are reproduced and 61
+    partially. With the summed statistic the main one gives means of 1.64 and 2.08 and a maximum of 5. With
+    the pulse rule only in round 1 of ICA the main combination has means of 1.52 and 2.86 and a maximum of
+    3, also partially reproduced. The question for the authors (pointwise test, baseline value, Hjorth neighbours,
+    removed channels, cluster size) is in the findings.
   deviations:
   - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter order
     (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA start
@@ -440,7 +448,8 @@ outcomes:
     comparisons start at 103 ms on average and active-sham at 109 ms. With the summed statistic 47 of 64 have
     the figure's order, but the main one does not (active-active 47 ms, active-sham 66 ms). It does not need
     the review by eye (9 of 32 without it). With the pulse rule only in round 1 of ICA 11 of 32 combinations
-    have the figure's order, also partially reproduced. The question for the authors (pointwise test, baseline
+    have the figure's order, also partially reproduced. With other rounding (the data multiplied by 3, first
+    seed) it is again 14 of 64, not all the same ones. The question for the authors (pointwise test, baseline
     value, Hjorth neighbours, removed channels, cluster size) is in the findings.
   deviations:
   - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter order
@@ -484,8 +493,9 @@ outcomes:
     the review by eye, and none of the 32 combinations with the review is in tolerance. With raw kurtosis none
     of 32 is, and it would not be reproduced. With the summed statistic the main combination gives 252.0 ms
     and 35 of 64 are in tolerance. With the pulse rule only in round 1 of ICA 7 of 32 combinations are in tolerance,
-    also reproduced. The question for the authors (pointwise test, baseline value, Hjorth neighbours, removed
-    channels, cluster size) is in the findings.
+    also reproduced. With other rounding (the data multiplied by 3, first seed) it is again 1 of 64, but another
+    one. The question for the authors (pointwise test, baseline value, Hjorth neighbours, removed channels,
+    cluster size) is in the findings.
   deviations:
   - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter order
     (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA start
@@ -528,9 +538,9 @@ outcomes:
     not, so the outcome does not need it. In the main combination the first cluster is 69 to 233 ms. The outcome
     is the same under five seeds (12 to 17 combinations; the measured start stays at 48 ms and the end is 164
     to 232 ms). With the summed statistic the main one gives 29 to 42 ms. With the pulse rule only in round
-    1 of ICA 21 of 32 combinations have an overlapping cluster, also partially reproduced. The question for
-    the authors (pointwise test, baseline value, Hjorth neighbours, removed channels, cluster size) is in the
-    findings.
+    1 of ICA 21 of 32 combinations have an overlapping cluster, also partially reproduced. With other rounding
+    (the data multiplied by 3, first seed) it is 16 of 64. The question for the authors (pointwise test, baseline
+    value, Hjorth neighbours, removed channels, cluster size) is in the findings.
   deviations:
   - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter order
     (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA start
@@ -574,8 +584,9 @@ outcomes:
     the last. PPC-DLPFC starts at 181 and 99 ms in the two, so the data do not say whether the number belongs
     to it. It does not need the review by eye (1 of 32 without it), and with raw kurtosis 8 of 32 have it.
     The outcome depends on what round 1 of ICA rejects. With the pulse rule only none of 32 combinations starts
-    within tolerance, and it would be partially reproduced. The question for the authors (pointwise test, baseline
-    value, Hjorth neighbours, removed channels, cluster size) is in the findings.
+    within tolerance, and it would be partially reproduced. With other rounding (the data multiplied by 3,
+    first seed) it is 1 of 64. The question for the authors (pointwise test, baseline value, Hjorth neighbours,
+    removed channels, cluster size) is in the findings.
   deviations:
   - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter order
     (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA start
@@ -656,13 +667,14 @@ outcomes:
   assumed: true
   notes: In the main combination no time point is significant in all six comparisons, before or after 80 ms,
     so the shared later epoch is missing. The outcome is the same under five seeds and in 60 of 64 combinations.
-    It reflects the wording of the Methods, whose summed p-values drop the strongest clusters. With the summed
-    statistic there are none before 80 ms and 51 ms after, which would be reproduced, as in 61 of 64. Mean
-    similarity is 0.071 from 15 to 80 ms, 0.168 from 81 to 160 ms and 0.033 from 261 to 400 ms. With the pulse
-    rule only in round 1 of ICA the main combination has no common time point either, also not reproduced.
-    With the summed statistic that reading has 16 ms before 80 ms common to all six, and 31 of its 32 combinations
-    have some, against the paper's conclusion. The question for the authors (pointwise test, baseline value,
-    Hjorth neighbours, removed channels, cluster size) is in the findings.
+    It reflects the wording of the Methods, whose summed p-values drop the strongest cluster of three of the
+    six comparisons in the main combination (M1-DLPFC, PPC-DLPFC and DLPFC active-sham). With the summed statistic
+    there are none before 80 ms and 51 ms after, which would be reproduced, as in 61 of 64. Mean similarity
+    is 0.071 from 15 to 80 ms, 0.168 from 81 to 160 ms and 0.033 from 261 to 400 ms. With the pulse rule only
+    in round 1 of ICA the main combination has no common time point either, also not reproduced. With the summed
+    statistic that reading has 16 ms before 80 ms common to all six, and 31 of its 32 combinations have some,
+    against the paper's conclusion. The question for the authors (pointwise test, baseline value, Hjorth neighbours,
+    removed channels, cluster size) is in the findings.
   deviations:
   - The pipeline is written in Python from the paper and from the code of TESA, not run in EEGLAB. Filter order
     (4), the anti-aliasing filter, the number of ICA components (the rank of the data) and the FastICA start
@@ -764,10 +776,11 @@ findings:
   output: claim:fig6-rise-onsets
 - kind: paper_inconsistency
   about: paper
-  statement: The Methods size clusters by summed p-values and keep the largest, but that size is near 0 for
-    strong effects. On the paper's data it drops the clusters that start at 15 ms at two of the three sites
-    (M1 and DLPFC) in the main combination, which Figure 5 shows as significant. The described test and the
-    figure do not fit together.
+  statement: The Methods size clusters by summed p-values and keep the largest, but a strong effect adds little
+    to that size. On the paper's data, in the main combination, it drops the M1 cluster that starts at 15 ms
+    under all five seeds and the DLPFC one narrowly and under the first seed only (0.360 against 0.38), and
+    keeps the PPC one. Figure 5 shows all three as significant. None of 64 combinations keeps all three under
+    the first seed, and one does under the fourth. The described test does not reliably give the figure.
   notebook: reproduce_freedberg_2020.ipynb
   output: claim:fig5-repeatability-duration
 - kind: paper_inconsistency
@@ -955,3 +968,136 @@ verifications:
       pulse-only reading have an early common point. (Problem 9) The docstring now agrees with the claims file
       on differences of exactly 0 and says how the code departs from it. The notebook counts them over all
       draws of the first seed, 330 of 1.9e11.
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of round 2, with the conclusions and the summary, the README, the helper
+    modules, the attempt record and the claims file. The verifier did not download the data or re-run the notebook,
+    and judged figures from printed values only. Its cell numbers are those of the round-2 notebook. It agreed
+    with all 16 outcomes and found no finding rated critical, and would not raise any to critical. It noted
+    that the cell of the saturated-electrode finding showed three of the five recordings; that cell now shows
+    all six electrodes in the five recordings. Its report is transcripts/freedberg-2020/verifier-2-report.md.
+  results:
+  - claim: fig1-active-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: 13.0, 12.5 and 25.8 uV; no reading puts all three in tolerance (cell 20).
+    response: No change.
+  - claim: fig1-sham-lower-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: '9.5, 10.9 and 15.9 uV; below active in every reading (cell 23). My round-1 point about O5 stands:
+      the paper supports a pulse-rule-only first round that O5 does not list.'
+    response: No change. The question on O5 was already put to a reader, who left the claims file as it is
+      (questions/freedberg-2020.yaml), so it was not asked again. The authors are asked in the findings.
+  - claim: fig4-topographies-converge
+    agrees: true
+    outcome: reproduced
+    reason: All readings (cell 26).
+    response: No change.
+  - claim: fig5-repeatability-peaks-early
+    agrees: true
+    outcome: reproduced
+    reason: 22, 19 and 19 ms (cell 29). It carries no assumed flag, although its deviations say "It is assumed
+      that channels are removed on a kurtosis z score". The outcome holds under raw kurtosis (cell 71), so
+      this is a labelling inconsistency only.
+    response: The outcome is now marked as resting on an assumption.
+  - claim: fig5-repeatability-duration
+    agrees: true
+    outcome: not_reproduced
+    reason: '0 of 64; one of five seeds gives partial (cell 32). The seed flag is supported. It carries no
+      assumed flag, a labelling inconsistency only. (Items 8 and 9) "The test as written therefore cannot mark
+      an effect like the one the paper draws in Figure 5" is stronger than the output: in the main combination
+      it keeps PPC from 15 to 288 ms, and DLPFC from 15 ms under the other four seeds. Only the M1 loss is
+      stable in the main combination. DLPFC misses narrowly, 0.361 against 0.38, under the first seed alone.
+      By cell 73''s own table the summed statistic changes 3 of 16 outcomes, not most.'
+    response: The outcome is now marked as resting on an assumption. The text after the cluster test, this
+      claim's conclusion and notes, the summary, the README and finding 9 now say what is kept and lost under
+      which seeds, and that the summed statistic would change 3 of 16 outcomes. DLPFC's summed p is 0.360 in
+      this run, as the text had it.
+  - claim: fig5-repeatability-drop
+    agrees: true
+    outcome: reproduced
+    reason: Mean 137.0 ms, reading (a) (cell 35). (Item 10) The README's "137 ms; every reading" is too strong.
+      Reading (a) holds throughout. Reading (b) is only partially reproduced in all four combinations without
+      the review by eye, the main one included. (Item 11) "leaving removed channels out gives 157 ms" is true
+      only with the nearest four neighbours; the Laplacian gives 135 ms (cell 68).
+    response: The README, the conclusion and the notes now give the result of reading (b), and the notes give
+      both values with channels left out.
+  - claim: fig6-common-epochs
+    agrees: true
+    outcome: partially_reproduced
+    reason: Weak, 2 of 64 (cell 38). (Item 4) Cell 38 prints 2, 3, 3, 3, 4 by seed, where the text has 2 to
+      5. Results still appear to differ between runs. Later steps still use single precision, a possible cause
+      that I have not established. Outcomes resting on 1 to 4 combinations are exposed, and the write-up should
+      say so.
+    response: The copy the verifier read and the text came from runs whose arithmetic rounded differently.
+      The arithmetic is now fixed, and this run gives the numbers of the text. The five seeds give 2, 3, 3,
+      3 and 5. The cause found is that OpenBLAS and NumPy choose their routines by processor. One participant
+      re-run (not in the notebook) with the routines for an older processor gave other curves. A new section
+      repeats the first seed on the data multiplied by 3, which changes only the rounding. No outcome compared
+      there changes, and up to 5 of 64 combinations do. Here it gives 3 of 64. The summary and the README say
+      that the weak outcomes are exposed to this.
+  - claim: fig6-rise-onsets
+    agrees: true
+    outcome: partially_reproduced
+    reason: Weak, 4 of 64, first rise only (cell 41). (Item 3) Cell 41 prints 19 of 64 with the summed statistic,
+      and seed counts 4, 3, 5, 5, 4. The text has 20 of 64 and 4, 3, 5, 5 and 5.
+    response: The copy the verifier read and the text came from runs whose arithmetic rounded differently.
+      The arithmetic is now fixed, and this run gives the numbers of the text. It prints 20 of 64 and 4, 3,
+      5, 5 and 5. With other rounding the summed statistic gives 14 of 64, which the new section shows.
+  - claim: fig6-early-similarity-by-comparison
+    agrees: true
+    outcome: not_reproduced
+    reason: 12, 21, 0, 0, 18, 0 (cell 44).
+    response: No change.
+  - claim: fig6-no-common-early-epoch
+    agrees: true
+    outcome: partially_reproduced
+    reason: Maximum 2, means 0.77 and 1.31 (cell 47). (Item 1) The seed flag is not supported. Cell 47 prints
+      partially reproduced under all five seeds, with maxima 2, 3, 3, 2, 2. Either remove the flag or show
+      the run that supports it.
+    response: The copy the verifier read and the text came from runs whose arithmetic rounded differently.
+      The arithmetic is now fixed, and this run gives the numbers of the text. Under the second seed it prints
+      means of 1.53 and 2.35 and a maximum of 4, which is reproduced, so the flag stays. The conclusion and
+      the notes give these values and say that the margin is small and that the copy the verifier read gave
+      partially reproduced for that seed.
+  - claim: fig6-first-onset-by-comparison-type
+    agrees: true
+    outcome: partially_reproduced
+    reason: 15 of 64, not 14 (cell 50). (Item 2) Seed counts are 15, 13, 16, 7, 17, where the text has 9 to
+      17, and cell 68 prints 10 of 32 without the review, where the record has 9.
+    response: The copy the verifier read and the text came from runs whose arithmetic rounded differently.
+      The arithmetic is now fixed, and this run gives the numbers of the text. It prints 14 of 64, seed counts
+      of 14, 13, 16, 9 and 17, and 9 of 32 without the review.
+  - claim: fig6-similarity-decay
+    agrees: true
+    outcome: reproduced
+    reason: Very weak, 1 of 64 (cell 53). (Item 5) Cell 53 finds a mean end in 26 of 64, which leaves 38. The
+      text says 39.
+    response: The copy the verifier read and the text came from runs whose arithmetic rounded differently.
+      The arithmetic is now fixed, and this run gives the numbers of the text. It finds a mean end in 25 of
+      64, which leaves 39. With other rounding it is again 1 of 64, but another one, and the notes say so.
+  - claim: fig6-m1-ppc-early-similarity
+    agrees: true
+    outcome: partially_reproduced
+    reason: 15 of 64 (cell 56).
+    response: No change. With other rounding it is 16 of 64.
+  - claim: fig6-m1-dlpfc-dissimilar-until-112
+    agrees: true
+    outcome: reproduced
+    reason: Weak, 2 of 64 (cell 59).
+    response: No change. With other rounding it is 1 of 64, and the notes say so.
+  - claim: hjorth-does-not-change-results
+    agrees: true
+    outcome: partially_reproduced
+    reason: 3 of 4 (cell 62). The seed flag is supported.
+    response: No change.
+  - claim: early-components-site-specific
+    agrees: true
+    outcome: not_reproduced
+    reason: No common point, early or late (cell 65).
+    response: No change of outcome. The conclusion and the notes now name the three comparisons whose strongest
+      cluster the summed p-values drop, in place of saying that they drop the strongest clusters. (Item 6)
+      The count of differences of exactly 0 is 330 in this run, as the text had it, and the docstring of tep.py
+      no longer gives a rate.

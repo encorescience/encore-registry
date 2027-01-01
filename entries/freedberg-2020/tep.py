@@ -25,7 +25,7 @@ Standard choices that should not change an outcome
   data; ICA started from the identity in the space of the principal components, so that it uses no
   random numbers; spline order 4 and regularisation 1e-5 (Perrin et al. 1989); a difference of
   exactly 0, which the claims file counts as 0, counts as a decrease here, and the notebook reports how
-  many there are (a few in a billion); the difference between samples t and t + 1 placed at t.
+  many there are; the difference between samples t and t + 1 placed at t.
 """
 import io
 import json
@@ -34,6 +34,10 @@ import time
 import urllib.request
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")     # one thread per worker process
+# The same arithmetic on every x86 processor with AVX2. OpenBLAS and NumPy otherwise choose their routines by processor, single
+# precision rounds differently in each, and counts of combinations near a threshold then change between machines.
+os.environ["OPENBLAS_CORETYPE"] = "Haswell"
+os.environ["NPY_DISABLE_CPU_FEATURES"] = "X86_V4 AVX512_ICL AVX512_SPR"
 
 import numpy as np
 import scipy.io
@@ -252,7 +256,7 @@ def bandpass(X):
     return X
 
 
-def clean(X, raw=False):
+def clean(X, raw=False, pulse=True):
     """Channels removed, two rounds of ICA, filters (M1).
 
     The second round is returned as components, not yet rejected, because everything after it is
@@ -267,6 +271,7 @@ def clean(X, raw=False):
 
     raw: channels removed on their raw kurtosis and not on its z score, with 'rules' only. This is the
     other reading of "a full-epoch kurtosis measurement of 5", and a variant that decides nothing.
+    pulse: whether to run the 'pulse' way too.
     """
     k, z = bad_channels(X)
     good = np.flatnonzero(~(k > KURT if raw else np.abs(z) > KURT))
@@ -280,7 +285,7 @@ def clean(X, raw=False):
     log["stages"] = [X.mean(0)]                 # average waveforms before ICA and after round 1 and the filters
     log["round1"] = dict(labels=lab, iterations=it, components=len(lab), gap=gap)
     second = {}
-    for way in ("rules",) if raw else ("rules", "pulse"):
+    for way in ("rules", "pulse") if pulse and not raw else ("rules",):
         rej = np.flatnonzero([(l != "") if way == "rules" else (l == "tms-muscle") for l in lab])
         y = bandpass((x - A[:, rej].astype("f4") @ S[rej]).reshape(c, n, t).transpose(1, 0, 2))
         if way == "rules":
@@ -532,6 +537,7 @@ MAIN = ("hjorth4", "interp", "rules")
 VARIANTS = [MAIN] + [(t, c, r) for r in READINGS for c in CHANNELS for t in TRANSFORMS
                      if (t, c, r) != MAIN]
 IN_FILE = [v for v in VARIANTS if v[2] != "pulse" and (v[0] != "none" or v[1:] == MAIN[1:])]
+SCALE = 3                                   # for the check of the rounding, see participant
 RAW = [v for v in VARIANTS if v[2] == "rules" and v[0] != "none"]      # run with raw kurtosis too
 
 
@@ -585,6 +591,7 @@ def participant(files, sub, seeds, load=None):
     pos = positions()
     comps, good, logs, evoked, reject = {}, {}, {}, {}, {}
     rcomps, rgood, rreject = {}, {}, {}
+    scomps, sgood, sreject = {}, {}, {}
     for c in CONDS:
         h = header(files, sub, c)
         X, info = load_epochs(files, h) if load is None else load(sub, c)
@@ -598,6 +605,11 @@ def participant(files, sub, seeds, load=None):
         logs[c].update(raw_bad=rlog["bad"], raw_same=same, raw_gap=rlog["round2 rules"]["gap"])
         for r in ("rules", "pulse"):
             reject[c, r] = np.array([l != "" for l in comps[c][r]["labels"]])
+        # the same data in units of a third of a microvolt: nothing changes but the rounding
+        sgood[c], scomps[c], slog = clean(X * np.float32(SCALE), pulse=False)
+        sreject[c, "rules"] = np.array([l != "" for l in scomps[c]["rules"]["labels"]])
+        sreject[c, "eye"], lost, _ = by_eye(sub, c, scomps[c]["rules"], sgood[c])
+        logs[c]["scaled"] = dict(bad=slog["bad"], labels=scomps[c]["rules"]["labels"], eye_lost=lost)
         del X
         d = comps[c]["rules"]
         reject[c, "eye"], logs[c]["eye_lost"], found = by_eye(sub, c, d, good[c])
@@ -621,7 +633,8 @@ def participant(files, sub, seeds, load=None):
     curves = [similarity(comps, good, reject, sub, sw, sb, VARIANTS if k == 0 else IN_FILE, pos, count if k == 0 else None)
               for k, (sw, sb) in enumerate(seeds)]
     raw = similarity(rcomps, rgood, rreject, sub, *seeds[0], RAW, pos, None)
-    return dict(sub=sub, zeros=count, curves=curves, raw=raw, logs=logs, evoked=evoked)
+    scaled = similarity(scomps, sgood, sreject, sub, *seeds[0], IN_FILE, pos, None)
+    return dict(sub=sub, zeros=count, curves=curves, raw=raw, scaled=scaled, logs=logs, evoked=evoked)
 
 
 def _job(a):

@@ -12,7 +12,7 @@ cortex (PPC) and right dorsolateral prefrontal cortex (DLPFC).
 | Scalp maps differ until 60 ms and converge by 100 ms | Reproduced | every reading |
 | Repeatability is highest just after the pulse | Reproduced | every reading |
 | Repeatability is significant from 15 ms to 318 to 381 ms | Not reproduced (depends on the seed) | 0 of 64 combinations |
-| Repeatability drops at a mean of 136 ms | Reproduced | 137 ms; every reading |
+| Repeatability drops at a mean of 136 ms | Reproduced | 137 ms; largest fall in every combination, steepest fall in 4 of 8 |
 | Two epochs are common to all six comparisons | Partially reproduced | 2 of 64, first epoch only |
 | The rises to them start at 90 and 196 ms | Partially reproduced | 4 of 64, first rise only |
 | Similarity before 80 ms in four of six comparisons | Not reproduced | main combination |
@@ -30,10 +30,11 @@ any one of them, the last column says how many give the outcome. An outcome that
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-Most outcomes turn on one detail. The Methods size a cluster by the sum of its p-values, and as
-written that discards the strongest effects, whose p-values sum to almost nothing. The notebook also
-shows every result with the usual sum of the test statistic, which is much closer to the paper's
-figures. The authors would have to say which one they used.
+Three outcomes turn on how a cluster is sized. The Methods use the sum of its p-values, which can
+discard a strong effect, as its p-values sum to little. The notebook also shows every result of the cluster test with the
+usual sum of the test statistic. With it the duration of repeatability would be partially reproduced, and the
+rises and the conclusion on components before 80 ms reproduced. For other claims it changes how many combinations give the outcome.
+The authors would have to say which one they used.
 
 A second open detail is which rules of tesa_compselect ran in the first round of ICA. A reader was asked
 and left the claims file as it was, with all the default rules. The Methods and the example script of
@@ -42,6 +43,10 @@ would be reproduced, similarity before 80 ms and the M1 to DLPFC onset partially
 not reproduced. A third is how a channel's kurtosis is measured. With raw kurtosis in place of a z score, the common
 epochs, the rises and the end of similarity would not be reproduced. The notebook shows both, and
 the outcomes in the table stay on the claims file's readings and the z score.
+
+Counts of combinations also depend a little on rounding. The entry fixes the arithmetic, so that x86
+processors with AVX2 should all give the same numbers, and the notebook shows one run with other rounding. No outcome changes, but some of
+those that rest on 1 to 4 combinations then rest on others.
 
 Checks made on the data: counts of participants, recordings and pulses; the delay from marker to
 pulse; the side of the head where the coil's artifact is largest, for each site; duplicated
