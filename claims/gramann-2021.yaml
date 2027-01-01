@@ -1,0 +1,1104 @@
+# Claims for Gramann, Hohlefeld, Gehrke & Klug (2021), Scientific Reports 11:18186, "Human cortical
+# dynamics during full-body heading changes", doi:10.1038/s41598-021-97749-8. Dataset
+# OPENNEURO:ds004460 ("EEG and motion capture data set for a full-body/joystick rotation task").
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2027-01-01,
+# protocol as stated in docs/protocol.md.
+#
+# Text read. The version of record as served by PubMed Central (PMC8440696, JATS flattened), main text
+# and Methods, in paper/10.1038-s41598-021-97749-8.txt, and the supplement (MOESM1, PDF, 23 pages, all
+# read, including Supplement Figures 1 to 4). No PDF of the main text was supplied; Figures 1 to 3 were
+# read as images at the publisher's site. The two videos on OSF (qrw9d, 6mfzg) were not viewed; no
+# result rests on them. Claims whose source starts with "Supplement" quote the supplement PDF, so the
+# quote checker needs its extracted text (pypdf was used) next to the main text.
+#
+# Code read. The paper links no code and has no code or data availability statement. Methods, Data
+# analysis, names EEGLAB, MoBILAB, the RSA toolbox and "in-house toolboxes". Two were read, as toolboxes
+# the paper names and not as its analysis scripts.
+#   BP  github.com/BeMoBIL/bemobil-pipeline, commit 4161fd5f (2024-12-11), the authors' toolbox. Its
+#       misc/bemobil_detect_motion_startstops.m says it is the movement detector of this paper, and
+#       misc/bemobil_load_time_frequency_data_of_cluster.m has this study's folder (Spot_Rotation) in
+#       it. It also holds the repeated clustering. It is later than the paper and may differ from what
+#       was run. It has no heading error, reaction time, velocity binning or RSA script.
+#   RT  github.com/rsagroup/rsatoolbox_matlab, commit 91ad4335 (2018-10-14), the RSA toolbox.
+#
+# Data the paper used. 20 healthy adults (11 women, mean age 30.25, SD 7.68); one left after the first
+# block with motion sickness, so 19 are analysed. Two conditions per participant, order balanced. physR,
+# whole-body rotation with an HTC Vive. joyR, standing before a monitor and turning the view with a
+# joystick. 140 trials per condition in 5 blocks of 28, and a 3 min standing baseline before each. A
+# trial is pole, button press, red sphere (moves at once, left or right, slow or fast profile), outward
+# rotation, sphere stops and turns blue, backward rotation, button press at the remembered heading.
+# Sphere end points are 30 to 60, 75 to 105 and 120 to 150 degrees in 3 degree steps, plus filler
+# trials at 67 and 112 degrees. EEG 157 channels (129 scalp, 28 neck), 1000 Hz, reference near FCz,
+# digitized electrode positions. Head position and orientation (HTC Lighthouse, 90 Hz) in physR, the
+# joystick-controlled view rotation in joyR. Feet, hip and shoulder rigid bodies were recorded and not
+# analysed. Questionnaires: simulator sickness (SSQ, 3 times) and presence (IPQ, once).
+#
+# Methods, cited in the criteria by number.
+# M1 Movement markers (Methods, Motion capture data analysis). Quaternions, 6 Hz zero-lag low-pass FIR,
+#    Euler angles, time derivatives. Absolute yaw velocity (head in physR, joystick-controlled view in
+#    joyR). Coarse threshold, the 65% quantile of the complete data set; then onset and offset at a fine
+#    threshold of 5% of the maximum velocity in a 2 s window around the movement; no new movement before
+#    the last offset; minimum duration 285 ms. Open, and read from BP: the fine threshold is the
+#    minimum plus 5% of the range in the 2 s after the coarse crossing (the Methods say 5% of the
+#    maximum, the main reading; BP's is the variant). Open: whether "complete data set" is one
+#    participant's whole recording or each condition apart. Run both.
+# M2 Heading error (Methods, Absolute heading error; Supplement, Methods II). Per trial, yaw after the
+#    backward rotation (button press) against the initial yaw. Filler trials out. Trials with errors
+#    above 3 SD out, per participant and condition. Trials averaged in the categories 45 (30 to 60), 90
+#    (75 to 105) and 135 (120 to 150). The signed error is positive for an overshoot, with its sign
+#    inverted for anti-clockwise trials. The supplement reports 131 +/- 1 trials per condition. Open:
+#    (i) the 3 SD rule is applied (a) to the absolute errors, above mean + 3 SD, or (b) to the signed
+#    errors, beyond 3 SD either side of the mean; (ii) the initial yaw is taken at (a) the button press
+#    that starts the sphere or (b) the 200 ms before it (the baseline of the other
+#    analyses). Run each.
+# M3 Behaviour statistics (Methods, Statistics). SPSS repeated measures ANOVA, condition (physR, joyR) x
+#    direction (clockwise, anti-clockwise) x eccentricity (3 levels), Greenhouse-Geisser when sphericity
+#    is violated (Mauchly's test, as SPSS gives it). The Methods print the levels as 15, 30 and 45
+#    degrees; Results, Figure 1D and the category ranges say 45, 90 and 135, used here. Post hoc paired
+#    t-tests, or Wilcoxon signed-rank tests when at least half of the data sets are not normal by the
+#    Kolmogorov-Smirnov test; the test printed with each result is used here. Two-sided tests are a
+#    standard choice. Raw p-values are judged at 0.05 over the number of comparisons. Open: that number.
+#    Readings for the 3-level interaction (a) 9 (3 condition and 6 eccentricity pairs) or (b) 3 per family.
+# M4 Components (Methods, ICA; Repetitive clustering approach; ICLabel). Bad channels removed by hand and
+#    interpolated (mean 17.6), average reference, 1 Hz high-pass (order 827), bad segments removed by
+#    hand, both conditions and baselines appended, AMICA with PCA to the data rank, DIPFIT dipoles with a
+#    BEM and measured electrodes. 70 components per participant, clustered on dipoles (weight 6), ERSPs (3),
+#    spectra (1) and topographies (1), 10 PCA dimensions, k-means with 50 clusters, 3 SD outliers, 10,000
+#    repeats, best solution for the ROI at Talairach 0, -45, 10 with weights 2, -3, -1, -1, -3, -1.
+#    ICLabel (classes "brain" and "other", threshold 0.7) then cleans each cluster. Open: the channels and
+#    segments removed by hand are not listed, nor is the AMICA configuration. Readings: (a) the authors'
+#    own cleaned data, decomposition or rejection lists, where deposited; (b) a new decomposition after
+#    automatic rejection, which is a substitution and is to be named as one. Open also: how the other four
+#    clusters were picked in the solution optimized for RSC. Only the 70% rule (14 of 19 participants) and
+#    their centroids in the legend of Figure 1E are given, so take the qualifying cluster nearest to each.
+# M5 ERSP (Methods, ERSP and ERSP group-level analysis; Results, Event-related spectral dynamics;
+#    Supplement, Methods III). Epochs of 13 s from 1 s before sphere onset. newtimef, 3 to 100 Hz log
+#    spaced, 3 cycles at the lowest frequency, factor 0.5. Linear time-warp to sphere onset, movement
+#    onset and movement offset. Epochs out when yaw moves more than 5 degrees before movement onset or the
+#    first marker is an offset, then the worst 10% by weighted ranks (Mahalanobis 3, SD 1, mean 1). Each
+#    trial divided by its mean activity per frequency (BP), averaged per IC, divided by the mean of the 200
+#    ms before sphere onset, averaged over ICs, then participants, then 10 x log10. Tests over
+#    participants, against the baseline and between conditions, by permutation (2000) with FDR at 0.01.
+#    BP computes them with statcond, paired, mode "bootstrap", on dB values, and EEGLAB's fdr
+#    "Parametric"; the Methods say permutation, the main reading, with BP's as the variant. BP divides
+#    after averaging power over participants; that is a variant too. Warp targets are the mean latencies
+#    over epochs (BP; "mean rotation onset", legend of Figure 3). Open: the pre-stimulus interval of the 5
+#    degree rule in the ERSP cleaning (the 500 ms of the reaction time analysis or the 200 ms baseline);
+#    whether the 100 ms EEG shift of M6 was applied here too. Run both. The number of times and
+#    frequencies is a plotting choice.
+#    Bands. Theta 4 to 7 Hz, and alpha with beta 8 to 30 Hz (Results, paragraph 3 of the ERSP section).
+#    Where alpha is judged alone its edges are open, (a) 8 to 12 Hz, the usual split of that range, or (b)
+#    7 to 12.5 Hz, the alpha bands of M6. "Entire" or "wide" range is 3 to 60 Hz (Results).
+#    Window. The outward rotation, from warped movement onset to offset.
+#    Decision rule. The paper reads its contours by eye and gives no numbers. Set here: a
+#    "desynchronization" or "synchronization" in a band and window is present when the group mean ERSP
+#    over it has that sign and it holds FDR-significant bins of that sign. The share of such bins is reported.
+# M6 Velocity binning and RSA (Supplement, Methods IV; Methods, EEG activity associated with varying head
+#    movement velocity). Hilbert envelope of each IC in 9 bands (4-6.5, 7-9.5, 10-12.5, 13-15.5, 16-18.5,
+#    19-21.5, 22-24.5, 25-27.5, 28-30.5 Hz; fourth-order Butterworth). EEG shifted back 100 ms. Movement
+#    epochs from the first onset to offset after the sphere, 0.5 to 15 s; epochs with markers or more than
+#    5 degrees of yaw in the 200 ms baseline out; then the 20% with the largest mean envelope out. Baseline
+#    mean subtracted. Per epoch the samples are split in 10 velocity percentile bins, averaged per bin,
+#    then over epochs, then over a participant's ICs, giving 180 values (2 conditions x 9 bands x 10 bins).
+#    RDM of 180 x 180 Mahalanobis distances, rank transformed and scaled to 0 to 1 (RT,
+#    rankTransform_equalsStayEqual). With one value per entry this is the rank of the absolute difference.
+#    Noise estimate, the mean RDM of 1000 shuffles of the 180 values. Test I, each field over participants
+#    against 0, right-tailed t-test, FDR 0.0001. Test II, the field's mean above its noise estimate,
+#    right-tailed, 10,000 permutations, p = 0.05, uncorrected; Figure 2D shows this one. Percentages are of
+#    4005 fields within a condition and 8100 between conditions. Open: what test II permutes, (a) the sign
+#    of each participant's observed minus shuffled difference (paired) or (b) the labels of the pooled
+#    values of both (unpaired). Run both. Open also: "largest mean value" per IC or per cluster; per IC
+#    is taken, since the supplement repeats the procedure for each IC.
+#    Velocity grading. "Larger velocity, larger distance" has no measure in the paper. Set here from its
+#    description as striping per band: for a band in one condition, the mean distance of each velocity bin to
+#    all other fields of that condition (group RDM) rises over the 10 bins (Spearman rho > 0) and
+#    the band holds fields significant in test II. For amplitudes, the sign of Spearman's rho between bin
+#    number and group mean amplitude.
+#
+# Tolerances. 10% of the printed value unless the criterion says otherwise. The "+/-" values are SDs
+# between participants, not the uncertainty of a mean recomputed on the same participants, so they
+# are not used as tolerances.
+#
+# Places where the paper disagrees with itself, named in the criteria they touch. (1) Supplement text
+# against Supplement Figure 1 on where the signed error differs between conditions. (2) Discussion against
+# Results on the RSC band modulated by velocity in physR. (3) Results on whether physR shows an initial
+# theta synchronization in parietal cortex. (4) The neck cluster is right-sided throughout, except once
+# in Supplement, Methods IV ("left-sided"). (5) The RSC centroid printed in Figure 1 is 11.7 units from the
+# ROI by its rounded coordinates, and the Methods say 10.2. (6) The 1566 and 1880 ERSP epochs equal the
+# printed means over 15 participants, so they are those of a cluster of 15 and not of all 19.
+schema_version: 2
+paper: doi:10.1038/s41598-021-97749-8
+claims:
+- id: fig1d-physr-smaller-error
+  statement: The mean absolute heading error is smaller after physical rotation (physR) than after joystick
+    rotation (joyR), a main effect of rotation condition.
+  source: Results, Heading estimation is more accurate for physical rotation, paragraph 1; Figure 1D
+  quote: the performance data showed that physR resulted in higher accuracy for heading reproduction
+    than joyR ... revealed a significant main effect of “rotation condition”
+  statistics:
+  - test: repeated measures ANOVA, main effect of rotation condition
+    statistic: F(1,18) = 33.78, partial eta squared = 0.65
+    p: 0.001
+    p_relation: <
+    n: 19 participants
+  criterion: Heading error as M2, ANOVA as M3. Reproduced when the main effect of condition has p <
+    0.05 and the physR mean is lower, under the readings of M2. F and partial eta squared are reported.
+- id: fig1d-eccentricity-effect
+  statement: The absolute heading error depends on the eccentricity of the outward rotation.
+  source: Results, Heading estimation is more accurate for physical rotation, paragraph 1; Figure 1D
+  quote: revealed a significant main effect of “rotation condition” ... and of “eccentricity”
+  statistics:
+  - test: repeated measures ANOVA, main effect of eccentricity
+    statistic: F(1.28,23.11) = 26.59, partial eta squared = 0.6
+    p: 0.001
+    p_relation: <
+    corrected: Greenhouse-Geisser (sphericity)
+    n: 19 participants
+  criterion: M2 and M3. Reproduced when the main effect of eccentricity has p < 0.05 and the mean error
+    over both conditions is largest at 135 degrees.
+- id: fig1d-interaction
+  statement: Rotation condition and eccentricity interact in the absolute heading error.
+  source: Results, Heading estimation is more accurate for physical rotation, paragraph 1; Figure 1D
+  quote: as well as a significant interaction between both factors
+  statistics:
+  - test: repeated measures ANOVA, condition by eccentricity
+    statistic: F(1.78,31.97) = 5.75, partial eta squared = 0.24
+    p: 0.009
+    corrected: Greenhouse-Geisser (sphericity)
+    n: 19 participants
+  criterion: M2 and M3. Reproduced when the condition by eccentricity interaction has p < 0.05.
+- id: fig1d-error-by-eccentricity
+  statement: The absolute heading error is smaller in physR than in joyR in each eccentricity category
+    (6.76 against 14.4 degrees at 45, 7.79 against 19.73 at 90, 12.38 against 23.83 at 135).
+  source: Results, Heading estimation is more accurate for physical rotation, paragraph 1; Figure 1D
+  quote: 'the absolute heading error was significantly smaller for the physR than for the joyR condition
+    in all three eccentricity categories (45°: 6.76 ± 2.77 vs. 14.4 ± 8.9; 90°: 7.79 ± 2.21 vs. 19.73
+    ± 10.16; 135°: 12.38 ± 4.68 vs. 23.83 ± 7.1'
+  statistics:
+  - about: physR against joyR, each of the three categories
+    test: Wilcoxon signed-rank test
+    p: 0.001
+    p_relation: <
+    corrected: judged at a Bonferroni-adjusted threshold
+    n: 19 participants
+  expected:
+  - quantity: physR mean absolute heading error, 45 degree category
+    value: 6.76
+    tolerance: 0.68
+    unit: degrees
+  - quantity: joyR mean absolute heading error, 45 degree category
+    value: 14.4
+    tolerance: 1.44
+    unit: degrees
+  - quantity: physR mean absolute heading error, 90 degree category
+    value: 7.79
+    tolerance: 0.78
+    unit: degrees
+  - quantity: joyR mean absolute heading error, 90 degree category
+    value: 19.73
+    tolerance: 1.97
+    unit: degrees
+  - quantity: physR mean absolute heading error, 135 degree category
+    value: 12.38
+    tolerance: 1.24
+    unit: degrees
+  - quantity: joyR mean absolute heading error, 135 degree category
+    value: 23.83
+    tolerance: 2.38
+    unit: degrees
+  criterion: M2, averaged across rotation directions (legend of Figure 1D), Wilcoxon signed-rank tests
+    as M3. How directions are averaged is open, (a) the mean of the two direction means or (b) all trials
+    of the category pooled. Reproduced when, under one reading, the six means are within tolerance and
+    the three tests are significant at the Bonferroni level. Partially reproduced when the three tests
+    hold and a mean is out of tolerance. SDs are reported.
+- id: fig1d-joyr-increases
+  statement: In joyR the absolute heading error increases with eccentricity, with every pair of categories
+    different.
+  source: Results, Heading estimation is more accurate for physical rotation, paragraph 1; Figure 1D
+  quote: an increase of absolute heading errors with increasing eccentricity in the joyR condition (p
+    < 0.01 for all comparisons)
+  statistics:
+  - about: each pair of eccentricity categories in joyR
+    test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: <
+    corrected: judged at a Bonferroni-adjusted threshold
+    n: 19 participants
+  criterion: M2, averaged across directions, tests as M3. Reproduced when the joyR means rise from 45
+    to 90 to 135 degrees and the three paired tests are significant at the Bonferroni level. Partially
+    reproduced when the means rise and two of the three tests are significant.
+- id: fig1d-physr-135-only
+  statement: In physR the error at 135 degrees is larger than at 45 and at 90 degrees.
+  source: Results, Heading estimation is more accurate for physical rotation, paragraph 1; Figure 1D;
+    Discussion, paragraph 1
+  quote: significant differences in the physR condition only for the most eccentric positions of 135°
+    as compared to both 45° and 90°
+  statistics:
+  - about: 135 against 45 and against 90 degrees in physR (the level is that of the stars in Figure
+      1D)
+    test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: <
+    corrected: judged at a Bonferroni-adjusted threshold
+    n: 19 participants
+  criterion: M2, averaged across directions, tests as M3. Reproduced when both tests are significant
+    at the Bonferroni level with the larger error at 135 degrees.
+- id: fig1d-physr-45-90-same
+  statement: In physR the absolute heading error does not differ between the 45 and 90 degree categories.
+  source: Results, Heading estimation is more accurate for physical rotation, paragraph 1; Figure 1D
+  quote: but significant differences in the physR condition only for the most eccentric positions of
+    135° as compared to both 45° and 90°
+  criterion: A claim of absence, judged on the Wilcoxon signed-rank test of the paper (M2, M3). Reproduced
+    when the 45 against 90 degree test in physR is not significant at the Bonferroni level. The paper
+    gives no p-value for it. If the two family sizes of M3 disagree, the threshold 0.05/9 (all post
+    hoc tests of the interaction) decides and the other is shown. The mean difference is reported.
+- id: supp-relative-eccentricity
+  statement: The signed heading error depends on eccentricity, with overshoots at 45 degrees (6.73 degrees
+    on average) and undershoots at 135 degrees (-6.67 on average) in both conditions.
+  source: Supplement, Results, Relative heading error; Supplement Figure 1
+  quote: of “eccentricity“ (F1.24,22.34 = 33.63; p < 0.001) ... for both rotation directions the smallest
+    eccentricity category (45°) was associated with a positive error (i.e., overshoot, too far rotation),
+    while the largest eccentricity category (135°) was associated with a negative error (i.e., undershoot,
+    too short rotation)
+  statistics:
+  - test: repeated measures ANOVA, main effect of eccentricity
+    statistic: F(1.24,22.34) = 33.63
+    p: 0.001
+    p_relation: <
+    corrected: Greenhouse-Geisser (sphericity)
+    n: 19 participants
+  expected:
+  - quantity: mean signed heading error, 45 degree category, over conditions and directions
+    value: 6.73
+    tolerance: 0.67
+    unit: degrees
+  - quantity: mean signed heading error, 135 degree category, over conditions and directions
+    value: -6.67
+    tolerance: 0.67
+    unit: degrees
+  criterion: Signed error as M2, ANOVA as M3. Reproduced when the main effect has p < 0.05 and both
+    means are within tolerance. Partially reproduced when the effect holds and the means have the stated
+    signs in both conditions.
+- id: supp-relative-direction
+  statement: The signed heading error differs between clockwise and anti-clockwise rotations.
+  source: Supplement, Results, Relative heading error
+  quote: The rANOVA revealed a significant main effect of “direction“ (F1,18 = 6.82; p = 0.018)
+  statistics:
+  - test: repeated measures ANOVA, main effect of direction
+    statistic: F(1,18) = 6.82
+    p: 0.018
+    n: 19 participants
+  criterion: Signed error as M2, ANOVA as M3. Reproduced when the main effect of direction has p < 0.05.
+    Supplement Figure 1 shows the more positive values for clockwise rotations; the sign found is reported.
+- id: supp-relative-interactions
+  statement: In the signed heading error, rotation condition interacts with eccentricity, and condition,
+    eccentricity and direction interact.
+  source: Supplement, Results, Relative heading error
+  quote: 'Two significant interaction effects were present: i) between “rotation condition“ and “eccentricity“
+    (F1.58,28.42 = 13.27; p < 0.001) and ii) between “rotation condition“, “eccentricity“, and “direction“
+    (F2,36 = 3.54; p = 0.039)'
+  statistics:
+  - about: condition by eccentricity
+    test: repeated measures ANOVA
+    statistic: F(1.58,28.42) = 13.27
+    p: 0.001
+    p_relation: <
+    corrected: Greenhouse-Geisser (sphericity)
+    n: 19 participants
+  - about: condition by eccentricity by direction
+    test: repeated measures ANOVA
+    statistic: F(2,36) = 3.54
+    p: 0.039
+    n: 19 participants
+  criterion: Signed error as M2, ANOVA as M3. Reproduced when both interactions have p < 0.05, partially
+    reproduced when one has.
+- id: supp-relative-joyr-larger
+  statement: The signed heading error is larger in joyR than in physR at 45 degrees for one rotation
+    direction and at 135 degrees for the other.
+  source: Supplement, Results, Relative heading error; Supplement Figure 1
+  quote: 'the relative heading error was significantly larger for the joyR condition than for the physR
+    condition, depending on the rotation direction and the eccentricity (anti-clockwise: 45°; clockwise:
+    135 °)'
+  statistics:
+  - about: joyR against physR in the two cells (stars in Supplement Figure 1)
+    test: paired t-test
+    p: 0.01
+    p_relation: <
+    corrected: judged at a Bonferroni-adjusted threshold
+    n: 19 participants
+  criterion: Signed error as M2, paired t-tests as M3, joyR against physR in the six cells of direction
+    and eccentricity. "Larger" is read as further from zero. The text and the figure disagree on the
+    cells. Readings (a) anti-clockwise 45 and clockwise 135 (text), (b) clockwise 45 and anti-clockwise
+    135 (Supplement Figure 1B and 1A). The number of comparisons for this interaction is open too, (i)
+    6 condition pairs or (ii) 18 with the 12 eccentricity pairs. Reproduced when, under one reading,
+    both cells are significant at the Bonferroni level with joyR further from zero. Partially reproduced
+    when one is.
+- id: supp-relative-flip-110
+  statement: In both conditions and directions the signed error changes from overshoot to undershoot
+    at an eccentricity of about 110 degrees.
+  source: Supplement, Results, Relative heading error; Supplement Figure 2A and 2B
+  quote: visual inspection of the relative heading errors in decimal steps revealed for both conditions
+    and rotation directions a flip from “overshoot“ to “undershoot“ errors at about 110°
+  expected:
+  - quantity: eccentricity at which the signed heading error changes sign
+    value: 110
+    tolerance: 11
+    unit: degrees
+  criterion: Signed error as M2, in the 10 degree categories of Supplement Figure 2 (25 to 145 degrees,
+    each +/- 5). The paper judged by eye. The sign change is taken where the line between category values
+    crosses zero, last crossing from positive to negative. Open is the group value, (a) the median over
+    participants, as the boxplots draw, or (b) the mean. Filler trials are excluded by the text and
+    are needed for categories 65 and 115 to be full, so show both. Reproduced when, under one reading,
+    the crossing is within tolerance in all four combinations of condition and direction; partially
+    reproduced for two or three.
+- id: supp-reaction-time
+  statement: Rotation starts sooner after the sphere appears in physR (0.48 s) than in joyR (1.12 s).
+  source: Supplement, Results, Reaction times; Supplement Figure 3
+  quote: The rANOVA revealed a significant main effect of “rotation condition“ (F1,18 = 68.37; p < 0.001),
+    showing significantly shorter reaction time for “physR“ (0.48 ± 0.22 s) than for “joyR“ (1.12 ±
+    0.31 s)
+  statistics:
+  - test: repeated measures ANOVA, main effect of rotation condition
+    statistic: F(1,18) = 68.37
+    p: 0.001
+    p_relation: <
+    n: 19 participants
+  expected:
+  - quantity: mean reaction time, physR
+    value: 0.48
+    tolerance: 0.048
+    unit: s
+  - quantity: mean reaction time, joyR
+    value: 1.12
+    tolerance: 0.112
+    unit: s
+  criterion: Reaction time is the time from sphere onset to the first movement onset (M1). Trials are
+    rejected when the yaw range exceeds 5 degrees in the 500 ms before the sphere or between sphere
+    and movement onset, when the first marker is an offset, or when there is no onset while the sphere
+    is shown (Supplement, Methods II). Mean per participant, condition and direction, 2 x 2 repeated
+    measures ANOVA. Reproduced when the condition effect has p < 0.05 and both means are within tolerance,
+    under one reading of M1. Partially reproduced when the effect holds and a mean is out of tolerance.
+    Valid trials (paper 110 +/- 20 and 127 +/- 20) are reported.
+- id: supp-reaction-time-no-direction
+  statement: Reaction time does not depend on rotation direction, and direction does not interact with
+    condition.
+  source: Supplement, Results, Reaction times
+  quote: showing significantly shorter reaction time for “physR“ (0.48 ± 0.22 s) than for “joyR“ (1.12
+    ± 0.31 s). No further significant effects were obtained
+  depends_on:
+  - supp-reaction-time
+  criterion: A claim of absence, judged on the 2 x 2 ANOVA of supp-reaction-time. Reproduced when neither
+    the direction effect nor the interaction has p < 0.05. Effect sizes are reported.
+- id: supp-presence
+  statement: Participants felt a degree of presence in the virtual environment of the physR condition
+    (general 3.63, spatial 4.31, involvement 2.75, realism 1.55 on a 0 to 6 scale).
+  source: Supplement, Results, Simulator Sickness Questionnaire (SSQ) and Igroup Presence Questionnaire
+    (IPQ), first paragraph
+  quote: '(general presence: 3.63 ± 1.71; spatial presence: 4.31 ± 1.36; involvement: 2.75 ± 1.56; experienced
+    realism: 1.55 ± 1.06)'
+  expected:
+  - quantity: mean IPQ score, general presence
+    value: 3.63
+    tolerance: 0.363
+    unit: scale points (0 to 6)
+  - quantity: mean IPQ score, spatial presence
+    value: 4.31
+    tolerance: 0.431
+    unit: scale points (0 to 6)
+  - quantity: mean IPQ score, involvement
+    value: 2.75
+    tolerance: 0.275
+    unit: scale points (0 to 6)
+  - quantity: mean IPQ score, experienced realism
+    value: 1.55
+    tolerance: 0.155
+    unit: scale points (0 to 6)
+  criterion: Per participant the mean over the items of each subscale, one item for general presence
+    (Supplement, Methods II), then the mean over 19 participants. Reproduced when the four means are
+    within tolerance.
+- id: supp-sickness-increase
+  statement: Simulator sickness scores are very low and rise slightly from baseline after both conditions,
+    except that disorientation after joyR does not differ from baseline at the Bonferroni level.
+  source: Supplement, Results, Simulator Sickness Questionnaire (SSQ) and Igroup Presence Questionnaire
+    (IPQ), SSQ paragraphs
+  quote: while overall the SSQ scores were very low (grand-averages < 1), SSQ in both rotation conditions
+    was slightly increased compared to the baseline
+  statistics:
+  - about: nausea, effect of condition (baseline, physR, joyR)
+    test: repeated measures ANOVA
+    statistic: F(1.48,26.57) = 7.93
+    p: 0.004
+    corrected: Greenhouse-Geisser (sphericity)
+    n: 19 participants
+  - about: nausea, baseline against physR
+    test: Wilcoxon signed-rank test, post hoc
+    p: 0.002
+    n: 19 participants
+  - about: nausea, baseline against joyR
+    test: Wilcoxon signed-rank test, post hoc
+    p: 0.004
+    n: 19 participants
+  - about: oculomotor, effect of condition
+    test: repeated measures ANOVA
+    statistic: F(2,36) = 10.44
+    p: 0.001
+    p_relation: <
+    n: 19 participants
+  - about: oculomotor, baseline against physR
+    test: Wilcoxon signed-rank test, post hoc
+    p: 0.002
+    n: 19 participants
+  - about: oculomotor, baseline against joyR
+    test: Wilcoxon signed-rank test, post hoc
+    p: 0.006
+    n: 19 participants
+  - about: disorientation, effect of condition
+    test: repeated measures ANOVA
+    statistic: F(2,36) = 7.45
+    p: 0.002
+    n: 19 participants
+  - about: disorientation, baseline against physR
+    test: Wilcoxon signed-rank test, post hoc
+    p: 0.003
+    n: 19 participants
+  - about: disorientation, baseline against joyR, not significant after Bonferroni correction
+    test: Wilcoxon signed-rank test, post hoc
+    p: 0.03
+    n: 19 participants
+  expected:
+  - quantity: mean SSQ score, nausea, baseline
+    value: 0.06
+    tolerance: 0.006
+    unit: scale points (0 to 4)
+  - quantity: mean SSQ score, nausea, physR
+    value: 0.26
+    tolerance: 0.026
+    unit: scale points (0 to 4)
+  - quantity: mean SSQ score, nausea, joyR
+    value: 0.3
+    tolerance: 0.03
+    unit: scale points (0 to 4)
+  - quantity: mean SSQ score, oculomotor, baseline
+    value: 0.23
+    tolerance: 0.023
+    unit: scale points (0 to 4)
+  - quantity: mean SSQ score, oculomotor, physR
+    value: 0.61
+    tolerance: 0.061
+    unit: scale points (0 to 4)
+  - quantity: mean SSQ score, oculomotor, joyR
+    value: 0.53
+    tolerance: 0.053
+    unit: scale points (0 to 4)
+  - quantity: mean SSQ score, disorientation, baseline
+    value: 0.05
+    tolerance: 0.005
+    unit: scale points (0 to 4)
+  - quantity: mean SSQ score, disorientation, physR
+    value: 0.27
+    tolerance: 0.027
+    unit: scale points (0 to 4)
+  - quantity: mean SSQ score, disorientation, joyR
+    value: 0.14
+    tolerance: 0.014
+    unit: scale points (0 to 4)
+  criterion: Per participant the mean over the items of each subscale (Supplement, Methods II). One-way
+    repeated measures ANOVA on the three administrations, as the degrees of freedom show (the supplement
+    names two levels), and Wilcoxon signed-rank tests at 0.05/3. Tolerance 10%, or half the last printed
+    digit where that is larger. Reproduced when the means are within tolerance, the three ANOVAs have
+    p < 0.05, and all post hoc tests against baseline are significant except disorientation in joyR.
+    Partially reproduced when the three ANOVAs hold.
+- id: supp-sickness-same
+  statement: Simulator sickness does not differ between physR and joyR in any subscale.
+  source: Supplement, Results, Simulator Sickness Questionnaire (SSQ) and Igroup Presence Questionnaire
+    (IPQ), SSQ paragraphs
+  quote: SSQ for both rotation conditions was similar in each of the subscores
+  criterion: A claim of absence. Reproduced when none of the three Wilcoxon signed-rank tests of physR
+    against joyR is significant at 0.05/3 (M3, three pairs per subscale). Mean differences are reported.
+- id: fig1e-rsc-cluster
+  statement: Source clustering gives a cluster in or near the retrosplenial complex (Talairach 8, -42,
+    18, BA30), with components from 15 of 19 participants.
+  source: 'Methods, Clustering results for RSC (cluster #16), paragraph 1; Figure 1E'
+  quote: The final solution for the RSC cluster contained the ICs from 15 participants, a ratio of 1.13
+    ICs per participant, a mean RV of 10.3%, and a spread of 296 with a distance of 10.2 units in the
+    Talairach space
+  expected:
+  - quantity: participants in the RSC cluster
+    value: 15
+    tolerance: 1.5
+  - quantity: components per participant, RSC cluster
+    value: 1.13
+    tolerance: 0.113
+  - quantity: mean residual variance, RSC cluster
+    value: 10.3
+    tolerance: 1.03
+    unit: percent
+  - quantity: spread of the RSC cluster
+    value: 296
+    tolerance: 29.6
+    unit: squared Talairach units
+  - quantity: distance of the RSC centroid from the ROI
+    value: 10.2
+    tolerance: 1.02
+    unit: Talairach units
+  criterion: Judged on the expected values. Cluster as M4. The centroid is compared with the one in
+    the legend of Figure 1E. It should lie within 17.2 units of it, the square root of the RSC spread
+    of 296 (the average squared distance of a component from its centroid), the only measure of spread
+    the paper gives; 10% of a coordinate near zero means nothing. Reproduced when the five values are
+    within tolerance and the centroid is as close as stated. Partially reproduced when the centroid
+    is and at least 14 participants (70%) contribute. Under reading (b) of M4 the outcome rests on that
+    substitution.
+- id: fig1e-parietal-occipital-clusters
+  statement: The same solution holds a right inferior parietal cluster (Talairach 44, -63, 23, BA39;
+    20 components of 14 participants) and an occipital cluster (9, -81, 20, BA18; 22 components of 15
+    participants).
+  source: 'Methods, Clustering results for RSC (cluster #16), paragraph 2; Figure 1E'
+  quote: The final solution for the right parietal cluster contained 20 ICs from 14 participants, a
+    ratio of 1.43 ICs per participant, and a mean RV of 12.4%. The final solution for the occipital
+    cluster contained 22 ICs from 15 participants, a ratio of 1.46 ICs per participant, and a mean RV
+    of 8.2%
+  depends_on:
+  - fig1e-rsc-cluster
+  expected:
+  - quantity: participants in the right parietal cluster
+    value: 14
+    tolerance: 1.4
+  - quantity: components per participant, right parietal cluster
+    value: 1.43
+    tolerance: 0.143
+  - quantity: mean residual variance, right parietal cluster
+    value: 12.4
+    tolerance: 1.24
+    unit: percent
+  - quantity: participants in the occipital cluster
+    value: 15
+    tolerance: 1.5
+  - quantity: components per participant, occipital cluster
+    value: 1.46
+    tolerance: 0.146
+  - quantity: mean residual variance, occipital cluster
+    value: 8.2
+    tolerance: 0.82
+    unit: percent
+  criterion: Judged on the expected values. Cluster as M4. The centroid is compared with the one in
+    the legend of Figure 1E. It should lie within 17.2 units of it, the square root of the RSC spread
+    of 296 (the average squared distance of a component from its centroid), the only measure of spread
+    the paper gives; 10% of a coordinate near zero means nothing. Reproduced when this holds for both
+    clusters, partially reproduced when both centroids are as close as stated with at least 14 participants
+    each.
+- id: fig1e-eye-neck-clusters
+  statement: The same solution holds an eye movement cluster (Talairach 4, 46, -28; 26 components of
+    14 participants) and a right neck muscle cluster (54, -85, -10; 20 components of 16 participants).
+  source: 'Methods, Clustering results for RSC (cluster #16), paragraph 2; Figure 1E'
+  quote: For the eye cluster, 26 ICs from 14 participants were included with a ratio of 1.86 ICs per
+    participant and a mean RV of 23.1%. The neck cluster contained 20 ICs from 16 participants, a ratio
+    of 1.25 ICs per participant and a mean RV of 34.8%
+  depends_on:
+  - fig1e-rsc-cluster
+  expected:
+  - quantity: participants in the eye cluster
+    value: 14
+    tolerance: 1.4
+  - quantity: components per participant, eye cluster
+    value: 1.86
+    tolerance: 0.186
+  - quantity: mean residual variance, eye cluster
+    value: 23.1
+    tolerance: 2.31
+    unit: percent
+  - quantity: participants in the neck cluster
+    value: 16
+    tolerance: 1.6
+  - quantity: components per participant, neck cluster
+    value: 1.25
+    tolerance: 0.125
+  - quantity: mean residual variance, neck cluster
+    value: 34.8
+    tolerance: 3.48
+    unit: percent
+  criterion: Judged on the expected values. Cluster as M4. The centroid is compared with the one in
+    the legend of Figure 1E. It should lie within 17.2 units of it, the square root of the RSC spread
+    of 296 (the average squared distance of a component from its centroid), the only measure of spread
+    the paper gives; 10% of a coordinate near zero means nothing. Reproduced when this holds for both
+    clusters, partially reproduced when both centroids are as close as stated with at least 14 participants
+    each.
+- id: supp-velocity-bins
+  statement: The outward rotation lasts 3.9 s on average (3.8 s in physR, 4 s in joyR), and its velocity
+    percentile bins span 0 to 47 degrees/s.
+  source: Supplement, Results, Single trial movement velocity binning
+  quote: 'The average “movement“ epoch duration was 3.9 ± 0.7 s (physR: 3.8 ± 0.7 s; joyR: 4 ± 0.7 s).
+    The ranges for the obtained velocity bins were on average'
+  expected:
+  - quantity: mean movement epoch duration, physR
+    value: 3.8
+    tolerance: 0.38
+    unit: s
+  - quantity: mean movement epoch duration, joyR
+    value: 4
+    tolerance: 0.4
+    unit: s
+  - quantity: upper edge of velocity bin 1
+    value: 9
+    tolerance: 1
+    unit: degrees/s
+  - quantity: upper edge of velocity bin 2
+    value: 13
+    tolerance: 2
+    unit: degrees/s
+  - quantity: upper edge of velocity bin 3
+    value: 16
+    tolerance: 3
+    unit: degrees/s
+  - quantity: upper edge of velocity bin 4
+    value: 19
+    tolerance: 4
+    unit: degrees/s
+  - quantity: upper edge of velocity bin 5
+    value: 22
+    tolerance: 4
+    unit: degrees/s
+  - quantity: upper edge of velocity bin 6
+    value: 26
+    tolerance: 5
+    unit: degrees/s
+  - quantity: upper edge of velocity bin 7
+    value: 30
+    tolerance: 5
+    unit: degrees/s
+  - quantity: upper edge of velocity bin 8
+    value: 36
+    tolerance: 4
+    unit: degrees/s
+  - quantity: upper edge of velocity bin 9
+    value: 41
+    tolerance: 5
+    unit: degrees/s
+  - quantity: upper edge of velocity bin 10
+    value: 47
+    tolerance: 5
+    unit: degrees/s
+  criterion: Movement epochs and percentile bins as M6, markers as M1. Bin edges are averaged over epochs
+    and participants. The tolerance of each edge is the spread printed with it. Epoch rejection by EEG
+    amplitude needs a cluster; without one, all epochs that pass the movement rules are used and this
+    is stated. Open is the average over conditions, (a) the mean of the two condition means or (b) all
+    epochs pooled. Reproduced when, under one reading, both durations and all ten edges are within tolerance;
+    partially reproduced when both durations and at least seven edges are.
+- id: fig2-neck-amplitude-velocity
+  statement: In the neck muscle cluster amplitudes rise with rotation velocity over a wide frequency
+    range, most in theta and beta, and the distance grows with velocity only in physR (beta, 13 to 27.5
+    Hz).
+  source: Results, Head rotation velocity differentiates oscillatory neural activity, paragraph 2; Figure
+    2, first row
+  quote: For the cluster representing activity of right-lateralized neck muscles, increasing grand average
+    IC amplitudes were visible with increasing rotation velocities across a wide range of frequencies,
+    most pronounced for the theta and beta bands ... was only observed for the physR condition with
+    increasing Mahalanobis distance with increasing movement velocity for the neck muscle cluster (beta
+    range 13–27.5 Hz)
+  depends_on:
+  - fig1e-eye-neck-clusters
+  criterion: Amplitudes and velocity grading as M6, in physR. Reproduced when amplitude rises with velocity
+    in at least five of the nine bands, among them 4-6.5 Hz and most of the five bands from 13 to 27.5
+    Hz, the distance is graded in most of those five in physR, and no band is graded in joyR. Partially
+    reproduced when the amplitude part holds alone. "Most" and "wide" have no number in the paper; more
+    than half is set here.
+- id: supp-rsa-neck
+  statement: In the neck cluster 39% of RDM fields exceed the noise estimate in physR, 0% in joyR and
+    30% between conditions.
+  source: Supplement, Results, RSA group level statistics for cluster right neck; Figure 2D
+  quote: permutation-significant results were obtained for 39 % (physR) of RDM fields, 0 % (joyR), and
+    30 % (physR vs. joyR)
+  depends_on:
+  - fig1e-eye-neck-clusters
+  expected:
+  - quantity: RDM fields significant against the noise estimate, right neck cluster, physR
+    value: 39
+    tolerance: 3.9
+    unit: percent
+  - quantity: RDM fields significant against the noise estimate, right neck cluster, joyR
+    value: 0
+    tolerance: 0.5
+    unit: percent
+  - quantity: RDM fields significant against the noise estimate, right neck cluster, physR against joyR
+    value: 30
+    tolerance: 3.0
+    unit: percent
+  criterion: RSA as M6, test II. The tolerance of a printed 0% is 0.5 points, its rounding. The percentages
+    of test I (testing against 0) are reported beside it. Reproduced when, under one reading of the
+    permutation, the three percentages are within tolerance. Partially reproduced when they are not
+    but have the same order as the paper's.
+- id: fig2-eye-amplitude-velocity
+  statement: In the eye cluster theta amplitude falls with rotation velocity, and both conditions show
+    velocity-graded distances in theta (4 to 6.5 Hz).
+  source: Results, Head rotation velocity differentiates oscillatory neural activity, paragraph 2; Figure
+    2, second row
+  quote: For the IC cluster representing eye movements, in contrast, decreased grand average amplitudes
+    with increasing movement velocity, restricted to the theta frequency range, were observed ... for
+    the eye cluster, both movement conditions revealed velocity-associated modulations (theta range
+    4–6.5 Hz)
+  depends_on:
+  - fig1e-eye-neck-clusters
+  criterion: Amplitudes and velocity grading as M6 in the 4-6.5 Hz band. The paper does not say in which
+    condition the amplitude falls. Readings (a) each condition, (b) the mean of both. Reproduced when,
+    under one reading, amplitude falls with velocity and the distance is graded in both conditions.
+    Partially reproduced when one of the two parts holds. The other eight bands are reported, for "restricted
+    to".
+- id: supp-rsa-eye
+  statement: In the eye cluster 20% of RDM fields exceed the noise estimate in physR, 35% in joyR and
+    40% between conditions.
+  source: Supplement, Results, RSA group level statistics for cluster eye; Figure 2D
+  quote: Permutation-significant results were obtained for 20 % (physR) of RDM fields, 35 % (joyR),
+    and 40 % (physR vs. joyR)
+  depends_on:
+  - fig1e-eye-neck-clusters
+  expected:
+  - quantity: RDM fields significant against the noise estimate, eye cluster, physR
+    value: 20
+    tolerance: 2.0
+    unit: percent
+  - quantity: RDM fields significant against the noise estimate, eye cluster, joyR
+    value: 35
+    tolerance: 3.5
+    unit: percent
+  - quantity: RDM fields significant against the noise estimate, eye cluster, physR against joyR
+    value: 40
+    tolerance: 4.0
+    unit: percent
+  criterion: RSA as M6, test II. The tolerance of a printed 0% is 0.5 points, its rounding. The percentages
+    of test I (testing against 0) are reported beside it. Reproduced when, under one reading of the
+    permutation, the three percentages are within tolerance. Partially reproduced when they are not
+    but have the same order as the paper's.
+- id: fig2-brain-amplitude-falls
+  statement: In the RSC, parietal and occipital clusters amplitudes fall with increasing rotation velocity
+    across 4 to 30.5 Hz in both conditions.
+  source: Results, Head rotation velocity differentiates oscillatory neural activity, paragraph 3; Figure
+    2B, rows 3 to 5
+  quote: In the brain clusters (RSC, right parietal, occipital) both joyR and physR conditions showed
+    velocity dependent variations in Hilbert-transformed amplitudes throughout the entire frequency
+    range with decreasing amplitudes associated with increasing velocities
+  depends_on:
+  - fig1e-rsc-cluster
+  - fig1e-parietal-occipital-clusters
+  criterion: Amplitudes as M6. The paper gives no test for this. Reproduced when Spearman rho between
+    velocity bin and group mean amplitude is negative in more than half of the nine bands in each of
+    the six combinations of cluster and condition. Partially reproduced for three to five combinations.
+    The number of bands is reported for each.
+- id: fig2-joyr-broad-distance
+  statement: In joyR the distance grows with velocity in broad ranges of about 4 to 21.5 Hz, in theta
+    and alpha in all three brain clusters and in beta in RSC and occipital cortex.
+  source: Results, Head rotation velocity differentiates oscillatory neural activity, paragraph 3; Figure
+    2D, rows 3 to 5
+  quote: 'in joyR, increasing distance was observed in all three clusters in broad frequency ranges
+    of approx. 4–21.5 Hz (theta, alpha bands: RSC, parietal, occipital; beta: RSC, occipital)'
+  depends_on:
+  - fig1e-rsc-cluster
+  - fig1e-parietal-occipital-clusters
+  criterion: Velocity grading as M6, joyR quadrant. Theta is the 4-6.5 Hz band, alpha 7-9.5 and 10-12.5,
+    beta 13-15.5, 16-18.5 and 19-21.5. A range counts when at least one of its bands is graded. Reproduced
+    when theta and alpha count in all three clusters and beta counts in RSC and occipital. Partially
+    reproduced when alpha counts in all three.
+- id: fig2-physr-narrow-distance
+  statement: In physR the distance grows with velocity only in alpha in RSC (7 to 9.5 Hz) and in alpha
+    and low beta in parietal cortex (10 to 15.5 Hz).
+  source: Results, Head rotation velocity differentiates oscillatory neural activity, paragraph 3; Figure
+    2D, rows 3 and 4
+  quote: 'for physR the effect was pronounced only in the alpha (RSC, 7–9.5 Hz) and alpha/beta frequency
+    ranges (parietal: 10–15.5 Hz)'
+  depends_on:
+  - fig1e-rsc-cluster
+  - fig1e-parietal-occipital-clusters
+  criterion: Velocity grading as M6, physR quadrant. "Pronounced" is read as holding the largest share
+    of significant fields. For RSC the band is 7-9.5 Hz; for parietal cortex it is one of 10-12.5 and
+    13-15.5 Hz. Reproduced when in each cluster the band with the most significant fields is a named
+    one and is graded. Partially reproduced in one cluster. The Discussion (paragraph 3) instead puts
+    the RSC modulation in physR mainly in theta; the 4-6.5 Hz result is shown as a variant.
+- id: fig2-occipital-physr-none
+  statement: In occipital cortex velocity does not modulate the distances in physR.
+  source: Results, Head rotation velocity differentiates oscillatory neural activity, paragraph 3; Figure
+    2D, row 5; Discussion, paragraph 3
+  quote: without significant velocity-associated distance modulations in the occipital cortex
+  depends_on:
+  - fig1e-parietal-occipital-clusters
+  criterion: A claim of absence, judged on test II of M6 in the physR quadrant of the occipital cluster,
+    where the supplement prints 0% of fields. Reproduced when the share of significant fields is below
+    0.5%, its rounding, under the paired reading of the permutation; the unpaired reading is shown.
+    The share and the largest mean distance are reported.
+- id: supp-rsa-rsc
+  statement: In the RSC cluster 7% of RDM fields exceed the noise estimate in physR, 14% in joyR and
+    15% between conditions.
+  source: Supplement, Results, RSA group level statistics for cluster RSC; Figure 2D
+  quote: Permutation-significant results were obtained for 7 % (physR) of RDM fields, 14 % (joyR), and
+    15 % (physR vs. joyR)
+  depends_on:
+  - fig1e-rsc-cluster
+  expected:
+  - quantity: RDM fields significant against the noise estimate, RSC cluster, physR
+    value: 7
+    tolerance: 0.7
+    unit: percent
+  - quantity: RDM fields significant against the noise estimate, RSC cluster, joyR
+    value: 14
+    tolerance: 1.4
+    unit: percent
+  - quantity: RDM fields significant against the noise estimate, RSC cluster, physR against joyR
+    value: 15
+    tolerance: 1.5
+    unit: percent
+  criterion: RSA as M6, test II. The tolerance of a printed 0% is 0.5 points, its rounding. The percentages
+    of test I (testing against 0) are reported beside it. Reproduced when, under one reading of the
+    permutation, the three percentages are within tolerance. Partially reproduced when they are not
+    but have the same order as the paper's.
+- id: supp-rsa-parietal
+  statement: In the parietal cluster 5% of RDM fields exceed the noise estimate in physR, 16% in joyR
+    and 33% between conditions.
+  source: Supplement, Results, RSA group level statistics for cluster right parietal cortex; Figure
+    2D
+  quote: Permutation-significant results were obtained for 5 % (physR) of RDM fields, 16 % (joyR), and
+    33 % (physR vs. joyR)
+  depends_on:
+  - fig1e-parietal-occipital-clusters
+  expected:
+  - quantity: RDM fields significant against the noise estimate, right parietal cortex cluster, physR
+    value: 5
+    tolerance: 0.5
+    unit: percent
+  - quantity: RDM fields significant against the noise estimate, right parietal cortex cluster, joyR
+    value: 16
+    tolerance: 1.6
+    unit: percent
+  - quantity: RDM fields significant against the noise estimate, right parietal cortex cluster, physR
+      against joyR
+    value: 33
+    tolerance: 3.3
+    unit: percent
+  criterion: RSA as M6, test II. The tolerance of a printed 0% is 0.5 points, its rounding. The percentages
+    of test I (testing against 0) are reported beside it. Reproduced when, under one reading of the
+    permutation, the three percentages are within tolerance. Partially reproduced when they are not
+    but have the same order as the paper's.
+- id: supp-rsa-occipital
+  statement: In the occipital cluster 0% of RDM fields exceed the noise estimate in physR, 22% in joyR
+    and 44% between conditions.
+  source: Supplement, Results, RSA group level statistics for cluster occipital cortex; Figure 2D
+  quote: Permutation-significant results were obtained for 0 % (physR) of RDM fields, 22 % (joyR), and
+    44 % (physR vs. joyR)
+  depends_on:
+  - fig1e-parietal-occipital-clusters
+  expected:
+  - quantity: RDM fields significant against the noise estimate, occipital cortex cluster, physR
+    value: 0
+    tolerance: 0.5
+    unit: percent
+  - quantity: RDM fields significant against the noise estimate, occipital cortex cluster, joyR
+    value: 22
+    tolerance: 2.2
+    unit: percent
+  - quantity: RDM fields significant against the noise estimate, occipital cortex cluster, physR against
+      joyR
+    value: 44
+    tolerance: 4.4
+    unit: percent
+  criterion: RSA as M6, test II. The tolerance of a printed 0% is 0.5 points, its rounding. The percentages
+    of test I (testing against 0) are reported beside it. Reproduced when, under one reading of the
+    permutation, the three percentages are within tolerance. Partially reproduced when they are not
+    but have the same order as the paper's.
+- id: fig3-neck-ersp
+  statement: Neck muscle activity desynchronizes over the whole frequency range during the joyR outward
+    rotation, most in theta and alpha, and synchronizes up to 10 Hz during physR.
+  source: Results, Event-related spectral dynamics differ between physical and visual flow only rotation,
+    paragraph 2; Figure 3B, row 1
+  quote: For the clusters representing neck muscle activity (Fig. 3 B, 1st row), significant desynchronizations
+    in the entire frequency range, most pronounced for the theta and alpha bands, were visible in the
+    joyR condition while in the physR condition significant and long-lasting synchronizations up to
+    10 Hz
+  statistics:
+  - about: ERSP against baseline, within each condition
+    test: permutation test, 2000 permutations
+    p: 0.01
+    p_relation: <
+    corrected: FDR
+    n: 16 participants
+  depends_on:
+  - fig1e-eye-neck-clusters
+  criterion: ERSP and decision rule as M5. Reproduced when joyR shows desynchronization in theta, alpha
+    and 13 to 60 Hz, lower in theta and alpha than above 13 Hz, and physR shows synchronization in 3
+    to 10 Hz. Partially reproduced when one condition holds.
+- id: fig3-eye-ersp
+  statement: Eye movement activity desynchronizes over the whole frequency range during joyR, and synchronizes
+    in alpha and high beta during physR.
+  source: Results, Event-related spectral dynamics differ between physical and visual flow only rotation,
+    paragraph 2; Figure 3B, row 2
+  quote: the time-warped ERSPs revealed pronounced desynchronizations in the entire frequency range
+    during joystick rotations while no clear modulation in the lower frequency bands but significant
+    synchronization in the alpha and higher beta bands were observed for the physical outward rotation
+  statistics:
+  - about: ERSP against baseline, within each condition
+    test: permutation test, 2000 permutations
+    p: 0.01
+    p_relation: <
+    corrected: FDR
+    n: 14 participants
+  depends_on:
+  - fig1e-eye-neck-clusters
+  criterion: ERSP and decision rule as M5. "Higher beta" has no edges in the paper; 22 to 30.5 Hz, the
+    top three bands of M6, is taken, and 20 to 30 Hz is shown. Reproduced when joyR shows desynchronization
+    in theta, alpha and 13 to 60 Hz, and physR shows synchronization in alpha and higher beta. Partially
+    reproduced when one condition holds. The theta result in physR is reported.
+- id: fig3-rsc-difference
+  statement: In RSC spectral power differs between physR and joyR over 3 to 60 Hz, with the largest
+    relative increases for physR in theta (4 to 7 Hz) and in alpha and beta (8 to 30 Hz).
+  source: Results, Event-related spectral dynamics differ between physical and visual flow only rotation,
+    paragraph 3; Figure 3B, row 3
+  quote: For the RSC (Fig. 3 B, 3rd row), power differences between physR and joyR were present in a
+    wide frequency range from 3 to 60 Hz. The largest differences in terms of power increases in the
+    RSC were observed in the 4–7 Hz theta range, as well as in the alpha and beta frequency ranges (8–30
+    Hz)
+  statistics:
+  - about: joyR minus physR
+    test: permutation test, 2000 permutations
+    p: 0.01
+    p_relation: <
+    corrected: FDR
+    n: 15 participants
+  depends_on:
+  - fig1e-rsc-cluster
+  criterion: ERSP and difference test as M5, in the outward rotation. Reproduced when physR exceeds
+    joyR with FDR-significant bins in 4 to 7 Hz and in 8 to 30 Hz, significant bins of either sign occur
+    between 30 and 60 Hz, and the mean difference in each of the first two ranges is larger than that
+    in 30 to 60 Hz. Partially reproduced when physR exceeds joyR with significant bins in one of the
+    first two ranges.
+- id: fig3-rsc-physr-synchronization
+  statement: During physical rotation RSC shows wide-band synchronization.
+  source: Abstract; Figure 3B, row 3; Results, Event-related spectral dynamics, paragraph 3
+  quote: During physical rotation, varying rotation velocities were accompanied by pronounced wide frequency
+    band synchronization in RSC, the parietal and occipital cortices
+  statistics:
+  - about: physR ERSP against baseline
+    test: permutation test, 2000 permutations
+    p: 0.01
+    p_relation: <
+    corrected: FDR
+    n: 15 participants
+  depends_on:
+  - fig1e-rsc-cluster
+  criterion: ERSP and decision rule as M5, physR. Only RSC is judged here; the other two clusters have
+    their own claims. "Wide" is read as both theta and alpha to beta (8 to 30 Hz). Reproduced when both
+    show synchronization, partially reproduced when one does. The Discussion (paragraph 5) names theta
+    and beta as the main bands; each band is reported.
+- id: fig3-parietal-joyr
+  statement: In parietal cortex joyR gives an initial theta synchronization after sphere onset, then
+    a desynchronization that starts below 9 Hz and later extends to beta and gamma.
+  source: Results, Event-related spectral dynamics differ between physical and visual flow only rotation,
+    paragraph 3; Figure 3B, row 4
+  quote: In parietal cortex, both movement conditions led to an initial synchronization in the theta
+    band with onset of the sphere. In the joyR condition, this was followed by an early desynchronization
+    of frequencies up to 9 Hz that later extended to higher frequencies including the beta and gamma
+    band
+  statistics:
+  - about: joyR ERSP against baseline
+    test: permutation test, 2000 permutations
+    p: 0.01
+    p_relation: <
+    corrected: FDR
+    n: 14 participants
+  depends_on:
+  - fig1e-parietal-occipital-clusters
+  criterion: ERSP and decision rule as M5, joyR. The initial window is sphere onset to movement onset.
+    Reproduced when theta synchronizes in it, 3 to 9 Hz and 13 to 30 Hz desynchronize during the outward
+    rotation, and the first significant negative bin comes earlier in 3 to 9 Hz than in 13 to 30 Hz.
+    Gamma (30 to 60 Hz) is reported. Partially reproduced when the desynchronization holds in both ranges
+    without the rest.
+- id: fig3-parietal-physr
+  statement: In parietal cortex physR gives an initial synchronization that moves from theta and alpha
+    to alpha and beta, without the wide-band desynchronization of joyR.
+  source: Results, Event-related spectral dynamics differ between physical and visual flow only rotation,
+    paragraph 3; Figure 3B, row 4
+  quote: For physical outward rotations, an initial burst of synchronization shifted from the theta
+    and alpha band to the alpha and beta bands
+  statistics:
+  - about: physR ERSP against baseline
+    test: permutation test, 2000 permutations
+    p: 0.01
+    p_relation: <
+    corrected: FDR
+    n: 14 participants
+  depends_on:
+  - fig1e-parietal-occipital-clusters
+  criterion: ERSP and decision rule as M5, physR. Reproduced when theta and alpha synchronize between
+    sphere onset and movement onset, and alpha and beta (13 to 30 Hz) synchronize during the outward
+    rotation. Partially reproduced when only the second holds. An earlier sentence of the paragraph
+    denies an initial synchronization in physR for both posterior clusters; the sentence quoted here
+    is the specific one and is followed.
+- id: fig3-occipital-joyr
+  statement: In occipital cortex joyR gives an early theta synchronization, then desynchronization over
+    the whole frequency range during the outward rotation.
+  source: Results, Event-related spectral dynamics differ between physical and visual flow only rotation,
+    paragraph 3; Figure 3B, row 5
+  quote: we observed desynchronization in the entire frequency range during joystick rotations following
+    a short burst of low frequency synchronization after onset of the sphere ... For the occipital cluster,
+    a similar pattern of early synchronization in the theta range followed by desynchronization during
+    outward rotation like in the parietal cluster was visible
+  statistics:
+  - about: joyR ERSP against baseline
+    test: permutation test, 2000 permutations
+    p: 0.01
+    p_relation: <
+    corrected: FDR
+    n: 15 participants
+  depends_on:
+  - fig1e-parietal-occipital-clusters
+  criterion: ERSP and decision rule as M5, joyR. Reproduced when theta synchronizes between sphere onset
+    and movement onset, and theta, alpha and 13 to 60 Hz desynchronize during the outward rotation.
+    Partially reproduced when the desynchronization holds alone.
+- id: fig3-occipital-physr
+  statement: In occipital cortex physR desynchronizes only theta, around the middle of the outward rotation,
+    with short initial alpha bursts and longer gamma synchronization.
+  source: Results, Event-related spectral dynamics differ between physical and visual flow only rotation,
+    paragraph 3; Figure 3B, row 5
+  quote: For the physical outward rotation, in contrast only the theta range demonstrated significant
+    desynchronizations approximately during the apex of the outward rotations accompanied by shorter
+    initial bursts of alpha and longer lasting bursts of gamma synchronization
+  statistics:
+  - about: physR ERSP against baseline
+    test: permutation test, 2000 permutations
+    p: 0.01
+    p_relation: <
+    corrected: FDR
+    n: 15 participants
+  depends_on:
+  - fig1e-parietal-occipital-clusters
+  criterion: ERSP as M5, physR. Gamma is 30 to 60 Hz. The time of the apex has no definition in the
+    paper; the middle half of the warped rotation is set here. Reproduced when FDR-significant negative
+    bins occur in theta within it, the significant bins in alpha are positive, and those in gamma are
+    mostly positive. Partially reproduced when the theta part or the gamma part holds.
+- id: fig3-alpha-desync-joyr
+  statement: Alpha desynchronizes over the joyR outward rotation in occipital and parietal cortex, and
+    less in RSC.
+  source: Discussion, paragraph 5; Figure 3B, rows 3 to 5
+  quote: ERSPs over the entire time course of the outward rotation in the joyR condition displayed pronounced
+    desynchronization of alpha oscillations in the occipital and parietal areas and, to a lesser degree,
+    also in the RSC
+  statistics:
+  - about: joyR ERSP against baseline
+    test: permutation test, 2000 permutations
+    p: 0.01
+    p_relation: <
+    corrected: FDR
+    n: 15 (RSC, occipital) and 14 (parietal) participants
+  depends_on:
+  - fig1e-rsc-cluster
+  - fig1e-parietal-occipital-clusters
+  criterion: ERSP and decision rule as M5, joyR, alpha. Reproduced when all three clusters show desynchronization
+    and the mean alpha ERSP is least negative in RSC. Partially reproduced when occipital and parietal
+    cortex show it and RSC does not, or the order fails. The two alpha readings of M5 apply.
+- id: fig3-no-alpha-desync-physr
+  statement: Alpha desynchronization is absent in RSC, parietal and occipital cortex during physical
+    rotation.
+  source: Abstract; Discussion, paragraph 5; Figure 3B, rows 3 to 5
+  quote: The present study used a baseline in which participants stood still before the rotation revealing
+    no alpha desynchronization during active physical rotations
+  depends_on:
+  - fig1e-rsc-cluster
+  - fig1e-parietal-occipital-clusters
+  criterion: A claim of absence, judged on the test of the paper (M5, FDR at 0.01 over the time-frequency
+    plane, physR against baseline). Reproduced when no cluster has a significant negative bin in 8 to
+    12 Hz during the outward rotation; the 7 to 12.5 Hz result is shown as a variant. The mean alpha
+    ERSP of each cluster is reported.
