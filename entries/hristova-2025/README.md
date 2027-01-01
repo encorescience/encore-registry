@@ -42,9 +42,12 @@ reasoning and the differences from the paper's method.
 The four spectral outcomes, on Figures 2E and 4, rest on assumptions. The paper does not give the EEG channel, the band limits, a
 readable form of its spectral-slope step, or the exact normalization. The main analysis follows the claims file. The notebook also
 applies each criterion to 64 combinations of channel, slope step, baseline and scale, and no combination reproduces more
-than two of the four claims. Figure 4C is reproduced on both anterior M2 channels tried: the one the lab scored from, and the one in
-the public analysis code of one of the paper's first authors ([melissafasol/GRIN2B](https://github.com/melissafasol/GRIN2B)), which the
-paper does not link.
+than two of the four claims. With the claims file's
+baseline and no slope step, Figure 4C is reproduced on `M2_anterior_R` and on the channel the lab scored sleep from, which is the same electrode on 40 of
+48 days. Over all 64 combinations it is reproduced in 3 of 32 on `M2_anterior_R` and in 7 of 32 on `S1_Tr_R`, the claims file's channel, all 7 with a slope step. `M2_anterior_R` is the channel in
+the public analysis code of one of the paper's first authors ([melissafasol/GRIN2B](https://github.com/melissafasol/GRIN2B)), which the paper does not link.
+
+GRIN2B-132 is used as a WT, as the files give it, where the claims file leaves it out of genotype comparisons. Without it Figure 2B would be reproduced, and no other outcome changes.
 
 The SWD event times of GRIN2B-424 run on another clock than its EEG and are multiplied by 1.02396, after which no offset is left. With
 the times as stored, Figure 2B would be reproduced, and REM bout duration and the NREM bouts would be partially reproduced.
