@@ -1,0 +1,1561 @@
+# Claims for Epp et al. (2025), BOLD signal changes can oppose oxygen metabolism across the
+# human cortex, Nature Neuroscience, on OpenNeuro ds004873.
+#
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2027-01-01, protocol as stated in docs/protocol.md (pilot-21).
+#
+# TEXT READ. The version of record, open access, full text as served by PubMed Central
+# (PMC13156032, JATS, stored 2026-12-28), with its Results, legends, Discussion and Methods, and
+# the Supplementary Information PDF (15 pages: supplementary methods, Table S1, Figures S1 to
+# S8). The figures themselves were not viewed; what is said of them comes from the text, the
+# legends and the code. The Reporting Summary was not supplied and no claim rests on it.
+# The supplement's own methods paragraphs are headed "Fig. S2" and "Fig. S8" but describe
+# Figures S3 and S7.
+#
+# CODE READ. https://github.com/NeuroenergeticsLab/two_modes_of_hemodynamics at commit
+# 1b22c2cb03bab0d5cf70da6a45c4d720194dc523 (2025-12-12): notebooks for preprocessing, Figures 1
+# to 5, Figures S2 and S3, the replication data and Figures S6 to S8, and the qBOLD functions.
+# The older notebook of Figure 4 and 5 (F_Fig4) has stored outputs; those of its baseline
+# regressions were seen, and they equal the numbers printed in the paper. The second repository
+# named by the paper, https://gitlab.lrz.de/nmrm_lab/public_projects/mq-bold (MATLAB scripts that
+# make the parameter maps), could not be reached and was not read.
+# The dataset's files were not looked at, only its title and description on OpenNeuro.
+#
+# DATA THE PAPER USED
+# Main study: 47 healthy adults enrolled, 7 excluded, 40 analysed (22 women, 18 men, 32.1 +- 9.2
+# years), one session each, 3 T. Conditions: CALC (arithmetic), MEM (autobiographical memory),
+# CTRL (low-level control) and REST. 30 subjects did all four; 10 did CALC and CTRL only, with a
+# contrast-agent scan in each, which gives their change in blood volume. In the code the 30 are
+# sub-p019 to sub-p055 and the 10 are sub-p058 to sub-p068 (numbers 58 to 61 and 63 to 68).
+# Variables: BOLD fMRI (TR 1.2 s, TE 30 ms, 30-s blocks, four per condition); per condition T2*
+# maps and pCASL blood flow (CBF, about 6 min); T2; blood volume (CBV) by DSC MRI during CTRL;
+# hematocrit and arterial oxygen saturation. Derived: R2', oxygen extraction fraction (OEF) and
+# oxygen metabolism (CMRO2).
+# Control study: 18 adults (11 women, 7 men, 28.1 +- 4.8 years), BOLD only, CALC and MEM in 30-s
+# and 3-min blocks.
+# Replication study: 10 adults (5 women, 5 men, 31.8 +- 6.8 years), CALC and CTRL, matched voxel
+# sizes, with the main study's group median CBV. In the code, sub-r070 to sub-r079.
+#
+# METHODS SHARED BY THE CRITERIA (each criterion cites them by letter)
+# A. Group mask. MNI 2 mm; grey matter probability of at least 0.5, no cerebellum, and without
+#    voxels in the lowest 15th percentile of temporal SNR in more than 66% of participants
+#    (Methods, Artifact correction and GM masking; in the code the file
+#    task-all_space-MNI152_res-2_SNR_YEO_group_mask).
+# B. BOLD change. Percent change from the baseline condition, median over 20 volumes (24 s) per
+#    block with the first 6 s of each block left out (Methods, PLS analysis). The code's
+#    percent-change maps use each voxel's own median over baseline volumes (preprocessing
+#    notebook). Its PLS input divides by one median over all voxels and baseline volumes
+#    instead; the Methods do not say, so for PLS masks both are readings: voxelwise baseline,
+#    and the code's single baseline.
+# C. PLS masks. Mean-centred PLS (pyls), 3,000 permutations and 3,000 bootstraps (Methods), on
+#    task and baseline; positive and negative masks are voxels with a bootstrap ratio (BSR)
+#    beyond +2 or -2 in clusters of more than 30 voxels (legend of Fig. 2a), signed by the
+#    design scores so that positive means task above baseline (Methods).
+# D. CMRO2 = OEF x CBF x CaO2, CaO2 = 0.334 x Hct x 55.6 x O2sat; OEF = R2'/(c x CBV) with
+#    small-vessel hematocrit 0.85 x Hct (Methods, equations 2 and 3). CALC uses CTRL CBV changed by
+#    the 10 subjects' mean change in each of 360 Glasser regions; MEM uses CTRL CBV (Methods,
+#    surrogate for CBV). Two versions: "full", with R2' measured in each condition (Fig. 2 and
+#    Fig. S2), and "semi", with the task's R2' derived from baseline R2' and the BOLD change at TE
+#    30 ms (equation 4; Fig. 3, and the code for Figs. 4 and 5d).
+# E. CBF scaling. The Methods say CBF was "upscaled by 25%"; the code divides by 0.75, which is
+#    a factor of 1.33. This changes absolute CBF and CMRO2, never percent changes, signs or
+#    correlations. Readings where absolute values matter: factor 1.25 (Methods) and 1/0.75 (code).
+# F. Percent change maps. Per subject and voxel, (task - baseline)/baseline; then the median over
+#    subjects in each voxel (Methods, Other statistical analyses); then the median over voxels of
+#    the mask (Results and legend of Fig. 2b; order from the Fig. 2 notebook).
+# G. Native space. Masks from each subject's first-level GLM at z > 2.5 (6 mm smoothing, 100 s
+#    high-pass, confounds CSF, WM, dvars, framewise displacement and six motion parameters),
+#    within grey matter and without voxels with T2 > 90 ms, R2' > 9 per s, CBV > 10%, OEF > 0.9,
+#    CBF > 90 or T2' > 90 ms (Methods; the code thresholds T2* at 90 ms where the text says T2',
+#    a variant). The median over voxels per subject; paired two-sided t-test over subjects.
+# H. Concordant and discordant. Within a PLS BOLD mask, a voxel is discordant when its median BOLD
+#    change and its median CMRO2 change (semi) have opposite signs, and concordant when they
+#    have the same sign (legend of Fig. 3, Fig. 3 notebook). Signs of BOLD are those of the median
+#    change.
+# I. n-ratio, percent CBF change over percent CMRO2 change. The code takes the median over voxels
+#    of each voxel's ratio; the text's 6.5 and 3.1 give 2.1 as the ratio of the medians. Both are
+#    readings.
+# Tolerances are 10% of the reported value unless another reason is given.
+schema_version: 2
+paper: doi:10.1038/s41593-025-02132-9
+claims:
+- id: table1-gm-baseline-values
+  statement: Averaged over grey matter, 40 subjects and all their conditions, R2' is 5.3 per s, CBV
+    4.8%, OEF 0.39, CBF 44.5 ml/100g/min and CMRO2 127.8 umol/100g/min.
+  source: Table 1; Results, first section, paragraph 2; Fig. 1c
+  quote: Table 1 lists parameter and CMRO2 values averaged across all subjects and conditions.
+  expected:
+  - quantity: R2' in grey matter
+    value: 5.3
+    tolerance: 0.4
+    unit: 1/s
+  - quantity: CBV in grey matter
+    value: 4.8
+    tolerance: 0.2
+    unit: percent of volume
+  - quantity: OEF in grey matter
+    value: 0.39
+    tolerance: 0.04
+    unit: ratio
+  - quantity: CBF in grey matter
+    value: 44.5
+    tolerance: 7.2
+    unit: ml/100g/min
+  - quantity: CMRO2 in grey matter
+    value: 127.8
+    tolerance: 18.4
+    unit: umol/100g/min
+  criterion: >-
+    Tolerances are the s.d. the table prints. For each subject and condition the parameter is
+    averaged over grey matter voxels of the native space with the exclusions of method G, then over
+    subjects. The Fig. 1 notebook takes the mean over voxels above zero and the mean and s.d. over
+    all subject-condition values; the table's title allows averaging each subject's conditions
+    first. Readings, subject-condition values (code) and subject means; CBF and CMRO2 under both
+    scalings of method E. Reproduced when all five means are within tolerance under one reading.
+- id: fig2a-pls-first-latent-variable
+  statement: The first latent variable separating CALC from CTRL is significant in separate PLS
+    analyses of BOLD, CBF, CBV (10 subjects), T2* and CMRO2.
+  source: Fig. 2a and legend
+  quote: of the first latent variable, which was significant in each analysis ... for BOLD, CBF, CBV
+    ( N = 10), T2* and CMRO2 , respectively (permutation tests, P < 0.001)
+  statistics:
+  - test: permutation test of the first latent variable of each of five PLS analyses, 3,000
+      permutations
+    p: 0.001
+    p_relation: "<"
+    n: 40 subjects, 10 for CBV
+  criterion: >-
+    One mean-centred PLS per measure within the group mask (methods A to D; CMRO2 full; for BOLD
+    both baselines of method B), CALC and CTRL of the same subjects. Reproduced when the first
+    latent variable has permutation P < 0.001 in all five; partially reproduced when all five have
+    P < 0.05 but not all P < 0.001, or when at least BOLD, CBF and CMRO2 have P < 0.001.
+- id: fig2b-calc-positive-canonical
+  statement: In the CALC-positive group mask the median changes against CTRL are canonical, BOLD
+    0.37%, CBF 6.5% and CMRO2 3.1%, a ratio of CBF to CMRO2 change of 2.1.
+  source: Results, Negative BOLD signal response does not indicate reduced oxygen metabolism,
+    paragraph 1; Fig. 2b
+  quote: "In CALC-positive masks, ∆CBF and ∆CMRO2 showed canonical amplitudes: ∆BOLD = 0.37%, ∆CBF =
+    6.5%, ∆CMRO2 = 3.1%, n -ratio (∆CBF(%)/∆CMRO2 (%)) = 2.1"
+  depends_on:
+  - fig2a-pls-first-latent-variable
+  expected:
+  - quantity: median BOLD change, CALC-positive mask
+    value: 0.37
+    tolerance: 0.037
+    unit: percent
+  - quantity: median CBF change, CALC-positive mask
+    value: 6.5
+    tolerance: 0.65
+    unit: percent
+  - quantity: median CMRO2 change, CALC-positive mask
+    value: 3.1
+    tolerance: 0.31
+    unit: percent
+  - quantity: n-ratio, CALC-positive mask
+    value: 2.1
+    tolerance: 0.21
+    unit: ratio
+  criterion: >-
+    40 subjects, CALC against CTRL, full CMRO2, methods A to D and F, n-ratio under both readings of
+    method I. Reproduced when the four values are within tolerance under one reading. Partially
+    reproduced when BOLD, CBF and CMRO2 changes are all positive and the n-ratio is above 1 (the
+    paper's definition of canonical) but a value is outside tolerance.
+- id: fig2b-calc-negative-near-zero
+  statement: In the CALC-negative group mask median CBF and CMRO2 changes are near zero although
+    BOLD falls by 0.26%, 70% of the positive amplitude.
+  source: Results, Negative BOLD signal response does not indicate reduced oxygen metabolism,
+    paragraph 1; Fig. 2b
+  quote: CALC-negative masks showed near-zero ∆CBF and ∆CMRO2 , despite negative ∆BOLD reaching 70%
+    of the positive amplitude (−0.26%).
+  depends_on:
+  - fig2a-pls-first-latent-variable
+  expected:
+  - quantity: median BOLD change, CALC-negative mask
+    value: -0.26
+    tolerance: 0.026
+    unit: percent
+  - quantity: negative BOLD amplitude over positive BOLD amplitude
+    value: 70
+    tolerance: 7
+    unit: percent
+  criterion: >-
+    As fig2b-calc-positive-canonical, in the negative mask. The text gives no number for
+    "near-zero"; the legend of Fig. S1 describes the same result as CBF decreases below 1% and
+    CMRO2 changes around zero, and that of Fig. S5 gives a CMRO2 change of 0%. Near zero is
+    taken as an absolute median change below 1% for both (for CMRO2 the 1% is carried over from CBF,
+    as the paper sets no bound). Reproduced when the BOLD values are within tolerance and both
+    changes are near zero; partially reproduced when the changes are near zero and BOLD is negative
+    but outside tolerance.
+- id: fig2c-native-calc-positive
+  statement: In individual native-space CALC-positive masks CBF and CMRO2 rise significantly against
+    CTRL (CBF +7.7%, 3.1 ml/100g/min; CMRO2 +4.9%, 6.4 umol/100g/min; BOLD +0.70%).
+  source: Results, Negative BOLD signal response does not indicate reduced oxygen metabolism,
+    paragraph 1; Fig. 2c; Table S1, row CALC-pos vs CTRL
+  quote: confirming robust positive ∆CBF and ∆CMRO2 in CALC-positive masks
+  statistics:
+  - about: CBF, CALC against CTRL
+    test: paired two-sided t-test, df = 39
+    p: 0.001
+    p_relation: "<"
+    n: 40 subjects
+  - about: CMRO2, CALC against CTRL
+    test: paired two-sided t-test, df = 39
+    p: 0.001
+    p_relation: "<"
+    n: 40 subjects
+  expected:
+  - quantity: BOLD change
+    value: 0.70
+    tolerance: 0.07
+    unit: percent
+  - quantity: CBF change
+    value: 7.7
+    tolerance: 0.77
+    unit: percent
+  - quantity: CBF change, absolute
+    value: 3.1
+    tolerance: 0.31
+    unit: ml/100g/min
+  - quantity: CMRO2 change
+    value: 4.9
+    tolerance: 0.49
+    unit: percent
+  - quantity: CMRO2 change, absolute
+    value: 6.4
+    tolerance: 0.64
+    unit: umol/100g/min
+  criterion: >-
+    Method G on 40 subjects with full CMRO2 (method D). Table S1's title says mean and its note says
+    median across subjects; both are readings. Absolute changes under both scalings of method E.
+    The spread in Table S1 (3.2 and 7.7) is between subjects and would accept a change of zero, so
+    the tolerance is 10%. Reproduced when both t-tests have P < 0.001 with a positive change and the
+    values are within tolerance under one reading; partially reproduced when the tests hold and a
+    value is outside tolerance.
+- id: fig2c-native-calc-negative-none
+  statement: In individual native-space CALC-negative masks neither CBF, CMRO2 nor OEF changes
+    significantly against CTRL, although BOLD falls by 0.34%.
+  source: Results, Negative BOLD signal response does not indicate reduced oxygen metabolism,
+    paragraph 1; Fig. 2c; Table S1, row CALC-neg vs CTRL
+  quote: with no significant response in CALC-negative masks across subjects (Fig. 2c )
+  expected:
+  - quantity: BOLD change
+    value: -0.34
+    tolerance: 0.034
+    unit: percent
+  criterion: >-
+    Absence claim. Method G, paired two-sided t-tests over 40 subjects (df = 39), full CMRO2. Table
+    S1 marks the three "n.s." without naming the level; the level taken is 0.05, the one the paper
+    names for significance (legend of Fig. 2d). Reproduced when CBF, CMRO2 and OEF all have
+    P >= 0.05; not reproduced when CBF or CMRO2 has P < 0.05. Report the sizes, which Table S1 gives
+    as -1.9% (CBF), -0.3% (CMRO2) and 0.01% (OEF).
+- id: fig2c-no-negative-cbv-t2star
+  statement: In negative BOLD masks there is also no significant decrease of CBV or T2* across
+    subjects.
+  source: Results, Negative BOLD signal response does not indicate reduced oxygen metabolism,
+    paragraph 1; Fig. 2c
+  quote: However, no significant negative ∆CBF, ∆CBV, ∆T2* or ∆CMRO2 were found in negative ∆BOLD
+    masks across subjects.
+  criterion: >-
+    Absence claim. Method G in CALC-negative masks, CALC against CTRL, paired two-sided t-tests, T2*
+    over 40 subjects and CBV over the 10 with two contrast scans, level 0.05 as in
+    fig2c-native-calc-negative-none. Reproduced when neither shows a decrease with P < 0.05. Report
+    both sizes; the paper prints none. CBF and CMRO2 are judged in that other claim.
+- id: tables1-oef-falls-calc-positive
+  statement: In native-space CALC-positive masks OEF falls significantly against CTRL, by 0.013 or
+    3.2%.
+  source: Table S1, row CALC-pos vs CTRL
+  inferred: Numbers and significance from Supplementary Table 1; no sentence of the paper states
+    them.
+  statistics:
+  - test: paired two-sided t-test, df = 39
+    p: 0.001
+    p_relation: "<"
+    n: 40 subjects
+  expected:
+  - quantity: OEF change, absolute
+    value: -0.013
+    tolerance: 0.0013
+    unit: ratio
+  - quantity: OEF change
+    value: -3.2
+    tolerance: 0.32
+    unit: percent
+  criterion: >-
+    As fig2c-native-calc-positive, for OEF with the corrected CALC blood volume. Mean and median
+    across subjects are both readings. Reproduced when P < 0.001 with a fall and both values are
+    within tolerance under one reading; partially reproduced when only the test holds.
+- id: fig2d-cluster-counts
+  statement: Regional clustering of the BOLD response to CALC against CTRL gives eight clusters with
+    positive and nine with negative BOLD changes.
+  source: Results, Negative BOLD signal response does not indicate reduced oxygen metabolism, last
+    paragraph; Fig. 2d(i)
+  quote: Eight clusters showed positive ∆BOLD, and nine clusters showed negative ∆BOLD
+  depends_on:
+  - fig2a-pls-first-latent-variable
+  expected:
+  - quantity: positive BOLD clusters
+    value: 8
+    tolerance: 0
+    unit: clusters
+  - quantity: negative BOLD clusters
+    value: 9
+    tolerance: 0
+    unit: clusters
+  criterion: >-
+    Counts, so the tolerance is zero. PLS BOLD map at BSR beyond +3 or -3, regions of more than
+    1,000 connected voxels from Nilearn's region package, fragments of one Yeo network fused "upon
+    visual inspection" (Methods, BOLD clusters). The fusion is open, as no rule is given. The Fig. 2
+    notebook uses connected_regions with 6 mm smoothing and a minimum region size of 1,000 for
+    negative and 1,200 for positive clusters, which Nilearn takes in cubic mm (125 and 150 voxels of
+    2 mm), and fuses 12 positive regions to 8 (2+3+5 and 7+8+10) and two pairs of negative ones
+    (4+5 and 7+8). Readings of the size, 1,000 voxels (Methods) and the code's values; readings of the fusion, the
+    code's list where the regions match it, and fusing touching or neighbouring regions with the
+    same dominant Yeo network. Reproduced when the counts are 8 and 9.
+- id: fig2d-cmro2-in-clusters
+  statement: CMRO2 rises significantly in half of the positive BOLD clusters and falls significantly
+    in none of the negative clusters.
+  source: Results, Negative BOLD signal response does not indicate reduced oxygen metabolism, last
+    paragraph; Fig. 2d(ii)
+  quote: Median ∆CMRO2 was significantly positive in half of the positive ∆BOLD clusters but
+    negative in none of the negative clusters
+  depends_on:
+  - fig2d-cluster-counts
+  expected:
+  - quantity: share of positive clusters with a significant CMRO2 rise
+    value: 50
+    tolerance: 5
+    unit: percent
+  - quantity: negative clusters with a significant CMRO2 fall
+    value: 0
+    tolerance: 0
+    unit: clusters
+  criterion: >-
+    For each cluster the median over voxels of each subject's percent CMRO2 change (full), then the
+    median over 40 subjects with a 95% CI from 2,000 bootstraps; significant when the CI excludes
+    zero, uncorrected (legend of Fig. 2d; Methods; Fig. 2 notebook). Under each clustering reading
+    of fig2d-cluster-counts. Reproduced when half of the positive clusters are significantly
+    positive (4 of 8) and no negative cluster is significantly negative; partially reproduced when
+    only one of the two holds.
+- id: fig2d-auditory-clusters-opposed
+  statement: Two auditory clusters (SMN 1 and SMN 2) have negative BOLD and significantly positive
+    CMRO2 changes.
+  source: Results, Negative BOLD signal response does not indicate reduced oxygen metabolism, last
+    paragraph; Fig. 2d(ii)
+  quote: Notably, two auditory network clusters (SMN 1, SMN 2) with negative ∆BOLD had significant
+    positive ∆CMRO2 .
+  statistics:
+  - test: 95% CI of the median from 2,000 bootstraps excludes zero
+    p: 0.05
+    p_relation: "<"
+    n: 40 subjects
+  depends_on:
+  - fig2d-cluster-counts
+  criterion: >-
+    The two clusters are the negative BOLD clusters in auditory cortex of the somatomotor network,
+    one in each hemisphere or as found (the code calls them AU1 and AU2). Same test as
+    fig2d-cmro2-in-clusters. Reproduced when both have a CMRO2 median above zero with a CI that
+    excludes zero; partially reproduced when one does.
+- id: figs1-glm-masks-confirm
+  statement: Masks from a second-level GLM instead of PLS also show near-zero median CBF and CMRO2
+    changes in CALC-negative areas.
+  source: Results, Negative BOLD signal response does not indicate reduced oxygen metabolism,
+    paragraph 1; Fig. S1a,b
+  quote: A second-level GLM model (Supplementary Fig. 1a,b ), instead of the PLS approach, confirmed
+    near-zero changes of median ∆CBF and ∆CMRO2 in CALC-negative masks.
+  expected:
+  - quantity: BOLD change, CALC against CTRL, GLM negative mask
+    value: -0.15
+    tolerance: 0.015
+    unit: percent
+  - quantity: BOLD change, CALC against REST, GLM negative mask
+    value: -0.16
+    tolerance: 0.016
+    unit: percent
+  - quantity: CBF change, CALC against REST, GLM negative mask
+    value: -1.41
+    tolerance: 0.141
+    unit: percent
+  - quantity: CMRO2 change, CALC against REST, GLM negative mask
+    value: -0.59
+    tolerance: 0.059
+    unit: percent
+  criterion: >-
+    Second-level GLM of the first-level contrasts of method G in MNI space, family-wise error
+    corrected (Methods, General linear modeling), within the group mask; then method F with full
+    CMRO2. The level of the correction is open and no script for this GLM's
+    group maps was found; the standard 0.05 is used, with one-sided tests per sign and a two-sided
+    test as readings. Numbers are from the legend of Fig. S1. Reproduced when against CTRL
+    the CBF change is between -1% and +1% and CMRO2 within 1% of zero (see
+    fig2b-calc-negative-near-zero) and the four values are within tolerance under one reading;
+    partially reproduced when the near-zero result against CTRL holds and values against REST or of
+    BOLD are outside tolerance.
+- id: figs2c-calc-rest-positive
+  statement: Against REST (30 subjects), native CALC-positive masks show significant rises of CBF
+    (10.0%) and CMRO2 (6.4%), with BOLD at 1.01%, all larger than against CTRL.
+  source: Results, Control analyses, paragraph 1; Fig. S2c; Table S1, row CALC-pos vs REST
+  quote: CALC-positive and CALC-negative masks showed higher overall ∆BOLD, ∆T2*, ∆CBF and ∆CMRO2
+    compared to CTRL
+  statistics:
+  - about: CBF, CALC against REST
+    test: paired two-sided t-test, df = 29
+    p: 0.001
+    p_relation: "<"
+    n: 30 subjects
+  - about: CMRO2, CALC against REST
+    test: paired two-sided t-test, df = 29
+    p: 0.001
+    p_relation: "<"
+    n: 30 subjects
+  depends_on:
+  - fig2c-native-calc-positive
+  expected:
+  - quantity: BOLD change
+    value: 1.01
+    tolerance: 0.101
+    unit: percent
+  - quantity: CBF change
+    value: 10.0
+    tolerance: 1.0
+    unit: percent
+  - quantity: CMRO2 change
+    value: 6.4
+    tolerance: 0.64
+    unit: percent
+  criterion: >-
+    Method G with REST as baseline, full CMRO2, mean and median across subjects as readings (see
+    fig2c-native-calc-positive). "Higher than against CTRL" compares with that claim's 40-subject
+    values, as Table S1 does; the same 30 subjects against CTRL are a variant. Reproduced when both
+    tests have P < 0.001, the values are within tolerance and the three percent changes exceed those
+    against CTRL; partially reproduced when the tests and the comparison hold only.
+- id: figs2c-calc-rest-negative-none
+  statement: Against REST, changes of CBF and CMRO2 in native CALC-negative masks are not
+    significant.
+  source: Results, Control analyses, paragraph 1; Fig. S2c; Table S1, row CALC-neg vs REST
+  quote: but changes within CALC-negative masks remained nonsignificant (Supplementary Fig. 2c )
+  criterion: >-
+    Absence claim. Method G, CALC against REST, paired two-sided t-tests over 30 subjects (df = 29),
+    level 0.05 as in fig2c-native-calc-negative-none. Reproduced when CBF and CMRO2 both have
+    P >= 0.05. Report the sizes. The paper disagrees with itself here. Table S1 writes "n.s." for
+    CMRO2 (-0.9%) but prints a value for CBF (-2.6%, -1.2 with s.d. 3.6) without "n.s." and
+    without asterisks. The main text is followed; if CBF has P < 0.05 and CMRO2 does not, say that
+    the table and not the text is matched.
+- id: figs2g-mem-positive
+  statement: Against CTRL (30 subjects), native MEM-positive masks show significant rises of CBF
+    (5.6%) and CMRO2 (5.1%), with BOLD at 0.51%.
+  source: Results, Control analyses, paragraph 1; Fig. S2g; Table S1, row MEM-pos vs CTRL
+  quote: However, ∆CBF and ∆CMRO2 were significant only in the MEM-positive mask.
+  statistics:
+  - about: CBF, MEM against CTRL
+    test: paired two-sided t-test, df = 29
+    p: 0.001
+    p_relation: "<"
+    n: 30 subjects
+  - about: CMRO2, MEM against CTRL
+    test: paired two-sided t-test, df = 29
+    p: 0.001
+    p_relation: "<"
+    n: 30 subjects
+  expected:
+  - quantity: BOLD change
+    value: 0.51
+    tolerance: 0.051
+    unit: percent
+  - quantity: CBF change
+    value: 5.6
+    tolerance: 0.56
+    unit: percent
+  - quantity: CMRO2 change
+    value: 5.1
+    tolerance: 0.51
+    unit: percent
+  criterion: >-
+    Method G, MEM against CTRL, full CMRO2 with CTRL blood volume in both, mean and median across
+    subjects as readings. Reproduced when both tests have P < 0.001 with a rise and the values are
+    within tolerance under one reading; partially reproduced when only the tests hold.
+- id: figs2g-mem-negative-none
+  statement: In native MEM-negative masks CBF and CMRO2 do not change significantly, although BOLD
+    falls by 0.35%.
+  source: Results, Control analyses, paragraph 1; Fig. S2g; Table S1, row MEM-neg vs CTRL
+  quote: However, ∆CBF and ∆CMRO2 were significant only in the MEM-positive mask.
+  expected:
+  - quantity: BOLD change
+    value: -0.35
+    tolerance: 0.035
+    unit: percent
+  criterion: >-
+    Absence claim. Method G, MEM against CTRL, paired two-sided t-tests over 30 subjects (df = 29),
+    level 0.05 as in fig2c-native-calc-negative-none. Reproduced when CBF and CMRO2 both have
+    P >= 0.05. Report the sizes, which Table S1 gives as -1.7% and -1.1%.
+- id: figs5-semiquantitative-calc-negative
+  statement: With BOLD-informed CMRO2 the CALC-negative group masks still show no CMRO2 decrease;
+    the median change is +1.7% against CTRL and +0.7% against REST, where the full approach gives
+    0% and -0.6%.
+  source: Fig. S5 and legend; Methods, Semiquantitative, BOLD-informed, CMRO2 estimation
+  inferred: The numbers are in the legend of Supplementary Fig. 5; the main text says only that
+    signal ranges and voxel distributions were very similar.
+  depends_on:
+  - fig2b-calc-negative-near-zero
+  expected:
+  - quantity: CMRO2 change (semi), CALC against CTRL, 40 subjects
+    value: 1.7
+    tolerance: 0.17
+    unit: percent
+  - quantity: CMRO2 change (semi), CALC against REST, 30 subjects
+    value: 0.7
+    tolerance: 0.07
+    unit: percent
+  - quantity: CMRO2 change (full), CALC against CTRL, 40 subjects
+    value: 0
+    tolerance: 0.5
+    unit: percent
+  - quantity: CMRO2 change (full), CALC against REST, 30 subjects
+    value: -0.6
+    tolerance: 0.06
+    unit: percent
+  criterion: >-
+    Methods A to D and F in the CALC-negative BOLD masks of each contrast. The value of 0% is
+    printed without decimals, so its tolerance is the rounding, 0.5. The legend of Fig. S1 gives
+    -1.46% for what reads as the same quantity as the -0.6% (full, PLS mask, against REST), and
+    -0.59% for the GLM mask; the two readings of the -0.6% are therefore the PLS and the GLM mask.
+    Reproduced when all four values are within tolerance under one reading. Partially reproduced when
+    both semi changes are above zero, and so show no decrease, but a value is outside tolerance.
+- id: figs2h-conjunction-voxels
+  statement: In voxels positive in MEM and negative in CALC, the positive BOLD change (0.32%) goes
+    with canonical rises of CBF (5.94%) and CMRO2 (3.54%), while the negative one (-0.29%) goes
+    with a weak CBF change (-0.47%) and a CMRO2 rise (1.68%).
+  source: Results, Control analyses, paragraph 3; Fig. S2h
+  quote: For positive ∆BOLD (0.32%), we observed a canonical increase in ∆CBF (5.94%) and ∆CMRO2
+    (3.54%). However, in the same voxels, a negative ∆BOLD (−0.29%) was associated with a much
+    weaker ∆CBF (−0.47%), resulting in a positive ∆CMRO2 (1.68%).
+  expected:
+  - quantity: BOLD change, MEM against CTRL
+    value: 0.32
+    tolerance: 0.032
+    unit: percent
+  - quantity: CBF change, MEM against CTRL
+    value: 5.94
+    tolerance: 0.594
+    unit: percent
+  - quantity: CMRO2 change, MEM against CTRL
+    value: 3.54
+    tolerance: 0.354
+    unit: percent
+  - quantity: BOLD change, CALC against CTRL
+    value: -0.29
+    tolerance: 0.029
+    unit: percent
+  - quantity: CBF change, CALC against CTRL
+    value: -0.47
+    tolerance: 0.047
+    unit: percent
+  - quantity: CMRO2 change, CALC against CTRL
+    value: 1.68
+    tolerance: 0.168
+    unit: percent
+  criterion: >-
+    Voxels in both the MEM-positive and the CALC-negative PLS BOLD masks (methods A to C), method F
+    for each task. Open details, with their readings. CMRO2 version, semi (used by the code for the
+    conjunction voxels) and full (used for the other panels of Fig. S2). Subjects, the 30 with MEM
+    for both tasks (legend of Fig. S2) and 40 for the CALC mask and values. Reproduced when the six
+    values are within tolerance under one reading. Partially reproduced when MEM shows CBF above
+    CMRO2 above zero, and CALC a CMRO2 rise with a CBF change smaller in size than in MEM.
+- id: figs2f-mem-positive-in-dmn
+  statement: Most MEM-positive voxels lie in the default mode network, which shows negative BOLD
+    changes during CALC.
+  source: Results, Control analyses, paragraph 3; Fig. S2f
+  quote: Most MEM-positive voxels overlapped with the default mode network (DMN), which showed
+    negative ∆BOLD during CALC (Supplementary Fig. 2f ).
+  criterion: >-
+    MEM-positive PLS BOLD mask against CTRL, 30 subjects (methods A to C), counted by the seven Yeo
+    networks (legend of Fig. S2f). "Most" is read as more than half of the voxels that fall in a
+    network; the legend's "primarily in the DMN" also allows the DMN as the largest share. The
+    median CALC BOLD change over DMN voxels of the group mask must be below zero. Reproduced when
+    both the DMN share exceeds half and that change is negative; partially reproduced when the DMN
+    has only the largest share.
+- id: figs3a-cbf-peak-range
+  statement: In regions around the peaks of the CBF response, CBF changes from -9% to +27%, and
+    regions with positive changes have higher n-ratios than those with negative changes.
+  source: Results, Control analyses, paragraph 4; Fig. S3a
+  quote: We found ∆CBF magnitudes ranging from −9% to +27%, with regions of positive ∆CBF showing
+    higher n -ratios than those with negative ∆CBF (Supplementary Fig. 3a ).
+  expected:
+  - quantity: lowest median CBF change in a peak region
+    value: -9
+    tolerance: 0.9
+    unit: percent
+  - quantity: highest median CBF change in a peak region
+    value: 27
+    tolerance: 2.7
+    unit: percent
+  criterion: >-
+    CALC against REST, 30 subjects. Peaks of the PLS map of CBF from atlasreader, nine of 15
+    positive peaks with the highest values and all seven negative ones, a sphere around each,
+    the median response per subject and then across subjects (supplementary methods; legend of Fig.
+    S3a). Open details. The supplement says 5 mm diameter and the code makes spheres of 5 mm radius
+    (Fig. S2 notebook; also a cluster extent of 100 voxels). The supplement ranks peaks by "highest
+    positive values" without saying BSR or CBF change; both are readings. The CMRO2 version is semi
+    in the code. The legend gives other ranges, -5 to -10.5% and 12 to 29.5%; the readings of the
+    extremes are the text's -9 and +27 and the legend's -10.5 and +29.5, each within 10%.
+    The n-ratio is the region's median CBF change over its median CMRO2 change (legend), and the
+    median over positive regions must exceed that over negative regions; no test is reported.
+    Reproduced when both extremes match under one reading and the n-ratio order holds; partially
+    reproduced when one of the two holds.
+- id: figs3b-negative-cbf-pattern-pet
+  statement: The spatial pattern of CBF decreases during CALC matches the one found with PET in an
+    earlier study.
+  source: Results, Control analyses, paragraph 4; Fig. S3b
+  quote: Moreover, the spatial pattern of negative ∆CBF during CALC matched that observed with PET
+    from a different study (Supplementary Fig. 3b ).
+  data: with_inputs
+  criterion: >-
+    The outside data are the pooled PET results of Shulman et al. (1997, J Cogn Neurosci 9,
+    648-663, doi:10.1162/jocn.1997.9.5.648), which the paper shows as a reprinted figure; it names
+    no archive of the maps. The paper's own map is the median CBF change, CALC against REST, 30
+    subjects, below -2% and uncorrected. The comparison in the paper is by eye, with no measure or
+    test. Judged, if the peak coordinates published by Shulman et al. are used, by whether the
+    median CBF change is below zero at most of their decrease peaks; this measure is not the
+    paper's and an outcome rests on it as an assumption.
+- id: figs3b-cbf-decreases-more-localized
+  statement: CBF decreases are more localized than BOLD decreases.
+  source: Results, Control analyses, paragraph 4; legend of Fig. S3b
+  quote: Notably, CBF decreases identified by PET and MRI were more localized than BOLD decreases
+    and centered on peak regions.
+  criterion: >-
+    CALC against REST, 30 subjects, PLS maps of BOLD and CBF (methods A to C). The legend of Fig.
+    S3b says that negative BOLD clusters are much larger than negative CBF clusters in DMN regions.
+    Judged on the MRI data by the number of voxels with BSR below -2 in clusters of more than 30
+    voxels, in the whole group mask and within the Yeo DMN. Reproduced when the CBF count is below
+    the BOLD count in both; partially reproduced when in one. The PET part is not tested.
+- id: figs3c-oef-homogeneity-pet
+  statement: The homogeneity of MRI-derived baseline OEF across the cortex agrees with independent
+    PET data.
+  source: Results, Control analyses, paragraph 4; Fig. S3c
+  quote: Additionally, we also validated the homogeneity of our MRI-derived OEF with independent PET
+    data (Supplementary Fig. 3c ).
+  data: with_inputs
+  criterion: >-
+    The outside data are the PET OEF values of Hyder et al. (2016, J Cereb Blood Flow Metab 36,
+    903-916, doi:10.1177/0271678X15625349), shown in the paper as a reprinted figure; no archive is
+    named. The paper's own values are REST OEF of 30 subjects in grey matter, without voxels beyond
+    2.5 absolute deviations around the median of R2' and CBV (legend of Fig. S3c). Neither the text
+    nor the legend gives a number, a measure of homogeneity or a test, so the claim can be judged
+    only by description. A comparison of the mean and spread of regional OEF with those Hyder et al.
+    print is the nearest test, and would rest on an assumption.
+- id: figs3d-bold-stable-3min
+  statement: In the control study (18 subjects, 3-min blocks) BOLD signals stay stable through the
+    block, with amplitudes of 0.6% (CALC-positive), -0.46% (CALC-negative) and 0.34%
+    (MEM-positive), comparable to the main study.
+  source: Results, Control analyses, last paragraph; Fig. S3d
+  quote: "BOLD signals remained stable without habituation or drift (Supplementary Fig. 3d ), with
+    amplitude changes comparable to the main study (CALC-positive/negative/MEM-positive:
+    0.6%/−0.46%/0.34% versus 0.70%/−0.34%/0.51%)."
+  expected:
+  - quantity: BOLD change, CALC-positive
+    value: 0.6
+    tolerance: 0.06
+    unit: percent
+  - quantity: BOLD change, CALC-negative
+    value: -0.46
+    tolerance: 0.046
+    unit: percent
+  - quantity: BOLD change, MEM-positive
+    value: 0.34
+    tolerance: 0.034
+    unit: percent
+  criterion: >-
+    Median BOLD time courses in each subject's own first-level GLM areas (z > 2.5, native space,
+    method G), averaged over 18 subjects, 3-min task and 1-min baseline blocks (legend of Fig. S3d).
+    The paper reports no test of stability, and its legend says the signal peaks at the start and
+    then settles at an elevated level. Open details, with their readings. The amplitude over the
+    whole block after the first 6 s, or over the plateau after the initial peak; masks from the
+    3-min or the 30-s blocks. Stability is described by the mean of the last minute against that of
+    the middle minute. Reproduced when the three amplitudes are within tolerance under one reading
+    and the last minute keeps the sign and at least 90% of the middle minute's amplitude (10% as
+    the general tolerance) in all three areas; partially reproduced when one of these holds. No
+    shared code for this panel was found.
+- id: figs3e-cbf-stable-6min
+  statement: CBF stays constant through the 6-min pCASL measurement in the task conditions and in
+    CTRL.
+  source: Results, Control analyses, last paragraph; Fig. S3e
+  quote: Time-resolved pCASL analysis from the main study also showed constant CBF data throughout
+    measurement blocks (Supplementary Fig. 3e ).
+  criterion: >-
+    Median CBF per label-control pair in CALC-positive, CALC-negative and MEM-positive BOLD areas
+    during CTRL and during the task, averaged over subjects (40, and 30 for MEM; legend of Fig.
+    S3e). The paper names no test or limit. Native or group masks are both allowed by the legend and
+    are readings. Judged by the means of the first and second half of the measurement; reproduced
+    when they differ by less than 10% in every area and condition (10% as the general tolerance,
+    not the paper's). Needs the time-resolved pCASL series. No shared code for this panel was
+    found.
+- id: fig3c-discordant-shares-calc
+  statement: For CALC against CTRL, 31% of voxels with significant positive BOLD changes and 66% of
+    those with negative changes are discordant, with a CMRO2 change of the opposite sign.
+  source: Results, High prevalence of discordant voxels among positive and negative BOLD responses,
+    paragraph 3; Fig. 3c, pie charts
+  quote: Discordant voxels account for 31% and 66% of positive and negative ∆BOLD, respectively
+    (Fig. 3c , pie charts)
+  depends_on:
+  - fig2a-pls-first-latent-variable
+  expected:
+  - quantity: discordant share of positive BOLD voxels
+    value: 31
+    tolerance: 3.1
+    unit: percent
+  - quantity: discordant share of negative BOLD voxels
+    value: 66
+    tolerance: 6.6
+    unit: percent
+  criterion: >-
+    Method H with 40 subjects, semi CMRO2, in the PLS BOLD mask (methods A to D), both baselines of
+    method B for the mask. The Fig. 3 notebook as committed is switched to the additional CBV and R2'
+    mask of Fig. S8d; the legend of Fig. S8 says that Fig. 3 uses the BOLD group mask alone, which
+    is followed. Reproduced when both shares are within tolerance under one reading; partially
+    reproduced when one is. Shares with full CMRO2 are a variant.
+- id: fig3c-discordant-share-dmn
+  statement: Within the default mode network the share of discordant voxels among those with negative
+    BOLD changes is similar to that of the whole cortex.
+  source: Results, High prevalence of discordant voxels among positive and negative BOLD responses,
+    paragraph 3; Fig. 3c, pie chart "DMN only"
+  quote: with a similar ratio of discordant negative ∆BOLD within the DMN (pie chart ‘DMN only‘)
+  depends_on:
+  - fig3c-discordant-shares-calc
+  criterion: >-
+    As fig3c-discordant-shares-calc, for negative voxels inside the DMN of the seven Yeo networks
+    (code). The text prints no number for the DMN. Similar is read as within 10% of the cortex-wide
+    share computed in the same run (the general tolerance). Reproduced when it is; partially
+    reproduced when it is not but more than half of the DMN's negative voxels are discordant.
+- id: fig3c-no-amplitude-preference
+  statement: Discordant voxels occur equally from the lowest to the highest quartile of BOLD
+    amplitude.
+  source: Results, High prevalence of discordant voxels among positive and negative BOLD responses,
+    paragraph 3; Fig. 3c, bar plots
+  quote: occur equally among voxels from the lowest to highest quartile of BOLD signal amplitudes
+    (Fig. 3c , bar plots)
+  depends_on:
+  - fig3c-discordant-shares-calc
+  criterion: >-
+    Separately for positive and negative voxels, quartiles of the median BOLD change over all voxels
+    of that sign, and the number of discordant voxels in each (Fig. 3 notebook). The paper reports
+    no test and no limit for "equally". Equal would be 25% of the discordant voxels per quartile;
+    with the general 10% tolerance, 22.5 to 27.5%. Reproduced when all eight quartiles are inside
+    it. Partially reproduced when they are not but every quartile holds discordant voxels and no
+    quartile has more than twice the count of another of the same sign. Not reproduced otherwise.
+    The limits are not the paper's; show the eight counts.
+- id: fig3c-no-spatial-preference
+  statement: Discordant voxels are spread across the cortex without spatial preference.
+  source: Results, High prevalence of discordant voxels among positive and negative BOLD responses,
+    paragraph 3; Fig. 3c, brain slices
+  quote: Moreover, discordant voxels are spatially distributed across the cortex (Fig. 3c , brain
+    slices)
+  depends_on:
+  - fig3c-discordant-shares-calc
+  criterion: >-
+    The paper shows slices and reports no measure or test. Described by the discordant share among
+    significant voxels in each of the seven Yeo networks, as the paper uses those networks for its
+    other localisation. Reproduced when discordant voxels occur in every network that holds
+    significant voxels and in both hemispheres. The network shares are to be shown, as the legend's
+    stronger wording, "neither spatial nor amplitude preference", would need them to be alike, and
+    the paper gives no limit for that.
+- id: figs4-discordant-shares-other-contrasts
+  statement: Discordant voxels make up 36% of positive and 52% of negative BOLD voxels for CALC
+    against REST, and 12% and 54% for MEM against CTRL.
+  source: Results, High prevalence of discordant voxels among positive and negative BOLD responses,
+    paragraph 3; Fig. S4a,b
+  quote: amounting to 36%/52% of significant positive/negative ∆BOLD voxels in CALC versus REST and
+    12%/54% in MEM versus CTRL
+  expected:
+  - quantity: discordant share of positive voxels, CALC against REST
+    value: 36
+    tolerance: 3.6
+    unit: percent
+  - quantity: discordant share of negative voxels, CALC against REST
+    value: 52
+    tolerance: 5.2
+    unit: percent
+  - quantity: discordant share of positive voxels, MEM against CTRL
+    value: 12
+    tolerance: 1.2
+    unit: percent
+  - quantity: discordant share of negative voxels, MEM against CTRL
+    value: 54
+    tolerance: 5.4
+    unit: percent
+  criterion: >-
+    As fig3c-discordant-shares-calc with each contrast's own PLS BOLD mask and 30 subjects (legend
+    of Fig. S4). Reproduced when the four shares are within tolerance; partially reproduced when at
+    least two are.
+- id: abstract-forty-percent-discordant
+  statement: About 40% of voxels with significant BOLD changes show an opposite change of oxygen
+    metabolism.
+  source: Discussion, paragraph 1; also the abstract
+  quote: we found that approximately 40% of brain voxels with significant ∆BOLD exhibited opposing
+    changes in oxygen metabolism
+  depends_on:
+  - fig3c-discordant-shares-calc
+  - figs4-discordant-shares-other-contrasts
+  expected:
+  - quantity: discordant share of significant BOLD voxels
+    value: 40
+    tolerance: 4
+    unit: percent
+  criterion: >-
+    The paper does not say what forms the 40%. Readings, each from method H. (a) all positive and
+    negative voxels of CALC against CTRL pooled, 40 subjects; (b) voxels of CALC against CTRL and
+    MEM against CTRL together, as in Fig. 5a, where 22% discordant and 32% concordant of grey matter
+    give 41%; (c) the mean over the three contrasts of each one's pooled share. Reproduced when one
+    reading is within tolerance; say which.
+- id: fig3d-concordant-n-ratios
+  statement: Concordant voxels show a canonical response, with n-ratios of 2.0 for positive and 1.6
+    for negative BOLD changes.
+  source: Results, High prevalence of discordant voxels among positive and negative BOLD responses,
+    paragraph 4; Fig. 3d
+  quote: n -ratio 2.0 for positive, 1.6 for negative ∆BOLD; Fig. 3d
+  depends_on:
+  - fig3c-discordant-shares-calc
+  expected:
+  - quantity: n-ratio, concordant positive voxels
+    value: 2.0
+    tolerance: 0.2
+    unit: ratio
+  - quantity: n-ratio, concordant negative voxels
+    value: 1.6
+    tolerance: 0.16
+    unit: ratio
+  criterion: >-
+    Concordant voxels of fig3c-discordant-shares-calc, n-ratio under both readings of method I.
+    Reproduced when both values are within tolerance under one reading; partially reproduced when
+    both exceed 1 (the paper's definition of canonical) but one is outside tolerance.
+- id: fig3d-discordant-small-cbf
+  statement: Discordant voxels have smaller CBF changes than a canonical response would give,
+    although their BOLD amplitudes are like those of concordant voxels.
+  source: Results, High prevalence of discordant voxels among positive and negative BOLD responses,
+    paragraph 4; Fig. 3d and legend
+  quote: Discordant voxels, however, show ∆BOLD opposite to their metabolic response and lower than
+    expected ∆CBF (Fig. 3d , violet bars).
+  depends_on:
+  - fig3c-discordant-shares-calc
+  criterion: >-
+    No test is reported. "Lower than expected" refers to the canonical response, which concordant
+    voxels show. For each BOLD sign, the median over voxels of the CBF change, taken in the direction
+    of the BOLD change, must be smaller in discordant than in concordant voxels. The legend calls
+    the BOLD amplitude distributions similar; no limit is given, and the medians are compared with
+    the general 10% tolerance. Reproduced when the CBF order holds for both signs and the BOLD
+    medians of discordant voxels are within 10% of those of concordant voxels; partially reproduced
+    when only the CBF order holds.
+- id: figs6-replication-discordant
+  statement: In the replication study (10 subjects, matched voxel sizes) 40% of voxels with positive
+    and 40% with negative BOLD changes are discordant.
+  source: Results, High prevalence of discordant voxels among positive and negative BOLD responses,
+    paragraph 5; Discussion, Validation of discordant hemodynamics, paragraph 2; Fig. S6b
+  quote: 40% of all voxels with either significant positive or negative ∆BOLD were classified as
+    discordant
+  expected:
+  - quantity: discordant share of positive BOLD voxels
+    value: 40
+    tolerance: 4
+    unit: percent
+  - quantity: discordant share of negative BOLD voxels
+    value: 40
+    tolerance: 4
+    unit: percent
+  criterion: >-
+    Method H on CALC against CTRL in the replication subjects, with their own PLS BOLD mask, semi
+    CMRO2 and the main study's group median CBV per condition (Methods, Replication study;
+    replication notebook). That notebook also drops voxels with CBF or CMRO2 changes beyond 60% in a
+    subject, which the Methods do not mention, and for some subjects sets hematocrit to 38 and
+    saturation to 98, which cancels in percent changes of CMRO2. Main result without the 60% limit;
+    the code's limit is a variant. Reproduced when both shares are within tolerance; partially
+    reproduced when one is.
+- id: figs6-replication-n-ratios
+  statement: In the replication study concordant voxels again have n-ratios above 1, 1.7 for
+    positive and 1.2 for negative BOLD changes.
+  source: Discussion, Validation of discordant hemodynamics using the Davis model and replication
+    data, paragraph 2; Fig. S6b
+  quote: "we again found an n- ratio > 1 for concordant voxels (BOLD pos/neg: 1.7/1.2)"
+  depends_on:
+  - figs6-replication-discordant
+  expected:
+  - quantity: n-ratio, concordant positive voxels
+    value: 1.7
+    tolerance: 0.17
+    unit: ratio
+  - quantity: n-ratio, concordant negative voxels
+    value: 1.2
+    tolerance: 0.12
+    unit: ratio
+  criterion: >-
+    As fig3d-concordant-n-ratios, on the voxels of figs6-replication-discordant. Reproduced when
+    both values are within tolerance under one reading of method I; partially reproduced when both
+    exceed 1 but one is outside tolerance.
+- id: figs6-replication-pls
+  statement: In the replication study the first latent variable of the PLS of CALC against CTRL is
+    significant for CBF and not for CMRO2.
+  source: Fig. S6a and legend
+  inferred: Stated only in the legend of Supplementary Fig. 6a, which gives p = .03 for CBF and
+    p = .05, not significant, for CMRO2; the main text does not mention it.
+  statistics:
+  - about: CBF, first latent variable
+    test: permutation test, 3,000 permutations
+    p: 0.03
+    n: 10 subjects
+  - about: CMRO2, first latent variable
+    test: permutation test, 3,000 permutations
+    p: 0.05
+    n: 10 subjects
+  criterion: >-
+    Method C on the 10 replication subjects, with full CMRO2 (the replication notebook's PLS input).
+    Reproduced when CBF has P < 0.05 and CMRO2 has P >= 0.05; partially reproduced when CBF has
+    P < 0.05 and CMRO2 too. The CMRO2 value sits at the level, and permutation P values vary between
+    runs, so the seed and the spread over several seeds are to be given.
+- id: figs7-davis-parameters
+  statement: Measured in the 40 subjects, the Davis model's parameters are alpha 0.38 and M 11.2%.
+  source: Results, High prevalence of discordant voxels among positive and negative BOLD responses,
+    last paragraph; supplementary methods, paragraph headed Fig. S8
+  quote: The average values were α = 0.38 and M = 11.2 ± 1% ( N = 40).
+  expected:
+  - quantity: alpha
+    value: 0.38
+    tolerance: 0.038
+    unit: exponent
+  - quantity: M
+    value: 11.2
+    tolerance: 1.0
+    unit: percent
+  criterion: >-
+    The tolerance of M is the paper's 1%, read as percentage points. CTRL data in native space.
+    Alpha is fitted to CBV = 0.8 x CBF^alpha with venous CBV as 0.7 of the total, on median values
+    of the 360 Glasser regions; M = TE x R2' with R2' from venous CBV, one per subject, then the
+    mean (supplementary methods). In the code alpha is one least-squares fit over the regions'
+    medians across the 40 subjects, and each subject's M is the median over voxels, in percent. CBF under both scalings of method E. Reproduced when both values are within
+    tolerance under one reading; partially reproduced when one is.
+- id: figs7-davis-discordant
+  statement: With CMRO2 computed from the Davis model instead of Fick's principle the shares of
+    discordant voxels are similar, 41% of positive and 65% of negative BOLD voxels.
+  source: Discussion, Validation of discordant hemodynamics using the Davis model and replication
+    data, paragraph 1; Fig. S7 and legend
+  quote: yielding a similar percentage and regional distribution of discordant voxels, along with
+    comparable CMRO2 responses (Supplementary Fig. 7 )
+  depends_on:
+  - figs7-davis-parameters
+  - fig3c-discordant-shares-calc
+  expected:
+  - quantity: discordant share of positive BOLD voxels
+    value: 41
+    tolerance: 4.1
+    unit: percent
+  - quantity: discordant share of negative BOLD voxels
+    value: 65
+    tolerance: 6.5
+    unit: percent
+  criterion: >-
+    Method H with the task's CMRO2 from equation 5, the group alpha and each subject's M of
+    figs7-davis-parameters, BOLD and CBF changes per voxel, calculated in native space and then
+    normalised (replication notebook). Beta is not given for this figure in the text; the code
+    uses 1.3, the value of Fig. 3a. The numbers are in the legend of Fig. S7. Reproduced when both
+    shares are within tolerance; partially reproduced when one is.
+- id: figs8-control-masks
+  statement: Discordant voxels remain with masks based on CBF, on CMRO2, or without highly vascular
+    voxels, at 11 to 29% of positive and 68 to 78% of negative BOLD voxels.
+  source: Discussion, Validation of discordant hemodynamics using the Davis model and replication
+    data, paragraph 2; Fig. S8b-d
+  quote: All control analyses confirmed the presence of discordant voxels, with both positive
+    (11–29%) and negative (68–78%) ΔBOLD values.
+  depends_on:
+  - fig3c-discordant-shares-calc
+  criterion: >-
+    Method H, CALC against CTRL, 40 subjects, semi CMRO2, in three other masks (legend of Fig. S8).
+    (b) the PLS mask of CBF and (c) that of CMRO2, BSR beyond 2 in clusters of more than 30 voxels
+    (Fig. 3 notebook); (d) the BOLD mask without voxels of high R2' and CBV, in the code those above
+    the median plus 2.5 median absolute deviations of the subject-median CTRL maps. The CMRO2 mask's version is not stated, so
+    full and semi are readings. The shares must lie within 9.9 to 31.9% for positive and 61.2 to 85.8% for
+    negative voxels, the ranges widened by 10% of each bound. Reproduced when all six shares are
+    inside; partially reproduced when those of two of the three masks are.
+- id: fig4a-voxel-classes
+  statement: Of the voxels that respond with opposite BOLD signs in CALC and MEM, 48% are mixed
+    (concordant in one task, discordant in the other), 35% concordant in both and 18% discordant in
+    both.
+  source: Results, Mixed voxels switch between concordant and discordant BOLD responses across
+    tasks; Fig. 4a(iii)
+  quote: The pie chart illustrates that most voxels (48%) were ‘mixed‘, and 35% and 18% were
+    consistently concordant or discordant, respectively.
+  expected:
+  - quantity: mixed voxels
+    value: 48
+    tolerance: 4.8
+    unit: percent
+  - quantity: concordant only voxels
+    value: 35
+    tolerance: 3.5
+    unit: percent
+  - quantity: discordant only voxels
+    value: 18
+    tolerance: 1.8
+    unit: percent
+  criterion: >-
+    30 subjects, semi CMRO2, method H in each task against CTRL. Conjunction voxels are those in the
+    PLS BOLD masks of both tasks with opposite signs. The Fig. 4 legend ("both positive and negative
+    changes") and the code take both directions, MEM-positive with CALC-negative and MEM-negative
+    with CALC-positive; the Results refer to the mask of Fig. S2h, which is only the first. Both are
+    readings. The CALC mask may come from 30 or 40 subjects, also readings. The legend counts 1,943
+    mixed, 1,410 concordant only and 723 discordant only voxels. Reproduced when the three shares are
+    within tolerance under one reading; partially reproduced when mixed voxels are the largest and
+    discordant only the smallest class. Give the counts.
+- id: fig4b-concordant-only-canonical
+  statement: Voxels concordant in both tasks have an n-ratio of about 2 whatever the BOLD sign or
+    the task.
+  source: Results, Mixed voxels switch between concordant and discordant BOLD responses across
+    tasks; Fig. 4b(ii)
+  quote: ‘Concordant only’ voxels showed canonical hemodynamic responses ( n -ratio ~2) regardless
+    of BOLD sign or task (yellow/turquoise bars)
+  depends_on:
+  - fig4a-voxel-classes
+  expected:
+  - quantity: n-ratio, positive BOLD
+    value: 2
+    tolerance: 0.5
+    unit: ratio
+  - quantity: n-ratio, negative BOLD
+    value: 2
+    tolerance: 0.5
+    unit: ratio
+  criterion: >-
+    The value is printed as "~2", without decimals, so the tolerance is its rounding, 0.5. Over the
+    concordant only voxels of fig4a-voxel-classes, the n-ratio of the positive and of the negative
+    BOLD response (each voxel's task with that sign), under both readings of method I. Reproduced
+    when both are within tolerance under one reading and CBF and CMRO2 changes have the sign of
+    BOLD; partially reproduced when both exceed 1.
+- id: fig4b-discordant-only-not-canonical
+  statement: Voxels discordant in both tasks lack a canonical response for either BOLD sign.
+  source: Results, Mixed voxels switch between concordant and discordant BOLD responses across
+    tasks; Fig. 4b(iv)
+  quote: ‘discordant only’ voxels lacked canonical responses for either direction (violet/lilac
+    bars)
+  depends_on:
+  - fig4a-voxel-classes
+  criterion: >-
+    Canonical means a CBF change that exceeds the CMRO2 change, in the direction of BOLD (Results,
+    first section). By definition these voxels have CMRO2 changes opposite to BOLD, so what is tested
+    is CBF. Over the discordant only voxels, the median CBF change in the direction of the BOLD
+    change, for each sign, compared with that of the concordant only voxels. Reproduced when for both
+    signs it is smaller than in concordant only voxels and the n-ratio (method I) is below 1;
+    partially reproduced when for one sign.
+- id: fig4b-mixed-voxels-cbf
+  statement: Mixed voxels show a canonical response when BOLD rises, and no significant CBF response
+    when BOLD falls.
+  source: Discussion, Validation of discordant hemodynamics using the Davis model and replication
+    data, paragraph 2; Fig. 4b(iii)
+  quote: The largest group, labeled ‘mixed’ voxels, showed a canonical hemodynamic response for
+    positive ∆BOLD (Fig. 4b (iii), red) but lacked a significant CBF response for negative ∆BOLD
+    (Fig. 4b (iii), orange).
+  depends_on:
+  - fig4a-voxel-classes
+  criterion: >-
+    Partly an absence claim. Over the mixed voxels, the median change per voxel over 30 subjects.
+    The legend of Fig. 4b names two-sided "independent t-tests" against zero, corrected for
+    multiple comparisons; the code runs one-sample t-tests over voxels for BOLD, CBF and CMRO2 of
+    each sign and corrects the six P values of a class by false discovery rate, level 0.05.
+    Reproduced when the positive response has an n-ratio above 1 with CBF and CMRO2 above zero, and
+    the CBF change of the negative response has a corrected P >= 0.05. Partially reproduced when the
+    first holds and the second does not. Give the size of the CBF change; neighbouring voxels are
+    not independent, so the test over voxels finds very small changes.
+- id: fig4b-mixed-voxels-cmro2-rises
+  statement: In mixed voxels CMRO2 rises significantly, and to a similar extent, both when BOLD
+    rises and when it falls.
+  source: Discussion, Validation of discordant hemodynamics using the Davis model and replication
+    data, paragraph 2; Fig. 4b(iii)
+  quote: despite both tasks indicating a significant increase in ∆CMRO2 of similar magnitude in
+    those voxels (Fig. 4b )(iii)
+  depends_on:
+  - fig4a-voxel-classes
+  criterion: >-
+    Test as in fig4b-mixed-voxels-cbf, for CMRO2 of the positive and the negative BOLD response.
+    "Similar magnitude" has no number or test; it is read with the general 10% tolerance on the two
+    medians over voxels. Reproduced when both changes are above zero with corrected P < 0.05 and the
+    medians are within 10% of each other; partially reproduced when only the two rises hold. The
+    text pools mixed voxels of both kinds (discordant for the negative or for the positive BOLD
+    change); show them apart as well.
+- id: fig4c-baseline-oef-order
+  statement: Baseline OEF is highest in voxels concordant in both tasks, intermediate in mixed
+    voxels and lowest in voxels discordant in both.
+  source: Results, Mixed voxels switch between concordant and discordant BOLD responses across
+    tasks; Fig. 4c
+  quote: baseline OEF was lowest in ‘discordant only’ voxels, intermediate in ‘mixed’ and highest in
+    ‘concordant only’ voxels (Fig. 4c )
+  statistics:
+  - about: concordant only against mixed voxels, and discordant only against mixed voxels
+    test: independent-sample two-sided permutation test on the medians, 2,000 permutations
+    p: 0.001
+    p_relation: "<"
+    n: 1,410 concordant only, 1,943 mixed and 723 discordant only voxels
+  depends_on:
+  - fig4a-voxel-classes
+  criterion: >-
+    CTRL OEF, median over the 30 subjects in each voxel, compared between the classes of
+    fig4a-voxel-classes by the legend's permutation test (the difference of medians, two-sided,
+    2,000 permutations). Reproduced when the medians are ordered concordant only, mixed, discordant
+    only and both tests have P < 0.001 (with 2,000 permutations the smallest two-sided P is about
+    0.001, so a result at that floor counts). Partially reproduced when the order holds and only one
+    test does.
+- id: fig5a-task-involved-shares
+  statement: Over both tasks, 22% of grey matter voxels are discordant, 32% concordant and 46% not
+    significantly involved.
+  source: Fig. 5a(i) and legend; Results, Baseline OEF predicts different hemodynamic response types,
+    paragraph 1
+  quote: Across all task conditions, 22% of all GM voxels showed discordant and 32% showed
+    concordant responses, and 46% were not significantly involved in any task
+  expected:
+  - quantity: discordant voxels
+    value: 22
+    tolerance: 2.2
+    unit: percent of grey matter voxels
+  - quantity: concordant voxels
+    value: 32
+    tolerance: 3.2
+    unit: percent of grey matter voxels
+  - quantity: voxels in no task
+    value: 46
+    tolerance: 4.6
+    unit: percent of grey matter voxels
+  criterion: >-
+    Voxels of the PLS BOLD masks of CALC against CTRL (40 subjects) and MEM against CTRL (30),
+    sorted by method H, as shares of the group mask. The text says that 53% of grey matter voxels
+    are significant in either task. Open detail, how a voxel significant in both tasks counts. In
+    the code the two tasks' voxel lists are joined, so that such a voxel counts twice and can be
+    both concordant and discordant, and the three parts are divided by their sum. Readings. (a) the
+    code's joined lists; (b) each voxel once, with a voxel discordant in any task called discordant;
+    (c) each voxel once, with a voxel concordant in any task called concordant. Reproduced when the
+    three shares are within tolerance under one reading.
+- id: fig5a-baseline-correlations
+  statement: At baseline CMRO2 correlates across voxels moderately with CBF, strongly with OEF and
+    weakly and negatively with CBV, in concordant, discordant and uninvolved voxels alike.
+  source: Fig. 5a(ii) and legend
+  quote: during baseline, CMRO2 and CBF show a moderate correlation (Pearson’s r > 0.32, P < 0.001),
+    CMRO2 and OEF are highly correlated ( r > 0.7, P < 0.001), and CMRO2 and CBV show a weak
+    negative correlation ( r < −0.1, P < 0.001) across all groups of voxels
+  statistics:
+  - about: CMRO2 with CBF, each voxel group
+    test: Pearson correlation
+    statistic: r > 0.32
+    p: 0.001
+    p_relation: "<"
+  - about: CMRO2 with OEF, each voxel group
+    test: Pearson correlation
+    statistic: r > 0.7
+    p: 0.001
+    p_relation: "<"
+  - about: CMRO2 with CBV, each voxel group
+    test: Pearson correlation
+    statistic: r < -0.1
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - fig5a-task-involved-shares
+  criterion: >-
+    CTRL maps, median over 40 subjects per voxel, full CMRO2, Pearson's r over voxels in each of the
+    three groups of fig5a-task-involved-shares and its readings. The code also drops voxels with
+    CMRO2 above 350 or OEF above 1, which the text does not mention and which can change r; with and
+    without this are readings. The bounds are widened by 10%. Reproduced when in every group r is
+    above 0.288 for CBF, above 0.63 for OEF and below -0.09 for CBV, each with P < 0.001; partially
+    reproduced when two of the three hold in every group.
+- id: fig5-baseline-regression-concordant
+  statement: In concordant voxels a linear model of baseline CMRO2 on OEF, CBF and CBV explains 91%
+    of the variance.
+  source: Results, Baseline OEF predicts different hemodynamic response types, paragraph 1
+  quote: "concordant model: F (3,21,809) = 72,070, P < 0.001, CMRO2 = 139.9 + 321.1 × OEF + 3.3 ×
+    CBF + 0.4 × CBV + e , R 2 = 0.91"
+  statistics:
+  - about: whole model
+    test: multiple linear regression
+    statistic: F(3, 21809) = 72,070
+    p: 0.001
+    p_relation: "<"
+    n: concordant voxels
+  - about: each of the three coefficients
+    test: multiple linear regression
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - fig5a-task-involved-shares
+  expected:
+  - quantity: R squared
+    value: 0.91
+    tolerance: 0.091
+    unit: ratio
+  - quantity: intercept
+    value: 139.9
+    tolerance: 13.99
+    unit: umol/100g/min
+  - quantity: coefficient of OEF
+    value: 321.1
+    tolerance: 32.11
+    unit: umol/100g/min per unit OEF
+  - quantity: coefficient of CBF
+    value: 3.3
+    tolerance: 0.33
+    unit: umol per ml
+  - quantity: coefficient of CBV
+    value: 0.4
+    tolerance: 0.05
+    unit: umol/100g/min per percent
+  criterion: >-
+    Ordinary least squares over concordant voxels on mean-centred predictors (Results), on the CTRL
+    maps and under the voxel and outlier readings of fig5a-baseline-correlations, and both scalings
+    of method E, which move the intercept and the OEF coefficient. The CBV coefficient is printed
+    with one digit, so its tolerance is the rounding. Reproduced when all values are within
+    tolerance under one reading; partially reproduced when R squared and the OEF and CBF
+    coefficients are. The residual degrees of freedom show which reading of the voxels is the
+    paper's.
+- id: fig5-baseline-regression-discordant
+  statement: In discordant voxels the same model of baseline CMRO2 has similar parameters and also
+    explains 91% of the variance.
+  source: Results, Baseline OEF predicts different hemodynamic response types, paragraph 1
+  quote: "discordant model: F (3,14,544) = 48,390, P < 0.001, CMRO2 = 128.1 + 309.2 × OEF + 3.2 ×
+    CBF + 1.3 × CBV + e ; R 2 = 0.91"
+  statistics:
+  - about: whole model
+    test: multiple linear regression
+    statistic: F(3, 14544) = 48,390
+    p: 0.001
+    p_relation: "<"
+    n: discordant voxels
+  - about: each of the three coefficients
+    test: multiple linear regression
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - fig5a-task-involved-shares
+  expected:
+  - quantity: R squared
+    value: 0.91
+    tolerance: 0.091
+    unit: ratio
+  - quantity: intercept
+    value: 128.1
+    tolerance: 12.81
+    unit: umol/100g/min
+  - quantity: coefficient of OEF
+    value: 309.2
+    tolerance: 30.92
+    unit: umol/100g/min per unit OEF
+  - quantity: coefficient of CBF
+    value: 3.2
+    tolerance: 0.32
+    unit: umol per ml
+  - quantity: coefficient of CBV
+    value: 1.3
+    tolerance: 0.13
+    unit: umol/100g/min per percent
+  criterion: >-
+    As fig5-baseline-regression-concordant, over discordant voxels, with the same readings.
+    Reproduced when all values are within tolerance under one reading; partially reproduced when R
+    squared and the OEF and CBF coefficients are.
+- id: fig5-baseline-oef-dominates
+  statement: Baseline OEF accounts for more than 68% of the explained variance of baseline CMRO2,
+    CBF for more than 28% and CBV for more than 1%.
+  source: Results, Baseline OEF predicts different hemodynamic response types, paragraph 1
+  quote: showed that baseline OEF accounted for >68% of CMRO2 variance, followed by CBF (>28%) and
+    CBV (>1%)
+  depends_on:
+  - fig5-baseline-regression-concordant
+  - fig5-baseline-regression-discordant
+  criterion: >-
+    The text does not say how variance is shared between correlated predictors. The code uses the
+    relative importance of pingouin's linear_regression (relimp, in percent of R squared), which is
+    followed. The text gives one bound for both models, read as the lower of the two. With the bounds
+    widened by 10%, in each model OEF must be above 61.2%, CBF above 25.2% and CBV above 0.9%.
+    Reproduced when all hold under one reading of the voxels and outliers; partially reproduced when
+    the order OEF, CBF, CBV holds in both models.
+- id: fig5-discordant-lower-baseline-cmro2
+  statement: Discordant voxels have a lower baseline CMRO2 than concordant voxels.
+  source: Results, Baseline OEF predicts different hemodynamic response types, paragraph 1; also
+    Discussion, paragraph 1
+  quote: According to the CMRO2 model parameter, discordant voxels have a lower baseline metabolism
+  depends_on:
+  - fig5-baseline-regression-concordant
+  - fig5-baseline-regression-discordant
+  criterion: >-
+    With mean-centred predictors the intercept of each model is the mean CMRO2 of its voxels (139.9
+    and 128.1 in the paper, 8.4% lower). The paper reports no test of the difference. Reproduced
+    when the discordant intercept is lower under every reading of
+    fig5-baseline-regression-concordant; not reproduced when it is not lower under any.
+- id: fig5b-baseline-differences
+  statement: At baseline discordant voxels have lower CBF (-3.4%), lower OEF (-5.7%) and higher CBV
+    (2.1%) than concordant voxels, across 40 subjects.
+  source: Fig. 5b and legend; Results, Baseline OEF predicts different hemodynamic response types,
+    paragraph 1
+  quote: across all 40 subjects, discordant voxels, on average, show significantly lower CBF
+    (−3.4%), lower OEF (−5.7%) and higher CBV (2.1%) than concordant voxels (paired samples,
+    two-sided t -test, P < 0.001)
+  statistics:
+  - about: CBF, OEF and CBV, discordant against concordant voxels
+    test: paired two-sided t-test
+    p: 0.001
+    p_relation: "<"
+    n: 40 subjects
+  depends_on:
+  - fig5a-task-involved-shares
+  expected:
+  - quantity: CBF, discordant relative to concordant
+    value: -3.4
+    tolerance: 0.34
+    unit: percent
+  - quantity: OEF, discordant relative to concordant
+    value: -5.7
+    tolerance: 0.57
+    unit: percent
+  - quantity: CBV, discordant relative to concordant
+    value: 2.1
+    tolerance: 0.21
+    unit: percent
+  criterion: >-
+    CTRL maps in MNI space, each subject's median over the concordant and over the discordant voxels
+    of fig5a-task-involved-shares (and its readings), paired t-test over subjects (Methods; legend).
+    The percentages are in the code the median over subjects of (discordant - concordant)/concordant;
+    the legend's "on average" also allows the mean, a second reading. Reproduced when the three
+    tests have P < 0.001 in the stated direction and the percentages are within tolerance under one
+    reading; partially reproduced when the tests hold and a percentage is outside, or when two of
+    the three hold in full.
+- id: fig5c-external-qsm
+  statement: In an external map of magnetic susceptibility (QSM), discordant voxels have slightly but
+    significantly lower baseline susceptibility than concordant voxels.
+  source: Results, Baseline OEF predicts different hemodynamic response types, paragraph 2; Fig. 5c
+  quote: we observed that discordant voxels had slightly but significantly lower susceptibility
+    (indicating lower deoxyhemoglobin (dHb))
+  statistics:
+  - test: independent-sample two-sided permutation test on the medians, 2,000 permutations
+    p: 0.001
+    p_relation: "<"
+  data: with_inputs
+  depends_on:
+  - fig5a-task-involved-shares
+  criterion: >-
+    Outside data, one of the two external datasets the paper cites as references 68 and 69 (the
+    stored text has no reference list, so they are not named here beyond that); in the code it is the
+    file sub-yv98_ses-4088+4137_QSM_L2000-vsmv3_2mm.nii.gz, a QSM map in MNI 2 mm space kept among
+    the derivatives. Values of the concordant and discordant voxels of fig5a-task-involved-shares,
+    compared by the legend's permutation test. The code leaves out voxels with value zero. Reproduced
+    when the discordant median is lower with P < 0.001 (the floor of 2,000 two-sided permutations
+    counts); partially reproduced when lower with P < 0.05.
+- id: fig5c-external-venous-density
+  statement: In an external atlas of veins, discordant voxels have a significantly higher venous
+    density than concordant voxels.
+  source: Results, Baseline OEF predicts different hemodynamic response types, paragraph 2; Fig. 5c
+  quote: and significantly higher venous density, supporting our findings
+  statistics:
+  - test: independent-sample two-sided permutation test on the medians, 2,000 permutations
+    p: 0.001
+    p_relation: "<"
+  data: with_inputs
+  depends_on:
+  - fig5a-task-involved-shares
+  criterion: >-
+    Outside data, the other of references 68 and 69; in the code the venous density map of the VENAT
+    atlas (VENAT_DensityMap.nii.gz), registered to MNI 2 mm with FSL flirt. The paper calls both
+    external datasets QSM. Test as in fig5c-external-qsm; the code leaves out negative values.
+    Reproduced when the discordant median is higher with P < 0.001 (the floor of 2,000 two-sided
+    permutations counts); partially reproduced when higher with P < 0.05.
+- id: fig5d-cmro2-cbf-correlation
+  statement: Across voxels the changes of CMRO2 and CBF during tasks correlate strongly in concordant
+    (r = 0.87) and moderately in discordant voxels (r = 0.48).
+  source: Fig. 5d, left, and legend
+  quote: ΔCMRO2 and ΔCBF showed a strong positive correlation across concordant voxels ( r = 0.87, P
+    < 0.001) and a moderate correlation across discordant voxels ( r = 0.48, P < 0.001).
+  statistics:
+  - about: concordant voxels
+    test: Pearson correlation
+    statistic: r = 0.87
+    p: 0.001
+    p_relation: "<"
+  - about: discordant voxels
+    test: Pearson correlation
+    statistic: r = 0.48
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - fig5a-task-involved-shares
+  expected:
+  - quantity: r, concordant voxels
+    value: 0.87
+    tolerance: 0.087
+    unit: r
+  - quantity: r, discordant voxels
+    value: 0.48
+    tolerance: 0.048
+    unit: r
+  criterion: >-
+    Percent changes of CMRO2 (semi, from the code) and CBF, median over subjects per voxel, for CALC
+    against CTRL over 40 and MEM against CTRL over 30 subjects (legend), the voxels of both contrasts
+    joined, each with its class in its own contrast. The code uses the 30 subjects for both, a
+    variant. The code also drops voxels with baseline CMRO2 above 300, OEF above 1 or a value of
+    zero, which the text does not say; with and without this are readings. Pearson's r is named for
+    Fig. 5a and taken here too. Reproduced when both values are within tolerance under one reading;
+    partially reproduced when both are positive and the concordant one is the larger.
+- id: fig5d-cmro2-oef-correlation
+  statement: Across voxels the changes of CMRO2 and OEF during tasks correlate positively in
+    discordant (r = 0.60) and negatively in concordant voxels (r = -0.41).
+  source: Fig. 5d, centre, and legend
+  quote: In contrast, ΔCMRO2 and ΔOEF showed a moderate, positive correlation across discordant
+    voxels ( r = 0.60, P < 0.001) and a weak, negative correlation across concordant voxels ( r =
+    −0.41, P < 0.001).
+  statistics:
+  - about: discordant voxels
+    test: Pearson correlation
+    statistic: r = 0.60
+    p: 0.001
+    p_relation: "<"
+  - about: concordant voxels
+    test: Pearson correlation
+    statistic: r = -0.41
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - fig5a-task-involved-shares
+  expected:
+  - quantity: r, discordant voxels
+    value: 0.60
+    tolerance: 0.06
+    unit: r
+  - quantity: r, concordant voxels
+    value: -0.41
+    tolerance: 0.041
+    unit: r
+  criterion: >-
+    As fig5d-cmro2-cbf-correlation, with the percent change of OEF (semi), and the same readings.
+    Reproduced when both values are within tolerance under one reading; partially reproduced when the
+    signs are as stated with P < 0.001.
+- id: fig5d-cmro2-cbv-correlation
+  statement: In the 10 subjects with two CBV scans, the changes of CMRO2 and CBV during CALC are
+    nearly uncorrelated in concordant voxels (r = -0.07) and negatively correlated in discordant
+    voxels (r = -0.46).
+  source: Fig. 5d, right, and legend
+  quote: ΔCMRO2 and ΔCBV showed a weak correlation around zero across concordant voxels ( r = −0.07)
+    and a moderate, negative correlation across discordant voxels ( r = −0.46, P < 0.001).
+  statistics:
+  - about: discordant voxels
+    test: Pearson correlation
+    statistic: r = -0.46
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - fig3c-discordant-shares-calc
+  expected:
+  - quantity: r, concordant voxels
+    value: -0.07
+    tolerance: 0.05
+    unit: r
+  - quantity: r, discordant voxels
+    value: -0.46
+    tolerance: 0.046
+    unit: r
+  criterion: >-
+    CALC against CTRL only, percent changes of semi CMRO2 and CBV, median over the 10 subjects per
+    voxel, in the concordant and discordant voxels of fig3c-discordant-shares-calc (40 subjects, as
+    in the code). The paper does not say whether the 10 subjects' CBV change is their own voxelwise
+    one or the average over Glasser regions; both are readings. Outliers as in
+    fig5d-cmro2-cbf-correlation. Ten percent of -0.07 would be finer than its printed digits warrant
+    for a value the paper calls "around zero", so its tolerance is 0.05. Reproduced when both values
+    are within tolerance under one reading; partially reproduced when the discordant r is negative
+    with P < 0.001 and larger in size than the concordant one.
+- id: fig5-task-regression-concordant
+  statement: In concordant voxels the change of CMRO2 during tasks is driven mainly by CBF, which
+    explains 87% of the model's variance against 16% for OEF.
+  source: Results, Baseline OEF predicts different hemodynamic response types, paragraph 3
+  quote: "concordant model: F (2,21,971) = 67,980, P < 0.001, with ∆CBF explaining 87% and ∆OEF 16%
+    of a total explained variance of R 2 = 0.86 of the model: ∆CMRO2 (%) = 2.6 + 0.83 × ∆OEF(%) +
+    0.86 × ∆CBF(%) + e"
+  statistics:
+  - about: whole model
+    test: multiple linear regression
+    statistic: F(2, 21971) = 67,980
+    p: 0.001
+    p_relation: "<"
+    n: concordant voxels
+  - about: both coefficients
+    test: multiple linear regression
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - fig5d-cmro2-cbf-correlation
+  - fig5d-cmro2-oef-correlation
+  expected:
+  - quantity: R squared
+    value: 0.86
+    tolerance: 0.086
+    unit: ratio
+  - quantity: share of CBF change
+    value: 87
+    tolerance: 8.7
+    unit: percent of explained variance
+  - quantity: share of OEF change
+    value: 16
+    tolerance: 3
+    unit: percent of explained variance
+  - quantity: intercept
+    value: 2.6
+    tolerance: 0.26
+    unit: percent
+  - quantity: coefficient of OEF change
+    value: 0.83
+    tolerance: 0.083
+    unit: percent per percent
+  - quantity: coefficient of CBF change
+    value: 0.86
+    tolerance: 0.086
+    unit: percent per percent
+  criterion: >-
+    Least squares over the concordant voxels of fig5d-cmro2-cbf-correlation, mean-centred
+    predictors, with its readings; shares from the relative importance of pingouin's
+    linear_regression, as in the code (the text names no method). The printed shares add up to 103%,
+    so one is a misprint or they are not exclusive; the share of OEF has a tolerance of 3, which
+    takes in the 13% that would complete the 87%. Reproduced when all values are within tolerance
+    under one reading; partially reproduced when CBF has more than half of the explained variance.
+- id: fig5-task-regression-discordant
+  statement: In discordant voxels the change of CMRO2 during tasks is driven first by OEF (58% of the
+    explained variance) and second by CBF (42%).
+  source: Results, Baseline OEF predicts different hemodynamic response types, paragraph 3
+  quote: "discordant model: F (2,14,694) = 39,320, P < 0.001, with ∆OEF explaining 58% and ∆CBF 42%
+    of a total explained variance of R 2 = 0.84 of the model: ∆CMRO2 (%) = 1.2 + 1.1 × ∆OEF(%) +
+    0.88 × ∆CBF(%) + e"
+  statistics:
+  - about: whole model
+    test: multiple linear regression
+    statistic: F(2, 14694) = 39,320
+    p: 0.001
+    p_relation: "<"
+    n: discordant voxels
+  - about: both coefficients
+    test: multiple linear regression
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - fig5d-cmro2-cbf-correlation
+  - fig5d-cmro2-oef-correlation
+  expected:
+  - quantity: R squared
+    value: 0.84
+    tolerance: 0.084
+    unit: ratio
+  - quantity: share of OEF change
+    value: 58
+    tolerance: 5.8
+    unit: percent of explained variance
+  - quantity: share of CBF change
+    value: 42
+    tolerance: 4.2
+    unit: percent of explained variance
+  - quantity: intercept
+    value: 1.2
+    tolerance: 0.12
+    unit: percent
+  - quantity: coefficient of OEF change
+    value: 1.1
+    tolerance: 0.11
+    unit: percent per percent
+  - quantity: coefficient of CBF change
+    value: 0.88
+    tolerance: 0.088
+    unit: percent per percent
+  criterion: >-
+    As fig5-task-regression-concordant, over discordant voxels, with the same readings. Reproduced
+    when all values are within tolerance under one reading; partially reproduced when OEF has the
+    larger share of the explained variance.
