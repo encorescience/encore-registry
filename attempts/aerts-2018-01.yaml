@@ -48,9 +48,9 @@ outcomes:
   measured: 0.264
   notes: Mean of the highest fit 0.264, SD 0.086, range 0.092 to 0.430. With the other tuning rule 0.301. Under
     the five seeds, in order, 0.258, 0.257, 0.288, 0.277 and 0.256. 23 of 36 subjects have their optimal G at the
-    highest value explored (2.995) and 32 in the top tenth of the range. The outcome depends on those high values,
-    as the mean fit at G = 1.5 is 0.191. With G up to 6 the mean of the highest fit is 0.292. With the step of 0.1
-    ms it is 0.264.
+    highest value explored (2.995) (24 in the runs that the second and third verification rounds reviewed) and 32
+    in the top tenth of the range. The outcome depends on those high values, as the mean fit at G = 1.5 is 0.191.
+    With G up to 6 the mean of the highest fit is 0.292. With the step of 0.1 ms it is 0.264.
   deviations:
   - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of the
     Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms, for speed.
@@ -64,21 +64,23 @@ outcomes:
   - The five seeds, the other tuning rule, the wider range of G and the step of 0.1 ms were run with G in steps
     of 0.12, where the main analysis has the paper's 0.015.
 - claim: model-fit-tracks-sc-fc
-  outcome: reproduced
-  notebook: reproduce_aerts_2018.ipynb
+  outcome: not_reproduced
+  notebook: fine_step.ipynb
   output: claim:model-fit-tracks-sc-fc
-  measured: 0.815
-  notes: r = 0.815, p = 1.4e-09, inside the paper's interval (0.45 to 0.82) and just under its upper limit. With
-    the other tuning rule 0.724, with G up to 6 0.712. Under the five seeds, in order, r is 0.818, 0.835, 0.825,
-    0.821 and 0.829, so four pass the upper limit, being stronger than the paper's. The association is strong under
-    all of them. With the step of 0.1 ms r is 0.845. The numbers of the simulations differ a little between runs
-    of the notebook with the same seed and code (r was 0.816 and 0.797 in the runs the two verification rounds saw),
-    likely from rounding on another processor, which was not traced; within one run they repeat. No recorded outcome
-    differed.
+  measured: 0.845
+  notes: With the step of 0.1 ms r = 0.845, above the upper limit of the paper's interval (0.45 to 0.82). The finding
+    holds in direction and strength, and fails only for being stronger than the paper's interval; the criterion
+    has no partial level. It stays above 0.82 when any one subject is left out, except PAT14 (0.818). With 1 ms
+    r is 0.815 (p = 1.4e-09) on the paper's grid of G, inside the interval, and 0.797 in the runs that the second
+    and third verification rounds reviewed. On the coarser grid it is 0.818, 0.835, 0.825, 0.821 and 0.829 under
+    the five seeds, in order, so four pass the limit there too. Against the outcome, r is inside the interval at
+    1 ms with the other tuning rule (0.724; 0.733 in the reviewed run) and with G up to 4.45 (0.726) or 6 (0.712).
+    The numbers of the simulations differ a little between runs with the same seed and code, likely from rounding
+    on another processor, which was not traced; within one run they repeat.
   deviations:
   - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of the
     Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms, for speed.
-    With 0.1 ms, tested in all 36 subjects (fine_step.ipynb), the outcome differs, and a change is proposed.
+    With 0.1 ms, tested in all 36 subjects (fine_step.ipynb), the outcome differs, and it is the one recorded.
   - The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets every region's
     mean rate to 3.06 Hz, the target of the linked C code, and aims at what the Methods say ("clamp the average
     firing rate at ~3 Hz"). In the main run J_i is tuned at 26 of the 200 values of G and interpolated linearly
@@ -87,16 +89,14 @@ outcomes:
     the mean rate at the optimal G is then 7.4 Hz. It gives the same outcome.
   - The five seeds, the other tuning rule, the wider range of G and the step of 0.1 ms were run with G in steps
     of 0.12, where the main analysis has the paper's 0.015.
+  - The step of 0.1 ms decides this outcome. It is that of the linked C code, whose constants and target rate this
+    attempt adopts; the paper states no step, the linked code is not the program the authors ran, and 1 ms was taken
+    for speed. The rule to prefer 0.1 ms was written after the results at both steps were known.
+  - The run with 0.1 ms (fine_step.ipynb) has one seed and G in steps of 0.12 up to 2.89. Its tuning is within 0.3
+    Hz of the target in 77% of regions at the subjects' own optimal G, against 98% with 1 ms, and the lowest subject
+    mean is 2.44 Hz. In two of three subjects examined, a jump to a high-rate state just above the rates reached
+    may explain this; in the third 3 Hz is reached. An effect of the tuning on the outcome cannot be excluded.
   seed_sensitive: true
-  proposed:
-    outcome: not_reproduced
-    reason: The step of 0.1 ms is that of the linked C code, whose constants and target rate this attempt adopts,
-      and 1 ms was taken for speed. With 0.1 ms in all 36 subjects (fine_step.ipynb, cells tagged fine-step) r is
-      0.845, above the upper limit of 0.82, so the criterion fails because the link is stronger than the paper's.
-      At 1 ms four of five seeds pass the limit as well (0.821 to 0.835). It is proposed by the same rule as the
-      two other changes; the association itself holds. The run has one seed and G in steps of 0.12, and its tuning
-      stays below the target rate in 23% of regions at the optimal G, because the model jumps to a high-rate state
-      just above the rates reached.
 - claim: model-fit-no-group-difference
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
@@ -227,15 +227,17 @@ outcomes:
     of 0.12, where the main analysis has the paper's 0.015.
   assumed: true
 - claim: fig3a-j-tumor-mean-trend
-  outcome: not_reproduced
-  notebook: reproduce_aerts_2018.ipynb
+  outcome: reproduced
+  notebook: fine_step.ipynb
   output: claim:fig3a-j-tumor-mean-trend
-  notes: Means 1.785 (controls), 2.402 (meningioma), 2.323 (glioma), F = 3.51, p = 0.041. Patients are higher, as
-    in the paper, and here significantly so. The other tuning rule gives p = 0.121 (reproduced), a wider range of
-    G 0.069 (up to 4.45) and 0.244 (up to 6), and mask thresholds of 0.25 and 0.1 with the main atlas 0.059 to 0.086.
-    Under the five seeds, in order, p is 0.0385, 0.0428, 0.0461, 0.0402 and 0.0561, the last reproduced. The difference
-    from the paper is one of significance near 0.05. The question for the authors is how J_i was tuned (O1). With
-    the step of 0.1 ms p = 0.071 (reproduced).
+  notes: 'With the step of 0.1 ms both patient means are above that of the controls and p = 0.071 (0.0654 in the
+    run that the third verification round reviewed), which the criterion calls reproduced; the paper has 0.081.
+    It is a threshold result: the change is from just below 0.05 to just above it. With 1 ms the means are 1.785
+    (controls), 2.402 (meningioma) and 2.323 (glioma), F = 3.51, p = 0.041, not reproduced. Under the five seeds
+    at 1 ms, in order, p is 0.0385, 0.0428, 0.0461, 0.0402 and 0.0561, the last reproduced. At 1 ms the other tuning
+    rule gives p = 0.121 (0.0918 in the reviewed run), a wider range of G 0.069 (up to 4.45) and 0.244 (up to 6),
+    and mask thresholds of 0.25 and 0.1 with the main atlas 0.059 to 0.086, all reproduced. The question for the
+    authors is how J_i was tuned (O1).'
   deviations:
   - Assumed. The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets
     every region's mean rate to 3.06 Hz, the target of the linked C code, and aims at what the Methods say ("clamp
@@ -249,22 +251,21 @@ outcomes:
     regions change the outcome, as the notes say.
   - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of the
     Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms, for speed.
-    With 0.1 ms, tested in all 36 subjects (fine_step.ipynb), the outcome differs, and a change is proposed.
+    With 0.1 ms, tested in all 36 subjects (fine_step.ipynb), the outcome differs, and it is the one recorded.
   - The five seeds, the other tuning rule, the wider range of G and the step of 0.1 ms were run with G in steps
     of 0.12, where the main analysis has the paper's 0.015.
   - While preparing (not run in the notebooks), an earlier version of this tuning missed its target rate at high
     G in about half of the subjects. It was replaced because of the rates, before the recorded run, but after its
     outcomes had been seen. Under it this claim was reproduced (p = 0.07).
+  - The step of 0.1 ms decides this outcome. It is that of the linked C code, whose constants and target rate this
+    attempt adopts; the paper states no step, the linked code is not the program the authors ran, and 1 ms was taken
+    for speed. The rule to prefer 0.1 ms was written after the results at both steps were known.
+  - The run with 0.1 ms (fine_step.ipynb) has one seed and G in steps of 0.12 up to 2.89. Its tuning is within 0.3
+    Hz of the target in 77% of regions at the subjects' own optimal G, against 98% with 1 ms, and the lowest subject
+    mean is 2.44 Hz. In two of three subjects examined, a jump to a high-rate state just above the rates reached
+    may explain this; in the third 3 Hz is reached. An effect of the tuning on the outcome cannot be excluded.
   assumed: true
   seed_sensitive: true
-  proposed:
-    outcome: reproduced
-    reason: The step of 0.1 ms is that of the linked C code, whose constants and target rate this attempt adopts,
-      and 1 ms was taken for speed. With 0.1 ms in all 36 subjects (fine_step.ipynb, cells tagged fine-step) the
-      means are higher in both patient groups and p is 0.071, which the criterion calls reproduced; the paper has
-      0.081. It is a result near the threshold, with p = 0.039 at 1 ms on the same values of G. The run has one
-      seed and G in steps of 0.12, and its tuning stays below the target rate in 23% of regions at the optimal G,
-      because the model jumps to a high-rate state just above the rates reached.
 - claim: fig3b-j-nontumor-no-difference
   outcome: reproduced
   notebook: reproduce_aerts_2018.ipynb
@@ -445,21 +446,25 @@ outcomes:
   - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b = 0 stands
     in for it. Motion is estimated from the raw scans. The six readings of the two covariates give the same outcome.
 - claim: fig5-g-global-efficiency
-  outcome: partially_reproduced
-  notebook: reproduce_aerts_2018.ipynb
+  outcome: not_reproduced
+  notebook: fine_step.ipynb
   output: claim:fig5-g-global-efficiency
-  measured: -0.635
-  notes: Under the claim's seed the coefficient of global efficiency has t = -4.39, p = 0.00011, and r = -0.635,
-    which alone would meet the criterion. The outcome is lower mainly because the link is gone when G may exceed
-    the paper's limit, where 23 of 36 subjects have their optimum. When G may go up to 4.45 or 6, r is -0.07 and
-    -0.08 (p = 0.76 and 0.78). Within the range the link survives a rank correlation (-0.48, p = 0.003) and a regression
-    that treats values at the limit as cut off (p = 6e-05); on the coarser grid these give -0.34 (p = 0.041) and
-    p = 0.015. Without CON08 r is -0.43. Under the five seeds with the coarser grid, in order, r is -0.605, -0.448,
-    -0.543, -0.417 and -0.593 and p 0.0006, 0.010, 0.002, 0.016 and 0.0003, so in four only the coefficient holds.
-    With the other tuning rule r = -0.37 (p = 0.14), with a rank correlation of -0.45 (p = 0.006); in the run of
-    the second verification round these were -0.24 (p = 0.31) and -0.30 (p = 0.07). With the step of 0.1 ms r =
-    -0.26 (p = 0.14), so the coefficient does not hold either. The question for the authors is how J_i was tuned
-    (O1).
+  measured: -0.264
+  notes: 'With the step of 0.1 ms the coefficient of global efficiency is not significant (p = 0.14) and r = -0.26
+    (p = 0.157 and r = -0.235 in the run that the third verification round reviewed), and a partial reproduction
+    needs the coefficient to hold. Measures that a limit on G affects less agree: a rank correlation gives -0.25
+    (p = 0.14; -0.219, p = 0.199 in the reviewed run) and a regression that treats values at the limit as cut off
+    p = 0.22 (0.237). The coefficient is also not significant at 1 ms with G up to 4.45 or 6 (p = 0.76 and 0.78,
+    r = -0.07 and -0.08), or under the other tuning rule (p = 0.14, r = -0.37; 0.309 and -0.244 in the reviewed
+    run). A rank correlation under that rule is significant in this run (-0.45, p = 0.006) and not in the reviewed
+    one (-0.303, p = 0.072). Against the outcome, with 1 ms within the paper''s range of G the coefficient is significant:
+    t = -4.39, p = 0.00011 and r = -0.635 (-0.629 in the reviewed run) on the paper''s grid, and under the five
+    seeds with the coarser grid, in order, r = -0.605, -0.448, -0.543, -0.417 and -0.593 with p 0.0006, 0.010, 0.002,
+    0.016 and 0.0003. There the link also survives a rank correlation (-0.48, p = 0.003) and the regression for
+    cut-off values (p = 6e-05), which give -0.34 (p = 0.041) and p = 0.015 on the coarser grid. 23 of 36 subjects
+    have their optimum at the highest G at 1 ms (24 in the reviewed run). Much of the change between the steps comes
+    from CON08, whose optimal G goes from 1.69 to 2.89 and whose tuning misses the target there (2.45 Hz); without
+    CON08 r is -0.36 with 1 ms and -0.39 with 0.1 ms. The question for the authors is how J_i was tuned (O1).'
   deviations:
   - Assumed. The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets
     every region's mean rate to 3.06 Hz, the target of the linked C code, and aims at what the Methods say ("clamp
@@ -467,31 +472,29 @@ outcomes:
     linearly at the others; 99% of region rates are within 0.3 Hz of the target at both. The other, the published
     algorithm of Deco et al. (2014) run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current,
     but the mean rate at the optimal G is then 7.4 Hz. It gives another outcome.
-  - The outcome is recorded one step below what the criterion gives under the claim's seed, as the round 1 verifier
-    proposed. The main reason is that the link is gone when G may exceed the paper's limit, where 23 of 36 subjects
-    have their optimum. The size of r also leaves the margin under the four other seeds. The range up to 6, the
-    rank correlation and the regression for cut-off values are checks of this attempt, not methods of the paper.
+  - The range of G up to 6, the rank correlation and the regression for cut-off values are checks of this attempt,
+    not methods of the paper. Before the third verification round the outcome was partially reproduced, one step
+    below what the criterion gives at 1 ms under the claim's seed, mainly because the link is gone when G may exceed
+    the paper's limit.
   - The diffusion normalization factor is not deposited; the inverse of the white matter signal at b = 0 stands
     in for it. Motion is estimated from the raw scans. The six readings of the two covariates give the same outcome.
   - The simulator is written from the constants of the group's public C code (TVBii.c) and the equations of the
     Methods, since the binary the authors ran is not public. It takes steps of 1 ms in place of 0.1 ms, for speed.
-    With 0.1 ms, tested in all 36 subjects (fine_step.ipynb), the outcome differs, and a change is proposed.
+    With 0.1 ms, tested in all 36 subjects (fine_step.ipynb), the outcome differs, and it is the one recorded.
   - The five seeds, the other tuning rule, the wider range of G and the step of 0.1 ms were run with G in steps
     of 0.12, where the main analysis has the paper's 0.015.
   - While preparing (not run in the notebooks), an earlier version of this tuning missed its target rate at high
     G in about half of the subjects. It was replaced because of the rates, before the recorded run, but after its
     outcomes had been seen. Under it this claim was partially reproduced (r = -0.51).
+  - The step of 0.1 ms decides this outcome. It is that of the linked C code, whose constants and target rate this
+    attempt adopts; the paper states no step, the linked code is not the program the authors ran, and 1 ms was taken
+    for speed. The rule to prefer 0.1 ms was written after the results at both steps were known.
+  - The run with 0.1 ms (fine_step.ipynb) has one seed and G in steps of 0.12 up to 2.89. Its tuning is within 0.3
+    Hz of the target in 77% of regions at the subjects' own optimal G, against 98% with 1 ms, and the lowest subject
+    mean is 2.44 Hz. In two of three subjects examined, a jump to a high-rate state just above the rates reached
+    may explain this; in the third 3 Hz is reached. An effect of the tuning on the outcome cannot be excluded.
   assumed: true
   seed_sensitive: true
-  proposed:
-    outcome: not_reproduced
-    reason: The step of 0.1 ms is that of the linked C code, whose constants and target rate this attempt adopts,
-      and 1 ms was taken for speed. With 0.1 ms in all 36 subjects (fine_step.ipynb, cells tagged fine-step) the
-      coefficient of global efficiency is not significant (p = 0.14) and r is -0.26, which the criterion calls not
-      reproduced. The coefficient is also not significant with G beyond 3 (p = 0.76 and 0.78) or under the other
-      tuning rule (p = 0.14, although a rank correlation is significant there, p = 0.006). The run has one seed
-      and G in steps of 0.12, and its tuning stays below the target rate in 23% of regions at the optimal G, because
-      the model jumps to a high-rate state just above the rates reached.
 - claim: fig5-j-nontumor-global-efficiency
   outcome: not_reproduced
   notebook: reproduce_aerts_2018.ipynb
@@ -630,12 +633,12 @@ outcomes:
   notebook: reproduce_aerts_2018.ipynb
   output: claim:fig6-j-nontumor-no-cognition
   notes: p = 0.109 for reaction time and 0.166 for sustained attention, n = 23. With area 0.424 and 0.186. The other
-    tuning rule gives 0.015 and 0.858 in this run, not reproduced, and gave 0.112 and 0.863 in the run of the second
-    verification round, so the outcome under it is not certain. Without PAT31 p is 0.617 and 0.227. Over five seeds
-    the smallest p is 0.075, with G up to 6 it is 0.304. Of the twelve definitions of the tumor regions, two do
-    not reproduce the claim with size in voxels and five with area, all with the second atlas (smallest p 0.020).
-    The question for the authors is which regions they took as tumor. With the step of 0.1 ms p is 0.053 and 0.075,
-    close to significance.
+    tuning rule gives 0.015 and 0.858 in this run, not reproduced, and gave 0.112 and 0.863 in the runs that the
+    second and third verification rounds reviewed, so the outcome under it is not certain. Without PAT31 p is 0.617
+    and 0.227. Over five seeds the smallest p is 0.075, with G up to 6 it is 0.304. Of the twelve definitions of
+    the tumor regions, two do not reproduce the claim with size in voxels and five with area, all with the second
+    atlas (smallest p 0.020). The question for the authors is which regions they took as tumor. With the step of
+    0.1 ms p is 0.053 and 0.075, close to significance.
   deviations:
   - Assumed. The paper does not say how J_i was tuned in detail. Both readings of O1 were run. The one shown sets
     every region's mean rate to 3.06 Hz, the target of the linked C code, and aims at what the Methods say ("clamp
@@ -643,7 +646,7 @@ outcomes:
     linearly at the others; 99% of region rates are within 0.3 Hz of the target at both. The other, the published
     algorithm of Deco et al. (2014) run for up to the 10,000 rounds of TVBii_run.sh, reaches its target input current,
     but the mean rate at the optimal G is then 7.4 Hz. It gives another outcome in the run recorded here (p = 0.015)
-    and gave the same one in the run of the second verification round (p = 0.112).
+    and gave the same one in the runs that the second and third verification rounds reviewed (p = 0.112).
   - Assumed. The parcellations of the glioma patients are not deposited, so the atlas was moved into each patient's
     scan with the region centers of that patient's parcellation (centres.txt), and the interpolated masks were cut
     at 0.5. Region centers left out of the fit are predicted to 4.3 mm in the median. Other definitions of the tumor
@@ -1251,3 +1254,51 @@ verifications:
     outcome: reproduced
     reason: I agree with all 31.
     response: No change to the outcome.
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The three proposed changes of outcome and the analysis behind them, in the executed notebooks,
+    the helper modules, the claims file and the attempt record, with the paper's full text. The verifier did not
+    re-run any notebook or download the dataset. Its report is transcripts/aerts-2018/verifier-3-report.md. It agreed
+    with all three changes, and they are applied. Points not tied to one claim were answered as follows. The rule
+    to prefer 0.1 ms was written after the results were known, and the record, the README and the notebooks now
+    say so. They no longer call 0.1 ms the authors' step, but the step of the linked C code. The limits of the run
+    with 0.1 ms (one seed, a coarser grid of G, a tuning that holds its target less well) are stated with each of
+    the three outcomes, and the explanation of the missed target rate is worded as a possible one, seen in two of
+    three subjects. Basis of the outcomes. The step of 0.1 ms decides the 19 claims tested with it (fine_step.ipynb).
+    Sixteen of them have the same outcome at both steps, and their records keep the numbers and cells of the main
+    notebook. The three claims of Figure 2 and tr-simulated-fc-similar rest on 1 ms and are untested at 0.1 ms.
+    The numbers that the report found different from the outputs come from another run with the same code and seed.
+    The simulations give slightly different numbers from run to run, and the record now gives both sets for these
+    claims. No outcome of the three differs between the runs. The text on the other tuning rule in tuning_and_range.ipynb
+    now gives both runs as well. fine_step.ipynb now has a cell for each of the three claims, with the values of
+    every subject that enter the test, so that the p values can be recomputed.
+  results:
+  - claim: fig5-g-global-efficiency
+    agrees: true
+    outcome: not_reproduced
+    reason: At 0.1 ms the coefficient has p = 0.157 and r = -0.235 (fine 6). "Partially reproduced" needs the coefficient
+      to hold, and it does not. This is the best supported of the three. Against the change, the coefficient is
+      significant under all five seeds at 1 ms (seeds 4). A tuning effect cannot be excluded, so `assumed` should
+      stay.
+    response: Outcome changed to not_reproduced. The outcome now points to fine_step.ipynb. The notes give the evidence
+      on both sides, the part of CON08, and the numbers of both runs. The statement that a rank correlation is significant
+      under the other tuning rule is now limited to the run where it is. It stays marked as resting on an assumption.
+  - claim: fig3a-j-tumor-mean-trend
+    agrees: true
+    outcome: reproduced
+    reason: Yes, as a threshold result. At 0.1 ms p = 0.0654, and both patient means are above the controls (fine
+      6). The criterion calls that reproduced. The change is from just below 0.05 to just above it. `assumed` and
+      `seed_sensitive` should stay.
+    response: Outcome changed to reproduced, and called a threshold result in the notes and the notebooks. The outcome
+      now points to fine_step.ipynb. Both marks stay, and the numbers of both runs are given.
+  - claim: model-fit-tracks-sc-fc
+    agrees: true
+    outcome: not_reproduced
+    reason: At 0.1 ms r = 0.845, above the limit of 0.82 (fine 6). The criterion has no partial level. The association
+      itself holds and is stronger than the paper's. The notes and the README should say that the finding holds
+      in direction and strength, and fails only for being stronger than the paper's interval.
+    response: Outcome changed to not_reproduced. The notes, the README and the notebooks say that the finding holds
+      in direction and strength and fails only for being stronger than the paper's interval. The outcome now points
+      to fine_step.ipynb. The results that speak against the change, under the other tuning rule and with a wider
+      G, are given in the notes.
