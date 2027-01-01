@@ -26,16 +26,16 @@ and electrophysiology are not in it.
 | Restraint weakens the response, voxel-wise | Reproduced |
 | Restraint weakens the response in most regions and the DRN | Partially reproduced |
 | The weakening lasts over three scans | Partially reproduced |
-| No difference after division by the DRN response | Blocked: no measurable DRN response to divide by (read literally, not reproduced) |
-| Fluoxetine strengthens the response, voxel-wise | Reproduced |
+| No difference after division by the DRN response | Blocked: DRN response to divide by not measurable with the adopted mask, and other masks disagree (read literally, not reproduced) |
+| Fluoxetine strengthens the response, voxel-wise | Reproduced, but it depends on the seed: the peri-hippocampal part is one voxel, and none under one of five registrations |
 | Fluoxetine strengthens the response in mPFC, Cg, amygdala and striatum | Not reproduced |
 | Histology, slice and in vivo electrophysiology (12 claims) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
 
-Checks made on the data: snapshot 1.1.3 against 1.1.2, the version the paper cites, repeated recordings (by checksum and by
-motion trace), the listed light onsets against the signal of every scan, the table of sessions against the files, the
+Checks made on the data: snapshot 1.1.3 against 1.1.2, the version the paper cites, repeated recordings (by their values and by
+their motion parameters), the contrast of each scan (by its mean image), the listed light onsets against the signal of every scan, the table of sessions against the files, the
 sidecars, the position of the optic fibre against the atlas DRN in every session, and the recovery of a known displacement by the realignment. The attempt record, with the problems found,
 the reasons and the differences from the paper's method, is
 [`attempts/grandjean-2019-01.yaml`](../../attempts/grandjean-2019-01.yaml).

@@ -11,7 +11,8 @@ claims/grandjean-2019.yaml, which cite the paper's Methods and supplement):
   symmetrical reference template. Linear and non-linear transformations were estimated between the
   anatomical images and the reference template using FLIRT and FNIRT", then applied to the functional
   images. `_fit_linear` (nine parameters, by correlation) and ANTs SyN stand in for FLIRT and FNIRT.
-  The optic fibre plays no part in the fit and serves to check it (`fibre_track`). Neither draws random numbers. The scan the template starts from is arbitrary, a detail the paper does
+  The optic fibre is not given to the fit as a landmark and serves to check it (`fibre_track`), though its
+  dark track is in the images. Neither draws random numbers. The scan the template starts from is arbitrary, a detail the paper does
   not give; the notebook draws it at random and repeats the analysis from four others.
 - Regions: M4. No masks are in the dataset, so Allen CCFv3 (2017) structures with the legend's
   names are used, an assumption. `REGIONS` holds the mapping.
@@ -254,6 +255,28 @@ def warp_scans(prep, target, linear, pool):
         ok = (w > 0) & (target > 0.3)
         cc[k] = float(np.corrcoef(w[ok], target[ok])[0, 1])
     return {k: o[1] for k, o in zip(keys, out)}, {k: o[0] for k, o in zip(keys, out)}, cc
+
+
+def fit_affine_ants(job):
+    """ANTs' affine fit of a scan to a target, which `_fit_linear` replaced: kept to compare the two.
+
+    Returns the moved scan, its front-to-back scale, and its front-to-back shift at the image centre (mm).
+    """
+    x, target, seed = job
+    os.environ["ANTS_RANDOM_SEED"] = str(seed % 2**31)  # ANTs draws the points its metric is sampled at
+    r = ants.registration(_img(target), _img(x), type_of_transform="Affine")
+    tx = ants.read_transform(r["fwdtransforms"][0])
+    m, centre = tx.parameters[:9].reshape(3, 3), tx.fixed_parameters
+    shift = m @ (IMAGE_CENTRE - centre) + tx.parameters[9:] + centre - IMAGE_CENTRE
+    for f in set(r["fwdtransforms"] + r["invtransforms"]):
+        os.remove(f)
+    return r["warpedmovout"].numpy(), float(np.linalg.norm(m, axis=0)[1]), float(shift[1])
+
+
+def mirror_mean(t, seed):
+    """Mean of a template and its mirror image after a rigid fit by ANTs, as the first version made it."""
+    os.environ["ANTS_RANDOM_SEED"] = str(seed % 2**31)
+    return (t + ants.registration(_img(t), _img(t[::-1]), type_of_transform="Rigid")["warpedmovout"].numpy()) / 2
 
 
 def fibre_track(warped, slices=range(4)):
