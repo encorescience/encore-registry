@@ -1,0 +1,1450 @@
+schema_version: 3
+id: eichert-2020-01
+datasets:
+- archive: openneuro
+  id: ds002634
+  version: 3.0.0
+  doi: 10.18112/openneuro.ds002634.v3.0.0
+  relation: primary
+paper: doi:10.1093/cercor/bhaa182
+date: 2026-12-31
+entry: eichert-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52914564455
+inputs:
+- what: Method details the paper does not give (count maps, individual maxima, reliability, values at
+    maxima, mixed model, breathing traces), read from the paper's code. No numbers are taken from it.
+  source: https://git.fmrib.ox.ac.uk/neichert/project_larynx at commit 844974f
+- what: Template and atlases (MNI152NLin6Asym T1w and brain mask, fsaverage and fs_LR surfaces and spheres,
+    Destrieux, Harvard-Oxford and Diedrichsen cerebellar atlas), used to name regions.
+  source: https://www.templateflow.org, S3 objects read by the version ids listed in larynx.py
+- what: FreeSurfer's Brodmann area labels 3a, 3b, 4a and 4p on fsaverage, used in fig4b-thickness-pattern
+    to tell the banks of the central sulcus apart.
+  source: https://github.com/mne-tools/mne-data, release fsaverage-1.1, fsaverage-root.zip (md5 edad902f15196bdd0c98521e657f41b6)
+outcomes:
+- claim: audio-compliance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim is scored by listening to the audio recorded in each block. The snapshot has no audio
+    file, and the authors' code repository holds the scoring script without recordings or scores. The
+    breathing belt recordings that are deposited do not show whether a subject vocalized.
+- claim: fig1c-four-breathing-cycles
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig1c-four-breathing-cycles
+  notes: The group mean trace has four peaks within the first 22 s in all eight conditions, near 2, 7.5,
+    13 and 18.5 s. By subject, 15 to 20 of 20 traces per condition have exactly four peaks.
+  deviations:
+  - A peak needs a prominence of a tenth of the trace's range, a standard choice; the paper counts by
+    eye.
+- claim: fig1c-breathing-shape
+  outcome: not_reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig1c-breathing-shape
+  notes: Vowel production is not the most gradual condition of the localizer under either reading. Its
+    steepest fall is 0.567 per s, against 0.502 (tongue), 0.549 (lip) and 0.665 (breathing only), and
+    its fall lasts 3.67 s against 3.73 s for the tongue. The second difference holds under (a) only. All
+    four syllable conditions fall less steeply than the localizer mean (0.474 to 0.536 against 0.571),
+    but under (b) covert speech falls faster (3.43 s against 3.52 s). When each fall is divided by its
+    own height, both differences hold (vowel 0.595, others 0.605 to 0.692), so what the paper saw may
+    be the shape relative to its amplitude. Giving sub-06 the common block order, as the authors' code
+    does, changes no comparison with the localizer mean. Neither difference holds under both readings,
+    which the criterion asks for, so the claim is not partially reproduced either.
+  deviations:
+  - The paper judged the traces by eye. The two measures are those of the criterion; the amplitude-relative
+    one is a variant chosen here.
+  - sub-06's own block order is used in the syllable task; the authors' code applies one order to every
+    subject.
+- claim: fig2a-vocalization-two-regions
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig2a-vocalization-two-regions
+  notes: In the authors' map both hemispheres have a suprathreshold dorsal peak (z 4.14 left, 3.89 right)
+    and a more anterior ventral peak (4.86 and 4.58) in different clusters, with the peaks nearest the
+    printed coordinates (reading b). With the highest voxel of the strip (reading a) the claim would be
+    partially reproduced, as the right dorsal maximum is on the precentral gyrus at (54, 8, 48) and the
+    ventral one is not anterior to it. From the raw BOLD alone, the gamma response gives the same two
+    outcomes, and the double gamma gives partially reproduced under both readings, because the left peaks
+    join. Reading (b) starts from the printed value and so favours a match. The question is put to the
+    authors in the findings.
+  deviations:
+  - The outcome is read from the group map the authors deposited (their FEAT and FLAME output); this entry's
+    re-analysis from the raw BOLD replaces FSL by Python code and ANTs and is shown beside it.
+  - Assumed that a printed maximum is the local maximum nearest the printed coordinate (reading O2 b),
+    because the paper reports a dorsal and a ventral peak within one strip and does not say how it bounded
+    the search. The highest voxel of the strip (reading a) is shown too.
+  - The paper names no haemodynamic response. FEAT's default gamma with temporal derivative is the main
+    analysis and a double gamma is the second reading (O1).
+  - Regions are Destrieux labels carried to MNI space from the fs_LR average surface, a standard substitute
+    for the FreeSurfer volume.
+  assumed: true
+- claim: tables1-vocalization-peaks
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:tables1-vocalization-peaks
+  measured:
+  - -40
+  - -14
+  - 38
+  - 42
+  - -12
+  - 38
+  - -58
+  - -2
+  - 18
+  - 58
+  - -4
+  - 16
+  notes: Under reading (b) the maxima are at (-40, -14, 38), (42, -12, 38), (-58, -2, 18) and (58, -4,
+    16), all within 5 mm on every axis, and all four are within tolerance in both re-analyses from the
+    raw BOLD too. Under reading (a), the highest voxel of the strip, 3 of 4 match in the authors' map
+    and 2 of 4 in each re-analysis, which would be partially reproduced. Limiting the dorsal search to
+    the central sulcus, where the Results place the region, gives 4 of 4 in the authors' map, but in the
+    re-analyses the right dorsal maximum is then 7 mm off. Reading (b) starts from the printed value and
+    so favours a match. The question is put to the authors in the findings.
+  deviations:
+  - The outcome is read from the group map the authors deposited (their FEAT and FLAME output); this entry's
+    re-analysis from the raw BOLD replaces FSL by Python code and ANTs and is shown beside it.
+  - Assumed that a printed maximum is the local maximum nearest the printed coordinate (reading O2 b),
+    because the paper reports a dorsal and a ventral peak within one strip and does not say how it bounded
+    the search. The highest voxel of the strip (reading a) is shown too.
+  assumed: true
+- claim: fig2a-vocalization-auditory
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig2a-vocalization-auditory
+  notes: The superior temporal gyrus holds 589 voxels above z 3.5 on the left and 958 on the right (highest
+    z 5.68 and 6.81). The raw BOLD alone gives the same outcome, with about 620 and 750 voxels (gamma)
+    and 690 and 810 (double gamma).
+  deviations:
+  - The outcome is read from the group map the authors deposited (their FEAT and FLAME output); this entry's
+    re-analysis from the raw BOLD replaces FSL by Python code and ANTs and is shown beside it.
+  - Regions are Destrieux labels carried to MNI space from the fs_LR average surface, a standard substitute
+    for the FreeSurfer volume.
+- claim: fig2a-articulation-midportion
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig2a-articulation-midportion
+  measured:
+  - -50
+  - -12
+  - 32
+  - 54
+  - -2
+  - 32
+  notes: The maxima of the authors' map are at (-50, -12, 32) and (54, -2, 32), z 6.45 and 6.83, exactly
+    as printed, under both readings. The raw BOLD alone gives the same outcome, with maxima within 5 mm
+    on every axis under both readings and responses.
+  deviations:
+  - The outcome is read from the group map the authors deposited (their FEAT and FLAME output); this entry's
+    re-analysis from the raw BOLD replaces FSL by Python code and ANTs and is shown beside it.
+  - Regions are Destrieux labels carried to MNI space from the fs_LR average surface, a standard substitute
+    for the FreeSurfer volume.
+- claim: fig2b-articulation-overlap
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig2b-articulation-overlap
+  measured: 19
+  notes: The highest count in the central sulcus is 19 subjects, on the left at (-50, -12, 28); the right
+    reaches 16. The raw BOLD alone gives the same outcome, 19 and 15 with either response function.
+  deviations:
+  - The outcome is read from the authors' deposited count map on the 32k fs_LR mesh; the counts from the
+    raw BOLD, made with substitutes for FSL, are shown beside it.
+  - The counts from the raw BOLD take the native vertex nearest in MNI space, as the FreeSurfer registration
+    is not deposited, and apply the threshold after projection, the code's order.
+- claim: fig2b-vocalization-count-map
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig2b-vocalization-count-map
+  notes: In both hemispheres the deposited count map has a dorsal and a ventral cluster above n = 4 that
+    do not touch (maxima 9 and 8 left, 10 and 10 right). The vocalization maximum is 9 and 10 against
+    19 and 16 for articulation. The median activated area, from the raw BOLD, is 134 against 610 mm2 on
+    the left and 145 against 477 mm2 on the right; it is smaller for vocalization in 17 and 15 of 20 subjects.
+    The raw BOLD alone gives the same outcome with either response function.
+  deviations:
+  - The outcome is read from the authors' deposited count map on the 32k fs_LR mesh; the counts from the
+    raw BOLD, made with substitutes for FSL, are shown beside it.
+  - The areas come from the raw BOLD re-analysis, as no individual z map is deposited.
+  - First-level and individual analyses use Python and ANTs in place of FSL (own motion correction, FILM-style
+    prewhitening, boundary-based registration to the deposited surfaces, SyN in place of FNIRT), as FSL
+    cannot be installed in a locked environment from PyPI.
+  - The paper names no haemodynamic response. FEAT's default gamma with temporal derivative is the main
+    analysis and a double gamma is the second reading (O1).
+  - The counts from the raw BOLD take the native vertex nearest in MNI space, as the FreeSurfer registration
+    is not deposited, and apply the threshold after projection, the code's order.
+- claim: fig3a-lip-tongue-somatotopy
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig3a-lip-tongue-somatotopy
+  notes: The tongue maximum is lower than the lip maximum in both hemispheres (z 28 against 40 left, 30
+    against 36 right), under both readings. The raw BOLD alone gives the same outcome in every case.
+  deviations:
+  - The outcome is read from the group map the authors deposited (their FEAT and FLAME output); this entry's
+    re-analysis from the raw BOLD replaces FSL by Python code and ANTs and is shown beside it.
+  - Regions are Destrieux labels carried to MNI space from the fs_LR average surface, a standard substitute
+    for the FreeSurfer volume.
+- claim: tables1-lip-tongue-peaks
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:tables1-lip-tongue-peaks
+  measured:
+  - -46
+  - -12
+  - 40
+  - 50
+  - -8
+  - 36
+  - -50
+  - -10
+  - 28
+  - 56
+  - -4
+  - 30
+  notes: The maxima are at (-46, -12, 40) and (50, -8, 36) for the lips and (-50, -10, 28) and (56, -4,
+    30) for the tongue, all within tolerance under both readings. From the raw BOLD alone the outcome
+    is the same except with the gamma response and the highest voxel of the strip (reading a), where the
+    left tongue maximum is 6 mm too high and 3 of 4 match, which would be partially reproduced.
+  deviations:
+  - The outcome is read from the group map the authors deposited (their FEAT and FLAME output); this entry's
+    re-analysis from the raw BOLD replaces FSL by Python code and ANTs and is shown beside it.
+  - Regions are Destrieux labels carried to MNI space from the fs_LR average surface, a standard substitute
+    for the FreeSurfer volume.
+- claim: tables1-hand-peak
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The hand localizer (the Judgement task, 9 min) has no BOLD run, events file or group map in the
+    snapshot; only its pulse train in the Biopac files and the individual hand peak patches are there.
+    A group maximum cannot be made from the patches.
+- claim: fig3a-tongue-overlaps-articulation
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig3a-tongue-overlaps-articulation
+  notes: In the strip the two maps share 1291 voxels on the left and 1013 on the right (Dice 0.74 and
+    0.73), and each maximum is suprathreshold in the other map (z 5.34 to 6.55). The raw BOLD alone gives
+    the same outcome.
+  deviations:
+  - The outcome is read from the group map the authors deposited (their FEAT and FLAME output); this entry's
+    re-analysis from the raw BOLD replaces FSL by Python code and ANTs and is shown beside it.
+  - Regions are Destrieux labels carried to MNI space from the fs_LR average surface, a standard substitute
+    for the FreeSurfer volume.
+- claim: fig3a-vowel-regions
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig3a-vowel-regions
+  notes: In both hemispheres vowel production has voxels above z 3.5 in the dorsal central sulcus (139
+    left, 41 right), the dorsal precentral gyrus (36, 87), the ventral precentral or subcentral gyrus
+    (65, 139) and the superior temporal gyrus (699, 764). The raw BOLD alone gives the same outcome with
+    either response function.
+  deviations:
+  - The outcome is read from the group map the authors deposited (their FEAT and FLAME output); this entry's
+    re-analysis from the raw BOLD replaces FSL by Python code and ANTs and is shown beside it.
+  - Regions are Destrieux labels carried to MNI space from the fs_LR average surface, a standard substitute
+    for the FreeSurfer volume.
+- claim: fig3a-vowel-connected
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig3a-vowel-connected
+  notes: In the authors' map the dorsal and ventral vowel peaks are in one cluster in both hemispheres
+    (reading a of the criterion, so b as well), whichever way the peaks are found, and the ventral central
+    sulcus holds 130 and 67 voxels above z 3.5. The raw BOLD alone gives the same outcome, except with
+    the double gamma response and the highest voxel of the strip, where the peaks are in different clusters
+    in both hemispheres and the claim would not be reproduced.
+  deviations:
+  - The outcome is read from the group map the authors deposited (their FEAT and FLAME output); this entry's
+    re-analysis from the raw BOLD replaces FSL by Python code and ANTs and is shown beside it.
+  - Regions are Destrieux labels carried to MNI space from the fs_LR average surface, a standard substitute
+    for the FreeSurfer volume.
+- claim: tables1-vowel-peaks
+  outcome: partially_reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:tables1-vowel-peaks
+  measured:
+  - -42
+  - -16
+  - 40
+  - 50
+  - -6
+  - 40
+  - -52
+  - -6
+  - 26
+  - 58
+  - -4
+  - 18
+  notes: Under reading (b) three of four maxima are within tolerance. The nearest local maximum on the
+    left ventral side is at (-52, -6, 26), 9.4 mm from the printed (-58, -2, 20), where the authors' own
+    map has z 4.74 and no maximum. Under reading (a), the highest voxel of the strip, only the left dorsal
+    maximum matches and three of four are within 10 mm, which would be not reproduced. From the raw BOLD
+    alone, reading (b) gives 4 of 4 with the gamma response and 3 of 4 with the double gamma, and reading
+    (a) 1 of 4 with each. Reading (b) starts from the printed value and so favours a match. The question
+    is put to the authors in the findings.
+  deviations:
+  - The outcome is read from the group map the authors deposited (their FEAT and FLAME output); this entry's
+    re-analysis from the raw BOLD replaces FSL by Python code and ANTs and is shown beside it.
+  - Assumed that a printed maximum is the local maximum nearest the printed coordinate (reading O2 b),
+    because the paper reports a dorsal and a ventral peak within one strip and does not say how it bounded
+    the search. The highest voxel of the strip (reading a) is shown too.
+  assumed: true
+- claim: fig3b-tongue-lip-overlap
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig3b-tongue-lip-overlap
+  measured:
+  - 20
+  - 15
+  notes: The tongue map reaches 20 subjects in both hemispheres and the lip map 15 on the right and 14
+    on the left. The raw BOLD alone gives the same outcome, 19 and 15 with the gamma response and 18 and
+    13 with the double gamma.
+  deviations:
+  - The outcome is read from the authors' deposited count map on the 32k fs_LR mesh; the counts from the
+    raw BOLD, made with substitutes for FSL, are shown beside it.
+  - The counts from the raw BOLD take the native vertex nearest in MNI space, as the FreeSurfer registration
+    is not deposited, and apply the threshold after projection, the code's order.
+- claim: fig3b-vowel-count-map
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig3b-vowel-count-map
+  measured: 10
+  notes: In the authors' count map the dorsal and ventral clusters are present and separate in both hemispheres,
+    and the maximum over the strip is 10 subjects (paper 11), in the right dorsal region at (55, -4, 44).
+    The left reaches 9. The raw BOLD alone does not support this as well. With the gamma response the
+    clusters are separate, but the maximum is 9 on the left ventral side and the right dorsal region reaches
+    7, which would be partially reproduced. With the double gamma the right ventral region has no vertex
+    above n = 4, which would be not reproduced. The outcome therefore shows that the paper matches its
+    own count map.
+  deviations:
+  - The outcome is read from the authors' deposited count map on the 32k fs_LR mesh; the counts from the
+    raw BOLD, made with substitutes for FSL, are shown beside it.
+  - The counts from the raw BOLD take the native vertex nearest in MNI space, as the FreeSurfer registration
+    is not deposited, and apply the threshold after projection, the code's order.
+- claim: figs1-breathing-dorsal-gyral
+  outcome: partially_reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:figs1-breathing-dorsal-gyral
+  measured:
+  - 46
+  - 4
+  - 50
+  notes: By subject counts (reading b) both contrasts activate the right dorsal precentral gyrus, with
+    either response function. Breathing only reaches 8 or 9 subjects and covert speech 8 or 5. The breathing
+    maximum is not within 5 mm of (55, 0, 43); it lies at about (46, 4, 50), with the ties settled by
+    the group z. In the group map (reading a) breathing stays below z 3.5. Its maximum is z 2.6 at (50,
+    0, 44), within tolerance, with the gamma response, and z 3.49 at (48, 0, 44), 7 mm off on x, with
+    the double gamma. The second value is too close to 3.5 to call the region inactive, but its place
+    is outside the tolerance, so passing the threshold would not change the outcome. Covert speech passes
+    3.5 (z 4.47 and 4.63).
+  deviations:
+  - No map against rest is deposited, so the test rests on the re-analysis from raw BOLD.
+  - First-level and individual analyses use Python and ANTs in place of FSL (own motion correction, FILM-style
+    prewhitening, boundary-based registration to the deposited surfaces, SyN in place of FNIRT), as FSL
+    cannot be installed in a locked environment from PyPI.
+  - The paper names no haemodynamic response. FEAT's default gamma with temporal derivative is the main
+    analysis and a double gamma is the second reading (O1).
+  - Regions are Destrieux labels carried to MNI space from the fs_LR average surface, a standard substitute
+    for the FreeSurfer volume.
+  - The counts from the raw BOLD take the native vertex nearest in MNI space, as the FreeSurfer registration
+    is not deposited, and apply the threshold after projection, the code's order.
+- claim: figs1-vowel-gyral-is-breathing
+  outcome: not_reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:figs1-vowel-gyral-is-breathing
+  measured:
+  - 45
+  - -11
+  - 40
+  notes: The gyral activity does not go away when vowel production is compared with breathing only. In
+    the group maps it is higher then than against rest (z 4.49 against 3.82 with the gamma response, 4.33
+    against 3.81 with the double gamma), the authors' deposited map has z 4.60 there, and their count
+    map reaches 10 subjects on the gyrus and 9 in the sulcus. In the counts from the raw BOLD the gyrus
+    reaches 7 subjects in both contrasts, over fewer vertices against breathing only (31 against 42).
+    With the double gamma the count falls from 7 to 5 and the extent from 24 to 5 vertices, still above
+    threshold, which would make the claim partially reproduced by the counts. In the group map the gyral
+    activity is not weaker with either response function. The criterion does not say how to combine the
+    two readings or whether weaker means height or extent. A sulcal count maximum within tolerance is
+    there, at (45, -11, 40). This agrees with the paper's own Results and Table S1, which report the gyral
+    peak for this contrast, and not with its Discussion. The findings ask the authors about the response
+    function (finding 15) and record the contradiction between the Results and the Discussion as an inconsistency
+    of the paper (finding 10).
+  deviations:
+  - Assumed FEAT's default gamma response with temporal derivative, the default of the software the paper
+    names; it and the double gamma fit the authors' deposited maps equally well (r 0.89 to 0.94 for both).
+    With the double gamma the outcome would be partially reproduced by the subject counts only (7 to 5);
+    in the group map the activity is higher against breathing only with the double gamma too (4.33 against
+    3.81).
+  - Assumed that weaker means a lower maximum (z or count). By the number of vertices above n = 4 the
+    activity is smaller against breathing only (42 to 31, and 24 to 5 with the double gamma).
+  - No map against rest is deposited, so that contrast rests on the re-analysis from raw BOLD.
+  - First-level and individual analyses use Python and ANTs in place of FSL (own motion correction, FILM-style
+    prewhitening, boundary-based registration to the deposited surfaces, SyN in place of FNIRT), as FSL
+    cannot be installed in a locked environment from PyPI.
+  - Regions are Destrieux labels carried to MNI space from the fs_LR average surface, a standard substitute
+    for the FreeSurfer volume.
+  - The counts from the raw BOLD take the native vertex nearest in MNI space, as the FreeSurfer registration
+    is not deposited, and apply the threshold after projection, the code's order.
+  assumed: true
+- claim: figs2-sma-larynx
+  outcome: partially_reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:figs2-sma-larynx
+  measured:
+  - 6
+  - 66
+  - 4
+  - 64
+  notes: Both maxima are within tolerance, (2, 6, 66) for vocalization and (0, 4, 64) for the vowel, and
+    both are anterior and dorsal to the lip (-4, -2, 58) and tongue (-6, 0, 54) maxima. Vocalization has
+    one cluster at z > 2. The vowel has one of 113 voxels and a second of a single voxel at (-6, -6, 68),
+    z 3.54. That voxel is a cluster of its own in the whole map as well, so it is not made by cutting
+    the map at the edge of the label, and the criterion's single cluster fails by one voxel. From the
+    raw BOLD alone the gamma response meets the criterion in full, and the double gamma puts the vowel
+    maximum 6 mm too high, which is partially reproduced. The legend of Figure S2 gives maxima in the
+    left hemisphere. At or left of the midline the vocalization maximum is at (0, 6, 64), z 2.48, also
+    within tolerance; strictly left of it nothing passes z 2.
+  deviations:
+  - The outcome is read from the group map the authors deposited (their FEAT and FLAME output); this entry's
+    re-analysis from the raw BOLD replaces FSL by Python code and ANTs and is shown beside it.
+  - The SMA is the Harvard-Oxford supplementary motor label, a standard choice named in the criterion.
+  - The maxima are searched on both sides of the midline, where the legend of Figure S2 gives those of
+    the left hemisphere. The maximum at or left of the midline is shown beside them and is within tolerance
+    too.
+- claim: figs2-cerebellum-larynx
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:figs2-cerebellum-larynx
+  measured:
+  - -16
+  - -24
+  - -16
+  - -24
+  notes: In the authors' maps both contrasts have local maxima exactly at the four printed places, all
+    in left lobule VI, and the lip and tongue maxima (z -20) lie between them. The two maxima are in one
+    cluster in every case, so the claim holds under reading (b) and not (a). The raw BOLD alone gives
+    partially reproduced with either response function. All four maxima are within tolerance, but the
+    tongue maximum, and with the double gamma the lip maximum too, is level with the dorsal larynx maximum
+    (z -18) and not below it. The question is put to the authors in the findings.
+  deviations:
+  - The outcome is read from the group map the authors deposited (their FEAT and FLAME output); this entry's
+    re-analysis from the raw BOLD replaces FSL by Python code and ANTs and is shown beside it.
+  - Assumed that two representations means two local maxima in one cluster (reading b), because the authors'
+    own maps have one cluster at the paper's threshold, so separate clusters cannot be what was meant.
+  - The left cerebellum is taken from the Diedrichsen atlas.
+  assumed: true
+- claim: fig4a-ventral-larynx-variable
+  outcome: partially_reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig4a-ventral-larynx-variable
+  notes: By geodesic distance to the most central subject the left ventral larynx has the largest spread,
+    14.1 mm, before the left lip at 13.0 mm. This uses the authors' distances in the FreeSurfer registration.
+    By distance to the centroid in MNI space the left hand is a little larger (7.90 against 7.84 mm).
+    On the right the lip has the largest geodesic spread, 11.4 against 10.6 mm. The criterion asks for
+    a central vertex on an average midthickness surface. The peaks can only be carried there through MNI
+    space, and then the left hand is largest (11.2 mm), before the left lip (11.1 mm) and the right lip
+    (9.7 mm), and the left ventral larynx is fourth (9.6 mm). The outcome would still be partially reproduced,
+    as the ventral larynx has the largest spread on the right by distance in MNI space.
+  deviations:
+  - The subjects' registration spheres are not deposited, so reading (a) uses the authors' deposited table
+    of geodesic distances between subjects' maxima, with the subject nearest all others as the central
+    vertex.
+  - The version on an average midthickness surface, which the criterion describes, needs the peaks carried
+    over through MNI space and is shown as a variant; the outcome is the same.
+- claim: maxima-below-threshold
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:maxima-below-threshold
+  notes: The larynx maximum is below the corrected threshold in 6 and 4 subjects dorsally (left, right)
+    and 5 and 3 ventrally, against 6, 5, 5 and 4 in the paper. With the double gamma the counts are 8,
+    5, 6 and 3, also within tolerance. These use the authors' own sulcal labels. With the Destrieux central
+    sulcus the Methods name the counts are 7, 4, 5 and 3, and 8, 5, 6 and 3, which gives the same outcome.
+    With the authors' labels no lip or tongue maximum is below threshold with the gamma response, and
+    2 right lip and 1 right tongue maxima are with the double gamma. With the Destrieux sulcus 1 left
+    lip, 1 right lip and 1 right tongue maxima are with the gamma response, and 1 left lip, 2 right lip
+    and 1 tongue maximum on each side with the double gamma. The hand is not tested, as its task is not
+    deposited.
+  deviations:
+  - The left hand count is not tested; the hand localizer is not in the dataset.
+  - The values are counts from this entry's individual z maps, as none is deposited.
+  - First-level and individual analyses use Python and ANTs in place of FSL (own motion correction, FILM-style
+    prewhitening, boundary-based registration to the deposited surfaces, SyN in place of FNIRT), as FSL
+    cannot be installed in a locked environment from PyPI.
+  - The paper names no haemodynamic response. FEAT's default gamma with temporal derivative is the main
+    analysis and a double gamma is the second reading (O1).
+  - The central sulcus is the authors' deposited sulcal label (cs_1 to cs_5), where the Methods name the
+    Destrieux atlas; the Destrieux sulcus is run as a variant and gives the same outcome. The authors'
+    ventral ROIs and dorsal mask are used.
+- claim: reliability-across-tasks
+  outcome: partially_reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:reliability-across-tasks
+  notes: Three of six medians are below 10 mm, dorsal larynx right 5.1, tongue left 8.5 and right 6.7.
+    Dorsal larynx left is 17.6, ventral larynx left 12.0 and right 10.2 mm. The number is also three with
+    the double gamma, and four (gamma) or three with the Destrieux sulcus the Methods name. Without the
+    subjects whose maximum here is more than 10 mm from the authors', the ventral medians fall to 7.7
+    (left) and 5.5 mm (right), and with only the maxima above the corrected threshold to 8.7 and 7.2 mm.
+    Starting from the authors' own task 1 maximum lowers the left one to 6.1 mm but raises the right one
+    to 14.1 mm (7.8 and 15.1 mm with the double gamma). So displaced maxima account for the left ventral
+    median, and for the right one the checks disagree. The left dorsal larynx stays above 10 mm in all
+    three checks (17.7, 14.7 and 18.4 mm), so the outcome would be partially reproduced in each.
+  deviations:
+  - The maxima come from this entry's individual z maps, as only one set of peaks is deposited and not
+    one per task.
+  - First-level and individual analyses use Python and ANTs in place of FSL (own motion correction, FILM-style
+    prewhitening, boundary-based registration to the deposited surfaces, SyN in place of FNIRT), as FSL
+    cannot be installed in a locked environment from PyPI.
+  - The paper names no haemodynamic response. FEAT's default gamma with temporal derivative is the main
+    analysis and a double gamma is the second reading (O1).
+  - The central sulcus is the authors' deposited sulcal label (cs_1 to cs_5), where the Methods name the
+    Destrieux atlas; the Destrieux sulcus is run as a variant and gives the same outcome. The authors'
+    ventral ROIs and dorsal mask are used.
+- claim: fig4c-myelin-maps
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig4c-myelin-maps
+  notes: In all four maps and both hemispheres the central sulcus, precentral and postcentral gyri are
+    higher than the rest of cortex, taken together and one by one (for example T1w/T2w 0.304 against 0.276
+    left, MT 0.939 against 0.846 right).
+  deviations:
+  - The authors' deposited group average maps are used as they are.
+- claim: fig4c-boundary-more-ventral-right
+  outcome: partially_reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig4c-boundary-more-ventral-right
+  notes: By the steepest gradient the right boundary is lower in 4 of 5 maps (MT 23 against 25 mm, R1
+    21 against 27, R2* 9 against 17, thickness 21 against 29) and higher in T1w/T2w (17 against 7 mm).
+    By the half-way value it is lower in 2 of 5. The outcome depends on settings chosen here. Of 144 combinations
+    of window width, labels, step, smoothing and upper limit, 99 give partially reproduced and 45 not
+    reproduced, and none reproduced. The 95% width adopted here gives partially reproduced in 22 of its
+    24, more often than any other width. With the window widened from the central 95% of the subcentral
+    label to 97.5% or all of it, and nothing else changed, only 2 of 5 maps agree under each reading.
+    Only R1 has the right boundary lower under (a) in every combination. The question is put to the authors
+    in the findings.
+  deviations:
+  - The paper places the boundary by eye. Assumed a profile along MNI z in 2 mm steps over the central
+    95% of the subcentral label's extent from front to back, with the opercular labels below it, the steepest
+    gradient searched below z = 32, and the precentral gyrus left out for thickness. The criterion names
+    the two measures and not these settings. They can change the outcome, so the notebook runs 144 combinations
+    of them.
+  assumed: true
+- claim: fig4b-thickness-pattern
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig4b-thickness-pattern
+  notes: The posterior bank (areas 3a and 3b) averages 2.08 mm on the left and 1.96 mm on the right, against
+    2.75 and 2.74 mm on the anterior bank (4a and 4p) and 2.78 and 2.84 mm on the precentral gyrus.
+  deviations:
+  - The banks are told apart by FreeSurfer's Brodmann area labels on fsaverage, an input from outside
+    the dataset.
+- claim: fig5a-ventral-larynx-lower-myelin
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig5a-ventral-larynx-lower-myelin
+  notes: The effect of ROI has F = 53.4, p = 2e-30 (paper F = 60.69). The ventral larynx is lower than
+    each other ROI (0.72 to 1.08 z, adjusted p below 1e-8 in every variant). The authors' own z-scores
+    through the same model give F = 60.6.
+  deviations:
+  - The mixed model is fitted by REML with Satterthwaite degrees of freedom in Python in place of lmerTest
+    and emmeans.
+  - The subject the paper excludes for motion blur is taken to be sub-16, the only one with no rows in
+    the authors' value table; the code calls it 19.
+  - The denominator degrees of freedom are 558 (Satterthwaite) on 608 rows, where the paper prints 600.
+- claim: fig5a-dorsal-larynx-like-articulators
+  outcome: not_reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig5a-dorsal-larynx-like-articulators
+  notes: The dorsal larynx is higher than the lip, by 0.36 z with adjusted p = 0.0006. The dorsal larynx
+    and tongue (p = 0.46) and the lip and tongue (p = 0.07) do not differ. The authors' own deposited
+    z-scores give the same, 0.34 z with p = 0.0008, so the difference is not due to this entry's values.
+    Every variant has the dorsal larynx above the lip (p 0.0006 to 0.0031).
+  deviations:
+  - The mixed model is fitted by REML with Satterthwaite degrees of freedom in Python in place of lmerTest
+    and emmeans.
+  - The subject the paper excludes for motion blur is taken to be sub-16, the only one with no rows in
+    the authors' value table; the code calls it 19.
+- claim: fig5a-right-hemisphere-higher
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig5a-right-hemisphere-higher
+  notes: The effect of hemisphere has F = 37.9, p = 1.4e-09 (paper F = 43.54), with the right 0.41 z higher.
+    The authors' z-scores give F = 44.6. The effect comes from R1, MT and R2*; T1w/T2w is slightly lower
+    on the right (-0.08 against 0.03 z).
+  deviations:
+  - The mixed model is fitted by REML with Satterthwaite degrees of freedom in Python in place of lmerTest
+    and emmeans.
+  - The subject the paper excludes for motion blur is taken to be sub-16, the only one with no rows in
+    the authors' value table; the code calls it 19.
+- claim: fig5a-roi-hemisphere-interaction
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig5a-roi-hemisphere-interaction
+  notes: The interaction has F = 5.28, p = 0.0014 (paper F = 3.93, p = 0.009; the authors' z-scores give
+    F = 3.91, p = 0.0088). The ventral larynx is 1.14 z below the mean of the other three on the right
+    and 0.70 z on the left.
+  deviations:
+  - The mixed model is fitted by REML with Satterthwaite degrees of freedom in Python in place of lmerTest
+    and emmeans.
+  - The subject the paper excludes for motion blur is taken to be sub-16, the only one with no rows in
+    the authors' value table; the code calls it 19.
+- claim: fig5b-thickness-variability
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig5b-thickness-variability
+  notes: The standard deviation over the 19 subjects is lower on the right for the dorsal larynx (0.44
+    against 0.62 mm), lip (0.49 against 0.74) and tongue (0.49 against 0.60), and for the three together
+    (0.46 against 0.66). The left hand has 0.59 mm.
+  deviations:
+  - The subject the paper excludes for motion blur is taken to be sub-16, the only one with no rows in
+    the authors' value table; the code calls it 19.
+  - The standard deviation is a standard choice named in the criterion; the paper gives no measure.
+- claim: fig5b-ventral-larynx-thinner
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig5b-ventral-larynx-thinner
+  notes: The effect of ROI is F = 2.53, p = 0.0608 on 128 maxima, and the ventral larynx is the thinnest
+    ROI (2.61 mm against 2.74 to 2.82), with p = 0.068 against the tongue. These match the printed F =
+    2.53, p < 0.061 and p < 0.068. The other two comparisons with the ventral larynx have p = 0.14 and
+    0.46. Dropping sub-19 in place of sub-16 gives F = 3.74, p = 0.013, which supports sub-16 as the excluded
+    subject.
+  deviations:
+  - The mixed model is fitted by REML with Satterthwaite degrees of freedom in Python in place of lmerTest
+    and emmeans.
+  - The subject the paper excludes for motion blur is taken to be sub-16, the only one with no rows in
+    the authors' value table; the code calls it 19.
+- claim: fig5b-thickness-no-hemisphere-effect
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig5b-thickness-no-hemisphere-effect
+  notes: The effect of hemisphere is F = 0.81, p = 0.37, with the right 0.06 mm thinner.
+  deviations:
+  - The mixed model is fitted by REML with Satterthwaite degrees of freedom in Python in place of lmerTest
+    and emmeans.
+  - The subject the paper excludes for motion blur is taken to be sub-16, the only one with no rows in
+    the authors' value table; the code calls it 19.
+- claim: clean-ventral-larynx-lower-myelin
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:clean-ventral-larynx-lower-myelin
+  notes: After the maxima thinner than 2 mm are removed the effect of ROI is F = 64.6, up from 53.4 (paper
+    73.62 and 60.69), and the ventral larynx is lower than each other ROI (0.90 to 1.21 z, adjusted p
+    below 0.0001). The authors' z-scores give F = 73.4.
+  deviations:
+  - The mixed model is fitted by REML with Satterthwaite degrees of freedom in Python in place of lmerTest
+    and emmeans.
+  - The subject the paper excludes for motion blur is taken to be sub-16, the only one with no rows in
+    the authors' value table; the code calls it 19.
+- claim: clean-right-hemisphere-higher
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:clean-right-hemisphere-higher
+  notes: The effect of hemisphere is F = 17.1, p = 4e-05, with the right 0.29 z higher (paper F = 20.81;
+    the authors' z-scores give 21.3). It is weaker than before exclusion, in the paper's numbers too,
+    although the text calls it stronger.
+  deviations:
+  - The mixed model is fitted by REML with Satterthwaite degrees of freedom in Python in place of lmerTest
+    and emmeans.
+  - The subject the paper excludes for motion blur is taken to be sub-16, the only one with no rows in
+    the authors' value table; the code calls it 19.
+- claim: clean-no-interaction
+  outcome: not_reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:clean-no-interaction
+  notes: The interaction is still significant with the values the Methods describe, the mean of each deposited
+    map in the deposited patch, F = 3.21, p = 0.023 (paper F = 2.26, p = 0.08). The result depends on
+    the source of the values. The authors' own z-scores give F = 2.23, p = 0.083, as printed, and the
+    value at the central vertex of each patch gives p = 0.063. Dropping sub-19, the number the authors'
+    code gives, in place of sub-16 gives p = 0.064, so the choice of the excluded subject decides the
+    outcome as well. A likely cause of the difference from the authors' values was found, but how they
+    made them is not shown. The same maxima are kept in both, and the one missing row does not matter.
+    Weighting each map by a Gaussian around the centre of the patch, which is what a smoothed maximum
+    does, raises the correlation with the authors' table from 0.993 to 0.998 at a sigma of 2.2 mm, and
+    the interaction then has p = 0.067. At 2.4 mm the F values are close to all six the paper prints.
+    This suggests weighted values in place of the plain mean in the patch, and part of the gap remains.
+    The width was fitted to the authors' table, so it does not decide the outcome. A few maxima are enough
+    to change the result. Leaving out one at a time gives p 0.0085 to 0.0635, and 0.05 or more in 2 of
+    128 (the left lip of sub-01, p = 0.063, and the left dorsal larynx of sub-15, p = 0.050). Giving 10
+    of the 128 maxima, those that differ most, the authors' values moves p from 0.024 to 0.067. The interaction
+    is weaker than before exclusion in both sources. The question is put to the authors in the findings.
+  deviations:
+  - The mixed model is fitted by REML with Satterthwaite degrees of freedom in Python in place of lmerTest
+    and emmeans.
+  - The subject the paper excludes for motion blur is taken to be sub-16, the only one with no rows in
+    the authors' value table; the code calls it 19.
+  - The values are plain means of the deposited native maps in the deposited patches, as the Methods say.
+    The files the code reads them from (_max_s.txt) are not in the repository or the dataset, and the
+    authors' values are matched better by a Gaussian weighting around each maximum, which is shown as
+    a variant.
+- claim: fig5c-ventral-larynx-most-dissimilar
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig5c-ventral-larynx-most-dissimilar
+  notes: The ventral larynx has the largest mean distance to the other ROIs (1.87 with the hand, others
+    1.11 to 1.25; 1.84 without it, others 1.16 to 1.26) and is the most distant from each of them. R2*
+    makes up 90% of the distance between the two larynx regions, as the maps are not on one scale; without
+    R2* the ventral larynx is still first and the dorsal larynx second, and the lip and tongue swap places.
+  deviations:
+  - The subject the paper excludes for motion blur is taken to be sub-16, the only one with no rows in
+    the authors' value table; the code calls it 19.
+- claim: lda-larynx-accuracy
+  outcome: reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:lda-larynx-accuracy
+  measured: 0.851
+  notes: On the data it was fitted to, the classifier is right for 57 of 67 maxima, 0.851, just inside
+    the tolerance (0.846); one maximum fewer would miss it. Leaving one subject out gives 0.791, and 5-fold
+    cross-validation 0.836 (0.803 to 0.836 over five seeds), both below it. The paper gives 0.5 as chance,
+    and the majority class alone gives 0.552 here. The authors' z-scores give 0.851, 0.836 and 0.836.
+    The choice of the excluded subject matters. With sub-19, the number the authors' code gives, dropped
+    in place of sub-16, the three readings give 0.824, 0.794 and 0.809, all below the tolerance. So do
+    the values at the central vertex (0.836, 0.821 and 0.791). No reading reaches 0.94, and one model
+    per hemisphere gives 0.84 and 0.89.
+  deviations:
+  - The subject the paper excludes for motion blur is taken to be sub-16, the only one with no rows in
+    the authors' value table; the code calls it 19.
+  - The paper does not say on which data accuracy was measured; the criterion accepts any of three readings,
+    and it is met only by accuracy on the fitted data, which overstates performance on new subjects.
+- claim: lda-larynx-weights
+  outcome: partially_reproduced
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:lda-larynx-weights
+  notes: All weights are negative and MT has the largest (-1.52), but R1 (-0.68) comes after R2* (-0.82);
+    T1w/T2w has -0.55. The printed weights are -2.82 (MT), -3.03 (R1), -0.47 (R2*) and -0.28 (T1w/T2w).
+    The authors' z-scores give -1.68, -0.82, -0.82 and -0.71. MT stays in the two largest when any one
+    subject is left out, but R1 is second in one case of 19.
+  deviations:
+  - The subject the paper excludes for motion blur is taken to be sub-16, the only one with no rows in
+    the authors' value table; the code calls it 19.
+findings:
+- kind: metadata_error
+  about: data
+  statement: The event onsets of all 40 BOLD runs are counted from the 26th volume of the file, not from
+    its first as BIDS defines them. The README says to discard the first 25 volumes (20 s) but not that
+    the onsets already assume it, so a BIDS tool that reads the files as they are models every block 20
+    s early. The last event ends after 600 and 750 volumes in files of 625 and 775, and in 35 of 40 runs
+    the task explains more variance with the onsets taken this way than as BIDS defines them, and in all
+    40 when only the differences between conditions are used.
+  severity: major
+  notebook: reproduce_eichert_2020.ipynb
+  output: finding-events-clock
+- kind: data_missing
+  about: data
+  statement: The hand localizer (phonological and semantic judgement task, 9 min) has no BOLD run, events
+    file or group map, the audio recordings of the two vocal tasks are missing, and the raw multi-parameter
+    mapping images (PDw, MTw, T1w multi-echo, B1) are not deposited. The hand maximum of Table S1 and
+    the vocal compliance of the subjects cannot be tested.
+  severity: major
+  notebook: reproduce_eichert_2020.ipynb
+  output: finding-missing-data
+- kind: metadata_insufficient
+  about: data
+  statement: The paper excludes the multi-parameter maps of one subject for motion blur. The dataset does
+    not say which. It is sub-16, the only subject with no rows in the authors' value tables, and that
+    subject's MT, R1 and R2* maps are deposited with no flag. The authors' code calls the subject 19.
+  severity: major
+  notebook: reproduce_eichert_2020.ipynb
+  output: finding-mpm-subject
+- kind: identifier_missing
+  about: data
+  statement: The value tables behind Figure 5 (mpm_ROIs_zvals.csv and the others in derivatives/group/mpm)
+    have no subject column, and their 19 blocks of rows are not in the order of the subject numbers. The
+    order had to be recovered by matching the values to the deposited maps (r = 0.99 when matched, 0.31
+    in numerical order).
+  severity: major
+  notebook: reproduce_eichert_2020.ipynb
+  output: finding-mpm-subject
+- kind: metadata_insufficient
+  about: data
+  statement: mpm_ROIs_zvals.csv includes a ROI named precentral that neither the README nor the paper
+    describes, leaves out the hand, and lacks one row (T1w/T2w at the left tongue maximum of sub-20).
+  severity: minor
+  notebook: reproduce_eichert_2020.ipynb
+  output: finding-mpm-subject
+- kind: data_missing
+  about: data
+  statement: The README offers the breathing-traces.pkl files as the traces of Figure 1C, which shows
+    both tasks. The files of all 20 subjects hold only the 16 blocks of the basic localizer. The syllable
+    task has to be cut from the raw Biopac files, which are complete.
+  severity: minor
+  notebook: reproduce_eichert_2020.ipynb
+  output: finding-breathing-pickle
+- kind: metadata_error
+  about: data
+  statement: Several paths in the README do not exist in the snapshot, among them derivatives/sub-XX/mpm,
+    derivatives/group/sulci with its two tables, and the names it gives for the sulcal labels, peak patches,
+    ventral ROIs, count maps and Biopac files. The files are there under other names or folders, except
+    that derivatives/group/sulci and the subject mpm folders do not exist.
+  severity: minor
+  notebook: reproduce_eichert_2020.ipynb
+  output: finding-readme-paths
+- kind: metadata_error
+  about: data
+  statement: The echo times in the phasediff.json files are text where BIDS asks for numbers, so software
+    that takes their difference fails until they are converted. There is no participants.tsv, so the age,
+    sex and handedness the paper reports are not in the dataset.
+  severity: minor
+  notebook: reproduce_eichert_2020.ipynb
+  output: finding-readme-paths
+- kind: paper_inconsistency
+  about: paper
+  statement: The Results say that the dorsal larynx, lip and tongue do not differ in the myelin-related
+    values. The authors' own deposited z-scores, in their own model, give the dorsal larynx higher than
+    the lip (0.34 z, Tukey-adjusted p = 0.0008), as this attempt's values do (p = 0.0006).
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig5a-dorsal-larynx-like-articulators
+- kind: paper_inconsistency
+  about: paper
+  statement: The Discussion says that against breathing only just the sulcal part of the dorsal activity
+    for vowel production remains, at (43, -13, 38). The Results and Table S1 report gyral activity for
+    that contrast, with its maximum at (50, -6, 40), and the deposited maps show it (z 4.60 near (55,
+    0, 43), 10 of 20 subjects).
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:figs1-vowel-gyral-is-breathing
+- kind: paper_inconsistency
+  about: paper
+  statement: The Results call the effects of ROI and hemisphere stronger after the exclusion of thin maxima.
+    The F value of hemisphere falls, from 43.54 to 20.81 in the paper and from 37.9 to 17.1 here.
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:clean-right-hemisphere-higher
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods say that values were z-scored in each map and each ROI, which would set every
+    ROI mean to zero and leave no ROI effect. The code z-scores within each map over all ROIs, and only
+    that gives an effect of ROI (F = 53.4 here against 0 with the Methods' wording; the paper prints 60.69).
+  notebook: reproduce_eichert_2020.ipynb
+  output: finding-zscore-scope
+- kind: code_mismatch
+  about: paper
+  statement: beh_breathing.py applies one block order of the syllable task to every subject. sub-06 has
+    its own order (six blocks differ, and its BOLD fits its own events file better), so six of its breathing
+    traces are averaged under the wrong condition. The effect on the group mean is small.
+  notebook: reproduce_eichert_2020.ipynb
+  output: finding-sub06-order
+- kind: code_mismatch
+  about: paper
+  statement: func_ROIs.sh, which finds the individual maxima, lacks a closing fi and does not run as published.
+    It also masks a tongue sphere of 7 mm radius where the supplement gives a diameter of 7 voxels (16.8
+    mm).
+- kind: methods_unavailable
+  about: paper
+  statement: Question to the authors. Which haemodynamic response function was used in FEAT, and were
+    temporal derivatives added? Neither the paper nor the code says. FEAT's default gamma with temporal
+    derivative was assumed. Of the outcomes as decided here, the choice can change only figs1-vowel-gyral-is-breathing,
+    and only by the subject counts, which would give partially reproduced with the double gamma. In the
+    group map both response functions give not reproduced.
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:figs1-vowel-gyral-is-breathing
+- kind: methods_unavailable
+  about: paper
+  statement: Question to the authors. How were the group maxima of Table S1 chosen, and what bounds the
+    somatomotor strip? In the deposited vocalization map the highest right dorsal voxel is at (54, 8,
+    48), and in the vowel map there is no local maximum within 9 mm of the printed left ventral (-58,
+    -2, 20). The local maximum nearest each printed coordinate was assumed.
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:tables1-vocalization-peaks
+- kind: methods_unavailable
+  about: paper
+  statement: Question to the authors. Which map and threshold gave the dorsal gyral peak for breathing
+    at (55, 0, 43)? From the raw BOLD the group z there stays below the paper's threshold of 3.5.
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:figs1-breathing-dorsal-gyral
+- kind: methods_unavailable
+  about: paper
+  statement: Question to the authors. What made the cerebellar activity two representations and the SMA
+    activity one? In the deposited maps the cerebellar maxima are in one cluster at z > 3.5. Two local
+    maxima in one cluster were assumed to count as two representations.
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:figs2-cerebellum-larynx
+- kind: methods_unavailable
+  about: paper
+  statement: Question to the authors. On which data was the classifier's accuracy of 0.94 measured, and
+    was one model fitted to both hemispheres? The analysis is not in the code. Accuracy on the fitted
+    data is 0.85 and by cross-validation 0.79 to 0.84, and neither the accuracy nor the order of the weights
+    (R1 first) is recovered from the authors' own z-scores.
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:lda-larynx-accuracy
+- kind: methods_unavailable
+  about: paper
+  statement: Question to the authors. How were the files _max_s.txt made, from which the code reads the
+    values at the maxima? They are not in the code or the dataset. The Methods take the mean in the circular
+    patch, but that mean in the deposited patches correlates with the deposited value table at 0.993,
+    and a Gaussian weighting of 2.2 mm sigma around the maximum at 0.998. The choice decides whether the
+    interaction of ROI and hemisphere is significant after the thin maxima are excluded (p = 0.023 with
+    the mean, 0.067 with the weights, 0.083 in the authors' table).
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:clean-no-interaction
+- kind: methods_unavailable
+  about: paper
+  statement: Question to the authors. How was the ventral boundary of somatomotor cortex placed in the
+    myelin and thickness maps? The paper places it by eye and gives no rule. A profile over the central
+    95% of the subcentral region was assumed. Of 144 combinations of settings tried here, 99 give fig4c-boundary-more-ventral-right
+    as partially reproduced and 45 as not reproduced.
+  notebook: reproduce_eichert_2020.ipynb
+  output: claim:fig4c-boundary-more-ventral-right
+verifications:
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
+    module, the claims file and the paper. The verifier tested helper functions on synthetic data and
+    queried the file lists of the six snapshots. It did not download the data or re-run the notebook.
+    It agreed with all 41 outcomes and found no misreading of the paper in the claims file that changes
+    an outcome. Cell numbers in the reasons are those of the notebook handed over in this round. "Dep"
+    is the authors' deposited map, and "γ" and "dγ" are the re-analyses from raw BOLD with the gamma and
+    the double gamma response. Its points on single claims are answered under each. On the others, a table
+    of the outcome by source and reading was added for every claim decided on deposited maps (problems
+    2 and 3). The clock check was repeated on the differences between conditions, where the stated origin
+    beats the BIDS one in 40 of 40 runs, and the best shift is within 5 s of 0 in 38; the syllable runs
+    of sub-14 and sub-18 fit best at +10 s, so for these two the clock rests on the volume counts and
+    the README (problem 12). A figure of the registration of all 20 subjects and 40 runs, with the boundary
+    contrast of each run, was added (section C). The software substitutions (problem 9) and the resampling
+    of the count maps (problem 10) stay as they were, for lack of FSL and of the registration spheres,
+    and are recorded as deviations. lmerTest and emmeans were not run, as R is not available; the authors'
+    z-scores through the model here come within 3% of all six printed F values.
+  results:
+  - claim: audio-compliance
+    agrees: true
+    outcome: blocked
+    reason: I found no audio in any of the six snapshots. The Biopac file does not replace scoring by
+      listening.
+    response: No change.
+  - claim: fig1c-four-breathing-cycles
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 16: all eight group means have exactly four peaks in 22 s.'
+    response: No change.
+  - claim: fig1c-breathing-shape
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 18: vowel is not the most gradual condition under (a) or (b). The syllable difference
+      holds fully under (a), but covert speech fails under (b) (3.425 vs 3.516 s). Neither difference
+      holds under both readings. The non-criterion "relative" variant agrees with the paper.'
+    response: No change of outcome. The notes now say why it is not partially reproduced, as neither difference
+      holds under both readings.
+  - claim: fig2a-vocalization-two-regions
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 22, Dep, reading (b): both peaks are above 3.5, separate, and ventral is more anterior,
+      in both hemispheres. Under (a) the right dorsal peak is gyral (54, 8, 48), so the anterior condition
+      fails there. In dγ the left peaks are connected.'
+    response: No change of outcome. The conclusion and notes now give the outcome under each reading,
+      partially reproduced under (a), and for the raw BOLD alone, and say that reading (b) favours a match.
+  - claim: tables1-vocalization-peaks
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24, Dep: 4/4 under (b) and with the dorsal search limited to the central sulcus; 3/4
+      under (a), which would be partial.'
+    response: No change of outcome. Reading (a) is now stated as partially reproduced on the deposited
+      map and on both re-analyses (2 of 4). The notes say that the search limited to the central sulcus
+      helps only in the authors' map.
+  - claim: fig2a-vocalization-auditory
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 26: 589 (L) and 958 (R) suprathreshold voxels; both re-analyses agree.'
+    response: No change of outcome. The result on the raw BOLD alone is stated.
+  - claim: fig2a-articulation-midportion
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 28: Dep peaks match exactly. γ and dγ are within 5 mm.'
+    response: No change of outcome. The conclusion now says what the raw BOLD alone gives, which is the
+      same outcome.
+  - claim: fig2b-articulation-overlap
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 52: maximum 19 in all three sources.'
+    response: No change of outcome. The conclusion now says what the raw BOLD alone gives, which is the
+      same outcome.
+  - claim: fig2b-vocalization-count-map
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 54: clusters separate in both hemispheres; maxima 9 and 10 vs 19 and 16; median areas
+      smaller.'
+    response: No change of outcome. The conclusion now says what the raw BOLD alone gives, which is the
+      same outcome.
+  - claim: fig3a-lip-tongue-somatotopy
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 30: tongue is lower in both hemispheres in every map and reading.'
+    response: No change of outcome. The conclusion now says what the raw BOLD alone gives, which is the
+      same outcome.
+  - claim: tables1-lip-tongue-peaks
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 32: Dep 4/4 under both readings. γ (a) gives 3/4.'
+    response: No change of outcome. The miss with the gamma response is now tied to reading (a); under
+      (b) all four match.
+  - claim: tables1-hand-peak
+    agrees: true
+    outcome: blocked
+    reason: No hand BOLD, events or group map in any snapshot.
+    response: No change.
+  - claim: fig3a-tongue-overlaps-articulation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 34: shared voxels, and each maximum lies inside the other region, in both hemispheres.
+      Dice 0.74 and 0.73.'
+    response: No change of outcome. The conclusion now says what the raw BOLD alone gives, which is the
+      same outcome.
+  - claim: fig3a-vowel-regions
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 36: every required region is suprathreshold in both hemispheres in all maps.'
+    response: No change of outcome. The conclusion now says what the raw BOLD alone gives, which is the
+      same outcome.
+  - claim: fig3a-vowel-connected
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 38: Dep has one cluster in both hemispheres, so reading (a) holds. dγ (a) disagrees.'
+    response: No change of outcome. The exception is now stated as an outcome of its own, not reproduced
+      with the double gamma under reading (a) of the peak search.
+  - claim: tables1-vowel-peaks
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 40: Dep (b) has 3/4 within tolerance and 4/4 within 10 mm. Dep (a) has only 1/4 and
+      3/4.'
+    response: No change of outcome. The conclusion now says that reading (a) would be not reproduced,
+      and corrects the counts of the re-analyses, 4 of 4 with the gamma response and 3 of 4 with the double
+      gamma under (b).
+  - claim: fig3b-tongue-lip-overlap
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 56: Dep 20 and 15.'
+    response: No change of outcome. The conclusion now says what the raw BOLD alone gives, which is the
+      same outcome.
+  - claim: fig3b-vowel-count-map
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 58: Dep clusters are separate; the strip maximum of 10 is in the right dorsal region
+      (tolerance 11 ± 2). The re-analyses do not place it there with a count in tolerance.'
+    response: No change of outcome, as the criterion names the count map and the authors deposited it.
+      The conclusion now says that the raw BOLD alone gives partially reproduced (gamma) or not reproduced
+      (double gamma). The helper that printed a cluster of 32462 vertices for a region with no vertex
+      above n = 4 is corrected.
+  - claim: figs1-breathing-dorsal-gyral
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 42: (a) fails, as breathing reaches only z 2.59 and 3.49. Under (b) both contrasts exceed
+      n > 4, but the breathing maximum, near (46, 4, 50), is out of tolerance.'
+    response: No change of outcome. The notes said that the double gamma maximum at (48, 0, 44) is within
+      tolerance; it is 7 mm off on x, and this is corrected. They now say that z 3.49 is too close to
+      3.5 to call inactive and that passing would not change the outcome.
+  - claim: figs1-vowel-gyral-is-breathing
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 44: the gyrus stays active against breathing only (Dep z 4.60, count 10). In group z
+      it is stronger than against rest (4.49 and 4.33 vs 3.82 and 3.81). A partial is arguable from (b),
+      where the extent shrinks (42 to 31 and 24 to 5 vertices).'
+    response: No change of outcome. The shrinking extent is now given for both response functions, and
+      taking the height as the strength of the activity is stated as an assumption.
+  - claim: figs2-sma-larynx
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 46: positions and order hold. The Dep vowel map has clusters of 113 and 1 voxels, which
+      the criterion makes partial. γ meets it in full.'
+    response: No change of outcome. The unmasked map was clustered as asked. The single voxel at (-6,
+      -6, 68), z 3.54, is a cluster of its own there too, so it is not an artefact of the label edge.
+      The maxima in the left hemisphere, which the legend of Figure S2 gives, are added.
+  - claim: figs2-cerebellum-larynx
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 48, Dep: both maxima at the printed places in left VI, with lip and tongue between them,
+      under reading (b) only (one cluster). The order fails in γ and dγ.'
+    response: No change of outcome. The conclusion now says that the raw BOLD alone gives partially reproduced,
+      as the tongue maximum is level with the dorsal larynx maximum.
+  - claim: fig4a-ventral-larynx-variable
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 60: left ventral is largest under (a) (14.1 mm). Under (b) the hand is larger (7.90
+      vs 7.84).'
+    response: No change of outcome. The notes now explain why the average midthickness surface is a variant
+      here, and that it leaves the outcome partial.
+  - claim: maxima-below-threshold
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 62: γ gives 6, 5, 4, 3 and dγ 8, 6, 5, 3, against 6, 5, 5, 4. All are within ±2. γ has
+      no lip or tongue maximum below threshold; dγ has some.'
+    response: No change of outcome. The counts with the Destrieux sulcus are now given beside the main
+      ones, and the use of the authors' sulcal labels is a stated deviation.
+  - claim: reliability-across-tasks
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 64: 3 of 6 medians are below 10 mm (4 of 6 with Destrieux, γ). Left dorsal larynx is
+      above 10 mm in every version.'
+    response: No change of outcome. A list of the 25 maxima more than 10 mm from the deposited patches,
+      with both z values, is added. Without them the ventral larynx medians fall from 12.0 and 10.2 mm
+      to 7.7 and 5.5 mm. The left dorsal larynx stays at 17.7 mm, so the outcome would be partial either
+      way.
+  - claim: fig4c-myelin-maps
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 66: both readings hold in all four maps and both hemispheres.'
+    response: No change.
+  - claim: fig4c-boundary-more-ventral-right
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 68: right is lower in 4/5 maps under (a) and 2/5 under (b). T1w/T2w goes the other way
+      throughout.'
+    response: No change of outcome, now marked as resting on an assumption. The settings are labelled
+      as assumptions, and 144 combinations of them were run. Bin and smoothing variants keep it partial,
+      as the verifier says, but the width of the window does not. 99 combinations give partially reproduced
+      and 45 not reproduced. A question to the authors is added to the findings.
+  - claim: fig4b-thickness-pattern
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 70: posterior bank 2.08 and 1.96 mm; anterior bank 2.75 and 2.74; precentral 2.78 and
+      2.84.'
+    response: No change.
+  - claim: fig5a-ventral-larynx-lower-myelin
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 74: F = 53.44, all three Tukey p < 0.001. The authors'' z-scores give F = 60.61.'
+    response: No change of outcome. R was not available here either. As a check of the model, the authors'
+      z-scores are compared with the printed F values (60.61 against 60.69), and p is given at the printed
+      degrees of freedom too.
+  - claim: fig5a-dorsal-larynx-like-articulators
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 76: dorsal larynx vs lip has adjusted p = 0.0006, and 0.0008 on the authors'' own z-scores.'
+    response: No change.
+  - claim: fig5a-right-hemisphere-higher
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 78: F = 37.9, p = 1.4e-9, right higher.'
+    response: No change.
+  - claim: fig5a-roi-hemisphere-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 80: p = 0.0014; gap 1.14 right vs 0.70 left.'
+    response: No change.
+  - claim: fig5b-thickness-variability
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 82: right SD is lower for each of the three ROIs and for them together (0.46 vs 0.66).'
+    response: No change.
+  - claim: fig5b-ventral-larynx-thinner
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 84: F = 2.535, p = 0.061, ventral lowest. Only the tongue pair approaches significance
+      (p = 0.068).'
+    response: No change.
+  - claim: fig5b-thickness-no-hemisphere-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 86: F = 0.81, p = 0.37.'
+    response: No change.
+  - claim: clean-ventral-larynx-lower-myelin
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 88: F rises from 53.4 to 64.6; all ventral pairs p < 0.001.'
+    response: No change.
+  - claim: clean-right-hemisphere-higher
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 90: F = 17.1, p = 4e-5, right higher.'
+    response: No change.
+  - claim: clean-no-interaction
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 92: the criterion''s patch means give p = 0.023. The authors'' z-score table gives F
+      = 2.234, p = 0.083, and the central-vertex variant p = 0.063.'
+    response: No change of outcome. A table of all 152 maxima with patch sizes is added and a likely cause
+      of the mismatch was found. Weighting the maps by a Gaussian of 2.2 mm sigma around each maximum
+      raises the match with the authors' table from r 0.993 to 0.998 and gives p = 0.067. The plain mean
+      in the patch, which the Methods describe, still decides, as the width was fitted to the authors'
+      table. A few maxima are enough to change the result. A question to the authors is added to the findings.
+  - claim: fig5c-ventral-larynx-most-dissimilar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 94: both readings hold, with and without the hand.'
+    response: No change.
+  - claim: lda-larynx-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 96: 0.8507 on the fitted data just clears the 0.846 limit. Leave-one-subject-out (0.791)
+      and 5-fold (0.836) miss it. The paper''s chance level is 0.5; the majority rate here is 0.552.'
+    response: No change of outcome. The conclusion now says that one maximum fewer would miss the limit.
+  - claim: lda-larynx-weights
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 98: MT is largest and negative, but R1 ranks third, behind R2*.'
+    response: No change.
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusions and summary,
+    the helper module, the README, the claims file, the attempt record and the paper. The verifier did
+    not download the data or re-run the notebook. It agreed with all 41 outcomes, found the six assumptions
+    stated and reasonable, and found no misreading of the paper in the claims file that changes an outcome,
+    so no question is put to a reader. Cell numbers in the reasons are 0-based indices in the notebook
+    handed over in this round. Where it gave no reason of its own for a claim, its general statement is
+    recorded. No finding is rated critical, and it would not raise any to it; it found the major rating
+    of findings 1, 3 and 4 right. Its points that belong to no single claim are answered here. Cell 105
+    said that the difference from the authors' values is spread over all four maps at once. The notebook
+    now prints the correlations between maps, and the text says that R2* hardly follows the others. The
+    README gave about 9 GB of memory from a comment in the helper; the notebook now prints the peak memory
+    of its processes (2.9 GB for the main one and at most 2.6 GB for each of the four workers, so at most
+    13.4 GB together), and the README and the helper point to it. Findings 12 and 13 named no cell. Each
+    now has one, and the cell for finding 12 fits the model on values z-scored as the Methods say. Finding
+    14, on the authors' script, still names none, as the notebook does not read that script. To show which
+    outcomes depend on the excluded subject, the variant with sub-19 dropped was added to the claims that
+    lacked it; only clean-no-interaction and lda-larynx-accuracy change. lmerTest and emmeans were still
+    not run, as R is not available. The verifier found the match with the printed F values adequate support.
+  results:
+  - claim: audio-compliance
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig1c-four-breathing-cycles
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig1c-breathing-shape
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 23. This relies on reading the criterion's partial rule as needing one difference to
+      hold under both readings. That is the natural reading, and the notes now say so. The criterion leaves
+      its partial rule implicit.
+    response: No change.
+  - claim: fig2a-vocalization-two-regions
+    agrees: true
+    outcome: reproduced
+    reason: Assumption (nearest local maximum, O2 (b)) reasonable. It favours a match, and the (a) result
+      is given. The round-1 response says that the conclusion and notes say that reading (b) favours a
+      match. The conclusion (cell 29) says it. The notes do not. The README's sentence on the raw BOLD
+      leaves out this claim, which is partial with the double gamma under the adopted reading (cell 147).
+    response: No change of outcome. The notes now say that reading (b) favours a match, and the README
+      names this claim among those that are weaker on the raw BOLD.
+  - claim: tables1-vocalization-peaks
+    agrees: true
+    outcome: reproduced
+    reason: Same assumption as fig2a-vocalization-two-regions. Reasonable, same caveat.
+    response: No change of outcome. The caveat that reading (b) favours a match is now in the notes too.
+  - claim: fig2a-vocalization-auditory
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig2a-articulation-midportion
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig2b-articulation-overlap
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig2b-vocalization-count-map
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig3a-lip-tongue-somatotopy
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: tables1-lip-tongue-peaks
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: tables1-hand-peak
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig3a-tongue-overlaps-articulation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig3a-vowel-regions
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig3a-vowel-connected
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: tables1-vowel-peaks
+    agrees: true
+    outcome: partially_reproduced
+    reason: Same assumption as fig2a-vocalization-two-regions. Reasonable. Reading (a) would be not reproduced,
+      and this is stated.
+    response: No change of outcome. The caveat that reading (b) favours a match is now in the notes too.
+  - claim: fig3b-tongue-lip-overlap
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig3b-vowel-count-map
+    agrees: true
+    outcome: reproduced
+    reason: 'The round-1 point on the output of regions_of is resolved. Cell 81 now prints size 0 and
+      "separate: None".'
+    response: No change.
+  - claim: figs1-breathing-dorsal-gyral
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: figs1-vowel-gyral-is-breathing
+    agrees: true
+    outcome: not_reproduced
+    reason: Assumption (gamma response; "weaker" means lower height) reasonable, but the record overstates
+      the effect of the double gamma. In cell 61 a partial outcome holds only for the counts (7 to 5).
+      In the group map the double gamma is still higher against breathing only (4.33 against 3.81). The
+      same limit applies to cell 148 and finding 15. The notes say that the question is put to the authors
+      in the findings, but the findings ask about the response function (15), and the contradiction between
+      Results and Discussion is recorded as an inconsistency (10), not put as a question. The criterion
+      does not say how to combine its readings or what "weaker" means.
+    response: No change of outcome. The deviation, finding 15, the conclusion and the summary now limit
+      the effect of the double gamma to the subject counts, and the notebook prints the height against
+      rest and against breathing only for each reading and response. The notes now say what findings 10
+      and 15 each hold.
+  - claim: figs2-sma-larynx
+    agrees: true
+    outcome: partially_reproduced
+    reason: The round-1 points on the mask and the hemisphere are resolved. The single voxel is its own
+      cluster in the unmasked map (cell 64), and the left and midline maxima are added.
+    response: No change.
+  - claim: figs2-cerebellum-larynx
+    agrees: true
+    outcome: reproduced
+    reason: Assumption (two local maxima in one cluster count as two representations) reasonable.
+    response: No change.
+  - claim: fig4a-ventral-larynx-variable
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 85 and the notes call the left ventral larynx third (9.6 mm) on the average surface.
+      It is third within the left hemisphere only. Over all ROIs and hemispheres, which the criterion
+      uses, it is fourth, behind the right lip at 9.7 mm (cell 84).
+    response: No change of outcome. Corrected to fourth, with the values of the three before it.
+  - claim: maxima-below-threshold
+    agrees: true
+    outcome: reproduced
+    reason: '"No lip or tongue maximum is below threshold with the gamma response" is true for the authors''
+      sulcal labels. With Destrieux, the version named in the sentence before, one right lip and one right
+      tongue maximum are below (cell 87).'
+    response: No change of outcome. The sentence now names the labels it is about and gives the counts
+      with the Destrieux sulcus. Cell 87 shows one left lip maximum below threshold there as well, so
+      three in all with the gamma response.
+  - claim: reliability-across-tasks
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"Displaced maxima drive the two ventral medians" is supported on the left and doubtful on
+      the right. Removing those subjects does lower both medians (cell 90). Starting from the authors''
+      own task 1 maximum, however, raises the right ventral median to 14.1 mm (15.1 with the double gamma),
+      while the left falls to 6.1 mm. This variant is printed but not mentioned. The outcome does not
+      change.'
+    response: No change of outcome. The conclusion and notes now report this variant, and say that displaced
+      maxima account for the left median while the checks disagree for the right one. The round-1 response
+      is corrected in the same way. The notebook now splits the variant by how far each subject's own
+      maximum is from the authors'.
+  - claim: fig4c-myelin-maps
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig4c-boundary-more-ventral-right
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 96. Of the 144 combinations, 45 give not reproduced. The assumption (profile settings)
+      is reasonable as a stated choice. The 95% width gives a partial outcome most often (22 of 24). This
+      corrects my round-1 view that the outcome was stable, and my remark that T1w/T2w goes the other
+      way "throughout".
+    response: No change of outcome. The conclusion and notes now say that the 95% width gives a partial
+      outcome in 22 of its 24 combinations.
+  - claim: fig4b-thickness-pattern
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig5a-ventral-larynx-lower-myelin
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig5a-dorsal-larynx-like-articulators
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig5a-right-hemisphere-higher
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig5a-roi-hemisphere-interaction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig5b-thickness-variability
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig5b-ventral-larynx-thinner
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: fig5b-thickness-no-hemisphere-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: clean-ventral-larynx-lower-myelin
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: clean-right-hemisphere-higher
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.
+  - claim: clean-no-interaction
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 135. The plain patch mean that the Methods and criterion name gives p = 0.023. The authors'
+      table, the central vertex, the Gaussian weights and dropping sub-19 instead of sub-16 all give p
+      > 0.06. The outcome follows the criterion but is fragile. "No few maxima drive the result" is contradicted
+      by the numbers beside it. Giving 10 of 128 maxima the authors' values moves p from 0.024 to 0.067,
+      and leaving out one maximum (sub-01, left lip) gives p = 0.063. "The cause of the difference was
+      traced" goes too far. Cell 104 shows that a fitted Gaussian matches better, not how the authors
+      made their values, and part of the gap remains. "A likely cause was found" is what the output supports.
+      No conclusion says that dropping sub-19 would give p = 0.064.
+    response: No change of outcome. The conclusion, the notes and the round-1 response now say that a
+      few maxima are enough to change the result and that a likely cause was found. The conclusion, the
+      summary and the README say that the excluded subject decides the outcome as well.
+  - claim: fig5c-ventral-larynx-most-dissimilar
+    agrees: true
+    outcome: reproduced
+    reason: '"Without R2* the order is the same" is not exact. The ventral larynx stays first, but lip
+      and tongue swap places (cell 138: 1.159 and 1.155 with R2*, 0.118 and 0.124 without).'
+    response: No change of outcome. The sentence is corrected, and the notebook prints both orders.
+  - claim: lda-larynx-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: Cell 141. It passes by one maximum, and only on the fitted data. If sub-19 were dropped instead
+      of sub-16 it would be 0.824, 0.794 and 0.809 under the three readings, all below 0.846, and no conclusion
+      says so.
+    response: No change of outcome. The conclusion, the notes, the summary and the README now say so.
+      The conclusion also says that the values at the central vertex miss the tolerance.
+  - claim: lda-larynx-weights
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 outcomes. None has changed since round 1.
+    response: No change.

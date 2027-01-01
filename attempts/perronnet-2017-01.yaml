@@ -1,0 +1,1644 @@
+schema_version: 3
+id: perronnet-2017-01
+datasets:
+- archive: openneuro
+  id: ds002336
+  version: 2.0.2
+  doi: 10.18112/openneuro.ds002336.v2.0.2
+  relation: primary
+paper: doi:10.3389/fnhum.2017.00193
+date: 2026-12-31
+entry: perronnet-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52891095334
+inputs:
+- what: Atlas images that name brain regions, AAL and the Talairach Brodmann areas, from the data files
+    of the Python package atlasreader. The paper names regions and Brodmann areas and gives no atlas.
+  source: PyPI, atlasreader 0.3.2, pinned with its hash in requirements.lock.txt
+- what: The ICBM152 2009 template and its masks at 2 mm, used as the MNI space the paper normalizes to,
+    from the data files of the Python package nilearn.
+  source: PyPI, nilearn 0.14.1, pinned with its hash in requirements.lock.txt
+outcomes:
+- claim: fig4-motor-execution
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig4-motor-execution
+  notes: 'No cluster survives the voxel-level threshold in the localizer map. With nine participants the
+    voxel-level threshold is t = 14.1. The highest t of the localizer map is 18.0, but only 7 voxels are
+    above the threshold, too few for a cluster of more than 10. Under the cluster-level reading M1 (482
+    voxels, all left), premotor cortex (482, all left) and cerebellum (336 left, 467 right) are active
+    and the claim would be reproduced. The outcome therefore rests on the assumption about the correction''s
+    level. The outcome is the same under all five registration seeds. These regions lie in four clusters
+    with a corrected p of 0.0002 or less, so none rests on a small cluster. As every map is empty at voxel
+    level, this outcome says little about the paper''s finding. For the paper''s authors: was the FWE
+    correction at voxel or cluster level, with which group model, and with which atlas were regions named?'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization.
+  - 'Assumed, as the paper does not settle it: the FWE correction is at voxel level. "FWE correction (p
+    < 0.05 with cluster size > 10 voxels)" is how SPM reports a voxel-level threshold with an extent threshold.
+    The group model is a one-sample t-test on the participants'' contrast images, and regions are those
+    of the AAL atlas. The cluster-level, mixed effects and Brodmann readings are shown.'
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown. Condition
+    A has 8 participants, as the BOLD run of xp102 is missing.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+- claim: fig4-execution-imagery-similar
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig4-execution-imagery-similar
+  notes: 'No map has a surviving cluster at voxel level, so premotor cortex is active in none. Under the
+    cluster-level reading it is active in all four maps (left: 482, 96, 363 and 277 voxels for the localizer,
+    A, B and C) and the claim would be reproduced. Even there the overlap of the localizer with the NF
+    maps is small (Dice 0.05, 0.04 and 0.06), and the unthresholded maps correlate at 0.30 to 0.37. The
+    outcome is the same under all five registration seeds. In A, premotor cortex on the left rests on
+    the smallest surviving cluster of that map (206 voxels, corrected p = 0.014). As every map is empty
+    at voxel level, this outcome says little about the paper''s finding. For the paper''s authors: was
+    the FWE correction at voxel or cluster level, with which group model, and with which atlas were regions
+    named?'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization.
+  - 'Assumed, as the paper does not settle it: the FWE correction is at voxel level. "FWE correction (p
+    < 0.05 with cluster size > 10 voxels)" is how SPM reports a voxel-level threshold with an extent threshold.
+    The group model is a one-sample t-test on the participants'' contrast images, and regions are those
+    of the AAL atlas. The cluster-level, mixed effects and Brodmann readings are shown.'
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown. Condition
+    A has 8 participants, as the BOLD run of xp102 is missing.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - The paper gives no measure of similarity. The rule is the claims file's reading of the word.
+- claim: fig4-all-nf-premotor-sma
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig4-all-nf-premotor-sma
+  notes: 'None of the 12 cases holds a surviving voxel at voxel level. Under the cluster-level reading
+    all 12 do, with 60 to 525 voxels in premotor cortex and 78 to 311 in SMA, and the claim would be reproduced.
+    The outcome is the same under all five registration seeds. The cluster-level reading would be partially
+    reproduced under two of them. It rests on some small clusters: in A, those that hold the SMA and the
+    left premotor cortex have 210 and 206 voxels (corrected p = 0.012 and 0.014). As every map is empty
+    at voxel level, this outcome says little about the paper''s finding. For the paper''s authors: was
+    the FWE correction at voxel or cluster level, with which group model, and with which atlas were regions
+    named?'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization.
+  - 'Assumed, as the paper does not settle it: the FWE correction is at voxel level. "FWE correction (p
+    < 0.05 with cluster size > 10 voxels)" is how SPM reports a voxel-level threshold with an extent threshold.
+    The group model is a one-sample t-test on the participants'' contrast images, and regions are those
+    of the AAL atlas. The cluster-level, mixed effects and Brodmann readings are shown.'
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown. Condition
+    A has 8 participants, as the BOLD run of xp102 is missing.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+- claim: fig4-fmri-feedback-right-network
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig4-fmri-feedback-right-network
+  notes: 'None of the 10 cases holds a surviving voxel at voxel level. Under the cluster-level reading
+    7 of 10 do, which would be partially reproduced: B lacks the right inferior parietal lobule, supramarginal
+    gyrus and superior temporal gyrus. EEG-NF activates all five regions at that level, so the maps do
+    not show this network to be specific to fMRI feedback. The outcome is the same under all five registration
+    seeds. B''s cluster over the right supramarginal and superior temporal gyri has 131 voxels and a corrected
+    p of 0.18, so it is not counted. As every map is empty at voxel level, this outcome says little about
+    the paper''s finding. For the paper''s authors: was the FWE correction at voxel or cluster level,
+    with which group model, and with which atlas were regions named?'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization.
+  - 'Assumed, as the paper does not settle it: the FWE correction is at voxel level. "FWE correction (p
+    < 0.05 with cluster size > 10 voxels)" is how SPM reports a voxel-level threshold with an extent threshold.
+    The group model is a one-sample t-test on the participants'' contrast images, and regions are those
+    of the AAL atlas. The cluster-level, mixed effects and Brodmann readings are shown.'
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown. Condition
+    A has 8 participants, as the BOLD run of xp102 is missing.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+- claim: fig4-fmri-nf-insula-visual
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig4-fmri-nf-insula-visual
+  notes: 'Neither region holds a surviving voxel at voxel level in B. Under the cluster-level reading
+    the left insula does (157 voxels) and the right visual cortex does not, which would be partially reproduced.
+    At that level A has none in either region, and C has 202 and 21. The outcome is the same under all
+    five registration seeds. The cluster-level reading would be reproduced under one of them. B''s cluster
+    over the right visual cortex has 140 voxels and a corrected p of 0.15, so it is not counted. As every
+    map is empty at voxel level, this outcome says little about the paper''s finding. For the paper''s
+    authors: was the FWE correction at voxel or cluster level, with which group model, and with which
+    atlas were regions named?'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization.
+  - 'Assumed, as the paper does not settle it: the FWE correction is at voxel level. "FWE correction (p
+    < 0.05 with cluster size > 10 voxels)" is how SPM reports a voxel-level threshold with an extent threshold.
+    The group model is a one-sample t-test on the participants'' contrast images, and regions are those
+    of the AAL atlas. The cluster-level, mixed effects and Brodmann readings are shown.'
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown. Condition
+    A has 8 participants, as the BOLD run of xp102 is missing.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+- claim: fig4-bimodal-m1-mtg-ipl
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig4-bimodal-m1-mtg-ipl
+  notes: 'None of the three regions holds a surviving voxel at voxel level in C. Under the cluster-level
+    reading all three do (right M1 342 voxels, right middle temporal gyrus 393, left inferior parietal
+    lobule 62) and the claim would be reproduced. At that level A also activates right M1 (60) and left
+    inferior parietal lobule (208), and B right M1 (199). The outcome is the same under all five registration
+    seeds. The left inferior parietal lobule rests on a cluster of 215 voxels (corrected p = 0.017). As
+    every map is empty at voxel level, this outcome says little about the paper''s finding. For the paper''s
+    authors: was the FWE correction at voxel or cluster level, with which group model, and with which
+    atlas were regions named?'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization.
+  - 'Assumed, as the paper does not settle it: the FWE correction is at voxel level. "FWE correction (p
+    < 0.05 with cluster size > 10 voxels)" is how SPM reports a voxel-level threshold with an extent threshold.
+    The group model is a one-sample t-test on the participants'' contrast images, and regions are those
+    of the AAL atlas. The cluster-level, mixed effects and Brodmann readings are shown.'
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown. Condition
+    A has 8 participants, as the BOLD run of xp102 is missing.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+- claim: fig4-bimodal-more-widespread
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig4-bimodal-more-widespread
+  notes: 'At voxel level no map has a surviving cluster, so C does not exceed A or B. Three empty maps
+    say nothing about which is larger, so this is not evidence against the claim. Under the cluster-level
+    reading C has 5951 voxels in 7 clusters, against 2186 in 5 for A and 2286 in 4 for B, and the claim
+    would be reproduced. That holds with the same eight participants in every map (3645 against 2186 and
+    902), but not against B when xp104 is excluded in place of xp101 (7488 against 7957). The outcome
+    is the same under all five registration seeds, at either level. For the paper''s authors: was the
+    FWE correction at voxel or cluster level, with which group model, and with which atlas were regions
+    named?'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization.
+  - 'Assumed, as the paper does not settle it: the FWE correction is at voxel level. "FWE correction (p
+    < 0.05 with cluster size > 10 voxels)" is how SPM reports a voxel-level threshold with an extent threshold.
+    The group model is a one-sample t-test on the participants'' contrast images, and regions are those
+    of the AAL atlas. The cluster-level, mixed effects and Brodmann readings are shown.'
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown. Condition
+    A has 8 participants, as the BOLD run of xp102 is missing.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - 'All three counts are zero in the main analysis, a case the criterion does not mention. It is applied
+    as written: C has no more voxels than A or B.'
+- claim: fig5-fmri-laterality-nf1
+  outcome: reproduced
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig5-fmri-laterality-nf1
+  notes: The NF1 mean is +0.314% (SD 0.231), t(7) = 3.84, p = 0.0064, with 8 participants. Every reading
+    gives p < 0.05, the weakest p = 0.022. The outcome is the same under all five registration seeds (mean
+    0.269 to 0.332%, p at most 0.0064).
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - The EEG-NF BOLD run of xp102, also this participant's first NF run, is not in the dataset, so tests
+    with condition A or NF1 have 8 participants, or 7 with MI_pre, where the paper has 9 and 8.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - The paper leaves open the averaging in time, the smoothing, the mirror plane and the search area of
+    the left M1 peak. The main analysis takes the criterion's first reading of each (no averaging over
+    volumes, no smoothing, the midline of the image grid, the left precentral gyrus), and the others are
+    shown.
+- claim: fig5-fmri-laterality-declines
+  outcome: not_reproduced
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig5-fmri-laterality-declines
+  notes: NF1 is above NF3 by 0.060% (SD 0.200), t(7) = 0.85, p = 0.42. No reading comes below p = 0.25.
+    The outcome is the same under all five registration seeds (difference 0.058 to 0.068%, p at least
+    0.42).
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - The EEG-NF BOLD run of xp102, also this participant's first NF run, is not in the dataset, so tests
+    with condition A or NF1 have 8 participants, or 7 with MI_pre, where the paper has 9 and 8.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - The paper leaves open the averaging in time, the smoothing, the mirror plane and the search area of
+    the left M1 peak. The main analysis takes the criterion's first reading of each (no averaging over
+    volumes, no smoothing, the midline of the image grid, the left precentral gyrus), and the others are
+    shown.
+- claim: fig5-fmri-laterality-no-condition-difference
+  outcome: reproduced
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig5-fmri-laterality-no-condition-difference
+  notes: 'No pair of conditions differs: A - B +0.036 (p = 0.69), B - C +0.007 (p = 0.93), A - C +0.026
+    (p = 0.71), and none does in any reading. The ANOVA gives F(2, 14) = 0.11, p = 0.90. The standard
+    deviation exceeds the mean in C only (A 0.282, SD 0.271; B 0.214, SD 0.203; C 0.207, SD 0.350). The
+    outcome is the same under all five registration seeds (p at least 0.47).'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - The EEG-NF BOLD run of xp102, also this participant's first NF run, is not in the dataset, so tests
+    with condition A or NF1 have 8 participants, or 7 with MI_pre, where the paper has 9 and 8.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - The paper leaves open the averaging in time, the smoothing, the mirror plane and the search area of
+    the left M1 peak. The main analysis takes the criterion's first reading of each (no averaging over
+    volumes, no smoothing, the midline of the image grid, the left precentral gyrus), and the others are
+    shown.
+- claim: fig5-eeg-nf-right-m1-negative
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig5-eeg-nf-right-m1-negative
+  notes: 'In A the right region''s mean is negative (-0.078%, p = 0.40) and laterality is higher than
+    in C (0.282 against 0.207), but the left mean (+0.204%, p = 0.17) is farther from zero than the right
+    one. When the peak is searched in the precentral and postcentral gyri, all three conditions hold and
+    the claim would be reproduced. Neither region differs significantly from zero. The outcome is the
+    same under all five registration seeds (right -0.106 to -0.077%, left 0.168 to 0.204%). The laterality
+    comparison takes every participant with a value, 8 for A and 9 for C. With the same participants in
+    both, A is higher by 0.026% and the outcome is the same. With xp104 excluded in place of xp101, A
+    is lower by 0.029% on matched participants, and that reading would then not be reproduced. For the
+    paper''s authors: in which area was the left M1 peak searched?'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - The EEG-NF BOLD run of xp102, also this participant's first NF run, is not in the dataset, so tests
+    with condition A or NF1 have 8 participants, or 7 with MI_pre, where the paper has 9 and 8.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - 'Assumed, as the paper does not define the search area: the left M1 peak is searched in the left precentral
+    gyrus, the gyrus that holds M1. The paper leaves open the averaging in time, the smoothing, the mirror
+    plane and the search area of the left M1 peak. The main analysis takes the criterion''s first reading
+    of each (no averaging over volumes, no smoothing, the midline of the image grid, the left precentral
+    gyrus), and the others are shown.'
+- claim: fig9-fmri-laterality-nf1-above-mipre
+  outcome: not_reproduced
+  seed_sensitive: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig9-fmri-laterality-nf1-above-mipre
+  notes: 'NF1 is above MI_pre by 0.131% (SD 0.202), t(6) = 1.71, p = 0.14, with 7 participants. No reading
+    comes below p = 0.1. The outcome depends on the registration seed: the five give p = 0.138, 0.113,
+    0.138, 0.102 and 0.099, and the last would be partially reproduced. The differences under the five
+    seeds are 0.131, 0.114, 0.131, 0.146 and 0.155%. The missing EEG-NF image of xp102 costs this test
+    one of the paper''s participants, and a near miss cannot be told apart from that loss.'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - The EEG-NF BOLD run of xp102, also this participant's first NF run, is not in the dataset, so tests
+    with condition A or NF1 have 8 participants, or 7 with MI_pre, where the paper has 9 and 8.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - The paper leaves open the averaging in time, the smoothing, the mirror plane and the search area of
+    the left M1 peak. The main analysis takes the criterion's first reading of each (no averaging over
+    volumes, no smoothing, the midline of the image grid, the left precentral gyrus), and the others are
+    shown.
+- claim: fig6-anova-condition
+  outcome: not_reproduced
+  assumed: true
+  seed_sensitive: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig6-anova-condition
+  notes: 'F(2, 14) = 2.59, p = 0.11, with means of 0.431% (A), 0.490% (B) and 0.568% (C) over 8 participants.
+    The wider motor area (p = 0.090) would give partially reproduced and the 8 mm smoothed images (p =
+    0.0498) reproduced. The outcome also depends on the registration seed: the five give p = 0.110, 0.131,
+    0.070, 0.068 and 0.079, and the last three would be partially reproduced. The order of the means,
+    A below B below C, is the paper''s under every seed. F under the five seeds is 2.59, 2.36, 3.25, 3.27
+    and 3.06. The two changes together (wider area and 8 mm) give p = 0.14, not reproduced under any seed.
+    The result is unstable and not a clear failure. The missing EEG-NF image of xp102 costs this test
+    one of the paper''s participants, and a near miss cannot be told apart from that loss. For the paper''s
+    authors: what was the left motor area, and was the averaged signal smoothed?'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - The EEG-NF BOLD run of xp102, also this participant's first NF run, is not in the dataset, so tests
+    with condition A or NF1 have 8 participants, or 7 with MI_pre, where the paper has 9 and 8.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - 'Assumed: the criterion''s first readings, since the Methods call the averaged signal only registered.
+    The paper leaves open the left motor area, the smoothing of the averaged signal and the scope of the
+    z-scores. The main analysis takes the criterion''s first reading of each (left precentral gyrus, no
+    smoothing, z-scores over all values, which leaves the tests as on the raw values), and the others
+    are shown.'
+- claim: fig6-bimodal-above-eeg-nf
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig6-bimodal-above-eeg-nf
+  notes: 'C is above A by 0.137% (SD 0.196), t(7) = 1.98, p = 0.089, and higher in 7 of 8 participants.
+    The wider motor area (p = 0.032) and the smoothed images (p = 0.049) would give reproduced. The two
+    other block timings (p = 0.12 and 0.11) would give not reproduced. The outcome is the same under all
+    five registration seeds (difference 0.122 to 0.152%, p = 0.062 to 0.096). The wider area and the smoothing
+    together give p = 0.096, partially reproduced under four of the five seeds and not reproduced under
+    the other. The missing EEG-NF image of xp102 costs this test one of the paper''s participants, and
+    a near miss cannot be told apart from that loss. For the paper''s authors: what was the left motor
+    area, was the averaged signal smoothed, and how were block onsets set?'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - The EEG-NF BOLD run of xp102, also this participant's first NF run, is not in the dataset, so tests
+    with condition A or NF1 have 8 participants, or 7 with MI_pre, where the paper has 9 and 8.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - 'Assumed: block timing from the EEG markers. Block onsets come from the EEG markers, as those in the
+    events tables do not fit the recordings. The events tables'' onsets, and blocks counted from volume
+    0, are shown as variants.'
+  - 'Assumed: the criterion''s first readings, since the Methods call the averaged signal only registered.
+    The paper leaves open the left motor area, the smoothing of the averaged signal and the scope of the
+    z-scores. The main analysis takes the criterion''s first reading of each (left precentral gyrus, no
+    smoothing, z-scores over all values, which leaves the tests as on the raw values), and the others
+    are shown.'
+- claim: fig6-fmri-nf-not-above-eeg-nf
+  outcome: reproduced
+  seed_sensitive: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig6-fmri-nf-not-above-eeg-nf
+  notes: 'B is above A by 0.059% (SD 0.119), t(7) = 1.40, p = 0.20, not significant, and not a tendency
+    at p < 0.1 as in the paper. No reading makes it significant. The outcome depends on the registration
+    seed: the five give p = 0.205, 0.171, 0.289, 0.049 and 0.072, and the fourth would not be reproduced.
+    B and C do not differ either (p = 0.29). The differences under the five seeds are 0.059, 0.087, 0.054,
+    0.085 and 0.090%. The wider motor area with 8 mm smoothing gives p = 0.56. The absence of a difference
+    is only weakly supported. One seed reverses it in the main analysis, and two do when xp104 is excluded
+    in place of xp101.'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - The EEG-NF BOLD run of xp102, also this participant's first NF run, is not in the dataset, so tests
+    with condition A or NF1 have 8 participants, or 7 with MI_pre, where the paper has 9 and 8.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - The paper leaves open the left motor area, the smoothing of the averaged signal and the scope of the
+    z-scores. The main analysis takes the criterion's first reading of each (left precentral gyrus, no
+    smoothing, z-scores over all values, which leaves the tests as on the raw values), and the others
+    are shown.
+- claim: fig6-nf-above-mipre
+  outcome: not_reproduced
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig6-nf-above-mipre
+  notes: B is above MI_pre by 0.044% (p = 0.52) and C by 0.115% (p = 0.27), with 8 participants. No reading
+    gives p < 0.1 for either. EEG-NF does not differ from MI_pre (p = 0.75). The outcome is the same under
+    all five registration seeds (B p at least 0.34, C p at least 0.22), though with the events tables'
+    timing three of the seeds would give partially reproduced, and with z-scores within each participant
+    one would. The wider motor area with 8 mm smoothing gives p = 0.39 for B and 0.25 for C, and is not
+    reproduced under any seed. The result depends on one participant, xp102. Without xp102 B is above
+    MI_pre by 0.098% (p = 0.062) and C by 0.181% (p = 0.065), which would be partially reproduced, and
+    the five seeds give partially reproduced four times and reproduced once. Leaving out any other participant
+    gives not reproduced under every seed. xp102 has MI_pre and is not one of the two candidates for exclusion,
+    so it belongs to the paper's eight participants and the outcome keeps it. Its region is picked without
+    the missing EEG-NF run, but the other participants give no sign that this is the reason. When every
+    region is picked without that run, it moves by at most 3 mm in the participants of this test, and
+    the claim is not reproduced under any seed. The MI_pre run of xp102 has the highest signal change
+    of all participants (1.20%) and the most head motion (0.58 mm, against 0.09 to 0.13 mm in the others).
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - The paper leaves open the left motor area, the smoothing of the averaged signal and the scope of the
+    z-scores. The main analysis takes the criterion's first reading of each (left precentral gyrus, no
+    smoothing, z-scores over all values, which leaves the tests as on the raw values), and the others
+    are shown.
+  - The post-hoc region of xp102 is picked by the GLM over four imagery runs, as the image of the EEG-NF
+    run is not in the dataset. The result without xp102, and with every participant's region picked without
+    that run, is shown (not in the paper).
+- claim: fig6-bimodal-above-mipost
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig6-bimodal-above-mipost
+  notes: 'C is above MI_post by 0.165% (SD 0.329), t(7) = 1.42, p = 0.20. The wider motor area (p = 0.024)
+    and the smoothed images (p = 0.034) would give reproduced. Without xp106, whose MI_post stops after
+    55 volumes, p = 0.16. The outcome is the same under all five registration seeds (difference 0.122
+    to 0.186%, p at least 0.15). Together the two changes give p = 0.0046, and the wider area, the smoothing
+    and the two together give reproduced under every seed. The result therefore depends on the region
+    and the smoothing, and is not a clear failure. The region of xp102 is picked without the missing EEG-NF
+    run. Without xp102 p = 0.27, and with every region picked without that run p = 0.16, and neither is
+    reproduced under any seed. Without xp103 the claim would be partially reproduced under four of the
+    five seeds. For the paper''s authors: what was the left motor area, and was the averaged signal smoothed?'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - The MI_post image of xp106 has 55 of 106 volumes, so its value comes from the blocks those volumes
+    hold.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - 'Assumed: the criterion''s first readings, since the Methods call the averaged signal only registered.
+    The paper leaves open the left motor area, the smoothing of the averaged signal and the scope of the
+    z-scores. The main analysis takes the criterion''s first reading of each (left precentral gyrus, no
+    smoothing, z-scores over all values, which leaves the tests as on the raw values), and the others
+    are shown.'
+  - The post-hoc region of xp102 is picked by the GLM over four imagery runs, as the image of the EEG-NF
+    run is not in the dataset. The result without xp102, and with every participant's region picked without
+    that run, is shown (not in the paper).
+- claim: fig6-first-runs-above-mipre
+  outcome: not_reproduced
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig6-first-runs-above-mipre
+  notes: NF1 is above MI_pre by 0.036% (p = 0.45, 7 participants) and NF2 by 0.034% (p = 0.61, 8 participants).
+    No reading gives p < 0.05 for either run. NF3 is not above MI_pre either (p = 0.32). The outcome is
+    the same under all five registration seeds (NF1 p at least 0.082, NF2 p at least 0.48). The wider
+    motor area with 8 mm smoothing gives p = 0.10 for NF1 and 0.35 for NF2, and is not reproduced under
+    any seed. The region of xp102 is picked without the missing EEG-NF run. Without xp102 NF2 is above
+    MI_pre by 0.089% (p = 0.056), and the claim is not reproduced under four seeds and would be partially
+    reproduced under one. The same holds with every region picked without that run (NF1 p = 0.37, NF2
+    p = 0.50).
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - The EEG-NF BOLD run of xp102, also this participant's first NF run, is not in the dataset, so tests
+    with condition A or NF1 have 8 participants, or 7 with MI_pre, where the paper has 9 and 8.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - The paper leaves open the left motor area, the smoothing of the averaged signal and the scope of the
+    z-scores. The main analysis takes the criterion's first reading of each (left precentral gyrus, no
+    smoothing, z-scores over all values, which leaves the tests as on the raw values), and the others
+    are shown.
+  - The post-hoc region of xp102 is picked by the GLM over four imagery runs, as the image of the EEG-NF
+    run is not in the dataset. The result without xp102, and with every participant's region picked without
+    that run, is shown (not in the paper).
+- claim: fig9-posthoc-fmri-nf-above-zero
+  outcome: reproduced
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig9-posthoc-fmri-nf-above-zero
+  notes: 'All three means are above zero: A +0.431% (p = 0.0011), B +0.532% (p = 0.0006), C +0.600% (p
+    = 0.0003). Every reading agrees. The region is picked for its task response in runs that include these
+    ones, so a value above zero could be partly built in. When the region is picked without the run that
+    is tested (not in the paper), the means stay above zero: A +0.436%, B +0.532% and C +0.509%, with
+    p at most 0.0028 under the five seeds. The outcome is the same under all five registration seeds (p
+    at most 0.0033). The region of xp102 is picked without the missing EEG-NF run. All three means stay
+    above zero under every seed without xp102, and with every region picked without that run (p at most
+    0.0041).'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - The EEG-NF BOLD run of xp102, also this participant's first NF run, is not in the dataset, so tests
+    with condition A or NF1 have 8 participants, or 7 with MI_pre, where the paper has 9 and 8.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - The paper leaves open the left motor area, the smoothing of the averaged signal and the scope of the
+    z-scores. The main analysis takes the criterion's first reading of each (left precentral gyrus, no
+    smoothing, z-scores over all values, which leaves the tests as on the raw values), and the others
+    are shown.
+  - The post-hoc region of xp102 is picked by the GLM over four imagery runs, as the image of the EEG-NF
+    run is not in the dataset. The result without xp102, and with every participant's region picked without
+    that run, is shown (not in the paper).
+- claim: fig7-eeg-laterality-nf2
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig7-eeg-laterality-nf2
+  notes: 'The NF2 mean is +0.047 (SD 0.078), t(8) = 1.81, p = 0.11. The derivations C3 - Cz and C4 - Cz
+    (p = 0.019) and C1 and C2 alone (p = 0.027) would give reproduced. The paper does not name the electrodes,
+    so the outcome rests on the choice of FC1 - CP1 and FC2 - CP2. For the paper''s authors: which electrodes
+    formed the bipolar derivation around C1 and C2?'
+  deviations:
+  - The authors' corrected EEG in the dataset is used. It was low-passed at 50 Hz, so the paper's 8 to
+    30 Hz filter is applied here.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - 'Assumed, as the paper names no electrodes: "a bipolar derivation around C1" (Methods, Real-time data
+    processing) is the pair in front of and behind C1 and C2, the usual form for mu power. The bipolar
+    derivation, the power window and the rule for removing segments are not given. The main analysis uses
+    FC1 - CP1 and FC2 - CP2, 1 s segments, and drops segments above 100 microvolt peak to peak (an assumption,
+    set before any result was seen). The other readings are shown.'
+- claim: fig7-eeg-laterality-improves-ns
+  outcome: reproduced
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig7-eeg-laterality-improves-ns
+  notes: NF3 is above NF1 by 0.036 (p = 0.22), and no pair of runs differs (NF2 - NF1 p = 0.15, NF3 -
+    NF2 p = 0.60). Every reading agrees.
+  deviations:
+  - The authors' corrected EEG in the dataset is used. It was low-passed at 50 Hz, so the paper's 8 to
+    30 Hz filter is applied here.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - The bipolar derivation, the power window and the rule for removing segments are not given. The main
+    analysis uses FC1 - CP1 and FC2 - CP2, 1 s segments, and drops segments above 100 microvolt peak to
+    peak (an assumption, set before any result was seen). The other readings are shown.
+- claim: fig7-eeg-laterality-no-condition-difference
+  outcome: reproduced
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig7-eeg-laterality-no-condition-difference
+  notes: 'No pair of conditions differs: A - B +0.014 (p = 0.59), B - C -0.029 (p = 0.22), A - C -0.016
+    (p = 0.35), and none does in any reading. The ANOVA gives F(2, 16) = 0.98, p = 0.40. The standard
+    deviation exceeds the mean in each condition.'
+  deviations:
+  - The authors' corrected EEG in the dataset is used. It was low-passed at 50 Hz, so the paper's 8 to
+    30 Hz filter is applied here.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - The bipolar derivation, the power window and the rule for removing segments are not given. The main
+    analysis uses FC1 - CP1 and FC2 - CP2, 1 s segments, and drops segments above 100 microvolt peak to
+    peak (an assumption, set before any result was seen). The other readings are shown.
+- claim: discussion-asymmetric-tendency
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:discussion-asymmetric-tendency
+  notes: 'From NF1 to NF3 fMRI laterality changes by -0.060% (p = 0.42) and EEG laterality by +0.036 (p
+    = 0.22), the directions the paper gives. Neither is significant, and fMRI laterality falls in 5 of
+    8 participants. With blocks counted from volume 0 the fMRI change is +0.001%, which would be partially
+    reproduced. The outcome is the same under all five registration seeds (fMRI -0.068 to -0.058%). For
+    the paper''s authors: how were block onsets set?'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - The EEG-NF BOLD run of xp102, also this participant's first NF run, is not in the dataset, so tests
+    with condition A or NF1 have 8 participants, or 7 with MI_pre, where the paper has 9 and 8.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - 'Assumed: block timing from the EEG markers. Block onsets come from the EEG markers, as those in the
+    events tables do not fit the recordings. The events tables'' onsets, and blocks counted from volume
+    0, are shown as variants.'
+  - The authors' corrected EEG in the dataset is used. It was low-passed at 50 Hz, so the paper's 8 to
+    30 Hz filter is applied here.
+  - The bipolar derivation, the power window and the rule for removing segments are not given. The main
+    analysis uses FC1 - CP1 and FC2 - CP2, 1 s segments, and drops segments above 100 microvolt peak to
+    peak (an assumption, set before any result was seen). The other readings are shown.
+- claim: fig9-posthoc-eeg-nf-above-zero
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig9-posthoc-eeg-nf-above-zero
+  notes: 'All three means are above zero: A +0.756, B +0.604 (both p < 0.0001), C +0.871 (p = 0.013).
+    The measure is sensitive to outliers: without removal of large segments the mean of A is +1.558 and
+    p = 0.097, and the claim would be partially reproduced. The filter is chosen to make this difference
+    large: with labels shuffled within pairs of blocks the mean is 0.387 under the claim''s seed, and
+    all three tests are significant in 22% of shuffles. The true mean is above that of all 200 shuffles
+    under each of the five seeds, so there is a task effect beyond the filter''s choice. Over the five
+    seeds the mean of the shuffled values is 0.381 to 0.390, and all three tests are significant in 22
+    to 28% of shuffles. The outcome does not use the shuffles. With each run measured by a filter computed
+    on the participant''s other runs (not in the paper), the means are A +0.724, B +0.582 and C +0.780,
+    with p at most 0.0082. For the paper''s authors: by what rule were segments affected by motion removed?'
+  deviations:
+  - The authors' corrected EEG in the dataset is used. It was low-passed at 50 Hz, so the paper's 8 to
+    30 Hz filter is applied here.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - 'Assumed: a rule for removing segments. The band the CSP is computed on, the power window, the rule
+    for removing segments and the scope of the z-scores are not given. The main analysis uses 8 to 12
+    Hz, 1 s segments, a limit of 100 microvolt peak to peak (an assumption, set before any result was
+    seen) and z-scores over all values. The other readings are shown.'
+  - xp101, xp104 and xp109 have no EEG of MI_pre and MI_post, so their filters come from the NF runs.
+- claim: fig8-posthoc-eeg-no-difference
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig8-posthoc-eeg-no-difference
+  notes: 'None of the six pairs differs; the smallest p is 0.078 (A - B). The ANOVAs give F(2, 16) = 1.01,
+    p = 0.39 over conditions and F(2, 16) = 0.91, p = 0.42 over runs. With z-scores within each participant
+    A - B gives p = 0.048 and the claim would not be reproduced. For the paper''s authors: over what were
+    the z-scores taken?'
+  deviations:
+  - The authors' corrected EEG in the dataset is used. It was low-passed at 50 Hz, so the paper's 8 to
+    30 Hz filter is applied here.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - 'Assumed: z-scores over all values together, the plain meaning of the legend''s "standardized to z-scores".
+    The band the CSP is computed on, the power window, the rule for removing segments and the scope of
+    the z-scores are not given. The main analysis uses 8 to 12 Hz, 1 s segments, a limit of 100 microvolt
+    peak to peak (an assumption, set before any result was seen) and z-scores over all values. The other
+    readings are shown.'
+- claim: fig8-eeg-nf-above-no-nf
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig8-eeg-nf-above-no-nf
+  notes: 'A is above MI_pre by 0.211 (p = 0.31) and above MI_post by 0.239 (p = 0.12), with 7 participants.
+    With the CSP computed on 8 to 30 Hz the p-values are 0.056 and 0.076, which would be partially reproduced.
+    For the paper''s authors: on which band was the CSP computed?'
+  deviations:
+  - The authors' corrected EEG in the dataset is used. It was low-passed at 50 Hz, so the paper's 8 to
+    30 Hz filter is applied here.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - 'Assumed: the CSP is computed on 8 to 12 Hz, since the filters are to separate mu power. The band
+    the CSP is computed on, the power window, the rule for removing segments and the scope of the z-scores
+    are not given. The main analysis uses 8 to 12 Hz, 1 s segments, a limit of 100 microvolt peak to peak
+    (an assumption, set before any result was seen) and z-scores over all values. The other readings are
+    shown.'
+- claim: fig8-fmri-nf-above-no-nf
+  outcome: not_reproduced
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig8-fmri-nf-above-no-nf
+  notes: B is above MI_pre by 0.097 (p = 0.40) and above MI_post by 0.125 (p = 0.087), with 7 participants.
+    No reading gives p < 0.05 for either comparison.
+  deviations:
+  - The authors' corrected EEG in the dataset is used. It was low-passed at 50 Hz, so the paper's 8 to
+    30 Hz filter is applied here.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - The band the CSP is computed on, the power window, the rule for removing segments and the scope of
+    the z-scores are not given. The main analysis uses 8 to 12 Hz, 1 s segments, a limit of 100 microvolt
+    peak to peak (an assumption, set before any result was seen) and z-scores over all values. The other
+    readings are shown.
+- claim: fig8-bimodal-above-mipre
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig8-bimodal-above-mipre
+  notes: 'C is above MI_pre by 0.438 (SD 1.113), t(6) = 1.04, p = 0.34. Most of the difference comes from
+    xp105 (C 3.04 against 0.10); without this participant it is 0.021 (p = 0.76). With the CSP computed
+    on 8 to 30 Hz p = 0.059, which would be partially reproduced. C does not differ from MI_post (p =
+    0.24). For the paper''s authors: on which band was the CSP computed?'
+  deviations:
+  - The authors' corrected EEG in the dataset is used. It was low-passed at 50 Hz, so the paper's 8 to
+    30 Hz filter is applied here.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - 'Assumed: the CSP is computed on 8 to 12 Hz, since the filters are to separate mu power. The band
+    the CSP is computed on, the power window, the rule for removing segments and the scope of the z-scores
+    are not given. The main analysis uses 8 to 12 Hz, 1 s segments, a limit of 100 microvolt peak to peak
+    (an assumption, set before any result was seen) and z-scores over all values. The other readings are
+    shown.'
+- claim: fig8-nf-runs-above-mipre
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig8-nf-runs-above-mipre
+  notes: 'NF1, NF2 and NF3 are above MI_pre by 0.454, 0.128 and 0.164 (p = 0.32, 0.27 and 0.43), with
+    7 participants. With the CSP computed on 8 to 30 Hz NF1 gives p = 0.027 and the claim would be partially
+    reproduced. For the paper''s authors: on which band was the CSP computed?'
+  deviations:
+  - The authors' corrected EEG in the dataset is used. It was low-passed at 50 Hz, so the paper's 8 to
+    30 Hz filter is applied here.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - 'Assumed: the CSP is computed on 8 to 12 Hz, since the filters are to separate mu power. The band
+    the CSP is computed on, the power window, the rule for removing segments and the scope of the z-scores
+    are not given. The main analysis uses 8 to 12 Hz, 1 s segments, a limit of 100 microvolt peak to peak
+    (an assumption, set before any result was seen) and z-scores over all values. The other readings are
+    shown.'
+- claim: fig8-nf3-above-mipost
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig8-nf3-above-mipost
+  notes: 'NF3 is above MI_post by 0.192 (SD 0.346), t(6) = 1.47, p = 0.19. With the CSP computed on 8
+    to 30 Hz (p = 0.059) or without removal of large segments (p = 0.071) the claim would be partially
+    reproduced. NF1 and NF2 are not above MI_post either (p = 0.22 and 0.081). For the paper''s authors:
+    on which band was the CSP computed, and by what rule were segments affected by motion removed?'
+  deviations:
+  - The authors' corrected EEG in the dataset is used. It was low-passed at 50 Hz, so the paper's 8 to
+    30 Hz filter is applied here.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - 'Assumed: the CSP is computed on 8 to 12 Hz, since the filters are to separate mu power, and large
+    segments are removed. The band the CSP is computed on, the power window, the rule for removing segments
+    and the scope of the z-scores are not given. The main analysis uses 8 to 12 Hz, 1 s segments, a limit
+    of 100 microvolt peak to peak (an assumption, set before any result was seen) and z-scores over all
+    values. The other readings are shown.'
+- claim: fig9-imagery-without-nf-above-zero
+  outcome: partially_reproduced
+  notebook: reproduce_perronnet_2017.ipynb
+  output: claim:fig9-imagery-without-nf-above-zero
+  notes: 'The fMRI part holds: MI_pre +0.539% (p = 0.0033) and MI_post +0.488% (p = 0.0011). The EEG part
+    does not: MI_pre +0.547 (p = 0.0011) and MI_post +0.518 (p = 0.0010) are also above zero, where the
+    paper finds neither significant. Every reading and every registration seed gives this outcome, but
+    the EEG result depends on the band of the CSP. With the CSP computed on 8 to 30 Hz MI_post is not
+    significant (+0.215, p = 0.26), as in the paper, and MI_pre is borderline (+0.345, p = 0.048). The
+    filter''s choice raises the EEG values above zero to some degree. With labels shuffled within pairs
+    of blocks the test is significant in 18% of shuffles for MI_pre and 26% for MI_post under the claim''s
+    seed (16 to 21% and 22 to 28% over the five), and 1 to 6.5% of shuffles have a mean as high as the
+    true one, so the true means exceed the shuffled ones only modestly. With the filter computed on the
+    participant''s other runs (not in the paper) both means stay above zero, +0.525 (p = 0.0009) and +0.493
+    (p = 0.0032), so the choice of filter on the tested run does not alone explain them. The fMRI means
+    also stay above zero with the region picked on the other runs (p at most 0.0042 over the five seeds).
+    The region of xp102 is picked without the missing EEG-NF run. Both fMRI means stay above zero under
+    every seed without xp102, and with every region picked without that run (p at most 0.0124).'
+  deviations:
+  - AutoMRI, the paper's proprietary SPM8 pipeline (Methods, fMRI data analysis), cannot be run here.
+    The same steps are written in Python, with ANTs for coregistration and normalization. ANTs samples
+    the images at random points, so the atlas region that limits the peak search, and with it some peaks,
+    moves with the seed. One registration serves all fMRI claims, seeded from fig4-motor-execution, and
+    it is repeated under four more seeds.
+  - Which participant was excluded is not stated (Methods, Offline analysis says one of the two without
+    MI_pre and MI_post, for motion). xp101, who moved more, is left out; leaving out xp104 is shown.
+  - Block onsets come from the EEG markers, as those in the events tables do not fit the recordings. The
+    events tables' onsets, and blocks counted from volume 0, are shown as variants.
+  - The paper leaves open the left motor area, the smoothing of the averaged signal and the scope of the
+    z-scores. The main analysis takes the criterion's first reading of each (left precentral gyrus, no
+    smoothing, z-scores over all values, which leaves the tests as on the raw values), and the others
+    are shown.
+  - The authors' corrected EEG in the dataset is used. It was low-passed at 50 Hz, so the paper's 8 to
+    30 Hz filter is applied here.
+  - The band the CSP is computed on, the power window, the rule for removing segments and the scope of
+    the z-scores are not given. The main analysis uses 8 to 12 Hz, 1 s segments, a limit of 100 microvolt
+    peak to peak (an assumption, set before any result was seen) and z-scores over all values. The other
+    readings are shown.
+  - The post-hoc region of xp102 is picked by the GLM over four imagery runs, as the image of the EEG-NF
+    run is not in the dataset. The result without xp102, and with every participant's region picked without
+    that run, is shown (not in the paper).
+- claim: questionnaire-one-task
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_perronnet_2017.ipynb
+  output: finding-no-questionnaire
+  notes: The dataset holds no questionnaire answers. No file name suggests one, participants.tsv has only
+    age and sex, and the README does not mention it. The paper prints counts and names no deposit of the
+    answers, so they are not public that this attempt could find.
+- claim: questionnaire-fmri-easier
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_perronnet_2017.ipynb
+  output: finding-no-questionnaire
+  notes: The dataset holds no questionnaire answers. No file name suggests one, participants.tsv has only
+    age and sex, and the README does not mention it. The paper prints counts and names no deposit of the
+    answers, so they are not public that this attempt could find.
+- claim: questionnaire-equal-attention
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_perronnet_2017.ipynb
+  output: finding-no-questionnaire
+  notes: The dataset holds no questionnaire answers. No file name suggests one, participants.tsv has only
+    age and sex, and the README does not mention it. The paper prints counts and names no deposit of the
+    answers, so they are not public that this attempt could find.
+- claim: questionnaire-fmri-update-slow
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_perronnet_2017.ipynb
+  output: finding-no-questionnaire
+  notes: The dataset holds no questionnaire answers. No file name suggests one, participants.tsv has only
+    age and sex, and the README does not mention it. The paper prints counts and names no deposit of the
+    answers, so they are not public that this attempt could find.
+findings:
+- kind: data_missing
+  severity: major
+  statement: 'The BOLD image of the EEG-NF run of sub-xp102 is absent, in every published snapshot. The
+    run was made: its raw and corrected EEG, motion parameters and NF scores are in the dataset, and the
+    paper uses it. Every fMRI comparison with EEG-NF, or with the first NF run, loses this participant.'
+  notebook: reproduce_perronnet_2017.ipynb
+  output: finding-missing-bold
+  versions:
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  - 2.0.0
+  - 2.0.1
+  - 2.0.2
+- kind: data_missing
+  severity: major
+  statement: The MI_post BOLD image of sub-xp106 has 55 volumes, where the other participants have 106.
+    The EEG of the same run has all five task blocks but 56 scanner triggers, so the scan seems to have
+    stopped about half way. The stored motion file of the run has 106 rows and so does not belong to this
+    image. Nothing in the dataset mentions it.
+  notebook: reproduce_perronnet_2017.ipynb
+  output: finding-short-mipost
+- kind: metadata_error
+  severity: major
+  statement: The events tables give 2 s as the onset of the first rest block in every run. The scanner
+    triggers and block markers in the raw EEG put it 0.04 to 0.9 s after the first volume in the localizer
+    and EEG-NF runs, and 2.6 to 3.3 s after it in the others. Blocks last slightly more than 20 s, so
+    the last task onset is 0.4 to 1.6 s earlier than in the tables in the first group and 1.1 to 2.8 s
+    later in the second. The README says to discard the first two volumes, which are 4 s and not 2 s,
+    while the stored BOLD scores fit the images best from volume 0 in 23 of the 28 runs matched to their
+    own image (cell score-match).
+  notebook: reproduce_perronnet_2017.ipynb
+  output: finding-block-onsets
+- kind: metadata_error
+  severity: minor
+  statement: The motion parameter file of the MI_pre run of sub-xp101 is identical to that of the participant's
+    localizer run. This participant has no MI_pre run.
+  notebook: reproduce_perronnet_2017.ipynb
+  output: finding-motion-copy
+- kind: data_missing
+  severity: major
+  statement: The answers to the questionnaire the paper reports (Results, Questionnaire) are not in the
+    dataset. Four of the paper's findings cannot be tested.
+  notebook: reproduce_perronnet_2017.ipynb
+  output: finding-no-questionnaire
+- kind: metadata_error
+  severity: minor
+  statement: The stored NF scores are not the indices the paper describes, while the README says that
+    they are computed as they were online. The BOLD scores use regions found separately in each NF run,
+    whose left region moves by more than 10 mm between runs in 6 of 10 participants, where the paper uses
+    one region from the localizer. The filter stored with the EEG scores is a Laplacian around C3 in all
+    30 NF runs, where the README gives the left power as that in C1 and the paper describes a bipolar
+    derivation around C1. The localizer regions used during the experiment are not in the dataset.
+  notebook: reproduce_perronnet_2017.ipynb
+  output: finding-stored-scores
+- kind: metadata_insufficient
+  severity: minor
+  statement: The dataset does not say which participant the paper excluded for motion, nor in which order
+    each participant made the NF runs. The order can be worked out from the acquisition times. No marker
+    in the corrected EEG flags the segments removed for motion.
+  notebook: reproduce_perronnet_2017.ipynb
+  output: sanity
+- kind: methods_unavailable
+  statement: Group maps. The paper does not say whether the FWE correction was at voxel or cluster level,
+    which mixed effects model was used, or with which atlas regions were named. With a voxel-level correction
+    no cluster survives here in any map, and at cluster level most of the named regions do. Which was
+    used?
+- kind: methods_unavailable
+  statement: fMRI measures. The paper does not say which of the two participants without MI_pre and MI_post
+    was excluded, in which area the left M1 peak and the strongest left motor cluster were searched, whether
+    the averaged signal was smoothed, how the region was mirrored, how block onsets were set against the
+    volumes, or over what the z-scores were taken. The outcomes of several Figure 5 and Figure 6 claims
+    change with these. What was done?
+- kind: methods_unavailable
+  statement: EEG measures. The paper does not name the electrodes of the bipolar derivation around C1
+    and C2, the rule for removing segments affected by motion, or the band on which the CSP filters were
+    computed. The NF2 laterality is significant with C3 - Cz and with C1 and C2 alone but not with FC1
+    - CP1, and several Figure 8 claims come closer to the paper with a CSP on 8 to 30 Hz. What was used?
+- kind: paper_inconsistency
+  statement: The NF1 fMRI laterality test is t(8) = 4.4832, p = 0.0020 in the Results and Figure 9, and
+    t(8) = 4.1067, p = 0.0026 in the legend of Figure 5. The ANOVA is given as F(2, 8) = 5.4, p = 0.0162,
+    a p-value that belongs to F(2, 16). The NF2 EEG laterality has p = 0.0441 with t(8) = 2.3389, whose
+    two-sided p is 0.048. The legend of Figure 4 prints p > 0.05 for the threshold.
+- kind: paper_inconsistency
+  statement: The Discussion (paragraph 3) says that the change of the NF features between runs was not
+    significant, while the Results and Figure 9 give fMRI laterality in NF1 against NF3 as p = 0.0103.
+verifications:
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module and the claims file. The verifier gave its own outcome for each claim without seeing
+    the author's, and all 35 are the same. It tested helper functions on synthetic inputs and checked
+    the blocked claims and the missing BOLD run through the archive's API. It found no misreading of the
+    paper in the claims file. Its report is transcripts/perronnet-2017/verifier-1-report.md, and the problem
+    numbers below are the report's. Cell numbers in its reasons are those of the round-1 notebook. In
+    reply to its problems 7 and 8 and its list of what it could not check, the notebook now has SPM's
+    cluster p-value, a table of clusters, the normalized images with the regions drawn on them, the voxel
+    counts of both mirrored regions, the trigger counts beside the volume counts, and the full table of
+    the stored scores' matches. Problem 10 needed no change. After round 2 the reasons below were completed
+    from the report, with its labels, problem 4 under every fMRI claim that uses A or NF1, problem 10
+    under the two claims it names, and a cut marked with [...]. The findings rated critical are reviewed
+    in round 2, and this record has none.
+  results:
+  - claim: fig4-motor-execution
+    agrees: true
+    outcome: not_reproduced
+    reason: Main has 0 surviving voxels under all 5 seeds. 7 voxels exceed t = 14.1, but none are in a
+      cluster of more than 10. The cluster-level reading gives reproduced, so this rests on the FWE-level
+      assumption. Problem 1. [affects a conclusion] Cells 24–39, all seven fig4 claims. The outcome depends
+      entirely on reading "FWE" as voxel-level. With 8–9 participants the threshold is t = 14.1–17.0,
+      and every map is empty. The claims file orders the readings this way, so the notebook follows it.
+      The conclusions must say that they rest on this assumption and that the cluster-level reading reverses
+      or softens all seven.
+    response: The conclusion states the assumption and what the cluster-level reading gives, and the section
+      on group maps and the summary now say that this holds for all seven claims. cluster_p now uses SPM's
+      formula (problem 7), and the cell cluster-table lists the size, corrected p and regions of each
+      cluster. The right cerebellum falls from 589 to 467 voxels and the cluster-level reading still gives
+      reproduced.
+  - claim: fig4-execution-imagery-similar
+    agrees: true
+    outcome: not_reproduced
+    reason: Main maps are empty (cell 29). Cluster-level gives reproduced. The rule is itself an assumption.
+      Problem 1. [affects a conclusion] Cells 24–39, all seven fig4 claims. The outcome depends entirely
+      on reading "FWE" as voxel-level. With 8–9 participants the threshold is t = 14.1–17.0, and every
+      map is empty. The claims file orders the readings this way, so the notebook follows it. The conclusions
+      must say that they rest on this assumption and that the cluster-level reading reverses or softens
+      all seven. Problem 4. [affects a conclusion] Data gap, cells 3–5. The EEG-NF BOLD run of xp102 is
+      missing from every snapshot; I confirmed this through the API. Every fMRI test using A or NF1 loses
+      one participant. xp102's post-hoc ROI comes from a concatenation without that run. The near misses
+      in fig6 cannot be separated from this loss. The notebook discloses the gap.
+    response: The conclusion states the assumption and what the cluster-level reading gives, and the section
+      on group maps and the summary now say that this holds for all seven claims. cluster_p now uses SPM's
+      formula (problem 7), and the cell cluster-table lists the size, corrected p and regions of each
+      cluster. The cluster-level reading still gives reproduced. The loss of xp102 (problem 4) is stated
+      under the claim's deviations.
+  - claim: fig4-all-nf-premotor-sma
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 12 cases in main (cell 31). Cluster-level gives reproduced in 4 of 5 seeds, partial in
+      the other. Problem 1. [affects a conclusion] Cells 24–39, all seven fig4 claims. The outcome depends
+      entirely on reading "FWE" as voxel-level. With 8–9 participants the threshold is t = 14.1–17.0,
+      and every map is empty. The claims file orders the readings this way, so the notebook follows it.
+      The conclusions must say that they rest on this assumption and that the cluster-level reading reverses
+      or softens all seven. Problem 4. [affects a conclusion] Data gap, cells 3–5. The EEG-NF BOLD run
+      of xp102 is missing from every snapshot; I confirmed this through the API. Every fMRI test using
+      A or NF1 loses one participant. xp102's post-hoc ROI comes from a concatenation without that run.
+      The near misses in fig6 cannot be separated from this loss. The notebook discloses the gap.
+    response: The conclusion states the assumption and what the cluster-level reading gives, and the section
+      on group maps and the summary now say that this holds for all seven claims. cluster_p now uses SPM's
+      formula (problem 7), and the cell cluster-table lists the size, corrected p and regions of each
+      cluster. The cluster-level reading is now partially reproduced under two seeds, where it was under
+      one. The loss of xp102 (problem 4) is stated under the claim's deviations.
+  - claim: fig4-fmri-feedback-right-network
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 10 cases in main (cell 33). Cluster-level gives partial. EEG-NF also activates all five
+      regions there. Problem 1. [affects a conclusion] Cells 24–39, all seven fig4 claims. The outcome
+      depends entirely on reading "FWE" as voxel-level. With 8–9 participants the threshold is t = 14.1–17.0,
+      and every map is empty. The claims file orders the readings this way, so the notebook follows it.
+      The conclusions must say that they rest on this assumption and that the cluster-level reading reverses
+      or softens all seven.
+    response: The conclusion states the assumption and what the cluster-level reading gives, and the section
+      on group maps and the summary now say that this holds for all seven claims. cluster_p now uses SPM's
+      formula (problem 7), and the cell cluster-table lists the size, corrected p and regions of each
+      cluster. The cluster-level reading is unchanged at 7 of 10 cases.
+  - claim: fig4-fmri-nf-insula-visual
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 2 in main (cell 35). Cluster-level is partial or reproduced, depending on seed. Problem
+      1. [affects a conclusion] Cells 24–39, all seven fig4 claims. The outcome depends entirely on reading
+      "FWE" as voxel-level. With 8–9 participants the threshold is t = 14.1–17.0, and every map is empty.
+      The claims file orders the readings this way, so the notebook follows it. The conclusions must say
+      that they rest on this assumption and that the cluster-level reading reverses or softens all seven.
+    response: The conclusion states the assumption and what the cluster-level reading gives, and the section
+      on group maps and the summary now say that this holds for all seven claims. cluster_p now uses SPM's
+      formula (problem 7), and the cell cluster-table lists the size, corrected p and regions of each
+      cluster. The cluster-level reading is now reproduced under one seed, where it was under two.
+  - claim: fig4-bimodal-m1-mtg-ipl
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 3 in main (cell 37). Cluster-level gives reproduced. Problem 1. [affects a conclusion]
+      Cells 24–39, all seven fig4 claims. The outcome depends entirely on reading "FWE" as voxel-level.
+      With 8–9 participants the threshold is t = 14.1–17.0, and every map is empty. The claims file orders
+      the readings this way, so the notebook follows it. The conclusions must say that they rest on this
+      assumption and that the cluster-level reading reverses or softens all seven.
+    response: The conclusion states the assumption and what the cluster-level reading gives, and the section
+      on group maps and the summary now say that this holds for all seven claims. cluster_p now uses SPM's
+      formula (problem 7), and the cell cluster-table lists the size, corrected p and regions of each
+      cluster. The cluster-level reading still gives reproduced.
+  - claim: fig4-bimodal-more-widespread
+    agrees: true
+    outcome: not_reproduced
+    reason: A, B and C are all 0 voxels, so C exceeds neither (cell 39). This is a floor effect, not contrary
+      evidence. Cluster-level gives C 5951 against A 2186 and B 2286, and the order C largest also holds
+      with the same 8 participants. Problem 1. [affects a conclusion] Cells 24–39, all seven fig4 claims.
+      The outcome depends entirely on reading "FWE" as voxel-level. With 8–9 participants the threshold
+      is t = 14.1–17.0, and every map is empty. The claims file orders the readings this way, so the notebook
+      follows it. The conclusions must say that they rest on this assumption and that the cluster-level
+      reading reverses or softens all seven. Problem 4. [affects a conclusion] Data gap, cells 3–5. The
+      EEG-NF BOLD run of xp102 is missing from every snapshot; I confirmed this through the API. Every
+      fMRI test using A or NF1 loses one participant. xp102's post-hoc ROI comes from a concatenation
+      without that run. The near misses in fig6 cannot be separated from this loss. The notebook discloses
+      the gap.
+    response: The conclusion states the assumption and what the cluster-level reading gives, and the section
+      on group maps and the summary now say that this holds for all seven claims. cluster_p now uses SPM's
+      formula (problem 7), and the cell cluster-table lists the size, corrected p and regions of each
+      cluster. The conclusion now says that three empty maps are not evidence against the claim. With
+      the same eight participants the order still holds (A 2186, B 902, C 3645). The loss of xp102 (problem
+      4) is stated under the claim's deviations.
+  - claim: fig5-fmri-laterality-nf1
+    agrees: true
+    outcome: reproduced
+    reason: +0.314, t(7) = 3.84, p = 0.0064. All readings and seeds agree. Problem 4. [affects a conclusion]
+      Data gap, cells 3–5. The EEG-NF BOLD run of xp102 is missing from every snapshot; I confirmed this
+      through the API. Every fMRI test using A or NF1 loses one participant. xp102's post-hoc ROI comes
+      from a concatenation without that run. The near misses in fig6 cannot be separated from this loss.
+      The notebook discloses the gap.
+    response: No change to the outcome. The loss of xp102 (problem 4) is stated under the claim's deviations.
+  - claim: fig5-fmri-laterality-declines
+    agrees: true
+    outcome: not_reproduced
+    reason: NF1 − NF3 = +0.060, p = 0.42. No reading or seed reaches p < 0.1. Problem 4. [affects a conclusion]
+      Data gap, cells 3–5. The EEG-NF BOLD run of xp102 is missing from every snapshot; I confirmed this
+      through the API. Every fMRI test using A or NF1 loses one participant. xp102's post-hoc ROI comes
+      from a concatenation without that run. The near misses in fig6 cannot be separated from this loss.
+      The notebook discloses the gap.
+    response: No change to the outcome. The loss of xp102 (problem 4) is stated under the claim's deviations.
+  - claim: fig5-fmri-laterality-no-condition-difference
+    agrees: true
+    outcome: reproduced
+    reason: Main p = 0.69, 0.93, 0.71. SD exceeds the mean in C only, not in A or B. Problem 4. [affects
+      a conclusion] Data gap, cells 3–5. The EEG-NF BOLD run of xp102 is missing from every snapshot;
+      I confirmed this through the API. Every fMRI test using A or NF1 loses one participant. xp102's
+      post-hoc ROI comes from a concatenation without that run. The near misses in fig6 cannot be separated
+      from this loss. The notebook discloses the gap.
+    response: No change to the outcome. The loss of xp102 (problem 4) is stated under the claim's deviations.
+  - claim: fig5-eeg-nf-right-m1-negative
+    agrees: true
+    outcome: partially_reproduced
+    reason: Right −0.078 and A > C hold, but left (+0.204) is larger in absolute value than right. Problem
+      5. [does not affect a conclusion] right_negative, cell 49. "Laterality A > C" compares a mean over
+      8 participants with a mean over 9. In the "xp104 excluded" reading the paired A − C is −0.029, so
+      on matched participants that reading would be "not", [...]. The main reading is positive either
+      way (+0.026). Problem 4. [affects a conclusion] Data gap, cells 3–5. The EEG-NF BOLD run of xp102
+      is missing from every snapshot; I confirmed this through the API. Every fMRI test using A or NF1
+      loses one participant. xp102's post-hoc ROI comes from a concatenation without that run. The near
+      misses in fig6 cannot be separated from this loss. The notebook discloses the gap.
+    response: No change to the outcome. Each reading now also shows the outcome with matched participants.
+      It is the same in all readings except with xp104 excluded, where it is not reproduced, as the verifier
+      says. The conclusion says so. The loss of xp102 (problem 4) is stated under the claim's deviations.
+  - claim: fig9-fmri-laterality-nf1-above-mipre
+    agrees: true
+    outcome: not_reproduced
+    reason: +0.131, t(6) = 1.71, p = 0.138. One seed gives p = 0.099. Problem 4. [affects a conclusion]
+      Data gap, cells 3–5. The EEG-NF BOLD run of xp102 is missing from every snapshot; I confirmed this
+      through the API. Every fMRI test using A or NF1 loses one participant. xp102's post-hoc ROI comes
+      from a concatenation without that run. The near misses in fig6 cannot be separated from this loss.
+      The notebook discloses the gap.
+    response: No change to the outcome. The conclusion now says that a near miss cannot be told apart
+      from the loss of xp102 (problem 4).
+  - claim: fig6-anova-condition
+    agrees: true
+    outcome: not_reproduced
+    reason: 'F(2,14) = 2.59, p = 0.110. Fragile: three of five seeds give p of 0.068–0.079, and 8 mm smoothing
+      gives p = 0.0498. Problem 3. [affects a conclusion] Cells 55, 57 and 63, the fig6 ANOVA, C against
+      A, and C against MI_post. The outcomes change with smoothing and with the motor area. The ANOVA
+      also changes with the registration seed. Readings were varied one at a time, as the claims file
+      asks, so 8 mm smoothing combined with the wider area was never run. These should be described as
+      unstable, not as clear failures. Problem 4. [affects a conclusion] Data gap, cells 3–5. The EEG-NF
+      BOLD run of xp102 is missing from every snapshot; I confirmed this through the API. Every fMRI test
+      using A or NF1 loses one participant. xp102''s post-hoc ROI comes from a concatenation without that
+      run. The near misses in fig6 cannot be separated from this loss. The notebook discloses the gap.'
+    response: The wider motor area with 8 mm smoothing was run for every post-hoc fMRI claim, under the
+      five seeds. It gives p = 0.14 and is not reproduced under any seed. The conclusion now calls the
+      result unstable and names the loss of xp102.
+  - claim: fig6-bimodal-above-eeg-nf
+    agrees: true
+    outcome: partially_reproduced
+    reason: +0.137, t(7) = 1.98, p = 0.089, partial in all seeds. The wider motor area and 8 mm readings
+      reach p < 0.05. Problem 3. [affects a conclusion] Cells 55, 57 and 63, the fig6 ANOVA, C against
+      A, and C against MI_post. The outcomes change with smoothing and with the motor area. The ANOVA
+      also changes with the registration seed. Readings were varied one at a time, as the claims file
+      asks, so 8 mm smoothing combined with the wider area was never run. These should be described as
+      unstable, not as clear failures. Problem 4. [affects a conclusion] Data gap, cells 3–5. The EEG-NF
+      BOLD run of xp102 is missing from every snapshot; I confirmed this through the API. Every fMRI test
+      using A or NF1 loses one participant. xp102's post-hoc ROI comes from a concatenation without that
+      run. The near misses in fig6 cannot be separated from this loss. The notebook discloses the gap.
+      Problem 10. [does not affect a conclusion] Cell 16. The timing check uses an ROI chosen with the
+      same timing, which the notebook admits. Single-run best shifts range from −3 to +4 s. The events-table
+      and volume-0 timings are run as variants. They change the main outcome only for fig6-bimodal-above-eeg-nf
+      (to "not") and, for volume 0, the discussion claim (to partial).
+    response: The wider motor area with 8 mm smoothing was run for every post-hoc fMRI claim, under the
+      five seeds. It gives p = 0.096, partially reproduced under four seeds and not reproduced under one.
+      The conclusion says so and names the loss of xp102. The timing variants of problem 10 were already
+      shown and stated as an assumption.
+  - claim: fig6-fmri-nf-not-above-eeg-nf
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.205. One seed gives p = 0.049, so the absence is weakly supported. Problem 4. [affects
+      a conclusion] Data gap, cells 3–5. The EEG-NF BOLD run of xp102 is missing from every snapshot;
+      I confirmed this through the API. Every fMRI test using A or NF1 loses one participant. xp102's
+      post-hoc ROI comes from a concatenation without that run. The near misses in fig6 cannot be separated
+      from this loss. The notebook discloses the gap.
+    response: The wider motor area with 8 mm smoothing was run for every post-hoc fMRI claim, under the
+      five seeds. It gives p = 0.56. The conclusion now says that the absence is only weakly supported.
+      The loss of xp102 (problem 4) is stated under the claim's deviations.
+  - claim: fig6-nf-above-mipre
+    agrees: true
+    outcome: not_reproduced
+    reason: B p = 0.52, C p = 0.27.
+    response: The wider motor area with 8 mm smoothing was run for every post-hoc fMRI claim, under the
+      five seeds. It gives p = 0.39 for B and 0.25 for C, not reproduced under any seed.
+  - claim: fig6-bimodal-above-mipost
+    agrees: true
+    outcome: not_reproduced
+    reason: p = 0.198. The wider motor area and 8 mm readings give reproduced in all seeds. Problem 3.
+      [affects a conclusion] Cells 55, 57 and 63, the fig6 ANOVA, C against A, and C against MI_post.
+      The outcomes change with smoothing and with the motor area. The ANOVA also changes with the registration
+      seed. Readings were varied one at a time, as the claims file asks, so 8 mm smoothing combined with
+      the wider area was never run. These should be described as unstable, not as clear failures.
+    response: The wider motor area with 8 mm smoothing was run for every post-hoc fMRI claim, under the
+      five seeds. It gives p = 0.0046 and is reproduced under every seed. The outcome stays with the criterion's
+      first readings, and the conclusion now says that it depends on the region and the smoothing and
+      is not a clear failure.
+  - claim: fig6-first-runs-above-mipre
+    agrees: true
+    outcome: not_reproduced
+    reason: NF1 p = 0.45, NF2 p = 0.61. Problem 4. [affects a conclusion] Data gap, cells 3–5. The EEG-NF
+      BOLD run of xp102 is missing from every snapshot; I confirmed this through the API. Every fMRI test
+      using A or NF1 loses one participant. xp102's post-hoc ROI comes from a concatenation without that
+      run. The near misses in fig6 cannot be separated from this loss. The notebook discloses the gap.
+    response: The wider motor area with 8 mm smoothing was run for every post-hoc fMRI claim, under the
+      five seeds. It gives p = 0.10 for NF1 and 0.35 for NF2, not reproduced under any seed. The loss
+      of xp102 (problem 4) is stated under the claim's deviations.
+  - claim: fig9-posthoc-fmri-nf-above-zero
+    agrees: true
+    outcome: reproduced
+    reason: 'A, B and C all have p ≤ 0.0011. See problem 6. Problem 6. [does not affect a conclusion]
+      Circular selection, in two places. EEG: CSP filters are trained and evaluated on the same blocks.
+      The notebook''s own shuffles give a mean of about 0.38, and all three tests are significant in 22–28%
+      of shuffles. The observed mean exceeds every shuffle. This also bears on the EEG half of fig9-imagery-without-nf-above-zero,
+      for which no shuffle reference is given. fMRI: _in_mni puts the post-hoc ROI at the maximum of TASK
+      > REST in the same runs that are then tested against zero. The notebook does not state this. Both
+      follow the paper''s method, but "above zero" is weak evidence. Problem 4. [affects a conclusion]
+      Data gap, cells 3–5. The EEG-NF BOLD run of xp102 is missing from every snapshot; I confirmed this
+      through the API. Every fMRI test using A or NF1 loses one participant. xp102''s post-hoc ROI comes
+      from a concatenation without that run. The near misses in fig6 cannot be separated from this loss.
+      The notebook discloses the gap.'
+    response: No change to the outcome. The conclusion says that the region is picked in runs that include
+      the tested ones. A test with the region picked on the other runs was added, and all three means
+      stay above zero under every seed (p at most 0.0028). The loss of xp102 (problem 4) is stated under
+      the claim's deviations.
+  - claim: fig7-eeg-laterality-nf2
+    agrees: true
+    outcome: not_reproduced
+    reason: +0.047, t(8) = 1.81, p = 0.108. Both other derivations give reproduced (p = 0.019 and 0.027),
+      so this rests on the derivation assumption. Problem 2. [affects a conclusion] Cell 71, fig7-eeg-laterality-nf2.
+      The outcome flips with the bipolar derivation, which the paper does not specify. FC1–CP1 is a reasonable
+      first choice, but the conclusion must carry the assumption.
+    response: No change to the outcome. The conclusion now says that it rests on the choice of electrodes,
+      which the paper does not name.
+  - claim: fig7-eeg-laterality-improves-ns
+    agrees: true
+    outcome: reproduced
+    reason: NF3 − NF1 = +0.036, with no significant pair in any reading.
+    response: No change to the outcome.
+  - claim: fig7-eeg-laterality-no-condition-difference
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.59, 0.22, 0.35.
+    response: No change to the outcome.
+  - claim: discussion-asymmetric-tendency
+    agrees: true
+    outcome: reproduced
+    reason: fMRI −0.060, EEG +0.036. Directions only; both are far from significant. Problem 4. [affects
+      a conclusion] Data gap, cells 3–5. The EEG-NF BOLD run of xp102 is missing from every snapshot;
+      I confirmed this through the API. Every fMRI test using A or NF1 loses one participant. xp102's
+      post-hoc ROI comes from a concatenation without that run. The near misses in fig6 cannot be separated
+      from this loss. The notebook discloses the gap. Problem 10. [does not affect a conclusion] Cell
+      16. The timing check uses an ROI chosen with the same timing, which the notebook admits. Single-run
+      best shifts range from −3 to +4 s. The events-table and volume-0 timings are run as variants. They
+      change the main outcome only for fig6-bimodal-above-eeg-nf (to "not") and, for volume 0, the discussion
+      claim (to partial).
+    response: No change to the outcome. The loss of xp102 (problem 4) is stated under the claim's deviations.
+      The timing variants of problem 10 were already shown and stated as an assumption.
+  - claim: fig9-posthoc-eeg-nf-above-zero
+    agrees: true
+    outcome: reproduced
+    reason: 'A and B p < 0.0001, C p = 0.013. Without segment removal it is partial. See problem 6. Problem
+      6. [does not affect a conclusion] Circular selection, in two places. EEG: CSP filters are trained
+      and evaluated on the same blocks. The notebook''s own shuffles give a mean of about 0.38, and all
+      three tests are significant in 22–28% of shuffles. The observed mean exceeds every shuffle. This
+      also bears on the EEG half of fig9-imagery-without-nf-above-zero, for which no shuffle reference
+      is given. fMRI: _in_mni puts the post-hoc ROI at the maximum of TASK > REST in the same runs that
+      are then tested against zero. The notebook does not state this. Both follow the paper''s method,
+      but "above zero" is weak evidence. Problem 9. [does not affect a conclusion] Cell 20 and eeg_laterality.
+      The 100 µV limit is the author''s assumption and is stated as one. On 8–30 Hz data it is very lenient,
+      removing 0.12% of laterality segments. The 50 µV, 200 µV and no-removal variants are shown. CSP
+      values are outlier-sensitive: A''s mean is 1.56 without removal, against 0.76.'
+    response: No change to the outcome. A test with the filter computed on the other runs was added, and
+      all three means stay above zero (p at most 0.0082). The conclusion also gives the mean of A without
+      segment removal, to show its sensitivity to outliers (problem 9).
+  - claim: fig8-posthoc-eeg-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: Smallest of six p = 0.078. The within-participant z reading gives A–B p = 0.048.
+    response: No change to the outcome.
+  - claim: fig8-eeg-nf-above-no-nf
+    agrees: true
+    outcome: not_reproduced
+    reason: p = 0.31 and 0.12. CSP on 8–30 Hz gives partial.
+    response: No change to the outcome.
+  - claim: fig8-fmri-nf-above-no-nf
+    agrees: true
+    outcome: not_reproduced
+    reason: p = 0.40 and 0.087; both would need p < 0.1 for partial.
+    response: No change to the outcome.
+  - claim: fig8-bimodal-above-mipre
+    agrees: true
+    outcome: not_reproduced
+    reason: 'p = 0.34. The mean is driven by xp105: +0.021 without it, against +0.438.'
+    response: No change to the outcome.
+  - claim: fig8-nf-runs-above-mipre
+    agrees: true
+    outcome: not_reproduced
+    reason: p = 0.32, 0.27, 0.43.
+    response: No change to the outcome.
+  - claim: fig8-nf3-above-mipost
+    agrees: true
+    outcome: not_reproduced
+    reason: p = 0.19.
+    response: No change to the outcome.
+  - claim: fig9-imagery-without-nf-above-zero
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Both fMRI tests hold (p = 0.0033, 0.0011), but both EEG tests are significant (p ≈ 0.001),
+      contrary to the paper. Problem 6. [does not affect a conclusion] Circular selection, in two places.
+      EEG: CSP filters are trained and evaluated on the same blocks. The notebook''s own shuffles give
+      a mean of about 0.38, and all three tests are significant in 22–28% of shuffles. The observed mean
+      exceeds every shuffle. This also bears on the EEG half of fig9-imagery-without-nf-above-zero, for
+      which no shuffle reference is given. fMRI: _in_mni puts the post-hoc ROI at the maximum of TASK
+      > REST in the same runs that are then tested against zero. The notebook does not state this. Both
+      follow the paper''s method, but "above zero" is weak evidence.'
+    response: No change to the outcome. The shuffle reference was added for MI_pre and MI_post, with a
+      test on the filter computed from the other runs. The shuffled test is significant in 18% and 26%
+      of shuffles under the claim's seed, and with the filter from the other runs both EEG means stay
+      above zero (p = 0.0009 and 0.0032).
+  - claim: questionnaire-one-task
+    agrees: true
+    outcome: blocked
+    reason: No answers are deposited (see below). Blocked claims, checked against the archive API. None
+      of the six snapshots (1.0.0 to 2.0.2) has a file whose name suggests a questionnaire, phenotype
+      table or source document. `participants.tsv` holds only ID, age and sex, and the README does not
+      mention a questionnaire. No part of the four claims can be tested.
+    response: No change. The claim stays blocked.
+  - claim: questionnaire-fmri-easier
+    agrees: true
+    outcome: blocked
+    reason: Same. Blocked claims, checked against the archive API. None of the six snapshots (1.0.0 to
+      2.0.2) has a file whose name suggests a questionnaire, phenotype table or source document. `participants.tsv`
+      holds only ID, age and sex, and the README does not mention a questionnaire. No part of the four
+      claims can be tested.
+    response: No change. The claim stays blocked.
+  - claim: questionnaire-equal-attention
+    agrees: true
+    outcome: blocked
+    reason: Same. Blocked claims, checked against the archive API. None of the six snapshots (1.0.0 to
+      2.0.2) has a file whose name suggests a questionnaire, phenotype table or source document. `participants.tsv`
+      holds only ID, age and sex, and the README does not mention a questionnaire. No part of the four
+      claims can be tested.
+    response: No change. The claim stays blocked.
+  - claim: questionnaire-fmri-update-slow
+    agrees: true
+    outcome: blocked
+    reason: Same. Blocked claims, checked against the archive API. None of the six snapshots (1.0.0 to
+      2.0.2) has a file whose name suggests a questionnaire, phenotype table or source document. `participants.tsv`
+      holds only ID, age and sex, and the README does not mention a questionnaire. No part of the four
+      claims can be tested.
+    response: No change. The claim stays blocked.
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with its conclusions and summary, the entry's README and
+    this record. The verifier did not re-run the notebook. It agrees with all 35 outcomes and finds every
+    assumption stated and reasonable. It found no place where the claims file misreads the supplied text,
+    and could not check the values taken from figure images and equations. Its report is transcripts/perronnet-2017/verifier-2-report.md,
+    and cell numbers are those of the notebook it read. It found no finding rated critical and would not
+    raise any to it, so no finding is reviewed here. In reply to its points that belong to no single claim,
+    the notebook now reads the EEG score filter from all 30 NF runs, prints the README's words on the
+    first volumes and on the scores, prints the memory used, and says how much of the template each normalized
+    brain covers. The README gives the shorter running time, findings 3 and 6 name the cell and the runs
+    they rest on, and the round-1 reasons were completed.
+  results:
+  - claim: fig4-motor-execution
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, FWE at voxel level. Stated. It is the
+      literal reading and the claims file's first one. It leaves every map empty (cell 27), so these outcomes
+      say little about the paper. The notes say this outright only for `fig4-bimodal-more-widespread`.
+    response: No change to the outcome. The conclusion, the notes, the section on group maps, the summary
+      and the README now say that an empty map says little about the paper's finding.
+  - claim: fig4-execution-imagery-similar
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, FWE at voxel level. Stated. It is the
+      literal reading and the claims file's first one. It leaves every map empty (cell 27), so these outcomes
+      say little about the paper. The notes say this outright only for `fig4-bimodal-more-widespread`.
+      Also the rule for "similar". Stated. Reasonable, since the paper gives no measure.
+    response: No change to the outcome. The conclusion, the notes, the section on group maps, the summary
+      and the README now say that an empty map says little about the paper's finding.
+  - claim: fig4-all-nf-premotor-sma
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, FWE at voxel level. Stated. It is the
+      literal reading and the claims file's first one. It leaves every map empty (cell 27), so these outcomes
+      say little about the paper. The notes say this outright only for `fig4-bimodal-more-widespread`.
+    response: No change to the outcome. The conclusion, the notes, the section on group maps, the summary
+      and the README now say that an empty map says little about the paper's finding.
+  - claim: fig4-fmri-feedback-right-network
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, FWE at voxel level. Stated. It is the
+      literal reading and the claims file's first one. It leaves every map empty (cell 27), so these outcomes
+      say little about the paper. The notes say this outright only for `fig4-bimodal-more-widespread`.
+    response: No change to the outcome. The conclusion, the notes, the section on group maps, the summary
+      and the README now say that an empty map says little about the paper's finding.
+  - claim: fig4-fmri-nf-insula-visual
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, FWE at voxel level. Stated. It is the
+      literal reading and the claims file's first one. It leaves every map empty (cell 27), so these outcomes
+      say little about the paper. The notes say this outright only for `fig4-bimodal-more-widespread`.
+    response: No change to the outcome. The conclusion, the notes, the section on group maps, the summary
+      and the README now say that an empty map says little about the paper's finding.
+  - claim: fig4-bimodal-m1-mtg-ipl
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, FWE at voxel level. Stated. It is the
+      literal reading and the claims file's first one. It leaves every map empty (cell 27), so these outcomes
+      say little about the paper. The notes say this outright only for `fig4-bimodal-more-widespread`.
+    response: No change to the outcome. The conclusion, the notes, the section on group maps, the summary
+      and the README now say that an empty map says little about the paper's finding.
+  - claim: fig4-bimodal-more-widespread
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, FWE at voxel level. Stated. It is the
+      literal reading and the claims file's first one. It leaves every map empty (cell 27), so these outcomes
+      say little about the paper. The notes say this outright only for `fig4-bimodal-more-widespread`.
+    response: No change to the outcome. The section on group maps, the summary and the README now say
+      it for all seven claims.
+  - claim: fig5-fmri-laterality-nf1
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. The outcomes without `assumed` have no differing
+      reading under the first seed (cell 135), so leaving them unmarked is correct.
+    response: No change to the outcome.
+  - claim: fig5-fmri-laterality-declines
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. The outcomes without `assumed` have no differing
+      reading under the first seed (cell 135), so leaving them unmarked is correct.
+    response: No change to the outcome.
+  - claim: fig5-fmri-laterality-no-condition-difference
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. The outcomes without `assumed` have no differing
+      reading under the first seed (cell 135), so leaving them unmarked is correct.
+    response: No change to the outcome.
+  - claim: fig5-eeg-nf-right-m1-negative
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, peak searched in the precentral gyrus.
+      Stated, reasonable.
+    response: No change to the outcome. In the round-1 record the cut in the verifier's reason is now
+      marked.
+  - claim: fig9-fmri-laterality-nf1-above-mipre
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. The outcomes without `assumed` have no differing
+      reading under the first seed (cell 135), so leaving them unmarked is correct. The three seed-sensitive
+      flags match cell 135.
+    response: No change to the outcome.
+  - claim: fig6-anova-condition
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, precentral area and no smoothing; for
+      C against A, also marker timing. Stated, reasonable. All three are correctly called sensitive to
+      these choices. The three seed-sensitive flags match cell 135.
+    response: No change to the outcome.
+  - claim: fig6-bimodal-above-eeg-nf
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, precentral area and no smoothing; for
+      C against A, also marker timing. Stated, reasonable. All three are correctly called sensitive to
+      these choices.
+    response: No change to the outcome. Problem 10 of round 1, which names this claim, is now recorded
+      under it.
+  - claim: fig6-fmri-nf-not-above-eeg-nf
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 35 outcomes. Each follows from the claim''s criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. The outcomes without `assumed` have no differing
+      reading under the first seed (cell 135), so leaving them unmarked is correct. The three seed-sensitive
+      flags match cell 135. Cell 79: "as one seed reverses it". This is true of the main reading. With
+      xp104 excluded, two seeds reverse it (cell 78).'
+    response: No change to the outcome. The conclusion and the notes now give both.
+  - claim: fig6-nf-above-mipre
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with all 35 outcomes. Each follows from the claim''s criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. The outcomes without `assumed` have no differing
+      reading under the first seed (cell 135), so leaving them unmarked is correct. Cell 82: "though with
+      the events tables'' timing three of the seeds would give partially reproduced". "z within participant"
+      also gives partially reproduced, under one seed (cell 81). xp102''s post-hoc region comes from a
+      concatenation without its EEG-NF run. This also touches tests that do not use A or NF1: fig6-nf-above-mipre,
+      fig6-bimodal-above-mipost and the fMRI half of fig9-imagery-without-nf-above-zero. Their deviations
+      do not mention it. I do not expect it to change an outcome.'
+    response: No change to the outcome. The conclusion now names the reading with z-scores within each
+      participant. The deviations now name it. The cell shows the test under the five seeds without xp102,
+      with every participant's region picked without the EEG-NF run, and without each participant in turn.
+      The result does depend on xp102, which the verifier did not expect. Without this participant the
+      claim would be partially reproduced under four seeds and reproduced under one. No change is proposed,
+      because the paper's test includes this participant, leaving out a participant after seeing the result
+      is not one of the criterion's readings, and picking every region without the EEG-NF run leaves the
+      claim not reproduced under every seed. The conclusion, the summary and the README state the dependence.
+  - claim: fig6-bimodal-above-mipost
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with all 35 outcomes. Each follows from the claim''s criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, precentral area and no smoothing; for
+      C against A, also marker timing. Stated, reasonable. All three are correctly called sensitive to
+      these choices. xp102''s post-hoc region comes from a concatenation without its EEG-NF run. This
+      also touches tests that do not use A or NF1: fig6-nf-above-mipre, fig6-bimodal-above-mipost and
+      the fMRI half of fig9-imagery-without-nf-above-zero. Their deviations do not mention it. I do not
+      expect it to change an outcome. Summary: this is too strong for fMRI. C against MI_post is significant
+      with the wider area (p = 0.024), with 8 mm smoothing (p = 0.034) and with both (p = 0.0046), each
+      under all five seeds (cell 84). The sentence should be limited to the main analysis.'
+    response: No change to the outcome. The summary's sentence is limited to the main analysis and gives
+      these p-values. The deviations now name it. The cell shows the test under the five seeds without
+      xp102, with every participant's region picked without the EEG-NF run, and without each participant
+      in turn. The claim is not reproduced under any seed without xp102 or with the regions picked without
+      the run.
+  - claim: fig6-first-runs-above-mipre
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. The outcomes without `assumed` have no differing
+      reading under the first seed (cell 135), so leaving them unmarked is correct.
+    response: No change to the outcome. The point on xp102's region also touches the test of NF2, which
+      the report does not name. The cell and the deviations now cover it. The claim is not reproduced
+      under four seeds and would be partially reproduced under one, both without xp102 and with every
+      region picked without the EEG-NF run.
+  - claim: fig9-posthoc-fmri-nf-above-zero
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. The outcomes without `assumed` have no differing
+      reading under the first seed (cell 135), so leaving them unmarked is correct.
+    response: No change to the outcome. The point on xp102's region also touches the tests of B and C,
+      which the report does not name. The cell and the deviations now cover it, and all means stay above
+      zero under every seed.
+  - claim: fig7-eeg-laterality-nf2
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, FC1–CP1 and FC2–CP2. Stated, reasonable.
+      Both alternatives reverse the outcome. Summary, "EEG laterality shows no differences between conditions
+      or runs, as in the paper." True, but the bullet omits that the paper's one significant EEG laterality
+      result, NF2 above zero, was not reproduced (cell 95).
+    response: No change to the outcome. The summary now says so, with the p-values of the three derivations.
+  - claim: fig7-eeg-laterality-improves-ns
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. The outcomes without `assumed` have no differing
+      reading under the first seed (cell 135), so leaving them unmarked is correct.
+    response: No change to the outcome.
+  - claim: fig7-eeg-laterality-no-condition-difference
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. The outcomes without `assumed` have no differing
+      reading under the first seed (cell 135), so leaving them unmarked is correct.
+    response: No change to the outcome.
+  - claim: discussion-asymmetric-tendency
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, marker timing. Stated, well supported
+      by cells 7 and 11.
+    response: No change to the outcome. Problem 10 of round 1, which names this claim, is now recorded
+      under it.
+  - claim: fig9-posthoc-eeg-nf-above-zero
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, 100 µV rejection limit. Stated, reasonable.
+    response: No change to the outcome.
+  - claim: fig8-posthoc-eeg-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, z-scores over all values. Stated, reasonable.
+    response: No change to the outcome.
+  - claim: fig8-eeg-nf-above-no-nf
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, CSP on 8–12 Hz; for NF3 against MI_post,
+      also segment removal. Stated, reasonable.
+    response: No change to the outcome.
+  - claim: fig8-fmri-nf-above-no-nf
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. The outcomes without `assumed` have no differing
+      reading under the first seed (cell 135), so leaving them unmarked is correct.
+    response: No change to the outcome.
+  - claim: fig8-bimodal-above-mipre
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, CSP on 8–12 Hz; for NF3 against MI_post,
+      also segment removal. Stated, reasonable.
+    response: No change to the outcome.
+  - claim: fig8-nf-runs-above-mipre
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, CSP on 8–12 Hz; for NF3 against MI_post,
+      also segment removal. Stated, reasonable.
+    response: No change to the outcome.
+  - claim: fig8-nf3-above-mipost
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 outcomes. Each follows from the claim's criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Assumption, CSP on 8–12 Hz; for NF3 against MI_post,
+      also segment removal. Stated, reasonable.
+    response: No change to the outcome.
+  - claim: fig9-imagery-without-nf-above-zero
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with all 35 outcomes. Each follows from the claim''s criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. The outcomes without `assumed` have no differing
+      reading under the first seed (cell 135), so leaving them unmarked is correct. xp102''s post-hoc
+      region comes from a concatenation without its EEG-NF run. This also touches tests that do not use
+      A or NF1: fig6-nf-above-mipre, fig6-bimodal-above-mipost and the fMRI half of fig9-imagery-without-nf-above-zero.
+      Their deviations do not mention it. I do not expect it to change an outcome. For the EEG half: with
+      CSP on 8–30 Hz, MI_post is not significant (p = 0.26) and MI_pre is borderline (p = 0.048) (cell
+      130). The outcome stays partial, but the conclusion should say so. The true means exceed the shuffles
+      only modestly: 1 to 6.5% of shuffles are as high.'
+    response: No change to the outcome. The conclusion and the notes now say both. The deviations now
+      name it. The cell shows the test under the five seeds without xp102, with every participant's region
+      picked without the EEG-NF run, and without each participant in turn. Both fMRI means stay above
+      zero under every seed.
+  - claim: questionnaire-one-task
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 35 outcomes. Each follows from the claim''s criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Finding 5 (no questionnaire): cell 133 supports
+      it.'
+    response: No change to the outcome. The claim stays blocked. The round-1 reason is now quoted from
+      the report.
+  - claim: questionnaire-fmri-easier
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 35 outcomes. Each follows from the claim''s criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Finding 5 (no questionnaire): cell 133 supports
+      it.'
+    response: No change to the outcome. The claim stays blocked. The round-1 reason is now quoted from
+      the report.
+  - claim: questionnaire-equal-attention
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 35 outcomes. Each follows from the claim''s criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Finding 5 (no questionnaire): cell 133 supports
+      it.'
+    response: No change to the outcome. The claim stays blocked. The round-1 reason is now quoted from
+      the report.
+  - claim: questionnaire-fmri-update-slow
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 35 outcomes. Each follows from the claim''s criterion and the printed main
+      analysis. All 35 also match my round-1 outcomes. Finding 5 (no questionnaire): cell 133 supports
+      it.'
+    response: No change to the outcome. The claim stays blocked. The round-1 reason is now quoted from
+      the report.
