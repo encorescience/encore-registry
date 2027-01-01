@@ -146,8 +146,13 @@ def epoch_starts(rec):
 
 
 def load_epochs(rec, hdr):
-    """(3, channels, 512) at 256 Hz, notch filtered, reading only the seconds around each epoch; and
-    (3, channels), true where the stored trace is constant there."""
+    """(3, channels, 512) at 256 Hz, notch filtered, reading only the seconds around each epoch;
+    (3, channels), true where the stored trace is constant there; and for an interictal file the first
+    epoch again with each channel's offset taken off before the filter, with that offset.
+
+    The first interictal epoch starts at the file's first sample, as in the paper's code, so the filter
+    meets a step from zero to the channel's offset there. The second version removes the step; it is used
+    only to show how much the edge matters."""
     starts, (w0, w1) = epoch_starts(rec)
     fs, out, flat = int(round(rec["fs"])), [], []
     g = np.gcd(FS, fs)
@@ -160,7 +165,11 @@ def load_epochs(rec, hdr):
         y = fftconvolve(x, BANDSTOP[None], mode="same", axes=1)
         k = int(round((s - a) * FS))
         out.append(y[:, k:k + 512])
-    return np.stack(out), np.stack(flat)
+        if rec["period"] == "interictal" and s == 0:
+            offset = raw.mean(1, keepdims=True)
+            x = resample_poly(raw - offset, FS // g, fs // g, axis=1, window=("kaiser", 5.0))
+            edge = fftconvolve(x, BANDSTOP[None], mode="same", axes=1)[:, :512], offset[:, 0]
+    return np.stack(out), np.stack(flat), edge if rec["period"] == "interictal" else None
 
 
 # ------------------------------------------------------------------------------------ contacts
@@ -346,16 +355,30 @@ def rescale(F):
         return (F - lo) / (hi - lo)
 
 
+def metrics_of_draw(M, gd, n_all, sel, good, z):
+    """Absolute metrics of the contacts `sel`, and the means of the rescaled ones over SOZ (z) and the rest."""
+    F = np.full((len(sel), len(MEASURES), len(METRICS)), np.nan)
+    F[good[sel]] = node_metrics(M, gd, n_all, sel[good[sel]])       # without constant traces
+    R = rescale(F)
+    g = np.full((2,) + F.shape[1:], np.nan)
+    if z.any():
+        g[0] = np.nanmean(R[z], 0)
+    if (~z).any():
+        g[1] = np.nanmean(R[~z], 0)
+    return F, g
+
+
 def analyse_patient(job):
     """All epochs of one patient. job: recordings (dicts), contact table, draws {set: [positions]}.
 
     Sets: 'main' holds the 10 draws of the claim's seed, 's1000' to 's4000' those of the other seeds
     (the paper's 13 measures only at contact level), 'cap' reading (b) of O4. Returned per set: F, the
-    absolute metrics per contact, and G, the SOZ and non-SOZ means of the rescaled ones.
+    absolute metrics per contact, and G, the SOZ and non-SOZ means of the rescaled ones. F_edge and G_edge
+    hold, for the main draws, the early epoch of each interictal recording without the filter's edge.
     """
     import warnings
     warnings.filterwarnings("ignore", message="(Mean of empty|All-NaN)")
-    d, out = job["contacts"], dict(sub=job["sub"], recs=[], F={}, G={}, check=[])
+    d, out = job["contacts"], dict(sub=job["sub"], recs=[], F={}, G={}, F_edge=[], G_edge=[], check=[])
     soz = d.soz.to_numpy()
     union = np.unique(np.concatenate([p for s in job["draws"].values() for p in s]))
     at = {p: i for i, p in enumerate(union)}
@@ -366,7 +389,7 @@ def analyse_patient(job):
         return (h,) + load_epochs(r, h)
     with ThreadPoolExecutor(4) as ex:
         loaded = ex.map(fetch, job["recs"])
-        for r, (h, X, flat) in zip(job["recs"], loaded):
+        for r, (h, X, flat, edge) in zip(job["recs"], loaded):
             names = [h["labels"][c] for c in chan]
             x, flat = X[:, chan], flat[:, chan]
             x[flat] = np.random.default_rng(0).normal(size=(int(flat.sum()), x.shape[2]))   # placeholder, never used
@@ -376,6 +399,11 @@ def analyse_patient(job):
                      sd=float(np.median(x.std(2))), peak=float(np.abs(x).max()), conv=0, pairs=0, neg_di=0,
                      n_header_s=h["n_records"], hash=[zlib.crc32(np.round(e, 3).tobytes()) for e in x])
             r3 = np.min([np.abs(np.corrcoef(v)) for v in x], 0)
+            if edge is not None:
+                alt, offset = edge[0][chan], edge[1][chan]
+                d_sd = (alt - x[0]).std(1) / x[0].std(1)
+                c.update(offset=np.abs(offset[~flat[0]]), edge_sd=d_sd[~flat[0]])
+                alt[flat[0]] = x[0][flat[0]]
             c["twins"] = [(names[i], names[j]) for i, j in zip(*np.nonzero(np.triu(r3, 1) > 0.9999))]
             for e in range(3):
                 good = ~flat[e]
@@ -383,22 +411,22 @@ def analyse_patient(job):
                 off = ~np.eye(len(union), dtype=bool)
                 c["neg_di"] += int((M["DI"][off] < 0).sum())
                 c["conv"] += int(nconv)
-                c["pairs"] += len(union) * (len(union) - 1) // 2
+                c["pairs"] += len(union) * (len(union) - 1)
                 M = pw.to_weights(M)
                 for s, sets in job["draws"].items():
                     for k, p in enumerate(sets):
-                        sel = np.array([at[q] for q in p])
-                        F = np.full((len(sel), len(MEASURES), len(METRICS)), np.nan)
-                        F[good[sel]] = node_metrics(M, gd, len(union), sel[good[sel]])   # without constant traces
-                        R, z = rescale(F), soz[p]
-                        g = np.full((2,) + F.shape[1:], np.nan)
-                        if z.any():
-                            g[0] = np.nanmean(R[z], 0)
-                        if (~z).any():
-                            g[1] = np.nanmean(R[~z], 0)
+                        F, g = metrics_of_draw(M, gd, len(union), np.array([at[q] for q in p]), good, soz[p])
                         out["G"].setdefault(s, []).append(g.astype(np.float32))
                         keep = F if s in ("main", "cap") else F[:, :len(pw.MEASURES)]
                         out["F"].setdefault(s, []).append(keep.astype(np.float32))
+            if edge is not None:
+                good = ~flat[0]
+                M, gd, _ = pw.all_measures(alt)
+                M, f, g = pw.to_weights(M), [], []
+                for p in job["draws"]["main"]:
+                    a, b = metrics_of_draw(M, gd, len(union), np.array([at[q] for q in p]), good, soz[p])
+                    f.append(a); g.append(b)
+                out["F_edge"].append(np.array(f, np.float32)); out["G_edge"].append(np.array(g, np.float32))
             out["check"].append(c)
     nr = len(out["recs"])
     for s in out["G"]:
@@ -416,6 +444,41 @@ def without(o, period, run):
     k = [i for i, r in enumerate(o["recs"]) if r != (period, run)]
     return dict(o, recs=[o["recs"][i] for i in k], check=[o["check"][i] for i in k],
                 F={s: f[k] for s, f in o["F"].items()}, G={s: g[k] for s, g in o["G"].items()})
+
+
+def blanked(o):
+    """A patient's results as missing values, which every test leaves out."""
+    return dict(o, F={s: f * np.nan for s, f in o["F"].items()}, G={s: g * np.nan for s, g in o["G"].items()})
+
+
+def without_edge(o):
+    """A patient's main draws with the early interictal epoch free of the filter's edge."""
+    F, G, k = o["F"]["main"].copy(), o["G"]["main"].copy(), 0
+    for i, (p, _) in enumerate(o["recs"]):
+        if p == "interictal":
+            F[i, 0], G[i, 0] = o["F_edge"][k], o["G_edge"][k]
+            k += 1
+    return dict(o, F=dict(o["F"], main=F), G=dict(o["G"], main=G))
+
+
+def all_draws(o):
+    """A patient's results with the draws of all five seeds (50) as the main set."""
+    s = ["main"] + [f"s{k}" for k in SEED_STEPS[1:] if f"s{k}" in o["G"]]
+    n = len(pw.MEASURES)
+    return dict(o, F=dict(o["F"], main=np.concatenate([o["F"][k][..., :n, :] for k in s], 2)),
+                G=dict(o["G"], main=np.concatenate([o["G"][k] for k in s], 2)),
+                pos=dict(o["pos"], main=np.concatenate([o["pos"][k] for k in s])),
+                soz=dict(o["soz"], main=np.concatenate([o["soz"][k] for k in s])))
+
+
+def nearest_mm(job):
+    """Distance from each SOZ and each non-SOZ contact of the first draw to the nearest other one of it."""
+    p = job["draws"]["main"][0]
+    d = job["contacts"].iloc[p]
+    x = d[["x", "y", "z"]].to_numpy(float)
+    D = np.linalg.norm(x[:, None] - x[None], axis=2) + np.diag([np.inf] * len(x))
+    z = d.soz.to_numpy()
+    return D.min(1)[z], D.min(1)[~z]
 
 
 SEED_STEPS = (0, 1000, 2000, 3000, 4000)

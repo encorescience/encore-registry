@@ -240,7 +240,7 @@ def _cv(X, y, unit, k, importance):
 
 
 @njit(cache=True, parallel=True)
-def _many(Xs, ys, units, which, seeds, shuffle, k, importance):
+def _many(Xs, ys, units, labels, which, seeds, shuffle, k, importance):
     R = seeds.size
     out, imp = np.empty((R, 3)), np.empty((R, Xs.shape[2]))
     for r in prange(R):
@@ -248,19 +248,23 @@ def _many(Xs, ys, units, which, seeds, shuffle, k, importance):
         d = which[r]
         y, u = ys[d].copy(), units[d]
         if shuffle[r]:                           # shuffle labels over rows, or over whole contacts
-            nu = u.max() + 1
+            g = labels[d]
+            nu = g.max() + 1
             q = np.random.permutation(nu)
             uy = np.zeros(nu)
-            for i in range(u.size):
-                uy[u[i]] = y[i]
-            for i in range(u.size):
-                y[i] = uy[q[u[i]]]
+            for i in range(g.size):
+                uy[g[i]] = y[i]
+            for i in range(g.size):
+                y[i] = uy[q[g[i]]]
         out[r, 0], out[r, 1], out[r, 2], imp[r] = _cv(Xs[d], y, u, k, importance and not shuffle[r])
     return out, imp
 
 
-def classify(Xs, ys, rng, repeats=1, shuffles=1, k=10, units=None, importance=False):
+def classify(Xs, ys, rng, repeats=1, shuffles=1, k=10, units=None, importance=False, label_units=None):
     """Cross-validate every data set of Xs (draws, rows, features).
+
+    units: rows that share a value share a fold. label_units: rows that share a value share a shuffled label;
+    by default the same as units.
 
     Returns AUCs for true labels (draws, repeats, 3) and shuffled labels (draws, shuffles, 3): from
     predicted classes, from class scores, and from predicted classes in the last fold alone; and the contributions (draws, features) averaged over repeats.
@@ -268,9 +272,10 @@ def classify(Xs, ys, rng, repeats=1, shuffles=1, k=10, units=None, importance=Fa
     Xs, ys = np.ascontiguousarray(Xs, np.float64), np.ascontiguousarray(ys, np.float64)
     D, n, _ = Xs.shape
     units = np.tile(np.arange(n), (D, 1)) if units is None else np.ascontiguousarray(units, np.int64)
+    labels = units if label_units is None else np.ascontiguousarray(label_units, np.int64)
     which = np.repeat(np.arange(D), repeats + shuffles)
     shuf = np.tile(np.r_[np.zeros(repeats, bool), np.ones(shuffles, bool)], D)
-    a, im = _many(Xs, ys, units, which, rng.integers(0, 2 ** 31, which.size), shuf, k, importance)
+    a, im = _many(Xs, ys, units, labels, which, rng.integers(0, 2 ** 31, which.size), shuf, k, importance)
     a = a.reshape(D, repeats + shuffles, 3)
     im = im.reshape(D, repeats + shuffles, -1)[:, :repeats]
     return a[:, :repeats], a[:, repeats:], im.mean(1)

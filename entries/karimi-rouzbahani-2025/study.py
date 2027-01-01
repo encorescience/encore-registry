@@ -3,7 +3,8 @@
 Works on the dictionaries seeg_flow.analyse_patient returns. Definitions are those of the claims file
 (M5 to M7 and the readings O1 to O4, which cite the paper and its code). A reading is a short string:
 "" is the main one, and the letters it holds switch a detail to its reading (b): "1" PySpi's old
-orientation of DTF, DCOH, PDCOH and SGC; "2" weights passed as lengths; "3" passage time to the contact;
+orientation of DTF, DCOH, PDCOH and SGC; "2" weights passed as lengths, and "e" the same for eccentricity
+alone; "3" passage time to the contact;
 "4" a random 30 contacts for the patient with 30 or more SOZ contacts.
 """
 import numpy as np
@@ -28,7 +29,7 @@ def column(metric, reading=""):
     if metric in ("in", "out"):
         other = {"in": "out", "out": "in"}[metric]
         return np.where(SPEC & b1, _ix[other], _ix[metric])
-    name = {"fpt": "fpt_to" if b3 else "fpt_from", "cc": "cc", "ecc": "ecc_raw" if b2 else "ecc",
+    name = {"fpt": "fpt_to" if b3 else "fpt_from", "cc": "cc", "ecc": "ecc_raw" if b2 or "e" in reading else "ecc",
             "btw": "btw_raw" if b2 else "btw"}[metric]
     if b1 and metric in ("fpt", "ecc"):             # the same value as untransposed for other measures
         name += "_t"
@@ -135,13 +136,15 @@ def features(o, rows, epochs=(0, 1, 2), reading="", k=0, draws=None):
 FEATURES = [(m, n) for m in M13 for n in NODE]
 
 
-def classify(out, period, rng, reading="", k=0, epochs=(0, 1, 2), run=None, by_contact=False,
+def classify(out, period, rng, reading="", k=0, epochs=(0, 1, 2), run=None, by_contact=False, null_by_contact=False,
              importance=False, folds=10, repeats=1, shuffles=1, draws=None):
     """One row per patient: AUC and chance AUC from classes (c) and scores (d), the AUC of the last fold of
     the first run alone, and the contributions (mean over draws and repeats, and of the last draw).
 
     run=None pools the recordings of the period; otherwise the n-th recording of each patient that has
-    one. Patients without both classes are nan (reading a of O4)."""
+    one. Patients without both classes are nan (reading a of O4). by_contact keeps the epochs of a contact
+    in one fold; null_by_contact keeps the folds as they are and gives all epochs of a contact the same
+    shuffled label, so that the chance AUC includes what a contact's epochs in training and test folds add."""
     T, I = np.full((len(out), 5), np.nan), np.full((len(out), len(FEATURES)), np.nan)
     last = I.copy()
     for i, o in enumerate(out.values()):
@@ -153,7 +156,8 @@ def classify(out, period, rng, reading="", k=0, epochs=(0, 1, 2), run=None, by_c
         X, y, u = features(o, rows, epochs, reading, k, draws)
         if y.min() == y.max():
             continue
-        t, s, im = forest.classify(X, y, rng, repeats, shuffles, folds, u if by_contact else None, importance)
+        t, s, im = forest.classify(X, y, rng, repeats, shuffles, folds, u if by_contact else None, importance,
+                                   u if null_by_contact else None)
         if np.isfinite(t[..., 0]).any():
             T[i] = np.r_[np.nanmean(t[..., :2], (0, 1)), np.nanmean(s[..., :2], (0, 1)), t[0, 0, 2]]
         I[i], last[i] = np.nanmean(im, 0), im[-1]

@@ -47,15 +47,20 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 Much depends on how the matrices of four spectral measures (DTF, DCOH, PDCOH, SGC) were oriented. The
 PySpi releases of the time returned them transposed. Read as the paper's Methods define in and out
 strength, several of its main effects do not hold here. Read with the transposed matrices, its
-interictal sink and ictal source results do. The notebook shows both.
+interictal sink and ictal source results do. The notebook shows both. So where such a claim is not
+reproduced, it is under the claims file's main reading, and not evidence against the paper.
 
 Checks made on the data: counts of patients and recordings, sampling rates, durations, channel names and
 units against the metadata; a rise in activity at the marked seizure onsets, larger in SOZ contacts;
-duplicate recordings, duplicate contacts and constant traces. The problems found are in the attempt record,
+duplicate recordings, duplicate contacts and constant traces; the spacing of contacts; and the filter's
+effect at the start of the files. Ten of the rewritten measures are compared with cdt and
+spectral_connectivity on a real epoch. All claims are repeated without the two patients with duplicate
+contacts, with the duplicate seizure, without the filter's edge effect and over all 50 draws of contacts. The problems found are in the attempt record,
 [`attempts/karimi-rouzbahani-2025-01.yaml`](../../attempts/karimi-rouzbahani-2025-01.yaml).
 
-- `reproduce_karimi_rouzbahani_2025.ipynb`: the analysis, about 32 minutes on four processors.
+- `reproduce_karimi_rouzbahani_2025.ipynb`: the analysis, about 40 minutes on four processors.
 - `seeg_flow.py`: streaming the files, contacts, node metrics and Bayes factor tests.
 - `pairwise.py`: the 13 directed measures.
 - `study.py`: group values, correlations and the classification under each reading.
 - `forest.py`: the random forest and its cross-validation.
+- `reference.py`: runs cdt and spectral_connectivity as PySpi calls them, for the comparison.

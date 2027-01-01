@@ -1,0 +1,35 @@
+# Questions from attempt karimi-rouzbahani-2025-01 (author revision after verifier round 1, 2027-01-01)
+# about the claims file claims/karimi-rouzbahani-2025.yaml. Each is asked under docs/protocol.md, "Hand
+# over for verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: openneuro:ds004100
+paper: doi:10.1162/netn_a_00454
+questions:
+- claim: figs4-no-demographic-effects
+  asked: 2027-01-01
+  question: The criterion says that the code drops five patients by position and that this leaves one
+    insular patient in. The ANOVA script works on the 55 analysed patients, and the second insular
+    patient, HUP158, is not one of them (it has no interictal recording). Among the 55, positions 4, 25,
+    30, 37 and 38 are exactly the five patients with insular, frontoparietal, parietal and mesiofrontal
+    targets, and position 1 is the patient without a lesion status. Should the remark, and the matching
+    one under checks, be removed?
+  passage: Methods, Statistical Analysis, "we excluded the patients with insular (n = 2), frontoparietal
+    (n = 1), parietal (n = 1), and mesiofrontal (n = 2) resections"; the code at 0ffc3fb,
+    Pap_Classification_of_channels_usampling_plotting_ANOVA.m, lines 64 and 65, "nans([1])=1" and
+    "nans([4 25 30 37 38])=1".
+  why: The outcome does not change, since the code's list and the Methods' rule leave the same 48 patients
+    here. The remark suggests a difference between the paper and its code that is not there.
+- claim: fig3a-sink-five-measures
+  asked: 2027-01-01
+  question: O1 in the opening comment says that the paper does not say whether PySpi's matrices for DTF,
+    DCOH, PDCOH and SGC were transposed, and cites the legend of Figure 1. It does not mention that the
+    authors' script Pap_method_visulisation.m draws the PDCOH matrix read from PySpi's output, without
+    a transpose, and labels its columns "From" and its rows "To". So the authors read PDCOH in the
+    orientation PySpi before 3.0 gave it. Should O1 cite this, and does it change which reading of O1 the
+    paper best supports?
+  passage: Figure 1 legend, "columns and rows represent source and destination areas, respectively"; the
+    code at 0ffc3fb, Pap_method_visulisation.m, line 568 "conect='pdcoh'" and lines 632 to 634,
+    "xlabel('\it From')", "ylabel('\it To')", "title('PDCOH')".
+  why: The outcome of this claim and of others on in strength, out strength and eccentricity depends on O1.
+    Authors who knew the orientation may have turned these matrices before the Brain Connectivity Toolbox,
+    which is reading (a), or may have applied one orientation to all measures. The script that computed the
+    node metrics is not in the repository, so the label alone does not settle it.

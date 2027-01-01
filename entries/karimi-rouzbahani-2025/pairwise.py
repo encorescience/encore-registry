@@ -4,8 +4,11 @@ Each function gives, for one 2 s epoch of N contacts, an N x N matrix W with W[i
 contact i to contact j. They follow PySpi v1.1.0 (2024-05-21, the last release before the paper's code
 was uploaded on 2024-07-31; its definitions of these measures are the same in v0.4 to v1.1.1) and the
 packages it calls: cdt 0.5.23 (ANM, CDS, IGCI, RECI) and spectral_connectivity 1.1.2 (the spectral
-measures). Agreement with those packages was checked while preparing the entry and is not run here; the
-notebook checks on simulated signals that W[i, j] is the influence of i on j.
+measures). The notebook compares them with those packages on one real epoch (reference.py), and checks on
+simulated signals that W[i, j] is the influence of i on j.
+
+The compiled functions use strict floating-point arithmetic. With numba's relaxed flags (fastmath) the last
+digits depended on which functions came from its cache, and factorisations that do not converge amplified that.
 
 Where the parameters come from:
 - z-scoring (ddof 1) and linear detrending of each epoch: PySpi's default (pyspi/data.py).
@@ -37,7 +40,7 @@ def normalise(x):
 
 
 # ---------------------------------------------------------------- causal-discovery measures (cdt)
-@njit(cache=True, fastmath=True)
+@njit(cache=True)
 def _rbf_centred(v):
     """cdt's rbf_dot with the median-distance width, centred on both sides."""
     m = v.size
@@ -71,7 +74,7 @@ def _rbf_centred(v):
     return K
 
 
-@njit(cache=True, fastmath=True)
+@njit(cache=True)
 def _hsic_all(Kx, R):
     out = np.empty(R.shape[0])
     for k in range(R.shape[0]):
@@ -274,7 +277,7 @@ def _fft_tables(n):
 REV, TW = _fft_tables(T)
 
 
-@njit(cache=True, fastmath=True)
+@njit(cache=True)
 def _fft(x, rev, tw, inverse):
     n = x.size
     for i in range(n):
@@ -301,10 +304,7 @@ def _fft(x, rev, tw, inverse):
             x[i] *= c
 
 
-FM = {"contract", "reassoc", "arcp", "nsz"}      # fast arithmetic that keeps nan and inf checks valid
-
-
-@njit(cache=True, fastmath=FM, error_model="numpy")
+@njit(cache=True, error_model="numpy")
 def _wilson(s11, s22, s12, rev, tw, tol=1e-8, maxit=60):
     """Minimum-phase factor of a 2 x 2 cross-spectrum (Wilson), as spectral_connectivity computes it.
 
@@ -390,63 +390,74 @@ def _sq(x):
     return x.real ** 2 + x.imag ** 2
 
 
-@njit(cache=True, fastmath=FM, error_model="numpy")
-def _directed(P, X, rev, tw):
-    """DTF, DCOH, PDCOH and SGC of every pair; out[m, i, j] is i to j (source, target)."""
-    n = P.shape[0]
+@njit(cache=True, error_model="numpy")
+def _into_first(p1, p2, x12, rev, tw, both):
+    """DTF, DCOH and PDCOH from the second channel into the first, from the factor of the pair in this
+    order; with `both`, also SGC into the first and into the second channel."""
     nf = rev.size // 2
+    m = nf - 1
+    res = np.full(5, np.nan)
+    psi, z0, conv = _wilson(p1, p2, x12, rev, tw)
+    det = z0[0] * z0[3] - z0[1] * z0[2]
+    if not np.isfinite(det) or det == 0:
+        return res, conv
+    b0, b1, b2, b3 = z0[3] / det, -z0[1] / det, -z0[2] / det, z0[0] / det
+    c11 = z0[0] ** 2 + z0[1] ** 2
+    c22 = z0[2] ** 2 + z0[3] ** 2
+    c12 = z0[0] * z0[2] + z0[1] * z0[3]
+    rot_1 = c22 - c12 ** 2 / c11            # into the first channel
+    rot_2 = c11 - c12 ** 2 / c22
+    acc = np.zeros(3)
+    g = np.zeros(2)
+    ng = np.zeros(2)
+    for f in range(1, nf):
+        q0, q1, q2, q3 = psi[f, 0], psi[f, 1], psi[f, 2], psi[f, 3]
+        h11 = _sq(q0 * b0 + q1 * b2)
+        h12 = _sq(q0 * b1 + q1 * b3)
+        acc[0] += h12 / (h11 + h12)
+        acc[1] += h12 / np.sqrt(h11 + h12)
+        acc[2] += h12 / (h12 + h11)         # |A12| = |H12/det|, |A22| = |H11/det|
+        if both:
+            h21 = _sq(q2 * b0 + q3 * b2)
+            q = p1[f] - rot_1 * h12
+            if q > 0:
+                q = np.log(p1[f]) - np.log(q)
+                if q > 0:
+                    g[0] += q
+                    ng[0] += 1
+            q = p2[f] - rot_2 * h21
+            if q > 0:
+                q = np.log(p2[f]) - np.log(q)
+                if q > 0:
+                    g[1] += q
+                    ng[1] += 1
+    res[:3] = acc / m
+    for k in range(2):
+        if ng[k] >= 0.5 * m:
+            res[3 + k] = g[k] / ng[k]
+    return res, conv
+
+
+@njit(cache=True, error_model="numpy")
+def _directed(P, X, rev, tw):
+    """DTF, DCOH, PDCOH and SGC of every pair; out[m, i, j] is i to j (source, target).
+
+    As PySpi does, DTF, DCOH and PDCOH into a contact come from the factor of the pair with that contact
+    first, so each pair is factorised in both orders (the factor depends a little on the order), and SGC
+    takes both directions from the order of the contacts. Returns also the factorisations that converged.
+    """
+    n = P.shape[0]
     out = np.full((4, n, n), np.nan)
     nconv = 0
     for i in range(n):
         for j in range(i + 1, n):
-            psi, z0, conv = _wilson(P[i], P[j], X[i, j], rev, tw)
+            r, conv = _into_first(P[i], P[j], X[i, j], rev, tw, True)
+            out[:3, j, i] = r[:3]
+            out[3, j, i], out[3, i, j] = r[3], r[4]
             nconv += conv
-            det = z0[0] * z0[3] - z0[1] * z0[2]
-            if not np.isfinite(det) or det == 0:
-                continue
-            b0, b1, b2, b3 = z0[3] / det, -z0[1] / det, -z0[2] / det, z0[0] / det
-            c11 = z0[0] ** 2 + z0[1] ** 2
-            c22 = z0[2] ** 2 + z0[3] ** 2
-            c12 = z0[0] * z0[2] + z0[1] * z0[3]
-            rot_ij = c22 - c12 ** 2 / c11       # row i (target), source j
-            rot_ji = c11 - c12 ** 2 / c22
-            acc = np.zeros(6)
-            g = np.zeros(2)
-            ng = np.zeros(2)
-            for f in range(nf):
-                p0, p1, p2, p3 = psi[f, 0], psi[f, 1], psi[f, 2], psi[f, 3]
-                h11 = _sq(p0 * b0 + p1 * b2)
-                h12 = _sq(p0 * b1 + p1 * b3)
-                h21 = _sq(p2 * b0 + p3 * b2)
-                h22 = _sq(p2 * b1 + p3 * b3)
-                if f > 0:
-                    acc[0] += h12 / (h11 + h12)
-                    acc[1] += h21 / (h21 + h22)
-                    acc[2] += h12 / np.sqrt(h11 + h12)
-                    acc[3] += h21 / np.sqrt(h21 + h22)
-                    acc[4] += h12 / (h12 + h11)     # |A12| = |H12/det|, |A22| = |H11/det|
-                    acc[5] += h21 / (h21 + h22)
-                    q = P[i, f] - rot_ij * h12
-                    if q > 0:
-                        q = np.log(P[i, f]) - np.log(q)
-                        if q > 0:
-                            g[0] += q
-                            ng[0] += 1
-                    q = P[j, f] - rot_ji * h21
-                    if q > 0:
-                        q = np.log(P[j, f]) - np.log(q)
-                        if q > 0:
-                            g[1] += q
-                            ng[1] += 1
-            m = nf - 1
-            # entry (i, j) of the packages has i as target and j as source, so it is j to i
-            out[0, j, i], out[0, i, j] = acc[0] / m, acc[1] / m
-            out[1, j, i], out[1, i, j] = acc[2] / m, acc[3] / m
-            out[2, j, i], out[2, i, j] = acc[4] / m, acc[5] / m
-            if ng[0] >= 0.5 * m:
-                out[3, j, i] = g[0] / ng[0]
-            if ng[1] >= 0.5 * m:
-                out[3, i, j] = g[1] / ng[1]
+            r, conv = _into_first(P[j], P[i], X[j, i], rev, tw, False)
+            out[:3, i, j] = r[:3]
+            nconv += conv
     return out, nconv
 
 
@@ -515,7 +526,7 @@ def group_delay(gd, n_all, sel):
 
 
 def all_measures(x):
-    """Every measure on one epoch (contacts x 512): raw matrices, GD's ingredients, pairs converged."""
+    """Every measure on one epoch (contacts x 512): raw matrices, GD's ingredients, factorisations converged."""
     z = normalise(x)
     it = cce_di(z)
     M = {"ANM": anm(z), "IGCI": igci(z), "CDS": _cds(z), "RECI": reci(z), "CCE": it[10][0],
