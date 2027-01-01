@@ -9,8 +9,8 @@ response to a heartbeat is computed here from the raw scans.
 |---|---|
 | Reliable voxels near vessels, CSF and some gray matter in every scan (`fig2a-reliable-voxels`) | Reproduced |
 | Sinus voxels have a minimum near the PPG peak (`fig2bc-sinus-minimum`) | Reproduced |
-| CSF voxels have a maximum near the PPG peak (`fig2de-csf-maximum`) | Partially reproduced, on an assumption |
-| Artery voxels have a minimum 0.1 to 0.2 s before the peak (`fig2fgh-arteries-early-minimum`) | Reproduced |
+| CSF voxels have a maximum near the PPG peak (`fig2de-csf-maximum`) | Partially reproduced, on an assumption; a change to not reproduced is proposed |
+| Artery voxels have a minimum 0.1 to 0.2 s before that of the sinus; before the PPG peak, as the paper words it, 0.05 to 0.15 s (`fig2fgh-arteries-early-minimum`) | Reproduced, on an assumption (the sinus minimum as the reference) |
 | Distant posterior gray matter has little pulsation (`fig2i-distant-gray-matter-small`) | Reproduced |
 | Group map: sinus, ventricles, ACA, MCA above R2 30 (`fig2j-group-reliability-map`) | Reproduced |
 | Anterior cingulate: minimum before the peak (`fig3d-anterior-cingulate-minimum`) | Reproduced |
@@ -35,8 +35,8 @@ response to a heartbeat is computed here from the raw scans.
 | Later maxima vary more across subjects (`fig8-individual-differences`) | Partially reproduced, on an assumption |
 | Two groups of component weights in every scan (`suppfig4b-two-weight-groups`) | Reproduced |
 | Heart rates of the six scans (`suppfig4b-heart-rates`) | Reproduced |
-| Resting state: left insula has a minimum (`fig9a-resting-insula-minimum`) | Reproduced |
-| Resting state: lateral ventricles have a maximum (`fig9b-resting-ventricle-maximum`) | Reproduced |
+| Resting state: left insula has a minimum (`fig9a-resting-insula-minimum`) | Reproduced, on an assumption |
+| Resting state: lateral ventricles have a maximum (`fig9b-resting-ventricle-maximum`) | Reproduced, on an assumption |
 | Resting state: amplitude falls with distance (`fig9d-resting-decrease-with-distance`) | Reproduced |
 | Resting state is noisier (`fig9-resting-noisier`) | Blocked: data missing |
 | SMS modulation is larger (`fig9-sms-larger-modulation`) | Reproduced |
@@ -57,10 +57,13 @@ Checks made on the data, all shown in the notebook or listed here as done while 
 - No scan or pulse recording is stored twice.
 - The `StartTime` of each pulse recording equals its length less the scan's, and reliability falls when the pulse is moved by seconds.
   This fits the stored alignment to about half a second and does not prove a finer one.
-- Whether a curve counts as a maximum or a minimum was tested by drawing the heartbeats again. Vessel curves are stable and ventricle curves are not.
+- Whether a curve counts as a maximum or a minimum was tested by drawing the heartbeats again. The mean curves of the
+  cingulate and the veins never change type and the mean ventricle curve does. Of the single vessel voxels of subject 1, the PCA is called a
+  maximum in 10 to 13% of draws, the straight sinus in 3 to 4% and the others in under 1%.
 - R2 maps computed from the raw scans equal the deposited ones in all ten scans when the filter of the authors' code is used.
-- While preparing, and not in the notebook: functional and anatomical images line up in all ten runs, the deposited MNI maps are
-  matched in all six scans, and the slice times of the second runs fit their signal.
+- The deposited MNI maps are matched in all six scans, but for 3 to 7 voxels in each.
+- Looked at while preparing and not shown in the notebook, so they cannot be checked there and no result is rested on them: functional and
+  anatomical images line up in all ten runs, and the slice times of the second runs fit their signal.
 
 Files:
 

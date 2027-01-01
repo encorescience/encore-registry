@@ -59,10 +59,12 @@ outcomes:
     rise (3.21). One of two voxels meets the criterion, under reading (b). The paper names no rule for
     the measured curves of Figure 2; by the highest point alone the ventricle voxel would agree with it.
     With the heartbeats drawn again (1000 draws) the rule calls the ventricle voxel a maximum in 43% of
-    draws under the claim's seed (43, 39, 42, 42 and 43% over the five), while its highest point is at
-    0 s in at least 95% of them. The rule does not decide this voxel, and the failure depends on the rule.
-    The deposited response at both voxels equals the one computed here. Taken strictly, one voxel of two
-    meets the criterion under (b) and none under (a), which would be not reproduced.
+    draws under the claim's seed (426, 388, 418, 416 and 433 draws of 1000 over the five), while its highest
+    point is at 0 s in at least 95% of them. The rule does not decide this voxel, and the failure depends
+    on the rule. The deposited response at both voxels equals the one computed here. Taken strictly, one
+    voxel of two meets the criterion under (b) and none under (a), which would be not reproduced. Both
+    voxels meet it together in 36.7% of the draws under (b) and 18.5% under (a). A change to not reproduced
+    is proposed.
   deviations:
   - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
     code's buttord picks is a variant, with the same result.
@@ -70,6 +72,17 @@ outcomes:
     criterion has no partial outcome for this claim; partially reproduced is used because one of the two
     voxels meets it and the other peaks where the paper says.
   assumed: true
+  proposed:
+    outcome: not_reproduced
+    reason: The criterion asks for both voxels to be local maxima by the rule at about time zero and names
+      no partial outcome. One of two meets it under reading (b), within 20% of the cycle, and none under
+      reading (a), within 0.1 s, with the filter of the Methods and with that of the code. Both voxels
+      meet it together in 36.7% of 1000 draws of the heartbeats under (b) and in 18.5% under (a). The
+      partial outcome rests on an assumption of this attempt, that a peak at time zero with an undecided
+      type counts as the effect in part, which goes beyond the criterion, and the verifier did not accept
+      it in two rounds. Against the change, the rule does not decide the type of the ventricle voxel,
+      whose highest point is at the PPG peak as the paper says, and the paper names no rule for Figure
+      2. The analysis is in the cell claim:fig2de-csf-maximum and the conclusion under it.
 - claim: fig2fgh-arteries-early-minimum
   outcome: reproduced
   notebook: reproduce_hermes_2022.ipynb
@@ -84,9 +97,12 @@ outcomes:
     the PPG peak, which is reading (a), so the outcome rests on a reading the sentence does not give.
     Whether (b) should stand is asked in questions/hermes-2022.yaml.
   deviations:
-  - What the minimum is earlier than is open; the criterion accepts either reading, and (b) matches.
+  - Assumed, that the minimum of the sinus voxels is what the artery minima are earlier than, reading
+    (b). The criterion accepts either reading and only (b) matches; the sentence of the paper names the
+    PPG peak, reading (a), which alone would give partially reproduced.
   - The PPG filter is third-order (Methods, Cardiac cycle measurements using PPG). The order 10 that the
     code's buttord picks is a variant.
+  assumed: true
 - claim: fig2i-distant-gray-matter-small
   outcome: reproduced
   notebook: reproduce_hermes_2022.ipynb
@@ -117,8 +133,8 @@ outcomes:
   output: claim:fig3d-anterior-cingulate-minimum
   notes: The mean curve is a local minimum at -0.106 cycles under reading (a), left caudal label, and
     reading (b), all four labels. With (a) five of six scans are minima before the peak; S4 is classed
-    a maximum. True axis -0.122 and -0.106. A minimum in every one of 1000 draws of the heartbeats, under
-    five seeds.
+    a maximum. True axis -0.122 and -0.106. With the heartbeats drawn again the curve is a maximum in
+    0 of 1000 draws under each of five seeds.
   deviations:
   - Times are on the heartbeat axis of the code, which puts the PPG peak at -0.065 and -0.035 in subject
     1's two sessions; the true fraction of the heartbeat is a variant.
@@ -130,7 +146,8 @@ outcomes:
   output: claim:fig3d-sagittal-sinus-minimum
   notes: The mean curve of the vein mask is a local minimum at 0.051 cycles, inside both readings; scans
     from -0.04 to 0.11. Vein voxels at the midline above the ventricles, a variant, give 0.020 (S3 has
-    none). A minimum in every one of 1000 draws of the heartbeats, under five seeds.
+    none). With the heartbeats drawn again the curve is a maximum in 0 of 1000 draws under each of five
+    seeds.
   deviations:
   - Every vein voxel is used, as in the code; the sinus alone is a variant whose cut is this attempt's.
   - Times are on the heartbeat axis of the code, which puts the PPG peak at -0.065 and -0.035 in subject
@@ -230,8 +247,10 @@ outcomes:
     2 0.69 to 0.96 (mean 0.87). Five identical subjects would give 68.6 to 70.2% under (ii), so 67.4%
     is 98% of what can be reached and the 70% limit is not a fair test there. Components moved out of
     step between subjects give 86.1% under (i) (five seeds 85.9 to 86.2) and 63.9% under (ii) (63.8 to
-    64.0). Three canonical components hold 85.6% under (ii). The partial outcome comes from the criterion
-    and is no evidence against the claim. Asked in questions/hermes-2022.yaml.
+    64.0). 95% of 200 such sets lie between 83.6 and 90.3% under (i) and 62.8 and 65.6% under (ii), and
+    none reaches the observed share under any of the five seeds. Three canonical components hold 85.6%
+    under (ii). The partial outcome comes from the criterion and is no evidence against the claim. Asked
+    in questions/hermes-2022.yaml.
   deviations:
   - Assumed, the 70% limit, which the criterion borrows from another use in the Methods, as the paper
     gives no measure of consistency.
@@ -273,8 +292,10 @@ outcomes:
     0.016, own space -0.054, -0.085, 0.038. Reading (ii), MNI -0.004, -0.043, 0.043, own space -0.030,
     -0.062, 0.052. All have the claimed signs. On the true axis the anterior cingulate is at 0.012 in
     MNI under (ii), which alone would be a partial result. The sinus is last in every version. Values
-    smaller than one step of the axis (0.016), such as the -0.004 and 0.012 of the anterior cingulate
-    under (ii) in MNI, are not told from zero.
+    no larger than one step of the axis (0.016) are not told from zero. These are the 0.016 of the sinus
+    under (i) in MNI and the -0.004 and 0.012 of the anterior cingulate under (ii) in MNI. In own space
+    under (i) the anterior cingulate is within a step of zero in three scans (S3, S4 and S5) and the sinus
+    in three (both sessions of S1, and S2 at -0.012).
   deviations:
   - Assumed, that the paper's time zero is that of the code's axis, as its figures were made with it.
     The true axis is shown.
@@ -290,11 +311,12 @@ outcomes:
   measured: 12.3
   notes: Sinus minus anterior cingulate, insula and both pooled, reading (i), MNI 4.6, 8.0 and 6.2%, own
     space 9.2, 12.3 and 11.0%; reading (ii), MNI 4.7, 8.7, 6.6%, own space 8.3, 11.4, 9.3%. None reaches
-    18%. The sinus is later in all, and own space gives values in 10 to 30%. The value recorded is the
-    largest, insula in own space, reading (i). The 10th to 90th percentile of all plotted minima is -8.3
-    to 3.3%. The mean map drops every voxel without a fit in one scan, as the plain mean of bb07 does;
-    of 3168 sinus voxels with mean R2 above 30, 734 are fitted in all six scans and 678 remain. With only
-    the scans of the matching sign the MNI separations are 5.8 to 11.0%.
+    18%. In own space the code's filter goes down to 7.7% and the five subjects to 8.0%. The sinus is
+    later in all, and own space gives values in 10 to 30%. The value recorded is the largest, insula in
+    own space, reading (i). The 10th to 90th percentile of all plotted minima is -8.3 to 3.3%. The mean
+    map drops every voxel without a fit in one scan, as the plain mean of bb07 does; of 3168 sinus voxels
+    with mean R2 above 30, 734 are fitted in all six scans and 678 remain. With only the scans of the
+    matching sign the MNI separations are 5.8 to 11.0%.
   deviations:
   - The MNI assignment alone stays below 10%.
   - A MNI voxel belongs to a region when at least three of the six segmentations carried to MNI put it
@@ -311,7 +333,10 @@ outcomes:
     All have the claimed signs. Under (ii) in MNI the ventricles are at 0.016 on the true axis and 0.004
     with the five subjects, which alone would be partial. The ventricles are earlier in every version.
     The MNI values 0.004 (subarachnoid, reading (i)) and -0.001 (ventricles, reading (ii)) are smaller
-    than one step of the axis (0.016) and are not told from zero.
+    than one step of the axis (0.016) and are not told from zero. In own space under (i) the ventricles
+    of S1 are at 0.004, and the subarachnoid medians of S2, S5 and S1 ses-2 at -0.012, 0.004 and 0.004,
+    within one step. The later maxima describe a quarter of the subarachnoid space, as 4399 of its 18587
+    voxels fitted in all six scans (24%) have a mean slope of the maximum type, against 80% in the ventricles.
   deviations:
   - Assumed, that the paper's time zero is that of the code's axis, and that its map averages six datasets,
     as the code does.
@@ -329,7 +354,8 @@ outcomes:
     and 9.4% with (ii). All are below 10%. The own space value is at the edge of the limit for a partial
     result, and with the five subjects it is 10.4%. By scan 4.7 to 18.9%. The 10th to 90th percentile
     of all plotted maxima is -7.0 to 4.9%. With only the scans of the matching sign the MNI separation
-    is 5.0 to 6.8%.
+    is 5.0 to 6.8%. The subarachnoid median in MNI rests on the 24% of its fitted voxels (4399 of 18587)
+    that are maxima on average.
   deviations:
   - The recorded value is assignment reading (a), the first the criterion lists.
   - A MNI voxel belongs to a region when at least three of the six segmentations carried to MNI put it
@@ -342,8 +368,8 @@ outcomes:
   notebook: reproduce_hermes_2022.ipynb
   output: claim:fig7ab-individual-minima
   notes: Veins minus zone 1 in cycles, S1 0.110, S2 0.079, S3 0.079, S4 0.126, S5 0.173; all five positive,
-    also with component reading (ii) and with the left hemisphere alone. 44 to 107 artery voxels and 32
-    to 79 vein voxels per subject.
+    also with component reading (ii) (0.063 to 0.205) and with the left hemisphere alone. 44 to 107 artery
+    voxels and 32 to 79 vein voxels per subject.
   deviations:
   - Both readings of how many components per subject enter the second SVD were run, (i) two and (ii) three.
 - claim: fig7c-arteries-200ms-earlier
@@ -381,9 +407,10 @@ outcomes:
     and later ones outside 0.052, lower in 9 of 10 pairs. Reading (a), all early 0.058 and all later 0.054.
     With component reading (ii), (b) 0.131 and 0.059, (a) 0.052 and 0.062, so (a) reverses there. Overlap
     expected from the size of the region searched, components (i), reading (b), 0.060 early and 0.016
-    late; above it 0.080 and 0.030 (within the segmented voxels), lower for the late maxima in 9 of 10
-    pairs, but relative to it 2.7 and 3.0 times, not lower. Under (a) chance is 0.047 and 0.048. The claim
-    holds for one comparison set and not for the other.
+    late; above it 0.080 and 0.030 (the later maxima within the segmented voxels, for which chance is
+    computed, overlap by 0.046), lower for the late maxima in 9 of 10 pairs, but relative to it 2.7 and
+    3.0 times, not lower. Under (a) chance is 0.047 and 0.048. The claim holds for one comparison set
+    and not for the other.
   deviations:
   - Assumed, that the two comparison sets count equally. The Discussion compares the ventricles with the
     subarachnoid spaces, which is (b), but (b) is favored by the small size of the ventricles, and (a),
@@ -423,16 +450,19 @@ outcomes:
   notebook: reproduce_hermes_2022.ipynb
   output: claim:fig9a-resting-insula-minimum
   notes: The mean curve of the left insula is a local minimum at -0.145 cycles (steepest fall 0.038, rise
-    0.035); three of five subjects are minima. The right insula, which the code plots, gives a minimum
-    at -0.115. Leaving out the zero-filled end of the averages (from 1.245 cycles) changes nothing. Over
-    -0.5 to 0.5 cycle alone the steepest slope is a rise (0.0345 against 0.0307), and the rule calls the
-    curve a maximum at -0.375, so the type of extremum rests on a small margin. Without IRIS021 the mean
-    curve is a maximum, and with the five subjects drawn again it is a maximum in 43% of 1000 draws (39
-    to 43% over five seeds). The evidence is weak.
+    0.035); three of five subjects are minima. The right insula, which the code plots, is a tie, a minimum
+    at -0.115 by the rule on a fall of 0.04513 against a rise of 0.04506; four of five subjects are maxima,
+    and with the subjects drawn again it is a maximum in 56% of 1000 draws (51 to 56% over five seeds).
+    Leaving out the zero-filled end of the averages (from 1.245 cycles) changes nothing. Over -0.5 to
+    0.5 cycle alone the steepest slope is a rise (0.0345 against 0.0307), and the rule calls the curve
+    a maximum at -0.375, so the type of extremum rests on a small margin. Without IRIS021 the mean curve
+    is a maximum, and with the five subjects drawn again it is a maximum in 43% of 1000 draws (39 to 43%
+    over five seeds). The evidence is weak.
   deviations:
-  - Only reading (a), the deposited averages, could be run. Reading (b) needs the resting-state series
-    and PPG, which are not in the dataset. How the averages were smoothed or interpolated is in neither
-    text nor code.
+  - Assumed, that reading (a), the deposited averages, decides alone. The criterion asks for readings
+    (a) and (b), and (b) needs the resting-state series and PPG, which are not in the dataset. How the
+    averages were smoothed or interpolated is in neither text nor code.
+  assumed: true
 - claim: fig9b-resting-ventricle-maximum
   outcome: reproduced
   notebook: reproduce_hermes_2022.ipynb
@@ -443,16 +473,18 @@ outcomes:
     IRIS032 the mean curve is a minimum by the rule; with the five subjects drawn again it is a maximum
     in 87% of 1000 draws (87 to 88% over five seeds).
   deviations:
-  - Only reading (a), the deposited averages, could be run. Reading (b) needs the resting-state series
-    and PPG, which are not in the dataset. How the averages were smoothed or interpolated is in neither
-    text nor code.
+  - Assumed, that reading (a), the deposited averages, decides alone. The criterion asks for readings
+    (a) and (b), and (b) needs the resting-state series and PPG, which are not in the dataset. How the
+    averages were smoothed or interpolated is in neither text nor code.
+  assumed: true
 - claim: fig9d-resting-decrease-with-distance
   outcome: reproduced
   notebook: reproduce_hermes_2022.ipynb
   output: claim:fig9d-resting-decrease-with-distance
   notes: Mean amplitudes of zones 1 to 4 in the code's window, ACA 0.44, 0.35, 0.25, 0.17; PCA 0.48, 0.30,
     0.23, 0.23; MCA 0.79, 0.31, 0.25, 0.17%. The SMS window gives the same order of zones 1 and 4. Zone
-    1 exceeds zone 4 in 5 of 5 subjects for each artery.
+    1 exceeds zone 4 in 5 of 5 subjects for each artery. Zone 1 is the largest of the four in five of
+    five subjects for the MCA and in four of five for the ACA (not IRIS029) and the PCA (not IRIS009).
   deviations:
   - Only reading (a), the deposited averages, could be run. Reading (b) needs the resting-state series
     and PPG, which are not in the dataset. How the averages were smoothed or interpolated is in neither
@@ -487,13 +519,15 @@ outcomes:
   notes: Relative signal change per relative change in T1, SMS against resting state, gray matter 0.67
     and 0.34, blood 0.73 and 0.44, CSF 0.87 and 0.71. For T2* the ratio is 0.42 in every tissue, the ratio
     of the echo times, which is more than slightly lower. Absolute signal change gives the claimed T1
-    order for gray matter only (blood 0.138 and 0.180, CSF 0.094 and 0.271). With absolute change as the
-    measure the outcome would be partially reproduced.
+    order only for gray matter with the values of the code's script (blood 0.138 and 0.180, CSF 0.094
+    and 0.271, gray matter with published values 0.154 and 0.164). With absolute change as the measure
+    the outcome would be partially reproduced.
   deviations:
   - Assumed, sensitivity is the signal change relative to the signal, as responses are in percent. The
     paper does not define it.
   - The tissue values are those of the code's legacy script; the paper does not give its own. Two published
-    3 T values are a variant with the same result.
+    3 T values are a variant, with the same result for the relative measure. With absolute change neither
+    keeps the claimed T1 order.
   assumed: true
 - claim: waveform-not-sinusoidal
   outcome: reproduced
@@ -613,11 +647,12 @@ findings:
 - kind: metadata_insufficient
   about: data
   severity: minor
-  statement: In three of the five resting-state averages (avgGatedSignalNormalizedPercentage) missing
-    samples at the end of the time axis are stored as 0 and not as missing, and nothing says so. In IRIS009
-    up to 96% of brain voxels are exactly 0 at one time from 1.245 cycles on, in IRIS029 up to 73% from
-    1.255 and in IRIS010 up to 21% from 1.395. Curves drop to 0 there, which makes false slopes; the sign
-    of the ventricle curve of IRIS010 changes when they are left out.
+  statement: In four of the five resting-state averages (avgGatedSignalNormalizedPercentage) missing samples
+    at the end of the time axis are stored as 0 and not as missing, and nothing says so. In IRIS009 up
+    to 96% of brain voxels are exactly 0 at one time from 1.245 cycles on, in IRIS029 up to 73% from 1.255,
+    in IRIS010 up to 21% from 1.395 and in IRIS032 up to 3% at the last time point, 1.495. Curves drop
+    to 0 there, which makes false slopes; the sign of the ventricle curve of IRIS010 changes when they
+    are left out.
   notebook: reproduce_hermes_2022.ipynb
   output: finding-resting-zero-filled
   versions:
@@ -637,7 +672,10 @@ findings:
   statement: Three image files under derivatives/figures hold another panel's picture. The PosteriorGM
     file of Figure 2 holds the plot of the lateral ventricle voxel, the Subarachnoid file that of the
     straight sinus voxel, and Figure6A_MNI_Axial4 the sagittal view. The pairs have identical image data.
-    The EPS files of Figure 2 are distinct.
+    The EPS files of Figure 2 each draw the voxel they are named for (correlation with the computed response
+    1.00). The cell shows which files are identical. Which of each pair is wrong was seen by opening them,
+    as the titles drawn in the PosteriorGM and Subarachnoid pictures are LateralVentricle1 and StraightSinus
+    and the Axial4 picture is a sagittal slice, and is not shown by the cell.
   notebook: reproduce_hermes_2022.ipynb
   output: finding-figure-files-mislabelled
 - kind: metadata_error
@@ -683,7 +721,9 @@ findings:
 - kind: code_mismatch
   about: paper
   statement: bb09_restingStatefMRI_Fig9.m plots row 62 of its table, the right insula, for Figure 9a,
-    where the text says left insula. The result has the same sign for both.
+    where the text says left insula. The left insula is a minimum by a small margin, and the right insula
+    a tie (steepest fall 0.04513, rise 0.04506) with four of five subjects maxima, so which side is plotted
+    matters.
   notebook: reproduce_hermes_2022.ipynb
   output: claim:fig9a-resting-insula-minimum
 - kind: code_mismatch
@@ -743,7 +783,7 @@ verifications:
     module and the claims file, with the paper's full text. The verifier tested helpers on synthetic inputs,
     compared the notebook with the linked code, and checked the blocked claims against the archive's file
     list. Its report is transcripts/hermes-2022/verifier-1-report.md. Its problems are numbered B1 to
-    B13 there.
+    B13 there. The cell numbers in its reasons are those of that first notebook.
   results:
   - claim: fig2a-reliable-voxels
     agrees: true
@@ -912,7 +952,9 @@ verifications:
     agrees: true
     outcome: not_reproduced
     reason: Six scans give 3.1–3.4% (a) and 9.4–9.97% (b), all below 10. The five-subject variant gives
-      10.39%, so this is borderline (cell 62).
+      10.39%, so this is borderline (cell 62). (B11) Mean times combine scans where a voxel is a minimum
+      with scans where it is a maximum, and any voxel unfitted in one scan is dropped. This is the paper's
+      method, but it may compress the MNI separations. The loss is not explained.
     response: Outcome unchanged. The same table and variant were added; scans of the matching sign only
       give 5.0 to 6.8% in MNI. The conclusion already says the outcome is at the edge of the limit.
   - claim: fig7ab-individual-minima
@@ -1050,4 +1092,286 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: Halves are within 16.5% and CV is at most 0.21 in all six scans (cell 104).
+    response: No change.
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision with its conclusions, summary and 44 plots,
+    the helper module, the claims file, the attempt record and the README, with the paper's full text.
+    Its report is transcripts/hermes-2022/verifier-2-report.md. The cell numbers in its reasons are those
+    of that notebook. No finding is rated critical, and the verifier would raise none to it, so no finding
+    is reviewed here. Of the findings about the data it says that the major rating of finding 1 is right
+    and that minor is right for the others. It asked for corrections to findings 2 and 4 and to the finding
+    on bb09, which were made, and to the README, whose sentence that vessel curves are stable now names
+    the voxels that are not.
+  results:
+  - claim: fig2a-reliable-voxels
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: fig2bc-sinus-minimum
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: fig2de-csf-maximum
+    agrees: false
+    outcome: not_reproduced
+    reason: The criterion needs both voxels to be maxima and defines no partial outcome. One voxel meets
+      it under (b) and none under (a). The record and cell 18 say this openly. The new tests show the
+      rule cannot type the ventricle voxel (a maximum in 43% of draws, peak at 0 s, cell 17). I accept
+      "partial" as a description, but not as the criterion's outcome. The assumption goes beyond the criterion.
+      The five separate seed values in the record are not printed, only the range is.
+    response: The outcome cannot change after round 2, so it is kept and the change to not_reproduced
+      is proposed for a third round. The notebook now counts the voxels that meet the criterion under
+      each reading and filter, and how often both do when the heartbeats are drawn again (36.7% of draws
+      under (b), 18.5% under (a)). The draws under each of the five seeds are printed.
+  - claim: fig2fgh-arteries-early-minimum
+    agrees: true
+    outcome: reproduced
+    reason: It is reproduced only under reading (b), earlier than the sinus minimum. The paper says "0.1–0.2
+      s earlier compared to the PPG peak". Reading (b) is a misreading in the claims file. Under (a) the
+      outcome is partially_reproduced. The outcome should also be marked as assumed. Cell 153 and README,
+      the row should name reading (b) or carry a caveat. Cell 20, the green band shows reading (a), while
+      the outcome rests on (b), and the sinus minimum is not drawn.
+    response: Outcome unchanged and now marked as assumed. The summary and README rows name the sinus
+      minimum as the reference and give the 0.05 to 0.15 s before the PPG peak. The plot marks both readings
+      and the sinus minimum. Whether reading (b) should be dropped was asked of a reader after round 1,
+      and the verifier's view is added to that question.
+  - claim: fig2i-distant-gray-matter-small
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. Cell 23, the bars are on a log axis with a cut base, so their lengths do not show
+      the ratios. The legend covers the curves.
+    response: The bars are replaced by points with their values, and the legend is moved.
+  - claim: fig2j-group-reliability-map
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: fig3d-anterior-cingulate-minimum
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. Attempt record, "A minimum in every one of 1000 draws", and the same in cell 39. The
+      output is a rounded 0%.
+    response: The output now gives the number of draws under each seed, 0 of 1000 in all five, and the
+      text says so.
+  - claim: fig3d-sagittal-sinus-minimum
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. Attempt record, fig3d, "A minimum in every one of 1000 draws", and the same in cell
+      39. The output is a rounded 0%.
+    response: The output now gives the number of draws under each seed, 0 of 1000 in all five, and the
+      text says so.
+  - claim: fig3d-ventricle-maximum
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed. The assumption is stated and reasonable.
+    response: No change of outcome. The number of draws under each seed is printed.
+  - claim: fig3d-shapes-consistent
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: fig3d-opposite-carotid-flow
+    agrees: true
+    outcome: blocked
+    reason: Agreed. Cells 44 and 120 (blocked claims), neither has a plot. The cingulate fall could be
+      shown.
+    response: The mean cingulate curve is plotted with its steepest fall marked.
+  - claim: fig4d-decrease-with-distance
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: fig4d-decrease-across-subjects
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. Cell 50, the scan colors have no legend.
+    response: A legend is added.
+  - claim: fig4d-one-low-subject
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: fig4c-early-minima-three-arteries
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: fig5a-components-consistent
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed, and the assumption is reasonable. Cell 65, "The observed shares lie well above those
+      values". Under (ii) this is 67.4 against 63.9%. Only averages over 200 shifts are printed, not their
+      spread, so "well above" cannot be judged. Cell 64, the deciding shares, their ceiling and the out-of-step
+      values are not plotted.
+    response: The spread of the 200 sets is printed (95% of them 62.8 to 65.6% under (ii), none reaching
+      67.4%), the sentence now states these numbers, and the shares, the ceiling and the sets are plotted.
+  - claim: fig5b-two-components-variance
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: fig5d-model-beats-retest
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: fig6a-arterial-minima-earlier
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, and the assumption is reasonable. Cell 75 quotes the sinus at 0.016 under (i) in MNI
+      as "after" zero. Cell 74 lists that value among those "whose sign is not resolved". The conclusion
+      and the notes give this caveat only for the anterior cingulate. Cell 74, most values lie near zero
+      on a ±0.25 color scale, so early and late voxels can hardly be told apart, and the scan colors have
+      no legend.
+    response: The conclusion and notes now say the same of the sinus, and name the single scans within
+      a step of zero. The map uses steps of color with a step of its own for values not told from zero,
+      and the scans have a legend.
+  - claim: fig6a-artery-vein-separation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed. Cell 78, "on the code's axis … 8.3 to 12.3% in the subjects' own space". Variants
+      on that axis reach 7.7% (code's filter) and 8.0% (five subjects) (cell 77). Cell 77, the paper's
+      20% is not marked.
+    response: The sentence is limited to the main filter and six scans, and gives the two variants. A
+      panel shows each separation against the paper's 20%.
+  - claim: fig6b-ventricle-maxima-earlier
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, and the assumption is reasonable. Cell 81, "The signs are clear in the subjects' own
+      space". This holds for the ventricles' mean (−0.072). For the subarachnoid space, the plot in cell
+      80 shows one scan (S2) below zero and two near 0.004, within one grid step. Of 18587 fitted subarachnoid
+      voxels in MNI, only 4399 have a mean slope of the maximum type (cell 72). The "later maxima" therefore
+      describe about a quarter of that region, and no conclusion says so. The maps of cell 80 can hardly
+      be read.
+    response: The sentence is corrected and the median of each scan is printed. The share of voxels of
+      the maximum type (24%, against 80% in the ventricles) is printed and stated in the conclusion. The
+      map has steps of color and the scans a legend.
+  - claim: fig6b-csf-separation
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed. The remark that the later maxima describe about a quarter of the fitted subarachnoid
+      voxels (4399 of 18587, cell 72) is made on fig6b as a whole.
+    response: The conclusion and notes now say so.
+  - claim: fig7ab-individual-minima
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. Cell 88, "by 0.079 to 0.173 cycles, under both component readings". That range is
+      reading (i). Reading (ii) gives 0.063 to 0.205 (cell 87).
+    response: Both ranges are now given.
+  - claim: fig7c-arteries-200ms-earlier
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed. The partial outcome rests on the circular reading alone. By anatomy, subject 2 leads
+      by only 58–65 ms. This is disclosed.
+    response: No change.
+  - claim: fig8-individual-maxima
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. No remark on this claim.
+    response: No change of outcome. The range under component reading (ii), 0.047 to 0.142 cycles, is
+      added to the conclusion.
+  - claim: fig8-individual-differences
+    agrees: true
+    outcome: partially_reproduced
+    reason: Changed since round 1 by the author to partially_reproduced. "I agree." The assumption is
+      reasonable. Cell 97, the later overlap is given as 0.052 and the chance as 0.016, but the 0.030
+      above chance uses 0.046 (segmented voxels only, cell 96). The record says this and the conclusion
+      does not. Cell 96, panel (b), the late chance marker is for segmented voxels, while the late mean
+      is for all voxels outside the ventricles.
+    response: The conclusion gives the 0.046, and the plot draws the overlaps and the chance level for
+      the same voxels.
+  - claim: suppfig4b-two-weight-groups
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. Cell 100, the legend covers data.
+    response: The legend is moved.
+  - claim: suppfig4b-heart-rates
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: fig9a-resting-insula-minimum
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. Cell 109, "The right insula, which the code plots, gives a minimum at -0.115". Cell
+      108 prints a tie (fall 0.0451, rise 0.0451), and four of five subjects are maxima. The finding on
+      `bb09` ("The result has the same sign for both") rests on this tie. The mean curve changes type
+      when one particular subject is left out. This is disclosed.
+    response: Two more decimals are printed (0.04513 and 0.04506) and the subjects are drawn again for
+      the right insula. The conclusion, the notes and the finding call it a tie. The outcome is also marked
+      as assumed, as for fig9b-resting-ventricle-maximum, whose criterion takes its readings from this
+      claim.
+  - claim: fig9b-resting-ventricle-maximum
+    agrees: true
+    outcome: reproduced
+    reason: The criterion asks for readings (a) and (b), and only (a) could be run. The deviation says
+      so, but the outcome is not marked as assumed. The mean curve changes type when one particular subject
+      is left out. This is disclosed.
+    response: Outcome unchanged and now marked as assumed.
+  - claim: fig9d-resting-decrease-with-distance
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. Cell 115, "in both windows and in all five subjects". Cell 114 supports zone 1 above
+      zone 4 in all five. Zone 1 is not the largest in IRIS 029 (ACA) or IRIS 009 (PCA).
+    response: The sentence is corrected, and the count is printed.
+  - claim: fig9-resting-noisier
+    agrees: true
+    outcome: blocked
+    reason: Agreed. Cells 44 and 120 (blocked claims), neither has a plot. The standard-error comparison
+      could be shown.
+    response: The standard errors are plotted.
+  - claim: fig9-sms-larger-modulation
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. Cell 117, the comparison with means in both is not plotted.
+    response: A panel is added.
+  - claim: signal-equation-t1-sensitivity
+    agrees: true
+    outcome: reproduced
+    reason: '"I now accept reproduced." The claims file''s checker calls the relative measure the best
+      supported, responses are in percent, and the assumption is stated. It remains conditional. In the
+      record, "Absolute signal change gives the claimed T1 order for gray matter only" and "Two published
+      3 T values are a variant with the same result". Under absolute change the published gray matter
+      values also fail (0.154 against 0.164, cell 122). The second sentence is true only for the relative
+      measure. Cell 122, T2* and the absolute measure, which carry the caveats, are not plotted.'
+    response: Both sentences are corrected, the conclusion says the same, and the plot shows T1 and T2*
+      by both measures.
+  - claim: waveform-not-sinusoidal
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: suppfig1-fewer-false-peaks
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: suppfig2-ecg-ppg-delay
+    agrees: true
+    outcome: partially_reproduced
+    reason: Changed since round 1 by the author to partially_reproduced. "I agree."
+    response: No change.
+  - claim: suppfig3-heart-rate-variability
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: suppfig5a-fewer-reliable-voxels
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. Cell 136, right panel, S1 and S2 are drawn but are not in the legend.
+    response: A legend with all six scans is added.
+  - claim: suppfig5c-spatial-pattern-correlation
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The report makes no remark on this claim.
+    response: No change.
+  - claim: suppfig6-respiration-stable
+    agrees: true
+    outcome: reproduced
+    reason: Agreed. The assumption is stated and reasonable.
     response: No change.
