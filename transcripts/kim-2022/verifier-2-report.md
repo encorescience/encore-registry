@@ -1,65 +1,115 @@
-**Verifier report, round 2: Kim et al. 2022 (DANDI:000489 v0.230518.1811, DANDI:000448 v0.230421.1844)**
+# Verifier report, round 2: Kim et al. 2022
 
-**1. Outcomes**
+I recomputed some tests from the rounded per-dish tables in cell 11, and those results are marked "my check". I did not download the data or re-run the notebook.
 
-The claims file has 25 claims and the attempt record has 25 outcomes: 12 tested and 13 blocked. Of the blocked ones, 12 are `dataset_missing` (Figs. 3 to 6) and one is `data_missing` (fig1e-heating). Every tested outcome is `assumed: true`.
+## 1. Outcomes and assumptions
 
-| Claim | Outcome | Agree? | Assumptions |
-|---|---|---|---|
-| fig2a-uptake-rises-with-field | reproduced | Yes | Unpaired test. Stated and reasonable. The paired test gives 3/5, and the record says so. |
-| fig2a-vertical-scales | not_reproduced | Yes | Image counts are the paper's units. Stated and reasonable. The supporting fact ("conversion 1.0, offset 0") is not in any printed output. |
-| fig2b-exponential-same-slope | partially_reproduced | Yes, changed from round 1 | The adopted reading (8 kV/cm, NLS) is the criterion's own main reading, so adopting it is sound. The criterion names no outcome for "exponential fails, slopes agree", and partial is a reasonable way to fill that gap. The gap is in the claims file. The slope "pass" comes from a test with 2 unipolar dishes, while the slopes fitted to the means are 0.72× unipolar. The record states both. |
-| fig2c-max-inhibition-50-75 | not_reproduced | Yes | "The test holds at every field". Stated and reasonable. It alone decides between not_reproduced and partial, and the record says so. |
-| fig2c-inhibition-flat-above-8-7 | reproduced | Yes, on the criterion's letter | ROI reading (a). Stated with a reason. The outcome flips under (b+) and (b−), and the record says so. |
-| fig2c-weaker-at-6-7 | partially_reproduced | Yes, with caveats | 1. The record does not say that the criterion as written gives a different outcome. Its reading (ii) pools "the dish values of all higher field ROI". Under that wording 50% passes (p = 1.5e-9), so the outcome would be reproduced. Averaging within each dish first is the right correction, and the deviation is stated, but the record should say plainly that the outcome would change. 2. The 100% "pass" divides by a unipolar mean of 19 a.u. from 2 dishes (cell 58). The record's own notes say this is not inhibition in the paper's sense, yet it still counts the pass. |
-| fig7-unipolar-pole-polarization | reproduced | Yes | Pole regions and cathode = brightening pole. Stated and reasonable. |
-| fig7-charging-time-constant | not_reproduced | Yes | Same assumptions. Fails on discharge τ and both amplitudes under every onset variant. |
-| fig7-later-pulses-same-tau-difference | partially_reproduced | Yes | Same assumptions. Under the criterion's form, "fewer" includes 0 of 4. |
-| fig7-bipolar-overshoot | reproduced | Yes | Same assumptions. |
-| fig7-bipolar-alternation | reproduced | Yes | Same assumptions. |
-| fig7-summation-without-buildup | reproduced | Yes, on the criterion's letter | Same assumptions. The paired build-up is disclosed. |
-| 12 Fig. 3–6 claims | blocked (dataset_missing) | Yes | Not in the two named datasets. |
-| fig1e-heating | blocked (data_missing) | Yes | No thermometry photographs in either dataset. |
+The claims file and the attempt record both list 25 claims, in the same order. The record gives 6 reproduced, 4 partially reproduced, 14 not reproduced and 1 blocked. I agree with all 25 under the criteria as written. The README and Summary tables match the record.
 
-**New observation on the Fig. 7 pole masks (cell 7 figure).** Several recordings are clusters of 2 to 4 touching cells: 003, 004, 005, 006 and 007. The largest-connected-group mask spans the whole cluster and includes membrane at cell–cell contacts. For example, in 003 the blue mask runs along the boundary between the two upper cells. The paper says "individual cells or small groups of cells were imaged", so clusters are allowed. The record's pole-region assumption and its "5 unipolar cells" do not mention this. It may bear on the 23% against 31% amplitude, which the record already attributes to the pole regions. No outcome changes.
+| Claim | Agree | Comment |
+|---|---|---|
+| fig2a-uptake-rises-with-field | yes | 4 of 5 amplitudes, unpaired and paired (cell 13). |
+| fig2a-vertical-scales | yes | 265 against 250, and over 250 under every reading (cell 16). |
+| fig2b-exponential-same-slope | yes, close call | A tie at 50% (RSS 3333 against 3332) decides it (cell 19). Assumption stated and reasonable. |
+| fig2c-max-inhibition-50-75 | yes | Percent and test both fail (cell 22). |
+| fig2c-inhibition-flat-above-8-7 | yes, close call | p = 0.041 for 100% (cell 25). Assumption stated and reasonable. |
+| fig2c-weaker-at-6-7 | yes, weak | Holds only by the pooled reading. At dish level 50% gives p = 0.045 against 0.01 (cell 28). Stated. |
+| fig3-uptake-linear-in-pulse-number | yes | All readings fail (cell 31). |
+| fig3d-cancellation-independent-of-number | yes | Rests on one 10-pulse bipolar dish (cell 34). Stated. |
+| fig4ac-ns-bipolar-20-25pct | yes | 29.6 to 32.7% (cell 37). |
+| fig4d-1200ns-tenfold | yes, close call | 11.10% against a limit of 11% (cell 40). Assumption stated and reasonable. |
+| fig4eg-us-bipolar-30-50pct | yes | p < 0.01 fails for all three durations (cell 43). See 3a on the percentages. |
+| fig4h-us-stronger-at-low-field | yes | Assumption stated, but its weakness is not. See 3a and 3b. |
+| fig5-ns-symmetric-along-aa | yes | Should be `assumed: true`. The only p < 0.05 comes from 600 ns dishes borrowed from other datasets, and it depends on keeping a damaged dish. |
+| fig5-us-anode-stronger | yes | See 3d on the bipolar result. |
+| fig6ad-unipolar-833khz-enhanced | yes | Assumptions and session confound stated (cell 55). |
+| fig6be-bipolar-khz-less-than-1hz | yes | The grade is the attempt's own, and this is stated. It should be `assumed: true`, since it rests on borrowed 1 Hz dishes. |
+| fig6cf-833khz-thirtyfold | yes | 4.8%, and level with 100 kHz (cell 61). Assumption stated and reasonable. |
+| fig6cf-cancellation-stronger-at-high-field | yes | Holds for 833 kHz alone (cell 64). Stated. |
+| fig7-unipolar-pole-polarization | yes | Polarity assumed and stated (cell 70). |
+| fig7-charging-time-constant | yes | Pole assumption stated, now with a reason that does not use the response (cell 67). |
+| fig7-later-pulses-same-tau-difference | yes | Partial under the criterion's form (cell 76). |
+| fig7-bipolar-overshoot | yes | Cell 79. |
+| fig7-bipolar-alternation | yes | Cell 82. |
+| fig7-summation-without-buildup | yes | Cell 85. |
+| fig1e-heating | yes, blocked | No file holds the photographs (cell 94). |
 
-**2. Sentences the printed numbers do not support**
+The background rule is the mean of both footprints for nanosecond pulses and the lower one for microsecond pulses. It is stated, and the notebook says it was adopted after review with both results known. It is reasonable for nanosecond dishes (median footprint ratio 1.05, cell 11). For microsecond dishes it is the better of the two rules, but it has the problem described in 3a.
 
-- Cell 34: "Channel index 1 is three to six times brighter between the electrodes than 3 mm away". Cell 33 prints centre/far ratios for ch1 of 1.28 to 6.54, and 10 of 17 are below 3.
-- Attempt record, fig2c-max-inhibition-50-75 notes: "the unipolar dishes on 2021-07-29, with mean footprint YP0 of 209 and 273 a.u." Cell 40 shows that 273 is the mean of all 7 dishes imaged that day (0, 25 and 50%). The two unipolar dishes analysed have YP0 236 and 292 (mean 264).
-- Summary (cell 60): "The 0% and 25% dishes were imaged on 2021-07-29". Fig2_25_04 is dated 2021-07-26 (cell 32). It is one of the two dishes left out. That the two files sharing one YP image have different session dates is itself worth adding to the metadata finding.
-- Record, fig7-unipolar deviation: "a lag of 74 frames in every cell". The finding and the summary also give 74 frames. Cell 8 shows cell24 at −75.
-- Record finding and summary (cell 60): "The first frame of most 000448 files is dark (about 180 counts…)". Cell 5 flags frame 0 as dark in 4 of 18 files. The minimum frame mean is 180 to 193 in all files, but the output does not show which frame it is.
-- Not in any printed output, so not checkable:
-  - cell 45 and the fig2a-vertical-scales deviation: "conversion 1.0, offset 0"
-  - the finding and summary: "Channel1" for both dyes, "144 images (12 x 12) of a well of a six-well plate" and "Three files name their series 'Fig2_25'". Cell 32 prints only "ex/em 350/460 nm and ex/em 480/535nm".
-  - cell 0: the draft asset and byte counts
-  - cell 10: the FluoVolt dF/F description
-- Cell 30 and the fig7-summation-without-buildup notes: "a small build-up of 6 to 10% of the first peak is present within cells". The 6% is pulse 5 (+1.36 points, paired p = 0.089, not significant). Pulses 2 to 4, which are significant, give 7.8 to 10.1% (cell 29).
-- Cell 53 and the fig2c-max-inhibition-50-75 notes: "The 25% and 100% pulses give 64 to 168%… so in these dishes they do not inhibit". This holds on average (means over fields about 110% and 118%), but 25% is below 100% at 6 of 10 fields (cell 52).
+**Claims file, reported and not corrected.** The charging claim reads 425 points as close to 18 × 24 = 432, but 425 is exactly 17 × 25. The notebook now runs 25 points, and the outcome does not change (183 and 455 ns, cell 73). I found no new misreading.
 
-Every other number in the Result conclusions, the Summary, the README and the record notes matches the outputs.
+## 2. Sentences checked against the outputs
 
-**My round-1 reasons in the record.** All are stated faithfully in my own sense. One omission matters: the fig2c-weaker-at-6-7 reason leaves out my point that the claims file itself allows pooling dish values. That is the reason the corrected analysis departs from the criterion's letter.
+The numbers in the "Result" conclusions match the printed outputs. The record's notes repeat those conclusions, with small additions that are also correct. These sentences are not supported, or need a qualifier:
 
-**3. Round-1 points**
+1. **Cell 101 (Summary):** "The strobe imaging gives the paper's kinetics closely. Only the discharge constant of the first pulse is just out of tolerance".
+   - The later-pulse ratios of 3.78 to 4.42 are also out of tolerance (cell 76).
+   - The fit correlations are 0.71 and 0.62 against 0.93 and 0.85 (cell 73).
+2. **Cell 101:** "1200 ns pulses cancel more than shorter ones". This holds at moderate field only. At 15.4 kV/cm the ratio is 28.3% for 1200 ns (cell 40) and 22.5% for 300 ns (cell 37).
+3. **Cell 101:** "The amount of cancellation is smaller here". This is not general. With exponential fits, 50 and 500 us give 18.1 and 19.0% (cell 43), which is more cancellation than the paper's 30 to 50%.
+4. **Cell 101:** "`fig5-ns-symmetric-along-aa` fails on one damaged dish", and **cell 50 and the record:** "It also rests on `Fig3-Uni5-03`".
+   - The other two dishes lean the same way at 1.2 mm: 583 against 1046, and 842 against 1061 (cell 49).
+   - Without the damaged dish the ratio is 0.68 against 0.63, and p = 0.12 with n = 2 (my check). Significance is lost mainly because a dish is lost.
+5. **Cell 101:** "`fig6cf-833khz-thirtyfold` would be partially reproduced". The criterion has no partial grade. The code comment in cell 61 says so, but the Summary does not.
+6. **Cell 56 and the record:** the fold "rises to 6.55 at low field, where the other rates give little uptake". This is true of 1 and 10 kHz... only at 1 Hz and 10 kHz, to be exact. Against 100 kHz the fold is in range at all 11 ROI (1.94 to 3.22, cell 55), so all ten misses are against 1 Hz and 10 kHz.
+7. **Cell 44 and the record:** "The polynomial fit for 100 us crosses zero within the range, so its mean ratio has no meaning." The same is true of the polynomial for 500 us (range −977 to 28492) and of the adopted reading (c) for 100 us (−49286 to 12636), both in cell 43.
+8. **Cell 80 and the record:** "All four fields ... agree". Cell 79 prints only the second-phase minimum by field, not the other two parts of the criterion.
+9. **README:** "each file's description against its name". Cell 96 prints this for five files only.
+10. **Findings 5, 7 and 11:** some statements are not shown by the cells they name.
+    - The 500 kHz entry in the dataset description (cell 94) and the 144 tiles in every file (cell 98) are fixed text in the print statements.
+    - Missing pixel size and voltage are tested on one file (cell 100).
 
-Resolved:
-- **B1, pseudo-replication.** Pooling is now per dish, and the OR of paired and unpaired is gone.
-- **B3, fig2b.** A reading is adopted with a reason, and the low power is stated.
-- **B4, fig2c-flat.** Reading (a) is adopted with a reason.
-- **B5, fig2c-max.** The "every field" rule is applied and stated.
-- **B6.** The duplicate image, n = 2 unipolar dishes and 100% above unipolar are now in the summary.
-- **B7.** The units assumption is stated.
-- **B8.** The charging window is now 0 to 600 ns, with a half-frame variant.
-- **B9.** The free-start form is labelled as a variant.
-- **B10.** A fixed-time variant is added.
-- **B11.** The paired build-up is disclosed.
-- **B12, B13.** Unchanged, and fine.
-- **Section C.** Per-dish values, footprint-disc variants, the Fig. 2B table and plot, and the fit overlays with residuals are all now printed.
+**Round-1 reasons.** All 25 are quoted in my own words and match my report. My qualifiers "(fragile)", "(weak)" and "(borderline)" were dropped from the outcomes of fig2b, fig2c-flat, fig2c-weaker and fig4d. The reasons still carry the content for each.
 
-What remains that bears on a conclusion:
-1. **fig2c-weaker-at-6-7 (B2, partly resolved).** The partial outcome rests on 100% "passing" a test whose percentages divide by a near-background unipolar mean (19 a.u., n = 2). The record calls these percentages not a measure of inhibition but still credits them. Separately, the record should state that the criterion's literal pooled reading gives reproduced.
-2. **Comparisons between amplitudes are also comparisons between imaging days.** 0% and 25% were imaged on 07-29 and 75% and 100% on 08-24. This is disclosed but unresolved and affects every Fig. 2C percentage. Far−YP0 is similar across days (27 to 31 a.u. on 07-29 and 08-24), which limits but does not exclude a background effect.
-3. **Fragile outcomes.** fig2c-max-inhibition-50-75 and fig2c-inhibition-flat-above-8-7 each turn on one stated author rule (every field; reading a). This is acceptable as recorded.
-4. **B14.** The claims file assigns the Fig. 3 to 6 claims to 000489, a scoping issue in the claims file. It stands unchanged.
+## 3. Round-1 points
+
+| Point | Status |
+|---|---|
+| 1, footprint choice | Resolved for nanosecond pulses. Three outcomes changed, and the readings that reverse them are named. See 3a for microsecond pulses. |
+| 2, pole region | Resolved. The dependence is stated and the authors are asked. See 3c. |
+| 3, onset | Resolved. Shifted and per-field onsets were run (cell 73). |
+| 4, pooled test | Resolved. A dish-level test was added (cell 28). |
+| 5, cathodic pole | Resolved. |
+| 6, ROI inclusion | Resolved. All 21 ROI are shown (cell 43). |
+| 7, fig6be grading | Resolved. |
+| 8, shared dishes and session | Resolved. |
+| 9, damaged dishes | Resolved, apart from the wording in section 2, item 4. |
+| 10, low n | Resolved. |
+| 11, cell count | Resolved as far as the files allow. |
+| 12, extra fit form | Resolved. |
+
+**What remains and bears on a conclusion**
+
+- **3a. The microsecond background is still too high (fig4eg, fig4h).**
+  - Unipolar YP at 50 us settles at −94 to −102 far from the centre, with an s.e.m. of 5 to 17 (cell 43). Even the lower footprint is therefore well above the least exposed monolayer. The notebook does not mention this.
+  - In my check I set zero at each dish's outer six ROI and took ratios of means. This is not the paper's method.
+  - The 50 us ratio then becomes 27 to 35%, against 11 to 27% as reported, and its trend with field largely disappears (35% at the highest field, 33% at the lowest).
+  - The sum test still gives p = 0.055, 0.033 and 0.124, so fig4eg stays not reproduced.
+  - The 50 us support for fig4h depends on this background. The conclusion should say so.
+- **3b. fig4h at 100 us.** The reversal (63.0 to 51.0%, cell 46) comes from a fitted ratio that passes through a pole within the range (cell 43). It is not evidence against the trend.
+- **3c. fig7-charging-time-constant.** The 4-pixel rim passes only at the onset as found, which is 2 of its 8 fits with the background off (cell 73). The conclusion gives the pass without this.
+- **3d. fig5-us-anode-stronger.** Bipolar 50 us pulses at 0.8 mm print p = 0.01 in cell 52, and my check gives 0.0087, with the left side higher. The criterion asks for bipolar results to be reported, and the conclusion omits this one. The outcome does not change.
+
+None of these changes an outcome.
+
+## 4. Critical findings
+
+One finding is rated `critical`, number 1 in the list: the YO-PRO-1 channel of `Fig2-0-03` in 000489.
+
+- **Cell named:** `finding-wrong-yopro-channel`, which is cell 88.
+- **Shown there:**
+  - The YO-PRO-1 of `Fig2-0-03` is identical to that of `Fig2-25-04`.
+  - Its MemBrite is identical to that of `Fig3-Uni5-03`, and its YO-PRO-1 is not.
+  - The channel correlations are −0.01 and 0.54.
+  - Unipolar uptake at the centre is 385 as deposited and 734 with the right image.
+- **Not shown there:**
+  - The change from 31 to 67% is in cell 22 (31.0 and 67.2), which the finding should also name.
+  - "Exact copy" is tested on a 700 × 700 pixel piece. Cell 5 supports it for the whole image, with the same footprint values (262, 255) and maximum (35629).
+- **Versions:** the finding gives no `versions` or `fixed_in`, so there is nothing to check.
+- **Rating:** `critical` is right. The file gives no sign of the error, and an analysis that takes it as given comes out wrong.
+
+**Other ratings**
+
+- **Finding 3** (`Fig4-5-Uni50us-03` deposited twice) resembles the protocol's example of one recording deposited as two. The two files share a subject and start time (cells 5 and 92), so a user can see it. I would keep `major`.
+- **Finding 4** (eight dishes in both 000489 and 000548 under other identifiers) is also `major`. Matching start times reveal it, and each dataset is correct on its own for seven of the eight.
+- **Finding 2** (`Fig1F` with the same channel twice) I would rate `minor`. It is evident from the values (correlation 1.00, cell 5), and no analysis uses the image.
