@@ -23,7 +23,7 @@ motion area hMT+/V5 with spoken feedback.
 | Posterior cingulate and middle temporal gyrus are deactivated | Reproduced |
 | Striatum and insula respond more to positive feedback | Reproduced |
 | Cue betas are higher for positive feedback in six regions | Partially reproduced (assumption) |
-| The ventral striatum tells positive from negative feedback | Reproduced (assumption) |
+| The ventral striatum tells positive from negative feedback | Reproduced (assumption, depends on sub-04) |
 | Volume of the target masks; debriefing reports | Blocked: data missing |
 | Weaker modulation than in Sousa et al. (2016) | Blocked: data missing |
 
@@ -35,6 +35,11 @@ result under every reading. The paper's software (BrainVoyager) cannot run here,
 rebuilt in Python and ANTs, and the hand-drawn target regions are rebuilt around each localizer
 peak.
 
+Some outcomes are close to a limit. The notebook shows each claim with sub-04 (who moves up to 18 mm) and
+sub-06 (truncated runs) left out, which changes six of them. Positive and negative cues are compared
+as in the paper, but the signal differs before the cue, because the cue was chosen from it. With that
+difference taken away, positive cues no longer give the stronger response.
+
 Checks made on the data: participants' sex and ages against the paper, blocks and cue times in every
 run, duplicated images, auditory responses to the cue times in the runs with and without feedback,
 and the logged valence against the target region's signal. Problems found: all five functional files
@@ -43,7 +48,8 @@ not described (`two_directions` is the paper's four directions). The attempt rec
 and the differences from the paper's method, is
 [`attempts/direito-2021-01.yaml`](../../attempts/direito-2021-01.yaml).
 
-- `reproduce_direito_2021.ipynb`: the analysis. It takes about 22 minutes: 10 to stream and
-  preprocess the images, and most of the rest to repeat the alignment under five seeds.
+- `reproduce_direito_2021.ipynb`: the analysis. It takes about 25 minutes: 10 to stream and
+  preprocess the images, and most of the rest to repeat the alignment under five seeds. Its first cell
+  fixes the numerical kernels, as the alignment amplifies rounding differences between processors.
 - `nfmt.py`: loading the files, preprocessing, run models, target and network regions, and the group
   map. Other notebooks on this dataset can import it.

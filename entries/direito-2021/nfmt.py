@@ -14,6 +14,9 @@ Everything is streamed from the snapshot's pinned URLs into memory. Where a para
   Juelich and Harvard-Oxford outlines (files of the atlasreader package, pinned by the lock file).
 - Choices that could matter are arguments, and the notebook runs each reading: smoothing of the
   target region's data, region rule, spike rule, serial correlation.
+- The alignment amplifies differences in the last digit of its input, and those depend on the
+  processor: with another OpenBLAS kernel the same seed gives an alignment turned by about half a
+  degree. The notebook therefore fixes the kernel (PIN) before numpy is imported.
 """
 import functools
 import importlib.util
@@ -215,7 +218,7 @@ class Motion:
     """Rigid least-squares alignment of volumes to one reference volume (Gauss-Newton)."""
 
     def __init__(self, ref, aff):
-        self.aff, self.shape = aff, ref.shape
+        self.aff, self.shape, self.ref = aff, ref.shape, ref
         r = ndimage.gaussian_filter(ref, 1.0)
         mask = r > 0.35 * np.percentile(r, 98)
         idx = np.array(np.nonzero(mask))
@@ -257,6 +260,25 @@ def realign(mot, data, aff):
         par.append(rigid_params(T, mot.c))
         Ts.append(T)
     return out, np.array(par), Ts
+
+
+def motion_check(mot, before, aff, after, par):
+    """How well a run's volumes match the session's reference volume: correlation over the brain before
+    and after alignment, per volume, and the middle slice of the reference and of the volume that moved
+    furthest (its index, reference, before, after)."""
+    ijk = mot.ijk
+    ref = mot.ref[tuple(ijk)]
+    ref = ref - ref.mean()
+    world = np.linalg.inv(aff) @ np.r_[np.c_[mot.aff[:3, :3], mot.aff[:3, 3]], [[0, 0, 0, 1]]]
+    vox = (world[:3, :3] @ ijk) + world[:3, 3:4]
+    def corr(v):
+        v = v - v.mean()
+        return (v @ ref) / np.sqrt((v @ v) * (ref @ ref))
+    c0 = [corr(ndimage.map_coordinates(before[..., k], vox, order=1, mode="nearest")) for k in range(before.shape[3])]
+    c1 = [corr(after[..., k][tuple(ijk)]) for k in range(after.shape[3])]
+    k, z = int(np.linalg.norm(par[:, :3], axis=1).argmax()), after.shape[2] // 2
+    return {"before": np.array(c0), "after": np.array(c1), "worst": k,
+            "slices": [mot.ref[:, :, z].copy(), mot.resample(before[..., k], aff, np.eye(4))[:, :, z], after[:, :, z, k].copy()]}
 
 
 def fd(par):
@@ -353,10 +375,10 @@ def tal2mni(xyz):
 
 
 def mni_grid(mm=3.0):
-    """Centers of a 3 mm grid inside the MNI152 brain: (xyz n x 3, mask, affine)."""
+    """Centers of a grid (3 mm unless given) inside the MNI152 brain: (xyz n x 3, mask, affine)."""
     t = nib.load(template_path())
     aff = np.array([[mm, 0, 0, -78.0], [0, mm, 0, -111.0], [0, 0, mm, -69.0], [0, 0, 0, 1]])
-    shape = (53, 64, 53)
+    shape = tuple(int(k * 3 / mm) + 1 for k in (52, 63, 52))
     ijk = np.indices(shape).reshape(3, -1)
     xyz = (aff[:3, :3] @ ijk).T + aff[:3, 3]
     v = np.linalg.inv(t.affine)
@@ -451,9 +473,10 @@ def process(sub, files):
     ts: per run and smoothing, filtered time courses of the voxels near hMT+/V5 (`near`);
     online: the same voxels with motion correction only, for the localizer, NF1 and NF2;
     aud: filtered mean time course of primary auditory cortex (Juelich), imagery runs;
+    qc: motion_check() of every run;
     native: smoothed NF1 and NF2 data in the participant's space; mean: mean localizer volume;
     and what align() adds for the first seed."""
-    out = {"sub": sub, "par": {}, "blocks": {}, "cues": {}, "ts": {}, "aud": {}, "online": {}, "native": {}}
+    out = {"sub": sub, "par": {}, "blocks": {}, "cues": {}, "ts": {}, "aud": {}, "online": {}, "native": {}, "qc": {}}
     t1, t1aff = read_nifti(files[f"{sub}/ses-01/anat/{sub}_ses-01_run-01_T1w.nii.gz"]["url"])
     grid = mni_grid()[0]
     aud = atlas_mask("juelich", ["Primary_auditory"], grid)
@@ -462,7 +485,9 @@ def process(sub, files):
         d = slice_time(raw, read_sidecar(files, sub, run)["SliceTiming"])
         if run == "loc":
             mot = Motion(d[..., 0], aff)
+        before = d
         d, out["par"][run], T = realign(mot, d, aff)
+        out["qc"][run] = motion_check(mot, before, aff, d, out["par"][run])
         ev = read_events(files, sub, run)
         out["blocks"][run] = blocks(ev, run)
         if run in ("nf2", "nf3"):
@@ -710,10 +735,17 @@ def curves(ys, onsets, conds, pre, post):
     return out
 
 
+def nanmean(x, axis):
+    """Mean over the values present; NaN where there is none."""
+    x = np.asarray(x, float)
+    n = (~np.isnan(x)).sum(axis)
+    return np.where(n > 0, np.nansum(x, axis) / np.maximum(n, 1), np.nan)
+
+
 def average(per_sub, pooled):
     """Mean curve over participants' means, or over all windows pooled (M5). per_sub: list of arrays."""
     per_sub = [w for w in per_sub if len(w)]
-    return np.concatenate(per_sub).mean(0) if pooled else np.mean([w.mean(0) for w in per_sub], 0)
+    return nanmean(np.concatenate(per_sub), 0) if pooled else nanmean([nanmean(w, 0) for w in per_sub], 0)
 
 
 def first_peak(y):
@@ -791,7 +823,7 @@ def _realign_job(a):
     i, seed = a
     r = dict(_SHARED["R"][i])
     r["M"], r["M_t1"], _ = register(r["t1"].astype(np.float32), r["t1aff"], r["mean"], r["aff"], seed)
-    r = align(r, False)
+    r = align(r, True)
     return {k: r[k] for k in ("M", "near_mni", "lot", "loc_t", "roi", "peaks", "loc_maps", "beta", "grid_mean")}
 
 
@@ -812,7 +844,7 @@ def fork_map(f, jobs, R, workers=4):
 
 
 def reseed(R, seed):
-    """The participants with the alignment drawn again under another seed (primary readings only)."""
+    """The participants with the alignment drawn again under another seed."""
     new = fork_map(_realign_job, [(i, seed) for i in range(len(R))], R)
     return [{**r, **n} for r, n in zip(R, new)]
 
@@ -834,6 +866,42 @@ def group_map(R, spikes, ar, grid, mask, ok, min_vox):
     return FF, th, {m: clusters(sig, mask, m) for m in min_vox}
 
 
+def group_map_1mm(R, spikes, ar, grid, mask, ok, fine):
+    """group_map() on a 1 mm grid (`fine`: points and mask), for the 1 mm reading of the 10-voxel rule.
+    The first-level betas of the 3 mm grid, smooth at 8 mm, are interpolated linearly; only points
+    whose neighbors are all covered are kept. Returns F, FDR p threshold, clusters of ten 1 mm voxels."""
+    def fill(v):
+        vol = np.zeros(mask.shape, np.float32)
+        vol[mask] = np.where(ok, v, 0)
+        return vol
+    pts, fmask = fine
+    vox = (pts - np.array([-78.0, -111.0, -69.0])).T / 3
+    at = lambda v: ndimage.map_coordinates(fill(v), vox, order=1)
+    keep = at(np.ones(len(grid))) > 0.999
+    vox = vox[:, keep]
+    Y = np.stack([np.stack([np.zeros(keep.sum(), np.float32), *(at(r["beta"][spikes, ar][:, j]) for j in (0, 1))]) for r in R])
+    F, p = rm_anova(Y)
+    th = fdr_threshold(p)
+    FF, sig = np.zeros(len(pts), np.float32), np.zeros(len(pts), bool)
+    FF[keep], sig[keep] = F, p <= th
+    return FF, th, clusters(sig, fmask, 10)
+
+
+def chance_overlap(region, sig, ok, mask):
+    """Share of all shifts of a region over the grid that touch a surviving voxel, among the shifts that
+    keep at least 90% of the region's covered voxels covered. A reference for matching rule (b)."""
+    from scipy.signal import fftconvolve
+    def vol(v):
+        x = np.zeros(mask.shape, np.float32)
+        x[mask] = v
+        return x
+    k = vol(region & ok)[::-1, ::-1, ::-1]
+    n = (region & ok).sum()
+    hit, cov = (fftconvolve(vol(v), k) for v in (sig, ok))
+    use = cov >= 0.9 * n
+    return float((hit[use] > 0.5).mean()), int(use.sum())
+
+
 def block_curves(series, R, subs=None, pre=1, post=12):
     """{condition: list over participants of block windows} from series[i][run], percent of SI (M5)."""
     W = {c: [] for c in IMAG}
@@ -849,16 +917,30 @@ def block_curves(series, R, subs=None, pre=1, post=12):
     return W
 
 
-def cue_curves(series, R, pre=2, post=8):
+def clean(y, par):
+    """A series without what the six realignment parameters explain, its spike volumes set to NaN."""
+    X = nuisance(par, True)
+    b = np.linalg.pinv(X) @ y
+    y = y - X[:, 1:7] @ b[1:7]
+    return np.where(fd(par) > FD_SPIKE, np.nan, y)
+
+
+def cue_curves(series, R, pre=2, post=8, motion=False, baseline=False):
     """{valence: list over participants of windows} around cues in 2OMI and 4OMI blocks, percent of
-    the run's mean (Results, Interpreting the Valence of the Feedback, paragraph 1)."""
+    the run's mean (Results, Interpreting the Valence of the Feedback, paragraph 1).
+
+    Two variants the paper does not describe, for checks only: `motion` removes the realignment
+    parameters and leaves out spike volumes; `baseline` takes each window's mean before the cue away."""
     W = {1: [], -1: []}
     for i, r in enumerate(R):
         w = {1: [], -1: []}
         for q in ("nf2", "nf3"):
             cu = r["cues"][q]
             cu = cu[cu.cond != "SI"]
-            c = curves(pct(series[i][q]), cu.onset, list(cu.valence), pre, post)
+            y = pct(series[i][q])
+            c = curves(clean(y, r["par"][q]) if motion else y, cu.onset, list(cu.valence), pre, post)
+            if baseline:
+                c = {v: w - nanmean(w[:, :pre], 1)[:, None] for v, w in c.items()}
             for v in w:
                 w[v].append(c.get(v, np.zeros((0, pre + post + 1))))
         for v in w:
@@ -921,13 +1003,23 @@ def network_regions(lab, grid, covered):
 
 
 def outcomes(R):
-    """(measured value as text, outcome) of every tested claim under the primary readings. The
-    notebook uses it to compare the five seeds of the alignment; the claims' own cells apply the
-    criteria to every reading."""
+    """(measured value as text, outcome) of every tested claim under the primary readings (the table of
+    the notebook's first cell). The notebook uses it to compare the five seeds of the alignment and to
+    leave participants out; the claims' own cells apply the criteria to every reading."""
+    return {**target_outcomes(R), **network_outcomes(R)}
+
+
+def with_box(r, rule, box=(2, 2, 3)):
+    """The participant with another box for the target region, used as its "t5" region."""
+    return {**r, "roi": {"t5": region(r, rule, box)[0]}}
+
+
+def target_outcomes(R):
+    """outcomes() of the claims on the target region."""
     o, n = {}, len(R)
     v5 = [[(r["loc_maps"][True, True, True][atlas_mask("juelich", [f"GM_Visual_cortex_V5_{h}"], r["near_mni"])] > T_LOC).sum() for h in SIDES] for r in R]
     k = int((np.array(v5) > 0).all(1).sum())
-    o["fig2-target-identified"] = f"{k} of 10", "reproduced" if k == 10 else "partially" if k > 5 else "not"
+    o["fig2-target-identified"] = f"{k} of {n}", "reproduced" if k == n else "partially" if k > n / 2 else "not"
     ta = np.array([tau(r, "online", "t5", "all", 0) for r in R])
     ok = abs(ta.mean() - .52) <= .16 and abs(ta.min() - .34) <= .034 and abs(ta.max() - .74) <= .074
     o["text-threshold-tau"] = f"{ta.mean():.2f}, {ta.min():.2f}, {ta.max():.2f}", "reproduced" if ok else "not"
@@ -947,7 +1039,13 @@ def outcomes(R):
     x = c["4OMI"].max() - c["2OMI"].max()
     o["fig5-peak-4omi-higher"] = f"{x:+.4f}", "reproduced" if x > 0 else "not"
     rr = [stats.pearsonr(ta, t[:, j]) for j in (1, 2)]
-    o["fig6-threshold-unrelated-to-success"] = f"r {rr[0].statistic:.2f}, {rr[1].statistic:.2f}", "reproduced" if min(x.pvalue for x in rr) >= .05 else "not"
+    o["fig6-threshold-unrelated-to-success"] = f"r {rr[0].statistic:.2f}, {rr[1].statistic:.2f} (p {rr[0].pvalue:.3f}, {rr[1].pvalue:.3f})", "reproduced" if min(x.pvalue for x in rr) >= .05 else "not"
+    return o
+
+
+def network_outcomes(R):
+    """outcomes() of the claims on the whole-brain map and its regions."""
+    o = {}
     grid, mask, _ = mni_grid()
     cov = coverage(R)
     _, _, L = group_map(R, True, True, grid, mask, cov, (10,))
