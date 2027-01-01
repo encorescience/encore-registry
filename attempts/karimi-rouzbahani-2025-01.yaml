@@ -1,0 +1,1058 @@
+schema_version: 3
+id: karimi-rouzbahani-2025-01
+datasets:
+- archive: openneuro
+  id: ds004100
+  version: 1.1.3
+  doi: 10.18112/openneuro.ds004100.v1.1.3
+  relation: primary
+paper: doi:10.1162/netn_a_00454
+date: 2027-01-01
+entry: karimi-rouzbahani-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53120496757
+inputs:
+- what: Harvard-Oxford subcortical atlas in MNI152 space (1 mm, threshold 0), which names the tissue at
+    each contact, as atlas 3 of the mni2atlas tool does in the paper's code. Labels 1 and 12 are white
+    matter.
+  source: TemplateFlow, tpl-MNI152NLin6Asym_res-01_atlas-HOSPA_desc-th0_dseg.nii.gz, object version O.Tcu_rzLVaU4GFk0n8H.vfqK8s11tRK,
+    md5 4b70d3b8f3dcb4ccdfcc1f04977d120a. Label names from github.com/templateflow/tpl-MNI152NLin6Asym
+    at commit 318c81a96ed68654e4f07f369866060b538daedd
+- what: The paper's analysis code, read for the preprocessing, the conversion of the measures, the rescaling
+    and the tests.
+  source: https://github.com/HamidKarimi-Rouzbahani/Intracranial_epilepsy_connectivity at commit 0ffc3fb5fc4d6cbc449b42e7ab4c3b57104fdc1e
+- what: Code of the 13 connectivity measures, read to rewrite them.
+  source: https://github.com/DynamicsAndNeuralSystems/pyspi at tag v1.1.0, with the PyPI packages cdt
+    0.5.23 and spectral_connectivity 1.1.2
+- what: Code of the node metrics (Brain Connectivity Toolbox), read to rewrite them.
+  source: https://github.com/brainlife/BCT at commit 049f05b
+- what: Code of the Bayes factor tests, read to rewrite them.
+  source: https://github.com/klabhub/bayesFactor at commit 8253c13
+outcomes:
+- claim: fig3a-sink-five-measures
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig3a-sink-five-measures
+  notes: Two of the five named measures have evidence for higher interictal in strength in the SOZ, ANM
+    (BF 142) and DI (BF 4e6). DTF, DCOH and PDCOH do not (BF 2.22, 0.324 and 2.22), and their differences
+    point the other way. This is reading (a) of O1, where in strength is what a contact receives, as the
+    Methods define it. Under reading (b), where PySpi's transposed output for these measures is used unchanged,
+    all five have BF above 10 with the SOZ higher and the claim would be reproduced. So for DTF, DCOH
+    and PDCOH it is what SOZ contacts send that is higher here. O4 and the other four seeds do not change
+    the outcome (two of five in each). Question for the paper's authors, were the matrices of DTF, DCOH,
+    PDCOH and SGC transposed before the node metrics were computed?
+  deviations:
+  - Assumed, reading (a) of O1, that in and out strength follow the Methods' definition (inward and outward
+    links) for DTF, DCOH, PDCOH and SGC. The paper does not say whether PySpi's transposed matrices for
+    these measures were turned. Reading (a) is the claims file's main one. Reading (b) was run and gives
+    another outcome.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+  assumed: true
+- claim: fig3a-cds-opposite
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig3a-cds-opposite
+  notes: CDS is the only measure with evidence for higher interictal in strength outside the SOZ (BF 77.1).
+    This holds under both readings of O1 and O4 and under all five seeds (BF 76.1 to 161). The direction
+    comes from the code's conversion of CDS to 1/|value|. Without it the SOZ is higher (BF 184).
+  deviations:
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig3a-seven-insufficient
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig3a-seven-insufficient
+  notes: Two of the seven measures have evidence for a difference, SGC (BF 381, SOZ higher by 0.067 on
+    the 0 to 1 scale) and LMFIT (BF 4.14e3, SOZ higher by 0.118). The other five have BF between 0.297
+    and 2.18, as the paper says, and none is below 0.1. Under reading (b) of O1 SGC has no evidence but
+    LMFIT still does. All five seeds give SGC and LMFIT. The paired variant gives the same two measures.
+  deviations:
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig3b-source-anm-sgc
+  outcome: partially_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig3b-source-anm-sgc
+  notes: Ictal out strength is higher in the SOZ for ANM (BF 2.88e3) but not for SGC (BF 0.374) under
+    reading (a) of O1, where out strength is what a contact sends. Under reading (b), with PySpi's transposed
+    output used unchanged, SGC has BF 8e11 and the claim would be reproduced. So for SGC it is what SOZ
+    contacts receive that is higher during seizures here. O4 and the seeds do not change the outcome.
+    Question for the paper's authors, were the matrices of DTF, DCOH, PDCOH and SGC transposed before
+    the node metrics were computed?
+  deviations:
+  - Assumed, reading (a) of O1, that in and out strength follow the Methods' definition (inward and outward
+    links) for DTF, DCOH, PDCOH and SGC. The paper does not say whether PySpi's transposed matrices for
+    these measures were turned. Reading (a) is the claims file's main one. Reading (b) was run and gives
+    another outcome.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+  assumed: true
+- claim: fig3b-eleven-insufficient
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig3b-eleven-insufficient
+  notes: Three of the eleven measures have evidence for higher ictal out strength in the SOZ, RECI (BF
+    228, difference 0.083), DCOH (BF 33.7, 0.056) and LMFIT (BF 1.18e4, 0.121). PSI is close to the threshold
+    (BF 8.96) and passes it under three of the other four seeds. No measure has evidence against the source
+    hypothesis, as the paper says, and no BF is below 0.1. RECI and LMFIT keep BF above 10 under every
+    reading, every seed and the paired variant.
+  deviations:
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig3-anm-supports-both
+  outcome: partially_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig3-anm-supports-both
+  notes: ANM supports both the interictal sink and the ictal source hypothesis, as the paper reports,
+    but so does LMFIT. This is the same under both readings of O1 and O4 and under all five seeds.
+  deviations:
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: figs1-engel-groups-similar
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:figs1-engel-groups-similar
+  notes: All eight named differences have the same sign in the Engel I and Engel II-IV groups, and no
+    measure has evidence in opposite directions in the two groups. The outcome is the same under both
+    readings of O1 and O4, under five seeds, and when HUP157 is moved to Engel II-IV as in the paper's
+    Table S1. The shared sign is not always the paper's. DTF, DCOH and PDCOH are lower in the SOZ in both
+    groups under reading (a) of O1.
+  deviations:
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: figs2-in-strength-stable
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:figs2-in-strength-stable
+  notes: Under reading (a) of O1 only DI has BF above 10 in the stated direction in all three interictal
+    epochs, and only ANM, DI and CDS keep the stated direction in all three. ANM (BF 29, 5.02, 10.1) and
+    CDS (BF 12.8, 6.82, 47.3) fall below 10 in the mid epoch. Under reading (b) DTF, DCOH and PDCOH also
+    have BF above 10 in every epoch and all six keep their direction, which would be partially reproduced.
+    The seeds do not change the outcome. Question for the paper's authors, were the matrices of DTF, DCOH,
+    PDCOH and SGC transposed before the node metrics were computed?
+  deviations:
+  - Assumed, reading (a) of O1, that in and out strength follow the Methods' definition (inward and outward
+    links) for DTF, DCOH, PDCOH and SGC. The paper does not say whether PySpi's transposed matrices for
+    these measures were turned. Reading (a) is the claims file's main one. Reading (b) was run and gives
+    another outcome.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+  assumed: true
+- claim: figs2-out-strength-stable
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:figs2-out-strength-stable
+  notes: Under reading (a) of O1 SGC has no evidence in any ictal epoch (BF 1.98, 0.405, 0.548) and its
+    difference changes sign in the mid epoch. ANM is higher in the SOZ in all three epochs (BF 8.1, 6.58,
+    566). Under reading (b) SGC has BF above 1000 in every epoch and the claim would be reproduced. Over
+    the 13 measures, each epoch's differences correlate with the average over epochs at 0.85, 0.93 and
+    0.88, so the general pattern is stable. The seeds do not change the outcome. Question for the paper's
+    authors, were the matrices of DTF, DCOH, PDCOH and SGC transposed before the node metrics were computed?
+  deviations:
+  - Assumed, reading (a) of O1, that in and out strength follow the Methods' definition (inward and outward
+    links) for DTF, DCOH, PDCOH and SGC. The paper does not say whether PySpi's transposed matrices for
+    these measures were turned. Reading (a) is the claims file's main one. Reading (b) was run and gives
+    another outcome.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+  assumed: true
+- claim: figs3-interictal-out-strength
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:figs3-interictal-out-strength
+  notes: Of the three named effects only the higher interictal out strength of ANM in the SOZ holds (BF
+    348). CDS points towards non-SOZ without evidence (BF 1.88), and SGC shows no difference (BF 0.203).
+    Under reading (b) of O1 SGC has BF 381 with the SOZ higher, which would be partially reproduced. RECI,
+    CCE, DI, DTF, DCOH, PDCOH and LMFIT also have BF above 10 with the SOZ higher, which the paper does
+    not report. The seeds do not change the outcome. Question for the paper's authors, were the matrices
+    of DTF, DCOH, PDCOH and SGC transposed before the node metrics were computed?
+  deviations:
+  - Assumed, reading (a) of O1, that in and out strength follow the Methods' definition (inward and outward
+    links) for DTF, DCOH, PDCOH and SGC. The paper does not say whether PySpi's transposed matrices for
+    these measures were turned. Reading (a) is the claims file's main one. Reading (b) was run and gives
+    another outcome.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+  assumed: true
+- claim: figs3-ictal-in-strength
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:figs3-ictal-in-strength
+  notes: Ictal in strength is higher outside the SOZ for CDS only (BF 25.4) and higher in the SOZ for
+    ANM (BF above 1000), under both readings of O1 and O4 and all five seeds. RECI, SGC and LMFIT also
+    have BF above 10 with the SOZ higher. The paper's figure shows them below 10, which the criterion
+    does not judge.
+  deviations:
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig4a-cross-patient-correlation
+  outcome: partially_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig4a-cross-patient-correlation
+  notes: Ten of the 13 correlations over patients are positive (the paper has 8) and five of them have
+    p < 0.01 (the paper has 5), IGCI, CDS, DI, GD and LMFIT. None of the three negative ones has p < 0.01.
+    Both readings of O1 and O4 give ten and five. Over the five seeds the counts are 10 to 12 positive
+    and 4 or 5 with p < 0.01, and the outcome is the same.
+  measured:
+  - 10
+  - 5
+  deviations:
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig4b-within-patient-correlation
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig4b-within-patient-correlation
+  notes: Nine measures have a positive correlation over the SOZ contacts of a patient when the sign is
+    read from the mean r over patients, as in the paper, and eight when it is read from the median r.
+    DCOH is the one that differs (median -0.001, mean 0.029). The match is fragile. Reading (b) of O1
+    gives eight under both, and a minimum of three SOZ contacts gives eight by the median and nine by
+    the mean. Under the five seeds the median gives eight or nine and the mean nine or ten, and the outcome
+    is the same. DI (median r 0.564) and LMFIT (0.690) have clear positive correlations. Question for
+    the paper's authors, was the sign of a measure in Figure 4B read from the median or the mean r over
+    patients? Question for the paper's authors, were the matrices of DTF, DCOH, PDCOH and SGC transposed
+    before the node metrics were computed?
+  measured: 9
+  deviations:
+  - Assumed, reading (a) of O1, that in and out strength follow the Methods' definition (inward and outward
+    links) for DTF, DCOH, PDCOH and SGC. The paper does not say whether PySpi's transposed matrices for
+    these measures were turned. Reading (a) is the claims file's main one. Reading (b) was run and gives
+    another outcome.
+  - The paper does not say how the sign of a measure is read from one r per patient. The criterion accepts
+    the median or the mean r. The mean gives nine, the median eight.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+  assumed: true
+- claim: fig4b-negative-frequency-domain
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig4b-negative-frequency-domain
+  notes: IGCI, which is not a frequency-domain measure, has a negative correlation (median r -0.118) beside
+    DTF, DCOH, PDCOH and SGC. By the mean r the negative ones are IGCI, DTF, PDCOH and SGC. Every reading
+    gives the same outcome. The negative correlations have no evidence against zero (BF 0.154 to 8.95),
+    which agrees with the paper's "nonsignificant". In one of the five seeds the mean r has only frequency-domain
+    measures below zero, three of them.
+  deviations:
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig5a-first-passage-time
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig5a-first-passage-time
+  notes: Only ANM and DI of the five named measures have evidence for a longer first passage time in the
+    SOZ under the main reading, and CDS has evidence for the opposite (BF 75.9). Under reading (b) of
+    O1 all five named measures have BF above 10 with the SOZ higher, as in the paper, but CDS still goes
+    the other way, which the paper excludes. Under reading (b) of O3, the time to reach a contact, the
+    directions reverse. Every reading and seed gives not reproduced.
+  deviations:
+  - First passage time is undefined where a network has no path between some contacts (GD only) and is
+    left out there. The paper does not say how the pairwise times become one value per contact, so both
+    readings of O3 were run.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig5a-eccentricity
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig5a-eccentricity
+  notes: With lengths of 1/weight, as BCT documents, none of the five named measures has higher eccentricity
+    in the SOZ, and ANM (BF 51.3), PSI, DTF, DCOH and PDCOH are lower. When the weights themselves are
+    used as lengths, reading (b) of O2, four of the five are higher in the SOZ. When PySpi's transposed
+    output is also used, all five are and no other measure is, which is the paper's result exactly. So
+    the outcome rests on the main readings of O1 and O2. With weights as lengths a large value means a
+    strong link, and then higher eccentricity does not mean that the SOZ is far from the network. The
+    seeds do not change the outcome. Question for the paper's authors, were the matrices of DTF, DCOH,
+    PDCOH and SGC transposed before the node metrics were computed? Question for the paper's authors,
+    were weights or their inverses passed as lengths for eccentricity and for betweenness?
+  deviations:
+  - Assumed, reading (a) of O1 (orientation true to the Methods) and reading (a) of O2 (lengths of 1/weight,
+    as the Brain Connectivity Toolbox documents for the functions the Methods cite). The paper states
+    neither. The other readings were run and give other outcomes.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+  assumed: true
+- claim: fig5a-clustering-coefficient
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig5a-clustering-coefficient
+  notes: The clustering coefficient is higher in the SOZ for ANM (BF 5.13e3), DI and DCOH and lower for
+    CDS (BF 70.3), under both readings of O4 and all five seeds. DTF, PDCOH (BF 97) and LMFIT are also
+    higher in the SOZ.
+  deviations:
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig5a-betweenness
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig5a-betweenness
+  notes: RECI and LMFIT have evidence for higher betweenness in the SOZ. ANM (BF 5.46, SOZ higher) and
+    CDS (BF 6.31, SOZ lower) point the paper's way but stay below 10, so the criterion is not met. The
+    result depends on the draw of contacts. Two of the five seeds give all four named effects, one gives
+    three of them, and two give RECI and LMFIT only. With weights as lengths, reading (b) of O2, none
+    of the named effects holds.
+  deviations:
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+  seed_sensitive: true
+- claim: fig5b-eccentricity
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig5b-eccentricity
+  notes: None of the five named measures has higher ictal eccentricity in the SOZ under the main reading,
+    and ANM is lower (BF 805). With weights as lengths ANM is higher (BF 39.3), and with PySpi's transposed
+    output also SGC, which is two of five. Every reading and seed gives not reproduced.
+  deviations:
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig5b-betweenness
+  outcome: partially_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig5b-betweenness
+  notes: RECI, DCOH and SGC have evidence for higher ictal betweenness in the SOZ, as the paper reports.
+    The lower value for IGCI has the right direction without evidence (BF 2.57). DTF, PDCOH and LMFIT
+    are also higher in the SOZ. The outcome rests on lengths of 1/weight. With weights as lengths none
+    of the named effects holds. The seeds do not change the outcome. Question for the paper's authors,
+    were weights or their inverses passed as lengths for eccentricity and for betweenness?
+  deviations:
+  - Assumed, reading (a) of O2, lengths of 1/weight, as the Brain Connectivity Toolbox documents for the
+    function the Methods cite. The paper does not state it. Reading (b) was run and gives another outcome.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+  assumed: true
+- claim: fig5b-passage-clustering-inconsistent
+  outcome: partially_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig5b-passage-clustering-inconsistent
+  notes: Measures with evidence exist in both directions for both metrics, so the ictal results are mixed,
+    as the paper says, but the counts differ. First passage time is higher in the SOZ for four measures
+    and lower for two, and the clustering coefficient is higher for five and lower for one, where the
+    paper has two and one. Every reading and seed gives partially reproduced.
+  deviations:
+  - First passage time is undefined where a network has no path between some contacts (GD only) and is
+    left out there. The paper does not say how the pairwise times become one value per contact, so both
+    readings of O3 were run.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig6a-interictal-above-chance
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig6a-interictal-above-chance
+  notes: The classifier tells SOZ from non-SOZ contacts above chance from interictal data. The median
+    AUC over 54 patients is 0.685 from predicted classes and 0.786 from class scores, against 0.501 for
+    shuffled labels (BF 1.1e20 two-sample, 2.2e15 paired, from classes). Every reading and variant gives
+    the same, including folds split by contact (median 0.689, 52 patients). The median AUC is 0.684 to
+    0.699 over the five seeds.
+  deviations:
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig6a-ictal-above-chance
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig6a-ictal-above-chance
+  notes: The classifier tells SOZ from non-SOZ contacts above chance from ictal data. The median AUC over
+    54 patients is 0.667 from predicted classes and 0.794 from class scores, against 0.500 for shuffled
+    labels (BF 3.7e18 two-sample, 9.7e13 paired, from classes). Every reading and variant gives the same.
+    The median AUC is 0.667 to 0.677 over the five seeds.
+  deviations:
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig6a-patient-range
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig6a-patient-range
+  notes: Patients range from an AUC of 0.468 to 0.909 in the interictal period and from 0.471 to 0.922
+    in the ictal period, so both ends hold together and in each period. The upper end is only just above
+    0.9. Over the five seeds the highest AUC is 0.903 to 0.909 interictal and 0.917 to 0.935 ictal, and
+    the outcome is the same. In the per-recording variant the highest is 0.898, below 0.9.
+  deviations:
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig6a-interictal-as-good-as-ictal
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig6a-interictal-as-good-as-ictal
+  notes: Both periods are above chance, there is no evidence that ictal AUCs are higher (BF 0.212, interictal
+    mean slightly higher), and the medians are 0.685 interictal and 0.667 ictal, a difference of 0.017.
+    Every reading, variant and seed gives the same outcome.
+  deviations:
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: figs4-no-demographic-effects
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:figs4-no-demographic-effects
+  notes: No effect of outcome, region, pathology or modality on the AUC has BF above 10 in either period,
+    over 48 patients. The largest is region in ictal data (BF 9.9), with frontal patients lower. That
+    is just under the threshold, and it is 5.3 to 9.9 over the five seeds. This rests on the AUC from
+    predicted classes, as the code computes it. With the AUC from class scores region has BF 390 in ictal
+    data, and in the per-recording variant BF 21, so the absence of a region effect is not firm. No BF
+    is below 0.1. Question for the paper's authors, was the reported AUC computed from predicted classes
+    or from class scores?
+  deviations:
+  - Assumed that the AUC is computed from predicted classes, as the paper's code does (its plotting and
+    ANOVA scripts). The Methods say only AUC. The AUC from the forest's class scores was also computed
+    and gives another outcome.
+  - Patients with insular, frontoparietal, parietal and mesiofrontal targets are left out (Methods, Statistical
+    Analysis), and HUP060, which has no lesion status.
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+  assumed: true
+- claim: figs5-epochs-above-chance
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:figs5-epochs-above-chance
+  notes: All 21 sets of single recordings and epochs are above chance with BF above 10, and 19 of 21 medians
+    are within 10% of the paper's. The seeds give 18 or 19. O1 to O4 and the code's 5 folds all meet the
+    criterion (18 to 21 medians). This rests on the AUC from predicted classes, as the code computes it.
+    From class scores the medians are higher and only 7 of 21 match, which would be partially reproduced.
+    Question for the paper's authors, was the reported AUC computed from predicted classes or from class
+    scores?
+  measured:
+  - 0.732
+  - 0.752
+  - 0.778
+  - 0.738
+  - 0.733
+  - 0.725
+  - 0.815
+  - 0.789
+  - 0.813
+  - 0.758
+  - 0.793
+  - 0.812
+  - 0.797
+  - 0.796
+  - 0.761
+  - 0.793
+  - 0.75
+  - 0.761
+  - 0.8
+  - 0.779
+  - 0.778
+  deviations:
+  - Assumed that the AUC is computed from predicted classes, as the paper's code does (its plotting and
+    ANOVA scripts). The Methods say only AUC. The AUC from the forest's class scores was also computed
+    and gives another outcome.
+  - Recording n is the n-th recording a patient has, so HUP064's only interictal recording (run 2) counts
+    as its first. The paper does not say how recordings were numbered.
+  - The criterion's readings on the form of the test (two-sample, paired) both give BF above 10 in all
+    21 sets.
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+  assumed: true
+- claim: figs5-interictal-epochs-equal
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:figs5-interictal-epochs-equal
+  notes: None of the six comparisons between interictal epochs has BF above 10. The largest is 0.289,
+    and the mean AUCs lie between 0.722 and 0.749. Every reading, the paired variant and all five seeds
+    agree.
+  deviations:
+  - Recording n is the n-th recording a patient has, so HUP064's only interictal recording (run 2) counts
+    as its first. The paper does not say how recordings were numbered.
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: figs5-ictal-early-higher
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:figs5-ictal-early-higher
+  notes: No ictal recording has evidence for a higher AUC in the early epoch. The BF lie between 0.207
+    and 0.321, and the mean AUCs of the early, mid and late epochs differ by at most 0.025 within a recording.
+    The paired form, the AUC from class scores, O1 to O4, the 5 folds of the code and all five seeds give
+    the same outcome.
+  deviations:
+  - Recording n is the n-th recording a patient has, so HUP064's only interictal recording (run 2) counts
+    as its first. The paper does not say how recordings were numbered.
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig6-separate-windows-better
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig6-separate-windows-better
+  notes: Every single-window median AUC exceeds the pooled median, 6 of 6 in the interictal period (mean
+    0.743 against 0.685) and 15 of 15 in the ictal period (0.786 against 0.667), under O1 to O4, the 5-fold
+    variant and all five seeds. This rests on the AUC from predicted classes. With class scores it holds
+    for 4 of 6 interictal windows, which would be partially reproduced. Within patients the gain is 0.026
+    interictal (paired BF 64.8) and 0.071 ictal (paired BF 2e5). Question for the paper's authors, was
+    the reported AUC computed from predicted classes or from class scores?
+  deviations:
+  - Assumed that the AUC is computed from predicted classes, as the paper's code does (its plotting and
+    ANOVA scripts). The Methods say only AUC. The AUC from the forest's class scores was also computed
+    and gives another outcome.
+  - Recording n is the n-th recording a patient has, so HUP064's only interictal recording (run 2) counts
+    as its first. The paper does not say how recordings were numbered.
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+  assumed: true
+- claim: fig6b-eccentricity-highest
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig6b-eccentricity-highest
+  notes: Eccentricity does not contribute more than first passage time (BF 0.532) or clustering coefficient
+    (BF 0.0622), and out strength and in strength have higher medians (0.307 and 0.306 against 0.284).
+    Neither part holds under any reading or seed, including weights used as lengths.
+  deviations:
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - Contribution is MATLAB's OOBPermutedPredictorDeltaError, which the Methods and the code name, averaged
+    over the 10 draws where the code keeps the last repeat (a variant, same outcome).
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig6b-betweenness-lowest
+  outcome: reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig6b-betweenness-lowest
+  notes: Betweenness centrality contributes less than each of the other five node metrics (all BF above
+    1e40, median 0.164 against 0.276 or more), under every reading and seed.
+  deviations:
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - Contribution is MATLAB's OOBPermutedPredictorDeltaError, which the Methods and the code name, averaged
+    over the 10 draws where the code keeps the last repeat (a variant, same outcome).
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig6b-measures-di-anm
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig6b-measures-di-anm
+  notes: DI has evidence for a higher contribution against two measures (IGCI and GD) and ANM against
+    the same two, fewer than three. The two highest medians are LMFIT and DCOH, with DI third at 0.299.
+    SGC is lower than two measures (DCOH and LMFIT). None of the three parts holds, under any reading
+    or seed.
+  deviations:
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - Contribution is MATLAB's OOBPermutedPredictorDeltaError, which the Methods and the code name, averaged
+    over the 10 draws where the code keeps the last repeat (a variant, same outcome).
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig6c-metrics-ictal
+  outcome: partially_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig6c-metrics-ictal
+  notes: Betweenness centrality has the lowest median contribution in the ictal period (0.226), as the
+    paper reports, but in strength (0.414) and out strength (0.404) are above eccentricity (0.377). Every
+    reading and seed gives the same outcome.
+  deviations:
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - Contribution is MATLAB's OOBPermutedPredictorDeltaError, which the Methods and the code name, averaged
+    over the 10 draws where the code keeps the last repeat (a variant, same outcome).
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+- claim: fig6c-measures-ictal
+  outcome: not_reproduced
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig6c-measures-ictal
+  notes: The two highest median contributions in the ictal period are LMFIT (0.413) and SGC (0.400), not
+    DI (0.396) and ANM (0.367). DI has evidence against no measure and ANM against two (CDS and GD). Every
+    reading and seed gives the same outcome.
+  deviations:
+  - The classifier used one 10-fold cross-validation with true and one with shuffled labels for each of
+    the 10 draws of contacts, where the Methods give 1,000 repeats and 1,000 shuffles. Readings (b) of
+    O1 to O3 used 5 draws. The forest is a compiled rewrite of MATLAB's TreeBagger with its documented
+    defaults. Undefined features are set to the fold's mean.
+  - Contribution is MATLAB's OOBPermutedPredictorDeltaError, which the Methods and the code name, averaged
+    over the 10 draws where the code keeps the last repeat (a variant, same outcome).
+  - The 13 measures were rewritten from PySpi v1.1.0 and the packages it calls, as the paper names PySpi
+    without a release (O5). That release existed when the paper's code was uploaded, and v0.4 to v1.1.1
+    define these measures alike. Each pair's spectral matrix is factorised once, where PySpi does it for
+    each order of the pair. DI and CCE use the Gaussian estimator and the history of 10 of Text S1. PySpi's
+    "kernel" estimator, a variant in the claims file, was not run, as it was estimated at about 13 hours.
+  - Contacts are drawn 10 times (Methods, Preprocessing), in one step shared by all claims and seeded
+    from fig3a-sink-five-measures. The notch filter's design and the atlas file (Harvard-Oxford subcortical,
+    from TemplateFlow) are standard choices. HUP111 ictal run 4 is left out as a duplicate of run 2, HUP180's
+    corrected SOZ list is used for all its recordings, and two contacts are left out of the recordings
+    where their trace is constant. HUP179 has 38 SOZ contacts and so no non-SOZ contact under reading
+    (a) of O4, which leaves 54 patients in the group tests.
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: One seizure of HUP111 is deposited twice, as ictal run-02 and ictal run-04. All 104 channels
+    are identical over the whole file but for 50 samples (0.1 s) at the end, where run-02 holds zeros
+    and run-04 the signal. Both files give the same onset, offset and duration, and nothing says that
+    they are one recording. Run-05 has the same length and is a different recording.
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: finding-hup111-duplicate
+  versions:
+  - 1.1.0
+  - 1.1.1
+  - 1.1.2
+  - 1.1.3
+- kind: other
+  about: data
+  severity: major
+  statement: Two contacts carry one signal and are both marked good, LB1 and LB2 of HUP133 in all five
+    ictal recordings and RA9 and RA10 of HUP144 in all seven recordings. They differ by at most 3.1 uV,
+    two steps of the files' scale, while their neighbours differ clearly. In HUP133's interictal recordings
+    LB1 and LB2 are two signals. A short circuit between the contacts or one channel written twice would
+    look like this. LB1 and LB2 are both seizure onset contacts.
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: finding-twin-contacts
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The channels table of HUP180's interictal run-02 marks 2 contacts as seizure onset zone (LC11,
+    LF11), and the tables of its other six recordings mark 8. CHANGES says that version 1.1.3 corrected
+    the list for HUP180, so this file appears to have been missed. An analysis that reads each recording's
+    own table takes six onset contacts as non-onset ones there.
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: finding-hup180-soz
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: RF04 of HUP138 (ictal runs 3 to 5, both interictal runs) and RL1 of HUP160 (ictal runs 1
+    to 3) are constant at -34844 uV and marked good in the channels tables.
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: finding-flat-contacts
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: HUP157 has outcome S and Engel class 1B in participants.tsv, and F and 3A in the paper's
+    Table S1 (the outcome and Engel class of its other rows agree with the file). So 36 of the 55 patients
+    have Engel I here and 35 in the paper.
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: finding-metadata
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: participants.tsv lists 58 patients and the README speaks of 58, but HUP132 has no files.
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: finding-metadata
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The 57 coordsystem.json files name fsaverage and meters, while the electrode coordinates
+    run from -103 to 92 and the README says that they are in ICBM152 MNI space, so they are in millimeters.
+    The identifier of HUP151 in participants.tsv has a trailing space, so an exact match with its folder
+    fails.
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: finding-metadata
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: HUP089 and HUP116 have coordinates for only 25 of 94 and 12 of 50 good contacts. An analysis
+    by location loses the rest.
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: finding-metadata
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say whether the matrices of DTF, DCOH, PDCOH and SGC were transposed before
+    the node metrics. PySpi before 3.0 returned these four as (target, source), unlike its other measures,
+    and the Brain Connectivity Toolbox reads (source, target). Used unchanged they exchange in and out
+    strength. The paper's interictal sink result for DTF, DCOH and PDCOH and its ictal source result for
+    SGC appear here only with the unchanged matrices. Question for the authors, were these matrices transposed?
+    If not, the four measures speak for the opposite direction.
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: reading-match
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say whether weights or their inverses were given as lengths to the shortest-path
+    functions. Its interictal eccentricity results are matched for all 13 measures with weights as lengths
+    and untransposed spectral matrices, while its betweenness results agree better with inverse weights.
+    Question for the authors, what was passed for each of the two metrics? With weights as lengths, high
+    eccentricity does not mean a distant node.
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: reading-match
+- kind: methods_unavailable
+  about: paper
+  statement: The scripts that ran PySpi, drew the contacts and computed the node metrics are not in the
+    paper's repository, and the PySpi release is not named. Questions for the authors, which release was
+    used, was the "Gaussian kernel" of Text S1 PySpi's gaussian or its kernel estimator, how did the matrix
+    of first passage times become one value per contact, and what was done for the patient with 38 seizure
+    onset contacts?
+- kind: methods_unavailable
+  about: paper
+  statement: The Methods do not say whether the AUC is computed from predicted classes or class scores,
+    or whether the test against chance is paired. The code uses predicted classes. From class scores AUCs
+    are about 0.1 higher, and the region of resection has an effect on ictal localisation (BF 390). Question
+    for the authors, which was reported?
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:figs4-no-demographic-effects
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say how the sign of a measure in Figure 4B is read from one correlation
+    per patient. The median gives eight positive measures here and the mean nine. Question for the authors,
+    which was used?
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig4b-within-patient-correlation
+- kind: code_mismatch
+  about: paper
+  statement: The published classification scripts use 5 folds and 10 repeats, and the Methods give 10
+    folds and 1,000 repeats.
+- kind: paper_inconsistency
+  about: paper
+  statement: The section on switching of activity direction (paragraph 1) and the Discussion (paragraph
+    2) describe ictal out strength as higher outside the seizure onset zone, where the Results and Figure
+    S1 show it higher inside. The ictal half of Figure S4 prints the region panel twice, so the result
+    for pathology is not shown. The legend of Figure 4B describes a difference where the Results and the
+    code use a correlation. The Methods count 110 interictal and 204 ictal recordings, and the code uses
+    109 and 203.
+- kind: other
+  about: paper
+  statement: DTF and PDCOH are the same quantity when computed for two channels at a time, as PySpi does,
+    so the 13 measures count one twice (Figure S1 prints BF 9.84 for both). After the code's absolute
+    values, PSI, GD and IGCI give symmetric matrices, so their in and out strengths are equal and cannot
+    tell a sink from a source.
+  notebook: reproduce_karimi_rouzbahani_2025.ipynb
+  output: claim:fig3a-sink-five-measures
