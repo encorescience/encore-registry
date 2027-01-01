@@ -33,6 +33,9 @@ if platform.machine().lower() in ("x86_64", "amd64"):
     os.environ.setdefault("NUMBA_CPU_NAME", "haswell")
     os.environ.setdefault("NUMBA_CPU_FEATURES", "+avx,+avx2,+fma,+bmi,+bmi2,+sse4.2,+popcnt")
     os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
+    # OpenBLAS 0.3.34 (in numpy 2.5.2 and later) can crash with the Haswell kernels on AMD Zen 4 and 5 processors, unless
+    # it is given an L2 size other than 1024 KB (OpenMathLib/OpenBLAS#6021). No effect on other processors.
+    os.environ.setdefault("OPENBLAS_L2_SIZE", "2048")
 
 import numba as nb
 import numpy as np
