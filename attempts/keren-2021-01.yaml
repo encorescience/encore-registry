@@ -1,0 +1,1494 @@
+schema_version: 3
+id: keren-2021-01
+datasets:
+- archive: openneuro
+  id: ds003709
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds003709.v1.0.0
+  relation: primary
+paper: doi:10.7554/elife.62051
+date: '2026-12-31'
+entry: keren-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52971565085
+inputs:
+- what: Trial tables of the paper's three online samples (Figure2_SourceData, 230 files, dated August
+    2020). OSF gives no version, so the notebook compares their sha256 digest with a recorded one.
+  source: https://osf.io/vw7sz
+- what: The two group images of Figure 4 (Figure4_SourceData, 3dMVM_MoodQ_LTAw_06302019 and 3dMVM_MoodQ_EV_LTAvsRut),
+    checked by sha256. Used to check the pipeline and the clusters, not for any outcome.
+  source: https://osf.io/vw7sz
+- what: The paper's deposited code (modeling notebooks, tensorflow-rldm-models, afni_proc and 3dMVM scripts),
+    read for method details. The notebook reads three of the modeling notebooks (mturk_preprocessing,
+    mturk_lta_indiv and mturk_rutledge_indiv), checked by sha256, for the medians and weights they print,
+    used to check the fit, and for the task's targets.
+  source: https://osf.io/vw7sz
+- what: AFNI's atlas archive, for the TT_N27 template with its AAL and FreeSurfer labels, checked by sha256
+    (41b808b5f4e502ebdbfd7b0a0a684abdd0966476b634f7ee48c2289fbf6ac36f).
+  source: https://afni.nimh.nih.gov/pub/dist/atlases/afni_atlases_dist.tgz
+outcomes:
+- claim: adolescent-sample
+  outcome: partially_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:adolescent-sample
+  measured:
+  - 51
+  - 15.57
+  - 40
+  - 31
+  - 20
+  - 5.74
+  notes: The means match, the counts do not. 51 adolescents (72 in the paper), mean age 15.57, 40 female
+    (55), 31 with a depression diagnosis (43), 20 healthy (29), mean MFQ 5.74 over the 46 with a score.
+    Shares are close (78% female against 76%, 61% with a diagnosis against 60%). Second reading, without
+    the two healthy adolescents who gave one value for a whole block, 49 adolescents, 39 female, 31 and
+    18, mean age 15.53 and MFQ 6.00.
+  deviations:
+  - 51 adolescents, where the paper has 72; the dataset holds no others.
+  - MFQ scores of five participants are missing.
+- claim: manipulation-unnoticed
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The answers to the question on fairness are not in the dataset (participants.tsv has group, sex,
+    age and MFQ; the events hold only the task) nor in the paper's OSF project.
+- claim: baseline-mood-mfq
+  outcome: reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:baseline-mood-mfq
+  measured:
+  - -0.539
+  notes: With the first rating, Pearson r = -0.539 (95% interval -0.72 to -0.29, p = 0.00011) and Spearman
+    rho = -0.592, both inside the printed interval, n = 46. With the fitted M0 the correlation is negative
+    and outside it (r = -0.314, p = 0.033; rho = -0.401, p = 0.0058). Without the two one-value raters
+    r = -0.503 with the first rating and -0.278 (p = 0.07) with M0.
+  deviations:
+  - 51 adolescents, where the paper has 72; the dataset holds no others.
+  - The dataset holds two participants with one rating value for a whole block, which the paper excludes
+    (Materials and methods, 4, paragraph 1). They are kept, as the dataset does not mark them, and the
+    test is repeated without them.
+- claim: baseline-mood-cesd
+  outcome: blocked
+  blocked_by: other
+  notes: The test needs CESD scores of the online adults. The 230 behavioral files of OSF vw7sz were read;
+    no column holds a CESD score, and the paper names no other place. The claims file marks the data as
+    elsewhere, so this is not recorded as data_missing.
+- claim: baseline-mood-healthy-vs-depressed
+  outcome: reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:baseline-mood-healthy-vs-depressed
+  measured:
+  - 3.53
+  - 1.01
+  notes: Healthy adolescents start higher under every reading. With the first rating t(49) = 3.78, p =
+    0.00042, d = 1.09, outside the tolerance (3.024 to 3.696); with the fitted M0 t(49) = 3.53, p = 0.00091,
+    d = 1.01, inside it (given as measured). Without the two one-value raters t(47) = 3.20 with the first
+    rating and 3.23 with M0, both inside. With ratings divided by 1000 M0 gives t = 3.52, also inside.
+  deviations:
+  - 51 adolescents, where the paper has 72; the dataset holds no others.
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - Assumed that the lab slider (72 to 952, no scale given) maps to mood as (x - 72) / 880, in every claim.
+    Equation 14 puts the task's targets at 100% and 0% of the mood scale, the online tables hold targets
+    of 1 and 0 on a slider from 0 to 1, and this scale puts the lab targets within 0.004 of those ends.
+    Ratings divided by 1000 are shown beside it; the deposited preprocessing notebook writes targets of
+    0.07 and 0.955, which are the lab targets divided by 1000.
+  - The dataset holds two participants with one rating value for a whole block, which the paper excludes
+    (Materials and methods, 4, paragraph 1). They are kept, as the dataset does not mark them, and the
+    test is repeated without them.
+- claim: random-mood-declines
+  outcome: not_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:random-mood-declines
+  measured:
+  - -0.026
+  - 0.21
+  notes: In the 68 participants on OSF linear time has p = 0.88 and squared time p = 0.90. The linear
+    coefficient is -0.00011 to -0.026 by the units, against -0.31. The mean change is 0.21 (reading a)
+    and 0.11 (b), against -0.93. Over the first 81 of the 96 trials linear time is positive (p = 0.054)
+    and squared time negative (p = 0.0095), and the change is -0.25 and -0.15. The deposited sample is
+    not the one the paper describes (60 or 67 participants, 81 trials, 34 ratings), so the difference
+    may come from the sample.
+  deviations:
+  - 68 participants with 96 trials and 40 ratings, all that OSF holds for this task.
+  - Mixed model written in Python, by restricted maximum likelihood as nlme's default.
+- claim: structured-mood-fluctuates
+  outcome: partially_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:structured-mood-fluctuates
+  measured:
+  - -0.0167
+  - 0.000318
+  - 0.69
+  - -0.25
+  - 0.06
+  notes: Linear time is negative and squared time positive (p = 9e-13 and 6e-09). With time in ratings
+    and mood from 0 to 1 the coefficients are -0.0167 and 0.000318, both within tolerance. The mean change
+    is 0.69, -0.25 and 0.06 in blocks 1 to 3 under reading (a), and 0.28, -0.12 and 0.06 under (b). The
+    sign in block 3 is positive under both readings, so the printed fall there (-0.55) is not found and
+    does not depend on the reading. With one file per participant number (first, later, or only the 50
+    numbers used once) both effects of time hold (p at most 6e-06) and the signs in the blocks are the
+    same, with block 3 at 0.06 to 0.22.
+  deviations:
+  - 78 participants with ratings, where the paper gives 89.
+  - Mixed model written in Python, by restricted maximum likelihood as nlme's default.
+  - Fourteen participant numbers have two files each, whose series differ. The paper says that participants
+    "were restricted to doing the task just once" (Materials and methods). All 78 files are used, and
+    the test is repeated with the first file of each number, the later one, and only the numbers used
+    once.
+- claim: adaptive-mood-fluctuates
+  outcome: reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:adaptive-mood-fluctuates
+  measured:
+  - -0.0321
+  - 0.000827
+  - 0.57
+  - -1.07
+  - 1.05
+  notes: Linear time is negative and squared time positive (both p < 1e-19). With time in ratings and
+    mood from 0 to 1 the coefficients are -0.0321 and 0.000827, both within tolerance. The mean change
+    is 0.57, -1.07 and 1.05 (reading a) and 0.25, -0.70 and 0.56 (b), with the printed signs and smaller
+    sizes. Without three participants whose ratings are at other trials than the rest, the coefficients
+    are -0.0315 (just outside) and 0.000815.
+  deviations:
+  - Mixed model written in Python, by restricted maximum likelihood as nlme's default.
+  - Blocks are thirds of the trials.
+  - The paper excluded three participants for ratings "inconsistently spread along the three blocks" (Materials
+    and methods). Three of the 80 deposited adults fit this. They are kept, as the paper's sample is also
+    80, and the test is repeated without them.
+- claim: adaptive-largest-mood-change
+  outcome: partially_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:adaptive-largest-mood-change
+  notes: The structured-adaptive task exceeds the structured one in blocks 2 and 3 under both readings
+    of the effect size (1.07 and 1.05 against 0.25 and 0.06; 0.70 and 0.56 against 0.12 and 0.06) and
+    not in block 1 (0.57 against 0.69; 0.25 against 0.28). Its largest block exceeds the random task (0.21
+    and 0.11). Repeated with 80 or 77 adults in the structured-adaptive task and with all files, the first
+    or the later file of each participant number, or only the numbers used once in the structured task,
+    the same two blocks are larger in all eight combinations, under both readings.
+  deviations:
+  - The deposited random and structured samples differ in number from the paper's.
+  - Fourteen participant numbers have two files each, whose series differ. The paper says that participants
+    "were restricted to doing the task just once" (Materials and methods). All 78 files are used, and
+    the test is repeated with the first file of each number, the later one, and only the numbers used
+    once.
+  - The paper excluded three participants for ratings "inconsistently spread along the three blocks" (Materials
+    and methods). Three of the 80 deposited adults fit this. They are kept, as the paper's sample is also
+    80, and the test is repeated without them.
+- claim: random-primacy-beats-recency
+  outcome: partially_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:random-primacy-beats-recency
+  measured:
+  - 0.00607
+  - 0.00602
+  notes: Primacy errors are smaller under every reading of S and W (p = 0.0185, 0.025, 0.006 and 0.028).
+    The medians run from 0.0053 and 0.0053 (S(ii), W(a)) to 0.0100 and 0.0099 (W(b)), against 0.0165 and
+    0.0171; with S(i) and W(a) they are 0.0061 and 0.0060 (given as measured). The Recency median is slightly
+    the lower one under every reading, although the paired test favors Primacy. With the deposited code's
+    penalty and sum, p = 0.035 with W(a) and 0.11 with W(b).
+  deviations:
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - 68 participants with 96 trials and 40 ratings, where the paper gives 60 with 81 and 34. With the first
+    81 trials the result is the same (p = 0.015).
+- claim: random-primacy-beats-recency-variants
+  outcome: partially_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:random-primacy-beats-recency-variants
+  measured:
+  - 0.00607
+  - 0.0061
+  - 0.0065
+  - 0.00593
+  - 0.0065
+  notes: With E and R at 0 on certain trials all four tests hold under every reading of S and W (largest
+    p 0.021). With no distinction in the two models that lack a Certain term, those two tests fail under
+    three of the four readings (p = 0.09 to 0.16) and hold under S(ii) with W(a), so two to four hold.
+    No reading matches all medians.
+  deviations:
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - 68 participants with 96 trials and 40 ratings, where the paper gives 60 with 81 and 34.
+- claim: structured-primacy-beats-recency
+  outcome: reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:structured-primacy-beats-recency
+  measured:
+  - 0.00954
+  - 0.00987
+  notes: Primacy errors are smaller under every reading (p = 0.0028, 0.022, 0.021 and 0.011). The medians
+    match under S(ii) with W(b), 0.00954 and 0.00987 (given as measured). Per participant they are 0.0072
+    and 0.0088. The medians match only with one pair per rating position (W(b)), which the paper does
+    not state; its text speaks of participants. With the first file of each participant number all four
+    readings hold (p at most 0.041) and the medians match. With the later file two of four fail (p = 0.056
+    and 0.092), and with only the numbers used once one fails (p = 0.15); the medians then match under
+    no reading.
+  deviations:
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - 78 participants with ratings, where the paper gives 89.
+  - Fourteen participant numbers have two files each, whose series differ. The paper says that participants
+    "were restricted to doing the task just once" (Materials and methods). All 78 files are used, and
+    the test is repeated with the first file of each number, the later one, and only the numbers used
+    once.
+  - The match of the medians rests on one pair per rating position (W(b)), a reading the claims file allows
+    and the paper does not state.
+- claim: structured-primacy-beats-recency-variants
+  outcome: partially_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:structured-primacy-beats-recency-variants
+  measured:
+  - 0.00716
+  - 0.00842
+  - 0.01041
+  - 0.00824
+  - 0.0097
+  notes: All four tests hold under every reading of S, W and the certain trials (largest p 0.025). No
+    reading matches all five medians; per participant with S(i) they are 0.0072 for Primacy and 0.0084,
+    0.0104, 0.0082 and 0.0097. With the first file of each participant number all four hold too; with
+    the later file, or only the numbers used once, two to four hold.
+  deviations:
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - 78 participants with ratings, where the paper gives 89.
+  - Fourteen participant numbers have two files each, whose series differ. The paper says that participants
+    "were restricted to doing the task just once" (Materials and methods). All 78 files are used, and
+    the test is repeated with the first file of each number, the later one, and only the numbers used
+    once.
+- claim: adaptive-primacy-beats-recency
+  outcome: reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:adaptive-primacy-beats-recency
+  measured:
+  - 0.01255
+  - 0.01509
+  assumed: true
+  notes: With W(a) Primacy errors are smaller in the 80 participants (p = 0.0014 with S(i), 0.0030 with
+    S(ii)). With W(b) over all positions p = 0.036 and 0.081; the last includes 10 positions after the
+    34th rating, where two participants have ratings up to the 38th and one from the 39th on, and over
+    shared positions p = 0.0014 and 0.0038. The medians match with S(i) and W(b) over shared positions,
+    0.01255 and 0.01509 (given as measured), and in the 77 participants with the common schedule, 0.01256
+    and 0.01531. Over all positions of the 80 they do not match (0.0114 and 0.0141). The medians match
+    only with one pair per rating position (W(b)), which the paper does not state; its text speaks of
+    participants. So the test and the medians rest on different readings of a pair.
+  deviations:
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - Three of the 80 participants have ratings at other trials than the rest (28, 38 and 44 ratings), so
+    rating positions are not shared by all. W(b) is shown over all positions, over those at least half
+    the participants have, and for the other 77.
+  - Assumed, as the claims file directs where the two readings of a pair differ, that a pair is a participant
+    (Results, comparison criteria, "tested across participants").
+  - The match of the medians rests on one pair per rating position (W(b)), a reading the claims file allows
+    and the paper does not state.
+  - The paper excluded three participants for ratings "inconsistently spread along the three blocks" (Materials
+    and methods). Three of the 80 deposited adults fit this. They are kept, as the paper's sample is also
+    80, and the test is repeated without them.
+- claim: adaptive-primacy-beats-recency-variants
+  outcome: partially_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:adaptive-primacy-beats-recency-variants
+  measured:
+  - 0.00972
+  - 0.0117
+  - 0.01121
+  - 0.01322
+  - 0.01198
+  assumed: true
+  notes: With W(a) all four tests hold in the 80 participants (largest p 0.034). With W(b) over all positions
+    one to three hold, and over the positions most participants share all four hold. In the 77 with the
+    common schedule all hold but one (p = 0.059, S(ii), no distinction). No reading matches all medians.
+  deviations:
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - Three of the 80 participants have ratings at other trials than the rest (28, 38 and 44 ratings), so
+    rating positions are not shared by all. W(b) is shown over all positions, over those at least half
+    the participants have, and for the other 77.
+  - Assumed, as the claims file directs where the two readings of a pair differ, that a pair is a participant
+    (Results, comparison criteria, "tested across participants").
+  - The paper excluded three participants for ratings "inconsistently spread along the three blocks" (Materials
+    and methods). Three of the 80 deposited adults fit this. They are kept, as the paper's sample is also
+    80, and the test is repeated without them.
+- claim: adolescent-primacy-beats-recency
+  outcome: reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:adolescent-primacy-beats-recency
+  measured:
+  - 0.007
+  - 0.00826
+  assumed: true
+  notes: In all 51 Primacy errors are smaller under every reading of S, W and the scale (p = 0.0011 to
+    0.0085), also without the two one-value raters (p = 0.0003 to 0.005). The medians match with (x -
+    72) / 880, S(ii) and W(b), 0.00700 and 0.00826 (given as measured). With ratings divided by 1000 they
+    are 0.0038 to 0.0056 and 0.0044 to 0.0068 and do not match. In the 20 healthy adolescents alone the
+    medians have the same order and the test does not hold on either scale (p = 0.07 to 0.32). The medians
+    match only with one pair per rating position (W(b)), which the paper does not state; its text speaks
+    of participants. With ratings divided by 1000 and only the healthy adolescents in this row the medians
+    match as well (0.0066 and 0.0072) while the test fails under every reading of S and W (p = 0.07 to
+    0.32), which would be not reproduced. It is the only single scale on which the medians of this row
+    and of the depressed row both match. That reading is not adopted, as the Results give n = 72 for this
+    sample and the scale is taken from the paper's definition of mood. Open for the authors, who is in
+    the row, and the scale of the lab ratings.
+  deviations:
+  - 51 adolescents, where the paper has 72; the dataset holds no others.
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - Assumed that the lab slider (72 to 952, no scale given) maps to mood as (x - 72) / 880, in every claim.
+    Equation 14 puts the task's targets at 100% and 0% of the mood scale, the online tables hold targets
+    of 1 and 0 on a slider from 0 to 1, and this scale puts the lab targets within 0.004 of those ends.
+    Ratings divided by 1000 are shown beside it; the deposited preprocessing notebook writes targets of
+    0.07 and 0.955, which are the lab targets divided by 1000.
+  - The dataset holds two participants with one rating value for a whole block, which the paper excludes
+    (Materials and methods, 4, paragraph 1). They are kept, as the dataset does not mark them, and the
+    test is repeated without them.
+  - Assumed that this row of Table 1 is all adolescents, as the Results give the adolescent sample as
+    n = 72 and the table title says it includes depressed participants. The 20 healthy ones are shown
+    as the other reading.
+  - The match of the medians rests on one pair per rating position (W(b)), a reading the claims file allows
+    and the paper does not state.
+- claim: adolescent-primacy-beats-recency-variants
+  outcome: reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:adolescent-primacy-beats-recency-variants
+  measured:
+  - 0.00722
+  - 0.00841
+  - 0.00877
+  - 0.00863
+  - 0.00837
+  assumed: true
+  notes: In all 51 the four tests hold under every reading (largest p 0.029, and 0.031 with ratings divided
+    by 1000), also without the two one-value raters. All five medians match with (x - 72) / 880, W(b)
+    and no distinction of certain trials in the models without a Certain term, with S(i) (0.00722, 0.00841,
+    0.00877, 0.00863, 0.00837; given as measured) and S(ii). With ratings divided by 1000 no reading matches
+    all. In the 20 healthy adolescents alone none to three of the tests hold, on either scale, which would
+    be partially reproduced or not reproduced by the reading. The medians match only with one pair per
+    rating position (W(b)), which the paper does not state; its text speaks of participants.
+  deviations:
+  - 51 adolescents, where the paper has 72; the dataset holds no others.
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - Assumed that the lab slider (72 to 952, no scale given) maps to mood as (x - 72) / 880, in every claim.
+    Equation 14 puts the task's targets at 100% and 0% of the mood scale, the online tables hold targets
+    of 1 and 0 on a slider from 0 to 1, and this scale puts the lab targets within 0.004 of those ends.
+    Ratings divided by 1000 are shown beside it; the deposited preprocessing notebook writes targets of
+    0.07 and 0.955, which are the lab targets divided by 1000.
+  - The dataset holds two participants with one rating value for a whole block, which the paper excludes
+    (Materials and methods, 4, paragraph 1). They are kept, as the dataset does not mark them, and the
+    test is repeated without them.
+  - Assumed that this row of Table 1 is all adolescents, as the Results give the adolescent sample as
+    n = 72 and the table title says it includes depressed participants. The 20 healthy ones are shown
+    as the other reading.
+  - The match of the medians rests on one pair per rating position (W(b)), a reading the claims file allows
+    and the paper does not state.
+- claim: depressed-primacy-beats-recency
+  outcome: partially_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:depressed-primacy-beats-recency
+  measured:
+  - 0.00605
+  - 0.00841
+  assumed: true
+  notes: In the 31 with a diagnosis Primacy errors are smaller under every reading of S, W, the scale
+    and the fit (p = 0.0004 to 0.018). On the scale assumed for all claims no reading matches both medians;
+    with S(ii) and W(b) they are 0.00605 and 0.00841 (given as measured), against 0.0043 and 0.0072. With
+    ratings divided by 1000 the same reading matches, 0.00471 and 0.00663, the first just under its bound
+    of 0.00473, and the claim would be reproduced. These participants are part of the adolescent sample,
+    whose medians over all 51 match only with (x - 72) / 880, so the two scales cannot both be right.
+    If that row were the healthy adolescents alone, ratings divided by 1000 would match the medians of
+    both rows, and adolescent-primacy-beats-recency would be not reproduced. Under some readings with
+    W(a) the median of Recency is the lower one (0.0050 against 0.0055) while the paired test holds. Changed
+    from reproduced after the first verification.
+  deviations:
+  - 31 participants with a diagnosis, where the paper has 43.
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - Assumed that the lab slider (72 to 952, no scale given) maps to mood as (x - 72) / 880, in every claim.
+    Equation 14 puts the task's targets at 100% and 0% of the mood scale, the online tables hold targets
+    of 1 and 0 on a slider from 0 to 1, and this scale puts the lab targets within 0.004 of those ends.
+    Ratings divided by 1000 are shown beside it; the deposited preprocessing notebook writes targets of
+    0.07 and 0.955, which are the lab targets divided by 1000.
+  - The dataset holds two participants with one rating value for a whole block, which the paper excludes
+    (Materials and methods, 4, paragraph 1). They are kept, as the dataset does not mark them, and the
+    test is repeated without them.
+- claim: depressed-primacy-beats-recency-variants
+  outcome: partially_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:depressed-primacy-beats-recency-variants
+  measured:
+  - 0.0055
+  - 0.00528
+  - 0.00552
+  - 0.00525
+  - 0.00509
+  assumed: true
+  notes: All four tests hold in the 31 with a diagnosis under every reading of S, W, the scale, the certain
+    trials and the fit (largest p 0.049). No reading matches all medians, on either scale. Measured values
+    are those of S(i), W(a) and certain (i).
+  deviations:
+  - 31 participants with a diagnosis, where the paper has 43.
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - Assumed that the lab slider (72 to 952, no scale given) maps to mood as (x - 72) / 880, in every claim.
+    Equation 14 puts the task's targets at 100% and 0% of the mood scale, the online tables hold targets
+    of 1 and 0 on a slider from 0 to 1, and this scale puts the lab targets within 0.004 of those ends.
+    Ratings divided by 1000 are shown beside it; the deposited preprocessing notebook writes targets of
+    0.07 and 0.955, which are the lab targets divided by 1000.
+  - The dataset holds two participants with one rating value for a whole block, which the paper excludes
+    (Materials and methods, 4, paragraph 1). They are kept, as the dataset does not mark them, and the
+    test is repeated without them.
+- claim: age-no-group-difference-in-mood
+  outcome: reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:age-no-group-difference-in-mood
+  notes: With 80 adults and 51 adolescents the group effect is 0.0065 (SE 0.0265) on a scale of 1, F(1,
+    129) = 0.06, p = 0.81, and p is 0.67 or more for the other scale and samples. Variant, group by time
+    t = 1.32 and group by squared time t = -1.47; with ratings divided by 1000 they are 2.00 and -2.13,
+    so a test of the strength of the change itself is near or past significance on that scale. The adults
+    come from OSF, the adolescents from the dataset.
+  deviations:
+  - 51 adolescents, where the paper has 72; the dataset holds no others.
+  - Assumed that the lab slider (72 to 952, no scale given) maps to mood as (x - 72) / 880, in every claim.
+    Equation 14 puts the task's targets at 100% and 0% of the mood scale, the online tables hold targets
+    of 1 and 0 on a slider from 0 to 1, and this scale puts the lab targets within 0.004 of those ends.
+    Ratings divided by 1000 are shown beside it; the deposited preprocessing notebook writes targets of
+    0.07 and 0.955, which are the lab targets divided by 1000.
+  - F is the squared t of the group term, with participants minus 2 degrees of freedom (129). The paper
+    prints F(152,1) for 80 and 72 people, which is their number and not their number minus 2. With so
+    many degrees of freedom this does not change the outcome.
+  - The paper excluded three participants for ratings "inconsistently spread along the three blocks" (Materials
+    and methods). Three of the 80 deposited adults fit this. They are kept, as the paper's sample is also
+    80, and the test is repeated without them.
+- claim: diagnosis-no-group-difference-in-mood
+  outcome: reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:diagnosis-no-group-difference-in-mood
+  notes: With the first rating as baseline the effect of diagnosis is -0.017 (SE 0.014), F(1, 49) = 1.36,
+    p = 0.249. Variants, with the fitted M0 as baseline F = 6.93, p = 0.011; with the first rating subtracted
+    F = 1.26, p = 0.27; with the rating before block 1 F = 2.18, p = 0.15; group by time t = 1.09 and
+    group by squared time -1.46. The absence depends on the measure of baseline mood.
+  deviations:
+  - 51 adolescents, where the paper has 72; the dataset holds no others.
+  - Assumed that the lab slider (72 to 952, no scale given) maps to mood as (x - 72) / 880, in every claim.
+    Equation 14 puts the task's targets at 100% and 0% of the mood scale, the online tables hold targets
+    of 1 and 0 on a slider from 0 to 1, and this scale puts the lab targets within 0.004 of those ends.
+    Ratings divided by 1000 are shown beside it; the deposited preprocessing notebook writes targets of
+    0.07 and 0.955, which are the lab targets divided by 1000.
+  - The dataset holds two participants with one rating value for a whole block, which the paper excludes
+    (Materials and methods, 4, paragraph 1). They are kept, as the dataset does not mark them, and the
+    test is repeated without them.
+- claim: high-risk-adults-primacy-beats-recency
+  outcome: blocked
+  blocked_by: other
+  notes: The 28 adults with CESD above 16 cannot be found, as no CESD score is in the 230 behavioral files
+    of OSF vw7sz and the paper names no other place. The claims file marks the data as elsewhere, so this
+    is not recorded as data_missing.
+- claim: primacy-beats-decay-models
+  outcome: partially_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:primacy-beats-decay-models
+  notes: In the structured task Primacy beats all three printed models under every reading (p at most
+    0.021). In the structured-adaptive task it does with S(i) and W(a) (p = 0.019 to 0.045) and not otherwise
+    (p up to 0.63). In the random task it beats none (p at least 0.47), and in the adolescents one of
+    three under one reading (p = 0.042 and 0.047 for the two forms of tau). Both readings of the decay
+    agree. With tau = 1 - decay, a variant, all three tests hold nowhere. Open for the authors, the five
+    models and the sample. Repeats. In the structured task with the first or the later file of each participant
+    number all three tests hold under every reading (p at most 0.012). With only the 50 numbers used once
+    all three fail with S(i) and W(a) (p = 0.069 to 0.098) and hold otherwise. In the 77 structured-adaptive
+    adults all three hold with S(i) and W(a) only (largest p just under 0.05). In the 49 adolescents without
+    the two one-value raters one of three holds under one reading (p = 0.031 and 0.033).
+  deviations:
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - Three models, those with printed parameters, of the paper's five.
+  - Assumed that the lab slider (72 to 952, no scale given) maps to mood as (x - 72) / 880, in every claim.
+    Equation 14 puts the task's targets at 100% and 0% of the mood scale, the online tables hold targets
+    of 1 and 0 on a slider from 0 to 1, and this scale puts the lab targets within 0.004 of those ends.
+    Ratings divided by 1000 are shown beside it; the deposited preprocessing notebook writes targets of
+    0.07 and 0.955, which are the lab targets divided by 1000.
+  - Fourteen participant numbers have two files each, whose series differ. The paper says that participants
+    "were restricted to doing the task just once" (Materials and methods). All 78 files are used, and
+    the test is repeated with the first file of each number, the later one, and only the numbers used
+    once.
+  - The paper excluded three participants for ratings "inconsistently spread along the three blocks" (Materials
+    and methods). Three of the 80 deposited adults fit this. They are kept, as the paper's sample is also
+    80, and the test is repeated without them.
+  - The dataset holds two participants with one rating value for a whole block, which the paper excludes
+    (Materials and methods, 4, paragraph 1). They are kept, as the dataset does not mark them, and the
+    test is repeated without them.
+- claim: primacy-expectation-weight-exceeds-rpe-weight
+  outcome: partially_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:primacy-expectation-weight-exceeds-rpe-weight
+  measured:
+  - 6.65
+  notes: beta_E exceeds beta_R under every reading of the sample (p at most 0.0044), which is the rule for
+    partially reproduced. The size does not agree once each participant number counts as one person. With
+    one file for each number in the structured task, the three online samples pooled with 80
+    structured-adaptive adults differ by 0.0073 (first files), 0.0070 (later files) and 0.0062 (only the
+    numbers used once), all below the printed interval (0.008 to 0.059). With all 78 files that pooling
+    gives 0.00803 (0.0056 to 0.0104), just inside, so the criterion read literally would give reproduced,
+    the outcome until the third verification. The paper says that people did the task once, and the
+    criterion asks for a test across participants. Without the three adults with unevenly spread ratings,
+    whom the paper may have excluded, the same pooling gives 0.00799, outside. Three other files of that
+    task hold no ratings; they may be the three excluded, which would favor keeping the 80. Of the 24
+    pooled samples in the second table one is inside, the one with every file. The two structured-adaptive
+    samples pooled are outside too (0.0030 to 0.0033), and so are the four samples with the deposited
+    code's penalty (0.0049); the three online samples were not pooled under that penalty. The structured
+    task alone is inside for every choice of files (0.0132 to 0.0160, t from 4.5 to 6.3), but is not a
+    listed reading. Two of the 14 pairs of files were written less than 4 minutes apart, so those numbers
+    may cover two people each; keeping both files of only those pairs was not run. No reading gives t
+    within 2.6 +- 0.26. Given as measured is 6.65, for the three online samples with all 78 files; with
+    the first files it is 6.11. All four samples pooled give t = 7.12 and 0.0072, the structured-adaptive
+    adults alone t = 3.28 and 0.0033, the adolescents alone 3.39 and 0.0033. Open for the authors, the
+    sample.
+  deviations:
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - Assumed that the lab slider (72 to 952, no scale given) maps to mood as (x - 72) / 880, in every claim.
+    Equation 14 puts the task's targets at 100% and 0% of the mood scale, the online tables hold targets
+    of 1 and 0 on a slider from 0 to 1, and this scale puts the lab targets within 0.004 of those ends.
+    Ratings divided by 1000 are shown beside it; the deposited preprocessing notebook writes targets of
+    0.07 and 0.955, which are the lab targets divided by 1000.
+  - The deposited random and structured samples differ in number from the paper's.
+  - The paper excluded three participants for ratings "inconsistently spread along the three blocks" (Materials
+    and methods). Three of the 80 deposited adults fit this. They are kept, as the paper's sample is also
+    80, and the test is repeated without them.
+  - Fourteen participant numbers have two files each, whose series differ. The paper says that participants
+    "were restricted to doing the task just once" (Materials and methods). All 78 files are used, and
+    the test is repeated with the first file of each number, the later one, and only the numbers used
+    once.
+  - The dataset holds two participants with one rating value for a whole block, which the paper excludes
+    (Materials and methods, 4, paragraph 1). They are kept, as the dataset does not mark them, and the
+    test is repeated without them.
+- claim: primacy-better-without-gamble-distinction
+  outcome: partially_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:primacy-better-without-gamble-distinction
+  assumed: true
+  notes: With S(i) the median error is lower without the distinction, both without and with a C term,
+    in the structured and structured-adaptive samples; in the random sample only without a C term, and
+    in the adolescents under neither. With S(ii) it is lower under both forms in the adolescents only,
+    which would be not reproduced. The paired test favors the model without the distinction in all four
+    samples with S(i) (largest p 0.013), and with S(ii) in all but the structured-adaptive (p = 0.25 and
+    0.11) and the adolescents with a C term (p = 0.07). Open for the authors, which ratings are kept.
+    Repeats with S(i). In the structured task the median is lower under both forms with the first and
+    with the later file of each participant number, and not with only the 50 numbers used once (0.00656
+    against 0.00615 without a C term), which would leave one sample of four and be not reproduced. It
+    is lower under both in the 77 structured-adaptive adults, and the 49 adolescents without the two one-value
+    raters give the same as the 51.
+  deviations:
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - Assumed S(i), ratings 11 to 34, which is what the Results say in words ("First 10 mood ratings being
+    discarded"). The z-values of Table 1 fit 20 pairs, which speaks for S(ii).
+  - Assumed that the lab slider (72 to 952, no scale given) maps to mood as (x - 72) / 880, in every claim.
+    Equation 14 puts the task's targets at 100% and 0% of the mood scale, the online tables hold targets
+    of 1 and 0 on a slider from 0 to 1, and this scale puts the lab targets within 0.004 of those ends.
+    Ratings divided by 1000 are shown beside it; the deposited preprocessing notebook writes targets of
+    0.07 and 0.955, which are the lab targets divided by 1000.
+  - Fourteen participant numbers have two files each, whose series differ. The paper says that participants
+    "were restricted to doing the task just once" (Materials and methods). All 78 files are used, and
+    the test is repeated with the first file of each number, the later one, and only the numbers used
+    once.
+  - The paper excluded three participants for ratings "inconsistently spread along the three blocks" (Materials
+    and methods). Three of the 80 deposited adults fit this. They are kept, as the paper's sample is also
+    80, and the test is repeated without them.
+  - The dataset holds two participants with one rating value for a whole block, which the paper excludes
+    (Materials and methods, 4, paragraph 1). They are kept, as the dataset does not mark them, and the
+    test is repeated without them.
+- claim: model-recovery
+  outcome: partially_reproduced
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: claim:model-recovery
+  measured:
+  - 0.00688
+  - 0.00554
+  - 0.01035
+  - 0.00832
+  - 0.00624
+  - 0.00703
+  - 0.00843
+  - 0.01021
+  seed_sensitive: true
+  notes: Under the claim's seed the generating model has the smaller error in all four comparisons, for
+    residual variance per participant and pooled and for S(i) and S(ii) (largest p 0.022). The medians
+    do not all match; with pooled variance and S(ii) six of eight do. Under the seeds plus 1000, 2000,
+    3000 and 4000 with pooled variance and S(ii) all four comparisons hold each time and all medians match
+    for three (1000, 2000, 3000), which would be reproduced. With S(i) the streaming comparison on Recency
+    data fails under plus 1000 (p = 0.81 and 0.86) and, pooled, plus 2000 (p = 0.12). Measured values
+    are those of the claim's seed with pooled variance and S(ii). Over the five seeds the outcome would
+    be reproduced under three and partially reproduced under two with S(ii) and pooled variance. The claim's
+    seed misses the Recency training median by little (0.00554, lower limit 0.00558). With S(i) three
+    of the ten runs fail one comparison. Repeated with one file for each participant number, with pooled
+    variance, S(ii) and the claim's seed, all four comparisons hold for each choice of files. All eight
+    medians match with the later files, which would be reproduced, four with the first files and five
+    with only the numbers used once. With S(i) and pooled variance one comparison fails under the claim's
+    seed for each of the three.
+  deviations:
+  - Fitted with a Gauss-Newton minimizer of Equation 13 in place of the paper's TensorFlow gradient descent.
+    The deposited package adds the group penalty once per fitted trial, against Equation 13; its version
+    is shown as a variant.
+  - One simulated data set per model from the 78 structured participants, where the paper gives 89.
+  - Fourteen participant numbers have two files each, whose series differ. The paper says that participants
+    "were restricted to doing the task just once" (Materials and methods). All 78 files are used, and
+    the test is repeated with the first file of each number, the later one, and only the numbers used
+    once.
+- claim: fig4b-primacy-expectation-acc-vmpfc
+  outcome: not_reproduced
+  notebook: reproduce_keren_2021_brain.ipynb
+  output: claim:fig4b-primacy-expectation-acc-vmpfc
+  notes: No reading gives a positive cluster of 100 voxels for beta_E. With all 51 the largest has 0 voxels
+    at p < 0.0017 (1 with the deposited code's penalty) and 6 to 8 at p < 0.005, and the largest t in
+    the ACC and vmPFC labels is 2.64 (2.61 with ratings divided by 1000, 2.03 with the code's penalty).
+    Over six samples, three sets of weights, weights fitted again or not, and NN1 or NN2, the largest
+    cluster has 26 voxels at p < 0.0017 and 57 at p < 0.005, and none touches the region. Without the
+    two participants with an unclear clock the largest has 3 voxels. Under a second seed the largest t
+    in the region is 2.64. This is weak evidence against the effect. In simulations that keep the noise
+    of these data and add the paper's deposited effect, it is found in 56% of data sets (53 to 58% over
+    five seeds). The cluster code finds the printed 132 and 529 voxels in the paper's deposited images,
+    and the mean pre-rating map correlates at 0.74 with the deposited one (F maps), but the maps of the
+    four weights at 0.13 or less. Of six other input maps none gives a cluster of 100 voxels. Open for
+    the authors, who the 56 are and their weights.
+  deviations:
+  - Preprocessing in Python (kerenmri.py) after the deposited afni_proc script, as AFNI cannot be installed
+    from a locked list of Python packages. ANTs does the nonlinear registration. The EPI is aligned to
+    the T1 by mutual information (lpc+ZZ in the script), the nonlinear step is SyN (AFNI's in the script),
+    and despiking is an approximation.
+  - 51 participants, where the paper has 56 of its 72 and does not say which. Weights are fitted to the
+    51.
+  - The registration samples voxels at random. The whole analysis is run under two seeds, not five, for
+    time; the registration alone under five for two participants, and the simulations of power under five.
+  - Readings of the sample are all 51, without the two one-value raters, with at most 5% (41) or 2% (25)
+    of volumes censored, without the participant with other slices, and without the two whose clock could
+    not be established.
+- claim: fig4b-primacy-cluster-values
+  outcome: not_reproduced
+  notebook: reproduce_keren_2021_brain.ipynb
+  output: claim:fig4b-primacy-cluster-values
+  notes: There is no cluster to compare. At [-3, 52, 6] t is 0.49 and the slope 2.6 (0.53 and 3.2 with
+    ratings divided by 1000, 0.47 and 3.1 with the deposited code's penalty), against 3.37 and 44.80.
+    The mean t over the voxels of the deposited cluster is 0.51.
+  deviations:
+  - Preprocessing in Python (kerenmri.py) after the deposited afni_proc script, as AFNI cannot be installed
+    from a locked list of Python packages. ANTs does the nonlinear registration. The EPI is aligned to
+    the T1 by mutual information (lpc+ZZ in the script), the nonlinear step is SyN (AFNI's in the script),
+    and despiking is an approximation.
+  - 51 participants, where the paper has 56 of its 72 and does not say which. Weights are fitted to the
+    51.
+  - The registration samples voxels at random. The whole analysis is run under two seeds, not five, for
+    time; the registration alone under five for two participants, and the simulations of power under five.
+- claim: fig4-recency-no-correlation
+  outcome: reproduced
+  notebook: reproduce_keren_2021_brain.ipynb
+  output: claim:fig4-recency-no-correlation
+  notes: No cluster of 100 voxels for beta_E at p < 0.0017 in either model. Recency, largest 16 voxels
+    (29 with the deposited code's penalty), t from -4.47 to 3.78. Variant with dynamic win probability
+    and no Certain term, largest 4 to 7 voxels, for both readings of the certain trials. At p < 0.05 and
+    50 voxels there are 14 to 18 clusters for Recency and 6 to 13 for the variant. The other weights have
+    no cluster under the paper's fit; with the code's penalty the discount factor of Recency has one of
+    140 voxels, so the absence would not hold if "parameters" meant every weight and that penalty were
+    used. Weak evidence. The same test finds nothing for Primacy, so this absence does not separate the
+    models, and an effect as large as the paper's Primacy effect would be found in 58% of simulated data
+    sets (51 to 61% over five seeds); for 80% it would have to be 1.2 times as large.
+  deviations:
+  - Preprocessing in Python (kerenmri.py) after the deposited afni_proc script, as AFNI cannot be installed
+    from a locked list of Python packages. ANTs does the nonlinear registration. The EPI is aligned to
+    the T1 by mutual information (lpc+ZZ in the script), the nonlinear step is SyN (AFNI's in the script),
+    and despiking is an approximation.
+  - 51 participants, where the paper has 56 of its 72 and does not say which. Weights are fitted to the
+    51.
+  - The registration samples voxels at random. The whole analysis is run under two seeds, not five, for
+    time; the registration alone under five for two participants, and the simulations of power under five.
+- claim: fig4c-primacy-vs-recency-contrast
+  outcome: not_reproduced
+  notebook: reproduce_keren_2021_brain.ipynb
+  output: claim:fig4c-primacy-vs-recency-contrast
+  notes: The difference of the t maps (Primacy minus Recency) has no positive cluster of 100 voxels at
+    p < 0.0017. The largest has 15 voxels (26 with the deposited code's penalty, 29 without sub-23919).
+    In the region the difference reaches 2.23, and at [-11, 49, 9] it is -0.21 (-0.16 with ratings divided
+    by 1000, 0.36 with the code's penalty), against 5.00. Variants, the difference of dependent correlations
+    (largest cluster 15 voxels, t in the region at most 2.86) and the contrasts with the merged Recency
+    variant (largest 2 voxels), show none either. Without the two participants with an unclear clock the
+    largest has 18 voxels.
+  deviations:
+  - Preprocessing in Python (kerenmri.py) after the deposited afni_proc script, as AFNI cannot be installed
+    from a locked list of Python packages. ANTs does the nonlinear registration. The EPI is aligned to
+    the T1 by mutual information (lpc+ZZ in the script), the nonlinear step is SyN (AFNI's in the script),
+    and despiking is an approximation.
+  - 51 participants, where the paper has 56 of its 72 and does not say which. Weights are fitted to the
+    51.
+  - The registration samples voxels at random. The whole analysis is run under two seeds, not five, for
+    time; the registration alone under five for two participants, and the simulations of power under five.
+- claim: fig4s2-mood-encoding-nacc
+  outcome: not_reproduced
+  notebook: reproduce_keren_2021_brain.ipynb
+  output: claim:fig4s2-mood-encoding-nacc
+  notes: No positive cluster of 100 voxels passes p < 0.0017 in the one-sample test or for the intercept
+    with the Primacy weights, with NN1 or NN2. The nucleus accumbens reaches t = 4.33 (4.47 for the intercept)
+    and the caudate 3.59 (3.64), against a printed peak of 4.96, in a cluster too small to pass. The largest
+    cluster is in the left precentral gyrus, 48 voxels with peak t 4.05 (54 voxels for the intercept),
+    137 voxels at p < 0.005. Under a second seed the values are 47 voxels and 4.35. Without the two participants
+    with an unclear clock they are 31 voxels and 4.03, and for the intercept 43 voxels and 4.16.
+  deviations:
+  - Preprocessing in Python (kerenmri.py) after the deposited afni_proc script, as AFNI cannot be installed
+    from a locked list of Python packages. ANTs does the nonlinear registration. The EPI is aligned to
+    the T1 by mutual information (lpc+ZZ in the script), the nonlinear step is SyN (AFNI's in the script),
+    and despiking is an approximation.
+  - 51 participants, where the paper has 56 of its 72 and does not say which. Weights are fitted to the
+    51.
+  - The registration samples voxels at random. The whole analysis is run under two seeds, not five, for
+    time; the registration alone under five for two participants, and the simulations of power under five.
+  - Nucleus accumbens and caudate are the FreeSurfer labels of the TT_N27 brain in AFNI's atlas archive.
+- claim: no-negative-mood-encoding
+  outcome: reproduced
+  notebook: reproduce_keren_2021_brain.ipynb
+  output: claim:no-negative-mood-encoding
+  notes: The one-sample test has no negative cluster of 100 voxels at p < 0.0017. The largest has 50 voxels,
+    peak t -4.21 at [39, -26, 46] in the right postcentral gyrus (49 voxels under a second seed, 42 without
+    the two participants with an unclear clock). With the Primacy weights as covariates it has 54 voxels,
+    t = -4.29. The positive encoding of the paper is not found either. In simulations a round negative
+    effect with the printed peak and size of the positive one is found in 93% of data sets (88 to 93%
+    over five seeds), and one three quarters as large in 56%, so the absence speaks against an effect
+    as strong as the printed positive one, not against a weaker one.
+  deviations:
+  - Preprocessing in Python (kerenmri.py) after the deposited afni_proc script, as AFNI cannot be installed
+    from a locked list of Python packages. ANTs does the nonlinear registration. The EPI is aligned to
+    the T1 by mutual information (lpc+ZZ in the script), the nonlinear step is SyN (AFNI's in the script),
+    and despiking is an approximation.
+  - 51 participants, where the paper has 56 of its 72 and does not say which. Weights are fitted to the
+    51.
+  - The registration samples voxels at random. The whole analysis is run under two seeds, not five, for
+    time; the registration alone under five for two participants, and the simulations of power under five.
+findings:
+- kind: data_missing
+  severity: major
+  statement: The dataset holds 51 adolescents (31 with a depression diagnosis, 20 healthy), where the
+    paper reports 72 (43 and 29) and uses 56 in its brain analysis. The paper says all the unprocessed
+    neuroimaging data are there. Nothing in the files says who was left out or who was in the paper's
+    brain analysis.
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: finding-participants
+- kind: metadata_insufficient
+  severity: minor
+  statement: The events column trial_type (Gain, Loss, Mixed) is described as a categorization by the
+    cue type and the result, and its levels are not defined. They do not follow what was received. Loss
+    trials have the highest gamble values on offer (mean high value 11.4 points) and Mixed trials the
+    lowest (1.3), and all three types include high, low and certain outcomes.
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: finding-trial-type
+- kind: metadata_error
+  severity: minor
+  statement: The events column rpe, described as the model-based reward prediction error, is exactly twice
+    the paper's RPE (outcome minus the mean of the two gamble values), and is not zero in the 1342 trials
+    where the certain amount was chosen.
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: finding-rpe-column
+- kind: metadata_insufficient
+  severity: minor
+  statement: Nothing marks the 120 trials without a response (34 participants, up to 15 in one) as such
+    in the outcome column, which holds the result of a gamble for them.
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: finding-no-response
+- kind: metadata_insufficient
+  severity: minor
+  statement: The mood ratings (slider_response, 72 to 952) have no stated range or scale; the description
+    says only that higher is happier. The description of the multiplier column is empty.
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: finding-lab-scale
+- kind: other
+  about: data
+  severity: minor
+  statement: The functional images are 41 slices of 3.3 mm with 3.75 mm in-plane voxels and a flip angle
+    of 65, where the paper states 47 slices of 3 mm, 2.5 mm in-plane and 75. One participant (sub-23903)
+    has 32 slices of 4 mm, and the sidecars of two participants (sub-23017 and sub-23867, all three runs)
+    give no flip angle.
+  notebook: reproduce_keren_2021_brain.ipynb
+  output: finding-epi-parameters
+- kind: data_missing
+  severity: minor
+  statement: Five of the 51 participants (three healthy, two with a diagnosis) have no MFQ score.
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: finding-participants
+- kind: code_mismatch
+  statement: The deposited package tensorflow_rldm_models adds the group penalty of Equation 13 once for
+    every fitted trial, about 70 times, where the paper adds it once. It pulls the participants' discount
+    factors to nearly one value (a range under 0.01), as the notebooks print. With it, this attempt gets
+    the notebooks' medians within 7%.
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: finding-code-penalty
+- kind: paper_inconsistency
+  statement: The values printed for the peak of Figure 4B do not match the deposited image. At [-3, 52,
+    6] the image has t = 4.28, not 3.37. Its cluster of 132 voxels peaks at [-9, 49, 4] with t = 4.71
+    and slope 19.0, and the printed beta of 44.80 is close to the largest slope in the cluster (44.4),
+    at another voxel.
+  notebook: reproduce_keren_2021_brain.ipynb
+  output: finding-deposited-images
+- kind: code_mismatch
+  statement: The deposited 3dMVM script reads sub-brick 37 of each participant's statistics file, and
+    the deposited afni_proc script makes a file whose last sub-brick is 35 with afni_proc's default output,
+    so the input of the group test cannot be told from the scripts. The unmodulated pre-rating coefficient
+    was used here, from the words "across all trials", and it is the only kind of map tried here whose
+    mean resembles the deposited one (correlation 0.74 of the F maps, 0.75 for its t map, at most 0.24
+    for five others).
+  notebook: reproduce_keren_2021_brain.ipynb
+  output: finding-input-map
+- kind: other
+  about: paper
+  statement: The behavioral files on OSF vw7sz are not the samples the paper describes. Random, 68 participants
+    with 96 trials and 40 ratings (60 in the text, 67 in Table 2, with 81 and 34). Structured, 78 with
+    ratings (89), and 14 participant numbers are used by two files each with different series, two of
+    these pairs written less than 4 minutes apart. Structured-adaptive, 80 as stated, three of them with
+    ratings at other trials. No file holds a CESD score.
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: finding-structured-numbers
+- kind: methods_unavailable
+  statement: Which participants are the 56 of the brain analysis, and why were the other 16 left out?
+    And were the weights fitted to 56 or 72? The mean pre-rating map here resembles the deposited one
+    (correlation 0.74 of the F maps) while the maps of the four weights do not (0.14 or less), so the
+    difference lies in the participants or their weights. A table of participants with their weights would
+    settle it.
+  notebook: reproduce_keren_2021_brain.ipynb
+  output: finding-deposited-images
+- kind: methods_unavailable
+  statement: What is a pair in the Wilcoxon tests of Table 1, and which ratings are kept? The text says
+    participants and discards the first 10 ratings, while the printed z-values are those of 20 pairs,
+    which fits one pair per rating position from the 15th rating on. Medians and tests here differ between
+    these readings.
+- kind: methods_unavailable
+  statement: How were the slider values of the lab task (72 to 952) put on the 0 to 1 scale of the paper?
+    The medians of the adolescent and depressed rows of Table 1 depend on it. The adolescent row, over
+    all adolescents, matches with (x - 72) / 880 and the depressed row with x / 1000, though the second
+    group is part of the first. If the adolescent row were the healthy adolescents alone, x / 1000 would
+    match the medians of both rows, and the Primacy model would then not be significantly better in that
+    row here (p = 0.07 to 0.32). So, with the scale, who is in the row?
+- kind: methods_unavailable
+  statement: Are E and R set to 0 on trials with the certain amount in the Recency variants without a
+    Certain term? In the random sample the comparison with them depends on it.
+- kind: methods_unavailable
+  statement: Which five models with a decay were compared with Primacy (Figure 3-figure supplement 2 gives
+    three), how does the decay relate to tau, and on which sample? The outcome changes with the sample.
+- kind: methods_unavailable
+  statement: Which participants are in the paired t-test of beta_E against beta_R in the Discussion, and
+    how is the "effect size" of mood change defined? No sample tested here gives t near 2.6, and the printed
+    effect sizes are not matched under two definitions.
+- kind: code_mismatch
+  statement: The deposited preprocessing notebook writes the online task's mood targets as 0.07 and 0.955,
+    where the deposited online tables hold 0 and 1 and Equation 14 puts the targets at the ends of the
+    mood scale. The two values are the lab task's targets (70 and 955) divided by 1000.
+  notebook: reproduce_keren_2021_behavior.ipynb
+  output: finding-lab-scale
+verifications:
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 1. The executed notebooks with the conclusion cells and the summaries removed, the helper
+    modules and the claims file, with the paper's text. The verifier tested helper functions (predict,
+    the fit, stream, lme, gam, ols, tshift) on synthetic input or against other code, and checked the
+    file lists and tables of the archive and OSF for the blocked claims. It did not run the registration,
+    motion correction or warping. Its report is transcripts/keren-2021/verifier-1-report.md, and its cell
+    numbers are those of the notebooks handed over in that round. It disagreed with the record on one
+    outcome, depressed-primacy-beats-recency. Added at its request, the fitted weights against those the
+    authors' notebooks print for 60 of the 80 adults (correlations of 0.98 or more with the package's
+    penalty, 0.72 to 0.98 with Equation 13), group images of the registration, and the outputs named under
+    each claim. While answering, the author found an error the report does not mention. The seed passed
+    to ants.registration has no effect in the version used, so the registration of the first runs was
+    not seeded as the text said. It is now set for the library, and the same seed gives the same result.
+    Brain numbers moved by a few voxels or a few hundredths of t, and no outcome changed. A participant
+    whose maps differ between the two seeds (sub-23919, correlation 0.78) is named, and the tests are
+    repeated without them. Not done, the whole brain analysis under five seeds, which would exceed the
+    time limit, alignment by lpc+ZZ, and the identity of the paper's 56.
+  results:
+  - claim: adolescent-sample
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Beh [19]: mean age 15.57 and MFQ 5.74 are within tolerance. The counts are not: 51/40/31/20
+      against 72/55/43/29, because the deposit holds only 51 people. The criterion has no partial rule,
+      so this is my judgment.'
+    response: No change.
+  - claim: manipulation-unnoticed
+    agrees: true
+    outcome: blocked
+    reason: (data_missing) There is no such item in the archive (see "Blocked claims" below). (Blocked
+      claims) The events file I opened has no questionnaire phase, and the events.json I read describes
+      none. I read the column headers of all 230 behavioral tables. None names a CESD or fairness item.
+    response: No change.
+  - claim: baseline-mood-mfq
+    agrees: true
+    outcome: reproduced
+    reason: 'Beh [22]: with the first rating, r = -0.54 and rho = -0.59, p ≤ 1.1e-4, inside the printed
+      interval. With M0, r = -0.31, outside it.'
+    response: No change of outcome. The fitted M0 now uses the one scale adopted for all claims (r = -0.314).
+  - claim: baseline-mood-cesd
+    agrees: true
+    outcome: blocked
+    reason: (data_missing) No CESD scores are deposited.
+    response: Outcome agreed. The record keeps `other` as the reason and not `data_missing`, because the
+      claims file marks these scores as held elsewhere, and the protocol keeps data_missing for data the
+      dataset should hold.
+  - claim: baseline-mood-healthy-vs-depressed
+    agrees: true
+    outcome: reproduced
+    reason: 'Beh [24]: healthy participants are higher under every reading. t = 3.52 with M0 is within
+      3.36 ± 0.336. The first rating gives 3.78, just outside.'
+    response: No change of outcome. With the scale adopted for all claims M0 gives t = 3.53, still inside.
+  - claim: random-mood-declines
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Beh [28]: linear p = 0.88. With the first 81 trials the linear slope is positive (p = 0.054)
+      and the quadratic is significant. (Problem 3) The failure may reflect different data.'
+    response: No change of outcome. The text now says that the difference may come from the data and not
+      from the analysis.
+  - claim: structured-mood-fluctuates
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Beh [30]: the linear effect is negative and the quadratic positive, both p < 1e-8. The block
+      3 change is +0.06 under both readings, not negative. (Problem 3) The deposited samples differ from
+      the paper''s. Fourteen participant numbers occur in two files each. No run drops the repeats.'
+    response: No change of outcome. The claim is repeated with the first file of each participant number,
+      the later one, and only the numbers used once. The effects of time and the signs in the blocks are
+      the same in each.
+  - claim: adaptive-mood-fluctuates
+    agrees: true
+    outcome: reproduced
+    reason: 'Beh [32]: both model effects p < 1e-18. The block signs are +, -, + under both readings.'
+    response: No change of outcome. The paper's exclusion of three participants is now cited, with the
+      test on the other 77.
+  - claim: adaptive-largest-mood-change
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Beh [35]: larger than the structured task in blocks 2 and 3 only, and larger than the random
+      task.'
+    response: No change.
+  - claim: random-primacy-beats-recency
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Beh [42]: p = 0.006 to 0.028 under all S and W. The medians are about 0.005 to 0.010 against
+      0.0165 and 0.0171 printed. (Problem 3) The median mismatches may reflect different data.'
+    response: No change. The difference in sample was stated already.
+  - claim: random-primacy-beats-recency-variants
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Beh [44]: 4 of 4 tests hold with certain (i), and 2 to 4 with certain (ii). No medians match.'
+    response: No change.
+  - claim: structured-primacy-beats-recency
+    agrees: true
+    outcome: reproduced
+    reason: 'Beh [46]: all p ≤ 0.022. Both medians match under S(ii), W(b). (Problem 2) No W(a) reading
+      matches the printed medians in any sample. It rests on pairing by rating position, which the paper
+      does not state; that should be stated beside each outcome. (Problem 3) The deposited samples differ
+      from the paper''s. No run drops the repeated participant numbers.'
+    response: Outcome kept. The text and the notes now say that the match of the medians rests on one
+      pair per rating position, which the paper does not state. The claim is repeated with the first file
+      of each participant number, the later one, and only the numbers used once. With the first files
+      all readings hold and the medians match. With the later files two of four readings fail, with single
+      files one, and the medians match under none; the notes say so. All 78 files stay the main sample,
+      as nothing in the deposit says which to drop.
+  - claim: structured-primacy-beats-recency-variants
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Beh [48]: 4 of 4 hold under every reading. No reading matches all medians. (Problem 3) The
+      deposited samples differ from the paper''s. No run drops the repeated participant numbers.'
+    response: No change of outcome. The claim is repeated with the first file of each participant number,
+      the later one, and only the numbers used once. All four tests hold with the first files, two to
+      four with the others.
+  - claim: adaptive-primacy-beats-recency
+    agrees: true
+    outcome: reproduced
+    reason: 'Beh [50]: W(a) p ≤ 0.007. The medians match under S(i), W(b) at the 24 common rating positions
+      (p = 0.0014). (Problem 2) No W(a) reading matches the printed medians in any sample. It rests on
+      pairing by rating position, which the paper does not state; that should be stated beside each outcome.
+      (Problem 8) Three of the 80 deposited adults fit the paper''s exclusion for uneven ratings, which
+      the claims file does not mention. The notebook runs both 80 and 77.'
+    response: Outcome kept. The text and the notes now say that the match of the medians rests on one
+      pair per rating position, which the paper does not state. The paper's exclusion of three participants
+      is now cited, with the test on the other 77, where the outcome is the same.
+  - claim: adaptive-primacy-beats-recency-variants
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Beh [52]: 4 of 4 hold under W(a) with all 80 adults. The medians never match.'
+    response: No change of outcome. The paper's exclusion of three participants is now cited.
+  - claim: adolescent-primacy-beats-recency
+    agrees: true
+    outcome: reproduced
+    reason: 'Beh [54]: for all 51, p ≤ 0.0085. The medians match with (x-72)/880, S(ii), W(b). This depends
+      on the mood scale (B1). (Problem 1) The adolescent medians (all 51) match only with (x-72)/880.
+      The depressed medians match only with x/1000. The depressed participants are a subset of the same
+      ratings, so both cannot be right. (Problem 2) No W(a) reading matches the printed medians in any
+      sample. It rests on pairing by rating position, which the paper does not state; that should be stated
+      beside each outcome. (Problem 7) For the 20 healthy adolescents alone the test fails, p = 0.07 to
+      0.32.'
+    response: Outcome kept. The lab ratings now have one assumed scale in every claim, (x - 72) / 880,
+      with the evidence for and against it printed (tag finding-lab-scale). The text and the notes now
+      say that the match of the medians rests on one pair per rating position, which the paper does not
+      state. The notes also give a pair of readings the report does not mention, ratings divided by 1000
+      with only the healthy adolescents in this row. It matches the medians of this row and of the depressed
+      one, but the test fails, and it is not adopted. That the healthy alone fail the test was stated
+      already.
+  - claim: adolescent-primacy-beats-recency-variants
+    agrees: true
+    outcome: reproduced
+    reason: 'Beh [56]: for all 51, 4 of 4 hold. All five medians match with (x-72)/880, W(b), certain
+      (ii). Same dependence on B1. (Problem 1) The adolescent medians (all 51) match only with (x-72)/880.
+      The depressed medians match only with x/1000. The depressed participants are a subset of the same
+      ratings, so both cannot be right. (Problem 2) No W(a) reading matches the printed medians in any
+      sample. It rests on pairing by rating position, which the paper does not state; that should be stated
+      beside each outcome.'
+    response: Outcome kept. The lab ratings now have one assumed scale in every claim, (x - 72) / 880,
+      with the evidence for and against it printed (tag finding-lab-scale). The text and the notes now
+      say that the match of the medians rests on one pair per rating position, which the paper does not
+      state.
+  - claim: depressed-primacy-beats-recency
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Beh [58]: all p ≤ 0.018. The medians match only with x/1000, not with the scale that matches
+      the adolescent rows (B1). (Problem 1) The adolescent medians (all 51) match only with (x-72)/880.
+      The depressed medians match only with x/1000. The depressed participants are a subset of the same
+      ratings, so both cannot be right. Equation 14 also defines the targets as the ends of the mood scale.
+      That favors (x-72)/880, which I used.'
+    response: Changed from reproduced to partially reproduced, as the verifier says. The first version
+      let each claim match on the scale that suited it. One scale, (x - 72) / 880, is now assumed in every
+      claim, for the reasons the verifier gives and the targets in all online tables. No reading then
+      matches both medians. The match with x / 1000 is reported in the notes. The docstring in keren.py
+      that argued for x / 1000 is corrected.
+  - claim: depressed-primacy-beats-recency-variants
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Beh [60]: 4 of 4 hold everywhere. The medians never match.'
+    response: No change of outcome. Marked as assumed, since the measured values rest on the adopted scale;
+      the outcome is the same on both.
+  - claim: age-no-group-difference-in-mood
+    agrees: true
+    outcome: reproduced
+    reason: 'Beh [37]: p = 0.67 to 0.97.'
+    response: No change of outcome. The numbers given are now those on the adopted scale (p = 0.81).
+  - claim: diagnosis-no-group-difference-in-mood
+    agrees: true
+    outcome: reproduced
+    reason: 'Beh [39]: F(1,49) = 1.36, p = 0.248. The M0 variant gives p = 0.011, so the result depends
+      on the baseline measure.'
+    response: No change of outcome. On the adopted scale p = 0.249, and 0.011 with M0 as baseline.
+  - claim: high-risk-adults-primacy-beats-recency
+    agrees: true
+    outcome: blocked
+    reason: (data_missing) It needs CESD scores to select participants.
+    response: Outcome agreed. The record keeps `other` as the reason and not `data_missing`, because the
+      claims file marks these scores as held elsewhere, and the protocol keeps data_missing for data the
+      dataset should hold.
+  - claim: primacy-beats-decay-models
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Beh [63]: Primacy beats all three models in the structured sample. In the adaptive sample
+      this holds only under S(i), W(a). It never does in the random sample, and in adolescents only for
+      one model under S(i), W(b). (Problem 12) Only three of the five models are specified in the paper.
+      The outcome covers those three.'
+    response: No change of outcome. The text now says that the outcome covers the three models the paper
+      specifies. Adolescents are now on the adopted scale, with the same result.
+  - claim: primacy-expectation-weight-exceeds-rpe-weight
+    agrees: true
+    outcome: reproduced
+    reason: '(marginal) Beh [65]: beta_E is larger in every sample. The three online samples pooled give
+      a difference of 0.00803, just inside [0.008, 0.059]. No t is near 2.6 (the four samples pooled give
+      7.07). (Problem 6) The difference of 0.00803 against a bound of 0.008 is the only support for "reproduced"
+      over "partial". Without the three unevenly rated adults it is 0.00799.'
+    response: Outcome kept as reproduced, narrowly, since one listed reading meets the criterion. The
+      text and the notes now say that leaving out the three unevenly rated adults, as the paper may have
+      done, makes it partially reproduced.
+  - claim: primacy-better-without-gamble-distinction
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Beh [67]: the median is lower under both C readings in 2 samples with S(i), but in only 1
+      with S(ii).'
+    response: No change of outcome. The adolescents are now on the adopted scale, and the count of samples
+      is the same.
+  - claim: model-recovery
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Beh [69]: at the claim''s seed, 4 of 4 hold but the medians do not all match. Three of the
+      four repeat seeds match all medians (pooled variance, S(ii)). (Problem 5) The claim''s seed misses
+      the pooled-variance Recency training median by a hair (0.00554, lower limit 0.00558). Under S(i),
+      three of the ten runs fail one comparison. The outcome should be stated with this spread.'
+    response: No change of outcome. The text and the notes now give the spread over the five seeds and
+      the narrow miss.
+  - claim: fig4b-primacy-expectation-acc-vmpfc
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Brain [15]: no regional cluster at p < 0.0017 or p < 0.005 in any sample or weighting. The
+      largest cluster anywhere is 57 voxels at p < 0.005. (Problem 4) The brain nulls carry little weight.
+      The pipeline does not recover the paper''s positive effects. Its covariate maps correlate at most
+      0.14 with the deposited ones. The two absence claims therefore pass in an analysis that also misses
+      the effects the paper reports. No power estimate is given. The sample is 51, not 56, with no way
+      to identify the 56. (Problem 9) Which map entered 3dMVM is uncertain. The correlation of 0.74 does
+      not single out #0. (Problem 11) The clock check fails for two participants, and no group test leaves
+      them out.'
+    response: 'No change of outcome. Added, a simulation that adds the paper''s deposited effect to the
+      noise of these data (found in 56% of data sets, so the null is weak evidence), the same group test
+      on six other input maps (only #0 and its t map resemble the deposited mean map, and none gives the
+      cluster), the test without the two participants with an unclear clock, and pictures of every participant''s
+      registration. The numbers changed slightly, as the seed of the registration is now applied and was
+      not before (see reviewed).'
+  - claim: fig4b-primacy-cluster-values
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Brain [17]: there is no cluster. t = 0.56 at [-3, 52, 6]. (Problem 4) The brain nulls carry
+      little weight. The pipeline does not recover the paper''s positive effects. Its covariate maps correlate
+      at most 0.14 with the deposited ones. The two absence claims therefore pass in an analysis that
+      also misses the effects the paper reports. No power estimate is given. The sample is 51, not 56,
+      with no way to identify the 56.'
+    response: No change of outcome. The numbers changed slightly, as the seed of the registration is now
+      applied and was not before (see reviewed).
+  - claim: fig4-recency-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: '(weak evidence) Brain [19]: the largest beta_E cluster is 29 voxels. See B4. (Problem 4)
+      The brain nulls carry little weight. The pipeline does not recover the paper''s positive effects.
+      Its covariate maps correlate at most 0.14 with the deposited ones. The two absence claims therefore
+      pass in an analysis that also misses the effects the paper reports. No power estimate is given.
+      The sample is 51, not 56, with no way to identify the 56. (Problem 10) With the code''s penalty,
+      Recency gamma has a 147-voxel cluster, which matters if "parameters" is read broadly.'
+    response: Outcome kept, and now called weak evidence. A simulation finds an effect as large as the
+      paper's Primacy effect in 58% of data sets. The cluster of the discount factor under the code's
+      penalty (140 voxels in this run) and what it means if every weight counts are stated. The test without
+      the two participants with an unclear clock is added, with the same result. The numbers changed slightly,
+      as the seed of the registration is now applied and was not before (see reviewed).
+  - claim: fig4c-primacy-vs-recency-contrast
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Brain [21]: the largest cluster is 26 voxels. The difference at the printed peak is between
+      -0.21 and 0.36. (Problem 4) The brain nulls carry little weight. The pipeline does not recover the
+      paper''s positive effects. Its covariate maps correlate at most 0.14 with the deposited ones. The
+      two absence claims therefore pass in an analysis that also misses the effects the paper reports.
+      No power estimate is given. The sample is 51, not 56, with no way to identify the 56. (Problem 11)
+      The clock check fails for two participants, and no group test leaves them out.'
+    response: No change of outcome. The test without the two participants with an unclear clock is added,
+      with the same result. The numbers changed slightly, as the seed of the registration is now applied
+      and was not before (see reviewed).
+  - claim: fig4s2-mood-encoding-nacc
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Brain [23]: accumbens t = 4.35, but no positive cluster reaches 100 voxels at p < 0.0017.
+      The largest is 48 voxels (54 with the 3dMVM intercept), in precentral gyrus. (Problem 4) The brain
+      nulls carry little weight. The pipeline does not recover the paper''s positive effects. Its covariate
+      maps correlate at most 0.14 with the deposited ones. The two absence claims therefore pass in an
+      analysis that also misses the effects the paper reports. No power estimate is given. The sample
+      is 51, not 56, with no way to identify the 56. (Problem 11) The clock check fails for two participants,
+      and no group test leaves them out.'
+    response: No change of outcome. The test without the two participants with an unclear clock is added,
+      with the same result. The numbers changed slightly, as the seed of the registration is now applied
+      and was not before (see reviewed).
+  - claim: no-negative-mood-encoding
+    agrees: true
+    outcome: reproduced
+    reason: '(weak evidence) Brain [25]: the largest negative cluster is 50 voxels. See B4. (Problem 4)
+      The brain nulls carry little weight. The pipeline does not recover the paper''s positive effects.
+      Its covariate maps correlate at most 0.14 with the deposited ones. The two absence claims therefore
+      pass in an analysis that also misses the effects the paper reports. No power estimate is given.
+      The sample is 51, not 56, with no way to identify the 56.'
+    response: Outcome kept. A simulation finds a negative effect with the printed peak and size of the
+      positive one in 93% of data sets, and one three quarters as large in 56%. So the absence is evidence
+      against an effect that strong and weak evidence against a smaller one, and the text says so. The
+      numbers changed slightly, as the seed of the registration is now applied and was not before (see
+      reviewed).
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The full executed notebooks with their conclusions and summaries, the record, the
+    README, the helper modules and the claims file, with the paper's text. The verifier re-ran nothing.
+    It agreed with all 32 outcomes and called every assumption stated and reasonable. It found no misreading
+    in the claims file that changes an outcome, so no question is asked of a reader; it notes that the
+    file still omits the paper's exclusion of three online adults, which the record takes from the paper
+    and cites. No finding is rated critical, and it would raise none to critical. It would rate finding
+    2 (trial_type) minor, since no main analysis needs the column and the mismatch is evident from the
+    values, and the rating is changed. Outputs it missed for findings 2, 5, 6, 10 and 11 are added (the
+    descriptions in the events sidecar, the flip angle in all 153 image sidecars, the sub-bricks, and
+    the sample sizes). Its report is transcripts/keren-2021/verifier-2-report.md, and its cell numbers
+    are those of the notebooks it read. One cell was added to the brain notebook after its cell 15, so
+    later cells there are one number higher. Also corrected, the sentence on where the registration moves
+    most between seeds. The verifier said no output showed it, and the new output shows it was wrong,
+    as those points are not only at the edge of the brain. The run times in the README and the three gaps
+    it found in the round-1 reasons are corrected. The cubic interpolation in kerenmri.py is compiled
+    to keep the run under the time limit. It gives the same values as the SciPy call it replaces, and
+    no brain number changed.
+  results:
+  - claim: adolescent-sample
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes. Beh [25].
+    response: No change.
+  - claim: manipulation-unnoticed
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 32 outcomes. Blocked.
+    response: No change.
+  - claim: baseline-mood-mfq
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes. Beh [29].
+    response: No change.
+  - claim: baseline-mood-cesd
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 32 outcomes. Recording `other` for the two CESD claims, where I wrote data_missing,
+      is acceptable. The claims file marks those data as held elsewhere.
+    response: No change.
+  - claim: baseline-mood-healthy-vs-depressed
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes. Beh [32].
+    response: No change.
+  - claim: random-mood-declines
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 32 outcomes. Beh [37].
+    response: No change.
+  - claim: structured-mood-fluctuates
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes. Beh [40].
+    response: No change.
+  - claim: adaptive-mood-fluctuates
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes. Beh [43].
+    response: No change.
+  - claim: adaptive-largest-mood-change
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes. Beh [47]. (Section 2, item 2) The repeats the text speaks of
+      were not done in Beh [47], neither without the three uneven adults nor with one file per number.
+    response: Both repeats added, in all eight combinations. The same two blocks are larger in each, so
+      the outcome does not depend on them.
+  - claim: random-primacy-beats-recency
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes. Beh [57]. (Section 2, item 5) The record says "The medians are
+      0.0061 and 0.0060 to 0.0100 and 0.0099". The lowest are 0.0053 and 0.0053 (S(ii), W(a)). The notes
+      also do not say that the Recency median is slightly the lower one under every reading.
+    response: Notes corrected, and the notebook's conclusion now says that the Recency median is slightly
+      the lower one.
+  - claim: random-primacy-beats-recency-variants
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes. Beh [60].
+    response: No change.
+  - claim: structured-primacy-beats-recency
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes. Beh [63]. It depends on which file is kept for repeated numbers.
+      This is disclosed.
+    response: Kept. With the first file of each number, the one the paper's rule of taking part once would
+      keep, every reading holds and the medians match. The rule is now quoted.
+  - claim: structured-primacy-beats-recency-variants
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes. Beh [66].
+    response: No change.
+  - claim: adaptive-primacy-beats-recency
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes. Beh [69]. A pair is a participant is reasonable, and directed
+      by the claims file. (Section 2, item 8) Positions after the 34th "which only two participants have".
+      With 38 and 44 ratings, positions 39 to 44 belong to one person (Beh [5]).
+    response: Corrected in the notebook and the notes.
+  - claim: adaptive-primacy-beats-recency-variants
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes. Beh [72]. A pair is a participant is reasonable, and directed
+      by the claims file.
+    response: No change.
+  - claim: adolescent-primacy-beats-recency
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes. Beh [75]. Lab scale (x-72)/880 is reasonable. Equation 14 and
+      the online targets support it (Beh [9]). All 51 in the adolescent row is reasonable, but the consequence
+      of the alternative is misstated (section 2, item 1). (Section 2, item 1) The criterion says "Not
+      reproduced when the test does not hold". In Beh [75] the healthy-only test fails under every S,
+      W and scale, so the outcome would be not reproduced. Healthy-only with x/1000 is the only single
+      scale that matches the medians of both this row and the depressed row. Under it this claim is not
+      reproduced. Finding 14 should mention this reading.
+    response: Outcome kept, for the reasons given before. The consequence of the other reading is corrected
+      to not reproduced in the notebook (two places and the summary) and in the notes, and finding 14
+      now gives the reading.
+  - claim: adolescent-primacy-beats-recency-variants
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes. Beh [78]. Lab scale (x-72)/880 is reasonable. Equation 14 and
+      the online targets support it (Beh [9]). All 51 in the adolescent row is reasonable, but the consequence
+      of the alternative is misstated (section 2, item 1). For the variants claim, the healthy-only x/1000
+      rows hold 0 to 3 of 4 (Beh [78]). That gives partial or not reproduced, depending on the reading.
+    response: Corrected where the notebook and the notes speak of that reading.
+  - claim: depressed-primacy-beats-recency
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with this outcome, now partially reproduced. Beh [81]. Lab scale (x-72)/880 is reasonable.
+      Equation 14 and the online targets support it (Beh [9]). (Section 2, item 1) Beh [82] repeats the
+      error: "the two on the adolescent sample partially reproduced, whether that sample is all adolescents
+      or the healthy ones".'
+    response: The sentence is corrected, with each of the two cases and its outcome.
+  - claim: depressed-primacy-beats-recency-variants
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes. Beh [84]. Lab scale (x-72)/880 is reasonable. Equation 14 and
+      the online targets support it (Beh [9]).
+    response: No change.
+  - claim: age-no-group-difference-in-mood
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes. Beh [50]. (Section 2, item 4) "participants minus 2 degrees
+      of freedom as in the paper". The paper prints F(152,1) for 80 + 72 = 152 people, so this is not
+      minus 2.
+    response: The deviation is corrected.
+  - claim: diagnosis-no-group-difference-in-mood
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes. Beh [53]. Diagnosis fails with M0 as baseline (p = 0.011), as
+      stated.
+    response: No change.
+  - claim: high-risk-adults-primacy-beats-recency
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 32 outcomes. Recording `other` for the two CESD claims, where I wrote data_missing,
+      is acceptable. The claims file marks those data as held elsewhere.
+    response: No change.
+  - claim: primacy-beats-decay-models
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes. Beh [88]. (Section 2, item 2) The repeats the text speaks of
+      were not done in Beh [88], neither without the three uneven adults, nor with one file per number,
+      nor without the two one-value adolescents.
+    response: All three repeats added. Primacy beats all three models under every reading with the first
+      or the later files, and fails under one reading with only the numbers used once. The other two samples
+      give what they gave before. Partially reproduced in every case.
+  - claim: primacy-expectation-weight-exceeds-rpe-weight
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes. Reproduced, at the margin (Beh [91]). The 0.00803 against a
+      bound of 0.008 was not tested with one file per structured participant number. The structured sample
+      drives the difference (0.0160 alone, Beh [91]). If its mean stayed the same with 64 files instead
+      of 78, I calculate a pooled difference of about 0.0075, which would be partially reproduced. This
+      should be run. In the other direction, three adaptive files have no ratings at all (83 files, 80
+      used, Beh [5]). They may be the paper's three exclusions, which would favor keeping all 80.
+    response: Run. The difference is 0.0073 with the first file of each number, 0.0070 with the later
+      one and 0.0062 with only the numbers used once, all outside the interval. Without the two one-value
+      adolescents nothing changes. The verified outcome is kept and a change to partially reproduced is
+      recorded under `proposed`, for a third round. The point on the three files without ratings is now
+      in the text and the notes.
+  - claim: primacy-better-without-gamble-distinction
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes. Beh [94]. S(i) for the gamble distinction is reasonable. S(ii)
+      would give not reproduced, and the record says so. (Section 2, item 2) The repeats the text speaks
+      of were not done in Beh [94], neither without the three uneven adults, nor with one file per number,
+      nor without the two one-value adolescents.
+    response: All three repeats added. The outcome is the same with the first or the later files and without
+      the three adults or the two adolescents. With only the numbers used once it would be not reproduced,
+      which the text and the notes say. No change is proposed, as that sample leaves out 14 people whom
+      the paper's rule would keep.
+  - claim: model-recovery
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 32 outcomes. Beh [97]. (Section 2, item 2) The repeats the text speaks of
+      were not done in Beh [97], which also uses the structured sample, with one file per number.
+    response: Added for the three choices of files, under all five seeds. At the claim's seed all four
+      comparisons hold for each. All medians match with the later files, which would be reproduced, and
+      not with the first or the single ones.
+  - claim: fig4b-primacy-expectation-acc-vmpfc
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with all 32 outcomes. Brain [19]. The paper''s 56 participants and their weights
+      are unknown, so the failures cannot be assigned to the paper or to this attempt. (Section 2, item
+      7) Brain [16] and finding 10: "fewer sub-bricks (up to 35)". No output shows this.'
+    response: A cell (finding-input-map) now lists the sub-bricks from the deposited script and the one
+      the group script reads. The last is 35 and the group script reads 37. Finding 10 names the cell.
+  - claim: fig4b-primacy-cluster-values
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 32 outcomes. Brain [22]. The paper's 56 participants and their weights are
+      unknown, so the failures cannot be assigned to the paper or to this attempt.
+    response: No change.
+  - claim: fig4-recency-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes. Brain [25]. Resolved by the simulations (Brain [38]), 56% and
+      58% for the expectation weight.
+    response: No change.
+  - claim: fig4c-primacy-vs-recency-contrast
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 32 outcomes. Brain [28]. The paper's 56 participants and their weights are
+      unknown, so the failures cannot be assigned to the paper or to this attempt.
+    response: No change.
+  - claim: fig4s2-mood-encoding-nacc
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with all 32 outcomes. Brain [31]. The paper''s 56 participants and their weights
+      are unknown, so the failures cannot be assigned to the paper or to this attempt. (Section 2, item
+      3) Brain [32]: "under either group test, with or without the two participants with an unclear clock".
+      Only the one-sample test was run without them (Brain [37]). Accumbens t is then 4.03, outside the
+      stated "about 4.3 to 4.5".'
+    response: The other group test is now run without them too, with no cluster of 100 voxels, and the
+      text gives the accumbens t with and without them.
+  - claim: no-negative-mood-encoding
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 outcomes. Brain [34]. (Section 2, item 9) The README's "what it does not
+      find is weak evidence" is too broad. For a mood effect of the printed size, detection is 93% (Brain
+      [38]).
+    response: The README now says it of the expectation weight only, and gives the share for mood.
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 3. The one proposed change of outcome, on primacy-expectation-weight-exceeds-rpe-weight,
+    with the analysis behind it in reproduce_keren_2021_behavior.ipynb (cells 7, 63 and 91). Nothing else
+    was reviewed, and the verifier re-ran nothing. It agreed with the change. It found no misreading of
+    the paper in this claim, and notes that the claims file mentions neither the rule that people take
+    part once nor the three exclusions. The counts are now 11 reproduced, 13 partially reproduced, 5 not
+    reproduced and 3 blocked. Its report is transcripts/keren-2021/verifier-3-report.md.
+  results:
+  - claim: primacy-expectation-weight-exceeds-rpe-weight
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Beh [91]: beta_E exceeds beta_R with p < 0.05 in every sample. The size agrees with the paper
+      in only one listed reading, and only if all 78 structured files count as separate people. With one
+      file per participant number, no pooled sample reaches the printed interval, and no sample gives t
+      within 2.6 ± 0.26. (The criterion) Taken literally, the 78-file pooling meets this, so the current
+      outcome was defensible. Once repeated numbers count once, no listed reading meets the size
+      condition. Direction and significance remain, which is the rule for partially reproduced. (The
+      argument against) Two of the 14 pairs have file times 0.9 and 3.6 minutes apart (Beh [7]), so those
+      numbers may cover two people. Keeping both files of only the two overlapping pairs was not run. By
+      my calculation, those two extra files would need differences averaging about 0.08 each to reach the
+      bound, about five times the structured mean. That is unlikely. (Points to report) Structured task
+      alone. Its difference is inside the interval for every choice of files (0.0132 to 0.0161, Beh [91]).
+      It is not a listed reading. Scope of "24 pooled samples". This counts only the second table of Beh
+      [91]. Code variant. The three online samples pooled were not run under that variant.'
+    response: Outcome changed to partially_reproduced and the proposal removed. The notebook's result and
+      summary, the README and the notes say so. The notebook and the notes now also give the structured
+      task alone for every choice of files, say which table the 24 pooled samples are in and that the two structured-adaptive
+      samples pooled are outside too, and name the two poolings that were not run. No analysis was added.
+      The largest value for the structured task alone is printed as 0.01604, so the text gives 0.0160
+      where the verifier has 0.0161. The measured value stays 6.65, and the notes say which sample it is
+      for.
