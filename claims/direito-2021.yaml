@@ -35,7 +35,7 @@
 #    trend removal and GLM-Fourier high-pass filter with 2 cycles, coregistration to the T1,
 #    Talairach space, 8 mm FWHM smoothing. Open: whether target-region analyses used the smoothed
 #    data. Readings: (a) smoothed, as the pipeline is described for all functional data;
-#    (b) unsmoothed, as the region was drawn in native space online.
+#    (b) unsmoothed, as the online steps, with which the region was drawn, name motion correction only.
 # M2 Target region (Methods, Neurofeedback Target Delineation). Localizer contrast 2OMS + 4OMS > SS,
 #    balanced; map at t > 5; a 3D box placed by hand over the strongest cluster around the middle
 #    temporal visual area on each side. The regions the authors drew are used if they are available.
@@ -62,12 +62,15 @@
 #    are used if they are available. If not, valence is recomputed from the region's PSC at 10 s and
 #    18 s and tau. Open then: the baseline of the online PSC. Readings: (a) the last SI block, as
 #    the Introduction describes the group's earlier study (Sousa et al., 2016); (b) all SI volumes
-#    of the run acquired so far.
+#    of the run acquired so far. Also open is whether the 3-point smoothing described for tau was
+#    applied to the online PSC. Readings: (a) no, as none is described for the imagery runs; (b) yes.
 #
 # Open details and outcomes: where a method detail is open, every reading named is run and the
 # outcome is the one they all give (protocol, step 3). Where the reading concerns what a reported
 # number counts, a match under any reading is enough; the criterion says when this applies.
-# Cut-offs marked "set here" are the registry's and not the paper's.
+# Cut-offs marked "set here" are the registry's and not the paper's, and so is every condition for
+# "partially reproduced", marked or not. A result that meets neither the condition for reproduced nor
+# the one for partially reproduced is not reproduced.
 schema_version: 2
 paper: doi:10.3389/fnhum.2020.578119
 claims:
@@ -370,12 +373,14 @@ claims:
   criterion: >-
     As fig7ab-putamen-active, in the two inferior frontal/anterior insula clusters. The right one
     belongs to a cluster that also covers precentral cortex (Table 1), so readings of it are (a) the
-    whole cluster and (b) its part in the inferior frontal gyrus and insula. Measures of the
-    response are (a) the mean from block onset to 22 s and (b) the mean from the first peak to 22 s.
-    The peak is shown as a variant only, because in Figures 7C and 7D themselves the 2OMI peak is the
-    higher one. Reproduced when activity is above zero for both conditions and 4OMI exceeds 2OMI on
-    both sides, and the 4OMI minus 2OMI difference averaged over sides is smaller than in the
-    putamen. Partially reproduced when 4OMI exceeds 2OMI on one side only (the Discussion names the
+    whole cluster and (b) its part in the inferior frontal gyrus and insula. The paper does not say
+    how the response is measured. Readings are (a) the mean from block onset to 22 s and (b) the mean
+    from the first peak to 22 s, which is set here from Figures 7C and 7D, where the 4OMI curve lies
+    above the 2OMI curve mostly after the first peak. Under (a) the two conditions are nearly equal
+    in Figure 7C itself (both about 0.12 to 0.13%, read from the figure). The peak is shown as a
+    variant only, because in Figures 7C and 7D themselves the 2OMI peak is the higher one.
+    Reproduced when activity is above zero for both conditions and 4OMI exceeds 2OMI on both sides,
+    and the 4OMI minus 2OMI difference averaged over sides is smaller than in the putamen. Partially reproduced when 4OMI exceeds 2OMI on one side only (the Discussion names the
     right side alone), or on both without being smaller than in the putamen.
   depends_on:
   - table1-condition-clusters
@@ -504,3 +509,32 @@ claims:
     no questions, counts or scoring, so the claim can be judged only by reading the reports.
     Reproduced when they include participants who call the vocalizations distracting and who fault
     the feedback schedule, partially reproduced when they include one of the two.
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the images of Figures 2 to 9 in the PubMed Central copy. The values
+    the file reads from Figures 4, 5, 7 and 9 agree with the images. Figure 1 was not viewed.
+  - Opening comment, M1, the reason for the unsmoothed reading said the region was drawn in native
+    space, which the paper does not say; it now cites the online steps, which name motion correction
+    only (Methods, Data Processing).
+  - Opening comment, M6, whether the online PSC was smoothed with the 3-point window described for tau
+    is open in the Methods and was not named; added, with readings.
+  - Opening comment, several criteria gave no outcome for results that fit neither reproduced nor
+    partially reproduced, and some partial conditions were not marked as the registry's; one rule
+    for all claims now says both.
+  - fig6-threshold-unrelated-to-success, no change. The two correlations stay out of statistics,
+    because the paper prints "n.s." without a p-value or interval and the format needs one; they are
+    in the statement and the criterion.
+  - fig7cd-insula-4omi-greater, the mean from the first peak was given as a measure without saying that
+    the paper does not name it; it is now marked as set here, with its basis in Figures 7C and 7D.
+  - Not settled, fig7cd-insula-4omi-greater, the mean over the whole block hardly separates the two
+    conditions in Figure 7C, so the two measures may give different outcomes.
+  - Not settled, text-four-of-ten-modulate, the paper does not say how the two neurofeedback runs make
+    one verdict per participant; the readings stand as listed.
+  - Not settled, fig9-valence-betas, neither text nor legend explains the asterisks or names the test;
+    the readings stand as listed.
+  - Not settled, text-target-no-condition-difference, the text names two conditions but the degrees of
+    freedom need three levels; the three-level reading stands.
