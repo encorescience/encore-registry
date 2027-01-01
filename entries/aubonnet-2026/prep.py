@@ -7,7 +7,10 @@ clean_rawdata, ICLabel, Brainstorm), and [standard] a standard choice for a deta
 import os
 for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
     os.environ.setdefault(_k, "1")
-os.environ.setdefault("OPENBLAS_L2_SIZE", "2048")
+# One set of processor instructions on every machine. The ICA amplifies differences in rounding, and without this the network had 75 edges on
+# one machine and 92 on another. OpenBLAS's AVX2 kernels with a fixed cache size, numba's code for the same processor, no AVX-512 in numpy.
+os.environ.update(OPENBLAS_CORETYPE="Haswell", OPENBLAS_L2_SIZE="2048", NUMBA_CPU_NAME="haswell", NUMBA_CPU_FEATURES="",
+                  NPY_DISABLE_CPU_FEATURES="AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR")
 import contextlib, io, json, time, urllib.request, warnings, zlib
 import numpy as np
 import numba

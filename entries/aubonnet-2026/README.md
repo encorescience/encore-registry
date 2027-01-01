@@ -60,11 +60,12 @@ attempt record, with the reasons and the differences from the paper's method, is
 
 Checks made on the data: counts by group, sex and age; sampling rates and durations; units and amplitude; channel
 names against the distribution of alpha; copies among the recordings; missing scores; stretches of zeros. Checks
-made on the method: convergence of every ICA, simulated sources through the inverse operators, and the wPLI and
+made on the method: the final gradient of every ICA (a few runs end just above the tolerance), simulated sources through the inverse operators, and the wPLI and
 states that pure noise gives.
 
-- `reproduce_aubonnet_2026.ipynb`: the analysis. It takes about 56 minutes, most of it cleaning the 143 recordings.
-- `prep.py`: reading a snapshot, cleaning, source time series, wPLI and graph metrics of one recording.
+- `reproduce_aubonnet_2026.ipynb`: the analysis. It takes just under an hour, most of it cleaning the 143 recordings.
+- `prep.py`: reading a snapshot, cleaning, source time series, wPLI and graph metrics of one recording. It also fixes
+  the processor instructions of the linear algebra, as the results depend slightly on rounding.
 - `source.py`: the head model and the inverse operators of the 68 regions.
 - `states.py`: k-means, backfitting and the state metrics.
 - `stats_tests.py`: permutation tests, NBS, the ANOVA and the meta-criterion.

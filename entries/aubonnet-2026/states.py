@@ -76,11 +76,11 @@ def kmeans(X, k, restarts, rng=None, max_iter=1000, tol=1e-6, init=None, prune=F
     return A, res, its
 
 
-def cluster(X, k, rng, restarts=200, keep=5, thin=10):
+def cluster(X, k, rng, restarts=200, keep=5, thin=10, prune=True):
     """Best of `restarts` random starts [Methods: 200 restarts, 1000 iterations]. To fit the time limit the restarts run on every
     `thin`-th window, the better half going on after 5, 10 and 20 iterations, and the best `keep` are then run to
-    convergence on all windows [deviation]."""
-    A, r, it = kmeans(X[::thin], k, restarts, rng, prune=True)
+    convergence on all windows [deviation]. prune=False lets every restart run to the end (the notebook compares the two)."""
+    A, r, it = kmeans(X[::thin], k, restarts, rng, prune=prune)
     o = np.argsort(r)[:keep]
     A2, r2, it2 = kmeans(X, k, keep, init=A[o])
     b = int(np.argmin(r2))
