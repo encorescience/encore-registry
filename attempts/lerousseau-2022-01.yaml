@@ -1,0 +1,1657 @@
+schema_version: 3
+id: lerousseau-2022-01
+datasets:
+- archive: openneuro
+  id: ds003922
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds003922.v1.0.1
+  relation: primary
+paper: doi:10.1038/s41467-022-29687-6
+date: '2027-01-01'
+entry: lerousseau-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53059463454
+inputs:
+- what: Times of the sounds and flashes of the six sequences (Supplementary Table 1) and the fitted
+    time constants of the 13 participants (Table 1).
+  source: doi:10.1038/s41467-022-29687-6
+outcomes:
+- claim: judgments-weakly-correlated
+  outcome: reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:judgments-weakly-correlated
+  measured: 0.267
+  notes: Over 78 participant and sequence pairs the slope of temporal order on causality judgments is
+    0.267 +- 0.076 (p = 0.0008), the printed 0.267. The mixed model and ordinary regression agree. The
+    reverse regression gives 0.518 and z-scored judgments 0.372, both with the same p. Within participants
+    the correlation over the six sequences runs from -0.23 to 0.82 and is negative in 2 of 13.
+  deviations:
+  - The direction of the regression and the model are not stated. Temporal order on causality, unscaled,
+    gives the printed value; all readings are significant.
+- claim: fig2b-mcdcorr-predicts-causality
+  outcome: partially_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig2b-mcdcorr-predicts-causality
+  measured:
+  - 1.631
+  - 0.679
+  notes: MCD_CORR predicts causality judgments with p below 1e-200 under both sets of time constants
+    with a random intercept. With random slopes, a variant, p is 1e-50 with Table 1's constants and
+    0.002 with refitted ones. With Table 1's time constants beta is 1.631 (within tolerance of 1.80)
+    and R2 is 0.67 to 0.71 (outside tolerance of 0.92). With refitted constants beta is 2.162 (outside)
+    and R2 is 0.93 to 0.98 (within). No combination has both. If sequences 2 and 6 are exchanged, which
+    the photodiode does not support, Table 1's constants give R2 of 0.91 to 0.94 with beta 2.218.
+  deviations:
+  - R2 is not defined in the paper; six readings are shown for each set of time constants, four averaged
+    over participants and two over all 78 proportions.
+  - Table 1's rows are taken in the order of the dataset's README.
+- claim: fig2c-mcdlag-predicts-order
+  outcome: reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig2c-mcdlag-predicts-order
+  measured:
+  - 0.994
+  - 0.763
+  notes: With Table 1's time constants beta is 0.994 and R2, as the squared correlation averaged over
+    participants, is 0.763, both within tolerance of 1.02 and 0.81. Refitted constants give 1.014 and
+    0.778. R2 as 1 - SSE/SST of the mixed model is lower. Averaged over participants it is 0.486 and
+    0.501, and over all 78 proportions it is 0.728 with Table 1's constants, just under the lower limit
+    of 0.729. Open for the paper's authors, the choice stated as assumed in the deviations.
+  deviations:
+  - R2 is not defined in the paper. The squared correlation of observed and predicted proportions per
+    participant is assumed; six readings are shown for each set of time constants.
+  - Table 1's rows are taken in the order of the dataset's README.
+  assumed: true
+- claim: corr-better-predictor-than-lag
+  outcome: partially_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:corr-better-predictor-than-lag
+  measured: 0.169
+  notes: With refitted time constants MCD_CORR has the higher R2, by 0.169 +- 0.036 (paired p = 0.0005,
+    12 of 13 participants), which is outside the tolerance of 0.108 +- 0.05. With Table 1's constants
+    there is no difference (-0.063 +- 0.068, p = 0.37, squared correlation). Exchanging sequences 2
+    and 6, which is not an allowed reading, gives 0.151 (p = 0.0001) under Table 1 and 0.036 (p = 0.44)
+    with the constants refitted to the exchanged responses. In that last case the result depends on
+    how R2 is defined, and a fit per participant gives 0.158 (p = 0.0003). Open for the paper's authors,
+    the choice stated as assumed in the deviations.
+  deviations:
+  - The refitted time constants are assumed for this claim, because Table 1's constants do not reach
+    the published R2 for causality on these data; results under Table 1 are shown.
+  - R2 is not defined in the paper; four readings are shown.
+  assumed: true
+- claim: table1-time-constants
+  outcome: partially_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:table1-time-constants
+  measured:
+  - 98.7
+  - 69.5
+  - 991.0
+  notes: The visual time constant exceeds the auditory one in 13 of 13 participants and the audiovisual
+    one is the longest in 13 of 13, under both links and all five seeds. The means are 98.7, 69.5 and
+    991 ms (logistic link, first seed) against 126, 69 and 746 ms, so only the auditory mean is within
+    tolerance. In 4 of 13 participants the best fit lies at a search bound, and these pull the means;
+    the medians are 120.9, 83.2 and 397.9 ms. The fits have a higher likelihood than Table 1 in every
+    participant. Seed 3 gives 104.6, 74.4 and 980.4 ms and the same outcome, because it finds a better
+    optimum for one participant. The mean of the audiovisual constant depends on the bounds. With much
+    wider bounds single searches often fail to converge, by up to 12 units of log likelihood in a participant,
+    so the best fit over all searches is taken for each. Its means are 103.7, 73.3 and 3474 ms, against
+    104.6, 74.4 and 980 ms for the best fits inside the narrower bounds, and the visual constant is
+    the longer one in 13 of 13 in both. Two participants reach the upper limit of 20,000 ms, so the
+    judgments do not fix the audiovisual constant in everyone. Fitted with sequences 2 and 6 exchanged
+    the means are 124.9, 87.9 and 978.1 ms, close to the paper for the visual constant only. Open for
+    the paper's authors, the choice stated as assumed in the deviations.
+  deviations:
+  - The search bounds are not in the paper. 10 to 400 ms for the two unisensory constants and 50 to
+    3000 ms for the audiovisual one are assumed. Bounds of 2 to 1000 and 10 to 20,000 ms are run as
+    a variant.
+  - Each participant is fitted alone, as Table 1 has a value for each.
+  - Table 1 does not name its participants. Its rows are taken in the order of the dataset's README,
+    in which the published figure data match the judgments exactly.
+  assumed: true
+- claim: suppfig2-rt-faster-causality
+  outcome: reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:suppfig2-rt-faster-causality
+  notes: Reaction times are 0.111 +- 0.0095 s longer in temporal order blocks (p = 1.3e-31, 11,319 trials)
+    and longer in 12 of 13 participants (p = 0.012 over the 13 means). On log reaction times the difference
+    is not significant (0.036 +- 0.028, p = 0.19). Open for the paper's authors, the choice stated as
+    assumed in the deviations.
+  deviations:
+  - Reaction times are assumed to be used as they are, without exclusions or transform, as the Methods
+    name none; the log transform is a variant and is not significant.
+  assumed: true
+- claim: epochs-kept
+  outcome: reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:epochs-kept
+  measured: 99.9
+  notes: 99.90% of epochs are kept on average (range over participants 99.67 to 100%), within tolerance
+    of 98.9%, under both readings of the gradiometer limit. 20 of 19,274 epochs are rejected. The range
+    is taken from 200 ms before to 1800 ms after the first sound or flash. Counted from the trigger
+    it rejects 18 epochs.
+  deviations:
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The peak-to-peak range is taken over the epoch about the first sound or flash, -200 to 1800 ms;
+    the window about the trigger is shown.
+- claim: fig3a-task-cluster
+  outcome: partially_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig3a-task-cluster
+  measured:
+  - 736
+  - 876
+  - 712
+  - 832
+  notes: There is a significant cluster of the paper's polarity on each side near 700 ms, left 736 to
+    876 ms (p = 0.0007) and right 712 to 832 ms (p = 0.0006), under five seeds and both permutation
+    schemes. They are much shorter than the paper's (260 to 1250 and 540 to 1025 ms). Neither covers
+    700 ms and none of the four limits is within tolerance. The criterion also asks for a larger absolute
+    response in causality blocks. This holds on the left (25.0 against 22.5 fT) and fails on the right
+    (24.1 against 26.0 fT). Other clusters of either polarity are significant too, among them one of
+    opposite sign on the left at 1180 to 1344 ms. The left cluster is fragile. It is 736 to 800 ms long
+    with p = 0.018 when the unisensory part is fitted in each run apart, and p = 0.048 without participant
+    Cb140229. Without the four participants whose blink removal is doubtful it is not significant (p
+    = 0.27, 9 participants), while the right one stays (p = 0.0017). Without the 1 Hz high-pass of the
+    Methods the left cluster is marginal (728 to 872 ms, p = 0.047) and the right one is not significant
+    (p = 0.063). Open for the paper's authors, the baseline, the time zero, the high-pass of the evoked
+    responses, the components removed and the measure of activity.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - Significance is from sign flips of the participant by sequence differences, assumed as the closest
+    to the paper's wording; shuffled trial labels are run as a variant.
+  assumed: true
+- claim: suppfig5-cluster-without-removal
+  outcome: partially_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:suppfig5-cluster-without-removal
+  measured:
+  - 732
+  - 876
+  - 708
+  - 832
+  notes: Without the unisensory removal the two clusters stay, left 732 to 876 ms (p = 0.0007) and right
+    708 to 832 ms (p = 0.0009). They do not cover 700 ms and no limit is within tolerance. Without the
+    1 Hz high-pass they are longer (424 to 968 and 584 to 1096 ms) and cover 700 ms, and one of four
+    limits matches. Open for the paper's authors, the baseline, the time zero, the high-pass of the
+    evoked responses, the components removed and the measure of activity.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - Significance is from sign flips of the participant by sequence differences, assumed as the closest
+    to the paper's wording; shuffled trial labels are run as a variant.
+  assumed: true
+- claim: suppfig6-no-finger-effect
+  outcome: not_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:suppfig6-no-finger-effect
+  notes: Finger has significant clusters (smallest p = 0.023, 424 to 480 ms) and so has its interaction
+    with task (p = 0.009, 424 to 468 ms), under all five seeds. The task effect keeps a cluster at 716
+    to 836 ms with p of 0.041 to 0.048 over seeds. These early finger clusters cannot be taken as an
+    effect of the finger, because the response depends on the sequence and the sequences are spread
+    very unevenly over the fingers. With the sequences weighted equally in all cells no finger or interaction
+    cluster is left (p = 0.41 and 0.94), but neither is the task cluster (p = 0.17), and many cells
+    then hold few trials. With participant by sequence as the observation, the other reading the criterion
+    names, the interaction is gone (p = 0.71) and finger keeps one cluster at 1248 to 1284 ms (p = 0.029;
+    0.029 to 0.035 over seeds), long after the first task cluster. It overlaps a later task cluster
+    of the same analysis (1264 to 1312 ms, p = 0.037). Both readings of the criterion therefore give
+    a significant finger cluster, and the outcome rests on that. It does not show that the finger explains
+    the first task cluster. Open for the paper's authors, the baseline, the time zero, the high-pass
+    of the evoked responses, the components removed and the measure of activity.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The F threshold of 6.76 and 13 participants as observations are the criterion's base. Participant
+    by sequence, and cells with the sequences balanced, are run as variants.
+  - Effects of finger are tested by sign flips of each effect's contrast, assumed because the legend
+    does not name the permutation scheme.
+  assumed: true
+- claim: fig3b-cluster-tracks-mcdcorr-causality
+  outcome: partially_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig3b-cluster-tracks-mcdcorr-causality
+  measured: 1.86
+  notes: Activity rises with MCD_CORR in causality blocks by 1.86 +- 0.90 fT per SD (p = 0.043), far
+    below the printed 9.66. None of 36 combinations of readings is within tolerance with p < 0.05; 9
+    are positive with p < 0.05. The effect is at the edge of significance and depends on the readings.
+    With sequences 2 and 6 exchanged the slope is 1.88 (p = 0.041) under Table 1's constants and 1.06
+    (p = 0.26) under constants fitted to the exchange. Open for the paper's authors, the baseline, the
+    time zero, the high-pass of the evoked responses, the components removed and the measure of activity.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - Significance is from sign flips of the participant by sequence differences, assumed as the closest
+    to the paper's wording; shuffled trial labels are run as a variant.
+  - Activity is taken from this attempt's own first clusters (left 736 to 876 ms, right 712 to 832 ms),
+    which are much shorter than the paper's.
+  - Assumed measure, both sides, root mean square over the cluster's sensors at each time, then the
+    mean over time; every other reading the criterion names is shown.
+  - Linear mixed model with a random intercept and Table 1's time constants, assumed as the base.
+  assumed: true
+- claim: fig3b-no-mcdcorr-effect-order
+  outcome: reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig3b-no-mcdcorr-effect-order
+  notes: In temporal order blocks activity is not related to MCD_CORR (0.21 +- 0.83 fT per SD, p = 0.81).
+    Of 36 combinations 7 are significant, all with the signed measure. Open for the paper's authors,
+    the baseline, the time zero, the high-pass of the evoked responses, the components removed and the
+    measure of activity.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - Significance is from sign flips of the participant by sequence differences, assumed as the closest
+    to the paper's wording; shuffled trial labels are run as a variant.
+  - Activity is taken from this attempt's own first clusters (left 736 to 876 ms, right 712 to 832 ms),
+    which are much shorter than the paper's.
+  - Assumed measure, both sides, root mean square over the cluster's sensors at each time, then the
+    mean over time; every other reading the criterion names is shown.
+  assumed: true
+- claim: fig3b-mcdcorr-by-task-interaction
+  outcome: not_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig3b-mcdcorr-by-task-interaction
+  notes: The slope is larger in causality blocks by 1.65 fT per SD, which is not significant (p = 0.17).
+    None of 36 combinations has a significant interaction with the larger slope in causality blocks,
+    and none has with sequences 2 and 6 exchanged. Open for the paper's authors, the baseline, the time
+    zero, the high-pass of the evoked responses, the components removed and the measure of activity.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - Significance is from sign flips of the participant by sequence differences, assumed as the closest
+    to the paper's wording; shuffled trial labels are run as a variant.
+  - Activity is taken from this attempt's own first clusters (left 736 to 876 ms, right 712 to 832 ms),
+    which are much shorter than the paper's.
+  - Assumed measure, both sides, root mean square over the cluster's sensors at each time, then the
+    mean over time; every other reading the criterion names is shown.
+  assumed: true
+- claim: cluster-no-mcdlag-effect
+  outcome: partially_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:cluster-no-mcdlag-effect
+  notes: MCD_LAG is unrelated to activity in causality blocks (-0.60 fT per SD, p = 0.52) but related
+    in temporal order blocks (-2.06 fT per SD, p = 0.011). Both tasks together give p = 0.028. Open
+    for the paper's authors, the baseline, the time zero, the high-pass of the evoked responses, the
+    components removed and the measure of activity.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - Significance is from sign flips of the participant by sequence differences, assumed as the closest
+    to the paper's wording; shuffled trial labels are run as a variant.
+  - Activity is taken from this attempt's own first clusters (left 736 to 876 ms, right 712 to 832 ms),
+    which are much shorter than the paper's.
+  - Assumed measure, both sides, root mean square over the cluster's sensors at each time, then the
+    mean over time; every other reading the criterion names is shown.
+  assumed: true
+- claim: fig3c-activity-predicts-causal-report
+  outcome: reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig3c-activity-predicts-causal-report
+  notes: The interaction of activity and task is significant (0.096 log odds per SD, p = 0.016), and
+    in causality blocks higher activity goes with more "same cause" responses (0.095 +- 0.037 per SD,
+    p = 0.011). Both hold for all three measures, with both sides or one; with the left side alone the
+    base measure gives p = 0.048 in causality blocks. Both also hold without the four participants whose
+    blink removal is doubtful (p = 0.032 and 0.019). A few epochs of extreme activity do not make the
+    result. Without the 19 trials over 5 SD p is 0.003 for the interaction and 0.0009 in causality blocks,
+    and on the logarithm of the activity 0.010 and 0.0007. Open for the paper's authors, the baseline,
+    the time zero, the high-pass of the evoked responses, the components removed and the measure of
+    activity.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - Significance is from sign flips of the participant by sequence differences, assumed as the closest
+    to the paper's wording; shuffled trial labels are run as a variant.
+  - Activity is taken from this attempt's own first clusters (left 736 to 876 ms, right 712 to 832 ms),
+    which are much shorter than the paper's.
+  - Assumed measure, both sides, root mean square over the cluster's sensors at each time, then the
+    mean over time; every other reading the criterion names is shown.
+  - Random intercept per participant, and the unisensory part subtracted from each trial, assumed as
+    the criterion's base; variants are shown.
+  assumed: true
+- claim: fig3c-activity-not-predict-order-report
+  outcome: reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig3c-activity-not-predict-order-report
+  notes: In temporal order blocks activity does not predict the response (0.081 +- 0.041 log odds per
+    SD, p = 0.051). This is just above the threshold and far from the printed p = 0.90. It depends on
+    who is included. Without the four participants whose blink removal is doubtful activity does predict
+    the response (0.148 +- 0.054, p = 0.006), and without Cb140229 alone it does not (p = 0.097). It
+    also depends on how extreme epochs are treated. Without the 19 trials over 5 SD p is 0.041, and
+    on the logarithm of the activity 0.019. Without the 1 Hz high-pass p is 0.79. The outcome rests
+    on the criterion's test as written, with all participants and the activity as it is. Open for the
+    paper's authors, the baseline, the time zero, the high-pass of the evoked responses, the components
+    removed and the measure of activity.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - Significance is from sign flips of the participant by sequence differences, assumed as the closest
+    to the paper's wording; shuffled trial labels are run as a variant.
+  - Activity is taken from this attempt's own first clusters (left 736 to 876 ms, right 712 to 832 ms),
+    which are much shorter than the paper's.
+  - Assumed measure, both sides, root mean square over the cluster's sensors at each time, then the
+    mean over time; every other reading the criterion names is shown.
+  assumed: true
+- claim: fig3d-cluster-sources
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The source localization needs FreeSurfer surfaces and a three-layer head model of each participant's
+    MRI. The data for it are in the archive, an MRI with fiducials of all 13 participants and 8 empty
+    room recordings, but no surfaces. The block is one of tools and time. FreeSurfer cannot be installed
+    from the Python package index, where the locked environment of an entry comes from, and takes hours
+    per participant. A template brain in place of each participant's own was not tried, because it departs
+    from the Methods and could not decide the claim. Nothing was computed.
+- claim: suppfig4-late-cluster
+  outcome: not_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:suppfig4-late-cluster
+  measured:
+  - 1652
+  - 1600
+  notes: A late cluster is significant on each side, left 1652 to 1752 ms (p = 0.027) and right 1600
+    to 1712 ms (p = 0.017), under five seeds. Neither lasts to the end of the epoch, and only the right
+    one starts within tolerance, so no side meets the criterion. The effect is there but is shorter.
+    With a baseline the right one runs from 1600 to 1800 ms (p = 0.0019) and alone meets the criterion,
+    which would make the outcome partial. Without the 1 Hz high-pass, which the Methods state, both
+    sides meet it (left 1480 to 1784 ms, p = 0.012; right 1448 to 1784 ms, p = 0.0037), which would
+    be a full reproduction. Open for the paper's authors, the baseline, the time zero, the high-pass
+    of the evoked responses, the components removed and the measure of activity.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - Significance is from sign flips of the participant by sequence differences, assumed as the closest
+    to the paper's wording; shuffled trial labels are run as a variant.
+  assumed: true
+- claim: suppfig4-late-cluster-no-behavior-link
+  outcome: not_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:suppfig4-late-cluster-no-behavior-link
+  notes: Activity in the late clusters predicts the response in causality blocks (p = 0.0016) and in
+    temporal order blocks (p = 0.010), where the paper reports all p > 0.9. The p-value in causality
+    blocks is sensitive to a few epochs. Counting the rejection window from the trigger judges 4 epochs
+    differently, one of them a causality trial, and moves it to 0.047, with 0.009 in temporal order
+    blocks. Without the 32 trials over 5 SD the two are 0.0002 and 0.011. The outcome is the same in
+    each case. Without the 1 Hz high-pass it does in causality blocks only (p = 0.002, and 0.82 in temporal
+    order blocks). Open for the paper's authors, the baseline, the time zero, the high-pass of the evoked
+    responses, the components removed and the measure of activity.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - Significance is from sign flips of the participant by sequence differences, assumed as the closest
+    to the paper's wording; shuffled trial labels are run as a variant.
+  - Activity is taken from this attempt's own late clusters (left 1652 to 1752 ms, right 1600 to 1712
+    ms), which are much shorter than the paper's.
+  - Assumed measure, both sides, root mean square over the cluster's sensors at each time, then the
+    mean over time; every other reading the criterion names is shown.
+  assumed: true
+- claim: suppfig4-late-cluster-reaction-time
+  outcome: not_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:suppfig4-late-cluster-reaction-time
+  notes: Late activity is not related to reaction time in any of the three tests, (a) -3.6 ms per SD
+    (p = 0.56), (b) with task as a covariate 2.3 ms (p = 0.71), (c) across participants r = 0.27 (p
+    = 0.37). Without the 1 Hz high-pass (a) gives a slope of the opposite sign (11.9 ms per SD, p =
+    0.032). Open for the paper's authors, the baseline, the time zero, the high-pass of the evoked responses,
+    the components removed and the measure of activity.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - Significance is from sign flips of the participant by sequence differences, assumed as the closest
+    to the paper's wording; shuffled trial labels are run as a variant.
+  - Activity is taken from this attempt's own late clusters (left 1652 to 1752 ms, right 1600 to 1712
+    ms), which are much shorter than the paper's.
+  - Assumed measure, both sides, root mean square over the cluster's sensors at each time, then the
+    mean over time; every other reading the criterion names is shown.
+  - The paper names no test. Reading (a), its reaction time model with activity in place of task, is
+    assumed; the other two agree.
+  assumed: true
+- claim: suppfig4-late-cluster-sources
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The source localization needs FreeSurfer surfaces and a three-layer head model of each participant's
+    MRI. The data for it are in the archive, an MRI with fiducials of all 13 participants and 8 empty
+    room recordings, but no surfaces. The block is one of tools and time. FreeSurfer cannot be installed
+    from the Python package index, where the locked environment of an entry comes from, and takes hours
+    per participant. A template brain in place of each participant's own was not tried, because it departs
+    from the Methods and could not decide the claim. Nothing was computed.
+- claim: fig4b-audio-localizer-mcda
+  outcome: partially_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig4b-audio-localizer-mcda
+  measured: 0.261
+  notes: MCD_A predicts the auditory blocks in a cluster of 97 sensors on both sides (p = 0.0001), positive
+    in 13 of 13 participants. Rho is 0.261 in the cluster, 0.249 over all sensors and 0.500 at the best
+    sensor, all above the printed 0.15. The scores deposited with the paper have a mean of 0.256. Of
+    the settings changed one at a time, only exchanging sequences 2 and 6 in both the time constants
+    and the fit gives a rho within tolerance (0.158). The cluster covers nearly the whole helmet, so
+    its place cannot be compared. Open for the paper's authors, the lags, penalty, scaling, unit of
+    test and sensors of the fits.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The settings of the temporal response function are assumed, because the paper leaves them open.
+    The base has lags of 0 to 500 ms (the paper's range is not given), a ridge penalty chosen inside
+    the training folds, signals z-scored, evoked responses of each participant and sequence from 0 to
+    1000 ms, and the cluster test over the 78 folds. Every other reading is shown, changed one at a
+    time, with the penalty fixed at the value most folds chose in that task.
+  - The published time constants of Table 1 are used; the refitted ones are a variant.
+  assumed: true
+- claim: fig4b-visual-localizer-mcdv
+  outcome: partially_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig4b-visual-localizer-mcdv
+  measured: 0.428
+  notes: MCD_V predicts the visual blocks in a cluster of 99 sensors on both sides (p = 0.0001), positive
+    in 13 of 13 participants. Rho is 0.428 in the cluster, 0.415 over all sensors and 0.729 at the best
+    sensor, far above the printed 0.11, and no setting changed alone brings it within tolerance. The
+    cluster just meets the criterion's rule for posterior, with a mean position 0.2 cm behind the helmet's
+    centre, but the map is not convincing. The cluster covers nearly the whole helmet and the scores
+    are higher in front of the mean sensor position (0.499) than behind it (0.335). Open for the paper's
+    authors, the lags, penalty, scaling, unit of test and sensors of the fits.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The settings of the temporal response function are assumed, because the paper leaves them open.
+    The base has lags of 0 to 500 ms (the paper's range is not given), a ridge penalty chosen inside
+    the training folds, signals z-scored, evoked responses of each participant and sequence from 0 to
+    1000 ms, and the cluster test over the 78 folds. Every other reading is shown, changed one at a
+    time, with the penalty fixed at the value most folds chose in that task.
+  - The published time constants of Table 1 are used; the refitted ones are a variant.
+  assumed: true
+- claim: fig4b-causality-mcda
+  outcome: partially_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig4b-causality-mcda
+  measured: 0.193
+  notes: MCD_A predicts the causality blocks in a cluster of 99 sensors on both sides (p = 0.0001),
+    positive in 13 of 13 participants. Rho is 0.193 in the cluster, 0.188 over all sensors and 0.440
+    at the best sensor, outside tolerance of 0.14 and 0.16. Several settings changed alone bring it
+    within tolerance, among them lags from -100 ms, unisensory-free responses, refitted time constants
+    and leaving the sequence out in every participant (0.161). The base settings of the fit are assumed,
+    and this choice decides between partial and full reproduction. Open for the paper's authors, the
+    lags, penalty, scaling, unit of test and sensors of the fits.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The settings of the temporal response function are assumed, because the paper leaves them open.
+    The base has lags of 0 to 500 ms (the paper's range is not given), a ridge penalty chosen inside
+    the training folds, signals z-scored, evoked responses of each participant and sequence from 0 to
+    1000 ms, and the cluster test over the 78 folds. Every other reading is shown, changed one at a
+    time, with the penalty fixed at the value most folds chose in that task.
+  - The published time constants of Table 1 are used; the refitted ones are a variant.
+  assumed: true
+- claim: fig4b-causality-mcdv
+  outcome: partially_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig4b-causality-mcdv
+  measured: 0.384
+  notes: MCD_V predicts the causality blocks in a cluster of 98 sensors on both sides (p = 0.0001),
+    positive in 13 of 13 participants. Rho is 0.384 in the cluster, 0.372 over all sensors and 0.689
+    at the best sensor, above the printed 0.18. With a penalty of 100 it is 0.170, within tolerance.
+    The base settings of the fit are assumed, and this choice decides between partial and full reproduction.
+    The cluster just meets the criterion's rule for posterior, with a mean position 0.2 cm behind the
+    helmet's centre, but the map is not convincing. The cluster covers nearly the whole helmet and the
+    scores are higher in front of the mean sensor position (0.436) than behind it (0.309). Open for
+    the paper's authors, the lags, penalty, scaling, unit of test and sensors of the fits.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The settings of the temporal response function are assumed, because the paper leaves them open.
+    The base has lags of 0 to 500 ms (the paper's range is not given), a ridge penalty chosen inside
+    the training folds, signals z-scored, evoked responses of each participant and sequence from 0 to
+    1000 ms, and the cluster test over the 78 folds. Every other reading is shown, changed one at a
+    time, with the penalty fixed at the value most folds chose in that task.
+  - The published time constants of Table 1 are used; the refitted ones are a variant.
+  assumed: true
+- claim: fig4b-causality-mcdcorr
+  outcome: not_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig4b-causality-mcdcorr
+  measured: 0.022
+  notes: MCD_CORR has no significant cluster in causality blocks (smallest p = 0.40; 0.40 to 0.42 over
+    seeds). Mean rho over all sensors is -0.034 and the best sensor has 0.028, against the printed 0.18.
+    The base settings of the fit are assumed, and this choice decides between not reproduced and partially
+    reproduced. Seven settings changed alone give a significant cluster, of 5 to 12 sensors with rho
+    of 0.05 to 0.10 (unisensory-free responses, refitted time constants, no 1 Hz high-pass, penalties
+    of 1, 100 and 10,000, and sequences 2 and 6 exchanged with constants fitted so). None gives a cluster
+    on both sides with a rho within tolerance. With unscaled signals the result is the same as in the
+    base (-0.034). Open for the paper's authors, the lags, penalty, scaling, unit of test and sensors
+    of the fits.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The settings of the temporal response function are assumed, because the paper leaves them open.
+    The base has lags of 0 to 500 ms (the paper's range is not given), a ridge penalty chosen inside
+    the training folds, signals z-scored, evoked responses of each participant and sequence from 0 to
+    1000 ms, and the cluster test over the 78 folds. Every other reading is shown, changed one at a
+    time, with the penalty fixed at the value most folds chose in that task.
+  - The published time constants of Table 1 are used; the refitted ones are a variant.
+  assumed: true
+- claim: fig4b-causality-no-mcdlag
+  outcome: not_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig4b-causality-no-mcdlag
+  notes: MCD_LAG has a significant cluster in causality blocks (p = 0.0026, 11 mostly right frontal
+    sensors; 0.0011 to 0.0026 over seeds). The effect is small, rho 0.065 in the cluster and -0.016
+    over all sensors, where the paper prints 0.01. There is none with lags of -100 to 400 ms (p = 0.07)
+    or with responses from 0 to 1800 ms (p = 0.13). Open for the paper's authors, the lags, penalty,
+    scaling, unit of test and sensors of the fits.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The settings of the temporal response function are assumed, because the paper leaves them open.
+    The base has lags of 0 to 500 ms (the paper's range is not given), a ridge penalty chosen inside
+    the training folds, signals z-scored, evoked responses of each participant and sequence from 0 to
+    1000 ms, and the cluster test over the 78 folds. Every other reading is shown, changed one at a
+    time, with the penalty fixed at the value most folds chose in that task.
+  - The published time constants of Table 1 are used; the refitted ones are a variant.
+  assumed: true
+- claim: fig4b-order-mcda
+  outcome: partially_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig4b-order-mcda
+  measured: 0.186
+  notes: MCD_A predicts the temporal order blocks in a cluster of 98 sensors on both sides (p = 0.0001),
+    positive in 13 of 13 participants. Rho is 0.186 in the cluster, 0.179 over all sensors and 0.380
+    at the best sensor, above the printed 0.13. With refitted time constants it is 0.142, and some other
+    settings changed alone bring it within tolerance too. The base settings of the fit are assumed,
+    and this choice decides between partial and full reproduction. Open for the paper's authors, the
+    lags, penalty, scaling, unit of test and sensors of the fits.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The settings of the temporal response function are assumed, because the paper leaves them open.
+    The base has lags of 0 to 500 ms (the paper's range is not given), a ridge penalty chosen inside
+    the training folds, signals z-scored, evoked responses of each participant and sequence from 0 to
+    1000 ms, and the cluster test over the 78 folds. Every other reading is shown, changed one at a
+    time, with the penalty fixed at the value most folds chose in that task.
+  - The published time constants of Table 1 are used; the refitted ones are a variant.
+  assumed: true
+- claim: fig4b-order-mcdv
+  outcome: partially_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig4b-order-mcdv
+  measured: 0.391
+  notes: MCD_V predicts the temporal order blocks in a cluster of 100 sensors on both sides (p = 0.0001),
+    positive in 13 of 13 participants. Rho is 0.391 in the cluster, 0.383 over all sensors and 0.684
+    at the best sensor, above the printed 0.16. Penalties of 100 and 10,000 bring it within tolerance.
+    The base settings of the fit are assumed, and this choice decides between partial and full reproduction.
+    The cluster just meets the criterion's rule for posterior, with a mean position 0.3 cm behind the
+    helmet's centre, but the map is not convincing. The cluster covers nearly the whole helmet and the
+    scores are higher in front of the mean sensor position (0.455) than behind it (0.315). Open for
+    the paper's authors, the lags, penalty, scaling, unit of test and sensors of the fits.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The settings of the temporal response function are assumed, because the paper leaves them open.
+    The base has lags of 0 to 500 ms (the paper's range is not given), a ridge penalty chosen inside
+    the training folds, signals z-scored, evoked responses of each participant and sequence from 0 to
+    1000 ms, and the cluster test over the 78 folds. Every other reading is shown, changed one at a
+    time, with the penalty fixed at the value most folds chose in that task.
+  - The published time constants of Table 1 are used; the refitted ones are a variant.
+  assumed: true
+- claim: fig4b-order-mcdlag
+  outcome: not_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig4b-order-mcdlag
+  measured: 0.062
+  notes: MCD_LAG has no significant cluster in temporal order blocks (smallest p = 0.11; 0.11 to 0.12
+    over seeds). Mean rho over all sensors is -0.021 and the best sensor has 0.072, against the printed
+    0.12. The base settings of the fit are assumed, and this choice decides the outcome. Ten settings
+    changed alone give a significant cluster, of 5 to 34 sensors with rho of 0.04 to 0.11 (lags of 0
+    to 1000 ms, responses from 0 to 1800 ms, zero at the trigger, refitted time constants, no 1 Hz high-pass,
+    penalties of 1, 100 and 10,000, and both exchanges of sequences 2 and 6). Nine of them would make
+    the outcome partial. With zero at the trigger the whole criterion is met, by 9 right frontal sensors
+    (p = 0.003) with rho 0.109 at the best sensor and 0.075 in the cluster. A penalty of 10,000 gives
+    rho 0.109 in a cluster of 9 right sensors (p = 0.0015), but behind the helmet's centre. The Methods
+    place time zero at the first event, which is the base. Open for the paper's authors, the lags, penalty,
+    scaling, unit of test and sensors of the fits.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The settings of the temporal response function are assumed, because the paper leaves them open.
+    The base has lags of 0 to 500 ms (the paper's range is not given), a ridge penalty chosen inside
+    the training folds, signals z-scored, evoked responses of each participant and sequence from 0 to
+    1000 ms, and the cluster test over the 78 folds. Every other reading is shown, changed one at a
+    time, with the penalty fixed at the value most folds chose in that task.
+  - The published time constants of Table 1 are used; the refitted ones are a variant.
+  assumed: true
+- claim: fig4b-order-mcdcorr
+  outcome: not_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:fig4b-order-mcdcorr
+  measured: 0.041
+  notes: MCD_CORR has no significant cluster in temporal order blocks (smallest p = 0.16; 0.15 to 0.16
+    over seeds). Mean rho over all sensors is -0.032 and the best sensor has 0.055, against the printed
+    0.17. The base settings of the fit are assumed, and this choice decides between not reproduced and
+    partially reproduced. Nine settings changed alone give a significant cluster, of 3 to 11 sensors
+    with rho of 0.04 to 0.08 (the test over participants, lags of -100 to 400 ms, unisensory-free responses,
+    refitted time constants, no 1 Hz high-pass, penalties of 1, 100 and 10,000, and sequences 2 and
+    6 exchanged with constants fitted so). None gives one on both sides with a rho within tolerance.
+    With unscaled signals the result is the same as in the base (-0.032). Open for the paper's authors,
+    the lags, penalty, scaling, unit of test and sensors of the fits.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The settings of the temporal response function are assumed, because the paper leaves them open.
+    The base has lags of 0 to 500 ms (the paper's range is not given), a ridge penalty chosen inside
+    the training folds, signals z-scored, evoked responses of each participant and sequence from 0 to
+    1000 ms, and the cluster test over the 78 folds. Every other reading is shown, changed one at a
+    time, with the penalty fixed at the value most folds chose in that task.
+  - The published time constants of Table 1 are used; the refitted ones are a variant.
+  assumed: true
+- claim: fig4c-unit-sources
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The source localization needs FreeSurfer surfaces and a three-layer head model of each participant's
+    MRI. The data for it are in the archive, an MRI with fiducials of all 13 participants and 8 empty
+    room recordings, but no surfaces. The block is one of tools and time. FreeSurfer cannot be installed
+    from the Python package index, where the locked environment of an entry comes from, and takes hours
+    per participant. A template brain in place of each participant's own was not tried, because it departs
+    from the Methods and could not decide the claim. Nothing was computed.
+- claim: fig4c-mcdlag-no-source
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The paper names no test or threshold for the absence of a source, and its code, which could
+    give one, is not in the dataset. The source maps the criterion asks to show need the FreeSurfer
+    step that could not be run. Question for the authors, by what test was the MCD_LAG fit found to
+    have no consistent source?
+- claim: suppfig7-stable-across-halves
+  outcome: not_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:suppfig7-stable-across-halves
+  notes: MCD_CORR is not significant in either half in either task (0 to 500 and 500 to 1000 ms), under
+    all five seeds. MCD_A and MCD_V are significant in both halves in both tasks (p = 0.0001). MCD_LAG
+    is significant in both halves in causality blocks and in the early half only in temporal order blocks.
+    In the base each half is fitted and scored alone. When the fit uses the whole second and only the
+    score is split, MCD_CORR stays absent in causality blocks and has clusters of 4 and 5 sensors in
+    the two halves of temporal order blocks (p = 0.043 and 0.037; below 0.05 under all five seeds),
+    which would make the outcome partial. Open for the paper's authors, the lags, penalty, scaling,
+    unit of test and sensors of the fits.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The settings of the temporal response function are assumed, because the paper leaves them open.
+    The base has lags of 0 to 500 ms (the paper's range is not given), a ridge penalty chosen inside
+    the training folds, signals z-scored, evoked responses of each participant and sequence from 0 to
+    1000 ms, and the cluster test over the 78 folds. Every other reading is shown, changed one at a
+    time, with the penalty fixed at the value most folds chose in that task.
+  - The published time constants of Table 1 are used; the refitted ones are a variant.
+  - Each half is fitted and scored alone, assumed as the plain reading of splitting the response; a
+    fit on the whole second scored in each half is run as a variant.
+  assumed: true
+- claim: suppfig8-stable-ambiguous-stimuli
+  outcome: not_reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:suppfig8-stable-ambiguous-stimuli
+  notes: With the four ambiguous sequences MCD_A and MCD_V are significant in both tasks, but MCD_CORR
+    is in neither, and MCD_LAG is in causality (p = 0.014) and not in temporal order blocks, the reverse
+    of the paper's pattern. Four of eight agree. The four sequences used are the four closest to 0.5
+    in the temporal order task. Open for the paper's authors, the lags, penalty, scaling, unit of test
+    and sensors of the fits.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - The settings of the temporal response function are assumed, because the paper leaves them open.
+    The base has lags of 0 to 500 ms (the paper's range is not given), a ridge penalty chosen inside
+    the training folds, signals z-scored, evoked responses of each participant and sequence from 0 to
+    1000 ms, and the cluster test over the 78 folds. Every other reading is shown, changed one at a
+    time, with the penalty fixed at the value most folds chose in that task.
+  - The published time constants of Table 1 are used; the refitted ones are a variant.
+  assumed: true
+- claim: suppfig9-sensitivity
+  outcome: reproduced
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:suppfig9-sensitivity
+  notes: All 22 combinations above the line of the figure have an average t with p < 0.05, under all
+    five seeds, and so do all 24 combinations with 10,500 trials or more. The full data give t = 3.38.
+    Below the line 29 of 68 combinations are significant as well. The cluster is defined on the full
+    data, so the analysis is circular. Open for the paper's authors, the baseline, the time zero, the
+    high-pass of the evoked responses, the components removed and the measure of activity.
+  deviations:
+  - Epoch time zero is taken as the first sound or flash of each sequence, as the Methods epoch "around
+    the onset of the first event in each sequence" (MEG data processing and evoked activity). The trigger
+    is run as a variant.
+  - No baseline correction is assumed, as the Methods name none; -200 to 0 ms is run as a variant.
+  - The paper's preprocessing is rebuilt with MNE, signal space separation with an automatic search
+    for noisy sensors, no alignment of head positions, and ICA components picked automatically (99%
+    of the variance, at most two for the heartbeat and two for blinks), since the paper gives neither
+    the sensors nor the components it removed. The channel named EOG063 is used as the heartbeat, which
+    is what it holds, and EOG062 as the eye channel, which is less certain. In four participants the
+    blink removal is doubtful (Cb140229, Al150424, Mk150295 and Mp150285), and variants leave them out.
+  - Two participants have fewer trials than the paper states, and one block deposited twice is used
+    once.
+  - Significance is from sign flips of the participant by sequence differences, assumed as the closest
+    to the paper's wording; shuffled trial labels are run as a variant.
+  - The line is read from the figure, from 13 participants with 65 repetitions to 7 with 150.
+  - Degrees of freedom of 6 per participant minus 1 and no correction are assumed, as in the criterion's
+    base.
+  - The cluster is this attempt's own, shorter than the paper's. Where a participant has fewer trials
+    than a cell asks for, all are used.
+  assumed: true
+findings:
+- kind: metadata_error
+  statement: In the 11 participants with EOG and ECG channels the names and types do not match what
+    the channels hold. EOG063, typed EOG, carries the heartbeat (the most regular of the three at a
+    heartbeat's period in 11 of 11, though weakly in Al150424, and most correlated with MEG2541 in 7
+    of 11). ECG064, typed ECG, is the clearest heartbeat in nobody. EOG062, typed EOG, correlates only
+    weakly with any magnetometer (0.09 to 0.36), and its best sensor lies in the front third of the
+    helmet in 8 of 11, which fits an eye channel but does not prove it. A routine that trusts the types
+    looks for the heartbeat in ECG064 and takes EOG063 for an eye channel.
+  severity: major
+  versions:
+  - 1.0.0
+  - 1.0.1
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: finding-channel-labels
+- kind: metadata_error
+  statement: Two of the six stimuli have exchanged names in the two places that name them. Codes ending
+    in 2 are DC and codes ending in 5 are AV in all 130 events files and in the README, and the reverse
+    in all trials of sourcedata/behavioral_data.txt. The numeric codes agree trial by trial. Joining
+    MEG and behavior by stimulus name mixes up two stimuli. The behavior file is new in version 1.0.1.
+  severity: critical
+  versions:
+  - 1.0.1
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: finding-stimulus-names
+- kind: other
+  statement: sub-Mp150285 run-05 is a byte-identical copy of run-03, and their events files are the
+    same in all 150 trials. The participant has three temporal order blocks in the behavior file and,
+    counting the copy, four in the MEG. Using all runs counts 150 trials twice.
+  about: data
+  severity: critical
+  versions:
+  - 1.0.0
+  - 1.0.1
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: finding-duplicate-run
+- kind: data_missing
+  statement: sub-Jl150443 has two temporal order blocks in place of three, in the MEG and in the behavior.
+    sub-Mm150194 has no behavior for its second causality block, whose MEG has 119 trials. In all there
+    are 19,274 MEG trials where the paper states 19,500.
+  severity: major
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: finding-missing-blocks
+- kind: data_missing
+  statement: The paper's Data availability statement says its custom code is deposited in the dataset.
+    The dataset holds no code.
+  severity: major
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: finding-no-code
+- kind: metadata_insufficient
+  statement: The times of the sounds and flashes in the six sequences are not in the dataset, and neither
+    is which code is which sequence. They are in the paper's Supplementary Table 1, and the photodiode
+    channel MISC005 identifies the codes, with flashes within 2 to 4 ms of the table's second row.
+  severity: major
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: finding-sequence-timings
+- kind: data_missing
+  statement: sub-Ab140232 and sub-Mm150194 have no EOG or ECG channels, though the README says both
+    were recorded. The README also says bad MEG channels were marked by hand, but no channel of any
+    run is marked.
+  severity: minor
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: finding-no-eog-ecg
+- kind: metadata_error
+  statement: participants.tsv lists the empty room recording as a participant of 88 years. Without it
+    there are 9 women, mean age 24.8 and range 21 to 33, where the paper states 10 women, mean 25.8
+    and range 22 to 34.
+  severity: minor
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: finding-participants
+- kind: other
+  statement: In sourcedata/fig4.csv the MCD_LAG scores labeled as causality blocks are the same numbers
+    as those labeled auditory only and visual only (mean -0.030, where the paper prints 0.01), and the
+    MCD_CORR scores of auditory only and visual only are the same numbers too.
+  about: data
+  severity: major
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: finding-fig4-source
+- kind: other
+  statement: sourcedata/fig3b.csv does not give the printed slopes. The mixed model gives 4.50 +- 1.82
+    fT in causality and 0.93 +- 2.31 in temporal order blocks, where the paper prints 9.66 and 2.37.
+    Its activity has negative values (19 and 25 of 78), though the legend calls it a root mean square.
+  about: data
+  severity: minor
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: finding-fig3b-source
+- kind: methods_unavailable
+  statement: Question for the authors. Was the 1 Hz high-pass of the Methods applied to the evoked responses
+    of Figure 3A and Supplementary Figures 4 and 5, and was a baseline subtracted? The published clusters
+    last up to about 1 s. With the high-pass they last 100 to 140 ms here; without it, and with a baseline,
+    those of Supplementary Figures 4 and 5 come closer to the published limits.
+- kind: methods_unavailable
+  statement: Question for the authors. Which sequence was each stimulus code taken to be when the model
+    was fitted, and which participant is each row of Table 1? Table 1 fits the judgments better when
+    the responses to sequences 2 and 6, the two stimuli whose names are exchanged between files, are
+    swapped (negative log likelihood 5325 against 5797), and R2 for causality then comes close to the
+    published 0.92. Fitted anew with the exchange, the constants reach a visual mean of 124.9 ms (published
+    126) and agree better with Table 1 across participants for the two unisensory constants (rank correlation
+    0.70 and 0.76 against 0.40 and 0.73), and worse for the audiovisual one (-0.22 against 0.26). With
+    the constants fitted so, MCD_CORR gets significant clusters of 12 and 11 mostly left sensors in
+    causality and temporal order blocks, with rho of 0.09 and 0.07, still well below the published 0.18
+    and 0.17, and the slope of Figure 3B comes no closer to the paper.
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: finding-table1-sequences
+- kind: methods_unavailable
+  statement: Question for the authors. What were the lags, the ridge penalty, the scaling of signals,
+    the unit of the permutation test and the sensors behind each rho of the temporal response functions
+    in Figure 4? Here these choices decide whether the rho of MCD_A and MCD_V in the two tasks comes
+    near the published values, and whether small clusters of MCD_CORR and MCD_LAG are significant. With
+    time zero at the trigger MCD_LAG meets the criterion in temporal order blocks. None of the settings
+    tried gives MCD_CORR a cluster on both sides with a rho near the published one.
+- kind: methods_unavailable
+  statement: Question for the authors. What is the measure of activity in Figure 3B and 3C (root mean
+    square or signed field, over which sensors and times), and which test relates the second cluster
+    to reaction time? Which sensors and ICA components were removed?
+- kind: paper_inconsistency
+  statement: The paper prints two values for the fit of MCD_A in causality blocks (0.14 in the Results,
+    0.16 in the legend of Figure 4) and places the MCD_LAG cluster of temporal order blocks on the left
+    in one passage and on the right in another.
+- kind: methods_unavailable
+  statement: Question for the authors. In the task by finger analysis of Supplementary Figure 6, what
+    were the observations, and how were sequences handled that are spread over the fingers very unevenly?
+    The response depends on the sequence, so a mean over the trials of each finger mixes the finger
+    with the stimulus. Here such a mean gives early finger clusters that are gone when the sequences
+    are balanced.
+  notebook: reproduce_lerousseau_2022.ipynb
+  output: claim:suppfig6-no-finger-effect
+verifications:
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1, the entry at commit da321033 and its first version's outputs, without the author's
+    outcomes; report in transcripts/lerousseau-2022/verifier-1-report.md. Cell numbers are those of
+    that version.
+  results:
+  - claim: judgments-weakly-correlated
+    agrees: true
+    outcome: reproduced
+    reason: TOJ on CJ, raw proportions, gives beta = 0.267 +- 0.076, p = 0.0008, in both the mixed and
+      the ordinary model (cell 19).
+    response: No change.
+  - claim: fig2b-mcdcorr-predicts-causality
+    agrees: true
+    outcome: partially_reproduced
+    reason: Beta is positive with p far below 0.001. T1 gives beta 1.63 (within tolerance) but R2 0.67
+      to 0.71. T2 gives R2 0.93 but beta 2.16. No allowed combination matches both (cell 23).
+    response: Outcome unchanged. Time constants refitted with sequences 2 and 6 exchanged were added
+      to the readings, and the text says the exchange is not supported by the photodiode.
+  - claim: fig2c-mcdlag-predicts-order
+    agrees: true
+    outcome: reproduced
+    reason: T1 gives beta 0.994 and per-participant R2 0.763 to 0.771. T2 gives 1.014 and 0.778 to 0.784.
+      Both are within tolerance. It fails if R2 is 1 - SSE/SST from the random-intercept model (0.49).
+    response: No change; the failing reading was already stated.
+  - claim: corr-better-predictor-than-lag
+    agrees: true
+    outcome: partially_reproduced
+    reason: T2, CORR is higher with p < 0.05 in every R2 variant, but the differences (0.169 to 0.426)
+      exceed 0.158. T1, no significant difference. The 0.151 to 0.153 match comes only from exchanging
+      sequences 2 and 6, which is not an allowed reading.
+    response: Outcome unchanged. The text now says the exchange is not an allowed reading, and gives
+      the result with the constants refitted to the exchanged responses (0.036, p = 0.44, as the squared
+      correlation; 0.158, p = 0.0003, with a fit per participant).
+  - claim: table1-time-constants
+    agrees: true
+    outcome: partially_reproduced
+    reason: tauV > tauA in 13 of 13. The means are 98.7, 69.5 and 991 ms, so only tauA is within tolerance,
+      under both links (cell 21). 3 to 4 participants sit at the author's search bounds, so the means
+      of tauV and tauAV depend on those bounds, and the search is not fully converged (problem 4).
+    response: Outcome unchanged. Added a fit with much wider bounds, the log likelihood of each seed,
+      and the fit with sequences 2 and 6 exchanged. The notes say that the means depend on the bounds
+      and why seed 3 differs.
+  - claim: suppfig2-rt-faster-causality
+    agrees: true
+    outcome: reproduced
+    reason: CJ is faster by 0.111 s, p = 1e-31; over 13 means p = 0.012. The log-RT variant is not significant
+      (p = 0.19).
+    response: No change.
+  - claim: epochs-kept
+    agrees: true
+    outcome: reproduced
+    reason: 99.91% kept under both gradiometer units (tolerance 97.8 to 100). Peak-to-peak rejection
+      uses -200 to 1800 ms from the trigger, not from the first event (problem 9).
+    response: Outcome unchanged. Rejection now uses the window about the first event, which keeps 99.90%
+      and rejects 20 epochs in place of 18. All MEG results were run again with it. The count for the
+      trigger window is printed.
+  - claim: fig3a-task-cluster
+    agrees: true
+    outcome: partially_reproduced
+    reason: Left + cluster at 736 to 876 ms (p = 0.001) and right - cluster at 712 to 832 ms (p = 0.0007),
+      with the right polarity and sides. Neither covers 700 ms and no limit is within tolerance. Mean
+      absolute field on the right is larger in TOJ (26.0 against 24.0 fT), and the criterion requires
+      a larger absolute response in CJ, which should be stated with the outcome (problem 6).
+    response: Outcome unchanged. The result and the notes now say that the criterion's larger absolute
+      response holds on the left and fails on the right. Added the unisensory removal fitted in each
+      run apart, and variants without the participants whose blink removal is doubtful, which show that
+      the left cluster is fragile.
+  - claim: suppfig5-cluster-without-removal
+    agrees: true
+    outcome: partially_reproduced
+    reason: Both sides are significant (732 to 876 and 708 to 832 ms), but no limit matches in the base.
+    response: No change.
+  - claim: suppfig6-no-finger-effect
+    agrees: true
+    outcome: not_reproduced
+    reason: Finger p = 0.024 and task by finger p = 0.008, with 3 clusters each, stable over seeds (cell
+      40). Cells are averaged over trials without balancing sequences, so finger is confounded with
+      the stimulus, and only one of the two kinds of observation the criterion leaves open was run.
+      The outcome follows the base criterion, but it may not reflect a finger effect (problem 2).
+    response: Outcome kept. Added the trials per cell and sequence, the participant by sequence analysis
+      and cells with the sequences balanced. The early finger clusters and the interaction go with both,
+      but participant by sequence still gives a finger cluster at 1248 to 1284 ms, so both readings
+      of the criterion fail. The notes say that the early clusters cannot be taken as an effect of the
+      finger, and that it is not shown to explain the first task cluster. A question for the authors
+      was added to the findings.
+  - claim: fig3b-cluster-tracks-mcdcorr-causality
+    agrees: true
+    outcome: partially_reproduced
+    reason: Base beta = 1.82 fT, p = 0.049. None of 36 combinations is within 9.66 +- 4.03 with p <
+      0.05; 10 are positive with p < 0.05.
+    response: Outcome unchanged. With the corrected rejection window beta is 1.86 (p = 0.043) and 9
+      combinations are positive. The exchange of sequences 2 and 6 was added and does not bring beta
+      near the paper.
+  - claim: fig3b-no-mcdcorr-effect-order
+    agrees: true
+    outcome: reproduced
+    reason: Base beta = 0.37 fT, p = 0.64. 7 of 36 other combinations have p < 0.05, all with the signed
+      measure.
+    response: Outcome unchanged; the numbers are those of the new run.
+  - claim: fig3b-mcdcorr-by-task-interaction
+    agrees: true
+    outcome: not_reproduced
+    reason: Base p = 0.23; none of 36 combinations is significant.
+    response: Outcome unchanged; the numbers are those of the new run, and the exchange of sequences
+      2 and 6 was added.
+  - claim: cluster-no-mcdlag-effect
+    agrees: true
+    outcome: partially_reproduced
+    reason: CJ p = 0.50, but TOJ p = 0.012 (beta = -1.99).
+    response: Outcome unchanged; the numbers are those of the new run.
+  - claim: fig3c-activity-predicts-causal-report
+    agrees: true
+    outcome: reproduced
+    reason: Interaction p = 0.014; CJ coefficient +0.096, p = 0.0099. The full model beats the simpler
+      ones.
+    response: Outcome unchanged. Variants without the participants whose blink removal is doubtful were
+      added and agree.
+  - claim: fig3c-activity-not-predict-order-report
+    agrees: true
+    outcome: reproduced
+    reason: TOJ p = 0.052, which is borderline and far from the printed 0.90.
+    response: Outcome unchanged on the base (p = 0.051). The notes now say that the result turns (p
+      = 0.006) without the four participants whose blink removal is doubtful.
+  - claim: fig3d-cluster-sources
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other). Individual FreeSurfer and BEM reconstruction was not run. The data exist.
+      The source claims are not blocked by missing data; "not runnable" is a tooling and time limit.
+    response: Kept as blocked by not_runnable, because the protocol gives that reason to software that
+      cannot be installed in the locked environment, which is the case of FreeSurfer. The notes and
+      the notebook now say that the data are in the archive, list them, and say that a template brain
+      was not tried because it departs from the Methods. The disagreement on the reason is recorded
+      here.
+  - claim: suppfig4-late-cluster
+    agrees: true
+    outcome: not_reproduced
+    reason: Left 1648 to 1752 ms has its onset out of tolerance. Right 1600 to 1712 ms has its onset
+      in tolerance. Neither lasts to 1800 ms, and neither is joined to the first cluster. Only the variant
+      without the paper's 1 Hz high-pass matches (1480 and 1448 ms, to the end).
+    response: Outcome unchanged. The notes add that with a baseline the right cluster alone meets the
+      limits.
+  - claim: suppfig4-late-cluster-no-behavior-link
+    agrees: true
+    outcome: not_reproduced
+    reason: CJ p = 0.047, TOJ p = 0.009. In the variant without the high-pass, CJ p = 0.002.
+    response: Outcome unchanged; the numbers are those of the new run (CJ p = 0.0016, TOJ p = 0.010).
+  - claim: suppfig4-late-cluster-reaction-time
+    agrees: true
+    outcome: not_reproduced
+    reason: (a) p = 0.56, (b) p = 0.74, (c) p = 0.41. In the variant without the high-pass the sign
+      is opposite to the claim.
+    response: Outcome unchanged; the numbers are those of the new run.
+  - claim: suppfig4-late-cluster-sources
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other), as fig3d.
+    response: As for fig3d-cluster-sources.
+  - claim: fig4b-audio-localizer-mcda
+    agrees: true
+    outcome: partially_reproduced
+    reason: Bilateral cluster of 97 sensors, p = 0.0001. Rho is 0.261, 0.249 and 0.500 (cluster, all
+      sensors, best sensor) against 0.15. It does match the deposited fig4.csv (0.256).
+    response: Outcome unchanged. The notebook now states the base settings as assumptions, with a reason
+      for some of them (the rest were given after round 2). The match with the deposited scores is in
+      the notes.
+  - claim: fig4b-visual-localizer-mcdv
+    agrees: true
+    outcome: partially_reproduced
+    reason: Bilateral cluster of 99 sensors, p = 0.0001. Rho is 0.428, 0.415 and 0.729 against 0.11.
+      "Posterior" is not demonstrated (problem 7).
+    response: Outcome unchanged. The mean sensor position and the mean rho behind and in front of it
+      are printed, the maps mark the significant sensors, and the notes say that a posterior place is
+      not shown.
+  - claim: fig4b-causality-mcda
+    agrees: true
+    outcome: partially_reproduced
+    reason: Significant and bilateral; rho 0.193, 0.188 and 0.440 against 0.14 or 0.16. R3, R4, R5 and
+      T2, each varied alone, give a matching rho. The base settings are the author's choices and were
+      never stated as assumptions (problem 3).
+    response: Outcome unchanged. The notebook now states the base settings as assumptions, with a reason
+      for some of them (the rest were given after round 2), and the notes say that the choice decides
+      between partial and full reproduction.
+  - claim: fig4b-causality-mcdv
+    agrees: true
+    outcome: partially_reproduced
+    reason: Significant and bilateral; rho 0.384, 0.372 and 0.689 against 0.18. Penalty 100 would match
+      (0.170). "Posterior" is not demonstrated (problem 7).
+    response: Outcome unchanged. The notebook now states the base settings as assumptions, with a reason
+      for some of them (the rest were given after round 2), and the notes say that the choice decides
+      the outcome and that a posterior place is not shown.
+  - claim: fig4b-causality-mcdcorr
+    agrees: true
+    outcome: not_reproduced
+    reason: No significant positive cluster (p = 0.41); mean rho = -0.034. R3, T2 and penalties of 1
+      or more give only 5 to 9 sensors. The R8 "match" is an artefact (problem 1).
+    response: Outcome unchanged. The fault was confirmed and corrected. The fit on unscaled signals
+      now keeps 499 of 504 directions, agrees with a second solution that drops none, and gives the
+      base's result. The cluster of 92 sensors is gone and is no longer cited.
+  - claim: fig4b-causality-no-mcdlag
+    agrees: true
+    outcome: not_reproduced
+    reason: A positive cluster of 11 right frontal sensors, p = 0.0026, significant over all seeds.
+    response: Outcome unchanged. The notes add that there is none with lags of -100 to 400 ms.
+  - claim: fig4b-order-mcda
+    agrees: true
+    outcome: partially_reproduced
+    reason: Significant and bilateral; rho 0.186, 0.179 and 0.380 against 0.13. T2 and R4 would match.
+    response: Outcome unchanged. The notebook now states the base settings as assumptions, with a reason
+      for some of them (the rest were given after round 2), and the notes say that the choice decides
+      between partial and full reproduction.
+  - claim: fig4b-order-mcdv
+    agrees: true
+    outcome: partially_reproduced
+    reason: Significant and bilateral; rho 0.391, 0.383 and 0.684 against 0.16. Penalty 100 would match.
+      "Posterior" is not demonstrated (problem 7).
+    response: Outcome unchanged. The notebook now states the base settings as assumptions, with a reason
+      for some of them (the rest were given after round 2), and the notes say that the choice decides
+      the outcome and that a posterior place is not shown.
+  - claim: fig4b-order-mcdlag
+    agrees: true
+    outcome: not_reproduced
+    reason: Base cluster p = 0.11 (2 sensors), best rho 0.072. Significant frontal clusters appear in
+      other readings (lags 0 to 1000, penalties 1 and 100), with rho below tolerance.
+    response: Outcome unchanged. The notebook now states the base settings as assumptions, with a reason
+      for some of them (the rest were given after round 2).
+  - claim: fig4b-order-mcdcorr
+    agrees: true
+    outcome: not_reproduced
+    reason: Base p = 0.16 (2 sensors); mean rho = -0.032. The R8 result is the same artefact.
+    response: Outcome unchanged. The corrected fit on unscaled signals gives the base's result, and
+      the cluster of 91 sensors is no longer cited.
+  - claim: fig4c-unit-sources
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other), as fig3d.
+    response: As for fig3d-cluster-sources.
+  - claim: fig4c-mcdlag-no-source
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). No test is named, and no code is in the archive.
+    response: No change.
+  - claim: suppfig7-stable-across-halves
+    agrees: true
+    outcome: not_reproduced
+    reason: MCD_CORR is not significant in either half in either task. Scoring only within each half
+      is named in the claims file but was not run (problem 9).
+    response: Outcome unchanged on the base. Added the fit on the whole second scored in each half.
+      It gives MCD_CORR small clusters in both halves of temporal order blocks and none in causality
+      blocks, which would be partial, and the notes say so.
+  - claim: suppfig8-stable-ambiguous-stimuli
+    agrees: true
+    outcome: not_reproduced
+    reason: MCD_CORR is absent in both tasks, and MCD_LAG is present in CJ and absent in TOJ.
+    response: No change.
+  - claim: suppfig9-sensitivity
+    agrees: true
+    outcome: reproduced
+    reason: All 22 combinations above the line are significant in all five seeds. The analysis is circular,
+      uncorrected, and uses this attempt's narrower cluster.
+    response: Outcome unchanged; these limits were already stated.
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2, the full executed notebook with its conclusions, the record and the README; report
+    in transcripts/lerousseau-2022/verifier-2-report.md. Cell numbers count from 0 in the version reviewed.
+    The verifier found no misreading of the paper in the claims file that changes an outcome.
+  results:
+  - claim: judgments-weakly-correlated
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36 outcomes.
+    response: No change.
+  - claim: fig2b-mcdcorr-predicts-causality
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 36 outcomes. "with p far below 0.001 under every allowed reading" is contradicted.
+      Cell 26 prints p = 0.002 for refitted constants with random slopes, a variant the criterion names.
+      "eight readings are shown" is wrong too, as six R2 values are printed per set of time constants.
+    response: Both corrected. The p-values are given per model, and the deviation says six readings
+      per set.
+  - claim: fig2c-mcdlag-predicts-order
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36 outcomes. Not supported is that only R2 as 1 - SSE/SST averaged over
+      participants is lower. Under Table 1, R2 over all 78 is 0.728, just below the lower limit of 0.729.
+    response: The sentence now gives this value, and the deviation says six readings per set.
+  - claim: corr-better-predictor-than-lag
+    agrees: true
+    outcome: partially_reproduced
+    reason: What decides the outcome is the refitted time constants. Under Table 1's constants the difference
+      is not significant (stated).
+    response: No change.
+  - claim: table1-time-constants
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 36 outcomes. Wider bounds cannot have a worse optimum, so the worse totals
+      are failed searches. Seed 2 alone supplies the "10 of 13", the 77 ms and the 80 ms. Dependence
+      on the bounds is shown. The size of the range is partly non-convergence.
+    response: Added the best fit of each participant over all searches, and the searches that fall short
+      of it. The means are then 103.7, 73.3 and 3474 ms, with the visual constant longer in 13 of 13.
+      The text now says that only the audiovisual mean depends on the bounds and no longer cites the
+      ranges of failed searches.
+  - claim: suppfig2-rt-faster-causality
+    agrees: true
+    outcome: reproduced
+    reason: What decides the outcome is raw, not log, reaction times (stated).
+    response: No change.
+  - claim: epochs-kept
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36 outcomes.
+    response: No change.
+  - claim: fig3a-task-cluster
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 36 outcomes. The result omits that without the 1 Hz high-pass the left
+      cluster is marginal (p = 0.047) and the right is not significant (p = 0.063).
+    response: Added to the result and the notes.
+  - claim: suppfig5-cluster-without-removal
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 36 outcomes.
+    response: No change.
+  - claim: suppfig6-no-finger-effect
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 36 outcomes. The finger confound is resolved, and the outcome holds under
+      both readings. Not mentioned is that in the participant by sequence analysis the finger cluster
+      (1248 to 1284 ms) overlaps a task cluster at 1264 to 1312 ms. The round 1 response overstates
+      that the early clusters come from the sequences. The notes say only that they "cannot be taken
+      as an effect of the finger", which is the right wording.
+    response: The overlap is now stated, and the round 1 response is corrected to the wording of the
+      notes.
+  - claim: fig3b-cluster-tracks-mcdcorr-causality
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 36 outcomes. The slope of 1.88 (p = 0.041) with sequences 2 and 6 exchanged
+      holds for Table 1's constants. With constants fitted to the exchange it is 1.06, p = 0.26.
+    response: Both values are now given.
+  - claim: fig3b-no-mcdcorr-effect-order
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36 outcomes.
+    response: No change.
+  - claim: fig3b-mcdcorr-by-task-interaction
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 36 outcomes.
+    response: No change.
+  - claim: cluster-no-mcdlag-effect
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 36 outcomes.
+    response: No change.
+  - claim: fig3c-activity-predicts-causal-report
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36 outcomes. The sentence on an earlier version, not run here, is labelled
+      as not run, but the conclusion drawn from it cannot be checked.
+    response: The sentence is removed here and from the summary. Added variants without epochs of extreme
+      activity and on its logarithm, which agree with the outcome.
+  - claim: fig3c-activity-not-predict-order-report
+    agrees: true
+    outcome: reproduced
+    reason: What decides the outcome is the base p = 0.051, but 0.006 without the four doubtful participants
+      (stated).
+    response: Outcome unchanged, because the criterion judges absence on the paper's test alone. The
+      new check on extreme epochs shows one more dependence, now stated. Without the 19 trials over
+      5 SD p is 0.041, and on the logarithm of the activity 0.019.
+  - claim: fig3d-cluster-sources
+    agrees: true
+    outcome: blocked
+    reason: Agrees, including the three source claims blocked by not_runnable, "where I had written
+      'other'. The record now says the data exist and the limit is one of tools and time." The verifier
+      relies on the author's account of what that reason covers.
+    response: No change.
+  - claim: suppfig4-late-cluster
+    agrees: true
+    outcome: not_reproduced
+    reason: What decides the outcome is no baseline. With a baseline it would be partial. The notes
+      say the right side "alone meets the criterion" but do not say "partial".
+    response: The notes now say that it would be partial, and that without the high-pass it would be
+      full.
+  - claim: suppfig4-late-cluster-no-behavior-link
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 36 outcomes. The claim is sensitive to a few epochs. The CJ p-value moved
+      from 0.047 to 0.0016 with the new rejection window, which judges only 4 epochs differently. The
+      outcome holds through TOJ either way, but the response says only "the numbers are those of the
+      new run".
+    response: Added the analysis with the window counted from the trigger (0.047 and 0.009), the four
+      epochs, and variants without epochs of extreme activity and on its logarithm. The notes now state
+      the sensitivity.
+  - claim: suppfig4-late-cluster-reaction-time
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 36 outcomes.
+    response: No change.
+  - claim: suppfig4-late-cluster-sources
+    agrees: true
+    outcome: blocked
+    reason: Agrees, including the three source claims blocked by not_runnable, "where I had written
+      'other'. The record now says the data exist and the limit is one of tools and time." The verifier
+      relies on the author's account of what that reason covers.
+    response: No change.
+  - claim: fig4b-audio-localizer-mcda
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 36 outcomes.
+    response: No change.
+  - claim: fig4b-visual-localizer-mcdv
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 36 outcomes. The topography is resolved, except for the wording on the
+      posterior place.
+    response: The result now says that the cluster just meets the formal rule and that the map is not
+      convincing. The list of settings that meet the whole criterion now applies the rule for posterior.
+  - claim: fig4b-causality-mcda
+    agrees: true
+    outcome: partially_reproduced
+    reason: TRF base settings decide partial against full (stated).
+    response: No change of the result. The notebook now lists the settings that meet the whole criterion,
+      and gives the reasons that were missing for three base settings.
+  - claim: fig4b-causality-mcdv
+    agrees: true
+    outcome: partially_reproduced
+    reason: TRF base settings decide partial against full (stated). Two sentences sit badly together.
+      They say the settings decide between partial and full, and also that a posterior place is not
+      shown, which full reproduction needs. By the criterion's own rule the base clusters just qualify,
+      at y = -0.2 and -0.3 cm. The text should say the formal rule is met but the topography is not
+      convincing.
+    response: The result now says that the cluster just meets the formal rule and that the map is not
+      convincing. The list of settings that meet the whole criterion now applies the rule for posterior.
+  - claim: fig4b-causality-mcdcorr
+    agrees: true
+    outcome: not_reproduced
+    reason: TRF base settings decide not reproduced against partial. This is not stated. Its criterion
+      gives partially reproduced for any significant positive cluster with the wrong rho or place, and
+      other readings do this. The base outcome stands. The notes should say that the settings decide
+      between "not" and "partially".
+    response: Now stated, with the seven settings that give a significant cluster, which the notebook
+      lists. The notebook's explanation of the base settings says it too.
+  - claim: fig4b-causality-no-mcdlag
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 36 outcomes.
+    response: No change.
+  - claim: fig4b-order-mcda
+    agrees: true
+    outcome: partially_reproduced
+    reason: TRF base settings decide partial against full (stated).
+    response: As for fig4b-causality-mcda.
+  - claim: fig4b-order-mcdv
+    agrees: true
+    outcome: partially_reproduced
+    reason: TRF base settings decide partial against full (stated). Two sentences sit badly together.
+      They say the settings decide between partial and full, and also that a posterior place is not
+      shown, which full reproduction needs. By the criterion's own rule the base clusters just qualify,
+      at y = -0.2 and -0.3 cm. The text should say the formal rule is met but the topography is not
+      convincing.
+    response: The result now says that the cluster just meets the formal rule and that the map is not
+      convincing. The list of settings that meet the whole criterion now applies the rule for posterior.
+  - claim: fig4b-order-mcdlag
+    agrees: true
+    outcome: not_reproduced
+    reason: TRF base settings decide not reproduced against partial. This is not stated. Its criterion
+      gives partially reproduced for any significant positive cluster with the wrong rho or place, and
+      other readings do this. The base outcome stands. The notes should say that the settings decide
+      between "not" and "partially". Cell 98 also uses the wrong matching rule, as it asks for sensors
+      on both sides but the claim is one-sided and frontal. The printed "none" hides that penalty 10,000
+      gives rho = 0.109, within tolerance, in 9 right sensors. That cluster lies behind the centre,
+      so it would be partial. Some of the clusters called small are not small (34, 28 and 23 sensors).
+    response: The rule is corrected to a frontal cluster on either side. It also shows what the report
+      does not mention, that with zero at the trigger the whole criterion is met (9 right frontal sensors,
+      rho 0.109 at the best sensor). The notes state this and the size of every cluster. The outcome
+      is kept, because the Methods place time zero at the first event, so the trigger is a variant.
+  - claim: fig4b-order-mcdcorr
+    agrees: true
+    outcome: not_reproduced
+    reason: TRF base settings decide not reproduced against partial. This is not stated. Its criterion
+      gives partially reproduced for any significant positive cluster with the wrong rho or place, and
+      other readings do this. The base outcome stands. The notes should say that the settings decide
+      between "not" and "partially".
+    response: Now stated, with the nine settings that give a significant cluster, which the notebook
+      lists.
+  - claim: fig4c-unit-sources
+    agrees: true
+    outcome: blocked
+    reason: Agrees, including the three source claims blocked by not_runnable, "where I had written
+      'other'. The record now says the data exist and the limit is one of tools and time." The verifier
+      relies on the author's account of what that reason covers.
+    response: No change.
+  - claim: fig4c-mcdlag-no-source
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 36 outcomes.
+    response: No change.
+  - claim: suppfig7-stable-across-halves
+    agrees: true
+    outcome: not_reproduced
+    reason: What decides the outcome is fitting each half alone. The other reading gives partial (stated).
+    response: No change.
+  - claim: suppfig8-stable-ambiguous-stimuli
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 36 outcomes.
+    response: No change.
+  - claim: suppfig9-sensitivity
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36 outcomes.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: false
+    severity: major
+    reason: Partly shown. EOG063 is the most regular channel in 11 of 11 and ECG064 in nobody. That
+      EOG062 follows frontal sensors is weakly shown, and that trusting the types "leaves the blinks
+      in" is not shown, as no such run is printed. EOG062 is an eye channel by the finding's own account,
+      so a routine that searches both EOG channels would still use it. The cell does not print the type
+      of each channel. The heartbeat is visible in the trace of EOG063, so a user can notice it. It
+      does change a main preprocessing step. No versions are given.
+    response: Severity changed to major. The claim about blinks is removed and the evidence for EOG062
+      is stated as weak. The cell now prints the types, where the best sensors lie, and that version
+      1.0.0 has the same files. Versions are given.
+  - finding: 2
+    agrees: true
+    reason: Shown, and critical is right. A join by name fails silently and mixes two of six stimuli.
+      The numeric codes in both files give a way out, but nothing warns the user. The cell prints one
+      events file and CJ codes only, and its label says "events.tsv and README" though the README is
+      not read there. No versions are given.
+    response: Rating kept. The cell now reads all 130 events files and the README. The behavior file
+      is not in version 1.0.0, so the finding is given for 1.0.1.
+  - finding: 3
+    agrees: true
+    reason: Shown, and critical is right. Run-03 and run-05 have the same size and MD5, and the behavior
+      file has three TOJ blocks. Only the first three events are compared, so "the same events" is not
+      fully shown, and the 150 trials and the four MEG blocks are not printed there. The checksums match
+      in both 1.0.0 and 1.0.1, as stated. No fixed_in is given, which is correct.
+    response: Rating kept. The cell now compares the two events files in full and prints the trials
+      of every run.
