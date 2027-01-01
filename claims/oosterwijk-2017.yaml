@@ -1,0 +1,892 @@
+# Claims for Oosterwijk, Snoek, Rotteveel, Barrett & Scholte (2017), Social Cognitive and Affective
+# Neuroscience, tested on OpenNeuro ds002547 (SharedStates).
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-31, protocol as stated in docs/protocol.md.
+#
+# Text read: the article as served by PubMed Central (PMC5490677, JATS flattened to text), with Methods
+# and legends, and its supplement (nsx037_supp.docx), text, tables and figure images. No PDF was supplied,
+# and the images of the main figures were not. The numbers of Figure 3 are read from Supplementary Figure
+# 5, whose upper row shows the same precision matrices, and from the notebook that drew Figure 3 (its cells
+# are headed "Figure 3 (main text)"). Figures 1, 2, 4 and 5 were read through their legends and the text.
+# Quotes marked in `source` as Supplementary come from the docx; to check them, extract its text and give
+# it to tools/claims_check.py as a second text.
+#
+# Code read: github.com/lukassnoek/SharedStates at 8be60c7c (the analysis scripts, the notebooks with
+# their printed outputs, the voxel tables, the Presentation scripts) and github.com/lukassnoek/skbold,
+# branch SharedStates, at 8f791d72 (feature selection, voting, conversion of FEAT output), which the
+# README names for the main analyses. SharedStates also holds a draft of the article and an excerpt of its
+# Methods (two PDFs); they settle none of the details left open below. It holds no FEAT design file, no
+# preprocessing script
+# and no code for Supplementary Figure 2 (its notebook says that was an old MATLAB pipeline). The
+# dataset's data and files were not looked at. The notebooks print the authors' own results, including a
+# table of per-subject scores, and these were seen.
+#
+# Data the paper used: 22 Dutch students (14 female, mean age 21.48, SD 1.75), 3T fMRI (Philips Achieva,
+# TR 2 s, 3 mm voxels, 37 slices, 0.3 mm gap) and a T1. 13 subjects had two sessions about a week apart,
+# 9 had one. In each session, one run of the other-focused task (OF-task, 523 volumes) came before two runs
+# of the self-focused task (SF-task, 301 volumes each).
+# - SF-task: 60 sentences per run, 20 per class (action, interoception, situation), 6 s each (instruction
+#   in the supplement; SelfFocusedTask.sce), 2 s between trials, 12 null trials of 8 s. 120 trials in all.
+# - OF-task: 30 images, each shown under three cues, How (action), What (interoception) and Why
+#   (situation), 6 s each, 2 s between trials, blocks of six after a cue. 90 trials in all. The cue lasts
+#   4 s in OtherFocusedTask.sce. Null trials were inserted at random positions within the blocks. (The
+#   translated instruction says five images a block.)
+# - After each session subjects rated the percentage of trials they had executed successfully per class.
+# Sets. The optimization set is 13 sessions, one from each subject with two. The validation set is 20
+# sessions, the other session of those subjects plus the 9 further subjects, less two exclusions (one
+# incomplete protocol, one movement over 3 mm within runs). The Methods do not say which subjects were
+# excluded, but Supplementary Table 3 lists 13 validation subjects who were in the optimization set and 7
+# who were not, so both exclusions are among the nine tested once. Supplementary Table 3 gives each
+# validation subject's session and set membership; the table printed in check_session_confound.ipynb gives
+# the same rows under the labels sub002 to sub013, sub018, sub020 to sub025 and sub027. All Results are
+# from the validation set.
+#
+# SHARED METHOD (MVPA). Criteria say "the shared method" and name what they add.
+# 1. Preprocessing (Methods, Preprocessing and single-trial modeling): FSL 5.0, motion correction
+#    (MCFLIRT), slice timing correction, 5 mm isotropic smoothing; no low-pass filter and no ICA denoising
+#    (Supplementary Table 2).
+# 2. Patterns (same section): single-trial GLM in FEAT with a double gamma response, one regressor per
+#    trial; betas converted to t-values (the code divides each cope by the square root of its varcope);
+#    voxels inside a gray-matter mask. The code uses skbold's GrayMatter.nii.gz, moved to functional
+#    space, at values above 0. The OF-task cues are regressors of the single-trial model there, and their
+#    patterns are left out (remove_class "Cue"). Validation data stay in native
+#    functional space. The two SF runs are merged into 120 trials (transform_glm2mvpa.py).
+# 3. Each iteration (Methods, MVPA pipeline and Cross-validation scheme): draw at random 4 test trials per
+#    class from the SF data (train on the other 108) and 4 per class from the OF data. On the train set
+#    alone, standardize each voxel, then take the class means, their three pairwise differences, z-score
+#    each difference across voxels, take absolute values, average the three, and keep voxels above 2.3.
+#    Fit scikit-learn's SVC (linear, C = 1, one-vs-one, probability output). Apply the same scaling,
+#    voxels and classifier to the 12 SF test trials (self-analysis) and the 12 OF trials (cross-analysis).
+# 4. 100 000 iterations. Class probabilities are summed over iterations and each trial gets the class with
+#    the highest sum. One confusion matrix per subject and analysis. Precision is the count of correct
+#    trials over all trials predicted as that class; recall is over all trials of that class. A subject
+#    with no trial predicted as a class gets precision 0 (Figure 3 legend). Average over subjects.
+# 5. Permutation test (Methods, Statistical evaluation): the analysis repeated 1300 times per subject with
+#    shuffled class labels, matrices averaged over subjects; p for a diagonal cell is the proportion of
+#    permuted values above the observed one, so the test is one-sided. Chance is 1/3.
+#
+# Where the code differs from the Methods. The Methods decide; the code's choice is a variant to show.
+# - (V1) Order and scale of voxel selection. main.py selects voxels before standardizing, and
+#   MeanEuclidean(normalize=True) divides each class mean by that class's standard deviation over trials.
+# - (V2) Undefined precision in permutations. The code sets it to 0 in the observed matrices only. In the
+#   permuted ones it stays undefined, the subject average is then undefined, and that permutation counts
+#   as not above the observed value. Here it is 0 in both, as the Figure 3 legend says.
+# Where the Methods are silent and the code decides, the code is followed. A permutation run has 1000
+# iterations (permute_main_analysis.py), and labels are shuffled by shuffling the rows of the pattern
+# matrix after voxel selection, anew in each iteration, for training and for test trials
+# (ArrayPermuter). (V3) Because the Methods say only "randomly shuffled class labels", one shuffle of the
+# labels per permutation before the whole pipeline is shown as a variant.
+#
+# DETAILS LEFT OPEN by the text, the supplement and the code, with the readings used.
+# - (O1) High-pass filter of the time series. Never stated. Readings (a) FEAT's default, 100 s; (b) none.
+# - (O2) Confound regressors and temporal derivatives. Never stated. Readings (a) the design as the Methods
+#   word it, one double gamma regressor per trial or condition and nothing added but the OF-task cue (step
+#   2; whether the condition model had a cue regressor too is not stated); (b) with the six motion
+#   parameters; (c) with temporal derivatives. Prewhitening is not mentioned either; FEAT's own (FILM) is
+#   used, as the Methods name FEAT and report no change to it.
+# - (O3) How many tests the Bonferroni correction covers. Readings (a) the 3 diagonal cells of one matrix,
+#   threshold 0.05/3, which is the one consistent with the supplement calling p = 0.014 significant
+#   (Supplementary Figure 3); (b) the 6 diagonal cells of the self- and cross-analysis, 0.05/6. The paper
+#   does not say which; where a claim reports p < 0.001 both give the same answer.
+# - (O4) Voxel threshold of the univariate maps. Printed as "0.005 ( z = 2.7)", but a one-sided p of 0.005
+#   is z = 2.58, and the conjunction script uses 2.6. Readings (a) z = 2.7; (b) z = 2.58.
+# - (O5) How the two SF runs of a subject are combined before the group level. Not stated. Standard FSL
+#   practice, a fixed-effects average over runs, is used and is an assumption.
+# - (O6) Registration to standard space in the group analysis. FNIRT is named for the optimization data
+#   only; the code applies a linear transform (example_func2standard.mat) to the weight maps. Readings
+#   (a) FNIRT, (b) linear.
+# How these readings decide an outcome (docs/protocol.md, Reader, step 3). They are open details of the
+# method, not two ways to read a reported number, so a match under one reading is not enough. Each reading
+# is run, and the outcome is the one they all give. When they differ, the author adopts the reading the
+# paper best supports, as an assumption, and shows the others.
+# The number of iterations and of permutations sets only the Monte Carlo error. If fewer are run, that is
+# a deviation, and the error is to be given.
+#
+# Univariate claims. Shared method (Methods, Univariate analysis): validation set, same preprocessing, one
+# regressor per condition, contrasts between classes within each task, group level with FLAME1, cluster
+# correction with the voxel threshold of O4 and a cluster threshold of 0.05. A region is called present
+# when a mask of the Harvard-Oxford atlas at 20% holds at least 20 significant voxels, in either
+# hemisphere unless the claim names one; this is the rule by which the authors' voxel tables list regions
+# (Supplementary Materials, General note tables with voxel-coordinates). Names map as follows. MFG middle
+# frontal gyrus (the tables print "Medial frontal gyrus"); SFG superior frontal gyrus; IFG either inferior
+# frontal part; AG angular; SMG supramarginal, either part; lOC lateral occipital cortex, either part; SPL
+# superior parietal lobule; SMA supplementary motor cortex; ACC and PCC anterior and posterior cingulate;
+# OFC orbitofrontal; fusiform gyrus any fusiform label. mPFC has no label of that name. It is read as
+# frontal medial cortex or paracingulate gyrus, the medial prefrontal labels the tables list.
+# The paper gives no rule for calling a list of regions replicated. The registry's rule is reproduced when
+# every named region is present, partially reproduced when at least half are, not reproduced otherwise.
+# The number present among the regions not named is reported, so that a map that is significant
+# everywhere can be recognized.
+#
+# Places where the paper disagrees with itself or its code (for the author's findings, not criteria).
+# - Supplementary Figure 1 prints F(2, 17) for a one-way ANOVA of 20 subjects by 3 classes; the notebook
+#   computes scipy's f_oneway, whose error df is 57, and prints p = 0.363 where the paper has 0.38
+#   (0.38 is the p of F = 1.03 at the printed df of 2 and 17).
+# - Supplementary Figure 6 text has p = .86, the image p = 0.869.
+# - Supplementary Figure 8 says all scores but interoception in the cross-analysis have p < 0.001. The
+#   notebook prints p = 0.098 for action recall in the cross-analysis, 0.004 for action recall and 0.001
+#   for interoception precision in the self-analysis, 0.002 for situation precision in the cross-analysis,
+#   and 0.000 for interoception precision in the cross-analysis.
+# - Supplementary Figure 7 says the other-to-self classifier was trained on 90 trials and the self-to-other
+#   one on 120. The Methods and the code leave out 12 test trials in each iteration, so 78 and 108.
+# - permute_other_self_analysis.py, as deposited, fits on the self data, the same direction as the main
+#   analysis, so it does not show how the other-to-self permutations were made. other_self_decoding.py is
+#   set to 10 iterations, while the notebook that reads its results says 100,000.
+# - Supplementary Figure 2 says 5000 iterations, the Methods 1000.
+# Words such as reproduced and partially reproduced, and cut-offs said to be the registry's, are not from
+# the paper.
+schema_version: 2
+paper: doi:10.1093/scan/nsx037
+claims:
+- id: fig3-self-above-chance
+  statement: Imagined self-focused actions, interoceptive sensations and situations can each be decoded above
+    chance from single-trial whole-brain voxel patterns of the self-focused task.
+  source: Results, Multi-voxel pattern analysis, paragraph 1; Figure 3, left diagram
+  quote: The analyses of the SF-task demonstrated that voxel patterns reflecting imagined self-focused actions,
+    interoceptive sensations and situations associated with emotion could be decoded accurately for each individual
+    class (all P < 0.001, see Figure 3 )
+  statistics:
+  - about: precision of each of the three classes against chance
+    test: permutation test, 1300 permutations
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+    n: 20 subjects (validation set)
+  criterion: The shared method, self-analysis, precision, permutation test. Reproduced when all three classes
+    have p below the Bonferroni threshold (O3); partially reproduced when one or two have; not reproduced
+    when none has. Whether each p is below 0.001, as printed, is reported. Run under the readings of O1 and
+    O2; V1 to V3 are variants.
+- id: fig3-self-precision-values
+  statement: In the self-analysis the mean precision is 0.55 for action, 0.55 for interoception and 0.67 for
+    situation.
+  source: Figure 3, left diagram; the same matrix in Supplementary Figure 5, upper left (numbers in the image
+    only)
+  quote: Confusion matrices for the self- (left diagram) and cross-analysis (right diagram). Values indicate
+    precision-scores, representing the proportion of true positives given all predictions for a certain class
+  expected:
+  - quantity: mean precision in the self-analysis, action
+    value: 0.55
+    tolerance: 0.055
+  - quantity: mean precision in the self-analysis, interoception
+    value: 0.55
+    tolerance: 0.055
+  - quantity: mean precision in the self-analysis, situation
+    value: 0.67
+    tolerance: 0.067
+  criterion: The shared method, self-analysis, mean precision over the 20 validation subjects. Reproduced when
+    all three values are within tolerance; partially reproduced when one or two are. Run under the readings of
+    O1 and O2. Whether situation has the highest precision is reported. The tolerance is 10% of each value, as
+    the figure gives no uncertainty.
+- id: fig3-cross-above-chance
+  statement: A classifier trained on the self-focused task decodes above chance whether subjects focused on
+    the actions, interoceptive sensations or situations of other people in the other-focused task.
+  source: Results, Multi-voxel pattern analysis, paragraph 1; Figure 3, right diagram
+  quote: when we generalized the classifier based on the SF-task to the data from the OF-task (i.e. cross-analysis),
+    we found that neural representations of emotional actions, interoceptive sensations and situations of
+    others could also be reliably decoded above chance (all P < 0.001; see Figure 3 )
+  statistics:
+  - about: precision of each of the three classes against chance
+    test: permutation test, 1300 permutations
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+    n: 20 subjects (validation set)
+  criterion: The shared method, cross-analysis, precision, permutation test. Reproduced when all three classes
+    have p below the Bonferroni threshold (O3); partially reproduced when one or two have; not reproduced
+    when none has. Whether each p is below 0.001, as printed, is reported, with the number of subjects who
+    have no trial predicted as a class. Run under the readings of O1 and O2; V1 to V3 are variants, and V2
+    matters most here because classes that are never predicted occur in this analysis.
+- id: fig3-cross-precision-values
+  statement: In the cross-analysis the mean precision is 0.45 for action, 0.44 for interoception and 0.44
+    for situation.
+  source: Figure 3, right diagram; the same matrix in Supplementary Figure 5, upper right (numbers in the
+    image only)
+  quote: Confusion matrices for the self- (left diagram) and cross-analysis (right diagram). Values indicate
+    precision-scores, representing the proportion of true positives given all predictions for a certain class
+  expected:
+  - quantity: mean precision in the cross-analysis, action
+    value: 0.45
+    tolerance: 0.045
+  - quantity: mean precision in the cross-analysis, interoception
+    value: 0.44
+    tolerance: 0.044
+  - quantity: mean precision in the cross-analysis, situation
+    value: 0.44
+    tolerance: 0.044
+  criterion: The shared method, cross-analysis, mean precision over the 20 validation subjects, with precision
+    0 for a subject with no trial predicted as the class (Figure 3 legend). Reproduced when all three values
+    are within tolerance; partially reproduced when one or two are. Run under the readings of O1 and O2. The
+    tolerance is 10% of each value, as the figure gives no uncertainty.
+- id: figs5-self-recall
+  statement: In the self-analysis all three classes are also decoded above chance when scored as recall (0.54
+    action, 0.55 interoception, 0.67 situation), close to their precision.
+  source: Supplementary Figure 5, legend and lower left matrix
+  quote: In the self-analysis, all classes were decoded significantly above chance for both precision and
+    recall (all p < 0.001)
+  expected:
+  - quantity: mean recall in the self-analysis, action
+    value: 0.54
+    tolerance: 0.054
+  - quantity: mean recall in the self-analysis, interoception
+    value: 0.55
+    tolerance: 0.055
+  - quantity: mean recall in the self-analysis, situation
+    value: 0.67
+    tolerance: 0.067
+  statistics:
+  - about: recall of each of the three classes against chance
+    test: permutation test, 1300 permutations
+    p: 0.001
+    p_relation: <
+    n: 20 subjects (validation set)
+  criterion: The shared method, self-analysis, recall, permutation test on recall (Supplementary Figure 5
+    legend). Reproduced when all three classes have p below the Bonferroni threshold (O3) and all three values
+    are within tolerance; partially reproduced when only one of the two parts holds, or significance holds
+    for one or two classes. The difference between precision and recall per class is reported.
+- id: figs5-cross-recall-action-situation
+  statement: Scored as recall, action (0.40) and situation (0.72) are decoded above chance in the
+    cross-analysis.
+  source: Supplementary Figure 5, legend and lower right matrix
+  quote: for recall both action and situation were decoded significantly above chance (p = 0.0013 and p <
+    0.001, respectively), while interoception was decoded below chance
+  expected:
+  - quantity: mean recall in the cross-analysis, action
+    value: 0.4
+    tolerance: 0.04
+  - quantity: mean recall in the cross-analysis, situation
+    value: 0.72
+    tolerance: 0.072
+  statistics:
+  - about: recall, action
+    test: permutation test, 1300 permutations
+    p: 0.0013
+    n: 20 subjects (validation set)
+  - about: recall, situation
+    test: permutation test, 1300 permutations
+    p: 0.001
+    p_relation: <
+    n: 20 subjects (validation set)
+  criterion: The shared method, cross-analysis, recall, permutation test on recall (Supplementary Figure 5
+    legend). Reproduced when both classes have p below the Bonferroni threshold (O3) and both values are within
+    tolerance; partially reproduced when only one of the two parts holds, or only one class is significant.
+- id: figs5-cross-interoception-rarely-predicted
+  statement: In the cross-analysis trials are seldom classified as interoception. Its recall is 0.14, below
+    chance, while its precision is 0.44, and situation is predicted too often, taking 59% of the interoception
+    trials.
+  source: Supplementary Figure 5, legend (paragraph 2) and right matrices; Discussion, paragraph 2
+  quote: For the interoception class, the relatively high precision score (44%) compared to its recall score
+    (14%) suggests that trials are very infrequently classified as interoception, but when they are, it is
+    (relatively) often correct ... situation is strongly over-classified, which is especially clear in the
+    lower-right confusion matrix, which indicates that 59% of the interoception-trials are misclassified as
+    situation-trials
+  expected:
+  - quantity: mean recall in the cross-analysis, interoception
+    value: 0.14
+    tolerance: 0.014
+  - quantity: mean proportion of interoception trials classified as situation in the cross-analysis
+    value: 0.59
+    tolerance: 0.059
+  criterion: The shared method, cross-analysis. Reproduced when the two expected values are within tolerance,
+    interoception is the class predicted least often and situation the one predicted most often over all
+    subjects, and the recall of interoception is below 1/3; partially reproduced when the order of the
+    predicted counts and the recall below 1/3 hold and a value is outside tolerance. The paper gives no test
+    for "below chance"; the place of the recall in its permutation distribution is reported.
+- id: figs6-self-cross-uncorrelated
+  statement: Across subjects, precision in the self-analysis is not correlated with precision in the
+    cross-analysis (r = -0.04).
+  source: Supplementary Figure 6A
+  quote: There is no significant correlation between precision-scores on the self-analysis and the corresponding
+    scores on the cross-analysis, r = -0.04, p = .86, implying that classification scores in the self-analysis
+    is not predictive of scores in the cross-analysis
+  statistics:
+  - test: Pearson correlation
+    statistic: r = -0.04
+    p: 0.86
+    n: 20 subjects (validation set)
+  criterion: A claim of absence. The shared method; per subject the mean of the three class precisions in
+    each analysis (Supplementary Figure 6 legend); Pearson correlation over the 20 subjects, two-sided (pearsonr
+    in statistics_main_analysis.ipynb), at 0.05. The paper names no other threshold. Reproduced when p is
+    0.05 or more, not reproduced when it is below. The value of r and its 95% interval are given either way,
+    next to the printed -0.04.
+- id: figs6-cross-scores-two-groups
+  statement: Mean precision in the cross-analysis varies between subjects in what looks like two groups, one
+    around chance and one clearly above, while scores in the self-analysis look normally distributed.
+  source: Supplementary Figure 6B and 6C, legend; Supplementary Table 3, note
+  quote: The distribution of precision-scores in the cross-analysis, on the other hand, appears to be bimodal,
+    with one group of subjects having scores around chance level (0.333) while another group of subjects clearly
+    scores above chance level
+  criterion: The paper judges this by eye and names no test. The one cut it gives is in the note to
+    Supplementary Table 3, where some subjects are relatively high (above 0.45) and others at chance level or
+    lower. Per-subject mean precision by the shared method. In that table 11 of 20 subjects are above 0.45 and
+    5 are at or below 0.333. Reproduced when at least 5 subjects are above 0.45 and at least 3 at or below
+    0.333 in the cross-analysis, and no subject is at or below 0.333 in the self-analysis; partially
+    reproduced when both groups exist with fewer subjects. These minimum counts are the registry's. The
+    histogram with six bins (the notebook) is shown. As a variant with no basis in the paper, Hartigan's dip
+    test is given for both distributions.
+- id: tables3-all-subjects-above-chance-self
+  statement: In the self-focused task every subject has a mean classification score well above chance (lowest
+    0.415).
+  source: Supplementary Table 3, column Self-analysis precision, and its note
+  quote: In the SF-task all subjects demonstrated a mean classification score well above .33 (i.e., score
+    associated with chance)
+  criterion: The shared method, self-analysis, mean of the three class precisions per subject. "Well above"
+    is not defined and no per-subject test is reported. Reproduced when every subject scores above 0.374,
+    the lowest printed score (0.415) less 10%; partially reproduced when every subject is above 0.333. Each
+    subject's own permutation p is reported.
+- id: tables3-no-session-effect
+  statement: Cross-analysis scores do not differ between subjects whose validation session was their first
+    and those for whom it was their second.
+  source: Supplementary Table 3, note
+  quote: there is no significant difference between the OF classification scores for subjects who participated
+    in the experiment for the first or second time (“Session” column in table; t(18) = 1.73, p = 0.10)
+  statistics:
+  - test: independent t-test
+    statistic: t(18) = 1.73
+    p: 0.1
+    n: 14 subjects in session 1, 6 in session 2
+  criterion: A claim of absence. Per-subject mean precision in the cross-analysis by the shared method;
+    two-sided independent t-test with equal variances (ttest_ind in check_session_confound.ipynb, df 18),
+    session 1 (14 subjects in Supplementary Table 3) against session 2 (6 subjects), at 0.05. Reproduced when
+    p is 0.05 or more, not reproduced when it is below. The difference in means and its 95% interval are given
+    either way.
+- id: tables3-no-optimization-set-effect
+  statement: Cross-analysis scores do not differ between subjects who were also part of the optimization set
+    and those who were not.
+  source: Supplementary Table 3, note
+  quote: nor for subjects who were or were not part of the optimization-set (“Part of optimization-set?” column
+    in table; t(18) = -.95, p = 0.35), suggesting that inclusion in the optimization-set or session ordering
+    is not a confound in the analyses
+  statistics:
+  - test: independent t-test
+    statistic: t(18) = -.95
+    p: 0.35
+    n: 13 subjects in the optimization set, 7 not
+  criterion: A claim of absence. Per-subject mean precision in the cross-analysis by the shared method;
+    two-sided independent t-test with equal variances (df 18), the 13 subjects marked y in Supplementary Table
+    3 against the 7 marked n, at 0.05. Reproduced when p is 0.05 or more, not reproduced when it is below. The
+    difference in means and its 95% interval are given either way. The notebook splits 12 against 8 (it takes
+    sub018 as not in the set) and prints t = 1.60, p = 0.127; that split is a variant.
+- id: figs7-other-to-self-precision
+  statement: A classifier trained on the other-focused task decodes all three classes above chance in the
+    self-focused task when scored as precision (0.41 action, 0.37 interoception, 0.49 situation).
+  source: Supplementary Figure 7, left matrix and legend
+  quote: Similar to the self-to-other analysis, the precision-scores for all classes in the other-to-self
+    analysis were significant, p(action) < 0.001, p(interoception) = 0.008, p(situation) < 0.001
+  expected:
+  - quantity: mean precision in the other-to-self analysis, action
+    value: 0.41
+    tolerance: 0.041
+  - quantity: mean precision in the other-to-self analysis, interoception
+    value: 0.37
+    tolerance: 0.037
+  - quantity: mean precision in the other-to-self analysis, situation
+    value: 0.49
+    tolerance: 0.049
+  statistics:
+  - about: precision, action
+    test: permutation test, 1000 permutations
+    p: 0.001
+    p_relation: <
+    n: 20 subjects (validation set)
+  - about: precision, interoception
+    test: permutation test, 1000 permutations
+    p: 0.008
+    n: 20 subjects (validation set)
+  - about: precision, situation
+    test: permutation test, 1000 permutations
+    p: 0.001
+    p_relation: <
+    n: 20 subjects (validation set)
+  criterion: The shared method with the roles of the tasks exchanged (Supplementary Figure 7 legend, "exactly
+    the same"). In each iteration the classifier is fitted on the OF trials left after drawing 4 test trials
+    per class (78 of 90) and applied to 12 SF trials (other_self_decoding.py). The legend counts 90 training
+    trials, the whole OF set, as it counts 120 for the self-to-other classifier, which the Methods train on
+    108; fitting on all 90 is a variant. The permutation test has 1000 permutations (legend). Reproduced when
+    all three classes have p below the Bonferroni threshold (O3) and all three values are within tolerance;
+    partially reproduced when only one of the two parts holds, or one or two classes are significant. The
+    notebook pools counts over subjects before computing the permuted precision, where the Methods average
+    over subjects; the Methods are followed and pooling is a variant.
+- id: figs7-other-to-self-recall
+  statement: Scored as recall, the other-to-self analysis decodes action (0.39) and interoception (0.41) above
+    chance but not situation (0.36).
+  source: Supplementary Figure 7, right matrix and legend
+  quote: For recall, classification scores for action and interoception were significant (both p < 0.001),
+    but not significant for situation (p = 0.062)
+  expected:
+  - quantity: mean recall in the other-to-self analysis, action
+    value: 0.39
+    tolerance: 0.039
+  - quantity: mean recall in the other-to-self analysis, interoception
+    value: 0.41
+    tolerance: 0.041
+  - quantity: mean recall in the other-to-self analysis, situation
+    value: 0.36
+    tolerance: 0.036
+  statistics:
+  - about: recall, action and interoception, each
+    test: permutation test, 1000 permutations
+    p: 0.001
+    p_relation: <
+    n: 20 subjects (validation set)
+  - about: recall, situation
+    test: permutation test, 1000 permutations
+    p: 0.062
+    n: 20 subjects (validation set)
+  depends_on:
+  - figs7-other-to-self-precision
+  criterion: The shared method with the roles of the tasks exchanged (Supplementary Figure 7 legend, "exactly
+    the same"). In each iteration the classifier is fitted on the OF trials left after drawing 4 test trials
+    per class (78 of 90) and applied to 12 SF trials (other_self_decoding.py). The legend counts 90 training
+    trials, the whole OF set, as it counts 120 for the self-to-other classifier, which the Methods train on
+    108; fitting on all 90 is a variant. The permutation test has 1000 permutations (legend). Reproduced when
+    action and interoception have p below the Bonferroni threshold (O3), situation does not, and all three
+    values are within tolerance; partially reproduced when action and interoception are significant and
+    another part fails, or when only one of them is significant. Pooling counts over subjects in the
+    permutations, as the notebook does, is a variant.
+- id: figs8-condition-average-self
+  statement: Decoding condition-average patterns across subjects also classifies all three self-focused classes
+    above chance, in precision and in recall.
+  source: Supplementary Figure 8, left panels and legend (values as printed in statistics_conditionaverage_mvpa.ipynb,
+    as the figure shows bars without numbers)
+  quote: Apart from interoception in the cross-analysis (both precision and recall), all scores were significant
+    (p < 0.001) in a permutation test with 1000 permutations
+  expected:
+  - quantity: fold-average precision, self-analysis, action
+    value: 0.695
+    tolerance: 0.131
+  - quantity: fold-average precision, self-analysis, interoception
+    value: 0.628
+    tolerance: 0.128
+  - quantity: fold-average precision, self-analysis, situation
+    value: 0.835
+    tolerance: 0.119
+  - quantity: fold-average recall, self-analysis, action
+    value: 0.575
+    tolerance: 0.170
+  - quantity: fold-average recall, self-analysis, interoception
+    value: 0.575
+    tolerance: 0.139
+  - quantity: fold-average recall, self-analysis, situation
+    value: 0.775
+    tolerance: 0.108
+  statistics:
+  - about: precision and recall of each class in the self-analysis
+    test: permutation test, 1000 permutations
+    p: 0.001
+    p_relation: <
+    n: 120 samples from 20 subjects
+  criterion: Condition-average decoding between subjects (Supplementary Figure 8 legend). One regressor per
+    condition, t-value patterns in standard space (MNI152, 2 mm) within the gray-matter mask
+    (make_conditionaverage_mvpa.py), 120 SF samples (3 conditions, 2 runs, 20 subjects) and 60 OF samples;
+    standardization, voxel selection at 2.3 and a linear SVC with C = 1 as in the shared method; stratified
+    10-fold cross-validation without bagging; 1000 permutations with rows shuffled after voxel selection
+    (code). The legend does not say how samples are assigned to folds. The code splits each class in file
+    order without shuffling (StratifiedKFold in conditionwise_mvpa.py, on the sorted directories of
+    make_conditionaverage_mvpa.py), so each fold holds both runs of two subjects, and this is followed; the
+    permutations shuffle the folds. Shuffled folds for the observed scores are a variant. The figure shows the
+    mean over folds, with an undefined precision set to 0, while the notebook's p-values use counts summed
+    over folds; the legend does not say which was tested, so both are run as readings. The correction for
+    multiple tests is not mentioned; 0.05/3 per matrix (O3) is used and the uncorrected result shown.
+    Reproduced when all six scores (three classes, precision and recall) are significant and at least four of
+    the six expected values are within tolerance; partially reproduced when all six are significant and fewer
+    values match, or when three to five are significant. The minimum of four is the registry's, as each value
+    rests on 40 samples per class. Tolerances are the half-widths of the 95% intervals drawn in the figure,
+    computed as 1.96 times the notebook's standard deviation over folds, divided by the square root of 10.
+- id: figs8-condition-average-cross
+  statement: Condition-average decoding from the self-focused to the other-focused task classifies action
+    and situation above chance across subjects, in precision and in recall, but not interoception.
+  source: Supplementary Figure 8, right panels and legend (values as printed in statistics_conditionaverage_mvpa.ipynb,
+    as the figure shows bars without numbers)
+  quote: Apart from interoception in the cross-analysis (both precision and recall), all scores were significant
+    (p < 0.001) in a permutation test with 1000 permutations
+  expected:
+  - quantity: fold-average precision, cross-analysis, action
+    value: 0.582
+    tolerance: 0.029
+  - quantity: fold-average precision, cross-analysis, interoception
+    value: 0.35
+    tolerance: 0.279
+  - quantity: fold-average precision, cross-analysis, situation
+    value: 0.422
+    tolerance: 0.025
+  - quantity: fold-average recall, cross-analysis, action
+    value: 0.475
+    tolerance: 0.076
+  - quantity: fold-average recall, cross-analysis, interoception
+    value: 0.02
+    tolerance: 0.015
+  - quantity: fold-average recall, cross-analysis, situation
+    value: 0.895
+    tolerance: 0.022
+  statistics:
+  - about: precision and recall of action and situation in the cross-analysis
+    test: permutation test, 1000 permutations
+    p: 0.001
+    p_relation: <
+    n: 60 OF samples from 20 subjects
+  criterion: Condition-average decoding between subjects (Supplementary Figure 8 legend). One regressor per
+    condition, t-value patterns in standard space (MNI152, 2 mm) within the gray-matter mask
+    (make_conditionaverage_mvpa.py), 120 SF samples (3 conditions, 2 runs, 20 subjects) and 60 OF samples;
+    standardization, voxel selection at 2.3 and a linear SVC with C = 1 as in the shared method; stratified
+    10-fold cross-validation without bagging; 1000 permutations with rows shuffled after voxel selection
+    (code). The legend does not say how samples are assigned to folds. The code splits each class in file
+    order without shuffling (StratifiedKFold in conditionwise_mvpa.py, on the sorted directories of
+    make_conditionaverage_mvpa.py), so each fold holds both runs of two subjects, and this is followed; the
+    permutations shuffle the folds. Shuffled folds for the observed scores are a variant. In the
+    cross-analysis the classifier of each fold, fitted on 90% of the SF samples, predicts all 60 OF samples
+    (conditionwise_mvpa_cross.py, there set up for the opposite direction). The figure shows the mean over
+    folds, with an undefined precision set to 0, while the notebook's p-values use counts summed over folds;
+    the legend does not say which was tested, so both are run as readings. The correction for multiple tests
+    is as in figs8-condition-average-self. Reproduced when the four scores of action and situation are
+    significant and the two of interoception are not; partially reproduced when action and situation are both
+    significant in at least one of the two metrics and another part fails. The expected values are reported
+    against the result and a mismatch lowers reproduced to partially reproduced when more than two of the six
+    miss. Tolerances are set as in figs8-condition-average-self.
+- id: figs3-optimization-self
+  statement: In the optimization set all three self-focused classes are decoded above chance (precision 0.53
+    action, 0.54 interoception, 0.61 situation).
+  source: Supplementary Figure 3, left matrix and legend
+  quote: For the diagonal of the self-analysis confusion matrix, all values were significantly above chance-level,
+    all p < 0.0001
+  expected:
+  - quantity: mean precision, optimization set, self-analysis, action
+    value: 0.53
+    tolerance: 0.053
+  - quantity: mean precision, optimization set, self-analysis, interoception
+    value: 0.54
+    tolerance: 0.054
+  - quantity: mean precision, optimization set, self-analysis, situation
+    value: 0.61
+    tolerance: 0.061
+  statistics:
+  - about: precision of each class
+    test: one-sample t-test against 0.333, df 12
+    p: 0.0001
+    p_relation: <
+    corrected: Bonferroni-corrected threshold
+    n: 13 sessions of 13 subjects (optimization set)
+  criterion: The shared method on the 13 optimization sessions, with patterns in standard space (MNI152, 2 mm;
+    Methods, Preprocessing and single-trial modeling; the code reads native space, a variant). No permutation
+    test was run on this set. Per class, a one-sample t-test of the subjects' precision against 0.333, df 12,
+    two-sided (statistics_main_analysis.ipynb), Bonferroni-corrected from 0.05 (0.05/3 for the diagonal, O3).
+    Reproduced when all three classes are significantly above chance and all three values are within
+    tolerance; partially reproduced when only one of the two parts holds, or one or two classes are
+    significant.
+- id: figs3-optimization-cross
+  statement: In the optimization set the cross-analysis decodes action (0.43) and situation (0.44) above chance,
+    while interoception is at chance level (0.33), unlike in the validation set.
+  source: Supplementary Figure 3, right matrix and legend; Discussion, paragraph 2
+  quote: both the action (43% correct) and situation (44% correct) classes scored significantly above chance,
+    p = 0.014 and p = 0.0007 respectively. Interoception was classified at chance level, p = 0.99, which stands
+    in contrast with the results in the validation-set
+  expected:
+  - quantity: mean precision, optimization set, cross-analysis, action
+    value: 0.43
+    tolerance: 0.043
+  - quantity: mean precision, optimization set, cross-analysis, interoception
+    value: 0.33
+    tolerance: 0.033
+  - quantity: mean precision, optimization set, cross-analysis, situation
+    value: 0.44
+    tolerance: 0.044
+  statistics:
+  - about: precision, action
+    test: one-sample t-test against 0.333, df 12
+    p: 0.014
+    corrected: Bonferroni-corrected threshold
+    n: 13 sessions of 13 subjects (optimization set)
+  - about: precision, interoception
+    test: one-sample t-test against 0.333, df 12
+    p: 0.99
+    corrected: Bonferroni-corrected threshold
+    n: 13 sessions of 13 subjects (optimization set)
+  - about: precision, situation
+    test: one-sample t-test against 0.333, df 12
+    p: 0.0007
+    corrected: Bonferroni-corrected threshold
+    n: 13 sessions of 13 subjects (optimization set)
+  criterion: The shared method on the 13 optimization sessions, with patterns in standard space (MNI152, 2 mm;
+    Methods, Preprocessing and single-trial modeling; the code reads native space, a variant). No permutation
+    test was run on this set. Per class, a one-sample t-test of the subjects' precision against 0.333, df 12,
+    two-sided (statistics_main_analysis.ipynb), Bonferroni-corrected from 0.05 (0.05/3 for the diagonal, O3).
+    Reproduced when action and situation are significantly above chance, interoception is not, and the three
+    values are within tolerance; partially reproduced when action and situation are significant and another
+    part fails, or when one of them is significant and interoception is not.
+- id: figs2-optimal-parameters
+  statement: In the optimization set, averaged over the self- and cross-analysis, 5 mm smoothing with a voxel
+    selection threshold of 2.25 gives the best results. In the steps that follow, no low-pass filter, four
+    test trials per class and no ICA denoising do.
+  source: Supplementary Table 2, note; Supplementary Figure 2A to 2D
+  quote: On average, across the self- and cross-analysis, a 5 mm smoothing kernel yielded the best results
+    in combination with a feature selection threshold of 2.25 ... establishing no low-pass filter as the optimal
+    choice ... Four trials yielded the best results ... Not performing ICA yielded the best results
+  criterion: The shared method on the 13 optimization sessions, with the options of Supplementary Table 2
+    varied one after the other in the order of its note. Smoothing (0, 2, 5, 10 mm) by threshold (1.5 to 3 in
+    steps of 0.25), then a 2 s low-pass filter or none, then 1 to 5 test trials per class, then MELODIC and
+    FIX or not. Performance is the precision averaged over classes and subjects (Supplementary Figure 2
+    legend) and over the two analyses; the note states that last average for the first step only, and using it
+    for the others is an assumption. The iterations are 1000 in the Methods and 5000 in the Supplementary
+    Figure 2 legend; either will do. The number of test trials and the values of the other options during the
+    first step are not stated, and are taken as the final ones (4 trials, no filter, no ICA), an assumption.
+    The training of FIX is not described. Reproduced when all four steps select the paper's option; partially
+    reproduced when two or three do, or when 5 mm is the best kernel with another threshold. No test is
+    reported, so the margin of the best option over the next is given.
+- id: figs1-self-success-no-difference
+  statement: Subjects report similar success rates for the action, interoception and situation trials of the
+    self-focused task.
+  source: Supplementary Figure 1, left panel and legend
+  quote: A one-way ANOVA of the success-rates of the SF-task (left-panel) indicated no significant overall
+    differences, F(2, 17) = 1.03, p = 0.38
+  statistics:
+  - test: one-way ANOVA
+    statistic: F(2, 17) = 1.03
+    p: 0.38
+    n: 20 subjects (validation set)
+  criterion: A claim of absence. Ratings of the percentage of trials executed successfully per class, validation
+    sessions, 20 subjects. One-way ANOVA over the three classes, treated as independent groups (f_oneway in
+    statistics_main_analysis.ipynb), at 0.05. Reproduced when p is 0.05 or more, not reproduced when it is
+    below. F and the class means are given either way. The p is given for error df 57, which that function
+    uses, and for the printed 17. A repeated-measures ANOVA is a variant.
+- id: figs1-other-success-interoception-lower
+  statement: In the other-focused task subjects report lower success for interoception trials (74.0%) than
+    for action (85.5%) and situation trials (90.0%).
+  source: Supplementary Figure 1, right panel and legend; Discussion, paragraph 2
+  quote: In the OF-task (right panel) however, a one-way ANOVA indicated that success-rates differed significantly
+    between classes, F(2, 17) = 17.74, p < 0.001. Follow-up pairwise comparisons (Bonferroni corrected, two
+    tailed) revealed that interoception-trials (M = 74.00, SE = 2.10) were significantly less successful (p
+    < 0.001) than both action-trials (M = 85.50, SE = 1.85) and situation trials (M = 90.00, SE = 1.92)
+  expected:
+  - quantity: mean success rate in the OF-task, action
+    value: 85.5
+    tolerance: 1.85
+    unit: '%'
+  - quantity: mean success rate in the OF-task, interoception
+    value: 74.0
+    tolerance: 2.1
+    unit: '%'
+  - quantity: mean success rate in the OF-task, situation
+    value: 90.0
+    tolerance: 1.92
+    unit: '%'
+  statistics:
+  - about: differences between the three classes
+    test: one-way ANOVA
+    statistic: F(2, 17) = 17.74
+    p: 0.001
+    p_relation: <
+    n: 20 subjects (validation set)
+  - about: interoception against action, and interoception against situation, each
+    test: pairwise comparison, two-tailed
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+    n: 20 subjects (validation set)
+  criterion: Ratings of the percentage of trials executed successfully per class, validation sessions, 20
+    subjects. One-way ANOVA over the three classes (f_oneway) at 0.05, then two-sided paired t-tests (ttest_rel
+    in statistics_main_analysis.ipynb), Bonferroni-corrected for the three pairs. Reproduced when the ANOVA
+    is significant, interoception is significantly below both other classes, and the three means are within
+    tolerance; partially reproduced when the tests hold and a mean does not, or interoception is significantly
+    below only one class. Tolerances are the printed standard errors.
+- id: fig4-weight-regions
+  statement: High and consistent feature weights across subjects are found in frontal pole, orbitofrontal,
+    inferior, superior and middle frontal, insular, precentral, postcentral, posterior cingulate and
+    precuneus, superior parietal, supramarginal, angular, middle temporal, temporal pole, lateral occipital
+    and occipital pole regions.
+  source: Results, Multi-voxel pattern analysis, paragraph 2; Figure 4; Supplementary Table 4
+  quote: Regions displaying high and consistent feature weights across subjects were frontal pole (including
+    parts of the dorsomedial prefrontal cortex and ventromedial prefrontal cortex), orbitofrontal cortex (OFC),
+    inferior frontal gyrus (IFG), superior frontal gyrus (SFG), middle frontal gyrus (MFG), insular cortex,
+    precentral gyrus, postcentral gyrus, posterior cingulate cortex/precuneus, superior parietal lobule (SPL),
+    supramarginal gyrus (SMG), angular gyrus (AG), middle temporal gyrus (MTG), temporal pole (TP), lateral
+    occipital cortex (lOC) and occipital pole
+  depends_on:
+  - fig3-self-above-chance
+  criterion: SVM weights of the shared method. Per subject and pair of classes, each voxel's weights are
+    averaged over the iterations that selected it (mvp_results.py), moved to standard space (O6), made
+    absolute and averaged over the three pairs; the t-value is the subject mean less the mean of the same
+    quantity from runs with permuted labels, over the standard error across subjects (Figure 4 legend;
+    statistics_main_analysis.ipynb). The map keeps t above 1.75 (one-sided p of 0.05, 19 df, uncorrected;
+    Supplementary Table 4, note) in clusters of 20 or more voxels (Figure 4 legend). The number of permuted
+    runs behind the average is not stated and is to be given. A region counts when its Harvard-Oxford mask at
+    20% (Supplementary Table 4, note) holds at least 20 such voxels; that minimum is taken from the figure's
+    cluster size and the smallest entry printed is 28. PCC/precuneus counts as one region, so there are 16.
+    Reproduced when all 16 count, partially reproduced when at least 8 do. The Methods can also be read as
+    taking absolute values before averaging over iterations; that is run as a second reading. The size of the
+    map expected when one permuted run stands in for the true one is reported.
+- id: fig5-self-action-vs-interoception
+  statement: In the self-focused task, imagined action recruits middle and superior frontal, angular,
+    supramarginal, lateral occipital and temporo-occipital middle temporal cortex more than interoception
+    does.
+  source: Results, Univariate analyses, paragraph 2; Figure 5; voxel_table_self_contrasts.tsv in the code
+    repository
+  quote: In the SF-task, action was associated with increased involvement of the MFG, SFG, AG, SMG, lOC and
+    middle temporal gyrus (temporo-occipital) when compared with interoception
+  criterion: The shared univariate method and region rule (header), under the readings of O1, O2, O4 and O6.
+    Contrast self-action over self-interoception. Six regions, MFG, SFG, AG, SMG, lOC and the
+    temporo-occipital middle temporal gyrus. Reproduced when all are present, partially reproduced when at
+    least half are, not reproduced otherwise.
+- id: fig5-self-action-vs-situation
+  statement: In the self-focused task, imagined action recruits frontal, anterior cingulate, motor,
+    somatosensory, insular, parietal, lateral occipital and temporo-occipital regions more than situation
+    does.
+  source: Results, Univariate analyses, paragraph 2; Figure 5; voxel_table_self_contrasts.tsv in the code
+    repository
+  quote: increased involvement of the IFG, MFG, SFG, anterior cingulate cortex (ACC), supplementary motor
+    area (SMA), precentral gyrus, postcentral gyrus, insular cortex, SMG, SPL, lOC and middle temporal gyrus
+    (temporo-occipital) when compared with situation
+  criterion: The shared univariate method and region rule (header), under the readings of O1, O2, O4 and O6.
+    Contrast self-action over self-situation. Twelve regions, IFG, MFG, SFG, ACC, SMA, precentral,
+    postcentral, insula, SMG, SPL, lOC and the temporo-occipital middle temporal gyrus. Reproduced when all
+    are present, partially reproduced when at least half are, not reproduced otherwise.
+- id: fig5-self-interoception-vs-action
+  statement: In the self-focused task, imagined interoceptive sensations recruit the insula, the precentral
+    and postcentral gyri and the central operculum more than action does.
+  source: Results, Univariate analyses, paragraph 2; Figure 5; voxel_table_self_contrasts.tsv in the code
+    repository
+  quote: Interoception was associated with increased involvement of the insular cortex, precentral gyrus,
+    postcentral gyrus and central operculum when compared with action
+  criterion: The shared univariate method and region rule (header), under the readings of O1, O2, O4 and O6.
+    Contrast self-interoception over self-action. Four regions, insula, precentral, postcentral and central
+    operculum. Reproduced when all are present, partially reproduced when at least half are, not reproduced
+    otherwise.
+- id: fig5-self-interoception-vs-situation
+  statement: In the self-focused task, imagined interoceptive sensations recruit insular, opercular, frontal,
+    cingulate, motor, somatosensory, parietal regions and the putamen more than situation does.
+  source: Results, Univariate analyses, paragraph 2; Figure 5; voxel_table_self_contrasts.tsv in the code
+    repository
+  quote: increased involvement of the insular cortex, central operculum, parietal operculum, IFG, frontal
+    pole, ACC, SMA, precentral gyrus, postcentral gyrus, SMG, SPL and putamen when compared with situation
+  criterion: The shared univariate method and region rule (header), under the readings of O1, O2, O4 and O6.
+    Contrast self-interoception over self-situation. Twelve regions, insula, central operculum, parietal
+    operculum, IFG, frontal pole, ACC, SMA, precentral, postcentral, SMG, SPL and putamen (Harvard-Oxford
+    subcortical atlas). Reproduced when all are present, partially reproduced when at least half are, not
+    reproduced otherwise.
+- id: fig5-self-situation-vs-others
+  statement: In the self-focused task, imagined situations recruit temporal, inferior and superior frontal,
+    frontal pole, medial prefrontal, orbitofrontal, posterior midline, occipital and hippocampal regions more
+    than action and more than interoception.
+  source: Results, Univariate analyses, paragraph 2; Figure 5; voxel_table_self_contrasts.tsv in the code
+    repository
+  quote: The situation vs action contrast and the situation vs interoception contrast forwarded clusters in
+    similar regions, including the temporal pole, superior/middle temporal gyrus, IFG, SFG, frontal pole,
+    medial prefrontal cortex (mPFC), OFC, precuneus, posterior cingulate cortex (PCC), lOC, fusiform gyrus,
+    hippocampus and lingual gyrus
+  criterion: The shared univariate method and region rule (header), under the readings of O1, O2, O4 and O6.
+    Contrasts self-situation over self-action and self-situation over self-interoception. Thirteen regions,
+    temporal pole, superior or middle temporal gyrus (counted as one), IFG, SFG, frontal pole, mPFC, OFC,
+    precuneus, PCC, lOC, fusiform, hippocampus and lingual gyrus. A region is present here when it is so in
+    both contrasts. The overlap of the two maps (Dice) is reported for "similar". Reproduced when all are
+    present, partially reproduced when at least half are, not reproduced otherwise.
+- id: fig5-other-action-vs-interoception
+  statement: In the other-focused task, attending to actions recruits frontal, motor, somatosensory, parietal,
+    temporo-occipital, lateral occipital and fusiform regions more than attending to interoceptive sensations.
+  source: Results, Univariate analyses, paragraph 3; Figure 5; voxel_table_other_contrasts.tsv in the code
+    repository
+  quote: In the OF-task, action was associated with increased involvement of the IFG, MFG, SFG, precentral
+    gyrus, postcentral gyrus, SMG, SPL, middle/inferior temporal gyrus (temporo-occipital), lOC and fusiform
+    gyrus, when compared with interoception
+  criterion: The shared univariate method and region rule (header), under the readings of O1, O2, O4 and O6.
+    Contrast other-action over other-interoception. Ten regions, IFG, MFG, SFG, precentral, postcentral, SMG,
+    SPL, temporo-occipital middle or inferior temporal gyrus (counted as one), lOC and fusiform. Reproduced
+    when all are present, partially reproduced when at least half are, not reproduced otherwise.
+- id: fig5-other-action-vs-situation
+  statement: In the other-focused task, attending to actions recruits frontal, motor, somatosensory, parietal,
+    temporo-occipital and lateral occipital regions more than attending to situations.
+  source: Results, Univariate analyses, paragraph 3; Figure 5; voxel_table_other_contrasts.tsv in the code
+    repository
+  quote: increased involvement of the IFG, MFG, SFG, frontal pole, precentral gyrus, postcentral gyrus, SMG,
+    SPL, middle/inferior temporal gyrus (temporo-occipital) and lOC, when compared with situation
+  criterion: The shared univariate method and region rule (header), under the readings of O1, O2, O4 and O6.
+    Contrast other-action over other-situation. Ten regions, IFG, MFG, SFG, frontal pole, precentral,
+    postcentral, SMG, SPL, temporo-occipital middle or inferior temporal gyrus (counted as one) and lOC.
+    Reproduced when all are present, partially reproduced when at least half are, not reproduced otherwise.
+- id: fig5-other-interoception-vs-action
+  statement: In the other-focused task, attending to interoceptive sensations recruits the left frontal pole
+    more than attending to actions.
+  source: Results, Univariate analyses, paragraph 3; Figure 5; voxel_table_other_contrasts.tsv in the code
+    repository
+  quote: Interoception was associated with increased involvement of the left frontal pole when compared with
+    action
+  criterion: The shared univariate method and region rule (header), under the readings of O1, O2, O4 and O6.
+    Contrast other-interoception over other-action. Reproduced when the left frontal pole is present, not
+    reproduced otherwise. The voxel table lists a single cluster for this contrast; other clusters found are
+    reported.
+- id: fig5-other-interoception-vs-situation
+  statement: In the other-focused task, attending to interoceptive sensations recruits parietal, motor,
+    somatosensory, posterior cingulate and frontal regions more than attending to situations.
+  source: Results, Univariate analyses, paragraph 3; Figure 5; voxel_table_other_contrasts.tsv in the code
+    repository
+  quote: increased involvement of the SMG, SPL, precentral gyrus, postcentral gyrus, PCC, IFG and frontal
+    pole, when compared with situation
+  criterion: The shared univariate method and region rule (header), under the readings of O1, O2, O4 and O6.
+    Contrast other-interoception over other-situation. Seven regions, SMG, SPL, precentral, postcentral, PCC,
+    IFG and frontal pole. Reproduced when all are present, partially reproduced when at least half are, not
+    reproduced otherwise.
+- id: fig5-other-situation-vs-others
+  statement: In the other-focused task, attending to situations recruits temporal, frontal pole, medial
+    prefrontal, posterior midline, angular, occipital and fusiform regions more than attending to actions and
+    more than attending to interoceptive sensations.
+  source: Results, Univariate analyses, paragraph 3; Figure 5; voxel_table_other_contrasts.tsv in the code
+    repository
+  quote: The situation vs action contrast and the situation vs interoception contrast forwarded clusters in
+    similar regions, including the temporal pole, superior/middle temporal gyrus, frontal pole, mPFC, PCC,
+    precuneus, AG, lOC, occipital pole, fusiform gyrus and lingual gyrus
+  criterion: The shared univariate method and region rule (header), under the readings of O1, O2, O4 and O6.
+    Contrasts other-situation over other-action and other-situation over other-interoception. Eleven regions,
+    temporal pole, superior or middle temporal gyrus (counted as one), frontal pole, mPFC, PCC, precuneus, AG,
+    lOC, occipital pole, fusiform and lingual gyrus. A region is present here when it is so in both contrasts.
+    The overlap of the two maps (Dice) is reported for "similar". Reproduced when all are present, partially
+    reproduced when at least half are, not reproduced otherwise.
+- id: fig5-other-interoception-no-insula
+  statement: Unlike the self-focused task, the other-focused task shows no insula activation for interoception.
+  source: Discussion, paragraph 4; Figure 5; voxel_table_other_contrasts.tsv in the code repository
+  quote: the univariate analyses of the OF-task did not demonstrate insular cortex activation for the interoception
+    class
+  criterion: A claim of absence, judged on the paper's own test, the cluster-corrected contrasts
+    other-interoception over other-action and other-interoception over other-situation, by the shared
+    univariate method at the printed threshold z = 2.7 (O4, reading a). Reproduced when the insula is present
+    in neither contrast by the region rule (header), not reproduced when it is present in either. The highest
+    z in the insula and the number of significant voxels are given either way, with z = 2.58 as a variant.
+    Details O1, O2 and O6 are taken at their reading a.
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the article text, the supplement's text, tables and images, and the linked code at the
+    two commits named above. The quote checker passes only with the supplement's text added to the article's.
+    The r of Supplementary Figure 6 and both t values in the note to Supplementary Table 3 were recomputed
+    from that table and agree with the print.
+  - fig3-self-precision-values, fig3-cross-precision-values and all fig5 claims but fig5-other-interoception-no-insula,
+    the criterion counted a match under any one combination of open method details as reproduced. The protocol
+    allows that for two readings of a reported number, not for an open method detail. Removed, and the
+    protocol's rule is stated once in the opening comment.
+  - figs8-condition-average-self and figs8-condition-average-cross, the criterion said the code does not
+    keep a subject's samples in one fold. It does for the observed scores, since the folds are unshuffled
+    over files in sorted order. Corrected, with shuffled folds as the variant.
+  - figs8-condition-average-self and figs8-condition-average-cross, tolerances were 10% although the figure
+    draws 95% intervals. They are now the half-widths of those intervals.
+  - figs7-other-to-self-precision and figs7-other-to-self-recall, the legend's count of 90 training trials
+    disagrees with the 78 of the Methods and code and was not named. Added, with a variant.
+  - fig3-self-precision-values, the statement added that situation is decoded best, which the paper does
+    not say. Removed; the criterion still reports it.
+  - fig4-weight-regions, the statement opened with a sentence that is not at the source. Removed.
+  - figs2-optimal-parameters, the note gives the average over both analyses for the first step only. The
+    statement now says so, and the criterion marks its use in later steps as an assumption.
+  - fig5-self-action-vs-situation, fig5-self-situation-vs-others and fig5-other-situation-vs-others, the
+    statements left out regions the quotes name (anterior cingulate; inferior and superior frontal and frontal
+    pole; frontal pole). Added.
+  - Opening comment, added that both excluded subjects were among those tested once (Supplementary Table
+    3), the OF-task null trials, that the cue is a regressor of the OF-task model, the article draft in
+    the repository, where the printed p of 0.38 comes from, and two faults in the deposited other-to-self
+    scripts.
+  - Not settled, the high-pass filter, confound regressors and derivatives, registration at group level
+    and the combination of runs (O1, O2, O5, O6). The article, supplement, code and draft do not give them.
+  - Not settled, the number of tests in the Bonferroni correction (O3) and the voxel threshold printed as
+    0.005 with z = 2.7 (O4). Both readings stay.
+  - Not settled, Supplementary Figure 8 calls scores significant that the notebook does not (action recall
+    in the cross-analysis, p = 0.098) and the reverse (interoception precision in the cross-analysis, p
+    = 0.000 on summed counts). The claims follow the legend.
+  - Not settled, the images of the main figures were not supplied, so Figure 3 was checked through Supplementary
+    Figure 5 and the notebook, and Figures 4 and 5 through the text and the tables.
