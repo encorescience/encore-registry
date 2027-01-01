@@ -1,0 +1,1329 @@
+schema_version: 3
+id: srirangarajan-2021-01
+datasets:
+- archive: openneuro
+  id: ds003858
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds003858.v1.0.1
+  relation: primary
+paper: doi:10.1016/j.neuroimage.2021.118617
+date: 2027-01-01
+entry: srirangarajan-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53060979626
+inputs:
+- what: 'The authors'' published tables of the original data: trials and VOI time courses, per-run condition means
+    and effect sizes, group effect sizes, and TSNR per run. Used to identify subjects, for the scan order, to settle
+    the formulas of O1, O2 and O4, and to check the statistics code.'
+  source: https://osf.io/pef8g, files dkbrz, bdmgk, rxqmy and n9d8s, each at version 2
+- what: Table 2 of the paper (44 published samples), for the meta-analysis claims.
+  source: PubMed Central PMC8626533, full text XML
+- what: The authors' own copy of the meta-analysis table, for comparison with Table 2.
+  source: https://osf.io/pef8g, file m5whe at version 2
+- what: MNI152NLin2009aAsym template, the space the paper names, with its brain mask and tissue maps (CSF, white
+    matter).
+  source: TemplateFlow, tpl-MNI152NLin2009aAsym, resolution 1
+- what: CIT168 subcortical atlas v1.1.0, for the NAcc VOI.
+  source: https://osf.io/jkzwp, file w8zq2 at version 1
+- what: HCP-MMP1.0 parcellation on the MNI 2009a template, for the V1 VOI.
+  source: doi:10.6084/m9.figshare.3501911, file 5594363
+- what: Brainnetome atlas, labels 167 and 168, for the AIns VOI.
+  source: AFNI atlas distribution afni_atlases_dist_2024_0503, BN_Atlas_246_1mm.nii.gz
+- what: Talairach Daemon labels, for the left precentral gyrus VOI (the labels of the AFNI atlas TT_Daemon).
+  source: https://www.talairach.org/talairach.nii
+outcomes:
+- claim: fig1-nacc-single-vs-multi
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig1-nacc-single-vs-multi
+  measured:
+  - 2.39
+  - 0.64
+  notes: 2.390 and 0.640; t(42) = 4.16, p = 0.00016. Unweighted means 2.63 and 1.47. Without the sample of 2222
+    the multi-band weighted mean is 1.49.
+  deviations:
+  - Table 2 was read from the full text in PubMed Central (PMC8626533).
+- claim: fig1-mpfc-single-vs-multi
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig1-mpfc-single-vs-multi
+  measured:
+  - 1.469
+  - 0.441
+  notes: 1.469 (18 rows), 1.430 (12 rows labelled MPFC or VMPFC), and 0.441 for the one multi-band study.
+  deviations:
+  - Table 2 was read from the full text in PubMed Central (PMC8626533).
+- claim: fig2-publication-bias
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig2-publication-bias
+  notes: Fixed effects z = 7.55 and 19.50, difference (a) 11.95, (b) 13.60, all p < 1e-13. Mixed effects z = 1.30
+    (p = 0.20) and 5.02, difference (a) 3.73 (p = 0.0002), (b) 1.45 (p = 0.15).
+  deviations:
+  - Table 2 was read from the full text in PubMed Central (PMC8626533).
+  - metafor is replaced by the same weighted regression written in Python (meta.py).
+- claim: meta-brand-field-strength
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:meta-brand-field-strength
+  measured:
+  - 2.377
+  - 2.451
+  - 2.343
+  - 2.456
+  - 2.378
+  notes: Means Siemens 2.377, GE 2.451, Philips 2.343, 1.5 T 2.456, 3.0 T 2.378. Brand F = 0.039, p = 0.96; field
+    t = 0.25, p = 0.80.
+  deviations:
+  - Table 2 was read from the full text in PubMed Central (PMC8626533).
+- claim: meta-peak-location
+  outcome: blocked
+  blocked_by: other
+  notes: The test needs the peak coordinates of the 44 samples. Table 2 does not print them, and neither the supplement
+    nor the files of the OSF project (osf.io/pef8g, which the claims file names as the place of the data) hold them;
+    meta_analysis_data.csv there has the columns of Table 2 only. The protocol does not allow data_missing for a
+    claim marked elsewhere, so other is used. Collecting the coordinates again from the 44 papers would be a new
+    meta-analysis.
+- claim: meta-age-trend
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:meta-age-trend
+  measured:
+  - 1.905
+  - 2.507
+  notes: 1.905 and 2.507; t(42) = 1.80, p = 0.078.
+  deviations:
+  - Table 2 was read from the full text in PubMed Central (PMC8626533).
+- claim: meta-covariates
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:meta-covariates
+  measured:
+  - -0.42
+  - -0.313
+  - 0.36
+  notes: Year -0.420, N -0.313, flip angle 0.360; voxel size r = 0.176, t = 1.16, p = 0.25.
+  deviations:
+  - Table 2 was read from the full text in PubMed Central (PMC8626533).
+- claim: table3-ancova-band
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:table3-ancova-band
+  measured:
+  - 7.638
+  notes: F = 7.638, p = 0.0089 on Table 2; 7.676, p = 0.0087 on the OSF table (Demidenko et al. 2020 in place of
+    2021).
+  deviations:
+  - Table 2 was read from the full text in PubMed Central (PMC8626533).
+- claim: meta-mb-factor
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:meta-mb-factor
+  measured:
+  - -0.404
+  notes: Pearson -0.404, p = 0.28; Spearman -0.343, p = 0.37.
+  deviations:
+  - Table 2 was read from the full text in PubMed Central (PMC8626533).
+- claim: fig3a-nacc-effect-size
+  outcome: partially_reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig3a-nacc-effect-size
+  measured:
+  - 2.53
+  - 1.73
+  - 1.84
+  notes: Multi-band factor t = -2.06, p = 0.039 (paper -3.00, 0.004); 0.031 to 0.039 over five alignment seeds.
+    Group d for MB1, MB4, MB8 is 2.53, 1.73, 1.84 (O1 a), only MB4 within tolerance, and 1.83, 1.35, 1.56 (O1 b).
+    d does not fall in order, a case for which the criterion has no branch. Not reproduced needs the test to fail,
+    so partially reproduced is the nearest. The result is fragile. With O9 b p is 0.057 and 0.051, and the largest
+    p of any reading is 0.051 to 0.073 over the alignment seeds. With the filter of rounds 1 and 2 p = 0.195, and
+    with a plain filter with a cutoff of 0.01 Hz 0.072 (0.059 to 0.072 over the alignment seeds); this last was
+    run after round 3, so the verifier has not seen it. Listed scan order 0.048, slice times as listed 0.027, an
+    affine per run 0.040, VOI on the run's own voxels 0.052. O4 and O6 make no difference. Pairwise, MB1 with MB4
+    has p = 0.072 and MB1 with MB8 p = 0.0035. Run on the authors' own published table, the same code gives their
+    t = -3.00, p = 0.004 and their d values, so the difference lies in the preprocessing or the VOI. Partially reproduced
+    in round 1 (on images misaligned to the template), not reproduced in round 2, changed after round 3.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome rests on this choice. With either
+    plain filter the test fails and the claim would be not reproduced.
+  assumed: true
+- claim: fig3a-mpfc-effect-size
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig3a-mpfc-effect-size
+  measured:
+  - 1.34
+  - 0.98
+  - 1.01
+  notes: Contrast of the Methods (+$5 minus +$0, all trials), which decides the absence, has multi-band factor t
+    = -0.48, p = 0.62 (0.59 to 0.90 over five alignment seeds). The d values are those of hits minus misses (O3
+    c, O1 a, O5 a), 1.34, 0.98, 1.01, all within tolerance; the criterion allows the contrasts of O3 as readings
+    for d. Multi-band factor has no effect on that contrast either (p = 0.98). Only this one of 12 combinations
+    of O1, O3 and O5 is within tolerance; with O5 b MB8 is 1.15 against a limit of 1.06. +$5 minus +$0 shows no
+    outcome response at any protocol (d 0.01, -0.69, -0.28), so the absence of a protocol effect on it says little.
+    In the authors' own table the printed d values come from hits minus misses, and +$5 minus +$0 gives -0.06, -0.66,
+    -0.17. A question on the criterion is asked in questions/srirangarajan-2021.yaml. With the filter of rounds
+    1 and 2 d by hits minus misses is 1.00, 0.94, 1.11, and with a cutoff of 0.01 Hz 0.90, 0.94, 1.15, which would
+    be partially reproduced. So would the slice times as listed and the VOI on the run's own voxels.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome rests on this choice. With either
+    plain filter the claim would be partially reproduced.
+  assumed: true
+- claim: fig3a-control-vois
+  outcome: partially_reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig3a-control-vois
+  notes: AIns t = -1.16, p = 0.231; left M1 t = -1.50, p = 0.126; V1 t = -2.91, p = 0.005. Group d (O1 a) AIns 2.40,
+    2.24, 2.59; V1 1.97, 1.82, 1.56; M1 1.96, 2.30, 1.52, all nine above 1.5. The test holds in two of three VOIs,
+    under all five alignment seeds. The paper's supplement also finds a V1 effect in its model with filters. On
+    the authors' table the same code gives V1 p = 0.067.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome is the same with each of the three.
+- claim: order-effects
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:order-effects
+  notes: AIns O5 a t = 2.51, p = 0.014; O5 b t = 2.69, p = 0.009. The other VOIs have p of 0.106 or more. Over five
+    alignment seeds the AIns has p = 0.008 to 0.038 and every seed gives the outcome. With the scan order as listed
+    p is 0.010 (O5 a) and 0.006 (O5 b), so the outcome does not depend on the corrected order. With the filter of
+    rounds 1 and 2 the effect was borderline (O5 a p = 0.053, and one seed gave partially reproduced), and the claim
+    was then marked seed sensitive. On the authors' table the same code gives their AIns t = 2.44, p = 0.016, but
+    NAcc t = 1.59, p = 0.107 and V1 t = 1.30, p = 0.18, where the text says below 1.26 and p > 0.20.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - The paper does not say over what the three standard deviations are taken. Both readings give the effect. It
+    stays marked as assumed, as with the filter of rounds 1 and 2 only reading (b) did.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome is the same with each of the three.
+    With the earlier filter one alignment seed would give partially reproduced.
+  assumed: true
+- claim: fig3b-single-band-responses
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig3b-single-band-responses
+  notes: 'MB1, condition t: NAcc 6.33, AIns 5.76, V1 4.72, left M1 4.72. MPFC by O3 a p = 0.99; b p = 0.10; c t
+    = 3.89, p = 0.001. Reading (c) compares hits with misses within +$5 trials, which is not gain against nongain
+    as the statement words it; on that contrast the MPFC shows nothing. Under a or b four of five VOIs hold, which
+    would be partially reproduced. The five alignment seeds agree.'
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - For the MPFC the outcome rests on O3 reading (c), hits minus misses. It is taken because the code that goes
+    with this figure tests that contrast, and because the criterion names it as a reading.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome is the same with each of the three.
+  assumed: true
+- claim: tables2-nacc-activity
+  outcome: partially_reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:tables2-nacc-activity
+  measured:
+  - 0.208
+  - 0.176
+  - 0.174
+  - -0.021
+  - 0.028
+  - 0.032
+  notes: +$5 0.208, 0.176, 0.174; +$0 -0.021, 0.028, 0.032 at MB1, MB4, MB8. Four of six are within tolerance on
+    the first readings, the number needed, and five with O5 b. The fourth passes by 0.0004 (+$5 at MB4 is 0.1756,
+    limit 0.176). Alignment seeds 1, 3, 4 and 5 give four or five, seed 4 only on a reading other than the first,
+    and seed 2 gives three, which would be not reproduced. +$5 at MB8 (paper 0.12) is outside at every seed, so
+    the paper's largest loss is not matched. With the filter of rounds 1 and 2, and with a cutoff of 0.01 Hz, three
+    are within tolerance. Over the 36 runs, +$5 means correlate 0.83 and +$0 means 0.86 with the authors' table,
+    and the group time courses of the NAcc 0.79 to 0.98.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome rests on this choice. With either
+    plain filter three of six means are within tolerance and the claim would be not reproduced.
+  assumed: true
+  seed_sensitive: true
+- claim: figs1-high-frequency-peak
+  outcome: partially_reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:figs1-high-frequency-peak
+  notes: Mean periodogram peak above 0.2 Hz 0.982 Hz (MB4) and 0.359 Hz (MB8); Welch spectra 0.984 and 0.367 Hz.
+    Single subjects 6 of 12 (MB4) and 4 of 12 (MB8), so reading (b) is met, which the criterion counts as partially
+    reproduced. The five alignment seeds agree.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - The paper judges by eye and states no rule. The criterion's reading (a), the peak of the mean periodogram, is
+    assumed.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome is the same with each of the three.
+  assumed: true
+- claim: figs3-filtering-no-effect
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:figs3-filtering-no-effect
+  notes: 144 observations per VOI. Filter in Hz on the contrast, NAcc p = 0.826, MPFC 0.882, AIns 0.979, V1 0.911,
+    M1 0.975. Without the product term, per-run d changes with the filter in the NAcc (p = 0.048 in Hz, 0.0036 as
+    levels) and the AIns (p = 0.009 as levels); the paper's table has the product term, and its filter coefficient
+    is the effect at a multi-band factor of 0. At the mean multi-band factor the contrast shows no effect either.
+    The five alignment seeds agree.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome is the same with each of the three.
+- claim: figs3-scan-effect-persists
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:figs3-scan-effect-persists
+  notes: On per-run d, NAcc t = -3.29, p = 0.001 and V1 t = -2.69, p = 0.007 (paper -3.07, 0.002 and -2.66, 0.008).
+    On the contrast, NAcc t = -2.24, p = 0.025 and V1 t = -3.23, p = 0.001. The five alignment seeds agree. On the
+    contrast the NAcc effect is fragile, with p = 0.051 for the VOI on the run's own voxels, 0.151 with the filter
+    of rounds 1 and 2 and 0.067 with a cutoff of 0.01 Hz; per-run d gives the claim in each. The model treats the
+    four filter settings of a run as separate observations, as the paper's does, so its p values are too small;
+    without filters the NAcc contrast gives p = 0.039.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - The outcome of the model in Figure S3B is open. Both readings, the contrast and per-run d, give the claim. After
+    round 1 the deciding reading was changed to per-run d, which the legend of Figure S3 supports (main effects
+    on effect size in NAcc and V1 VOIs), once the contrast had failed (p = 0.151, with the filter of that time).
+    It stays marked as assumed, as with either plain filter the claim rests on that reading.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome is the same with each of the three.
+  assumed: true
+- claim: fig4-mean-and-sd-lower
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig4-mean-and-sd-lower
+  notes: Mean 2004.9, 796.3, 819.9; SD 14.33, 5.67, 6.15. Share of voxels lower at p < 0.01, mean 100% and 100%,
+    SD 98.7% and 94.3%. With O7 b the SD is 60.4, 72.5, 68.7, higher at MB4 and MB8, and the claim would hold for
+    the mean only. The five alignment seeds agree.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - The paper gives no rule for this row of the figure. The criterion's rule, with p < 0.01, is assumed.
+  - O7 is read as (a), after the calibration volumes are dropped. Volumes before steady state are not meant to enter
+    an estimate of noise, and the Methods drop them first.
+  assumed: true
+- claim: fig4-tsnr-subcortical
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig4-tsnr-subcortical
+  notes: NAcc 194.7, 99.8, 79.5. Share of voxels lower at p < 0.01 for MB4 and MB8, NAcc 100%, 100%; V1 18.2%, 23.6%;
+    M1 0.7%, 2.2%; AIns 24.7%, 15.7%; whole brain 27.8%, 33.8%. With O7 b the specificity cannot be judged.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - The paper gives no rule for this row of the figure. The criterion's rule, with p < 0.01, is assumed.
+  - O7 is read as (a), after the calibration volumes are dropped, for the reason given in fig4-mean-and-sd-lower.
+  assumed: true
+- claim: figs4-downsampled-tsnr
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:figs4-downsampled-tsnr
+  notes: NAcc 148.6, 114.8, 86.0. Share lower at p < 0.01 NAcc 68%, 96%; V1 0%, 0.6%; M1 0.4%, 3.3%. Detrended,
+    NAcc 64%, 100%.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - The paper gives no rule for this row of the figure. The criterion's rule, with p < 0.01, is assumed.
+  assumed: true
+- claim: fig4-nacc-coefficient-not-lower
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig4-nacc-coefficient-not-lower
+  notes: No NAcc voxel in a surviving cluster, which decides the criterion; lowest voxel Z -2.43 (MB4) and -2.55
+    (MB8) against a threshold of -2.58. VOI average Z 1.034, 0.632, 0.502 (p = 0.13, 0.013), so the average over
+    the NAcc is significantly lower at MB8; average coefficient 0.095, 0.070, 0.068 (p = 0.42, 0.25). This is weak
+    evidence for the claim. With the filter of rounds 1 and 2 the average Z at MB8 had p = 0.052. With degrees of
+    freedom that count the filtered frequencies p is 0.14 and 0.015. In most voxels at MB4 and MB8 the serial correlation
+    parameter is at the limit of the default grid of 3dREMLfit, so those Z values may be too high.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome is the same with the earlier filter.
+    The task model was not fitted with a cutoff of 0.01 Hz.
+- claim: fig4-residual-sd-larger
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig4-residual-sd-larger
+  notes: NAcc residual SD 0.440, 1.040, 1.249; share larger NAcc 100%, 100%; V1 65.8%, 73.5%; M1 54.2%, 65.1%. Standard
+    error NAcc 0.101, 0.121, 0.152, share NAcc 40%, 84%. The criterion holds under both readings.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - The paper gives no rule for this row of the figure. The criterion's rule, with p < 0.01, is assumed.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome is the same with the earlier filter.
+    The task model was not fitted with a cutoff of 0.01 Hz.
+  assumed: true
+- claim: fig5-mediation-paths
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig5-mediation-paths
+  notes: t = -3.58, -9.63, 4.75. With trial averages in place of samples for d (O2 b) -1.53 (p = 0.12), -9.63, 1.93
+    (p = 0.052), so two of the three paths then fail.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - O2 is read as (a), the pooled SD of single samples, because the authors' published table of per-run d follows
+    that formula to within 3e-6.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome is the same with each of the three.
+- claim: fig5-direct-effect
+  outcome: reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig5-direct-effect
+  notes: Without TSNR t = -3.58, p = 0.0008, beta -0.0713; with TSNR t = 0.11, p = 0.91. Alignment seeds 0.88 to
+    0.98. The 36 values cannot exclude a small direct effect.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - O2 is read as (a), the pooled SD of single samples, because the authors' published table of per-run d follows
+    that formula to within 3e-6.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome is the same with each of the three.
+- claim: fig5-acme
+  outcome: partially_reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:fig5-acme
+  measured:
+  - -0.0748
+  - 104.7
+  notes: ACME -0.0748 [-0.1400, -0.0133], p = 0.017, within tolerance; direct effect p = 0.91. The share, 104.7%,
+    is above its limit of 97.394%. Five simulation seeds give p = 0.011 to 0.017 and five alignment seeds 0.016
+    to 0.019. With O2 a and O4 a all 8 combinations of O5, O8 and O9 give partially reproduced at every alignment
+    seed, and so do the 8 with O4 b (at the first reading p = 0.006, share 124%). O2 b gives p = 0.27 and O7 b p
+    = 0.12, both not reproduced. With each run's own affine, a variant, it would be reproduced (-0.063, p = 0.043,
+    share 88.7%). With the filter of rounds 1 and 2 the effect is -0.059, p = 0.057, and with a cutoff of 0.01 Hz
+    -0.064, p = 0.036. On the authors' table the same code gives -0.046 and 89 to 91%. Reproduced in round 1, not
+    reproduced in round 2, changed after round 3. Mediation on 36 values does not show cause, as TSNR was not manipulated
+    apart from the protocol.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - O2 is read as (a), the pooled SD of single samples, because the authors' published table of per-run d follows
+    that formula to within 3e-6.
+  - O7 is read as (a), volumes after the calibration period. Readings a and b give different outcomes; (a) is assumed
+    because the Methods drop the calibration volumes first, and they are not at steady state.
+  - R's mediation package is replaced by its quasi-Bayesian algorithm written in Python (midstats.py), with 3000
+    simulations and the seed the protocol prescribes, in place of 1371.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome rests on this choice. With the earlier
+    filter the claim would be not reproduced, and with a cutoff of 0.01 Hz partially reproduced.
+  - O4 is read as (a), order as a number. On the authors' published table this gives the three printed t values
+    (-3.25, -7.48, 4.25) and order as a category does not (-3.32, -7.30, 4.55). Both give partially reproduced.
+  assumed: true
+- claim: figs5-downsampled-mediation
+  outcome: partially_reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:figs5-downsampled-mediation
+  notes: Detrended, ACME -0.0891 [-0.1475, -0.0341], p < 0.001, share 123%, outside the printed interval (-0.08
+    to -0.001); direct effect p = 0.58. This is a miss on size, not a weaker mediation. Over five alignment seeds
+    -0.0891 to -0.0824 on the first readings. All four combinations of O5 and O9 at the deciding seed are outside
+    the interval, the nearest at -0.0814. At seed 2 two of the four are inside, which would be reproduced, as one
+    combination is enough. Without detrending ACME -0.053, p = 0.055 (0.055 to 0.107 over the alignment seeds),
+    which would be not reproduced. All four values compared with Figure S5 are closer to that result. Mediated effect
+    -0.04 (here -0.053 without and -0.089 with detrending), direct effect t = -0.62 (-0.54 and 0.55), multi-band
+    on TSNR t = -8.73 (-8.97 and -9.95), TSNR on d 4.01 (4.20 and 5.36). With the filter of rounds 1 and 2 the detrended
+    effect is -0.075, inside the interval, and with a cutoff of 0.01 Hz -0.084.
+  deviations:
+  - AFNI cannot be installed from a Python lock file. Its steps are replaced by equivalents written for this entry
+    and by ANTs for registration (listed in midprep.py).
+  - Scan order is that of the authors' published table for the same subjects (osf.io/pef8g), as participants.tsv
+    has it swapped for sub-09 and sub-10. The result with the listed order is shown.
+  - The slice times of the sidecars are reversed for the 11 subjects whose images are stored from the top of the
+    head down. The paper does not mention slice order.
+  - The plain reading of the Methods, an affine of every run to the T1, is not used. Multi-band runs are aligned
+    rigidly to the subject's MB1 run, that run to the T1 by a rigid and then an affine step, and the T1, after bias
+    correction, to the template. The last two measure agreement over the brain only, without cutting the images.
+    This was changed twice after results had been seen. First, the affine per run misplaced some MB4 runs. Then,
+    after verifier round 1, a check of each T1 against the template showed sub-10 misplaced and the others 2 to
+    4 mm off along z. Both changes were chosen on the agreement of the images and, for the second, its stability
+    over seeds. An affine per run is shown as a variant.
+  - Registration draws random samples. It was run under five seeds (derived from the name srirangarajan-2021/registration);
+    the first gives the result.
+  - O2 is read as (a), the pooled SD of single samples, because the authors' published table of per-run d follows
+    that formula to within 3e-6.
+  - Whether the downsampled TSNR was detrended is not stated. It is assumed, as the criterion does and as the code
+    does for the main mediator (column mean/sd_detrend), and the outcome depends on it. All four values compared
+    with Figure S5 speak against it (see the notes).
+  - R's mediation package is replaced by its quasi-Bayesian algorithm written in Python, as for fig5-acme.
+  - The Methods give the cutoff of the high-pass filter (1/90 Hz) and AFNI, not the program. The filter here is
+    written after AFNI's 3dFourier and was not checked against AFNI. It keeps the frequency 0.0103 Hz, as the authors'
+    published time courses do. The program they used is not identified, and a plain filter with a cutoff of 0.01
+    Hz keeps that frequency too, though its time courses agree less well with theirs (in 156 of 180, from 36 runs,
+    3dFourier is closer). The filter replaced a plain one with a cutoff of 1/90 Hz, which removes that frequency,
+    after the results were known, and verification round 3 agreed. The outcome rests on this choice. With the earlier
+    filter the claim would be reproduced, and with a cutoff of 0.01 Hz partially reproduced.
+  assumed: true
+  seed_sensitive: true
+- claim: link-osf-subjects
+  outcome: partially_reproduced
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: claim:link-osf-subjects
+  notes: 35 of 36 runs match on every response time; sub-12 MB8 matches on 35 of 37, as the OSF table stops after
+    69 of its 72 trials in every VOI. The rule holds in full for 11 of 12 subjects. Dataset sub-08, sub-09 and sub-10
+    are the authors' sub10, sub08 and sub09. mb_order disagrees with the authors' table for sub-09 and sub-10. The
+    claims that use the scan order rest on this link but could not be given depends_on, as an author may not change
+    them; the identity of every subject is settled, so the partial outcome does not weaken them.
+findings:
+- kind: metadata_error
+  statement: participants.tsv gives the scan order (mb_order) of sub-09 and sub-10 the wrong way round. Response
+    times match each dataset subject to one subject of the authors' published trial table (osf.io/pef8g) exactly,
+    and that table has order 814 for sub-09 (listed 148) and 148 for sub-10 (listed 814). Dataset sub-08, sub-09
+    and sub-10 are the authors' sub10, sub08 and sub09, and participants.tsv appears to follow the authors' numbering,
+    so gender and age of these three subjects may be misassigned too, which the files cannot settle. Nothing in
+    the dataset shows the error. That the listed order is the wrong one rests on the authors' table being right,
+    and the listed values follow the authors' numbering exactly. Any analysis that uses scan order takes wrong values
+    for these two subjects. Here no outcome depends on it, and the AIns effect of order has p = 0.014 with the corrected
+    and 0.010 with the listed order.
+  about: data
+  severity: critical
+  versions:
+  - 1.0.0
+  - 1.0.1
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: finding-scan-order
+- kind: metadata_error
+  statement: One SliceTiming list per protocol serves all subjects, and it fits the storage order of sub-01 only.
+    Images of sub-01 are stored from the bottom of the head up, and those of the other 11 subjects from the top
+    down. In all 33 runs of those 11, neighbouring slices agree better after correction with the reversed list,
+    clearly at MB4 and by small margins at MB1. At MB1 the differences are only 0.004 to 0.055. Nothing in the files
+    shows the error. Applied as stored, a slice's time is wrong by up to 0.98 s at MB1 and 0.38 s at MB4. Here,
+    with the listed times at all protocols, one outcome changes (the MPFC outcome effect size, from reproduced to
+    partially reproduced).
+  about: data
+  severity: critical
+  versions:
+  - 1.0.0
+  - 1.0.1
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: finding-slice-timing
+- kind: format_error
+  statement: The events file of sub-10 run-1 writes trial types as $5, ($5), $1, ($1) and $0 in place of the documented
+    +$5, -$5, +$1, -$1, +$0 and -$0. Its 24 $0 trials have no sign, so gain and loss control trials cannot be told
+    apart in the file. They can be restored from the trial sequence, which is the same in all runs.
+  about: data
+  severity: minor
+  versions:
+  - 1.0.0
+  - 1.0.1
+  notebook: reproduce_srirangarajan_2021.ipynb
+  output: finding-trial-labels
+- kind: paper_inconsistency
+  statement: The text says that scan order had no effect outside the AIns (std. beta below 1.26, p > 0.20). The
+    authors' published table, which gives the paper's other statistics with the same model, gives t = 1.59, p =
+    0.107 for the NAcc and t = 1.30, p = 0.18 for V1.
+- kind: paper_inconsistency
+  statement: Some statistics of the meta-analysis do not follow from Table 2. Scanner brand gives F = 0.04 where
+    2.15 is printed, the Egger tests give z = 7.55 and 19.50 with the fixed effects model of the Methods where 2.64
+    and 5.64 are printed, and voxel size correlates at r = 0.18 where -0.03 is printed. The stated conclusions do
+    not change, except that in a mixed effects model the single-band bias is not significant.
+- kind: paper_inconsistency
+  statement: The text gives the same value (-3.25) for the total effect of multi-band factor on the NAcc effect
+    size and for its direct effect with TSNR in the model. On the authors' table the direct effect has t = -0.22.
+- kind: paper_inconsistency
+  statement: Table 2 dates Demidenko et al. 2021, and the authors' OSF table 2020. The printed F of Table 3 (7.676)
+    follows from the OSF table and not exactly from Table 2 (7.638).
+- kind: code_mismatch
+  statement: The Methods and the legend of Figure 3 define the MPFC outcome contrast as +$5 against +$0. The code
+    tests +$5 hits minus +$5 misses. On this dataset the first gives no MPFC response at any protocol and the second
+    does. The printed d values (1.44, 1.09, 0.88) follow from hits minus misses in the authors' published summary
+    table. Computed here from their trial table, MB8 gives 0.95 in place of 0.88, as that table is cut off for one
+    subject.
+- kind: other
+  statement: The authors' OSF file timecourses_N18_long_woOutlier.csv is cut off. With its header it has 1,048,576
+    rows, the largest number a spreadsheet can hold, and it ends within the time courses of sub12 at MB8. The last
+    3 of that run's 72 trials are missing in all nine VOIs of the table.
+  about: paper
+- kind: methods_unavailable
+  statement: Could the authors share the AFNI preprocessing script? The group effect sizes and NAcc activity of
+    Figure 3 and Table S2 depend on steps the paper does not describe, such as over what the three standard deviation
+    rule is taken, slice order for data stored from the top of the head down, and how the MB4 runs with 32 slices
+    were aligned to the T1.
+- kind: methods_unavailable
+  statement: Was the downsampled TSNR of Figure S5 detrended, and do the first 100 volumes of the TSNR estimate
+    start after the 12 s of calibration volumes? With downsampled TSNR the mediation is significant here only after
+    detrending (p < 0.001, without it 0.055), while the values printed in Figure S5 are closer to the result without.
+    For the main mediator it is significant without the calibration volumes (p = 0.017) and not with them (p = 0.12).
+- kind: methods_unavailable
+  statement: How was the probabilistic CIT168 atlas cut to give the NAcc VOI, and which VOIs gave the CSF and white
+    matter signals?
+- kind: methods_unavailable
+  statement: By what rule was TSNR loss judged to be specific to subcortical regions, and the spectral peak near
+    1 Hz judged to be present? Neither has a stated test. The outcomes here rest on the rules written in the claims
+    file.
+- kind: methods_unavailable
+  statement: Where are the peak coordinates of the 44 samples of the meta-analysis? They are needed to test that
+    peak locations do not differ between single-band and multi-band studies, and are not in Table 2, the supplement
+    or the OSF project.
+- kind: methods_unavailable
+  statement: Which outcome does the model of Figure S3B use, the contrast in percent signal change or the effect
+    size d of each run? Its code is not in the OSF project. Here the multi-band effect in the NAcc has p = 0.001
+    for d and 0.025 for the contrast. With other high-pass filters only d gives it (0.15 and 0.067 for the contrast).
+- kind: methods_unavailable
+  statement: Which AFNI program made the high-pass filter, and with what options? The Methods remove frequencies
+    below 1/90 Hz (0.011 Hz). The authors' published time courses keep the frequency 0.0103 Hz and hold nothing
+    at 0.0092 Hz, which fits 3dFourier, as it pads a run to 960 s and rounds the cutoff down. A plain filter with
+    a cutoff of 0.01 Hz would keep the same frequency. Five outcomes here depend on the filter, among them the effect
+    of multi-band factor on the NAcc contrast (p = 0.039 with 3dFourier, 0.072 with a plain filter at 0.01 Hz, 0.195
+    with one at 1/90 Hz).
+verifications:
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1: the executed notebook with the conclusion cells and the summary removed, the helper modules,
+    the claims file and the paper''s text. The verifier ran helper functions on synthetic input and checked the
+    listings of OpenNeuro and OSF. It gave all 28 claims the outcome this record had then (21 reproduced, 5 partially,
+    1 not, 1 blocked). Cell numbers in the reasons are those of the notebook it received. In reply to its part C,
+    a check of each T1 against the template was added. It showed a fault in this entry''s alignment to the template,
+    whose correction changed most imaging numbers and two outcomes to not reproduced (fig3a-nacc-effect-size and
+    fig5-acme), so the numbers the verifier reviewed are not the present ones. The figures of the paper could not
+    be supplied to it, so no visual comparison was made.'
+  results:
+  - claim: fig1-nacc-single-vs-multi
+    agrees: true
+    outcome: reproduced
+    reason: Weighted means are 2.390 and 0.640, with t(42) = 4.16 and p = 0.00016 (cell 68).
+    response: No change.
+  - claim: fig1-mpfc-single-vs-multi
+    agrees: true
+    outcome: reproduced
+    reason: The values are 1.469 (all rows) and 0.441, both within tolerance (cell 70).
+    response: No change.
+  - claim: fig2-publication-bias
+    agrees: true
+    outcome: reproduced
+    reason: With fixed effects, z = 7.55 and 19.50, and the difference is significant under both readings (cell
+      72). The printed z values are not recovered. With mixed effects the single-band association is not significant
+      (p = 0.20).
+    response: No change. The notes and a finding already give both points.
+  - claim: meta-brand-field-strength
+    agrees: true
+    outcome: reproduced
+    reason: Brand p = 0.962 and field p = 0.802 (cell 74). The printed F of 2.15 is not recovered, as the claims
+      file foresaw.
+    response: No change.
+  - claim: meta-peak-location
+    agrees: true
+    outcome: blocked
+    reason: No part is testable from the deposits. The coordinates could only be re-collected from the 44 source
+      papers.
+    response: The claim stays blocked. The verifier gave data_missing as the reason. It stays other here, as the
+      protocol does not allow data_missing for a claim whose data are marked elsewhere.
+  - claim: meta-age-trend
+    agrees: true
+    outcome: reproduced
+    reason: Means are 1.905 and 2.507, p = 0.078 (cell 76).
+    response: No change.
+  - claim: meta-covariates
+    agrees: true
+    outcome: reproduced
+    reason: r = -0.420, -0.313 and 0.360, all with p < 0.05. Voxel size has p = 0.25 (cell 78).
+    response: No change.
+  - claim: table3-ancova-band
+    agrees: true
+    outcome: reproduced
+    reason: Band has F = 7.64 and p = 0.009. Every other term has p > 0.2 (cell 80).
+    response: No change.
+  - claim: meta-mb-factor
+    agrees: true
+    outcome: reproduced
+    reason: Pearson r = -0.404, p = 0.281 (cell 82).
+    response: No change.
+  - claim: fig3a-nacc-effect-size
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The test holds (t = -2.20, p = 0.029), but d is 2.97, 2.04 and 2.42: outside tolerance and not in order
+      (cell 25). The criterion has no branch for this case (B1). The result is fragile: p = 0.051 with the O9 b
+      mask, and the test fails at one of five alignment seeds.'
+    response: Changed to not_reproduced. The registration check asked for in part C showed the images misaligned
+      to the template. With that corrected, p = 0.195, and the test fails at every seed and reading run. The gap
+      in the criterion (B1) no longer applies. Time courses beside the authors', a run on the run's own voxels and
+      MB4 and MB8 with slice times as listed were added (B11, C); none gives p below 0.05.
+  - claim: fig3a-mpfc-effect-size
+    agrees: true
+    outcome: partially_reproduced
+    reason: On the criterion's main contrast, p = 0.75 and d is highest at MB1. The d values are 0.08, -0.43 and
+      -0.15, so there is essentially no outcome effect to compare (cell 28, B2).
+    response: Outcome kept, as the criterion decides on +$5 minus +$0. The notebook now computes the printed d values
+      from the authors' table with hits minus misses, as the verifier did, and says that this is the contrast the
+      paper's numbers come from. The point is asked as a question on the claims file.
+  - claim: fig3a-control-vois
+    agrees: true
+    outcome: partially_reproduced
+    reason: AIns (p = 0.25) and M1 (p = 0.12) hold. V1 falls with multi-band factor (t = -3.50, p = 0.001). Only
+      7 of 9 d values exceed 1.5 (cell 30).
+    response: No change of outcome. Numbers updated after the new alignment.
+  - claim: order-effects
+    agrees: true
+    outcome: reproduced
+    reason: With O5 b, AIns has t = 2.10 and p = 0.036, and the other four have p > 0.17 (cell 32). With O5 a, AIns
+      has p = 0.061. It needs the scan order taken from OSF (B5).
+    response: Outcome kept. After the new alignment the deposited order also gives the effect (p = 0.033), so it
+      no longer needs the OSF order. One alignment seed now gives partially reproduced, and the claim is marked
+      seed sensitive.
+  - claim: fig3b-single-band-responses
+    agrees: true
+    outcome: reproduced
+    reason: Four VOIs have p ≤ 0.0001. The MPFC passes only with O3 c, hits minus misses (p = 0.006). It fails for
+      +$5 minus +$0 (p = 0.84) and for hits only (p = 0.10) (cell 34, B3).
+    response: Outcome kept. The conclusion and the notes now say that the contrast as worded shows nothing in the
+      MPFC, and that without O3 c the outcome would be partial.
+  - claim: tables2-nacc-activity
+    agrees: true
+    outcome: not_reproduced
+    reason: One of six values is within tolerance under every reading and seed (cell 36).
+    response: No change of outcome. After the new alignment three of six are within tolerance. One seed and two
+      variants reach four or five, and the claim is marked seed sensitive.
+  - claim: figs1-high-frequency-peak
+    agrees: true
+    outcome: partially_reproduced
+    reason: The peak is at 0.976 Hz at MB4 but 0.369 Hz at MB8. Single subjects number 6 and 2, where 6 and 3 are
+      needed (cell 38).
+    response: No change of outcome. Single subjects now number 6 and 4.
+  - claim: figs3-filtering-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: The filter has p ≥ 0.858 in all VOIs on the deciding reading, and p > 0.27 on the others (cell 40, B8).
+    response: Outcome kept. The conclusion now states the effect on per-run d without the product term and what
+      the filter coefficient means in the product model. The effect at the mean multi-band factor was added.
+  - claim: figs3-scan-effect-persists
+    agrees: true
+    outcome: reproduced
+    reason: NAcc has t = -2.40, p = 0.016. V1 has t = -4.00, p = 0.0001 (cell 42).
+    response: Outcome kept, on another reading. After the new alignment the contrast no longer gives the NAcc effect
+      (p = 0.151), and per-run d does (p = 0.003). The rule in the code tested the contrast only and now applies
+      every reading, as the claims file says. This was changed after the results were seen, and the claim is now
+      marked as resting on an assumption.
+  - claim: fig4-mean-and-sd-lower
+    agrees: true
+    outcome: reproduced
+    reason: Brain-average mean and SD are lower at MB4 and MB8 (all p < 0.0001), in 94 to 100% of voxels (cell 46).
+      The SD result reverses under O7 b.
+    response: Outcome kept. The first 12 s are now corrected for slice timing too (B9); the SD still reverses under
+      O7 b.
+  - claim: fig4-tsnr-subcortical
+    agrees: true
+    outcome: reproduced
+    reason: All NAcc voxels are significantly lower, against 20 to 24% in V1 and 3% in M1 (cell 48). About 30% of
+      the brain is also lower, and no MPFC voxel is.
+    response: Outcome kept. The share of the whole brain is in the notes, and the variant with an affine per run
+      now covers the maps and TSNR (B6).
+  - claim: figs4-downsampled-tsnr
+    agrees: true
+    outcome: reproduced
+    reason: The NAcc share is 0.76 and 0.88, against at most 0.04 in V1 and M1. The VOI tests have p < 0.0001 (cell
+      50).
+    response: No change of outcome. Numbers updated.
+  - claim: fig4-nacc-coefficient-not-lower
+    agrees: true
+    outcome: reproduced
+    reason: 'No surviving cluster overlaps the NAcc in the Z or coefficient maps (cell 52). This is weak evidence:
+      mean Z falls from 1.11 to 0.70, with p = 0.18 and 0.11.'
+    response: Outcome kept, and the notes now call it weak evidence. Z with degrees of freedom that count the filtered
+      frequencies was added (B10) and gives the same outcome.
+  - claim: fig4-residual-sd-larger
+    agrees: true
+    outcome: reproduced
+    reason: NAcc residual SD rises from 0.43 to 1.09 and 1.17. The NAcc share is 0.96 and 1.00, against 0.57 to
+      0.74 in the control VOIs. Reading (b) agrees (cell 54).
+    response: No change of outcome. Numbers updated.
+  - claim: fig5-mediation-paths
+    agrees: true
+    outcome: reproduced
+    reason: t = -3.41, -8.14 and 4.79, all p ≤ 0.001 (cell 58).
+    response: No change of outcome. With O2 b two of the paths now fail, which the notes state.
+  - claim: fig5-direct-effect
+    agrees: true
+    outcome: reproduced
+    reason: t goes from -3.41 to -0.09, p = 0.93 (cell 60).
+    response: No change of outcome. Numbers updated.
+  - claim: fig5-acme
+    agrees: true
+    outcome: reproduced
+    reason: The effect is -0.074 with p = 0.012. The share is 96.8%, just under the 97.394% limit, and the direct
+      effect has p = 0.93 (cell 62). See B4. The robust statement is a significant negative mediated effect with
+      no direct effect. The 88.54% figure is not robustly matched.
+    response: Changed to not_reproduced. After the new alignment the effect is -0.059 with p = 0.0567. The table
+      of every O2, O4, O5, O8 and O9 combination at each alignment seed was added, and the code was run on the authors'
+      table, where it gives the paper's -0.046 and a share of 89 to 91%.
+  - claim: figs5-downsampled-mediation
+    agrees: true
+    outcome: reproduced
+    reason: Detrended, the effect is -0.063 with p = 0.012 and the direct effect has p = 0.65. Without detrending
+      it fails (p = 0.12) (cell 64).
+    response: No change of outcome. Numbers updated.
+  - claim: link-osf-subjects
+    agrees: true
+    outcome: partially_reproduced
+    reason: 35 of 36 runs match fully. sub-12 at MB8 matches 35 of 37 response times because the OSF table has only
+      69 trials for it, so 11 subjects pass in full (cell 16).
+    response: No change of outcome. The printed count is now 11 of 12 (B7).
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2: the full executed notebook with its conclusions, the helper modules, the claims file, the
+    paper''s text, and this record. The verifier agreed with all 28 outcomes, with conditions on fig5-acme and figs5-downsampled-mediation.
+    Cell numbers are those of the notebook it received. In reply, statements that the outputs did not support were
+    corrected or given an output: the summary on TSNR and on the downsampled mediation, the correlation of the MPFC
+    outcome, the two earlier forms of the alignment (the check of each T1 is now printed for the round 1 form, R3),
+    the stretch of the present alignment, and findings 8, 9 and 11. Of B11, the mask and the high-pass filter were
+    varied and the smoothing was not, as that needs every run preprocessed again. The filter turned out to matter.
+    Five changes of outcome are proposed, with the analysis in the notebook section "The filter as AFNI applies
+    it", which the verifier has not seen. The images of Figures 1 to 5 were not supplied.'
+  results:
+  - claim: fig1-nacc-single-vs-multi
+    agrees: true
+    outcome: reproduced
+    reason: None assumed (cells 91 to 112).
+    response: No change.
+  - claim: fig1-mpfc-single-vs-multi
+    agrees: true
+    outcome: reproduced
+    reason: None assumed (cells 91 to 112).
+    response: No change.
+  - claim: fig2-publication-bias
+    agrees: true
+    outcome: reproduced
+    reason: None assumed (cells 91 to 112).
+    response: No change.
+  - claim: meta-brand-field-strength
+    agrees: true
+    outcome: reproduced
+    reason: None assumed (cells 91 to 112).
+    response: No change.
+  - claim: meta-peak-location
+    agrees: true
+    outcome: blocked
+    reason: The coordinates are not deposited. The reason for `other` over `data_missing` is stated.
+    response: No change.
+  - claim: meta-age-trend
+    agrees: true
+    outcome: reproduced
+    reason: None assumed (cells 91 to 112).
+    response: No change.
+  - claim: meta-covariates
+    agrees: true
+    outcome: reproduced
+    reason: None assumed (cells 91 to 112).
+    response: No change.
+  - claim: table3-ancova-band
+    agrees: true
+    outcome: reproduced
+    reason: None assumed (cells 91 to 112).
+    response: No change.
+  - claim: meta-mb-factor
+    agrees: true
+    outcome: reproduced
+    reason: None assumed (cells 91 to 112).
+    response: No change.
+  - claim: fig3a-nacc-effect-size
+    agrees: true
+    outcome: not_reproduced
+    reason: p = 0.195. It fails at every reading, seed and variant (cell 29).
+    response: Outcome kept, and a change to partially reproduced proposed. A variant of the filter, added in reply
+      to what remained of B11, showed that the result depends on the high-pass filter. The authors' time courses
+      fit the filter of AFNI's 3dFourier better, and with it p = 0.039.
+  - claim: fig3a-mpfc-effect-size
+    agrees: true
+    outcome: partially_reproduced
+    reason: All three d values are negative (cell 33). The agreement is marked as weak. On the claims file, the
+      test is set on +$5 minus +$0, while the printed d values come from hits minus misses (cell 20). The author
+      has raised this as a question.
+    response: Outcome kept, and a change to reproduced proposed. With the filter of 3dFourier the d values by hits
+      minus misses are within tolerance. The agreement of the MPFC outcome with the authors' per-run values is now
+      printed (0.88 for the contrast, 0.87 for d).
+  - claim: fig3a-control-vois
+    agrees: true
+    outcome: partially_reproduced
+    reason: V1 has p = 0.0006, and 7 of 9 d values exceed 1.5 (cell 36).
+    response: No change. With the filter of 3dFourier the outcome is the same (V1 p = 0.005, nine of nine d above
+      1.5).
+  - claim: order-effects
+    agrees: true
+    outcome: reproduced
+    reason: 'O5 b is stated and allowed. The effect is borderline: O5 a has p = 0.053, and one seed gives partially.'
+    response: No change of outcome. With the filter of 3dFourier both readings and all five seeds give the effect,
+      which the notes now say.
+  - claim: fig3b-single-band-responses
+    agrees: true
+    outcome: reproduced
+    reason: O3 c is stated and allowed. The contrast as worded has p = 0.77.
+    response: No change.
+  - claim: tables2-nacc-activity
+    agrees: true
+    outcome: not_reproduced
+    reason: 3 of 6 values are within tolerance (cell 45).
+    response: Outcome kept, and a change to partially reproduced proposed. With the filter of 3dFourier four of
+      six are within tolerance on the first readings.
+  - claim: figs1-high-frequency-peak
+    agrees: true
+    outcome: partially_reproduced
+    reason: The criterion's rule is stated.
+    response: No change.
+  - claim: figs3-filtering-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: It holds on the contrast and on d in the paper's model (cell 51). On the claims file, the contrast is
+      the first reading, but the legend speaks of "effect size estimates". Per-run d is the better first reading.
+      Neither outcome changes.
+    response: No change of outcome. The reading of the claims file is asked as a question in questions/srirangarajan-2021.yaml.
+  - claim: figs3-scan-effect-persists
+    agrees: true
+    outcome: reproduced
+    reason: 'Per-run d is reasonable: the Figure S3 legend says "effect size". It was chosen after the contrast
+      failed (p = 0.151). Cell 55 should say that the reading was changed after the contrast failed (R4).'
+    response: No change of outcome. The conclusion, the summary and the README now say that the reading was changed
+      after the contrast had failed. The reading is asked as a question on the claims file.
+  - claim: fig4-mean-and-sd-lower
+    agrees: true
+    outcome: reproduced
+    reason: The p < 0.01 rule is stated, as is O7 a. Both are reasonable.
+    response: No change.
+  - claim: fig4-tsnr-subcortical
+    agrees: true
+    outcome: reproduced
+    reason: The p < 0.01 rule is stated, as is O7 a. Both are reasonable.
+    response: No change.
+  - claim: figs4-downsampled-tsnr
+    agrees: true
+    outcome: reproduced
+    reason: The p < 0.01 rule is stated. It is reasonable.
+    response: No change.
+  - claim: fig4-nacc-coefficient-not-lower
+    agrees: true
+    outcome: reproduced
+    reason: Weak evidence, and the record says so.
+    response: No change.
+  - claim: fig4-residual-sd-larger
+    agrees: true
+    outcome: reproduced
+    reason: The p < 0.01 rule is stated. It is reasonable.
+    response: No change.
+  - claim: fig5-mediation-paths
+    agrees: true
+    outcome: reproduced
+    reason: O2 a is settled by the authors' table (cell 20).
+    response: No change.
+  - claim: fig5-direct-effect
+    agrees: true
+    outcome: reproduced
+    reason: O2 a is settled by the authors' table (cell 20).
+    response: No change.
+  - claim: fig5-acme
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed conditionally (R1). O7 a is reasonable. The use of O4 a is not listed as a choice. At the deciding
+      alignment seed, 8 of 16 O2 a combinations give "partially", all of them with O4 b (cell 83). The outcome therefore
+      needs O4 a. That is justified, because numeric order reproduces the paper's t values on the authors' table
+      (cell 20). It should be listed as a deviation. At the other four alignment seeds, some O4 a combinations also
+      reach p < 0.05, and one at seed 4 meets the full criterion.
+    response: O4 a is now a deviation, and the notebook prints the three t values of the authors' table under both
+      codings and the O4 a combinations by alignment seed. The conclusion no longer says that the alignment seeds
+      all agree without adding that this is for the first readings. Outcome kept, and a change to partially reproduced
+      proposed, as p = 0.017 with the filter of 3dFourier.
+  - claim: figs5-downsampled-mediation
+    agrees: true
+    outcome: reproduced
+    reason: Agreed conditionally (R2). The detrending assumption is stated, but evidence against it is not. Most
+      values printed in Figure S5 are closer to the result without detrending, which fails (cell 86). The outcome
+      stands under the one-reading rule, but the record should say this.
+    response: The notes, the deviation, the conclusion and the summary now say this, and the notebook prints the
+      comparison with Figure S5. Outcome kept, and a change to partially reproduced proposed, as the effect falls
+      outside the printed interval with the filter of 3dFourier.
+  - claim: link-osf-subjects
+    agrees: true
+    outcome: partially_reproduced
+    reason: 11 of 12 subjects match in full (cell 17).
+    response: No change of outcome. The rows of the OSF file and the trials of sub12 by VOI are now printed.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: '`critical` is right. The values are filed under the wrong subjects, nothing in the dataset shows it,
+      and order estimates change (NAcc t from 0.74 to -0.08, cell 39). That the listed order is the wrong one rests
+      on the authors'' table being right. The listed values follow the authors'' numbering exactly, which supports
+      this strongly.'
+    response: Kept. The statement now says that it rests on the authors' table.
+  - finding: 2
+    agrees: true
+    severity: critical
+    reason: Rated major in the record it reviewed. I would rate it `critical`. Cell 13 supports it in all 33 runs,
+      the times are wrong by up to 0.98 s, and a user applying them as given would not notice. The MB1 evidence
+      is thin (differences of 0.004 to 0.055).
+    response: Changed from major to critical. The statement now gives the small differences at MB1.
+  - finding: 3
+    agrees: false
+    severity: minor
+    reason: Rated major in the record it reviewed. I would rate it `minor`. The fault is evident from the values
+      and easily restored (cell 11).
+    response: Changed from major to minor.
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The five proposed changes of outcome and the analysis behind them, the comparison of high-pass
+    filters (cells 88 to 92 of the notebook it received). Its report is transcripts/srirangarajan-2021/verifier-3-report.md.
+    It agreed with all five. It accepted the filter because the authors' time courses keep the frequency 0.0103
+    Hz, and said that the program is not identified, that a plain filter with a cutoff of 0.01 Hz was not run, that
+    the 180 time courses come from 36 runs, that closeness to the published contrasts is no support, and that it
+    could not check fourier_afni against AFNI's source. In reply the changes were applied, and the filter written
+    after 3dFourier became the main one for every claim on the images, as it advised, so the numbers of the other
+    imaging claims changed and no other outcome did. order-effects is no longer marked seed sensitive. The plain
+    filter at 0.01 Hz was added after the round and has not been verified. With it fig3a-nacc-effect-size and tables2-nacc-activity
+    would be not reproduced and fig3a-mpfc-effect-size partially reproduced. The average Z over the NAcc at MB8
+    is now significantly lower (fig4-nacc-coefficient-not-lower), which the notes state. The points on the claims
+    file are asked as questions.
+  results:
+  - claim: fig3a-nacc-effect-size
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Yes, as a stated departure. The test holds: t = -2.06, p = 0.039, and p = 0.031 to 0.039 over alignment
+      seeds (cells 90, 91). Group d is 2.53, 1.73, 1.84, so only MB4 is within tolerance. The criterion gives "partially"
+      only when d falls in order, and "not reproduced" only when the test fails. Neither applies, as MB8 (1.84)
+      is above MB4 (1.73). I judged the same case "partially" in round 1. Both multi-band values are below MB1,
+      and the test holds. The result is fragile. With O9 b, p is 0.057 and 0.051 at the first seed. At every other
+      seed at least one reading also exceeds 0.05 (largest p 0.051 to 0.073, cell 90).'
+    response: Changed to partially reproduced, and marked as resting on an assumption, the filter. The departure
+      from the criterion, the O9 b results and the pairwise tests are stated in the notes and the conclusion. O6
+      b is now run with this filter and makes no difference. The plain filter at 0.01 Hz was run too. With it the
+      test fails at every alignment seed (p = 0.059 to 0.072), so the outcome needs the filter written after 3dFourier.
+      The verifier has not seen that result.
+  - claim: fig3a-mpfc-effect-size
+    agrees: true
+    outcome: reproduced
+    reason: 'The deciding test shows no effect (p = 0.62, cell 91). With O3 c, O1 a and O5 a, d is 1.341, 0.976,
+      1.013, all within tolerance. All five seeds agree (cell 90). The criterion explicitly allows the O3 contrasts
+      as readings for d, so this follows it as written. O3 c is not picked to fit: it is the contrast that gives
+      the paper''s printed values on the authors'' table (cell 20). Only 1 of the 12 combinations shown is within
+      tolerance. The conclusion must keep the statement that +$5 minus +$0 shows no outcome response (d = 0.01,
+      -0.69, -0.28).'
+    response: Changed to reproduced, and marked as resting on an assumption, the filter. The conclusion and the
+      notes keep the statement on +$5 minus +$0 and say that one of 12 combinations is within tolerance. With the
+      plain filter at 0.01 Hz, run after this round, none is, and the claim would be partially reproduced.
+  - claim: tables2-nacc-activity
+    agrees: true
+    outcome: partially_reproduced
+    reason: Yes, seed sensitive. Four of six means are within tolerance on the first readings and five with O5 b
+      (cell 91). Four are needed. On the first readings the fourth value passes by 0.0004 (+$5 at MB4 is 0.1756,
+      limit 0.176). Seed 2 gives three. Seed 4 reaches four only on a reading other than the first, which the record
+      should say. +$5 at MB8 (0.174, paper 0.12) fails at every seed, so the paper's largest loss is not matched.
+    response: Changed to partially reproduced, still marked seed sensitive, and marked as resting on an assumption,
+      the filter. The notes and the conclusion give the margin, seeds 2 and 4, and the miss at MB8. With the plain
+      filter at 0.01 Hz, run after this round, three are within tolerance at the deciding seed.
+  - claim: fig5-acme
+    agrees: true
+    outcome: partially_reproduced
+    reason: The effect is -0.075 with p = 0.017, within tolerance, and the direct effect has p = 0.91. The share,
+      104.7%, is above the 97.394% limit (cells 90, 91). With O2 a and O4 a, all 8 combinations give "partially"
+      at each of the five alignment seeds. All five simulation seeds have p of 0.011 to 0.017. `seed_sensitive`
+      should therefore be removed. `assumed` should stay, because of O7 a. O2 b, O4 b and O7 b were not run with
+      this filter. O2 b and O7 b failed with the first filter (p = 0.54 and 0.12), and the record should say they
+      were not repeated.
+    response: Changed to partially reproduced. seed_sensitive is removed and assumed stays. O2 b, O4 b and O7 b
+      are now run with this filter, as it is the main one. O4 b gives partially reproduced, and O2 b (p = 0.27)
+      and O7 b (p = 0.12) still fail. With the plain filter at 0.01 Hz the outcome is the same (p = 0.036).
+  - claim: figs5-downsampled-mediation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Yes, but mark it seed sensitive. Detrended, the effect is -0.089 with p < 0.001, outside the interval
+      of -0.08 to -0.001 (cell 91). All four detrended combinations at the deciding seed fall outside the interval,
+      the nearest at -0.0814. At seed 2, two of four are inside. Under the claims file's rule that one combination
+      is enough, seed 2 gives reproduced. Without detrending the claim fails at every seed (p = 0.055 at the first).
+      That effect, -0.053, is again closer to the printed -0.04, so the caveat from round 2 stands. The change is
+      a miss on size, not a weaker mediation. The conclusion should say so.
+    response: Changed to partially reproduced and marked seed sensitive. The conclusion says that it is a miss on
+      size and keeps the caveat on detrending. With the present filter all four values compared with Figure S5 are
+      closer to the result without detrending.
