@@ -35,14 +35,14 @@ and resting-state fMRI of 49 women.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 Two problems in the images bear on the results. sub-223 and sub-232 hold the same recording, and in sub-117, sub-121 and sub-238 part of the
-front of the brain was removed with the face. The deciding analyses of the images leave out the first two, and the other three where a claim needs the part they lack
+front of the brain is missing, most likely removed with the face. The deciding analyses of the images leave out the first two, and the other three where a claim needs the part they lack
 (47 or 44 women); the notebook shows every sample. One outcome, tab4-e2-rsn-negative, depends on this choice.
 
 Checks made: group sizes, ages and score ranges against the paper; image dimensions, TR and run length; motion against the paper's limits; identical
-recordings; voxels without signal; alignment of every normalised image and the place of the seeds in it; the cluster-level correction against a permutation test; whether the effects of
+recordings; voxels without signal; alignment of every normalised image and the place of the seeds in it; what the EPI normalisation does to the cut runs (it stretches them, so those readings carry no weight); the cluster-level correction against a permutation test; whether the effects of
 estradiol are specific or general; and the effect of the registrations' random seed in one participant.
 
-- `reproduce_wang_2020_ovarian.ipynb`: the analysis, about 55 minutes on 4 CPUs, most of it preprocessing.
+- `reproduce_wang_2020_ovarian.ipynb`: the analysis, about 64 minutes on 4 CPUs, 58 of them preprocessing.
 - `midbrain_fc.py`: reading the snapshot, preprocessing, the three normalisations and seed connectivity.
 - `group_stats.py`: the behavioural tests, voxelwise regression and cluster inference after SPM.
 

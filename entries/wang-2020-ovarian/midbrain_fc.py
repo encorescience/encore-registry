@@ -419,8 +419,16 @@ def connectivity(y, aff, M, q, xyz, bands=("main",)):
     return out
 
 
+def length_y(xyz):
+    """Check of a normalisation: how many mm of the functional image one mm of the MNI grid covers from back to front,
+    median over the brain. An image stretched to fill the template gives a small value."""
+    step = np.linalg.norm(np.diff(xyz.reshape((3,) + SHAPE), axis=2), axis=0) / GRID[1, 1]
+    return float(np.median(step[masks()["brain"][:, 1:] & masks()["brain"][:, :-1]]))
+
+
 def first_pass(sub, seed=REG_SEED):
-    """Everything for one participant except the group-template reading (b): readings (a) and (c) of O2."""
+    """Everything for one participant except the group-template reading (b): readings (a) and (c) of O2. `gap` is the
+    distance (mm) between the places in the functional image that (a) and (c) read for each voxel of the grid."""
     import ants
     seed_ants(seed)
     with tempfile.TemporaryDirectory() as tmp:
@@ -443,8 +451,11 @@ def first_pass(sub, seed=REG_SEED):
             e = warp_epi(mean, aff)
             shape = y.shape[:3]
             out = dict(sub=sub, empty=empty, M=M, q=q, aff=aff, brain_ml=t["brain_ml"], to_bold=to_bold)
-            out["a"] = connectivity(y, aff, M, q, move(coordinates(t["warp"], t1_aff, t1.shape)), tuple(BANDS))
-            out["c"] = connectivity(y, aff, M, q, coordinates(e, aff, shape))
+            xa, xc = move(coordinates(t["warp"], t1_aff, t1.shape)), coordinates(e, aff, shape)
+            out["a"] = connectivity(y, aff, M, q, xa, tuple(BANDS))
+            out["c"] = connectivity(y, aff, M, q, xc)
+            out["gap"] = np.linalg.norm(xc - xa, axis=0).reshape(SHAPE).astype(np.float32)
+            out["length_y"] = {k: length_y(x) for k, x in (("a", xa), ("c", xc))}
             grid = to_ants(np.zeros(SHAPE), GRID)
             for k in ("gm", "wm"):          # affine to MNI only, the start of the group template
                 out[k] = ants.apply_transforms(grid, t[k], t["warp"][1:]).numpy().astype(np.float32)
