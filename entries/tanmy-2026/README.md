@@ -43,15 +43,17 @@ crossing falls within 0.3 ms of the pulse onset at most pulses in 143 of 248 tra
 crossing is counted as an AP unless it ends abruptly, as the artifact does, a rule that matches the
 authors' own artifact-blanked copies of three recordings. Whether these early crossings are APs
 cannot be settled from the data, and counts that drop them are shown.
-The dandiset files several identical traces under different animals, agonists or ages, and many
-stimulation response windows under more than one animal; each recording is counted once, and the
-files as deposited are shown as a variant. The record, with
+The dandiset stores 23 movies in more than one file under different subjects, 15 of them with
+different ages or drugs. It also files several identical traces under different subjects, agonists or
+ages, and many stimulation response windows under more than one subject; each recording is counted
+once, and the files as deposited are shown as a variant. Three files were read from a sheet left over from another
+recording, and a variant that corrects them changes no outcome. The record, with
 the reasons and the differences from the paper's method, is
 [`attempts/tanmy-2026-01.yaml`](../../attempts/tanmy-2026-01.yaml).
 
 Checks made: counts by agonist, age and kind against the paper; frame intervals of the traces
-against the Methods (3 s and 1 s); trace lengths against the movie frame counts; duplicate traces
-and windows; subject identifiers against the authors' folder names and dates of birth; the
+against the Methods (3 s and 1 s); trace lengths against the movie frame counts; duplicate movies,
+traces and windows; subject identifiers against the authors' folder names and dates of birth; the
 stimulus trains in the whole-cell recordings against the Methods' 5-s trains at 10, 50 and 100 Hz;
 the areas and peaks computed here against the authors' Prism results (the area here matches
 their peak area, 'totalPeakArea', in 64 of 72 sheets within 10%; their 'totalArea' counts the area
