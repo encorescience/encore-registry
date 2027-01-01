@@ -45,11 +45,20 @@ aspects in pictures of other people (other-focused task).
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The assumptions are about details of the first-level model that the paper does not give: a high-pass filter
+Most assumptions are about details of the first-level model that the paper does not give: a high-pass filter
 at FEAT's default of 100 s, no confound regressors and no temporal derivatives. The notebooks show the other
-readings for every claim. Two outcomes sit at a threshold: the correlation between self- and cross-analysis
-scores (p = 0.071, and 0.011 to 0.071 over five seeds) and the best analysis settings, which differ by less
-than the subjects do. The attempt record, with the reasons and the differences from the paper's method, is
+readings for every tested claim. Some outcomes rest on other assumptions, alone or as well: session 2 of sub-21
+as the thirteenth optimization session (the three claims on the optimization set), 12 subjects against 8 in the
+test on the optimization set (`tables3-no-optimization-set-effect`), a fixed-effects average of the two
+self-focused runs (the five `fig5-self` claims), and, for the weight map of Figure 4, true and permuted runs of
+equal length and weights averaged with their sign.
+
+Two outcomes sit at a threshold. The correlation between self- and cross-analysis scores is undecided
+(p = 0.071, 0.011 to 0.071 over five seeds, and 0.049 with the iterations of all five together), and the best
+analysis settings differ by less than the subjects do. The two group differences in cross-analysis scores are
+not separate failures, because every subject tested in session 2 is also in the optimization set.
+
+The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/oosterwijk-2017-01.yaml`](../../attempts/oosterwijk-2017-01.yaml).
 
 Checks of the data that were made: volumes, slices and repetition time of every run used against the paper;

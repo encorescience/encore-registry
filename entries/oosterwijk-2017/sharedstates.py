@@ -625,6 +625,22 @@ def weight_averages(W, Wa, Wn, U):
     return {k: np.nan_to_num(v) for k, v in d.items()}
 
 
+def weight_sizes(weights):
+    """How the size of the averaged weights changes with the iterations, before any interpolation. weights: iterations -> weight_averages.
+    Per length: the share of voxels selected at least once, the mean size of the permuted and of the true signed average in the voxels
+    already selected at the shortest length, and of the permuted one in the voxels first selected since the length before."""
+    r, first, before = {}, None, None
+    for m in sorted(weights):
+        size = {q: np.abs(weights[m][q]).mean(0) for q in ("signed", "perm1_signed")}
+        v = weights[m]["absolute"].any(0)
+        first, before = (v, np.zeros_like(v)) if first is None else (first, before)
+        new = v & ~before
+        r[m] = dict(share=v.mean(), permuted=size["perm1_signed"][first].mean(), true=size["signed"][first].mean(),
+                    new=size["perm1_signed"][new].mean() if new.any() else np.nan)
+        before = v
+    return r
+
+
 def ovo_weights(m, Z):
     """Primal weights (3 pairs x voxels) of a fitted one-vs-one SVC with a precomputed linear kernel. Z: voxels x train trials."""
     A = np.zeros((3, Z.shape[1]), "f4")
@@ -894,6 +910,8 @@ def job_group(files, sub, ses, pts, n):
         for off in OFFSETS if k == MAIN else OFFSETS[:1]:
             i = n["weights"][-1] if (k, off) == (MAIN, 0) else n["weights_short"]
             r = mvpa(*D, i, rng_for("fig4-weight-regions", sub, off), weights=True, perm_weights=2, classify=False, snapshots=n["weights"])
+            if (k, off) == (MAIN, 0):
+                R["sizes"] = weight_sizes(r["weights"])
             R["w"][k, off] = {m: {q: np.abs(to_mni(x, grid["vox"], A, P["nonlinear"])).mean(0) for q, x in W.items()} for m, W in r["weights"].items()}
     return R
 
