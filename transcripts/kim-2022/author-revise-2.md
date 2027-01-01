@@ -1,2018 +1,1232 @@
-# kim-2022 · author-revise-2 · run 42774759598
+# kim-2022 · author-revise-2 · run 52763567057
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-date -u; cat transcripts/kim-2022/verifier-2-report.md; ls entries/kim-2022 entries/kim-2022/*; ls questions transcripts/kim-2022
-```
-
-```
-Tue Nov 10 07:30:14 UTC 2026
-**Verifier report, round 2: Kim et al. 2022 (DANDI:000489 v0.230518.1811, DANDI:000448 v0.230421.1844)**
-
-**1. Outcomes**
-
-The claims file has 25 claims and the attempt record has 25 outcomes: 12 tested and 13 blocked. Of the blocked ones, 12 are `dataset_missing` (Figs. 3 to 6) and one is `data_missing` (fig1e-heating). Every tested outcome is `assumed: true`.
-
-| Claim | Outcome | Agree? | Assumptions |
-|---|---|---|---|
-| fig2a-uptake-rises-with-field | reproduced | Yes | Unpaired test. Stated and reasonable. The paired test gives 3/5, and the record says so. |
-| fig2a-vertical-scales | not_reproduced | Yes | Image counts are the paper's units. Stated and reasonable. The supporting fact ("conversion 1.0, offset 0") is not in any printed output. |
-| fig2b-exponential-same-slope | partially_reproduced | Yes, changed from round 1 | The adopted reading (8 kV/cm, NLS) is the criterion's own main reading, so adopting it is sound. The criterion names no outcome for "exponential fails, slopes agree", and partial is a reasonable way to fill that gap. The gap is in the claims file. The slope "pass" comes from a test with 2 unipolar dishes, while the slopes fitted to the means are 0.72× unipolar. The record states both. |
-| fig2c-max-inhibition-50-75 | not_reproduced | Yes | "The test holds at every field". Stated and reasonable. It alone decides between not_reproduced and partial, and the record says so. |
-| fig2c-inhibition-flat-above-8-7 | reproduced | Yes, on the criterion's letter | ROI reading (a). Stated with a reason. The outcome flips under (b+) and (b−), and the record says so. |
-| fig2c-weaker-at-6-7 | partially_reproduced | Yes, with caveats | 1. The record does not say that the criterion as written gives a different outcome. Its reading (ii) pools "the dish values of all higher field ROI". Under that wording 50% passes (p = 1.5e-9), so the outcome would be reproduced. Averaging within each dish first is the right correction, and the 
-[... 205 more lines not kept]
+date -u; ls . entries/kim-2022 entries/kim-2022/* transcripts/kim-2022 questions paper 2>/dev/null | head -100; wc docs/protocol.md transcripts/kim-2022/*.md
 ```
 
 **Agent calls Bash**
 
 ```bash
-grep -n "" docs/protocol.md | sed -n '1,400p'
+cat transcripts/kim-2022/verifier-2-report.md
 ```
 
 ```
-1:# Protocol for an attempt
-2:
-3:Version: `pilot-14`. Record this version in the attempt's provenance.
-4:
-5:This is what agents, or people, do to attempt a target and deposit the
-6:result. A target is a dataset in a public archive and a paper it names. How
-7:each archive's datasets are named, versioned and read is in
-8:[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
-9:([pilot notes](pilot-notes.md)); the reasons for the rules are there.
-10:
-11:An attempt has three roles, each a separate run with a separate context:
-12:
-13:- The **reader** reads the paper and writes the claims file: every finding,
-14:  and how each is to be tested, taken from the paper. A second reader checks
-15:  it against the paper. Readers never see the dataset's data.
-16:- The **author** tests the claims on the dataset. It reads the paper to
-17:  understand the claims, but the claims file binds it: it cannot change a
-18:  claim's statement, expected values or criterion. A method detail the file
-19:  lacks it takes from the paper, citing the passage, and it asks a reader
-20:  only when it believes the file misreads the paper.
-[... 380 more lines not kept]
-```
+# Verifier report, round 2: Kim et al. 2022
 
-**Agent calls Bash**
+I recomputed some tests from the rounded per-dish tables in cell 11, and those results are marked "my check". I did not download the data or re-run the notebook.
 
-```bash
-sed -n '400,800p' docs/protocol.md
+## 1. Outcomes and assumptions
+
+The claims file and the attempt record both list 25 claims, in the same order. The record gives 6 reproduced, 4 partially reproduced, 14 not reproduced and 1 blocked. I agree with all 25 under the criteria as written. The README and Summary tables match the record.
+
+| Claim | Agree | Comment |
+|---|---|---|
+| fig2a-uptake-rises-with-field | yes | 4 of 5 amplitudes, unpaired and paired (cell 13). |
+| fig2a-vertical-scales | yes | 265 against 250, and over 250 under every reading (cell 16). |
+| fig2b-exponential-same-slope | yes, close call | A tie at 50% (RSS 3333 against 3332) decides it (cell 19). Assumption stated and reasonable. |
+| fig2c-max-inhibition-50-75 | yes | Percent and test both fail (cell 22). |
+| fig2c-inhibition-flat-above-8-7 | yes, close call | p = 0.041 for 100% (cell 25). Assumption stated and reasonable. |
+| fig2c-weaker-at-6-7 | yes, weak | Holds only by the pooled reading. At dish level 50% gives p = 0.045 against 0.01 (cell 28). Stated. |
+| fig3-uptake-linear-in-pulse-number | yes | All readings fail (cell 31). |
+| fig3d-cancellation-independent-of-number | yes | Rests on one 10-pulse bipolar dish (cell 34). Stated. |
+| fig4ac-ns-bipolar-20-25pct | yes | 29.6 to 32.7% (cell 37). |
+| fig4d-1200ns-tenfold | yes, close call | 11.10% against a limit of 11% (cell 40). Assumption stated and reasonable. |
+[... 95 more lines not kept]
 ```
 
 ```
-The notebook has these parts, in this order:
+Wed Dec 30 14:10:21 UTC 2026
+entries/kim-2022/README.md
+entries/kim-2022/entry.yaml
+entries/kim-2022/pulses.py
+entries/kim-2022/reproduce_kim_2022.ipynb
+entries/kim-2022/requirements.in
+entries/kim-2022/requirements.lock.txt
 
-1. **Header.** The paper, the dataset and version, the text the claims file
-   was written from, and a table of the claims saying which are tested and which blocked.
-2. **Data check.** A cell tagged `sanity` that prints what was loaded: counts
-   by subject, session and condition, and the ranges and units of every
-   variable used. State each check of the metadata against the data.
-3. **One section per tested claim.** Quote the claim. The cells that show the
-   result carry the tag `claim:<id>`.
-   - Print the numbers the conclusion rests on; a figure alone is not enough.
-   - Give the range of every plotted quantity, or say how many points fall
-     outside the axes.
-   - When cells or trials come from several animals, break the result down by
-     animal, or by session when there is one subject.
-   - When a threshold or criterion is a choice, show how the result changes
-     with it. Give every number its null or reference where the conclusion
-     compares it with chance.
-   - Report how much was dropped: units, trials, features, and fits that
-     failed, did not converge or had nothing to fit.
-   - Quote a bound or an effect size for every variant you show, not only the
-[... 235 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-ls attempts | grep kim-2022; wc -l attempts/kim-2022-02.yaml; cat attempts/kim-2022-02.yaml
-```
-
-```
-<persisted-output>
-Output too large (39.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/49d91c14-28d0-4564-97ee-ae426442f933/tool-results/bsicvppct.txt
-
-Preview (first 2KB):
-kim-2022-02.yaml
-634 attempts/kim-2022-02.yaml
-schema_version: 3
-id: kim-2022-02
-datasets:
-- archive: dandi
-  id: "000489"
-  version: 0.230518.1811
-  doi: 10.48324/dandi.000489/0.230518.1811
-  relation: primary
-- archive: dandi
-  id: "000448"
-  version: 0.230421.1844
-  doi: 10.48324/dandi.000448/0.230421.1844
-  relation: primary
-missing_datasets:
-[... 39 more lines not kept]
+.:
+LICENSE
+LICENSE-data
+README.md
+attempts
+bunfig.toml
+claims
+docs
+entries
+executed
+n-desk.png
+n-phone.png
+[... 91 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "attempts/kim-2022-02.yaml"
+ "file_path": "docs/protocol.md",
+ "allow_large": true
+}
+```
+
+```
+1	# Protocol for an attempt
+2	
+3	Version: `pilot-20`. Record this version in the attempt's provenance.
+4	
+5	This is what agents, or people, do to attempt a target and deposit the
+6	result. A target is a dataset in a public archive and a paper it names. How
+7	each archive's datasets are named, versioned and read is in
+8	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+9	([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
+10	
+11	An attempt has three roles, each a separate run with a separate context:
+12	
+13	- The **reader** reads the paper and writes the claims file: every finding,
+14	  and how each is to be tested, taken from the paper. A second reader checks
+15	  it against the paper. Readers never see the dataset's data.
+16	- The **author** tests the claims on the dataset. It reads the paper to
+17	  understand the claims, but the claims file binds it: it cannot change a
+18	  claim's statement, expected values or criterion. A method detail the file
+19	  lacks it takes from the paper, citing the passage, and it asks a reader
+20	  only when it believes the file misreads the paper.
+[... 800 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat attempts/kim-2022-03.yaml; cat entries/kim-2022/README.md entries/kim-2022/entry.yaml; cat questions/kim-2022.yaml; ls -la executed/kim-2022* attempts | grep -i -A8 kim; ls claims | grep kim-2022
+```
+
+```
+<persisted-output>
+Output too large (73.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/fdda51a2-b2dd-400a-844b-14d899bf8b85/tool-results/bm5535gij.txt
+
+Preview (first 2KB):
+schema_version: 3
+id: kim-2022-03
+datasets:
+- archive: dandi
+  id: "000489"
+  version: "0.230518.1811"
+  doi: 10.48324/dandi.000489/0.230518.1811
+  relation: primary
+- archive: dandi
+  id: "000448"
+  version: "0.230421.1844"
+  doi: 10.48324/dandi.000448/0.230421.1844
+  relation: primary
+- archive: dandi
+  id: "000548"
+  version: "0.230519.1825"
+[... 42 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat entries/kim-2022/pulses.py; cat transcripts/kim-2022/author-revise-1-report.md; cat claims/kim-2022.yaml
+```
+
+```
+<persisted-output>
+Output too large (70KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/fdda51a2-b2dd-400a-844b-14d899bf8b85/tool-results/b0ubs2zkk.txt
+
+Preview (first 2KB):
+"""Loading and measures for the datasets of Kim et al. (2022), doi:10.1016/j.bioelechem.2022.108319."""
+import json
+import os
+import struct
+import threading
+import time
+import urllib.request
+import zlib
+from concurrent.futures import ThreadPoolExecutor
+
+import h5py
+import numpy as np
+import requests
+
+API = "https://api.dandiarchive.org/api"
+VERSIONS = {  # the only published version of each dataset
+[... 44 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+import json
+nb=json.load(open('entries/kim-2022/reproduce_kim_2022.ipynb'))
+for i,c in enumerate(nb['cells']):
+    print(f"\n##### [{i}] {c['cell_type']} id={c.get('id')} tags={c['metadata'].get('tags')}")
+    print(''.join(c['source']))
+E
+```
+
+```
+<persisted-output>
+Output too large (79.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/fdda51a2-b2dd-400a-844b-14d899bf8b85/tool-results/bhhw0if07.txt
+
+Preview (first 2KB):
+##### [0] markdown id=c000 tags=None
+# Bipolar cancellation of electroporation (Kim et al. 2022)
+
+Paper. Kim V, Semenov I, Kiester AS, Keppler MA, Ibey BL, Bixler JN, Pakhomov AG. Action spectra and mechanisms of (in)efficiency of bipolar electric pulses at electroporation. *Bioelectrochemistry* 149:108319 (2022/2023). [doi:10.1016/j.bioelechem.2022.108319](https://doi.org/10.1016/j.bioelechem.2022.108319)
+
+Data. The five datasets published with the paper, streamed from the DANDI Archive:
+
+| Dataset | Version | Holds |
+|---|---|---|
+| [DANDI:000489](https://dandiarchive.org/dandiset/000489/0.230518.1811) | 0.230518.1811 | Fig. 2, second phase amplitude: 17 dishes, and the sample image of Fig. 1F |
+| [DANDI:000548](https://dandiarchive.org/dandiset/000548/0.230519.1825) | 0.230519.1825 | Fig. 3, pulse number: 19 files, 8 of them dishes of Fig. 2 |
+| [DANDI:000549](https://dandiarchive.org/dandiset/000549/0.230519.2043) | 0.230519.2043 | Figs. 4 and 5, pulse duration: 26 files, 25 dishes |
+| [DANDI:000550](https://dandiarchive.org/dandiset/000550/0.230520.1609) | 0.230520.1609 | Fig. 6, repetition rate: 17 dishes |
+| [DANDI:000448](https://dandiarchive.org/dandiset/000448/0.230421.1844) | 0.230421.1844 | Fig. 7, strobe imaging: 9 fields, each recorded twice |
+
+The paper cites no dataset. Each version is the only published one.
+[... 11 more lines not kept]
+```
+
+**Agent**
+
+Read them in full.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "attempts/kim-2022-03.yaml",
+ "allow_large": true
 }
 ```
 
 ```
 1	schema_version: 3
-2	id: kim-2022-02
+2	id: kim-2022-03
 3	datasets:
 4	- archive: dandi
 5	  id: "000489"
-6	  version: 0.230518.1811
+6	  version: "0.230518.1811"
 7	  doi: 10.48324/dandi.000489/0.230518.1811
 8	  relation: primary
 9	- archive: dandi
 10	  id: "000448"
-11	  version: 0.230421.1844
+11	  version: "0.230421.1844"
 12	  doi: 10.48324/dandi.000448/0.230421.1844
 13	  relation: primary
-14	missing_datasets:
-15	- archive: dandi
-16	  id: "000548"
-17	  name: Effect of the number of pulses on electroporation by unipolar and 50 % bipolar pulses
-18	  why: Names this paper (relatedResource) and its title is that of Fig. 3, but it is not among the
-19	    paper's datasets in papers/datasets/kim-2022.yaml and the claims file lists the Fig. 3 claims
-20	    under 000489; this attempt tested the datasets the claims name. Found by a search of the archive.
-[... 615 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-ls executed/kim-2022/ 2>&1; python - <<'E'
-import json
-nb=json.load(open('entries/kim-2022/reproduce_kim_2022.ipynb'))
-for i,c in enumerate(nb['cells']):
-    s=''.join(c['source'])
-    print(i,c['cell_type'],c.get('metadata',{}).get('tags'),len(s), repr(s[:150]))
-E
-```
-
-```
-ls: cannot access 'executed/kim-2022/': No such file or directory
-0 markdown None 3593 '# Reproducing Kim et al. (2022) from dandisets 000489 and 000448\n\n**Paper.** Kim V, Semenov I, Kiester AS, Keppler MA, Ibey BL, Bixler JN, Pakhomov AG'
-1 markdown None 8 '## Setup'
-2 code None 347 'import os\nos.environ.setdefault("OMP_NUM_THREADS", "1")\nimport numpy as np\nimport pandas as pd\nimport matplotlib\nimport matplotlib.pyplot as plt\nfrom '
-3 markdown None 343 '## Data check: dandiset 000448 (strobe imaging, Fig. 7)\n\nEach file holds one trial of one cell (or small group of cells): 500 frames of\n512 x 512 pixe'
-4 code None 390 'strobe_assets = k.list_assets("000448")\nwith ThreadPoolExecutor(3) as ex:\n    strobe = list(ex.map(k.process_strobe, strobe_assets))\nst_meta = pd.Data'
-5 code ['sanity'] 1277 'print("files:", len(strobe), "| cells:", st_meta.cell.nunique())\nprint(st_meta.groupby("pulse_shape").cell.nunique().rename("cells per pulse shape").t'
-6 markdown None 389 'The frame-averaged signal falls with the frame index in both F and R files, so the\nframes are stored in acquisition order: an R file holds the delays '
-7 code None 487 'fig, axs = plt.subplots(3, 6, figsize=(18, 8))\nfor ax, s in zip(axs.ravel(), strobe):\n    memb, up, lo = s["masks"]\n    ax.imshow(s["mean_img"], cmap='
-8 code None 2244 'def build_cells(key="traces_85_45"):\n    """Per cell: F and R trials, R reversed, dark frames removed, R aligned to F,\n    averaged; returns the avera'
-9 code ['sanity'] 1203 '# Clock check: the response must start at the same frame in both trials of each\n# cell (after alignment), and the pulse period must be 1.2 us = 48 fra'
-10 markdown None 639 "Every cell's upper pole (smaller row index) rises and its lower pole falls during\nthe first pulse, so the field axis is the image's vertical axis in e"
-11 code None 1043 'CATH, ANOD = "U", "L"\nfig, axs = plt.subplots(1, 2, figsize=(15, 4.5), sharey=True)\nfor ax, grp, name in [(axs[0], uni, "unipolar"), (axs[
-[... 49 more lines not kept]
-```
-
-**Agent**
-
-I've read the round-2 report and the record. Next I'll check how long a full run takes, then work through the points.
-
-**Agent calls Bash**
-
-```bash
-grep -n -i -E "minutes|elapsed|took|duration" transcripts/kim-2022/author-revise-1-report.md transcripts/kim-2022/author-revise-1.md | head -30; cat entries/kim-2022/entry.yaml
-```
-
-```
-transcripts/kim-2022/author-revise-1-report.md:25:- **Record and files:** I rewrote notes, deviations and the pairing finding in `attempts/kim-2022-02.yaml`, updated the README and the notebook summary, and set `runtime_minutes` to 14.
-transcripts/kim-2022/author-revise-1.md:422:def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float) -> int:
-transcripts/kim-2022/author-revise-1.md:1763:    reason: Not in the two named datasets. DANDI:000549, "Effect of the pulse duration...", is a
-transcripts/kim-2022/author-revise-1.md:1785:      measured on the Fig. 2 dishes in its place, because the claim is about other pulse durations.
-transcripts/kim-2022/author-revise-1.md:1954:sed -i 's/  runtime_minutes: 9/  runtime_minutes: 14/' entries/kim-2022/entry.yaml && python tools/entry.py check entries/kim-2022 2>&1 | tail -1; ls questions | grep kim-2022; date -u
-transcripts/kim-2022/author-revise-1.md:1988:- **Record and files:** I rewrote notes, deviations and the pairing finding in `attempts/kim-2022-02.yaml`, updated the README and the notebook summary, and set `runtime_minutes` to 14.
-transcripts/kim-2022/author-revise-1.md:1998:48 turns, 46 minutes, $3.71 at API prices, result: success.
-schema_version: 1
-name: kim-2022
-type: reproduction
-title: Bipolar cancellation of electroporation and membrane charging kinetics (Kim et al. 2022)
-description: Tests the findings of Kim, Semenov, Kiester, Keppler, Ibey, Bixler and Pakhomov (2022) on
-  dandisets 000489 and 000448. 000489 holds the stitched dish images of the Fig. 2 experiment, YO-PRO-1
-  uptake by BPAE monolayers after uni- and bipolar 600 ns pulses with second phases of 25 to 100%;
-  000448 holds strobe images of the membrane potential of 9 CHO cells during 833 kHz trains (Fig. 7).
-  YP is measured in 200 um ROI along the bb' line with fields from a two-cylinder model, and pole
-  traces are extracted from the strobe stacks. The experiments of Figs. 3 to 6 and the thermometry of
-  Fig. 1E are not in eithe
-[... 15 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n "fig2c-weaker-at-6-7" -A40 claims/kim-2022.yaml | head -60; wc -l entries/kim-2022/kim2022.py; cat questions/kim-2022.yaml 2>&1 | head
-```
-
-```
-183:- id: fig2c-weaker-at-6-7
-184-  statement: Inhibition was weaker at 6.7 kV/cm than at the higher field strengths, with p < 0.01
-185-    for the 50% bipolar pulses and p < 0.05 for the 100% bipolar pulses.
-186-  source: Results 3.1, paragraph 2; Figure 2C
-187-  quote: However, inhibition was weaker at 6.7 kV/cm (p<0.01 compared to the higher electric field
-188-    strengths for 50% bipolar pulses, and p<0.05 for 100% bipolar pulses).
-189-  datasets:
-190-  - "000489"
-191-  statistics:
-192-  - about: 50% bipolar, 6.7 kV/cm against higher field strengths
-193-    test: two-sided Student's t-test
-194-    p: 0.01
-195-    p_relation: "<"
-196-  - about: 100% bipolar, 6.7 kV/cm against higher field strengths
-197-    test: two-sided Student's t-test
-198-    p: 0.05
-199-    p_relation: "<"
-200-  criterion: Bipolar dish YP as percent of the unipolar mean at the same ROI, as in
-201-    fig2c-inhibition-flat-above-8-7. For 50% and for 100% bipolar pulses, the value at the ROI
-202-    closest to 6.7 kV/cm is compared with the higher fields (ROI from 8.7 to 15.1 kV/cm) by a
-[... 23 more lines not kept]
+14	- archive: dandi
+15	  id: "000548"
+16	  version: "0.230519.1825"
+17	  doi: 10.48324/dandi.000548/0.230519.1825
+18	  relation: primary
+19	- archive: dandi
+20	  id: "000549"
+[... 953 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "entries/kim-2022/kim2022.py"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/fdda51a2-b2dd-400a-844b-14d899bf8b85/tool-results/bhhw0if07.txt",
+ "allow_large": true
 }
 ```
 
 ```
-1	"""Loading and measures for Kim et al. (2022), Bioelectrochemistry 149:108319.
-2	
-3	Two dandisets, streamed from the DANDI archive at pinned versions:
+1	
+2	##### [0] markdown id=c000 tags=None
+3	# Bipolar cancellation of electroporation (Kim et al. 2022)
 4	
-5	- 000489: stitched two-channel images of BPAE monolayers after 5 pulses of
-6	  600 ns (unipolar) or 600+600 ns (bipolar, second phase 25 to 100%) at 1 Hz
-7	  (the experiment of Fig. 2). Channel index 0 is MemBrite (350/460 nm),
-8	  index 1 is YO-PRO-1 (480/535 nm); this is checked in the notebook.
-9	- 000448: strobe image stacks (500 frames, 25 ns apart) of FluoVolt-loaded CHO
-10	  cells given trains of 5 pulses at 833 kHz (Fig. 7).
-11	
-12	Where each parameter comes from is said where it is defined.
-13	"""
-14	
-15	from __future__ import annotations
+5	Paper. Kim V, Semenov I, Kiester AS, Keppler MA, Ibey BL, Bixler JN, Pakhomov AG. Action spectra and mechanisms of (in)efficiency of bipolar electric pulses at electroporation. *Bioelectrochemistry* 149:108319 (2022/2023). [doi:10.1016/j.bioelechem.2022.108319](https://doi.org/10.1016/j.bioelechem.2022.108319)
+6	
+7	Data. The five datasets published with the paper, streamed from the DANDI Archive:
+8	
+9	| Dataset | Version | Holds |
+10	|---|---|---|
+11	| [DANDI:000489](https://dandiarchive.org/dandiset/000489/0.230518.1811) | 0.230518.1811 | Fig. 2, second phase amplitude: 17 dishes, and the sample image of Fig. 1F |
+12	| [DANDI:000548](https://dandiarchive.org/dandiset/000548/0.230519.1825) | 0.230519.1825 | Fig. 3, pulse number: 19 files, 8 of them dishes of Fig. 2 |
+13	| [DANDI:000549](https://dandiarchive.org/dandiset/000549/0.230519.2043) | 0.230519.2043 | Figs. 4 and 5, pulse duration: 26 files, 25 dishes |
+14	| [DANDI:000550](https://dandiarchive.org/dandiset/000550/0.230520.1609) | 0.230520.1609 | Fig. 6, repetition rate: 17 dishes |
+15	| [DANDI:000448](https://dandiarchive.org/dandiset/000448/0.230421.1844) | 0.230421.1844 | Fig. 7, strobe imaging: 9 fields, each recorded twice |
 16	
-17	import h5py
-18	import numpy as np
-19	import remfile
-20	import requests
-[... 447 more lines not kept]
+17	The paper cites no dataset. Each version is the only published one.
+18	
+19	Text the claims were written from. The accepted manuscript in PubMed Central (PMC9729435); see `claims/kim-2022.yaml`. That file was written for 000489 and 000448 and lists the claims on Figs. 3 to 6 under 000489. They are tested here on the datasets that hold those experiments.
+20	
+[... 1025 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'E'
+cat entries/kim-2022/README.md entries/kim-2022/entry.yaml; cat questions/kim-2022.yaml; ls -la executed/ executed/kim-2022* ; ls claims | grep kim-2022; date -u
+```
+
+```
+# Kim et al. (2022) from DANDI:000489, 000448, 000548, 000549 and 000550
+
+Tests the findings of [Kim et al. (2022)](https://doi.org/10.1016/j.bioelechem.2022.108319) on bipolar cancellation of electroporation, on the five datasets published with the paper: [000489](https://dandiarchive.org/dandiset/000489/0.230518.1811) (Fig. 2), [000548](https://dandiarchive.org/dandiset/000548/0.230519.1825) (Fig. 3), [000549](https://dandiarchive.org/dandiset/000549/0.230519.2043) (Figs. 4 and 5), [000550](https://dandiarchive.org/dandiset/000550/0.230520.1609) (Fig. 6) and [000448](https://dandiarchive.org/dandiset/000448/0.230421.1844) (Fig. 7).
+
+| Claim | Outcome |
+|---|---|
+| For unipolar 600 ns pulses and for bipolar 600+600 ns pulses with every second phase amplitude, a train of 5 pulses at 1 Hz evoked YP uptake that increased with the local electric field strength. | Partially reproduced |
+| The vertical scale of the Fig. 2A panels goes from 1200 a.u. for unipolar pulses down to only 250 a.u. for bipolar pulses with a 75% second phase. | Not reproduced |
+| YP uptake increased exponentially with the field strength, and the second phase did not change the slope of the exponential fits on a semi-log scale. | Not reproduced |
+| The strongest inhibition of YP uptake, to about 20% of the uptake after unipolar pulses, was reached with a second phase of 50 to 75% of the first (p < 0.01). | Not reproduced |
+| Between 8.7 and 15.1 kV/cm the degree of inhibition by the second phase did not depend on the field strength. | Not reproduced |
+| Inhibition was weaker at 6.7 kV/cm than at the higher field strengths, with p < 0.01 for the 50% bipolar pulses and p < 0.05 for the 100% bipolar pulses. | Reproduced |
+| Uptake rose with field strength and with pulse number for both uni- and bipolar pulses, almost linearly with the number of pulses, so that plots for 5, 10 and 15 pulses look alike when the y-axis is scaled to 800, 1600 and 2400 a.u. | Not reproduced |
+| The relative efficiency of 
+[... 88 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "entries/kim-2022/pulses.py"
+}
+```
+
+```
+1	"""Loading and measures for the datasets of Kim et al. (2022), doi:10.1016/j.bioelechem.2022.108319."""
+2	import json
+3	import os
+4	import struct
+5	import threading
+6	import time
+7	import urllib.request
+8	import zlib
+9	from concurrent.futures import ThreadPoolExecutor
+10	
+11	import h5py
+12	import numpy as np
+13	import requests
+14	
+15	API = "https://api.dandiarchive.org/api"
+16	VERSIONS = {  # the only published version of each dataset
+17	    "000489": "0.230518.1811",
+18	    "000448": "0.230421.1844",
+19	    "000548": "0.230519.1825",
+20	    "000549": "0.230519.2043",
+[... 585 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat executed/kim-2022/.clean-run.json executed/kim-2022/result.json; cat > $TMPDIR/show.py <<'E'
+import json,sys
+nb=json.load(open('executed/kim-2022/reproduce_kim_2022.ipynb'))
+for i in map(int,sys.argv[1:]):
+    print(f"\n##### [{i}]")
+    for o in nb['cells'][i].get('outputs',[]):
+        if 'text' in o: print(''.join(o['text']))
+E
+python3 $TMPDIR/show.py 5 9 11 37 40 43 46 49 52 55 58 61 73 76 79 88 92 94 96 98 100 > $TMPDIR/out.txt; wc $TMPDIR/out.txt; ls tools; python3 - <<'E'
 import json
+s=json.load(open([p for p in __import__('glob').glob('schemas/*attempt*')][0]))
+print(json.dumps(s.get('properties',s)['verifications'],indent=1))
+E
+grep -ln "findings:" attempts/*.yaml | head -3; for i in 5 6 7 8 9 10 11 12 13 14 15; do :; done; which uv python3; free -g|head -2;nproc
+```
+
+```
+{
+ "entry": "kim-2022",
+ "hash": "b16624c24d5172cac433196c9b69047dfec2c966c93a52a41572846437ee186b",
+ "finished": 1798637082,
+ "results": [
+  {
+   "notebook": "reproduce_kim_2022.ipynb",
+   "ok": true,
+   "seconds": 501,
+   "sha256": "9633fc82135ea29f83871792012e821f9d3a4a1cb28b0aa1e2d53249bff2e3eb"
+  }
+ ]
+}
+{
+ "entry": "kim-2022",
+ "python": "3.13",
+ "results": [
+  {
+   "notebook": "reproduce_kim_2022.ipynb",
+   "ok": true,
+[... 178 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat $TMPDIR/out.txt | cut -c1-600 | head -330
+```
+
+```
+<persisted-output>
+Output too large (34.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/fdda51a2-b2dd-400a-844b-14d899bf8b85/tool-results/b44rewbgj.txt
+
+Preview (first 2KB):
+##### [5]
+   dandiset                   file             start  pixels  sep_mm  tilt      MB_foot      YP_foot  YP_max  match  null
+0    000489                  Fig1F  2021-09-01T19:13   22323    4.35   -10   [253, 256]   [253, 256]   49859   1.00  0.01
+1    000489              Fig2-0-03  2021-07-29T13:00   22323    4.39     9   [209, 208]   [262, 255]   35629  -0.01  0.02
+2    000489              Fig2-0-06  2021-07-29T13:46   22323    4.45     2   [193, 198]   [245, 249]   54909   0.39  0.02
+3    000489              Fig2-0-07  2021-07-29T14:00   22323    4.45     3   [207, 230]   [281, 320]   43214   0.47  0.02
+4    000489            Fig2-100-03  2021-08-24T15:18   22323    4.46     5   [257, 259]   [205, 212]   41081   0.35  0.01
+5    000489            Fig2-100-07  2021-08-24T16:16   22323    4.44     7   [238, 246]   [216, 203]   24872   0.29  0.01
+6    000489            Fig2-100-08  2021-08-24T16:31   22323    4.46     5   [262, 255]   [175, 178]   19941   0.28  0.02
+7    000489             Fig2-25-04  2021-07-26T17:25   22323    4.39     9   [309, 326]   [262, 255]   35629   0.54  0.02
+8    000489             Fig2-25-10  2021-07-29T16:24   22323    4.45     3   [266, 256]   [295, 310]   50612   0.28  0.01
+9    000489             Fig2-25-14  2021-07-29T17:22   22323    4.46     5   [245, 232]   [269, 281]   60661   0.33  0.02
+10   000489             Fig2-50-06  2021-07-26T18:52   22323    4.45     0   [313, 357]   [251, 279]   62006   0.42  0.02
+11   000489             Fig2-50-10  2021-07-26T19:52   22323    4.46     5   [276, 281]   [221, 223]   50821   0.41  0.02
+12   000489             Fig2-50-12  2021-07-26T20:21   22323    4.46     4   [302, 285]   [266, 256]   63690   0.45  0.01
+13   000489             Fig2-50-13  2021-07-29T1
+[... 3 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat claims/kim-2022.yaml | grep -n -A45 -E "id: (fig4eg|fig4h|fig5-ns|fig5-us|fig6be|fig7-bipolar-overshoot)" | cut -c1-400
+```
+
+```
+300:- id: fig4eg-us-bipolar-30-50pct
+301-  statement: A 50% second phase also reduced uptake by 50, 100 and 500 us pulses, to 30 to 50% of
+302-    the unipolar effect, a weak but highly significant cancellation (p < 0.01).
+303-  source: Results 3.3, paragraph 2; Figure 4E to H
+304-  quote: Cancellation by these longer pulses was relatively weak (to 30-50% of the unipolar pulse
+305-    effect) but highly significant (p<0.01).
+306-  datasets:
+307-  - "000489"
+308-  statistics:
+309-  - test: two-sided Student's t-test
+310-    p: 0.01
+311-    p_relation: "<"
+312-    n: 3 to 8 exposures per protocol
+313-  expected:
+314-  - quantity: bipolar over unipolar YP, 50 to 500 us phases
+315-    value: 40
+316-    unit: "%"
+317-  criterion: The reported range 30 to 50% is widened by 10% of each bound, to 27 to 55%. For each
+318-    of the three durations, the ratio of the fits of bipolar and unipolar mean YP against field
+319-    (Fig. 4 legend, fit readings as in fig4ac-ns-bipolar-20-25pct). The paper gives no cutoff for
+[... 173 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 $TMPDIR/show.py 43 46 49 52 55 | cut -c1-420
+```
+
+```
+##### [43]
+50us, every ROI:
+kV/cm      1.14   1.13    1.1   1.05    1.0   0.93   0.86   0.79   0.72   0.66    0.6   0.55    0.5   0.45   0.41   0.38   0.35   0.32   0.29   0.27   0.25
+unipolar  438.1  405.1  463.8  342.5  341.9  167.5   33.0   -6.3  -28.3  -67.9  -74.4  -82.0  -85.2  -94.7  -97.7  -95.3  -96.8 -101.8  -99.7  -97.2  -94.0
+s.e.m.     70.3   43.0  169.3   61.2   93.1   65.7   50.5   40.2    4.8   19.0   21.7   22.6   13.5   21.2   15.0   13.2   14.1   12.2   12.8   16.7    5.2
+bipolar   117.0   93.9  107.7   63.4   48.1   17.8  -13.5  -28.8  -35.8  -42.0  -49.3  -77.5  -80.4  -77.5  -66.3  -75.8  -76.1  -72.6  -77.4  -59.9  -56.1
+ratio %    26.7   23.2   23.2   18.5   14.1   10.6  -40.8  458.4  126.3   61.9   66.3   94.5   94.4   81.8   67.8   79.5   78.6   71.4   77.6   61.7   59.6
+used       True   True   True   True   True   True  False  False  False  False  False  False  False  False  False  False  False  False  False  False  False
+100us, every ROI:
+kV/cm      0.94   0.93    0.9   0.87   0.82   0.77   0.71   0.65   0.6  0.54   0.5   0.45   0.41   0.37   0.34   0.31   0.29   0.26    0.24   0.22   0.21
+unipolar  804.5  718.4  521.9  624.0  460.1  330.2  166.0  112.2  72.4  37.2  16.8   -7.2    4.4    8.2   -4.5  -18.0  -14.1    1.7    -2.8   -9.0   -7.5
+s.e.m.    164.9  131.1  109.8   70.3   67.0   69.9   14.8   10.2  14.8  18.7  13.2    6.8    7.0    6.7    8.3    8.5   11.6   18.2     8.1    6.8    8.6
+bipolar   408.8  356.8  279.7  250.5  154.5  136.4  109.4   65.1  55.5  11.8  15.6    9.9   27.1   21.0   15.8   -3.4    6.4    8.3    28.3   17.1   37.3
+ratio %    50.8   49.7   53.6   40.1   33.6   41.3   65.9   58.0  76.6  31.7  92.8 -137.5  610.2  255.9 -350.0   18.9  -45.7  496.7 -1015.6 -190.9 -500.0
+used       True   True   True   True   True   True   True   True  True  True  True  False  False   True  False  False  False  False   False  False  False
+
+500us, every ROI:
+kV/cm      0.67   0.66   0.65   0.62   0.59   0.55   0.51  0.47  0.43  0.39
+[... 125 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/load.py <<'E'
+import json,pickle,os,sys,time
+sys.path.insert(0,'entries/kim-2022')
 nb=json.load(open('entries/kim-2022/reproduce_kim_2022.ipynb'))
-for i in [0,4,5,6,8,9,10,32,33,34,39,40,45,46]:
-    print(f"=== {i}"); print(''.join(nb['cells'][i]['source']))
+def main():
+    g={}
+    exec(''.join(nb['cells'][2]['source']),g); exec(''.join(nb['cells'][4]['source']),g)
+    pickle.dump({k:g[k] for k in ('assets','dishes','strobe_assets','pairs','fields')},open(os.environ['TMPDIR']+'/data.pkl','wb'))
+if __name__=='__main__':
+    t=time.time(); main(); print(time.time()-t)
 E
+MPLBACKEND=agg executed/kim-2022/.venv/bin/python $TMPDIR/load.py; ls -la $TMPDIR; date -u
 ```
 
 ```
-=== 0
-# Reproducing Kim et al. (2022) from dandisets 000489 and 000448
-
-**Paper.** Kim V, Semenov I, Kiester AS, Keppler MA, Ibey BL, Bixler JN, Pakhomov AG (2022).
-Action spectra and mechanisms of (in)efficiency of bipolar electric pulses at electroporation.
-*Bioelectrochemistry* 149:108319. [doi:10.1016/j.bioelechem.2022.108319](https://doi.org/10.1016/j.bioelechem.2022.108319).
-The claims file (`claims/kim-2022.yaml`) was written from the accepted author manuscript in
-PubMed Central (PMC9729435); the paper has no supplement and links no code.
-
-**Dandisets.**
-[DANDI:000489](https://dandiarchive.org/dandiset/000489/0.230518.1811) version 0.230518.1811 and
-[DANDI:000448](https://dandiarchive.org/dandiset/000448/0.230421.1844) version 0.230421.1844.
-The paper cites no version of either. Each dandiset has one published version, the one pinned;
-the drafts list the same number of assets and bytes (18 files, 18594422294 and 3173065152 bytes)
-and were last modified before the publication of these versions, so the published versions are
-the most recent and match the claims file's description as well as the drafts do.
-
-**What the dandisets hold.** 000489 holds 17 stitched dish images of the Fig. 2 experiment
-(BPAE cells, 5 pulses of 600 ns or 600+600 ns at 1 Hz, second phase 0, 25, 50, 75 or 100%) and one
-sample image labelled Fig1F. 000448 holds strobe image stacks of 9 CHO cells (5 unipolar, 4
-[... 236 more lines not kept]
+80 monolayer images and 18 strobe recordings in 8.1 min
+485.7893741130829
+total 47908
+drwx------  3 runner runner      4096 Dec 30 14:10 -home-runner-work--temp
+drwx------  3 runner runner      4096 Dec 30 14:10 -home-runner-work-encore-registry-encore-registry
+drwx------  6 runner runner      4096 Dec 30 14:18 .
+drwxrwxrwt 17 nobody nogroup     4096 Dec 30 14:10 ..
+drwxr-xr-x  2 runner runner        40 Dec 30 14:10 bash-edit-diff
+-rw-r--r--  1 runner runner  48959611 Dec 30 14:18 data.pkl
+-rw-r--r--  1 runner runner       448 Dec 30 14:10 load.py
+-rw-r--r--  1 runner runner     64031 Dec 30 14:10 out.txt
+drwx------  2 runner runner      4096 Dec 30 14:10 plugin-tool-staging
+-rw-r--r--  1 runner runner       238 Dec 30 14:10 show.py
+Wed Dec 30 14:18:53 UTC 2026
 ```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; for d in 000489 000448; do curl -s "https://api.dandiarchive.org/api/dandisets/$d/versions/draft/" | python -c "import json,sys; j=json.load(sys.stdin); print(j.get('asset_count'), j.get('size'), j.get('modified')); print(j['metadata'].get('description'))"; curl -s "https://api.dandiarchive.org/api/dandisets/$d/" | python -c "import json,sys; j=json.load(sys.stdin); print(json.dumps({k:j[k] for k in ['draft_version','most_recent_published_version']},indent=0)[:1500])"; done
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/000489/versions/0.230518.1811/" | python -c "import json,sys; j=json.load(sys.stdin); print(j['description'])"; echo ----; curl -s "https://api.dandiarchive.org/api/dandisets/000448/versions/0.230421.1844/" | python -c "import json,sys; j=json.load(sys.stdin); print(j['description'])"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd entries/kim-2022 && timeout 300 python - <<'E'
-import kim2022 as k, h5py, numpy as np
-a=k.list_assets("000489")
-print([x["path"] for x in a])
-for x in a[:2]+a[5:6]:
-    with k.open_nwb("000489", x["asset_id"]) as f:
-        def v(name,obj):
-            if isinstance(obj,h5py.Dataset) and obj.dtype.kind in "SO" and obj.size<5:
-                print(" ",name,obj[()])
-            for kk,vv in obj.attrs.items():
-                if kk in("namespace","object_id","neurodata_type"):continue
-                s=str(vv)
-                print("  @",name,kk,s[:600])
-        f.visititems(v)
-    print("======")
-E
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-  File "entries/kim-2022/kim2022.py", line 17, in <module>
-    import h5py
-ModuleNotFoundError: No module named 'h5py'
-```
-
-**Agent calls Bash**
-
-```bash
-ls -d .venv* venv* 2>/dev/null; sed -n 1,80p tools/entry.py | grep -n -i -E "venv|env" | head
-```
-
-```
-3:    python tools/entry.py lock  entries/<name>   # pin the environment
-6:    python tools/entry.py run   entries/<name>   # execute every notebook from a clean environment
-25:`run` builds a fresh virtual environment from the lock file and executes each
-26:notebook through a Jupyter kernel installed in that environment, in the entry
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n -E "venv|mkdtemp|TemporaryDirectory|env_dir" tools/entry.py | head -20
-```
-
-```
-466:    venv = (output_dir / ".venv").resolve()
-467:    python = venv / "bin" / "python"
-471:    for cmd in (["uv", "venv", "--quiet", "--clear", "--python", python_of(entry_dir), str(venv)],
-474:                [str(python), "-m", "ipykernel", "install", "--prefix", str(venv), "--name", kernel]):
-488:            env={**os.environ, "JUPYTER_PATH": str(venv / "share" / "jupyter")})
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && uv venv -q --python 3.13 kenv && uv pip install -q --python kenv/bin/python -r entries/kim-2022/requirements.lock.txt 2>&1 | tail -3; ls kenv/bin | head -3
-```
-
-```
-activate
-activate.bat
-activate.csh
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/kim-2022 && timeout 300 $TMPDIR/kenv/bin/python - <<'E'
-import kim2022 as k, h5py, numpy as np
-a=k.list_assets("000489")
-print([x["path"] for x in a])
-for x in a[:1]+a[5:6]:
-    with k.open_nwb("000489", x["asset_id"]) as f:
-        def v(name,obj):
-            if isinstance(obj,h5py.Dataset) and obj.dtype.kind in "SO" and obj.size<5:
-                print(" ",name,str(obj[()])[:600])
-            for kk,vv in obj.attrs.items():
-                if kk in("namespace","object_id","neurodata_type"):continue
-                print("  @",name,kk,str(vv)[:600])
-        f.visititems(v)
-    print("======")
-E
-```
-
-```
-['sub-Fig1F/sub-Fig1F_ses-BPAE-staining_image.nwb', 'sub-Fig2-0-03/sub-Fig2-0-03_ses-BPAE-bipolar-0 percent_image.nwb', 'sub-Fig2-0-06/sub-Fig2-0-06_ses-BPAE-bipolar-0 percent_image.nwb', 'sub-Fig2-0-07/sub-Fig2-0-07_ses-BPAE-bipolar-0 percent_image.nwb', 'sub-Fig2-100-03/sub-Fig2-100-03_ses-BPAE-bipolar-100 percent_image.nwb', 'sub-Fig2-100-07/sub-Fig2-100-07_ses-BPAE-bipolar-100 percent_image.nwb', 'sub-Fig2-100-08/sub-Fig2-100-08_ses-BPAE-bipolar-100 percent_image.nwb', 'sub-Fig2-25-04/sub-Fig2-25-04_ses-BPAE-bipolar-25 percent_image.nwb', 'sub-Fig2-25-10/sub-Fig2-25-10_ses-BPAE-bipolar-25 percent_image.nwb', 'sub-Fig2-25-14/sub-Fig2-25-14_ses-BPAE-bipolar-25 percent_image.nwb', 'sub-Fig2-50-06/sub-Fig2-50-06_ses-BPAE-bipolar-50 percent_image.nwb', 'sub-Fig2-50-10/sub-Fig2-50-10_ses-BPAE-bipolar-50 percent_image.nwb', 'sub-Fig2-50-12/sub-Fig2-50-12_ses-BPAE-bipolar-50 percent_image.nwb', 'sub-Fig2-50-13/sub-Fig2-50-13_ses-BPAE-bipolar-50 percent_image.nwb', 'sub-Fig2-50-18/sub-Fig2-50-18_ses-BPAE-bipolar-50 percent_image.nwb', 'sub-Fig2-75-02/sub-Fig2-75-02_ses-BPAE-bipolar-75 percent_image.nwb', 'sub-Fig2-75-05/sub-Fig2-75-05_ses-BPAE-bipolar-75 percent_image.nwb', 'sub-Fig2-75-10/sub-Fig2-75-10_ses-BPAE-bipolar-75 percent_image.nwb']
-  @ acquisition/Channel1 and Channel2 comments no comments
-  @ acquisition/Channel1 and Channel2 description ex/em 350/460 nm and ex/em 480/535nm
-  @ acquisition/Channel1 and Channel2/data conversion 1.0
-  @ acquisition/Channel1 and Channel2/data offset 0.0
-  @ acquisition/Channel1 and Channel2/data resolution -1.0
-  @ acquisition/Channel1 and Channel2/data unit n.a.
-  @ acquisition/Channel1 and Channel2/starting_time rate 2.0
-  @ acquisition/Channel1 and Channel2/starting_time unit seconds
-  file_create_date [b'2023-05-17T16:10:06.318233-04:00']
-  general/experimenter [b'Kim Vitalii']
-  general/institution b'Old Dominion University'
-  general/lab b'Pakhomov Lab'
-  general/session_id b'BPAE_staining'
-  general/subject/age b'P1D'
-  
-[... 71 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  && python - <<'E'
-import json
-nb=json.load(open('entries/kim-2022/reproduce_kim_2022.ipynb'))
-for i in [7,11,13,16,29,30,52,53,58,59,60]:
-    print(f"=== {i}"); print(''.join(nb['cells'][i]['source']))
-E
-```
-
-```
-=== 7
-fig, axs = plt.subplots(3, 6, figsize=(18, 8))
-for ax, s in zip(axs.ravel(), strobe):
-    memb, up, lo = s["masks"]
-    ax.imshow(s["mean_img"], cmap="gray")
-    ov = np.zeros(memb.shape + (4,))
-    ov[up] = [1, 0, 0, 0.6]
-    ov[lo] = [0, 0.4, 1, 0.6]
-    ax.imshow(ov)
-    ax.set_title(f"{s['subject_id']} {s['pulse_shape'][:3]}", fontsize=8)
-    ax.axis("off")
-plt.suptitle("Frame-averaged images; upper pole red, lower pole blue (assumed pole regions)")
-plt.tight_layout()
-plt.show()
-=== 11
-CATH, ANOD = "U", "L"
-fig, axs = plt.subplots(1, 2, figsize=(15, 4.5), sharey=True)
-for ax, grp, name in [(axs[0], uni, "unipolar"), (axs[1], bip, "bipolar")]:
-    for pole, col in [(CATH, "r"), (ANOD, "b")]:
-        m = np.nanmean([cells[c][pole] for c in grp], axis=0)
-[... 240 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/kim-2022 && timeout 900 $TMPDIR/kenv/bin/python - <<'E'
-import kim2022 as k, numpy as np, time, resource
-from scipy import ndimage as ndi
-a=[x for x in k.list_assets("000448")]
-print([x["path"] for x in a])
-t=time.time()
-x=[x for x in a if "003" in x["path"]][0]
-s=k.process_strobe(x)
-print(time.time()-t, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
-memb,up,lo=s["masks"]
-filled=ndi.binary_fill_holes(memb)
-dist=ndi.distance_transform_edt(filled)
-for w in [3,4,6,8]:
-    outer=memb&(dist<=w)
-    print(w, memb.sum(), outer.sum(), (up&outer).sum(), up.sum(), (lo&outer).sum(), lo.sum())
-np.save("/tmp/claude/m.npy",np.stack([memb,up,lo,dist]))
-E
-```
-
-```
-Exit code 1
-['sub-001-F/sub-001-F_ses-08-05-2022-cell09-F_image.nwb', 'sub-001-R/sub-001-R_ses-08-05-2022-cell09-R_image.nwb', 'sub-002-F/sub-002-F_ses-08-05-2022-cell12-F_image.nwb', 'sub-002-R/sub-002-R_ses-08-05-2022-cell12-R_image.nwb', 'sub-003-F/sub-003-F_ses-08-05-2022-cell19-F_image.nwb', 'sub-003-R/sub-003-R_ses-08-05-2022-cell19-R_image.nwb', 'sub-004-F/sub-004-F_ses-08-05-2022-cell23-F_image.nwb', 'sub-004-R/sub-004-R_ses-08-05-2022-cell23-R_image.nwb', 'sub-005-F/sub-005-F_ses-08-05-2022-cell08-F_image.nwb', 'sub-005-R/sub-005-R_ses-08-05-2022-cell08-R_image.nwb', 'sub-006-F/sub-006-F_ses-08-05-2022-cell13-F_image.nwb', 'sub-006-R/sub-006-R_ses-08-05-2022-cell13-R_image.nwb', 'sub-007-F/sub-007-F_ses-08-05-2022-cell16-F_image.nwb', 'sub-007-R/sub-007-R_ses-08-05-2022-cell16-R_image.nwb', 'sub-008-F/sub-008-F_ses-08-05-2022-cell22-F_image.nwb', 'sub-008-R/sub-008-R_ses-08-05-2022-cell22-R_image.nwb', 'sub-009-F/sub-009-F_ses-08-05-2022-cell24-F_image.nwb', 'sub-009-R/sub-009-R_ses-08-05-2022-cell24-R_image.nwb']
-12.379448652267456 1.113992
-3 6029 997 258 901 208 695
-4 6029 1304 338 901 272 695
-6 6029 1982 514 901 411 695
-8 6029 2591 672 901 536 695
-Traceback (most recent call last):
-  File "<stdin>", line 15, in <module>
-  File "/tmp/claude-1001/kenv/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 568, in save
-    file_ctx = open(file, "wb")
-FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude/m.npy'
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/kim-2022 && timeout 900 $TMPDIR/kenv/bin/python - <<'E'
-import kim2022 as k, numpy as np, os
-from scipy import ndimage as ndi
-import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-a=k.list_assets("000448")
-fig,axs=plt.subplots(2,3,figsize=(15,10))
-for col,tag in enumerate(["003-F","004-F","008-F"]):
-    x=[x for x in a if tag in x["path"]][0]
-    s=k.process_strobe(x)
-    memb,up,lo=s["masks"]
-    dist=ndi.distance_transform_edt(ndi.binary_fill_holes(memb))
-    axs[0,col].imshow(s["mean_img"],cmap="gray"); 
-    ov=np.zeros(memb.shape+(4,)); ov[memb]=[0,1,0,.3]; ov[up]=[1,0,0,.6]; ov[lo]=[0,.4,1,.6]
-    axs[0,col].imshow(ov); axs[0,col].set_title(tag)
-    axs[1,col].imshow(dist,cmap="magma"); axs[1,col].contour(memb,[0.5],colors="c",linewidths=.5)
-    print(tag, np.percentile(dist[memb],[25,50,75,90]))
-plt.savefig(os.environ["TMPDIR"]+"/masks.png",dpi=70)
-E
-```
-
-```
-003-F [ 5.          9.43398113 15.         20.        ]
-004-F [ 3.          6.08276253 10.04987562 13.60147051]
-008-F [ 3.16227766  7.         11.18033989 15.29705854]
-```
-
-**Agent calls Bash**
-
-```bash
-echo $TMPDIR; ls $TMPDIR
-```
-
-```
-/tmp/claude-1001
--home-runner-work--temp
--home-runner-work-encore-encore
-bash-edit-diff
-kenv
-masks.png
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/masks.png"
-}
-```
-
-Result: no output.
-
-**Agent calls Bash**
-
-```bash
-timeout 1200 $TMPDIR/kenv/bin/python - <<'E'
-import kim2022 as k, numpy as np, os
-from scipy import ndimage as ndi
-from skimage.feature import peak_local_max
-import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-a=[x for x in k.list_assets("000448") if "-F/" in x["path"]]
-fig,axs=plt.subplots(2,5,figsize=(20,8)); axs=axs.ravel()
-for ax,x in zip(axs,a):
-    s=k.process_strobe(x)
-    memb,up,lo=s["masks"]
-    filled=ndi.binary_fill_holes(memb)
-    dist=ndi.distance_transform_edt(filled)
-    pk=peak_local_max(ndi.gaussian_filter(dist,2),min_distance=10,threshold_abs=8)
-    ax.imshow(s["mean_img"],cmap="gray")
-    ov=np.zeros(memb.shape+(4,)); ov[up]=[1,0,0,.6]; ov[lo]=[0,.4,1,.6]; ax.imshow(ov)
-    ax.plot(pk[:,1],pk[:,0],"y+")
-    ax.set_title(f"{s['subject_id']} {s['pulse_shape'][:3]} {s['cell']} peaks {len(pk)}")
-plt.tight_layout(); plt.savefig(os.environ["TMPDIR"]+"/all.png",dpi=60)
-E
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "<stdin>", line 3, in <module>
-ModuleNotFoundError: No module named 'skimage'
-```
-
-**Agent calls Bash**
-
-```bash
-timeout 1200 $TMPDIR/kenv/bin/python - <<'E'
-import kim2022 as k, numpy as np, os
-from scipy import ndimage as ndi
-import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-a=[x for x in k.list_assets("000448") if "-F/" in x["path"]]
-fig,axs=plt.subplots(2,5,figsize=(20,8)); axs=axs.ravel()
-for ax,x in zip(axs,a):
-    s=k.process_strobe(x)
-    memb,up,lo=s["masks"]
-    ax.imshow(s["mean_img"],cmap="gray")
-    ov=np.zeros(memb.shape+(4,)); ov[up]=[1,0,0,.6]; ov[lo]=[0,.4,1,.6]; ax.imshow(ov)
-    ax.set_title(f"{s['subject_id']} {s['pulse_shape'][:3]} {s['cell']}")
-plt.tight_layout(); plt.savefig(os.environ["TMPDIR"]+"/all.png",dpi=60)
-E
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/all.png"
-}
-```
-
-Result: no output.
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "entries/kim-2022/kim2022.py",
- "old_string": "    upper = memb & strong & (ny < -c)\n    lower = memb & strong & (ny > c)\n    return memb, upper, lower",
- "new_string": "    upper = memb & strong & (ny < -c)\n    lower = memb & strong & (ny > c)\n    if outer:\n        upper &= facing_out(filled, True)\n        lower &= facing_out(filled, False)\n    return memb, upper, lower\n\n\ndef facing_out(filled: np.ndarray, upper: bool) -> np.ndarray:\n    \"\"\"Pixels of filled in the first run of filled pixels met from the top (upper) or\n    the bottom of their column: membrane with no other part of the group beyond it\n    along the field axis. Every recording is a group of touching cells, so the pole\n    regions of membrane_and_poles can include membrane that faces a neighbouring cell\n    (at cell contacts and notches between cells); this variant leaves it out.\"\"\"\n    f = filled if upper else filled[::-1]\n    starts = f & ~np.vstack([np.zeros((1, f.shape[1]), bool), f[:-1]])\n    first = f & (np.cumsum(starts, axis=0) == 1)\n    return first if upper else first[::-1]"
-}
-```
-
-```
-The file entries/kim-2022/kim2022.py has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "entries/kim-2022/kim2022.py",
- "old_string": "def membrane_and_poles(mean_img: np.ndarray, pct: float = 85.0, cone_deg: float = 45.0, sigma: float = 6.0):",
- "new_string": "def membrane_and_poles(mean_img: np.ndarray, pct: float = 85.0, cone_deg: float = 45.0, sigma: float = 6.0,\n                       outer: bool = False):"
-}
-```
-
-```
-The file entries/kim-2022/kim2022.py has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "entries/kim-2022/kim2022.py",
- "old_string": "    returned, and which faces the cathode is decided from the data.\n    \"\"\"",
- "new_string": "    returned, and which faces the cathode is decided from the data. outer=True\n    keeps only the pole pixels that face no other part of the group (facing_out),\n    a variant.\n    \"\"\""
-}
-```
-
-```
-The file entries/kim-2022/kim2022.py has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "entries/kim-2022/kim2022.py",
- "old_string": "        out[f\"npx_{p:.0f}_{c:.0f}\"] = (int(memb.sum()), int(up.sum()), int(lo.sum()))\n    memb, up, lo = membrane_and_poles(mean_img, pct, cone_deg)\n    out[\"masks\"] = (memb, up, lo)",
- "new_string": "        out[f\"npx_{p:.0f}_{c:.0f}\"] = (int(memb.sum()), int(up.sum()), int(lo.sum()))\n    memb, up, lo = membrane_and_poles(mean_img, pct, cone_deg, outer=True)\n    out[f\"traces_{pct:.0f}_{cone_deg:.0f}_outer\"] = pole_traces(s, memb, up, lo)\n    out[f\"npx_{pct:.0f}_{cone_deg:.0f}_outer\"] = (int(memb.sum()), int(up.sum()), int(lo.sum()))\n    out[\"masks_outer\"] = (memb, up, lo)\n    memb, up, lo = membrane_and_poles(mean_img, pct, cone_deg)\n    out[\"masks\"] = (memb, up, lo)"
-}
-```
-
-```
-The file entries/kim-2022/kim2022.py has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "entries/kim-2022/kim2022.py",
- "old_string": "        \"shape\": f[\"acquisition\"][k][\"data\"].shape,\n        \"description\": f[\"acquisition\"][k].attrs[\"description\"],\n    }",
- "new_string": "        \"shape\": f[\"acquisition\"][k][\"data\"].shape,\n        \"description\": f[\"acquisition\"][k].attrs[\"description\"],\n        **{a: f[\"acquisition\"][k][\"data\"].attrs[a] for a in (\"conversion\", \"offset\", \"resolution\", \"unit\")},\n    }"
-}
-```
-
-```
-The file entries/kim-2022/kim2022.py has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-timeout 1200 $TMPDIR/kenv/bin/python - <<'E'
-import kim2022 as k, numpy as np, os
-import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-# synthetic: two discs stacked vertically, touching
-yy,xx=np.mgrid[0:100,0:60]
-f=(np.hypot(yy-30,xx-30)<15)|(np.hypot(yy-58,xx-30)<15)
-u=k.facing_out(f,True); l=k.facing_out(f,False)
-print("synthetic: upper rows", np.nonzero(u.any(1))[0][[0,-1]], "lower rows", np.nonzero(l.any(1))[0][[0,-1]])
-a=[x for x in k.list_assets("000448") if any(t in x["path"] for t in ["003-F","005-F","002-F","006-F"])]
-fig,axs=plt.subplots(1,4,figsize=(20,5))
-for ax,x in zip(axs,a):
-    s=k.process_strobe(x)
-    m,up,lo=s["masks_outer"]
-    ax.imshow(s["mean_img"],cmap="gray"); ov=np.zeros(m.shape+(4,)); ov[up]=[1,0,0,.6]; ov[lo]=[0,.4,1,.6]; ax.imshow(ov)
-    ax.set_title(f"{s['subject_id']} {s['npx_85_45']} {s['npx_85_45_outer']}")
-plt.tight_layout(); plt.savefig(os.environ["TMPDIR"]+"/outer.png",dpi=60)
-E
-```
-
-```
-synthetic: upper rows [16 72] lower rows [16 72]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/outer.png"
-}
-```
-
-Result: no output.
 
 **Agent**
 
-The variant works: it drops the contact membrane in 002, 003 and 006 and leaves the outer poles. Now the notebook edits.
+Data is cached now, so the remaining iteration runs in seconds. Next I'll try the extra analyses the verifier asked for.
 
-**Agent calls Edit**
+**Agent calls Bash**
 
-```json
-{
- "replace_all": false,
- "file_path": "entries/kim-2022/kim2022.py",
- "old_string": "def s3_url(",
- "new_string": "def version_info(dandiset: str, version: str | None = None) -> dict:\n    \"\"\"Summary of a version (asset count, size, modified) and, for a published\n    version, its metadata (description).\"\"\"\n    v = version or VERSIONS[dandiset]\n    r = requests.get(f\"{API}/dandisets/{dandiset}/versions/{v}/info/\", timeout=60)\n    r.raise_for_status()\n    return r.json()\n\n\ndef s3_url("
-}
-```
-
-```
-The file entries/kim-2022/kim2022.py has been updated successfully. (file state is current in your context — no need to Read it back)
+```bash
+cat > $TMPDIR/env.py <<'E'
+import json,pickle,os,sys
+sys.path.insert(0,'entries/kim-2022')
+import matplotlib; matplotlib.use('agg')
+TMP=os.environ['TMPDIR']
+def run(g, idx, quiet=True, nbp='entries/kim-2022/reproduce_kim_2022.ipynb'):
+    import io,contextlib
+    nb=json.load(open(nbp)); 
+    for i in idx:
+        c=nb['cells'][i]
+        if c['cell_type']!='code': continue
+        b=io.StringIO()
+        with (contextlib.redirect_stdout(b) if quiet else contextlib.nullcontext()): exec(''.join(c['source']),g)
+def base():
+    g={}; run(g,[2]); g.update(pickle.load(open(TMP+'/data.pkl','rb'))); run(g,[9]); return g
+E
+cat > $TMPDIR/try.py <<'E'
+import sys,os; sys.path.insert(0,os.environ['TMPDIR'])
+from env import *
+g=base(); run(g,[25,37,43,46,49])
+exec('''
+Y0=Y
+def Y(cond, outer=False, **v):
+    y=Y0(cond,**v); return y-y[:,-6:].mean(1,keepdims=True) if outer else y
+for t in US:
+    for u in "UB": print(t,u,"outer six ROI per dish",Y(f"4/{u}{t}")[:,-6:].mean(1))
+print("nanosecond outer six:",{k:Y(k)[:,-6:].mean(1).round().tolist() for k in G if not k.endswith("us") and k!="2/0 as deposited"})
+print(fig4eg(dict(outer=True))); print(fig4h(dict(outer=True)))
+for t in US:
+    u,b=(Y(f"4/{w}{t}",outer=True) for w in "UB"); k0=us_roi(t,{})
+    print(t,"ROI of main analysis", 100*b.mean(0)[k0]/u.mean(0)[k0], P.student(b[:,k0].sum(1),u[:,k0].sum(1)))
+for d in G["4/U600ns"]: pass
+l,r_=sides("4/U600ns",drop=True); print(l.mean(0)/r_.mean(0),[P.student(l[:,i],r_[:,i]) for i in range(6)])
+for d in dishes: print(d["dandiset"],d["name"],"|",d["meta"]["description"][:230].replace("\\n"," "))
+print({d["meta"]["series_description"] for d in dishes})
+print({s["meta"][k]["description"] for s in fields for k in "FR"}); print({s["meta"][k]["series_description"] for s in fields for k in "FR"})
+''',g)
+E
+time executed/kim-2022/.venv/bin/python $TMPDIR/try.py 2>&1 | cut -c1-700 > $TMPDIR/try.txt; head -c 28000 $TMPDIR/try.txt
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && curl -s "https://api.dandiarchive.org/api/dandisets/000448/versions/draft/info/" | python -c "import json,sys; j=json.load(sys.stdin); print({k:(v if k!='metadata' else list(v)[:5]) for k,v in j.items()}); print(j['metadata']['description'][:100])"
+python3 $TMPDIR/show.py 58 61 73 76 79 88 92 94 96 98 100 | cut -c1-330 | grep -v '^$' | head -150; curl -s https://api.dandiarchive.org/api/dandisets/000550/versions/0.230520.1609/ | head -c 2500
+```
+
+```
+real	0m1.617s
+user	0m2.073s
+sys	0m0.206s
+Traceback (most recent call last):
+  File "/tmp/claude-1001/try.py", line 3, in <module>
+    g=base(); run(g,[25,37,43,46,49])
+              ~~~^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1001/env.py", line 12, in run
+    with (contextlib.redirect_stdout(b) if quiet else contextlib.nullcontext()): exec(''.join(c['source']),g)
+                                                                                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 9, in <module>
+  File "<string>", line 4, in fig2c_flat
+NameError: name 'PCT' is not defined
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 1,60p transcripts/kim-2022/verifier-1-report.md; grep -n -i "footprint\|not exposed\|spontaneous" paper/*.txt | cut -c1-500 | head; grep -n "round 2\|Round 2" attempts/*.yaml | head -5; grep -n "def \|proposed\|assumed" tools/entry.py | head -80
 ```
 
 Result: the fetched text is not kept.
 
+Result: not kept, because it reads the paper's text.
+
 **Agent calls Bash**
 
 ```bash
-cat > $TMPDIR/edit1.py <<'EOF'
-import json
-p='entries/kim-2022/reproduce_kim_2022.ipynb'
-nb=json.load(open(p))
-C=nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def setsrc(i,s): C[i]['source']=s.splitlines(keepends=True)
-def rep(i,a,b):
-    s=src(i); assert a in s,(i,a[:60]); setsrc(i,s.replace(a,b))
-def code(s,tags=None):
-    c={"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":s.splitlines(keepends=True)}
-    if tags: c["metadata"]["tags"]=tags
-    return c
-def md(s): return {"cell_type":"markdown","metadata":{},"source":s.splitlines(keepends=True)}
-
-# header
-rep(0, """the drafts list the same number of assets and bytes (18 files, 18594422294 and 3173065152 bytes)
-and were last modified before the publication of these versions, so the published versions are
-the most recent and match the claims file's description as well as the drafts do.""",
-"""the drafts list the same assets as the published versions (compared by path and asset
-identifier, printed below), so the published versions are the most recent content and match the
-claims file's description as well as the drafts do.""")
-
-# cell 7: variant masks (append)
-rep(7, "plt.tight_layout()\nplt.show()", """plt.tight_layout()
-plt.show()
-
-# Every recording is a group of touching cells, so the pole regions above can include membrane
-# that faces a neighbouring cell. Variant: keep only the pole pixels with no other part of the
-# group beyond them along the field axis (kim2022.facing_out).
-fig, axs = plt.subplots(3, 6, figsize=(18, 8))
-for ax, s in zip(axs.ravel(), strobe):
-    memb, up, lo = s["masks_outer"]
-    ax.imshow(s["mean_img"], cmap="gray")
-    ov = np.zeros(memb.shape + (4,))
-    ov[up] = [1, 0, 0, 0.6]
-    ov[lo] = [0, 0.4, 1, 0.6]
-    ax.imshow(ov)
-    ax.set_title(f"{s['subject_id']} {s['pulse_shape'][:3]}", fontsize=8)
-    ax.axis("off")
-plt.suptitle("Variant: pole pixels that face no other part of the group")
-plt.tight_layout()
-plt.show()
-print("pole pixels kept by the variant (upper, lower), of the main regions:")
-for s in strobe:
-    _, u0, l0 = s["npx_85_45"]; _, u1, l1 = s["npx_85_45_outer"]
-    print(f"  {s['subject_id']}: upper {u1}/{u0} ({100 * u1 / u0:.0f}%), lower {l1}/{l0} ({100 * l1 / l0:.0f}%)")""")
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+"\n")
-EOF
-python $TMPDIR/edit1.py && git -C . status --short 2>/dev/null | head
-```
-
-```
-(Bash completed with no output)
+sed -i 's/run(g,\[25,37,43,46,49\])/run(g,[13,25,37,43,46,49])/' $TMPDIR/try.py; time executed/kim-2022/.venv/bin/python $TMPDIR/try.py 2>&1 | cut -c1-420 > $TMPDIR/try.txt; head -c 26000 $TMPDIR/try.txt
 ```
 
 **Agent calls Bash**
 
 ```bash
-head -c 300 entries/kim-2022/reproduce_kim_2022.ipynb; tail -c 400 entries/kim-2022/reproduce_kim_2022.ipynb
+sed -n 395,475p tools/entry.py; grep -o "footprint[^.]*\.[^.]*\." paper/*.txt | head; grep -o "[^.]*spontaneous[^.]*\." paper/*.txt | head -4
 ```
 
 ```
-{
- "cells": [
-  {
-   "cell_type": "markdown",
-   "id": "57407e4f",
-   "metadata": {},
-   "source": [
-    "# Reproducing Kim et al. (2022) from dandisets 000489 and 000448\n",
-    "\n",
-    "**Paper.** Kim V, Semenov I, Kiester AS, Keppler MA, Ibey BL, Bixler JN, Pakhomov AG (2022).\n",
-    "Action s74 frames (1.85 us) from the forward trial of the same cell; neither is documented,\n",
-    "  nor the delay of each frame, the pole regions, or the field direction in the image. The first\n",
-    "  frame of most files is dark."
-   ]
-  }
- ],
- "metadata": {
-  "kernelspec": {
-   "display_name": "Python 3",
-   "language": "python",
+real	0m1.838s
+user	0m2.293s
+sys	0m0.206s
+Traceback (most recent call last):
+  File "/tmp/claude-1001/try.py", line 3, in <module>
+    g=base(); run(g,[13,25,37,43,46,49])
+              ~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1001/env.py", line 12, in run
+    with (contextlib.redirect_stdout(b) if quiet else contextlib.nullcontext()): exec(''.join(c['source']),g)
+                                                                                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 9, in <module>
+  File "<string>", line 5, in fig2c_flat
+NameError: name 'i87' is not defined
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+sed -i 's/run(g,\[13,25/run(g,[13,22,25/' $TMPDIR/try.py; time executed/kim-2022/.venv/bin/python $TMPDIR/try.py 2>&1 | cut -c1-420 > $TMPDIR/try.txt; head -c 28000 $TMPDIR/try.txt
+```
+
+```
+real	0m2.351s
+user	0m2.792s
+sys	0m0.215s
+50us U outer six ROI per dish [-109.84  -85.12]
+50us B outer six ROI per dish [-84.69 -54.59]
+100us U outer six ROI per dish [-21.66  -7.12   3.96]
+100us B outer six ROI per dish [-1.68 25.79 22.89]
+500us U outer six ROI per dish [-2.32 -0.78]
+500us B outer six ROI per dish [-12.76 -27.87]
+nanosecond outer six: {'2/0': [-11.0, -12.0, 74.0], '2/25': [66.0, 45.0, 26.0], '2/50': [48.0, 17.0, 35.0, 24.0, 53.0], '2/75': [6.0, 16.0, 28.0], '2/100': [42.0, 22.0, 19.0], '3/U5': [74.0, -11.0, -12.0], '3/B5': [48.0, 17.0, 35.0, 24.0, 53.0], '3/U10': [27.0, 62.0, 22.0, 21.0], '3/B10': [26.0], '3/U15': [27.0, 41.0, 43.0], '3/B15': [17.0, 33.0, 26.0], '4/U300ns': [-20.0, 5.0, 6.0], '4/B300ns': [-7.0, 9.0, 3.0], '4/
+50us, every ROI:
+kV/cm      1.14   1.13    1.1   1.05    1.0   0.93   0.86  0.79  0.72  0.66   0.6  0.55   0.5   0.45    0.41   0.38   0.35   0.32   0.29    0.27   0.25
+unipolar  535.6  502.6  561.2  440.0  439.4  265.0  130.5  91.2  69.1  29.6  23.1  15.5  12.3    2.7    -0.2    2.1    0.7   -4.3   -2.2     0.3    3.5
+s.e.m.     57.9   30.7  156.9   48.9   80.8   53.4   38.1  27.8   7.6   6.6   9.3  10.2   1.1    8.8     2.7    0.8    1.8    0.2    0.5     4.3    7.2
+bipolar   186.6  163.5  177.4  133.0  117.8   87.5   56.2  40.9  33.9  27.6  20.4  -7.9 -10.8   -7.9     3.4   -6.1   -6.5   -3.0   -7.7     9.7   13.6
+ratio %    34.8   32.5   31.6   30.2   26.8   33.0   43.1  44.8  49.0  93.4  88.1 -51.1 -87.7 -287.0 -1478.4 -286.2 -982.4   69.6  344.7  3771.4  390.1
+used       True   True   True   True   True   True   True  True  True  True  True  True  True  False   False   True  False  False  False   False  False
+100us, every ROI:
+kV/cm      0.94   0.93    0.9   0.87   0.82   0.77   0.71   0.65   0.6  0.54   0.5   0.45  0.41  0.37   0.34   0.31   0.29   0.26   0.24   0.22    0.21
+unipolar  812.8  726.7  530.1  632.3  468.4  338.4  174.2  120.5  80.7  45.5  25.1    1.1  12.7  16.5    3.8   -9.7   -5.8    9.9    5.5   -0.7     
+[... 127 more lines not kept]
+```
+
+**Agent**
+
+The verifier's figures check out. Now I'll patch the notebook.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/patch.py <<'E'
+import json,sys
+P='entries/kim-2022/reproduce_kim_2022.ipynb'
+nb=json.load(open(P)); C=nb['cells']
+def sub(i,old,new,n=1):
+    s=''.join(C[i]['source']); assert s.count(old)==n,(i,s.count(old),old[:60]); C[i]['source']=s.replace(old,new).splitlines(True)
+def add(i,new): C[i]['source']=(''.join(C[i]['source']).rstrip('\n')+'\n'+new).splitlines(True)
+# --- code
+sub(9,'def Y(cond, side="both", background=None, as_is=False, drop=False):\n    """YP per dish and distance along bb\'."""',
+ 'def Y(cond, side="both", background=None, as_is=False, drop=False, outer=False):\n    """YP per dish and distance along bb\'. outer=True then sets zero at the dish\'s own outermost six ROI (a check, not the paper\'s method)."""')
+sub(9,'    return {"both": (up + down) / 2, "top": up, "bottom": down}[side]',
+ '    y = {"both": (up + down) / 2, "top": up, "bottom": down}[side]\n    return y - y[:, -6:].mean(1, keepdims=True) if outer else y')
+sub(43,'    u = Y(f"4/U{t}", **v); ok =','    u = Y(f"4/U{t}", **{a: b for a, b in v.items() if a != "outer"}); ok =')
+add(43,'''print("\\nIs the background low enough? YP of each dish, mean of the outermost six ROI (3.0 to 4.0 mm), where the field is weakest:")
+for t in US: print(f"  {t}: unipolar {Y(f'4/U{t}')[:, -6:].mean(1).round()}, bipolar {Y(f'4/B{t}')[:, -6:].mean(1).round()}")
+print("Check, not the paper's method: zero set at those six ROI of each dish, same ROI used as above:")
+print(fig4eg(dict(outer=True)))
+print("Does the fitted unipolar curve, the denominator of the ratio, cross zero within the range?")
+for t in US:
+    k = us_roi(t, {}); e = (KV[t] * F1)[k]; print(f"  {t}:", {how: bool(P.fit_curve(e, Y(f"4/U{t}").mean(0)[k], how)(np.linspace(e.min(), e.max(), 200)).min() < 0) for how in FITS})''')
+add(46,'''print("\\nCheck, not the paper's method: zero set at the outermost six ROI of each dish, same ROI used:"); print(fig4h(dict(outer=True)))''')
+add(49,'''l, r = sides("4/U600ns", drop=True); print("unipolar 600 ns at 1.2 mm without Fig3-Uni5-03: n=%d, left/right %.2f, unpaired p %.3f; with it: %.2f, p %.3f" % (len(l), l[:, 5].mean() / r[:, 5].mean(), P.student(l[:, 5], r[:, 5]), *(lambda a, b: (a.mean() / b.mean(), P.student(a, b)))(*(q[:, 5] for q in sides("4/U600ns")))))''')
+add(52,'''print("bipolar pulses, smallest unpaired p over the six distances:")
+for t in US:
+    l, r = sides(f"4/B{t}"); p = [P.student(l[:, i], r[:, i]) for i in range(6)]; i = int(np.argmin(p)); print(f"  {t}: p={p[i]:.4f} at {XA[i]} mm, left/right {l[:, i].mean() / r[:, i].mean():.2f}")''')
+add(55,'''for r in RATES:
+    f = top / Y(f"6/U{r}").mean(0)[k]; bad = (f < 1.8) | (f > 3.3)
+    print(f"fold over {r}: {f.min():.2f} to {f.max():.2f}, out of 1.8 to 3.3 at {bad.sum()} of {len(f)} ROI, at", E[k][bad].round(1).tolist(), "kV/cm")''')
+sub(61,'     # no rule for a partial result in the criterion; used where cancellation is the strongest and the percent is off','')
+sub(61,'"reproduced" if ok and low else "partially_reproduced" if low else "not_reproduced") + f" ({x.mean():.1f}%)"',
+ '"reproduced" if ok and low else "not_reproduced") + f" ({x.mean():.1f}%, lowest at 833 kHz: {low})"     # the criterion has no partial grade')
+sub(79,'print(over(U7, B7)); print("by field, minimum of the mean in the second phase:", {f: round(np.nanmean(B7[fB == f, 0, END[0] + 1:END[0] + 25], 0).min(), 1) for f in np.unique(fB)}); readings(over)',
+ '''print(over(U7, B7)); print("\\nEach bipolar field against all unipolar cells:")
+for f in np.unique(fB): print(f"field {f}, {(fB == f).sum()} cells:", over(U7, B7[fB == f]))
+print(); readings(over)''')
+add(88,'''central = {(d["dandiset"], d["name"]): d["hash"] for d in dishes if d["name"] in mb}; a, b, c = (central[q] for q in ((A, "Fig2-0-03"), (A, "Fig2-25-04"), (B, "Fig3-Uni5-03")))
+print("the whole central region (11 x 9.2 mm, 6.5 um bins): YO-PRO-1 of Fig2-0-03 identical to that of Fig2-25-04:", a[1] == b[1], "; to that of Fig3-Uni5-03:", a[1] == c[1], "; MemBrite identical to that of Fig2-25-04:", a[0] == b[0], "; to that of Fig3-Uni5-03:", a[0] == c[0])
+print("best inhibition (reading a of fig2c-max-inhibition-50-75), 000489 as deposited:", fig2c(dict(as_is=True), True), "\\n   with the dish read from 000548:", fig2c({}, True))''')
+sub(94,'print("repetition rates in 000550:"','''import json, urllib.request
+about = {ds: json.load(urllib.request.urlopen(f"{P.API}/dandisets/{ds}/versions/{v}/"))["description"] for ds, v in P.VERSIONS.items()}
+print("description of 000550:", about[D].strip()); print("500 kHz in it:", "500kHz" in about[D], "; 500 kHz in the name or text of a file:", any(re.search("500 ?kHz", d["name"] + d["meta"]["description"], re.I) for d in dishes))
+print("thermochromic or heating in any dataset description or file text:", any(re.search("thermo|heat|temperature", s, re.I) for s in [*about.values(), *(d["meta"]["description"] + d["meta"]["series_description"] for d in dishes)]))
+print("repetition rates in 000550:"''')
+sub(94,'- 500 kHz is in the dataset\'s description and in the paper, and in no file")','")')
+sub(94,'"and the strobe imaging of Fig. 7; none holds the heating photographs of Fig. 1E")','"and the strobe imaging of Fig. 7")')
+add(96,'''def said(text):
+    """Polarity, pulse number, duration, repetition rate and second phase that a description gives."""
+    s = text.split("The electrodes")[0].replace("0,83", "0.83"); g = lambda p: (re.search(p, s) or [None, None])[1]
+    return dict(polarity={w for w in ("unipolar", "bipolar") if w in s}, pulses=g(r"train of (\\d+)"), duration=g(r"(\\d+ ?[nu]s)\\b").replace(" ", ""), rate=g(r"at ([\\d.]+ ?[kM]?Hz)").replace(" ", ""), second=g(r"(\\d+)%"))
+def named(n):
+    n = n.replace("0,83", "0.83"); fig, rest = n.split("-", 1); o = dict(pulses="5", duration="600ns", rate="1Hz", second="50")
+    o["polarity"] = {"unipolar" if "Uni" in rest or rest.startswith("0-") else "bipolar"}
+    if fig == "Fig2": o["second"] = rest.split("-")[0]
+    if fig == "Fig3": o["pulses"] = re.search(r"i(\\d+)", rest)[1]
+    if fig == "Fig4": o["duration"] = re.search(r"i(\\d+[nu]s)", rest)[1]
+    if fig == "Fig6": o["rate"] = re.search(r"i-([\\d.]+[kM]Hz)", rest)[1]
+    return o
+odd, n = [], 0
+for d in dishes:
+    if d["name"] == "Fig1F": continue
+    a, b = said(d["meta"]["description"]), named(d["name"]); n += 1
+    if b["polarity"] == {"unipolar"}: a.pop("second"); b.pop("second")     # no second phase to compare
+    if a != b: odd.append((d["dandiset"], d["name"], {k: (a[k], b[k]) for k in a if a[k] != b[k]}))
+print(f"\\nPolarity, pulse number, duration, rate and second phase, description against file name: {n} files read, {len(odd)} differ (description, name):"); print(*odd, sep="\\n")''')
+sub(98,'print("image sizes:", {n: sum(x["meta"]["shape"][0] == n for x in dishes) for n in {x["meta"]["shape"][0] for x in dishes}}, "- all but Fig1F describe 144 tiles, 12 x 12, of a well of a six-well plate; the paper has 216 tiles of a 35 mm dish")',
+ '''tiles = pd.Series([" ".join(re.findall(r"six-well plate|\\d+ images|\\d+x\\d+ grid", x["meta"]["series_description"])) or "nothing" for x in dishes], name="description says"); size = pd.Series([x["meta"]["shape"][0] for x in dishes], name="pixels")
+print("image size and what the description says of tiles and dish, files (the paper has 216 tiles of a 35 mm dish):"); print(pd.crosstab(tiles, size).to_string()); print("files that say nothing of tiles:", [x["name"] for x, q in zip(dishes, tiles) if q == "nothing"])''')
+sub(100,'d = by_name[(B, "Fig3-Uni5-06")]; print("image series unit:", d["meta"]["unit"], "| shape:", d["meta"]["shape"], "| pixel size, voltage or field in the text:", bool(re.search(r"um/|pixel|kV", d["meta"]["description"] + d["meta"]["series_description"])))',
+ '''d = by_name[(B, "Fig3-Uni5-06")]; print("image series unit:", d["meta"]["unit"], "| shape:", d["meta"]["shape"])
+words = lambda x: x["meta"]["description"] + " " + x["meta"]["series_description"]
+for what, pat in (("pixel size", r"um/|µm|micron|pixel"), ("voltage or field", r"\\d ?k?V\\b|kV|volt"), ("polarity", "anod|cathod")): print(f"monolayer files whose text names a {what}:", sum(bool(re.search(pat, words(x), re.I)) for x in dishes), "of", len(dishes))''')
+sub(100,'print("polarity named in any file of 000549:", any(re.search("anod|cathod", x["meta"]["description"] + x["meta"]["series_description"], re.I) for x in dishes if x["dandiset"] == C))\n','')
+json.dump(nb,open(sys.argv[1],'w'),indent=1,ensure_ascii=False)
+E
+python3 $TMPDIR/patch.py $TMPDIR/new.ipynb
+cat > $TMPDIR/t2.py <<'E'
+import sys,os; sys.path.insert(0,os.environ['TMPDIR'])
+from env import *
+N=os.environ['TMPDIR']+'/new.ipynb'
+g={}; run(g,[2],nbp=N); g.update(pickle.load(open(TMP+'/data.pkl','rb'))); run(g,[9,13,22,25,37],nbp=N)
+for i in (43,46,49,52,55,61,67,70,73,79,88,94,96,98,100): print('#####',i); run(g,[i],i in (67,70,73),N)
+E
+(time executed/kim-2022/.venv/bin/python $TMPDIR/t2.py) > $TMPDIR/t2.txt 2>&1; tail -5 $TMPDIR/t2.txt; python3 - <<'E'
+import os
+t=open(os.environ['TMPDIR']+'/t2.txt').read().split('##### ')
+for b in t[1:]:
+    n=b.split('\n')[0]
+    if n=='43': b=b[b.index('Other readings'):]
+    if n=='46': b=b[b.index('Check, not'):]
+    if n in('49','52','55'): b=b[-900:]
+    print('#####',b[:5200])
+E
+```
+
+```
+NameError: name 'KHZ' is not defined
+
+real	0m2.576s
+user	0m3.032s
+sys	0m0.193s
+##### Other readings of the background and the ROI side:
+  background: mean of both footprints in every dish: {'exp': 'not_reproduced', 'poly': 'not_reproduced', 'best': 'not_reproduced'}
+  ROI on the upper side only: {'exp': 'not_reproduced', 'poly': 'not_reproduced', 'best': 'not_reproduced'}
+  ROI on the lower side only: {'exp': 'not_reproduced', 'poly': 'not_reproduced', 'best': 'not_reproduced'}
+
+Is the background low enough? YP of each dish, mean of the outermost six ROI (3.0 to 4.0 mm), where the field is weakest:
+  50us: unipolar [-110.  -85.], bipolar [-85. -55.]
+  100us: unipolar [-22.  -7.   4.], bipolar [-2. 26. 23.]
+  500us: unipolar [-2. -1.], bipolar [-13. -28.]
+Check, not the paper's method: zero set at those six ROI of each dish, same ROI used as above:
+50us, every ROI:
+kV/cm      1.14   1.13    1.1   1.05    1.0   0.93   0.86  0.79  0.72  0.66   0.6  0.55   0.5   0.45    0.41   0.38   0.35   0.32   0.29    0.27   0.25
+unipolar  535.6  502.6  561.2  440.0  439.4  265.0  130.5  91.2  69.1  29.6  23.1  15.5  12.3    2.7    -0.2    2.1    0.7   -4.3   -2.2     0.3    3.5
+s.e.m.     57.9   30.7  156.9   48.9   80.8   53.4   38.1  27.8   7.6   6.6   9.3  10.2   1.1    8.8     2.7    0.8    1.8    0.2    0.5     4.3    7.2
+bipolar   186.6  163.5  177.4  133.0  117.8   87.5   56.2  40.9  33.9  27.6  20.4  -7.9 -10.8   -7.9     3.4   -6.1   -6.5   -3.0   -7.7     9.7   13.6
+[... 90 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $PWD; sed -i 's/for i in (43.*100): print/for i in (58,61,64,67,70,73,79,88,94,96,98,100): print/; s/i in (67,70,73),N/i in (58,64,67,70),N/' $TMPDIR/t2.py; sed -i 's/for i in (43,46,49,52,55,61,/for i in (43,58,61,/' $TMPDIR/t2.py; (time executed/kim-2022/.venv/bin/python $TMPDIR/t2.py) > $TMPDIR/t2.txt 2>&1; python3 - <<'E'
+import os
+t=open(os.environ['TMPDIR']+'/t2.txt').read().split('##### ')
+for b in t[1:]:
+    n=b.split('\n')[0]
+    if n in('43','73'): continue
+    print('#####',b[:4500])
+E
+```
+
+```
+##### 58
+
+##### 61
+  cutoff 8.0, exp: 1Hz 29.1% (28.4 to 29.8); 10kHz 14.9% (13.3 to 16.6); 100kHz 4.6% (3.5 to 6.0); 833kHz 5.0% (4.6 to 5.4); lowest at 833 kHz: False
+  cutoff 8.0, poly: 1Hz 28.0% (27.9 to 28.5); 10kHz 14.7% (13.3 to 16.4); 100kHz 5.0% (3.9 to 6.0); 833kHz 4.8% (4.7 to 5.0); lowest at 833 kHz: False
+  cutoff 8.0, best: 1Hz 28.0% (27.9 to 28.5); 10kHz 14.7% (13.3 to 16.4); 100kHz 5.0% (3.9 to 6.0); 833kHz 4.8% (4.7 to 5.0); lowest at 833 kHz: False
+{'exp': 'not_reproduced (5.0%, lowest at 833 kHz: False)', 'poly': 'not_reproduced (4.8%, lowest at 833 kHz: False)', 'best': 'not_reproduced (4.8%, lowest at 833 kHz: False)'}
+cutoff 7: {'exp': 'not_reproduced (5.0%, lowest at 833 kHz: False)', 'poly': 'not_reproduced (4.7%, lowest at 833 kHz: False)', 'best': 'not_reproduced (4.7%, lowest at 833 kHz: False)'}
+
+Other readings of the background and the ROI side:
+  background: lower footprint in every dish: {'exp': 'not_reproduced (5.5%, lowest at 833 kHz: True)', 'poly': 'not_reproduced (5.2%, lowest at 833 kHz: True)', 'best': 'not_reproduced (5.2%, lowest at 833 kHz: True)'}
+  ROI on the upper side only: {'exp': 'not_reproduced (6.1%, lowest at 833 kHz: False)', 'poly': 'not_reproduced (6.2%, lowest at 833 kHz: False)', 'best': 'not_reproduced (6.2%, lowest at 833 kHz: False)'}
+  ROI on the lower side only: {'exp': 'not_reproduced (4.0%, lowest at 833 kHz: False)', 'poly': 'reproduced (3.7%, lowest at 833 kHz: True)', 'best': 'reproduced (3.7%, lowest at 833 kHz: True)'}
+  without the three dishes with detached areas: {'exp': 'not_reproduced (5.0%, lowest at 833 kHz: False)', 'poly': 'not_reproduced (4.8%, lowest at 833 kHz: False)', 'best': 'not_reproduced (4.8%, lowest at 833 kHz: False)'}
+ratio of the means per ROI from 12 kV/cm, %: {'1Hz': [31.7, 33.2, 24.5, 22.1, 28.1, 25.9], '10kHz': [12.0, 13.6, 13.5, 14.5, 17.4, 11.8], '100kHz': [7.4, 5.0, 5.5, 5.6, 4.7, 4.4], '833kHz': [4.7, 4.6, 4.8, 4.3, 5.2, 5.8]}
+dish ratios at 833 kHz, mean over these ROI
+[... 95 more lines not kept]
+```
+
+**Agent**
+
+The overshoot p-value is 0.541 here and 0.543 in the executed copy. The same data should give the same number, so I'm tracing that before going further.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/t3.py <<'E'
+import sys,os; sys.path.insert(0,os.environ['TMPDIR'])
+from env import *
+import io,contextlib,re
+N=os.environ['TMPDIR']+'/new.ipynb'
+g={}; run(g,[2],nbp=N); g.update(pickle.load(open(TMP+'/data.pkl','rb'))); run(g,[9],nbp=N)
+old=json.load(open('executed/kim-2022/reproduce_kim_2022.ipynb'))['cells']; nb=json.load(open(N))['cells']
+for i in (5,11,67,68,70):
+    b=io.StringIO()
+    with contextlib.redirect_stdout(b): exec(''.join(nb[i]['source']),g)
+    a=''.join(''.join(o.get('text','')) for o in old[i]['outputs'] if o.get('name')=='stdout').splitlines(); n=b.getvalue().splitlines()
+    d=[(x,y) for x,y in zip(a,n) if x!=y]; print(i,len(a),len(n),'differing lines',len(d))
+    for x,y in d[:6]: print('  old',x[:330]); print('  new',y[:330])
+E
+time executed/kim-2022/.venv/bin/python $TMPDIR/t3.py
+```
+
+```
+5 97 97 differing lines 0
+11 109 109 differing lines 0
+67 8 8 differing lines 0
+68 49 49 differing lines 4
+  old unipolar 006 cell 10 [-0.6 -0.1  2.6  4.4  8.2  7.5 12.1 10.4 14.  14.2 15.6 16.9 17.5 19.7 19.9 20.7 20.8 23.4 22.5 24.6 24.6 24.7 27.5 25.3 28.8 28.1 25.6 24.6 25.4 23.2 24.1 21.3 19.9 20.7 19.8 20.9 18.7 16.9 17.5 17.3 16.2 15.1 14.8 14.5 14.4 13.2 12.4 13.3 13.2]
+  new unipolar 006 cell 10 [-0.5  0.1  2.8  4.3  8.3  7.3 12.  10.4 13.8 14.3 15.5 16.8 17.4 19.4 19.6 20.8 20.5 23.4 22.5 24.4 24.5 24.5 27.5 25.1 28.7 27.8 25.4 24.4 25.3 22.8 24.1 21.3 19.5 20.6 19.8 20.8 18.7 16.8 17.4 17.2 16.  14.7 14.8 14.5 14.4 13.2 12.6 13.4 13.1]
+  old unipolar 006 cell 11 [-0.8  1.4  4.   8.4  8.5 10.5 12.3 13.7 18.4 17.4 19.4 19.2 21.4 20.7 23.4 22.  22.1 23.  25.3 24.8 25.7 25.2 24.  25.4 26.5 25.1 24.4 24.9 22.9 23.2 22.9 21.9 20.9 19.4 17.5 19.1 15.4 15.1 15.6 14.  14.7 14.4 14.5 12.8 11.1 11.8 11.4  9.  11.2]
+  new unipolar 006 cell 11 [-0.8  1.5  4.   8.4  8.5 10.5 12.3 13.7 18.4 17.4 19.4 19.2 21.3 20.7 23.4 22.  22.1 23.  25.3 24.8 25.7 25.2 24.1 25.4 26.5 25.1 24.4 24.9 22.9 23.2 22.9 21.9 20.9 19.4 17.5 19.1 15.4 15.1 15.6 14.  14.6 14.4 14.5 12.8 11.1 11.9 11.4  9.  11.2]
+  old bipolar 003 cell 11 [-0.4  1.4  7.   8.7 12.2 13.3 15.8 19.5 19.8 21.1 23.  23.9 24.1 26.4 28.  26.6 29.1 29.6 30.1 28.6 31.2 30.5 27.6 31.3 31.9 29.9 27.6 26.3 21.7 21.2 18.5 15.8 12.9 13.3 10.1  7.1  6.3  6.1  1.1 -0.3  0.4 -2.7 -2.8 -4.8 -4.9 -6.8 -8.5 -9.1 -9.6]
+  new bipolar 003 cell 11 [-0.4  1.5  7.   8.8 12.2 13.4 15.8 19.5 19.8 21.1 23.1 23.8 24.2 26.4 28.1 26.6 29.2 29.7 30.2 28.8 31.2 30.5 27.7 31.4 32.  30.  27.7 26.2 21.7 21.2 18.6 15.8 12.9 13.3 10.2  7.1  6.3  6.1  1.1 -0.2  0.3 -2.7 -2.9 -4.8 -4.9 -6.8 -8.5 -9.1 -9.6]
+  old bipolar 004 cell 15 [  1.4   1.    7.   11.2  19.2  20.3  23.9  27.   27.4  28.1  31.4  32.7  32.6  34.5  36.3  35.6  36.9  36.7  34.   36.6  36.6  38.6  37.6  37.8  36.4  36.7  32.7  26.2  20.9  15.8  12.5  11.4   6.4   1.2   0.1  -1.7  -4.8  -
 [... 6 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat > $TMPDIR/edit2.py <<'EOF'
-import json, uuid
-p='entries/kim-2022/reproduce_kim_2022.ipynb'
-nb=json.load(open(p))
-C=nb['cells']
-def find(prefix):
-    idx=[i for i,c in enumerate(C) if ''.join(c['source']).startswith(prefix)]
-    assert len(idx)==1,(prefix,idx); return idx[0]
-def src(i): return ''.join(C[i]['source'])
-def setsrc(i,s): C[i]['source']=s.splitlines(keepends=True)
-def rep(i,a,b):
-    s=src(i); assert a in s,(i,a[:60]); setsrc(i,s.replace(a,b))
-def code(s,tags=None):
-    c={"cell_type":"code","execution_count":None,"id":uuid.uuid4().hex[:8],"metadata":{},"outputs":[],"source":s.splitlines(keepends=True)}
-    if tags: c["metadata"]["tags"]=tags
-    return c
-
-# version check cell after setup
-i=find("import os\nos.environ")
-C.insert(i+1, code('''# Pinned versions against the drafts: asset count, size, last modification, and whether the
-# draft lists the same assets (path and asset identifier).
-for ds in ("000489", "000448"):
-    pub, dr = k.version_info(ds), k.version_info(ds, "draft")
-    same = {(a["path"], a["asset_id"]) for a in k.list_assets(ds)} == \\
-        {(a["path"], a["asset_id"]) for a in k.list_assets(ds, "draft")}
-    print(f"{ds}: published {pub['version']} {pub['asset_count']} assets, {pub['size']} bytes, modified {pub['modified'][:10]};"
-          f" draft {dr['asset_count']} assets, {dr['size']} bytes, modified {dr['modified'][:10]}; same assets: {same}")
-'''))
-
-# cell 4: print the 000448 description
-rep(find("strobe_assets = k.list_assets"), "print(st_meta.to_string())",
-    'print(st_meta.to_string())\nprint("dandiset 000448 description:", k.version_info("000448")["metadata"]["description"])')
-# cell 5: darkest frame
-rep(find('print("files:", len(strobe)'), 'dark frames {np.nonzero(dk)[0].tolist()};"',
-    'darkest frame {int(wc.argmin())}; dark frames {np.nonzero(dk)[0].tolist()};"')
-# cell 13: outer variant
-rep(find("def at(c, pole, t):"), '"traces_85_30", "traces_85_60"]', '"traces_85_30", "traces_85_60", "traces_85_45_outer"]')
-# cell 16: outer variant fit
-rep(find("def fit_pulse(grp"), '''print(f"charging fit with t = 0 placed half a frame before the onset frame: tau {ph[1]:.0f} ns, A {ph[0]:.1f}%")''',
-'''print(f"charging fit with t = 0 placed half a frame before the onset frame: tau {ph[1]:.0f} ns, A {ph[0]:.1f}%")
-# pole regions that face no other cell of the group (variant, data check above)
-_main_cells = cells
-cells = build_cells("traces_85_45_outer")
-for c in cells:
-    cells[c]["U"], cells[c]["L"] = pct(cells[c]["u"]), pct(cells[c]["l"])
-f1 = fit_pulse(uni, 0).loc["pooled"]
-print(f"outer-facing pole regions: tau charge {f1.tau_charge_ns:.0f} ns, A {f1['A_charge_%']:.1f}%, tau discharge {f1.tau_discharge_ns:.0f} ns, A {f1['A_discharge_%']:.1f}%")
-cells = _main_cells''')
-# cell 29: build-up as percent of first peak
-rep(find("peaks = np.array("), "summ = pd.DataFrame(rows)", 'summ = pd.DataFrame(rows)\nsumm["peak - first, % of first"] = summ["peak - first"] / peaks[:, 0].mean() * 100')
-# cell 32: series metadata
-i=find("dish_assets = k.list_assets")
-rep(i, '''dm = pd.DataFrame([{kk: d[kk] for kk in ["path", "subject_id", "session_id", "session_start_time", "shape"]} for d in dishes])
-print(dm.to_string())
-print("series description (first file):", dishes[0]["description"])''',
-'''dm = pd.DataFrame([{kk: d[kk] for kk in ["path", "subject_id", "series", "session_id", "session_start_time", "shape",
-                                         "conversion", "offset", "resolution", "unit"]} for d in dishes])
-print(dm.to_string())
-print("series descriptions and the files that carry them:")
-for desc, g in dm.assign(description=[d["description"] for d in dishes]).groupby("description"):
-    print(f"  {g.subject_id.tolist()}: {desc}")
-print("dandiset 000489 description:", k.version_info("000489")["metadata"]["description"])''')
-# cell 33: centre/far ranges
-rep(find("import re\ndef amp_of"), '''seps = [np.linalg''', '''cf = np.array([d["centre_over_far"] for d in fig2])
-print(f"centre/far over the {len(fig2)} Fig. 2 dishes: ch0 {cf[:, 0].min():.2f} to {cf[:, 0].max():.2f}, ch1 {cf[:, 1].min():.2f} to {cf[:, 1].max():.2f}"
-      f" (ch1 below 3 in {int((cf[:, 1] < 3).sum())}, ch1 above ch0 in {int((cf[:, 1] > cf[:, 0]).sum())})")
-seps = [np.linalg''')
-# cell 52: means of 25 and 100
-rep(find("rng = sorted(main.abs_off"), '''print("(i) p, 50% and 75% against unipolar:")''',
-'''print(f"mean over the {len(rng)} fields: 25% {pc[25].mean():.1f}%, 100% {pc[100].mean():.1f}%; 25% below 100% at {int((pc[25] < pc[100]).sum())} of {len(rng)} fields")
-print("(i) p, 50% and 75% against unipolar:")''')
-# cell 58: literal reading outcome
-rep(find("# (ii) \\\"pooled\\\"") if False else find('# (ii) "pooled"'), '''        sig = (max(each_u) < thr) or (pool_u < thr)''',
-'''        sig = (max(each_u) < thr) or (pool_u < thr)
-        sig_lit = (max(each_u) < thr) or (pool_all < thr)''')
-rep(find('# (ii) "pooled"'), '''every dish x ROI value pooled p {pool_all:.3g}")''',
-'''every dish x ROI value pooled p {pool_all:.3g}; p<{thr} with (ii) as every dish x ROI value (the criterion's wording): {sig_lit}")''')
-for c in C:
-    c.setdefault("id", uuid.uuid4().hex[:8])
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+"\n")
-EOF
-python $TMPDIR/edit2.py && echo ok
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/kim-2022 && python - <<'E'
-p='kim2022.py'; s=open(p).read()
-a='''def list_assets(dandiset: str) -> list[dict]:
-    """Asset records of the pinned version, sorted by path."""
-    url = f"{API}/dandisets/{dandiset}/versions/{VERSIONS[dandiset]}/assets/?page_size=200"'''
-b='''def list_assets(dandiset: str, version: str | None = None) -> list[dict]:
-    """Asset records of the pinned version (or another), sorted by path."""
-    url = f"{API}/dandisets/{dandiset}/versions/{version or VERSIONS[dandiset]}/assets/?page_size=200"'''
-assert a in s; open(p,'w').write(s.replace(a,b))
+cat > $TMPDIR/t4.py <<'E'
+import sys,os; sys.path.insert(0,os.environ['TMPDIR'])
+from env import *
+import numpy as np, pulses as P, time
+d=pickle.load(open(TMP+'/data.pkl','rb')); i=5; t=time.time()
+print([p for p in d['strobe_assets'][2*i:2*i+2]])
+mv,lit={},{}
+for k,a in zip("FR",d['pairs'][i]): mv[k],_=P.load_movie(a); lit[k]=P.lit_frames(mv[k])
+m=(mv["F"][lit["F"]].mean(0)+mv["R"][lit["R"]].mean(0))/2
+print(time.time()-t, d['fields'][i]['meta']['F']['subject'])
+L=[P.segment_cells(m) for _ in range(3)]; ref=d['fields'][i]['labels']
+print("pixels differing: repeat", [(l!=L[0]).sum() for l in L], "pickle",(L[0]!=ref).sum())
+for s in (1e-13,1e-12,1e-9): 
+    l=P.segment_cells(m*(1+s*np.random.default_rng(0).standard_normal(m.shape))); print(s,(l!=L[0]).sum())
 E
-timeout 300 $TMPDIR/kenv/bin/python -c "
-import kim2022 as k
-for ds in ('000489','000448'):
-    pub, dr = k.version_info(ds), k.version_info(ds, 'draft')
-    same = {(a['path'], a['asset_id']) for a in k.list_assets(ds)} == {(a['path'], a['asset_id']) for a in k.list_assets(ds, 'draft')}
-    print(ds, pub['asset_count'], pub['size'], pub['modified'][:10], dr['asset_count'], dr['size'], dr['modified'][:10], same)
-"; date -u
+timeout 170 executed/kim-2022/.venv/bin/python $TMPDIR/t4.py; grep -m1 "model name" /proc/cpuinfo
 ```
 
 ```
-000489 18 18594422294 2023-05-18 18 18594422294 2023-06-20 True
-000448 18 3173065152 2023-04-21 18 3173065152 2023-06-20 True
-Tue Nov 10 07:38:20 UTC 2026
-```
-
-**Agent**
-
-Edits are in. Running the full entry now (about 14 minutes last round).
-
-**Agent calls Bash**
-
-```bash
-cd  && time python tools/entry.py all entries/kim-2022 2>&1 | tail -20
-```
-
-```
-Installed kernelspec registry-kim-2022 in executed/kim-2022/.venv/share/jupyter/kernels/registry-kim-2022
-0 error(s)
-pass  reproduce_kim_2022.ipynb  (759 s)
-
-real	12m47.118s
-user	10m56.542s
-sys	0m49.698s
+[('sub-006-F/sub-006-F_ses-08-05-2022-cell13-F_image.nwb', '36e565cf-288c-47c0-a102-bf0f96daa02f', 176328179), ('sub-006-R/sub-006-R_ses-08-05-2022-cell13-R_image.nwb', '1e31d8ff-dd31-4de4-a033-e766c657feed', 176683197)]
+8.49349856376648 006_F
+pixels differing: repeat [np.int64(0), np.int64(0), np.int64(0)] pickle 0
+1e-13 0
+1e-12 0
+1e-09 0
+model name	: AMD EPYC 7763 64-Core Processor
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls executed/kim-2022/ && python - <<'E'
-import json
-nb=json.load(open('executed/kim-2022/reproduce_kim_2022.ipynb'))
-for i,c in enumerate(nb['cells']):
-    if c['cell_type']!='code': continue
-    out=[]
-    for o in c.get('outputs',[]):
-        if 'text' in o: out.append(''.join(o['text']))
-        elif 'data' in o and 'text/plain' in o['data'] and 'image/png' not in o['data']: out.append(''.join(o['data']['text/plain']))
-    print(f"##### {i}"); print('\n'.join(out)[:6000])
+cat > $TMPDIR/patch2.py <<'E'
+exec(open(__import__('os').environ['TMPDIR']+'/patch.py').read().split("json.dump(nb")[0])
+sub(1,"and the footprint with the lower YO-PRO-1 is used. Each rule","and the footprint with the lower YO-PRO-1 is used. For 50 us pulses even that one lies above the least exposed monolayer (section `fig4eg-us-bipolar-30-50pct`). Each rule")
+sub(41,"against 29.0 and 36.5% for 300 and 600 ns.","against 29.0 and 36.5% for 300 and 600 ns. At the strongest field 1200 ns pulses do not cancel more than 300 ns ones (ratios of the means 28.3 and 22.5% at 15.4 kV/cm).") if False else None
+sub(44,"The polynomial fit for 100 us crosses zero within the range, so its mean ratio has no meaning.",
+"For 100 us under fit reading (c), and for 100 and 500 us with polynomials, the fitted unipolar curve crosses zero within the range, so those mean ratios (-183, -275 and 238%) have no meaning.")
+add(44,"\nThe percentages depend on the background, which is still too high for 50 us. Far from the centre, at 3.0 to 4.0 mm, YP of the unipolar 50 us dishes settles at -110 and -85, so even the less stained footprint is above the least exposed monolayer. As a check that is not the paper's method, zero was set at those outer ROI in each dish. The ratio of the means for 50 us is then 27 to 35% where it was 11 to 27%, and with exponential fits all three durations are in 27 to 55% (30.7, 31.6 and 34.6%). The test still fails (p on the sum 0.055, 0.032 and 0.116), so the claim is not reproduced either way.")
+C[47]['source']="""**Result: partially reproduced.** The ratio is higher at the highest field for 50 us (10.2 to 26.0%) and 500 us (5.7 to 44.7%) under fit reading (c), and for all three durations with exponential fits. For 100 us reading (c) gives 63.0% at the lowest and 51.0% at the highest field, but the fitted unipolar curve crosses zero between them, so this is not evidence against the trend. By dish the change is significant for none (p = 0.206, 0.074 and 0.255).
+
+The support from 50 us depends on the background, which is too high for these dishes (see the section before). With zero set at the outermost ROI of each dish, a check that is not the paper's method, the 50 us ratio hardly changes with field (32.1 to 34.4%, dish ratios p = 0.858). The ratio is then higher at the highest field for all three durations under reading (c), by 2 points for 50 us. With the mean of both footprints as background all three durations agree with the paper as well, but one footprint is stained in these dishes.""".splitlines(True)
+C[47]['source']=C[47]['source']
+C[50]['source']="""**Result: not reproduced.** One of 24 comparisons is below 0.05 (unipolar 600 ns at 1.2 mm, left over right 0.63, p = 0.048), and the criterion allows none. One of 24 is about what chance alone would give, so this is weak evidence against the paper's "nearly symmetrical". The comparison is on 600 ns dishes borrowed from 000489 and 000548, which the paper is assumed to have used here. One of them, `Fig3-Uni5-03`, has a detached area near the right electrode. Without it no comparison is below 0.05, mainly because only two dishes are left. Those two lean the same way (583 against 1046, and 842 against 1061), with a ratio of 0.68 and p = 0.119. The left over right ratios of all comparisons run from 0.63 to 1.71 with no consistent direction.""".splitlines(True)
+sub(53,"With two dishes for 50 and 500 us","Bipolar pulses, which the criterion asks to report, show one difference below 0.01. For 50 us at 0.8 mm the left side is higher (ratio 5.99, p = 0.0087, two dishes). For 100 and 500 us the smallest p is 0.339 and 0.066. With two dishes for 50 and 500 us")
+sub(56,"and rises to 6.55 at low field, where the other rates give little uptake.","and reaches 6.55. All ten misses are against 1 Hz and 10 kHz, five each, at 11.7 kV/cm and below. Against 100 kHz the fold is in range at all 11 ROI (1.94 to 3.22).")
+sub(59,"The 500 kHz condition is not in the dataset.","The 1 Hz dishes are borrowed from 000489 and 000548, which the paper is assumed to have used here. The 500 kHz condition is not in the dataset.")
+sub(74,"is within tolerance on all four values with the background taken off (193 ns, 28.0%, 486 ns, 28.7%), and on the time constants only with it kept.",
+"is within tolerance on all four values with the background taken off (193 ns, 28.0%, 486 ns, 28.7%), but only with the onset as found, in 2 of its 8 fits. With an onset one frame earlier or later, or one of its own for each field, it fails. With the background kept it is never within tolerance on the amplitudes, and on both time constants in 3 of 8 fits.")
+sub(80,"p = 0.543","p = 0.54"); sub(80,"All four fields and all eight","All three parts hold in each of the four bipolar fields (p at the end of the first phase 0.138 to 0.993, back at rest after 275 to 375 ns, minimum -11.8 to -17.0% with p of 0.023 or less). All eight"); 
+sub(101,"""The strobe imaging gives the paper's kinetics closely. Only the discharge constant of the first pulse is just out of tolerance, and it depends on the size of the pole region. In the monolayers the main effects have the paper's direction: a second phase of 50 to 75% inhibits most, 1200 ns pulses cancel more than shorter ones, and bipolar pulses at 833 kHz have about 5% of the unipolar effect. The amount of cancellation is smaller here (31% of unipolar uptake where the paper has about 20%, and 4.8% where it has 3 to 4%), and p-values are larger.""",
+"""The strobe imaging gives the paper's pattern of charging, overshoot, alternation and equal peaks. The time constants agree in part. For the first pulse three of the four fitted values are within tolerance and the discharge constant is not (457 ns, limit 468), which depends on the size of the pole region. For the later pulses the ratios of the two constants are 3.78 to 4.42 where 2.25 to 2.75 was expected. The fits correlate less well with the data than the paper's (0.71 and 0.62 against 0.93 and 0.85).
+
+In the monolayers several main effects have the paper's direction. A second phase of 50 to 75% inhibits most, 1200 ns pulses cancel more than shorter ones at moderate field (not at the strongest, where the ratio is 28.3% for 1200 ns and 22.5% for 300 ns), and bipolar pulses at 833 kHz have about 5% of the unipolar effect. For nanosecond pulses the cancellation is mostly smaller here: 31% of unipolar uptake is left where the paper has about 20%, 30 to 33% where it has 20 to 25%, and 4.8% where it has 3 to 4%. For microsecond pulses it is not. With exponential fits 18 and 19% are left at 50 and 500 us, where the paper has 30 to 50%, and these values depend on a background that is too high for 50 us. Many p-values are larger than the paper's.""")
+sub(101,"and `fig6cf-833khz-thirtyfold` would be partially reproduced. The first","`fig6cf-833khz-thirtyfold` would not be, as 833 kHz is then the lowest rate but the percent (5.2) is still out of range, and its criterion has no partial grade. The first")
+sub(101,"with the lower footprint as background, `fig6cf","with the lower footprint as background. `fig6cf") if False else None
+sub(101,"and `fig5-ns-symmetric-along-aa` fails on one damaged dish.","and `fig5-ns-symmetric-along-aa` fails on one comparison of 24, with p = 0.048 in three dishes, one of them damaged. `fig4h-us-stronger-at-low-field` depends on the background of the microsecond dishes, and `fig7-charging-time-constant` on the pole region and the onset.")
+sub(101,"The ROI positions, the combination of the two footprints,","The ROI positions, the combination of the two footprints, the 600 ns, 1 Hz dishes used for Figs. 4 to 6,")
+s=''.join(C[101]['source']); i=s.index('Several outcomes are close'); print(s[i:i+900])
+json.dump(nb,open(sys.argv[1],'w'),indent=1,ensure_ascii=False)
 E
+python3 $TMPDIR/patch2.py $TMPDIR/new.ipynb
+python3 $TMPDIR/show.py 40 37 | head -12; python3 $TMPDIR/show.py 37 | head; head -c 300 entries/kim-2022/reproduce_kim_2022.ipynb; tail -c 700 entries/kim-2022/reproduce_kim_2022.ipynb
 ```
 
 ```
-<persisted-output>
-Output too large (54.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/49d91c14-28d0-4564-97ee-ae426442f933/tool-results/b4usbvk7x.txt
+Several outcomes are close calls. `fig2b-exponential-same-slope`, `fig2c-inhibition-flat-above-8-7` and `fig4d-1200ns-tenfold` are not reproduced here and would be reproduced with the lower footprint as background, `fig6cf-833khz-thirtyfold` would not be, as 833 kHz is then the lowest rate but the percent (5.2) is still out of range, and its criterion has no partial grade. The first version of this notebook used that background for every dish. It was changed after review, because the paper speaks of both footprints and they agree in the dishes given nanosecond pulses (median ratio 1.05). `fig2c-weaker-at-6-7` is reproduced on a test that pools ROI within dishes, and `fig5-ns-symmetric-along-aa` fails on one comparison of 24, with p = 0.048 in three dishes, one of them damaged. `fig4h-us-stronger-at-low-field` depends on the background of the microsecond dishes, and `fig7-charging-time-co
 
-Preview (first 2KB):
-reproduce_kim_2022.ipynb
-result.json
-##### 2
-versions: {'000489': '0.230518.1811', '000448': '0.230421.1844'}
+##### [40]
+ratio of the 1200 ns means per ROI, %: {15.4: 28.3, 15.2: 24.6, 14.8: 22.0, 14.2: 17.2, 13.5: 15.3, 12.6: 16.9, 11.7: 15.6, 10.7: 11.4, 9.8: 11.7, 8.9: 11.4, 8.1: 10.1, 7.4: 12.6, 6.7: 11.6, 6.1: 14.8, 5.6: 15.9, 5.1: 14.2, 4.7: 8.2, 4.3: 12.5, 4.0: 12.2, 3.7: 24.9, 3.4: 30.1}
+  cutoff 8.0, exp, lowest at 8.1 kV/cm: 1200 ns 8.99%, 300 ns 36.4%, 600 ns 31.7%
+  cutoff 8.0, exp, middle at 11.8 kV/cm: 1200 ns 14.68%, 300 ns 29.8%, 600 ns 29.9%
+  cutoff 8.0, poly, lowest at 9.4 kV/cm: 1200 ns 10.62%, 300 ns 30.5%, 600 ns 35.5%
+  cutoff 8.0, poly, middle at 11.8 kV/cm: 1200 ns 13.47%, 300 ns 35.1%, 600 ns 28.2%
+  cutoff 8.0, best, lowest at 9.3 kV/cm: 1200 ns 11.10%, 300 ns 29.0%, 600 ns 36.5%
+  cutoff 8.0, best, middle at 11.8 kV/cm: 1200 ns 13.36%, 300 ns 34.7%, 600 ns 28.2%
+{'exp': 'not_reproduced', 'poly': 'reproduced', 'best': 'not_reproduced'}
+  cutoff 7.0, exp, lowest at 7.4 kV/cm: 1200 ns 8.71%, 300 ns 37.3%, 600 ns 31.9%
+  cutoff 7.0, exp, middle at 11.4 kV/cm: 1200 ns 14.37%, 300 ns 30.2%, 600 ns 30.0%
 
-##### 3
-000489: published 0.230518.1811 18 assets, 18594422294 bytes, modified 2023-05-18; draft 18 assets, 18594422294 bytes, modified 2023-06-20; same assets: True
-
-000448: published 0.230421.1844 18 assets, 3173065152 bytes, modified 2023-04-21; draft 18 assets, 3173065152 bytes, modified 2023-06-20; same assets: True
-
-##### 5
-                                                     path subject_id    cell pulse_shape recording        rate     field rate_label n_pulses                      start            shape
-0   sub-001-F/sub-001-F_ses-08-05-2022-cell09-F_image.nwb      001_F  cell09     bipolar   forward  40000000.0  0.3kV/cm     833kHz       5p  2022-08-05T21:36:26+00:00  (500, 512, 512)
-1   sub-001-R/sub-001-R_ses-08-05-2022-cell09-R_image.nwb      001_R  cell09     bipolar   reverse  40000000.0  0.3kV/cm     833kHz       5p  2022-08-05T21:33:59+00:00  (500, 512, 512)
-2   sub-002-F/sub-002-F_ses-08-05-2022-cell12-F_image.nwb      002_F  cell12     bipolar   forward  40000000.0  0.3kV/cm     833kHz       5p  2022-08-05T21:54:14+00:00  (500, 512, 512)
-3   sub-002-R/sub-002-R_ses-08-05-2022-cell12-R_image.nwb      002_R  cell12     bipolar   reverse  40000000.0  0.3kV/cm     833kHz       5p  2022-08-05T21:58:24+00:00  (500, 512, 512)
-[... 5 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/49d91c14-28d0-4564-97ee-ae426442f933/tool-results/b4usbvk7x.txt",
- "offset": 20
-}
-```
-
-```
-File content (26612 tokens) exceeds maximum allowed tokens (25000). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file.
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/49d91c14-28d0-4564-97ee-ae426442f933/tool-results/b4usbvk7x.txt",
- "offset": 20,
- "limit": 130
-}
-```
-
-```
-20	7   sub-004-R/sub-004-R_ses-08-05-2022-cell23-R_image.nwb      004_R  cell23     bipolar   reverse  40000000.0  0.3kV/cm     833kHz       5p  2022-08-06T00:15:29+00:00  (500, 512, 512)
-21	8   sub-005-F/sub-005-F_ses-08-05-2022-cell08-F_image.nwb      005_F  cell08    unipolar   forward  40000000.0  0.3kV/cm     833kHz       5p  2022-08-05T21:26:33+00:00  (500, 512, 512)
-22	9   sub-005-R/sub-005-R_ses-08-05-2022-cell08-R_image.nwb      005_R  cell08    unipolar   reverse  40000000.0  0.3kV/cm     833kHz       5p  2022-08-05T21:29:43+00:00  (500, 512, 512)
-23	10  sub-006-F/sub-006-F_ses-08-05-2022-cell13-F_image.nwb      006_F  cell13    unipolar   forward  40000000.0  0.3kV/cm     833kHz       5p  2022-08-05T22:15:21+00:00  (500, 512, 512)
-24	11  sub-006-R/sub-006-R_ses-08-05-2022-cell13-R_image.nwb      006_R  cell13    unipolar   reverse  40000000.0  0.3kV/cm     833kHz       5p  2022-08-05T22:12:40+00:00  (500, 512, 512)
-25	12  sub-007-F/sub-007-F_ses-08-05-2022-cell16-F_image.nwb      007_F  cell16    unipolar   forward  40000000.0  0.3kV/cm     833kHz       5p  2022-08-05T23:20:16+00:00  (500, 512, 512)
-26	13  sub-007-R/sub-007-R_ses-08-05-2022-cell16-R_image.nwb      007_R  cell16    unipolar   reverse  40000000.0  0.3kV/cm     833kHz       5p  2022-08-05T23:22:56+00:00  (500, 512, 512)
-27	14  sub-008-F/sub-008-F_ses-08-05-2022-cell22-F_image.nwb      008_F  cell22    unipolar   forward  40000000.0  0.3kV/cm     833kHz       5p  2022-08-06T00:05:46+00:00  (500, 512, 512)
-28	15  sub-008-R/sub-008-R_ses-08-05-2022-cell22-R_image.nwb      008_R  cell22    unipolar   reverse  40000000.0  0.3kV/cm     833kHz       5p  2022-08-06T00:07:59+00:00  (500, 512, 512)
-29	16  sub-009-F/sub-009-F_ses-08-05-2022-cell24-F_image.nwb      009_F  cell24    unipolar   forward  40000000.0  0.3kV/cm     833kHz       5p  2022-08-06T00:22:29+00:00  (500, 512, 512)
-30	17  sub-009-R/sub-009-R_ses-08-05-2022-cell24-R_image.nwb      009_R  cell24    unipolar   reverse  40000000.0  0.3kV
-[... 119 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/49d91c14-28d0-4564-97ee-ae426442f933/tool-results/b4usbvk7x.txt",
- "offset": 149,
- "limit": 120
-}
-```
-
-```
-149	
-150	##### 21
-151	pulse 1 ratio (discharge / charge): {'pooled': np.float64(3.22), 'mean': np.float64(3.22)}
-152	    pulse         charging form reading  tau charge  tau discharge   ratio  discharge > charge  ratio in 2.25-2.75  ratio within 10% of pulse 1
-153	0       2  A(1-exp) (criterion)  pooled      80.368        635.595   7.909                True               False                        False
-154	1       2  A(1-exp) (criterion)    mean      80.362        635.595   7.909                True               False                        False
-155	2       2  free start (variant)  pooled     212.833        635.595   2.986                True               False                         True
-156	3       2  free start (variant)    mean     212.833        635.595   2.986                True               False                         True
-157	4       3  A(1-exp) (criterion)  pooled      62.275        651.632  10.464                True               False                        False
-158	5       3  A(1-exp) (criterion)    mean      62.277        651.632  10.464                True               False                        False
-159	6       3  free start (variant)  pooled     180.070        651.632   3.619                True               False                        False
-160	7       3  free start (variant)    mean     180.068        651.632   3.619                True               False                        False
-161	8       4  A(1-exp) (criterion)  pooled      70.531        625.599   8.870                True               False                        False
-162	9       4  A(1-exp) (criterion)    mean      70.520        625.599   8.871                True               False                        False
-163	10      4  free start (variant)  pooled     217.528        625.599   2.876                True               False                        False
-164	11      4  free start (variant)    mean     217.528        625.599   2.876                True             
-[... 104 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/49d91c14-28d0-4564-97ee-ae426442f933/tool-results/b4usbvk7x.txt",
- "offset": 268,
- "limit": 250
-}
-```
-
-```
-268	                   2.2                 7.41                      7.28
-269	                   2.4                 6.75                      6.63
-270	                   2.6                 6.15                      6.04
-271	                   2.8                 5.61                      5.51
-272	                   3.0                 5.13                      5.03
-273	ROI closest to 15.1, 8.7, 6.7 kV/cm (offset, mm): 0.0 1.8 2.4
-274	
-275	##### 39
-276	Mean YP (a.u.) per ROI distance and amplitude, reading (a), duplicated pair left out:
-277	amp          0     25     50     75    100  field
-278	abs_off                                          
-279	0.0      651.0  636.0  228.0  260.0  746.0  15.10
-280	0.2      556.0  642.0  253.0  247.0  751.0  14.97
-281	0.4      571.0  460.0  201.0  263.0  691.0  14.58
-282	0.6      520.0  376.0  200.0  236.0  485.0  13.98
-283	0.8      461.0  431.0  173.0  198.0  450.0  13.22
-284	1.0      357.0  229.0  148.0  161.0  403.0  12.36
-285	1.2      245.0  343.0  137.0  117.0  294.0  11.44
-286	1.4      150.0  249.0  103.0  117.0  209.0  10.52
-287	1.6      113.0  190.0   77.0   92.0  143.0   9.63
-[... 224 more lines not kept]
+##### [37]
+300ns: dish ratios 22.5% at 15.4 and 17.0% at 8.1 kV/
+[... 35 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-date -u; cat entries/kim-2022/README.md; python - <<'E'
+cd $PWD; python3 - <<'E'
+import os
+p=os.environ['TMPDIR']+'/patch2.py'; s=open(p).read()
+s='\n'.join(l for l in s.split('\n') if ' if False else None' not in l and l!="C[47]['source']=C[47]['source']")
+s=s.replace('"`fig6cf-833khz-thirtyfold` would not be, as 833 kHz is then the lowest rate but the percent (5.2) is still out of range, and its criterion has no partial grade. The first")',
+ '"`fig6cf-833khz-thirtyfold` would still not be reproduced. 833 kHz is then the lowest rate, but the percent (5.2) stays out of range, and the criterion has no partial grade. The first")\nsub(101,"with the lower footprint as background, `fig6cf","with the lower footprint as background. `fig6cf")\nsub(101,"`fig2c-inhibition-flat-above-8-7` and `fig4d","`fig2c-inhibition-flat-above-8-7` and `fig4d")')
+s=s.replace("and these values depend on a background that is too high for 50 us.","and these values rise to 31 and 35% when zero is set at the least exposed ROI of each dish.")
+open(p,'w').write(s)
+E
+grep -n "if False" $TMPDIR/patch2.py; python3 $TMPDIR/patch2.py $TMPDIR/new.ipynb
+sed -i "s/each file's description against its name/each monolayer file's description against its name/" entries/kim-2022/README.md; grep -c "each monolayer file's" entries/kim-2022/README.md
+cp $TMPDIR/new.ipynb entries/kim-2022/reproduce_kim_2022.ipynb
+python3 - <<'E'
 import json
 nb=json.load(open('entries/kim-2022/reproduce_kim_2022.ipynb'))
-for i,c in enumerate(nb['cells']):
-    s=''.join(c['source'])
-    if s.startswith('**Result') or s.startswith('Every cell') or s.startswith('Channel index'):
-        print(i, s[:80])
+for i in (44,47,50,53,56,59,74,80,101): 
+    s=''.join(nb['cells'][i]['source']); print(i,s if i!=101 else s[s.index('The strobe imaging'):],'\n')
+    assert '—' not in s and 'rather' not in s
 E
+sed -n 596,690p tools/entry.py; date -u
 ```
 
 ```
-Tue Nov 10 07:51:55 UTC 2026
-# Kim, Semenov, Kiester, Keppler, Ibey, Bixler & Pakhomov (2022) from dandisets 000489 and 000448
+Several outcomes are close calls. `fig2b-exponential-same-slope`, `fig2c-inhibition-flat-above-8-7` and `fig4d-1200ns-tenfold` are not reproduced here and would be reproduced with the lower footprint as background. `fig6cf-833khz-thirtyfold` would still not be reproduced. 833 kHz is then the lowest rate, but the percent (5.2) stays out of range, and the criterion has no partial grade. The first version of this notebook used that background for every dish. It was changed after review, because the paper speaks of both footprints and they agree in the dishes given nanosecond pulses (median ratio 1.05). `fig2c-weaker-at-6-7` is reproduced on a test that pools ROI within dishes, and `fig5-ns-symmetric-along-aa` fails on one comparison of 24, with p = 0.048 in three dishes, one of them damaged. `fig4h-us-stronger-at-low-field` depends on the background of the microsecond dishes, and `fig7-char
+1
+44 **Result: not reproduced.** Bipolar uptake is lower for all three durations. The p < 0.01 test holds for none; on the sum over ROI p = 0.078, 0.047 and 0.100. With two dishes against two (50 and 500 us) p < 0.01 needs a t above 9.9, so the test has very little power. With exponential fits the ratio is 18.1% for 50 us, 42.0% for 100 us and 19.0% for 500 us, and only 100 us is in 27 to 55%. For 100 us under fit reading (c), and for 100 and 500 us with polynomials, the fitted unipolar curve crosses zero within the range, so those mean ratios (-183, -275 and 238%) have no meaning. At the ROI with the strongest field the ratios of the means are 26.7, 50.8 and 43.9%.
 
-Tests the findings of [Kim et al. (2022)](https://doi.org/10.1016/j.bioelechem.2022.108319) that can be
-tested on [DANDI:000489](https://dandiarchive.org/dandiset/000489/0.230518.1811), the dish images of the
-Fig. 2 experiment (YO-PRO-1 uptake after uni- and bipolar 600 ns pulses), and
-[DANDI:000448](https://dandiarchive.org/dandiset/000448/0.230421.1844), strobe images of the membrane
-potential of 9 CHO cells during 833 kHz pulse trains (Fig. 7). The experiments of Figs. 3 to 6 and the
-thermometry of Fig. 1E are in neither. Dandisets 000548, 000549 and 000550 name the paper and match
-Figs. 3, 4 and 6 by title, but are not among the paper's datasets this attempt tested.
-
-| Claim | Outcome |
-|---|---|
-| YP uptake rises with field for every second phase amplitude (Fig. 2A) | Reproduced (assumed) |
-| Vertical scales of Fig. 2A, 1200 to 250 a.u. | Not reproduced (assumed) |
-| Exponential rise with the same slope for every amplitude (Fig. 2B) | Partially reproduced (assumed) |
-| Strongest inhibition, to about 20%, at 50 to 75% (Fig. 2C) | Not reproduced (assumed) |
-| Inhibition flat between 8.7 and 15.1 kV/cm | Reproduced (assumed) |
-| Weaker inhibition at 6.7 kV/cm | Partially reproduced (assumed) |
-| Unipolar pulses polarize the two poles in mirror image (Fig. 7) | Reproduced (assumed) |
-[... 29 more lines not kept]
+The percentages depend on the background, which is still too high for 50 us. Far from the centre, at 3.0 to 4.0 mm, YP of the unipolar 50 us dishes settles at -110 and -85, so even the less stained footprint is above the least exposed monolayer. As a check that is not the paper's method, zero was set at those outer ROI in each dish. The ratio of the means for 50 us is then 27 to 35% where it was 11 to 27%, and with expo
+[... 123 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'E'
-import json
-nb=json.load(open('entries/kim-2022/reproduce_kim_2022.ipynb'))
-for i in [15,19]:
-    print(i, ''.join(nb['cells'][i]['source']))
-E
-```
-
-```
-15 **Result: reproduced, resting on assumptions.** At the end of the first pulse the cathode-facing pole is +22.1% (p = 0.0012) and the anode-facing pole -20.7% (p = 0.0026) over 5 unipolar cells, opposite in sign, with a magnitude ratio of 0.94; the 500 to 600 ns mean and four variants of the pole regions give the same (ratios 0.90 to 1.05, all p <= 0.013). Every cell shows the same orientation. Which pole faces the cathode rests on FluoVolt brightening with depolarization, as the files do not record the electrode positions, and the pole regions are an assumption. The paper used 18 cells; 5 are in the dandiset.
-19 **Result: not reproduced, resting on assumptions.** Over the 5 unipolar cells the charging fit over 0 to 600 ns gives tau = 191 ns (within 180 to 220 ns) but a maximum of 23.2% (expected 31 +- 3.1%); the discharge fit gives tau = 613 ns (expected 520 +- 52 ns) from 22.7% (expected 31.5 +- 3.15%). The pooled points (125 and 120) and the mean trace give the same parameters; r = 0.84 and 0.64 for the pooled points (p < 1e-14), 0.998 and 0.997 for the mean trace, whose residuals are at most 1.4 points (RMS 0.51 and 0.33). The discharge constant is 3.2 times the charging constant, against the paper's 2.5. The charging tau is not robust to the onset: moving the onset by one frame gives 149 to 249 ns, and placing t = 0 half a frame earlier 216 ns; the discharge tau stays at 615 to 627 ns and the amplitudes at 21.9 to 24.7%, outside tolerance in every case, so the outcome does not depend on the onset. The dandiset holds 5 of the paper's 18 unipolar cells, and the per-cell amplitudes range from 14.4 to 31.3%, so the smaller amplitude may come from the subset or from the pole regions assumed here.
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/edit3.py <<'EOF'
-import json
-p='entries/kim-2022/reproduce_kim_2022.ipynb'
-nb=json.load(open(p))
-C=nb['cells']
-def find(prefix):
-    idx=[i for i,c in enumerate(C) if ''.join(c['source']).startswith(prefix)]
-    assert len(idx)==1,(prefix,idx); return idx[0]
-def src(i): return ''.join(C[i]['source'])
-def setsrc(i,s): C[i]['source']=s.splitlines(keepends=True)
-def rep(i,a,b):
-    s=src(i); assert a in s,(i,a[:70]); setsrc(i,s.replace(a,b))
-
-# FluoVolt
-rep(find("Every cell's upper pole"), "(the dandiset's description gives its\nsensitivity as dF/F per 100 mV, and",
-    "(the dandiset's description, printed in the\ndata check, gives a sensitivity of about 10% dF/F per 100 mV, and")
-# data check markdown on groups of cells: add after mask figure description, in cell 6 (frames text)
-rep(find("The frame-averaged signal falls"), "delay of the first frame is not in the files), and averaged.",
-"""delay of the first frame is not in the files), and averaged.
-
-The paper imaged "individual cells or small groups of cells" (Methods 2.6). In the
-mask figure below the largest connected group spans touching cells in several
-recordings, and the pole regions then include some membrane that faces a
-neighbouring cell. A second figure shows a variant that keeps only the pole pixels
-with no other part of the group beyond them along the field axis; the share of
-pole pixels it keeps per file is printed under it, and the Fig. 7 sections give
-results under it.""")
-# polarization result
-rep(find("**Result: reproduced, resting on assumptions.** At the end of the first pulse"),
-    "the 500 to 600 ns mean and four variants of the pole regions give the same (ratios 0.90 to 1.05, all p <= 0.013).",
-    "the 500 to 600 ns mean and five variants of the pole regions give the same (ratios 0.90 to 1.05, all p <= 0.013), among them the regions that leave out membrane facing a neighbouring cell (+22.1% and -20.4%, ratio 0.92).")
-# charging result
-rep(find("**Result: not reproduced, resting on assumptions.** Over the 5 unipolar cells"),
-    "so the smaller amplitude may come from the subset or from the pole regions assumed here.",
-    "so the smaller amplitude may come from the subset or from the pole regions assumed here. Leaving out the pole membrane that faces a neighbouring cell does not change it (A = 23.2% and 22.8%, tau = 191 and 614 ns).")
-# summation
-rep(find("**Result: reproduced, resting on assumptions.** The peaks of pulses 2 to 5"),
-    "with p < 0.05 for pulses 2 to 4 (p = 0.014 to 0.040): a small build-up of 6 to 10% of the first peak is present within cells.",
-    "with p < 0.05 for pulses 2 to 4 (p = 0.014 to 0.040), a build-up of 7.8 to 10.1% of the first peak within cells; pulse 5 is 6.1% higher (p = 0.089).")
-# channel identity
-i=find("Channel index 1 is three to six times")
-rep(i, """Channel index 1 is three to six times brighter between the electrodes than 3 mm
-away along bb', and index 0 is flat, so index 1 is YO-PRO-1 and index 0 MemBrite. The
-series description names "Channel1" for both filter sets and for MemBrite, which
-does not say which index holds which dye.""",
-"""In every Fig. 2 dish channel index 1 is brighter between the electrodes than 3 mm
-away along bb' (1.28 to 6.54 times, below 3 in 10 of 17 dishes) and more so than
-index 0 (1.02 to 1.45 times), so index 1 is YO-PRO-1 and index 0 MemBrite. The
-series description of the 17 Fig. 2 files names "Channel1" for both filter sets and
-for MemBrite, which does not say which index holds which dye, and describes 144
-images (12 x 12 grid) of a well of a six-well plate, where Methods 2.5 describes
-35 mm dishes. The three 25% files name their series "Fig2_25" without the dish
-number. The images are stored with conversion 1.0 and offset 0 and no resolution
-(-1). The two channels of the Fig1F sample image are the same image (same digest).""")
-rep(i, """The YP channel of sub-Fig2-0-03 (unipolar) and sub-Fig2-25-04 (25% bipolar) is the
-same image, block for block, while their MemBrite channels differ. One recording
-was deposited under two dishes, and nothing says which dish it belongs to.""",
-"""The YP channel of sub-Fig2-0-03 (unipolar) and sub-Fig2-25-04 (25% bipolar) is the
-same image, block for block, while their MemBrite channels differ, and the two files
-give different session dates (2021-07-29 and 2021-07-26). One recording was
-deposited under two dishes, and nothing says which dish it belongs to.""")
-# vertical scales markdown
-rep(find("### fig2a-vertical-scales"), "(conversion 1.0, offset 0 in\nthe files)", "(conversion 1.0, offset 0 in\nevery file, printed in the data check)")
-rep(find("### fig2a-vertical-scales"), "the footprint\nlevels (about 180 to 300 counts)", "the footprint\nlevels (YP0 of 177 to 295 counts)")
-# max inhibition
-rep(find("**Result: not reproduced, resting on an assumption.** At every ROI from 8.78"),
-    "The 25% and 100% pulses give 64 to 168% of the unipolar value, so in these dishes they do not inhibit; the 75% and 100% dishes were imaged on a different day from the unipolar dishes (table above).",
-    "Averaged over the 10 fields the 25% and 100% pulses give 110.0% and 118.1% of the unipolar value (64 to 168% at single fields), so on average they do not inhibit in these dishes; 25% is below 100% at 7 of 10 fields. The 75% and 100% dishes were imaged on 2021-08-24 and the two unipolar dishes analysed on 2021-07-29, with footprint YP0 of 177 to 227 a.u. against 236 and 292 a.u. (table above).")
-# weaker at 6.7
-rep(find("**Result: partially reproduced, resting on assumptions.** At 6.63 kV/cm"),
-    "Only the pooling of every dish and ROI value, which counts each dish ten times, gives 50% p < 0.01 (p = 1.5e-09).",
-    "The criterion's wording for reading (ii) pools the dish values of all higher field ROI; taken literally, every dish and ROI value pooled, it gives 50% p = 1.5e-09 and 100% p = 2.6e-09, and the outcome would be reproduced, under every variant shown. That pooling counts each dish ten times, so this attempt averages each dish over the higher field ROI first (a deviation from the criterion's letter) and the outcome is partially reproduced.")
-rep(find("**Result: partially reproduced, resting on assumptions.** At 6.63 kV/cm"),
-    "(raw YP far from the electrodes minus YP0, -7 to 127 a.u.).",
-    "(raw YP far from the electrodes minus YP0, -7 to 127 a.u.). The 100% pass therefore rests on a ratio to a near-background unipolar mean from 2 dishes; the criterion counts it, and it is counted here.")
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+"\n")
-EOF
-python $TMPDIR/edit3.py && echo ok
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/edit4.py <<'EOF'
-import json
-p='entries/kim-2022/reproduce_kim_2022.ipynb'
-nb=json.load(open(p))
-C=nb['cells']
-i=[i for i,c in enumerate(C) if ''.join(c['source']).startswith("## Summary")][0]
-s=''.join(C[i]['source'])
-def rep(a,b):
-    global s; assert a in s,a[:60]; s=s.replace(a,b)
-rep("""The 0% and 25% dishes were imaged on 2021-07-29, the 75% and 100% dishes on 2021-08-24
-and three of the five 50% dishes on 2021-07-26, with footprint backgrounds that differ by day (mean YP0 209 to
-273 a.u.), so comparisons between amplitudes are also comparisons between days.""",
-"""The 0% dishes and two of the three 25% dishes were imaged on 2021-07-29 (the third, Fig2_25_04,
-which shares its YP image with Fig2_0_03, on 2021-07-26), the 75% and 100% dishes on 2021-08-24,
-and three of the five 50% dishes on 2021-07-26, with footprint backgrounds that differ by day (mean
-YP0 209 to 273 a.u.), so comparisons between amplitudes are also comparisons between days.""")
-rep("""the pole regions are drawn here, the pulse
-onset is found from the data,""", """the pole regions are drawn here (in recordings of
-touching cells they include some membrane facing a neighbouring cell; leaving it out changes no
-result), the pulse onset is found from the data,""")
-rep("""- The YO-PRO-1 channel of sub-Fig2-0-03 (unipolar) and sub-Fig2-25-04 (25%) is the same image,
-  while their MemBrite channels differ: one recording deposited under two dishes.""",
-"""- The YO-PRO-1 channel of sub-Fig2-0-03 (unipolar) and sub-Fig2-25-04 (25%) is the same image,
-  while their MemBrite channels differ and their session dates differ (2021-07-29 and
-  2021-07-26): one recording deposited under two dishes. The two channels of the Fig1F sample
-  image are also the same image.""")
-rep("""The image description
-  names "Channel1" for both dyes; the data show index 0 is MemBrite and index 1 YO-PRO-1. It also
-  speaks of 144 images (12 x 12) of a well of a six-well plate, where the paper describes 216
-  images of 35 mm dishes.""",
-"""The series description of
-  the Fig. 2 files names "Channel1" for both dyes; the data show index 0 is MemBrite and index 1
-  YO-PRO-1. It also speaks of 144 images (12 x 12 grid) of a well of a six-well plate, where the
-  paper describes 216 images of 35 mm dishes. The three 25% files name their series "Fig2_25"
-  without the dish number.""")
-rep("""offset by 74 frames (1.85 us) from the forward trial of the same cell; neither is documented,
-  nor the delay of each frame, the pole regions, or the field direction in the image. The first
-  frame of most files is dark.""",
-"""offset by 74 frames (1.85 us) from the forward trial of the same cell (75 frames for cell24);
-  neither is documented, nor the delay of each frame, the pole regions, or the field direction in
-  the image. The darkest frame is the first in 10 of the 18 files, and 7 files have a frame below
-  half their median (frame 0 in 4 files, other frames in 3), consistent with failed flashes.""")
-C[i]['source']=s.splitlines(keepends=True)
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+"\n")
-EOF
-python $TMPDIR/edit4.py && echo ok
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-p='entries/kim-2022/reproduce_kim_2022.ipynb'
-t=open(p).read()
-a="and 7 files have a frame below\\n\",\n    \"  half their median (frame 0 in 4 files, other frames in 3)"
-assert a in t
-t=t.replace(a,"and 5 files have frames below\\n\",\n    \"  half their median (frame 0 in 4 files, other frames in 3)")
-open(p,'w').write(t)
-E
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent**
-
-Notebook text is corrected. Now the attempt record.
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/kim-2022-02.yaml",
- "old_string": "    reproduced. The 25% and 100% pulses give 64 to 168% of the unipolar value, so in these dishes\n    they do not inhibit; the 75% and 100% dishes were imaged on 2021-08-24 and the unipolar dishes\n    on 2021-07-29, with mean footprint YP0 of 209 and 273 a.u.",
- "new_string": "    reproduced. Averaged over the 10 fields the 25% and 100% pulses give 110.0% and 118.1% of the\n    unipolar value (64 to 168% at single fields), so on average they do not inhibit in these dishes;\n    25% is below 100% at 7 of 10 fields. The 75% and 100% dishes were imaged on 2021-08-24 and the\n    two unipolar dishes analysed on 2021-07-29, with footprint YP0 of 177 to 227 a.u. against 236\n    and 292 a.u."
-}
-```
-
-```
-The file attempts/kim-2022-02.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/kim-2022-02.yaml",
- "old_string": "    0.01 (p up to 0.082 against each field, 0.049 against the per-dish pooled value). Paired gives\n    the same (50% pooled p = 0.070, 100% p <= 0.035). Pooling every dish and ROI value, which counts\n    each dish ten times, gives 50% p = 1.5e-09; it is shown only as a variant. With one side of the\n    centre, (b+) gives the same outcome and (b-) passes neither amplitude (100% pooled p = 0.078).\n    The percentages above 100% mean more uptake than after unipolar pulses, not weaker inhibition in\n    the paper's sense; the unipolar mean at 2.4 mm is 19 a.u. (dishes 25 and 12), near background\n    and smaller than the spread of background between dishes (raw YP far from the electrodes minus\n    YP0, -7 to 127 a.u.).",
- "new_string": "    0.01 (p up to 0.082 against each field, 0.049 against the per-dish pooled value). Paired gives\n    the same (50% pooled p = 0.070, 100% p <= 0.035). The criterion as written pools the dish\n    values of all higher field ROI; taken literally, every dish and ROI value pooled, it gives 50% p\n    = 1.5e-09 and 100% p = 2.6e-09, and the outcome would be reproduced, under every variant shown.\n    That pooling counts each dish ten times, so the per-dish mean is used (a deviation from the\n    criterion's letter) and the outcome is partially reproduced. With one side of the centre, (b+)\n    gives the same outcome and (b-) passes neither amplitude (100% pooled p = 0.078). The\n    percentages above 100% mean more uptake than after unipolar pulses, not weaker inhibition in the\n    paper's sense; the unipolar mean at 2.4 mm is 19 a.u. (dishes 25 and 12), near background and\n    smaller than the spread of background between dishes (raw YP far from the electrodes minus YP0,\n    -7 to 127 a.u.). The 100% pass rests on this ratio to a near-background mean from 2 dishes; the\n    criterion counts it, and it is counted here."
-}
-```
-
-```
-The file attempts/kim-2022-02.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/kim-2022-02.yaml",
- "old_string": "  - Pooled reading (ii) is taken per dish, each dish's mean percent over the higher field ROI, so\n    that the test counts dishes; round 1 pooled every dish and ROI value, which treats the ROI of a\n    dish as independent.",
- "new_string": "  - Pooled reading (ii) is taken per dish, each dish's mean percent over the higher field ROI, so\n    that the test counts dishes; round 1 pooled every dish and ROI value, which treats the ROI of a\n    dish as independent. This departs from the criterion's wording (\"the dish values of all higher\n    field ROI pooled\"), under which the outcome would be reproduced."
-}
-```
-
-```
-The file attempts/kim-2022-02.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/kim-2022-02.yaml",
- "old_string": "    +22.1 and -21.4%. Four variants of the pole regions give ratios 0.90 to 1.05, all p <= 0.013. In\n    all 9 cells the upper pole of the image rises and the lower falls during the first pulse.",
- "new_string": "    +22.1 and -21.4%. Five variants of the pole regions give ratios 0.90 to 1.05, all p <= 0.013,\n    among them regions that leave out membrane facing a neighbouring cell (+22.1 and -20.4%, ratio\n    0.92). In all 9 cells the upper pole of the image rises and the lower falls during the first\n    pulse."
-}
-```
-
-```
-The file attempts/kim-2022-02.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/kim-2022-02.yaml",
- "old_string": "    the axis of the response in every file; 80th and 90th percentiles and 30 and 60 degrees are\n    variants. Images are binned 2 x 2 on loading.",
- "new_string": "    the axis of the response in every file; 80th and 90th percentiles and 30 and 60 degrees are\n    variants. Images are binned 2 x 2 on loading. The paper imaged individual cells or small groups\n    (Methods 2.6); where the group is several touching cells, the regions include some membrane at\n    cell contacts and notches that faces a neighbouring cell. A variant keeps only pole pixels with\n    no other part of the group beyond them along the field axis (61 to 100% of the pole pixels per\n    file)."
-}
-```
-
-```
-The file attempts/kim-2022-02.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/kim-2022-02.yaml",
- "old_string": "    and aligned to the forward trial by correlation (a lag of 74 frames in every cell) before the two\n    are averaged (Methods 2.6).",
- "new_string": "    and aligned to the forward trial by correlation (a lag of 74 frames in 8 cells and 75 in cell24)\n    before the two are averaged (Methods 2.6)."
-}
-```
-
-```
-The file attempts/kim-2022-02.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/kim-2022-02.yaml",
- "old_string": "    cells of 18, and the assumed pole regions, may explain the difference.",
- "new_string": "    cells of 18, and the assumed pole regions, may explain the difference. Leaving out the pole\n    membrane that faces a neighbouring cell gives the same fit (A = 23.2 and 22.8%, tau = 191 and\n    614 ns)."
-}
-```
-
-```
-The file attempts/kim-2022-02.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/kim-2022-02.yaml",
- "old_string": "    from the first (22.1%) by the unpaired test (p = 0.61 to 0.75), and the trace before each of\n    pulses 2 to 5 stays above rest (8.8 to 9.9%, p = 0.009 to 0.017). The paired variant finds the\n    later peaks 1.4 to 2.2 points higher, with p = 0.014 to 0.040 for pulses 2 to 4 (0.089 for 5),\n    a build-up of 6 to 10% of the first peak within cells.",
- "new_string": "    from the first (22.1%) by the unpaired test (p = 0.61 to 0.75), and the trace before each of\n    pulses 2 to 5 stays above rest (8.8 to 9.9%, p = 0.009 to 0.017). The paired variant finds\n    pulses 2 to 4 1.7 to 2.2 points higher (p = 0.014 to 0.040), a build-up of 7.8 to 10.1% of the\n    first peak within cells; pulse 5 is 1.4 points (6.1%) higher, p = 0.089."
-}
-```
-
-```
-The file attempts/kim-2022-02.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/kim-2022-02.yaml",
- "old_string": "    was deposited under two dishes of different conditions, and nothing says which dish it belongs\n    to; with it left out the unipolar and 25% groups have 2 dishes each.",
- "new_string": "    was deposited under two dishes of different conditions, and nothing says which dish it belongs\n    to; the two files also give different session dates (2021-07-29 and 2021-07-26). With it left\n    out the unipolar and 25% groups have 2 dishes each.\n- kind: other\n  statement: The two channels of the 000489 sample image sub-Fig1F (MemBrite and YO-PRO-1 by its\n    session description) are the same image, value for value."
-}
-```
-
-```
-The file attempts/kim-2022-02.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/kim-2022-02.yaml",
- "old_string": "  statement: The 000489 image description names \"Channel1\" for both filter sets and for MemBrite;",
- "new_string": "  statement: The series description of the 17 Fig. 2 files of 000489 names \"Channel1\" for both filter sets and for MemBrite;"
-}
-```
-
-```
-The file attempts/kim-2022-02.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/kim-2022-02.yaml",
- "old_string": "    order (descending delay), and their response is offset by 74 frames (1.85 us) from the forward\n    trial of the same cell; neither is documented.",
- "new_string": "    order (descending delay), and their response is offset by 74 frames (1.85 us) from the forward\n    trial of the same cell (75 frames for cell24); neither is documented."
-}
-```
-
-```
-The file attempts/kim-2022-02.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/kim-2022-02.yaml",
- "old_string": "  statement: The first frame of most 000448 files is dark (about 180 counts against 300 to 500), and\n    a few files have a dark frame elsewhere, consistent with failed laser flashes.",
- "new_string": "  statement: In 000448 the darkest frame of 10 of the 18 files is the first. Frames below half the\n    file's median frame mean (about 180 counts against medians of 300 to 500) occur in 5 files, at\n    frame 0 in 4 and at other frames in 3, consistent with failed laser flashes."
-}
-```
-
-```
-The file attempts/kim-2022-02.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/kim-2022-02.yaml",
- "old_string": "    charging amplitude found (23% against 31%) may depend on the regions.",
- "new_string": "    charging amplitude found (23% against 31%) may depend on the regions; leaving out membrane that\n    faces a neighbouring cell in the groups of touching cells does not change it. Were the poles of\n    a group taken on the group's outline or on each cell?"
-}
-```
-
-```
-The file attempts/kim-2022-02.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-Now the round-2 verification block.
-
-**Agent calls Bash**
-
-```bash
-cat >> attempts/kim-2022-02.yaml <<'EOF'
-- date: '2026-11-10'
-  kind: agent
-  by: Independent agent run by CatalystNeuro (claude-opus-5-5, Claude Code, separate context, did
-    not write the notebook), round 2
-  reviewed: The full executed notebook with its conclusions and summary, the helper module
-    kim2022.py, the claims file and the attempt record, with the paper's full text.
-  results:
-  - claim: fig2a-uptake-rises-with-field
-    agrees: true
-    outcome: reproduced
-    reason: Unpaired test. Stated and reasonable. The paired test gives 3/5, and the record says so.
-    response: No change of outcome.
-  - claim: fig2a-vertical-scales
-    agrees: true
-    outcome: not_reproduced
-    reason: Image counts are the paper's units. Stated and reasonable. The supporting fact
-      ("conversion 1.0, offset 0") is not in any printed output.
-    response: No change of outcome. The data check now prints the conversion, offset, resolution
-      and unit of every file (1.0, 0, -1, n.a.).
-  - claim: fig2b-exponential-same-slope
-    agrees: true
-    outcome: partially_reproduced
-    reason: The adopted reading (8 kV/cm, NLS) is the criterion's own main reading, so adopting it is
-      sound. The criterion names no outcome for "exponential fails, slopes agree", and partial is a
-      reasonable way to fill that gap. The gap is in the claims file. The slope "pass" comes from a
-      test with 2 unipolar dishes, while the slopes fitted to the means are 0.72x unipolar. The
-      record states both.
-    response: No change.
-  - claim: fig2c-max-inhibition-50-75
-    agrees: true
-    outcome: not_reproduced
-    reason: '"The test holds at every field". Stated and reasonable. It alone decides between
-      not_reproduced and partial, and the record says so. The notes give 273 a.u. as the YP0 of the
-      unipolar dishes, which is the mean of all 7 dishes imaged on 2021-07-29; the two unipolar
-      dishes analysed have 236 and 292. "The 25% and 100% pulses... do not inhibit" holds on
-      average, but 25% is below 100% at 6 of 10 fields.'
-    response: No change of outcome. The notes and the conclusion now give the YP0 of the two
-      unipolar dishes analysed (236 and 292 a.u.) and of the 75% and 100% dishes (177 to 227 a.u.).
-      The notebook now prints the means over the fields (25% 110.0%, 100% 118.1%) and the number of
-      fields where 25% is below 100%, which is 7 of 10 in the printed table (not 6); the text says
-      the pulses do not inhibit on average and gives that count.
-  - claim: fig2c-inhibition-flat-above-8-7
-    agrees: true
-    outcome: reproduced
-    reason: Agrees on the criterion's letter. ROI reading (a). Stated with a reason. The outcome flips
-      under (b+) and (b-), and the record says so. This outcome turns on one stated author rule
-      (reading a), which is acceptable as recorded.
-    response: No change.
-  - claim: fig2c-weaker-at-6-7
-    agrees: true
-    outcome: partially_reproduced
-    reason: Agrees, with caveats. The record does not say that the criterion as written gives a
-      different outcome. Its reading (ii) pools "the dish values of all higher field ROI"; under that
-      wording 50% passes (p = 1.5e-9), so the outcome would be reproduced. Averaging within each dish
-      first is the right correction, and the deviation is stated, but the record should say plainly
-      that the outcome would change. The 100% "pass" divides by a unipolar mean of 19 a.u. from 2
-      dishes; the record's own notes say this is not inhibition in the paper's sense, yet it still
-      counts the pass.
-    response: No change of outcome. The notes, the deviation and the conclusion now say that the
-      criterion's literal pooling gives reproduced (50% p = 1.5e-09, 100% p = 2.6e-09, and under
-      every variant, now printed), and that the per-dish mean departs from the criterion's letter.
-      The 100% pass is kept, as the criterion counts the percent at 6.7 kV/cm whatever its
-      denominator; the notes now say that it rests on a near-background unipolar mean from 2
-      dishes. The two caveats pull in opposite directions (the letter gives reproduced, discounting
-      100% would give not reproduced), and partially reproduced, which the verifier agreed with, is
-      kept.
-  - claim: fig7-unipolar-pole-polarization
-    agrees: true
-    outcome: reproduced
-    reason: Pole regions and cathode = brightening pole. Stated and reasonable. Several recordings are
-      clusters of 2 to 4 touching cells; the largest-connected-group mask spans the whole cluster and
-      includes membrane at cell-cell contacts. The record's pole-region assumption and its "5
-      unipolar cells" do not mention this. No outcome changes.
-    response: No change of outcome. The data check describes the groups of touching cells, and a
-      pole-region variant that keeps only pixels with no other part of the group beyond them along
-      the field axis is added (helper facing_out; figure and pixel counts in the notebook, 61 to
-      100% of pole pixels kept per file). It gives +22.1% and -20.4%, ratio 0.92. The assumption in
-      the record now mentions the groups.
-  - claim: fig7-charging-time-constant
-    agrees: true
-    outcome: not_reproduced
-    reason: Same assumptions. Fails on discharge tau and both amplitudes under every onset variant.
-      The cluster masks may bear on the 23% against 31% amplitude, which the record already
-      attributes to the pole regions.
-    response: No change of outcome. Under the variant that leaves out membrane facing a neighbouring
-      cell the fit is the same (A = 23.2 and 22.8%, tau = 191 and 614 ns), now printed and stated.
-  - claim: fig7-later-pulses-same-tau-difference
-    agrees: true
-    outcome: partially_reproduced
-    reason: Same assumptions. Under the criterion's form, "fewer" includes 0 of 4.
-    response: No change.
-  - claim: fig7-bipolar-overshoot
-    agrees: true
-    outcome: reproduced
-    reason: Same assumptions.
-    response: No change.
-  - claim: fig7-bipolar-alternation
-    agrees: true
-    outcome: reproduced
-    reason: Same assumptions.
-    response: No change.
-  - claim: fig7-summation-without-buildup
-    agrees: true
-    outcome: reproduced
-    reason: Agrees on the criterion's letter. Same assumptions. The paired build-up is disclosed. "a
-      small build-up of 6 to 10% of the first peak" is not supported; the 6% is pulse 5 (+1.36
-      points, paired p = 0.089, not significant), and pulses 2 to 4, which are significant, give 7.8
-      to 10.1%.
-    response: No change of outcome. The notes and the conclusion now give 7.8 to 10.1% for pulses 2
-      to 4 and pulse 5 separately (6.1%, p = 0.089); the percentages are printed.
-  - claim: fig3-uptake-linear-in-pulse-number
-    agrees: true
-    outcome: blocked
-    reason: Not in the two named datasets. The claims file assigns the Fig. 3 to 6 claims to 000489,
-      a scoping issue in the claims file; it stands unchanged.
-    response: No change.
-  - claim: fig3d-cancellation-independent-of-number
-    agrees: true
-    outcome: blocked
-    reason: Not in the two named datasets.
-    response: No change.
-  - claim: fig4ac-ns-bipolar-20-25pct
-    agrees: true
-    outcome: blocked
-    reason: Not in the two named datasets.
-    response: No change.
-  - claim: fig4d-1200ns-tenfold
-    agrees: true
-    outcome: blocked
-    reason: Not in the two named datasets.
-    response: No change.
-  - claim: fig4eg-us-bipolar-30-50pct
-    agrees: true
-    outcome: blocked
-    reason: Not in the two named datasets.
-    response: No change.
-  - claim: fig4h-us-stronger-at-low-field
-    agrees: true
-    outcome: blocked
-    reason: Not in the two named datasets.
-    response: No change.
-  - claim: fig5-ns-symmetric-along-aa
-    agrees: true
-    outcome: blocked
-    reason: Not in the two named datasets.
-    response: No change.
-  - claim: fig5-us-anode-stronger
-    agrees: true
-    outcome: blocked
-    reason: Not in the two named datasets.
-    response: No change.
-  - claim: fig6ad-unipolar-833khz-enhanced
-    agrees: true
-    outcome: blocked
-    reason: Not in the two named datasets.
-    response: No change.
-  - claim: fig6be-bipolar-khz-less-than-1hz
-    agrees: true
-    outcome: blocked
-    reason: Not in the two named datasets.
-    response: No change.
-  - claim: fig6cf-833khz-thirtyfold
-    agrees: true
-    outcome: blocked
-    reason: Not in the two named datasets.
-    response: No change.
-  - claim: fig6cf-cancellation-stronger-at-high-field
-    agrees: true
-    outcome: blocked
-    reason: Not in the two named datasets.
-    response: No change.
-  - claim: fig1e-heating
-    agrees: true
-    outcome: blocked
-    reason: No thermometry photographs in either dataset.
-    response: No change.
-  notes: Other points of the report and what was done. Cell 34 said channel 1 is three to six times
-    brighter between the electrodes; the ratios are now summarised in print (1.28 to 6.54, below 3
-    in 10 of 17) and the text gives them. The summary said the 0% and 25% dishes were imaged on
-    2021-07-29; Fig2_25_04 is dated 2021-07-26, now stated, and the different session dates of the
-    two files that share one YP image are added to the metadata finding. The lag of the reverse
-    trials is 74 frames in 8 cells and 75 in cell24, now stated. The dark-frame finding now gives
-    the printed counts (darkest frame first in 10 of 18 files; frames below half the median in 5
-    files). The draft and published versions (asset counts, bytes, modification dates and whether
-    the assets are the same), the series names, descriptions, conversion and offset of the 000489
-    files, and the 000448 description with the FluoVolt sensitivity are now printed; the header no
-    longer says the drafts were modified before publication, as they were modified on 2023-06-20,
-    after it, with the same assets. The re-run also showed that the two channels of the Fig1F sample
-    image are the same image, added as a finding. The verifier's remaining point on imaging days
-    (amplitudes compared across days) is disclosed and cannot be resolved with these dishes; the
-    record and summary give the backgrounds by day. The scoping of the Fig. 3 to 6 claims (B14) is
-    a matter of the claims file and the registry's list of datasets, not a misreading of the paper,
-    so no reader question was added.
-EOF
-python -c "import yaml;d=yaml.safe_load(open('attempts/kim-2022-02.yaml'));print(len(d['verifications']), len(d['verifications'][1]['results']))"
-```
-
-```
-2 25
-```
-
-**Agent calls Bash**
-
-```bash
-ls schemas 2>/dev/null; grep -rn "verifications" -A40 schemas/*attempt* 2>/dev/null | grep -n -E "notes|reviewed|response|additionalProperties" | head
-```
-
-```
-attempt.schema.json
-claims.schema.json
-entry.schema.json
-paper-match.schema.json
-5:390-        "additionalProperties": false,
-31:416-              "additionalProperties": false,
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 385,450p schemas/attempt.schema.json
-```
-
-```
-},
-    "verifications": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "date",
-          "kind",
-          "by",
-          "results"
-        ],
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "kind": {
-            "enum": [
-              "agent",
-[... 46 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 450,470p schemas/attempt.schema.json
-```
-
-```
-"type": "string"
-          }
-        }
-      }
-    },
-    "findings": {
-      "description": "What the attempt found about the dataset itself, whatever the outcomes. These roll up into the per-dataset report.",
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "kind",
-          "statement"
-        ],
-        "properties": {
-          "kind": {
-            "enum": [
-              "metadata_error",
-              "data_missing",
-[... 1 more lines not kept]
-```
-
-**Agent**
-
-The schema doesn't allow `notes` on a verification, so I'll move those points into the responses of the claims they belong to.
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-p='attempts/kim-2022-02.yaml'
-t=open(p).read()
-i=t.index("  notes: Other points of the report and what was done.")
-t=t[:i]
-def rep(a,b):
+cat > $TMPDIR/rec.py <<'E'
+import re,textwrap,yaml,json
+P='attempts/kim-2022-03.yaml'; t=open(P).read()
+def norm(s): return re.sub(r'\s+',' ',s)
+class D(yaml.SafeDumper): pass
+# work on line blocks: replace whole `notes`/`statement` scalars, keep the rest of the file as it is
+def scalar(s,key,ind):
+    body=yaml.dump({key:s},width=104-ind,allow_unicode=True,sort_keys=False,Dumper=D).rstrip('\n').split('\n')
+    return '\n'.join(' '*ind+l for l in body)
+def claim_block(t,c):
+    i=t.index(f'- claim: {c}\n'); j=t.find('\n- ',i+5); return i,j+1
+def notes(c,edits,assumed=False):
     global t
-    assert t.count(a)>=1,a
-    # replace last occurrence (round 2 block)
-    j=t.rindex(a); t=t[:j]+b+t[j+len(a):]
-rep("""    reason: Unpaired test. Stated and reasonable. The paired test gives 3/5, and the record says so.
-    response: No change of outcome.""",
-"""    reason: Unpaired test. Stated and reasonable. The paired test gives 3/5, and the record says so.
-      Comparisons between amplitudes are also comparisons between imaging days; this is disclosed
-      but unresolved.
-    response: No change of outcome. The imaging days cannot be separated from the amplitudes in
-      these dishes; the backgrounds by day stay printed and stated. In the 000489 data check, the
-      sentence that channel 1 is three to six times brighter between the electrodes now gives the
-      printed ratios (1.28 to 6.54, below 3 in 10 of 17); the series names, descriptions,
-      conversion and offset of every file, the dandiset description, and the draft against the
-      published versions (same assets; the drafts were modified on 2023-06-20, after publication,
-      which the header now says in place of the earlier claim) are printed. The summary now gives
-      Fig2_25_04 as imaged on 2021-07-26, and the duplicate finding adds that the two files sharing
-      one YP image give different session dates. The re-run showed that the two channels of the
-      Fig1F sample image are the same image, added as a finding.""")
-rep("""      100% of pole pixels kept per file). It gives +22.1% and -20.4%, ratio 0.92. The assumption in
-      the record now mentions the groups.""",
-"""      100% of pole pixels kept per file). It gives +22.1% and -20.4%, ratio 0.92. The assumption in
-      the record now mentions the groups. Also corrected from the report, the lag of the reverse
-      trials (74 frames in 8 cells, 75 in cell24) and the dark-frame finding, now with the printed
-      counts (darkest frame first in 10 of 18 files, frames below half the median in 5 files); the
-      dandiset description with the FluoVolt sensitivity is now printed.""")
-rep("""      a scoping issue in the claims file; it stands unchanged.
-    response: No change.""",
-"""      a scoping issue in the claims file; it stands unchanged.
-    response: No change. As a scoping matter of the claims file and the registry's list of
-      datasets, not a misreading of the paper, it was not added as a reader question.""")
-open(p,'w').write(t)
-import yaml; d=yaml.safe_load(open(p)); print(len(d['verifications'][1]['results']))
+    i,j=claim_block(t,c); b=t[i:j]; o=yaml.safe_load(b)[0]; s=o['notes']
+    for a,n in edits: assert s.count(a)==1,(c,a); s=s.replace(a,n)
+    m=re.search(r'  notes: .*?(?=\n  \w+:|\Z)',b,re.S); b=b[:m.start()]+scalar(s,'notes',2)+b[m.end():]
+    if assumed: assert 'assumed: true' not in b; b=b.rstrip('\n')+'\n  assumed: true\n'
+    assert '\u2014' not in s; t=t[:i]+b+t[j:]
+notes('fig4eg-us-bipolar-30-50pct',[("The polynomial fit for 100 us crosses zero within the range, so its mean ratio has no meaning.",
+ "For 100 us under fit reading (c), and for 100 and 500 us with polynomials, the fitted unipolar curve crosses zero within the range, so those mean ratios have no meaning."),
+ ("26.7, 50.8 and 43.9%.","26.7, 50.8 and 43.9%. The background is still too high for 50 us, as YP of the unipolar dishes settles at -110 and -85 at 3.0 to 4.0 mm from the centre. With zero set at those outer ROI, a check that is not the paper's method, the 50 us ratio of the means is 27 to 35% where it was 11 to 27%, and with exponential fits all three durations are in range (30.7, 31.6 and 34.6%). The test still fails (p on the sum 0.055, 0.032 and 0.116).")])
+notes('fig4h-us-stronger-at-low-field',[("Under reading (c) it reverses for 100 us (63.0 to 51.0%).","For 100 us reading (c) gives 63.0% at the lowest and 51.0% at the highest field, but the fitted unipolar curve crosses zero between them, so this is not evidence against the trend."),
+ ("With the mean of both footprints","The support from 50 us depends on the background, which is too high for these dishes. With zero set at the outermost ROI of each dish, a check that is not the paper's method, its ratio hardly changes with field (32.1 to 34.4%, dish ratios p = 0.858), and the ratio is higher at the highest field for all three durations under reading (c). With the mean of both footprints")])
+notes('fig5-ns-symmetric-along-aa',[("left over right 0.63)","left over right 0.63, p = 0.048)"),
+ ("It also rests on Fig3-Uni5-03, a dish with a detached area near the right electrode. Without that dish no comparison is below 0.05.",
+  "The comparison is on 600 ns dishes borrowed from 000489 and 000548, which the paper is assumed to have used here. One of them, Fig3-Uni5-03, has a detached area near the right electrode. Without it no comparison is below 0.05, mainly because only two dishes are left; those two lean the same way (ratio 0.68, p = 0.119).")],True)
+notes('fig5-us-anode-stronger',[("With two dishes for 50 and 500 us","For bipolar pulses one difference is below 0.01, 50 us at 0.8 mm, where the left side is higher (ratio 5.99, p = 0.0087, two dishes). For 100 and 500 us bipolar pulses the smallest p is 0.339 and 0.066. With two dishes for 50 and 500 us")])
+notes('fig6ad-unipolar-833khz-enhanced',[("and rises to 6.55 at low field, where the other rates give little uptake.","and reaches 6.55. All ten misses are against 1 Hz and 10 kHz, five each, at 11.7 kV/cm and below; against 100 kHz the fold is in range at all 11 ROI (1.94 to 3.22).")])
+notes('fig6be-bipolar-khz-less-than-1hz',[("The 500 kHz condition","The 1 Hz dishes are borrowed from 000489 and 000548, which the paper is assumed to have used here. The 500 kHz condition")],True)
+notes('fig7-charging-time-constant',[("(193 ns, 28.0%, 486 ns, 28.7%), and on the time constants only with it kept.","(193 ns, 28.0%, 486 ns, 28.7%), but only with the onset as found, in 2 of its 8 fits. With the background kept it is never within tolerance on the amplitudes, and on both time constants in 3 of 8 fits.")])
+notes('fig7-bipolar-overshoot',[("p = 0.543","p = 0.54"),("All four fields and all eight readings of the pole agree","All three parts of the criterion hold in each of the four bipolar fields, and all eight readings of the pole agree")])
+# findings
+k=t.index('\nfindings:\n')
+def find(old_start,edits):
+    global t
+    i=t.index('  statement: '+old_start,k); m=re.compile(r'  statement: .*?(?=\n- |\n\w)',re.S).match(t,i); s=yaml.safe_load(m[0])['statement']
+    for a,n in edits: assert s.count(a)==1,a; s=s.replace(a,n)
+    t=t[:i]+scalar(s,'statement',2)+t[m.end():]
+find('The YO-PRO-1 channel of Fig2-0-03',[("is an exact copy of that","is an exact copy of that")])
+find('Each stitched',[]) 
+find('How were the ROI placed',[("where one footprint is stained?","where one footprint is stained? After 50 us pulses even the less stained footprint is brighter than the monolayer far from the centre (YP of -110 and -85 there), so was another background used?")])
+find('Was the t-test paired',[("The outcome of fig2c-weaker-at-6-7 depends on the first.","The outcome of fig2c-weaker-at-6-7 depends on the first, and those of fig4d-1200ns-tenfold, fig5-ns-symmetric-along-aa, fig6ad-unipolar-833khz-enhanced, fig6be-bipolar-khz-less-than-1hz and fig6cf-833khz-thirtyfold rest on assuming the second.")])
+i=t.index('finding-fig1f-channels-identical'); j=t.rindex('severity: major',0,i); t=t[:j]+'severity: minor'+t[j+15:]
+# round 1 qualifiers, dropped by the first revision
+for c,q in (('fig2b-exponential-same-slope','(fragile)'),('fig2c-inhibition-flat-above-8-7','(fragile)'),('fig2c-weaker-at-6-7','(weak)'),('fig4d-1200ns-tenfold','(borderline)')):
+    i=t.index(f'  - claim: {c}\n'); m=re.compile(r"    reason: ('?)").search(t,i); t=t[:m.end()]+f'Reproduced {q}. '+t[m.end():]
+# round 2
+N="No change of outcome."
+R=[('fig2a-uptake-rises-with-field','4 of 5 amplitudes, unpaired and paired (cell 13).',N),
+('fig2a-vertical-scales','265 against 250, and over 250 under every reading (cell 16).',N),
+('fig2b-exponential-same-slope','Close call. A tie at 50% (RSS 3333 against 3332) decides it (cell 19). Assumption stated and reasonable.',N),
+('fig2c-max-inhibition-50-75','Percent and test both fail (cell 22).',N),
+('fig2c-inhibition-flat-above-8-7','Close call. p = 0.041 for 100% (cell 25). Assumption stated and reasonable.',N),
+('fig2c-weaker-at-6-7','Weak. Holds only by the pooled reading. At dish level 50% gives p = 0.045 against 0.01 (cell 28). Stated.',N),
+('fig3-uptake-linear-in-pulse-number','All readings fail (cell 31).',N),
+('fig3d-cancellation-independent-of-number','Rests on one 10-pulse bipolar dish (cell 34). Stated.',N),
+('fig4ac-ns-bipolar-20-25pct','29.6 to 32.7% (cell 37).',N),
+('fig4d-1200ns-tenfold','Close call. 11.10% against a limit of 11% (cell 40). Assumption stated and reasonable.',N+' The summary now says that 1200 ns pulses cancel more at moderate field only.'),
+('fig4eg-us-bipolar-30-50pct','p < 0.01 fails for all three durations (cell 43). The microsecond background is still too high. Unipolar YP at 50 us settles at -94 to -102 far from the centre, so even the lower footprint is well above the least exposed monolayer. In my check with zero at each dish\'s outer six ROI the 50 us ratio becomes 27 to 35%, against 11 to 27% as reported, and the sum test still gives p = 0.055, 0.033 and 0.124.',
+ N+' The check is now in the notebook and gives the same picture (27 to 35%, p on the sum 0.055, 0.032 and 0.116), and the conclusion states it. The sentence on fits that cross zero now covers the polynomial for 500 us and fit reading (c) for 100 us.'),
+('fig4h-us-stronger-at-low-field','Assumption stated, but its weakness is not. The 50 us support depends on the background, and the conclusion should say so. The reversal at 100 us (63.0 to 51.0%) comes from a fitted ratio that passes through a pole within the range, and is not evidence against the trend.',
+ N+' The conclusion now says both. With zero at the outer ROI the 50 us ratio goes from 32.1 to 34.4% only. The same check, and the mean of both footprints, would give all three durations under fit reading (c). The first is not the paper\'s method and the second uses a stained footprint, so no change is proposed.'),
+('fig5-ns-symmetric-along-aa','Should be `assumed: true`. The only p < 0.05 comes from 600 ns dishes borrowed from other datasets, and it depends on keeping a damaged dish. The other two dishes lean the same way at 1.2 mm; without the damaged dish the ratio is 0.68 against 0.63 and p = 0.12 with n = 2 (my check). Significance is lost mainly because a dish is lost.',
+ N+' Marked as resting on an assumption. The test without the damaged dish is printed (0.68, p = 0.119), and the conclusion and the summary no longer say that the failure rests on that dish.'),
+('fig5-us-anode-stronger','Bipolar 50 us pulses at 0.8 mm print p = 0.01 in cell 52, and my check gives 0.0087, with the left side higher. The criterion asks for bipolar results to be reported, and the conclusion omits this one. The outcome does not change.',
+ N+' The smallest p of each bipolar duration is printed, and the conclusion reports them.'),
+('fig6ad-unipolar-833khz-enhanced','Assumptions and session confound stated (cell 55). Against 100 kHz the fold is in range at all 11 ROI (1.94 to 3.22), so all ten misses are against 1 Hz and 10 kHz.',N+' The fold against each rate is printed, and the sentence is corrected.'),
+('fig6be-bipolar-khz-less-than-1hz',"The grade is the attempt's own, and this is stated. It should be `assumed: true`, since it rests on borrowed 1 Hz dishes.",N+' Marked as resting on an assumption, which the conclusion now states.'),
+('fig6cf-833khz-thirtyfold','4.8%, and level with 100 kHz (cell 61). Assumption stated and reasonable. The criterion has no partial grade; the Summary does not say so.',
+ N+' The code no longer returns a partial grade, and the summary says that with the lower footprint as background the claim would still not be reproduced.'),
+('fig6cf-cancellation-stronger-at-high-field','Holds for 833 kHz alone (cell 64). Stated.',N),
+('fig7-unipolar-pole-polarization','Polarity assumed and stated (cell 70).',N),
+('fig7-charging-time-constant','Pole assumption stated, now with a reason that does not use the response (cell 67). The 4-pixel rim passes only at the onset as found, which is 2 of its 8 fits with the background off (cell 73). The conclusion gives the pass without this.',N+' The conclusion now gives it.'),
+('fig7-later-pulses-same-tau-difference',"Partial under the criterion's form (cell 76).",N+' The summary no longer says that only the discharge constant of the first pulse is out of tolerance, and gives these ratios.'),
+('fig7-bipolar-overshoot','Cell 79. It prints only the second-phase minimum by field, not the other two parts of the criterion.',N+' All three parts are printed for each field, and hold in each. The p-value of the first phase is given as 0.54. It was 0.543 in the earlier run and 0.541 in a later one on another machine, where the outlines of four of 48 cells differ slightly.'),
+('fig7-bipolar-alternation','Cell 82.',N),('fig7-summation-without-buildup','Cell 85.',N),
+('fig1e-heating','No file holds the photographs (cell 94).',N+' The cell now searches the text of the files and of the dataset descriptions.')]
+out={r['claim']:r['outcome'] for r in yaml.safe_load(t)['outcomes']}; assert [r[0] for r in R]==list(out)
+rnd={'date':'2026-12-30','kind':'agent','by':'Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)',
+'reviewed':"Round 2: the full executed notebook, the helper module, the claims file, the README, the attempt record and the paper. The verifier recomputed some tests from the per-dish tables, and did not download the data or run the notebook again. It agreed with all 25 outcomes, and no change of outcome is proposed. Its points on single claims are answered under each. On the others: the summary is corrected in the five sentences it quoted. The check of each monolayer file's description against its name, which the README claimed for all files, now runs on all 79. The cells of findings 5, 7 and 11 now read the dataset description, and the tiles, pixel size and voltage of every file, where they printed fixed text or tested one file. The qualifiers it had put beside four round 1 outcomes are restored in the reasons. It rated finding 2 minor, and the rating is changed. It would keep findings 3 and 4 as major. It found no new misreading in the claims file. The cell numbers in the reasons are those of the notebook it reviewed.",
+'results':[dict(claim=c,agrees=True,outcome=out[c],reason=a,response=b) for c,a,b in R],
+'findings':[dict(finding=1,agrees=True,reason='`critical` is right. The file gives no sign of the error, and an analysis that takes it as given comes out wrong. Not shown in the cell named: the change from 31 to 67% is in cell 22, which the finding should also name, and "exact copy" is tested on a 700 x 700 pixel piece. Cell 5 supports it for the whole image, with the same footprint values and maximum.',
+ response='No change of rating. The cell of the finding now prints the change from 31 to 67% itself, and compares the whole central region of the image (11 x 9.2 mm) as well as the piece.')]}
+t=t.rstrip('\n')+'\n'+yaml.dump([rnd],width=100,allow_unicode=True,sort_keys=False,Dumper=D)
+yaml.safe_load(t); open(P,'w').write(t)
 E
-python tools/entry.py check entries/kim-2022 2>&1 | tail -5
-```
-
-```
-25
-0 error(s)
+cp attempts/kim-2022-03.yaml $TMPDIR/rec.bak; python3 $TMPDIR/rec.py && diff $TMPDIR/rec.bak attempts/kim-2022-03.yaml | head -150; python tools/entry.py check entries/kim-2022
 ```
 
 **Agent calls Bash**
 
 ```bash
-date -u; grep -n -E "—|\brather\b" attempts/kim-2022-02.yaml entries/kim-2022/README.md entries/kim-2022/kim2022.py; grep -c -E "—|\brather\b" entries/kim-2022/reproduce_kim_2022.ipynb; python - <<'E'
-import yaml,re
-d=yaml.safe_load(open('attempts/kim-2022-02.yaml'))
-# check plain scalars containing ': ' by scanning raw lines
-for n,l in enumerate(open('attempts/kim-2022-02.yaml'),1):
-    s=l.strip()
-    if s.startswith(('reason:','response:','notes:','statement:','- ')) :
-        body=s.split(':',1)[1] if ':' in s else ''
-        if ': ' in body and not body.strip().startswith(("'",'"','|','>')):
-            print(n,s[:100])
-E
+time python tools/entry.py all entries/kim-2022; date -u
 ```
 
 ```
-Tue Nov 10 07:54:14 UTC 2026
-0
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n ": " attempts/kim-2022-02.yaml | grep -v -E "^[0-9]+:\s*(- )?[a-z_]+: " | head
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n -E "^\s*(- )?[a-z_]+: .*: " attempts/kim-2022-02.yaml | head
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent**
-
-Style checks pass. Final run of the entry so the executed copy matches the committed text.
-
-**Agent calls Bash**
-
-```bash
-python tools/entry.py all entries/kim-2022 2>&1 | tail -3; date -u
+270,275c270,279
+<   notes: Bipolar uptake is lower for all three durations. The p < 0.01 test holds for none; on the sum
+<     over ROI p = 0.078, 0.047 and 0.100. With two dishes against two (50 and 500 us) p < 0.01 needs a
+<     t above 9.9, so the test has very little power. With exponential fits the ratio is 18.1% for 50 us,
+<     42.0% for 100 us and 19.0% for 500 us, and only 100 us is in 27 to 55%. The polynomial fit for 100
+<     us crosses zero within the range, so its mean ratio has no meaning. At the ROI with the strongest
+<     field the ratios of the means are 26.7, 50.8 and 43.9%.
+---
+>   notes: Bipolar uptake is lower for all three durations. The p < 0.01 test holds for none; on the sum over
+>     ROI p = 0.078, 0.047 and 0.100. With two dishes against two (50 and 500 us) p < 0.01 needs a t above 9.9,
+>     so the test has very little power. With exponential fits the ratio is 18.1% for 50 us, 42.0% for 100 us
+>     and 19.0% for 500 us, and only 100 us is in 27 to 55%. For 100 us under fit reading (c), and for 100 and
+>     500 us with polynomials, the fitted unipolar curve crosses zero within the range, so those mean ratios
+>     have no meaning. At the ROI with the strongest field the ratios of the means are 26.7, 50.8 and 43.9%.
+>     The background is still too high for 50 us, as YP of the unipolar dishes settles at -110 and -85 at 3.0
+>     to 4.0 mm from the centre. With zero set at those outer ROI, a check that is not the paper's method, the
+>     50 us ratio of the means is 27 to 35% where it was 11 to 27%, and with exponential fits all three durations
+>     are in range (30.7, 31.6 and 34.6%). The test still fails (p on the sum 0.055, 0.032 and 0.116).
+294,298c298,306
+<   notes: The ratio is higher at the highest field for 50 us (10.2 to 26.0%) and 500 us (5.7 to 44.7%)
+[... 131 more lines not kept]
 ```
 
 ```
 Installed kernelspec registry-kim-2022 in executed/kim-2022/.venv/share/jupyter/kernels/registry-kim-2022
 0 error(s)
-pass  reproduce_kim_2022.ipynb  (755 s)
-Tue Nov 10 08:07:04 UTC 2026
+pass  reproduce_kim_2022.ipynb  (575 s)
+
+real	9m55.713s
+user	22m1.516s
+sys	3m3.759s
+Wed Dec 30 14:33:14 UTC 2026
+```
+
+**Agent**
+
+The full run passed in 575 s. Next I'll compare every output against the previous executed copy, and check the numbers the conclusions quote.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/cmp.py <<'E'
+import json,pickle,re,subprocess,yaml
+new=json.load(open('executed/kim-2022/reproduce_kim_2022.ipynb'))['cells']
+txt=lambda c:[l for o in c.get('outputs',[]) for l in ''.join(o.get('text','')).splitlines()]
+import difflib,os
+old_out=open(os.environ['TMPDIR']+'/out.txt').read().split('\n##### [')
+for b in old_out[1:]:
+    i=int(b.split(']')[0]); a=[l for l in b.split('\n')[1:] if l.strip()]; n=[l for l in txt(new[i]) if l.strip()]
+    gone=[l for l in a if l not in n]
+    print(i,'old lines absent from new:',len(gone)); [print('    ',l[:230]) for l in gone[:4]]
+print([ (i,o.get('ename')) for i,c in enumerate(new) for o in c.get('outputs',[]) if o['output_type']=='error' or o.get('name')=='stderr'])
+for i in (43,46): 
+    L=txt(new[i]); s=[k for k,l in enumerate(L) if 'cross zero' in l or 'Check, not' in l]
+    for k in s: print('\n'.join(L[k:k+4])[:900])
+for i in (49,52,55,88,96): print('\n'.join(txt(new[i])[-4:])[:900])
+E
+python3 $TMPDIR/cmp.py
+python3 $TMPDIR/show.py 67 85 82 70 | cut -c1-260 | grep -v rim | head -40; python tools/entry.py check entries/kim-2022; grep -c $'\u2014' attempts/kim-2022-03.yaml entries/kim-2022/*.md; grep -nw "rather" attempts/kim-2022-03.yaml entries/kim-2022/*; tail -120 attempts/kim-2022-03.yaml | head -60; git status --short 2>/dev/null | head
+```
+
+```
+5 old lines absent from new: 0
+9 old lines absent from new: 0
+11 old lines absent from new: 0
+37 old lines absent from new: 0
+40 old lines absent from new: 0
+43 old lines absent from new: 0
+46 old lines absent from new: 0
+49 old lines absent from new: 0
+52 old lines absent from new: 0
+55 old lines absent from new: 0
+58 old lines absent from new: 0
+61 old lines absent from new: 6
+     {'exp': 'not_reproduced (5.0%)', 'poly': 'not_reproduced (4.8%)', 'best': 'not_reproduced (4.8%)'}
+     cutoff 7: {'exp': 'not_reproduced (5.0%)', 'poly': 'not_reproduced (4.7%)', 'best': 'not_reproduced (4.7%)'}
+       background: lower footprint in every dish: {'exp': 'partially_reproduced (5.5%)', 'poly': 'partially_reproduced (5.2%)', 'best': 'partially_reproduced (5.2%)'}
+       ROI on the upper side only: {'exp': 'not_reproduced (6.1%)', 'poly': 'not_reproduced (6.2%)', 'best': 'not_reproduced (6.2%)'}
+73 old lines absent from new: 14
+     (a) pooled cells: charging tau 182 ns, maximum 30.8% (r=0.71, p=7.8e-106, 672 points); discharging tau 457 ns, start 31.7% (r=0.62, p=3.8e-72, 672 points); ratio 2.51
+     (b) mean trace: charging tau 182 ns, maximum 30.8% (r=1.00, p=2.4e-29, 24 points); discharging tau 457 ns, start 31.7% (r=1.00, p=1.6e-23, 24 points); ratio 2.51
+       rim30, background kept: {'(a)': 'not_reproduced (182 ns, 25.2%, 459 ns, 25.8%)', '(b)': 'not_reproduced (182 ns, 25.2%, 459 ns, 25.8%)'}
+[... 159 more lines not kept]
+```
+
+**Agent**
+
+Monolayer outputs match exactly. Strobe outputs moved in the last digit, so I'll check each quoted strobe number.
+
+**Agent calls Bash**
+
+```bash
+python3 $TMPDIR/show.py 73 76 70 | cut -c1-230 | grep -v '^$' | grep -E "^\(|main|thin30|bootstrap|by field|^at 600|circle3 +|rim45 +|^\{|^(rim|circle|thin|pole)"
+```
+
+```
+(a) pooled cells: charging tau 182 ns, maximum 30.8% (r=0.71, p=9.4e-106, 672 points); discharging tau 457 ns, start 31.7% (r=0.62, p=4.3e-72, 672 points); ratio 2.51
+(b) mean trace: charging tau 182 ns, maximum 30.8% (r=1.00, p=2.2e-29, 24 points); discharging tau 457 ns, start 31.7% (r=1.00, p=1.6e-23, 24 points); ratio 2.51
+{'(a)': 'not_reproduced (182 ns, 30.8%, 457 ns, 31.7%)', '(b)': 'not_reproduced (182 ns, 30.8%, 457 ns, 31.7%)'}
+  main (rim30, background taken off): {'(a)': 'not_reproduced (182 ns, 30.8%, 457 ns, 31.7%)', '(b)': 'not_reproduced (182 ns, 30.8%, 457 ns, 31.7%)'}
+  thin30, background taken off: {'(a)': 'reproduced (193 ns, 28.0%, 486 ns, 28.7%)', '(b)': 'reproduced (193 ns, 28.0%, 486 ns, 28.7%)'}
+  thin30, background kept: {'(a)': 'partially_reproduced (194 ns, 21.7%, 489 ns, 22.2%)', '(b)': 'partially_reproduced (194 ns, 21.7%, 489 ns, 22.2%)'}
+  main (rim30, background taken off)   onset one frame earlier  24 points: 245 ns 33.1% 481 ns 32.5% not | 25 points: 243 ns 32.9% 477 ns 32.5% not
+  main (rim30, background taken off)   onset as found           24 points: 182 ns 30.8% 457 ns 31.7% not | 25 points: 183 ns 30.9% 455 ns 31.7% not
+  main (rim30, background taken off)   onset one frame later    24 points: 140 ns 29.6% 442 ns 30.6% not | 25 points: 139 ns 29.5% 447 ns 30.5% not
+  main (rim30, background taken off)   onset of each field      24 points: 169 ns 30.4% 453 ns 31.4% not | 25 points: 169 ns 30.4% 453 ns 31.4% not
+  thin30, background taken off         onset one frame earlier  24 points: 258 ns 30.2% 510 ns 29.4% not | 25 points: 257 ns 30.2% 506 ns 29.4% not
+  thin30, background taken off         onset as found           24 points: 193 ns 28.0% 486 ns 28.7% reproduced | 25 points: 195 ns 28.2% 482 ns 28.7% reproduced
+  thin30, background taken off         onset one frame later    24 points: 148 ns 26.9% 472 ns 27.6% not | 25 points: 147 ns 26.8% 475 ns 27.6% not
+  thin30, background taken off         onset of each field      24 p
+[... 32 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'E'
-import json
-nb=json.load(open('executed/kim-2022/reproduce_kim_2022.ipynb'))
-out=''
-for c in nb['cells']:
-    for o in c.get('outputs',[]):
-        if 'text' in o: out+=''.join(o['text'])
-import re
-for pat in ["outer-facing pole regions","traces_85_45_outer","mean over the 10 fields","lag of the reversed","centre/far over","criterion's wording\\): True","same assets"]:
-    print([l for l in out.splitlines() if re.search(pat,l)][:3])
+python3 - <<'E'
+import json,re
+P='entries/kim-2022/reproduce_kim_2022.ipynb'; nb=json.load(open(P)); C=nb['cells']
+def sub(i,a,b):
+    s=''.join(C[i]['source']); assert s.count(a)==1,(i,a); C[i]['source']=s.replace(a,b).splitlines(True)
+sub(77,'3.88','3.89'); sub(77,'2.57','2.58'); sub(86,'0.148','0.145')
+sub(66,'is shown under `fig7-charging-time-constant`.','is shown under `fig7-charging-time-constant`. In runs on two machines, compared outside this notebook, the outlines of four of the 48 cells differed slightly, which moved the last digit of some values below and no outcome.')
+json.dump(nb,open(P,'w'),indent=1,ensure_ascii=False)
+P='attempts/kim-2022-03.yaml'; t=open(P).read()
+for c,a,b in (('fig7-later-pulses-same-tau-difference','3.88','3.89'),('fig7-later-pulses-same-tau-difference','2.57','2.58'),('fig7-summation-without-buildup','0.148','0.145')):
+    i=t.index(f'- claim: {c}\n'); j=t.index('\n- ',i); s=t[i:j]; assert s.count(a)==1,(c,a,s.count(a)); t=t[:i]+s.replace(a,b)+t[j:]
+open(P,'w').write(t)
 E
-grep -n "runtime_minutes" entries/kim-2022/entry.yaml
+grep -n "3\.88\|2\.57\|0\.148" attempts/kim-2022-03.yaml entries/kim-2022/*.ipynb | cut -c1-120
+time python tools/entry.py all entries/kim-2022; python tools/entry.py check entries/kim-2022; python3 $TMPDIR/show.py 76 79 85 73 | grep -E "^\(|smallest p|^by field" | cut -c1-200; date -u
 ```
 
 ```
-['outer-facing pole regions: tau charge 191 ns, A 23.2%, tau discharge 614 ns, A 22.8%']
-['pole variant traces_85_45_outer: cathodic +22.1% (p=0.0012), anodic -20.4% (p=0.0025), ratio 0.92']
-['mean over the 10 fields: 25% 110.0%, 100% 118.1%; 25% below 100% at 7 of 10 fields']
-["lag of the reversed R trial relative to F (frames): {'cell08': -74, 'cell09': -74, 'cell12': -74, 'cell13': -74, 'cell16': -74, 'cell19': -74, 'cell22': -74, 'cell23': -74, 'cell24': -75}"]
-['centre/far over the 17 Fig. 2 dishes: ch0 1.02 to 1.45, ch1 1.28 to 6.54 (ch1 below 3 in 10, ch1 above ch0 in 17)']
-["    50% (n=5): at 6.7 kV/cm 197.9% vs higher fields 35.1 to 68.4% (dish means 49.3%); higher than every higher field: True; unpaired: (i) p max 0.082, (ii) per-dish pooled p 0.0488; p<0.01 (unpaired, (i) or (ii)): False; variants: paired (i) p max 0.0998, paired (ii) p 0.0699, every dish x ROI value pooled p 1.53e-09; p<0.01 with (ii) as every dish x ROI value (the criterion's wording): True", "    100% (n=3): at 6.7 kV/cm 283.0% vs higher fields 93.4 to 138.9% (dish means 118.1%); higher than every higher field: True; unpaired: (i) p max 0.0215, (ii) per-dish pooled p 0.011; p<0.05 (unpaired, (i) or (ii)): True; variants: paired (i) p max 0.0346, paired (ii) p 0.0101, every dish x ROI value pooled p 2.57e-09; p<0.05 with (ii) as every dish x ROI value (the criterion's wording): True", "    50% (n=5): at 6.7 kV/cm 192.1% vs higher fields 50.0 to 88.9% (dish means 67.5%); higher than every higher field: True; unpaired: (i) p max 0.137, (ii) per-dish pooled p 0.0803; p<0.01 (unpaired, (i) or (ii)): False; variants: paired (i) p max 0.149, paired (ii) p 0.0967, every dish x ROI value pooled p 1.69e-07; p<0.01 with (ii) as every dish x ROI value (the criterion's wording): True"]
-['000489: published 0.230518.1811 18 assets, 18594422294 bytes, modified 2023-05-18; draft 18 assets, 18594422294 bytes, modified 2023-06-20; same assets: True', '000448: published 0.230421.1844 18 assets, 3173065152
-[... 1 more lines not kept]
+Installed kernelspec registry-kim-2022 in executed/kim-2022/.venv/share/jupyter/kernels/registry-kim-2022
+0 error(s)
+pass  reproduce_kim_2022.ipynb  (575 s)
+
+real	9m54.184s
+user	22m0.035s
+sys	2m58.495s
+0 error(s)
+(a) pooled cells, charging from zero: charging tau [182. 111. 101. 111. 111.], discharging tau [457. 449. 446. 430. 419.], ratios [2.51 4.03 4.42 3.89 3.78]
+(a) pooled cells, charging from the level before the pulse: charging tau [171. 169. 151. 167. 168.], discharging tau [457. 449. 446. 430. 419.], ratios [2.67 2.66 2.95 2.58 2.5 ]
+(b) mean trace, charging from zero: charging tau [182. 111. 101. 111. 111.], discharging tau [457. 449. 446. 430. 419.], ratios [2.51 4.03 4.42 3.88 3.78]
+(b) mean trace, charging from the level before the pulse: charging tau [171. 169. 151. 167. 168.], discharging tau [457. 449. 446. 430. 419.], ratios [2.67 2.66 2.95 2.58 2.5 ]
+(i) at 600 ns: bipolar 31.7±1.8%, unipolar 29.9±2.1%, p=0.541; gap between the error bars -2.1 (exceeds their length: False)
+(ii) back at rest after the first phase: bipolar 325 ns, unipolar 6325 ns
+(iii) minimum in the second phase -14.9% at 1200 ns, p=9.2e-11
+(i) at 600 ns: bipolar 32.7±2.3%, unipolar 29.9±2.1%, p=0.670; gap between the error bars -1.6 (exceeds their length: False)
+(ii) back at rest after the first phase: bipolar 375 ns, unipolar 6325 ns
+(iii) minimum in the second phase -11.8% at 1200 ns, p=9.5e-04
+(i) at 600 ns: bipolar 27.7±3.9%, unipolar 29.9±2.1%, p=0.639; gap between the error bars -3.8 (exceeds their length: False)
+(ii) back at rest after the first phase: bipolar 275 ns, unipolar 6325 ns
+[... 22 more lines not kept]
 ```
 
 **Agent**
 
-I've worked through the round-2 report and re-run the entry twice with `python tools/entry.py all entries/kim-2022`. Both runs passed (755 s for the second), and the checks report 0 errors. All conclusions now match the new numbers.
+# Kim et al. 2022, round 2 revision
 
-**Outcomes:** none changed and none proposed. The verifier agreed with all 25 (12 tested, 13 blocked), and the new outputs gave no reason to propose a change.
+**Outcomes.** None changed and none are proposed. The verifier agreed with all 25: 6 reproduced, 4 partially reproduced, 14 not reproduced and 1 blocked. The entry re-ran cleanly in 575 s, `entry.py check` gives 0 errors, and I matched the conclusions to the new outputs. Nothing is committed.
 
-**fig2c-weaker-at-6-7 (the verifier's main point):**
-- The record and notebook now say plainly that the criterion's literal wording, pooling every dish and ROI value, would give reproduced. That holds under every variant (50% p = 1.5e-09, 100% p = 2.6e-09), and the notebook now prints it. The per-dish averaging used here is recorded as a departure from the criterion's letter.
-- The notes now say the 100% pass rests on a near-background unipolar mean (19 a.u.) from only 2 dishes. I kept it counted, because the criterion counts it.
-- The verifier's two caveats point in opposite directions: the literal wording gives reproduced, while discounting the 100% pass would give not reproduced. So partially reproduced, which the verifier agreed with, stays.
+**Outputs added**
+- **Microsecond background (`fig4eg`, `fig4h`):** I ran the verifier's check with zero set at each dish's outer six ROI.
+  - The 50 us ratio becomes 27 to 35% (it was 11 to 27%). The p < 0.01 test still fails.
+  - For `fig4h`, the 50 us trend nearly vanishes (32.1 to 34.4%).
+  - That check, like the mean of both footprints, would give all three durations under the adopted fit. I proposed no change, because the first is not the paper's method and the second uses a stained footprint. Both are stated in the notebook.
+- **`fig5-ns`:** the test without the damaged dish (ratio 0.68, p = 0.119).
+- **`fig5-us`:** the bipolar results, including 50 us at 0.8 mm (p = 0.0087), which the conclusion had left out.
+- **`fig6ad`:** the fold against each repetition rate.
+- **`fig7-bipolar-overshoot`:** all three parts of the criterion for each field.
+- **Data checks:** each monolayer file's description is now compared with its name for all 79 dishes. The finding cells read tiles, pixel size and voltage from every file, and the dataset descriptions from the archive.
+- **Critical finding:** its cell now shows the 31 to 67% change and compares the whole central region of the image.
 
-**Pole regions in groups of touching cells:**
-- All 9 recordings in 000448 turned out to be groups of 2 or more cells, so restricting to single cells wasn't possible.
-- Instead I added a variant to the helper (`facing_out`) that keeps only pole pixels facing no other cell along the field axis. It keeps 61 to 100% of pole pixels per file.
-- It changes nothing: pole ratio 0.92, charging amplitude still 23.2%, time constants 191 and 614 ns. The record's assumption and the question for the paper's authors now mention the groups.
+**Corrections**
+- The Summary sentences the verifier quoted are rewritten.
+- The `fig7-charging-time-constant` conclusion says the thin rim passes in only 2 of its 8 fits.
+- The `fig6cf-833khz-thirtyfold` code no longer returns a partial grade its criterion lacks.
+- `fig5-ns-symmetric-along-aa` and `fig6be-bipolar-khz-less-than-1hz` are marked `assumed: true`.
+- Finding 2 (`Fig1F`) goes from `major` to `minor`, as the verifier rated it. The critical rating stays, with the verifier's agreement recorded.
+- The four round 1 qualifiers, such as "(fragile)", are restored in the reasons.
+- Two of the questions to the paper's authors are extended.
 
-**Outputs the verifier could not find, now printed:**
-- conversion, offset, resolution and unit for every 000489 file;
-- series names and descriptions ("Channel1", 144 images in a 12 x 12 grid, "Fig2_25");
-- both dandiset descriptions, including FluoVolt's sensitivity of about 10% dF/F per 100 mV;
-- the darkest frame of each 000448 file;
-- the draft against the published versions of both dandisets;
-- channel ratio ranges, the per-field means for 25% and 100%, and the build-up as a percent of the first peak.
+**Small numerical shift.** Some strobe values differ in the last digit from the earlier run (for example p = 0.541 against 0.543), because the outlines of 4 of 48 cells differ slightly. Segmentation repeats exactly on this machine, so the likely cause is the different hardware, which I did not confirm. No outcome is affected, and the notebook says so.
 
-**Text corrected:**
-- The channel brightness ratio is now 1.28 to 6.54 (below 3 in 10 of 17 dishes), replacing "three to six times".
-- The two unipolar dishes analysed have YP0 of 236 and 292 a.u., not the day mean of 273.
-- Fig2_25_04 is dated 2021-07-26, and the metadata finding now notes that the two files sharing one YP image give different dates.
-- The reverse-trial lag is 74 frames in 8 cells and 75 in cell24.
-- The dark-frame finding now uses the printed counts: the darkest frame is the first in 10 of 18 files, and 5 files have frames below half their median.
-- The build-up is 7.8 to 10.1% for pulses 2 to 4, with pulse 5 separately at 6.1% (p = 0.089).
-- 25% and 100% pulses do not inhibit on average (110.0% and 118.1% of unipolar).
-
-**Differences from the report:**
-- The verifier counted 25% below 100% at 6 of 10 fields; the printed table gives 7, and I used 7.
-- The notebook header said the drafts were modified before publication. That was wrong: they were modified on 2023-06-20, after it, but hold the same assets. The header now says so.
-- The re-run showed that the two channels of the Fig1F sample image are the same image. I added this as a new finding.
-
-**Not done:**
-- The imaging-day confound (amplitudes imaged on different days) can't be separated with these dishes, so it stays disclosed only.
-- The Fig. 3 to 6 claims are listed under the wrong dandiset in the claims file. That is a matter of how the claims file and the registry's dataset list are set up, not a misreading of the paper, so I added no reader question and `questions/kim-2022.yaml` was not created.
-- Nothing was committed, as instructed.
-
-The round-2 review is recorded under `verifications` in `attempts/kim-2022-02.yaml`.
+**Not done.** I added no question for a reader, since the verifier found no new misreading. The existing question on the 425 data points is still open.
 
 ## End of run
 
-73 turns, 37 minutes, $3.65 at API prices, result: success.
+33 turns, 34 minutes, $3.12 at API prices, result: success.
