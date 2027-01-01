@@ -1,0 +1,778 @@
+# Claims for Kobayashi, Kable, Hsu & Jenkins (2022), PNAS, "Neural representations of others'
+# traits predict social decisions", on OpenNeuro ds004128.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2027-01-01,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record as served by PubMed Central (PMC9295729, JATS, flattened), main
+# text with Materials and Methods, and the SI Appendix PDF (Figures S1 and S2, Table S1). The
+# main figures were not supplied as images, so they were read from their legends only. The
+# reference list is not in the text, so references 42 and 94, which the Methods cite for the
+# distance formula and the covariance shrinkage, could not be identified from it.
+#
+# Code read: the "analysis code" folder of the OSF project the paper links (osf.io/qkrhm). It holds
+# one file, choicecorr_permutation.m (version 1, 2022-05-25, sha256 367e8992...d067), which makes
+# Figure 1C. There is no code for the fMRI analyses, for Figure S1, for the separate payoffs of
+# Figure S2, or for the second RSA. The project's data folder was not opened.
+#
+# The data the paper used. 43 people were scanned; 1 was removed for image artifacts and 10 for
+# motion (frame-wise or cumulative displacement above 2 mm or 2.5 degrees), leaving 32 (22 women, 10
+# men, 18 to 64 years, mean 27.5). 3T Siemens Trio; T1-weighted MPRAGE, 1 mm; EPI, 3 mm voxels, 0.15
+# mm gap, 32 oblique slices, TR 2 s, TE 30 ms; two runs of 80 trials. Each trial shows one of 20
+# recipients for 2.5 to 5.5 s (occupation, accountant, surgeon, lawyer, nurse, stay-at-home parent,
+# Olympic athlete, farmer; nationality, Japanese, Irish, British, Spanish, Greek; ethnicity, Jewish,
+# Arab; mental disability; elderly; drug addiction; homeless; welfare recipient; prison inmate), then
+# two allocations, then a choice by button within 5 s. Each recipient is seen once with each of eight
+# payoffs (self, recipient), each against $10/$10. Advantageous, (20, 5), (15, 9), (14, 6);
+# disadvantageous, (5, 20), (9, 15), (6, 14); equal, (5, 5), (15, 15). Each recipient comes four times
+# per run. After the scan participants rated each recipient's warmth and competence.
+#
+# Outside data. Every behavioural and fMRI analysis uses the warmth and competence ratings of an
+# independent online sample (n = 252, study 1b of the authors' earlier study, reference 8, named
+# in the SI as Jenkins et al., 2018), not those of the scanned participants. The code reads them
+# from a file "wc.txt" (columns Target, w_behav, c_behav), which is not in the code folder. Every
+# claim therefore has data with_inputs. The paper says that the raw data and code are on OSF and
+# the raw fMRI data on OpenNeuro; it does not say which of the two holds the choices.
+#
+# Behavioural method, called B below.
+#  - Choice frequency (code). For each recipient, the number of trials, pooled over participants
+#    and over the payoffs in question, in which the unequal allocation was chosen, divided by the
+#    number of those trials with a response. Trials without a response are left out.
+#  - Correlation. Pearson's r over the 20 recipients between that frequency and the independent
+#    rating (Results; code). Recipients are to be matched by name; the code relies on alphabetical
+#    order in both tables.
+#  - Test (Methods; code). 9,999 random permutations of the recipients; P = (count + 1) / 10,000.
+#    The difference between the two effects is r(warmth) minus r(competence), compared with the same
+#    difference under the same permutations.
+#  - Tail. The Methods do not name it. For the unequal trials the printed P values are one-tailed (r = -0.09
+#    with 20 recipients has P near 0.35 in one tail and 0.71 in two; 0.331 is printed), in the
+#    direction of a negative correlation. For the equal trials of Figure S2c and S2d the printed
+#    values do not settle the tail (see figs2c-equity-warmth-competence). The code counts permuted values at or above the observed one, which for
+#    a negative r gives 1 minus the printed P. The criteria use the tail the printed values imply,
+#    and the two-tailed P is shown as a variant.
+#  - Side. The Methods say the equal allocation was always on the left; the code takes the
+#    alternative from the log's left-hand columns (You_payoff_L) and counts a choice of "L" as
+#    choosing it. Choices are therefore to be read from the amounts, and the side the log uses
+#    is to be stated.
+#
+# Inconsistencies in the paper. The SI legend of Figure S2a gives one payoff as $20-$6; the Methods, the
+# code and the same legend's "20-5" give $20, $5. The r and P values printed for the 14-6
+# payoff (-.60, .004; -.09, .331; .004) are the same as those printed for all advantageous trials
+# together. The legend of Figure 2B leaves out the right premotor cortex, which the Results and Table
+# S1 include. The legend of Figure S2d has "right" for warmth and "left" for competence, against
+# the panel's axis labels.
+#
+# Claims of absence carry no expected value, as they are judged on the paper's test alone; the
+# reported r is in the criterion for comparison.
+schema_version: 2
+paper: doi:10.1073/pnas.2116944119
+claims:
+- id: figs1-ratings-consistent
+  statement: The scanned participants' average ratings of the 20 recipients' warmth and competence
+    are highly correlated with the ratings of the independent online sample (r = .943 for warmth
+    and .978 for competence).
+  source: SI Appendix, Figure S1 and its legend; cited in Results, Experimental Paradigm, paragraph 1
+  quote: >-
+    These two sets of ratings are highly correlated (warmth: Pearson's r = .943, competence: r = .978),
+    demonstrating the robustness of trait perceptions.
+  expected:
+  - quantity: Pearson's r over 20 recipients, warmth, scanned against independent ratings
+    value: 0.943
+    tolerance: 0.094
+  - quantity: Pearson's r over 20 recipients, competence, scanned against independent ratings
+    value: 0.978
+    tolerance: 0.098
+  criterion: Pearson's r over the 20 recipients between the average rating of the 32 scanned
+    participants and the independent sample's rating, for each dimension (Methods, Recipient
+    Identities; Figure S1 legend). Figure S1 plots both on a scale from -3 to 3. The
+    paper does not say whether the ratings were standardised after averaging, which leaves r
+    unchanged, or within each participant before averaging, which does not. The readings are (a) the
+    average of the raw ratings and (b) the average of each participant's z-scored ratings.
+    Reproduced when both values are within tolerance under one reading; partially reproduced when
+    only one dimension is.
+  data: with_inputs
+- id: fig1c-adv-warmth
+  statement: In advantageous inequity trials participants choose the unequal allocation less often
+    the warmer the recipient (r = -0.60, permutation P = 0.004).
+  source: Figure 1C, left; Results, Context-Dependent Effects of Others' Traits on Social Decisions,
+    paragraph 1
+  quote: In advantageous inequity trials, participants were less likely to choose the unequal
+    allocation (and more likely to choose the equal allocation) when the recipient's warmth was
+    higher (Pearson's r = −0.60; permutation P = 0.004)
+  statistics:
+  - test: permutation test of Pearson's r, 9,999 iterations
+    statistic: r = -0.60
+    p: 0.004
+    n: 20 recipients, choices of 32 participants
+  expected:
+  - quantity: Pearson's r, unequal choice frequency against warmth, advantageous trials
+    value: -0.60
+    tolerance: 0.06
+  criterion: Method B of the opening comment (Methods, Behavioral Data Analysis, paragraph 2, and
+    choicecorr_permutation.m), over the payoffs (20, 5), (15, 9) and (14, 6) together. Reproduced
+    when r is within tolerance and the one-tailed permutation P is below 0.05. Partially reproduced
+    when r is negative with P below 0.05 but outside the tolerance.
+  data: with_inputs
+- id: fig1c-adv-no-competence
+  statement: In advantageous inequity trials the choice of the unequal allocation is not
+    correlated with the recipient's competence (r = -0.09, P = 0.331).
+  source: Figure 1C, left; Results, Context-Dependent Effects of Others' Traits on Social Decisions,
+    paragraph 1
+  quote: Their choices about advantageous inequity were not correlated with competence ( r = −0.09;
+    P = 0.331)
+  statistics:
+  - test: permutation test of Pearson's r, 9,999 iterations
+    statistic: r = -0.09
+    p: 0.331
+    n: 20 recipients, choices of 32 participants
+  criterion: A claim of absence, judged on the paper's test, method B of the opening comment, over the
+    three advantageous payoffs together. Reproduced when the one-tailed permutation P (tail of
+    negative correlations) is 0.05 or more, not reproduced when it is below. The r is given
+    either way, beside the reported -0.09.
+  data: with_inputs
+- id: fig1c-adv-warmth-stronger
+  statement: In advantageous inequity trials the effect of warmth on choices is stronger than that
+    of competence (P = 0.004).
+  source: Results, Context-Dependent Effects of Others' Traits on Social Decisions, paragraph 1
+  quote: and the effect of warmth was stronger than that of competence ( P = 0.004)
+  statistics:
+  - test: permutation test of the difference between the two correlations, 9,999 iterations
+    p: 0.004
+    n: 20 recipients, choices of 32 participants
+  criterion: Method B of the opening comment. The difference r(warmth) minus r(competence) over the
+    three advantageous payoffs together is compared with the same difference under 9,999
+    permutations of the recipients (Methods, Behavioral Data Analysis, paragraph 2, and code).
+    Reproduced when the difference is negative and its one-tailed P (share of permuted differences
+    at or below it) is below 0.05.
+  data: with_inputs
+- id: fig1c-disadv-competence
+  statement: In disadvantageous inequity trials participants choose the unequal allocation less often
+    the more competent the recipient (r = -0.43, P = 0.040).
+  source: Figure 1C, right; Results, Context-Dependent Effects of Others' Traits on Social Decisions,
+    paragraph 1
+  quote: in disadvantageous inequity trials, participants were less likely to choose the unequal
+    allocation when the recipient's competence was higher ( r = −0.43; P = 0.040)
+  statistics:
+  - test: permutation test of Pearson's r, 9,999 iterations
+    statistic: r = -0.43
+    p: 0.04
+    n: 20 recipients, choices of 32 participants
+  expected:
+  - quantity: Pearson's r, unequal choice frequency against competence, disadvantageous trials
+    value: -0.43
+    tolerance: 0.043
+  criterion: Method B of the opening comment (Methods, Behavioral Data Analysis, paragraph 2, and
+    choicecorr_permutation.m), over the payoffs (5, 20), (9, 15) and (6, 14) together. Reproduced
+    when r is within tolerance and the one-tailed permutation P is below 0.05. Partially reproduced
+    when r is negative with P below 0.05 but outside the tolerance.
+  data: with_inputs
+- id: fig1c-disadv-no-warmth
+  statement: In disadvantageous inequity trials the choice of the unequal allocation is not
+    correlated with the recipient's warmth (r = -0.11, P = 0.307).
+  source: Figure 1C, right; Results, Context-Dependent Effects of Others' Traits on Social Decisions,
+    paragraph 1
+  quote: Their choices about disadvantageous inequity were not correlated with warmth ( r = −0.11; P =
+    0.307)
+  statistics:
+  - test: permutation test of Pearson's r, 9,999 iterations
+    statistic: r = -0.11
+    p: 0.307
+    n: 20 recipients, choices of 32 participants
+  criterion: A claim of absence, judged on the paper's test, method B of the opening comment, over the
+    three disadvantageous payoffs together. Reproduced when the one-tailed permutation P (tail of
+    negative correlations) is 0.05 or more, not reproduced when it is below. The r is given
+    either way, beside the reported -0.11.
+  data: with_inputs
+- id: fig1c-disadv-competence-stronger
+  statement: In disadvantageous inequity trials the effect of competence on choices is stronger than
+    that of warmth (P = 0.049).
+  source: Results, Context-Dependent Effects of Others' Traits on Social Decisions, paragraph 1
+  quote: and the effect of competence was stronger than that of warmth ( P = 0.049)
+  statistics:
+  - test: permutation test of the difference between the two correlations, 9,999 iterations
+    p: 0.049
+    n: 20 recipients, choices of 32 participants
+  criterion: Method B of the opening comment. The difference r(warmth) minus r(competence) over the
+    three disadvantageous payoffs together is compared with the same difference under 9,999
+    permutations of the recipients (Methods, Behavioral Data Analysis, paragraph 2, and code).
+    Reproduced when the difference is positive and its one-tailed P (share of permuted
+    differences at or above it, as the code counts) is below 0.05. The reported P is so close to
+    0.05 that the random permutations alone can move it across; the P is therefore also given for
+    several seeds, and the spread is stated.
+  data: with_inputs
+- id: figs2a-adv-warmth-by-payoff
+  statement: The negative correlation between warmth and the choice of the unequal allocation holds
+    for each of the three advantageous payoffs taken separately.
+  source: SI Appendix, Figure S2a, left, and its legend
+  quote: >-
+    participants were less likely to choose the unequal allocation as the recipient's warmth was
+    higher (left, 15-9: Pearson's r = −.68, permutation p = .001, 20-5: r = −.47, p = .021, 14-6: r =
+    −.60, p = .004)
+  statistics:
+  - about: payoff 15-9
+    test: permutation test of Pearson's r
+    statistic: r = -.68
+    p: 0.001
+    n: 20 recipients
+  - about: payoff 20-5
+    test: permutation test of Pearson's r
+    statistic: r = -.47
+    p: 0.021
+    n: 20 recipients
+  - about: payoff 14-6
+    test: permutation test of Pearson's r
+    statistic: r = -.60
+    p: 0.004
+    n: 20 recipients
+  expected:
+  - quantity: Pearson's r, unequal choice frequency against warmth, payoff 15-9
+    value: -0.68
+    tolerance: 0.068
+  - quantity: Pearson's r, unequal choice frequency against warmth, payoff 20-5
+    value: -0.47
+    tolerance: 0.047
+  - quantity: Pearson's r, unequal choice frequency against warmth, payoff 14-6
+    value: -0.60
+    tolerance: 0.06
+  criterion: Method B of the opening comment, applied to each payoff alone (Methods, Behavioral
+    Data Analysis, paragraph 2; Figure S2 legend). Reproduced when all three r are within
+    tolerance and each one-tailed P is below 0.05. Partially reproduced when all three are
+    negative and at least two have P below 0.05. The values printed for 14-6 are those printed for the
+    three payoffs together, so a mismatch for 14-6 alone is to be reported as such.
+  data: with_inputs
+- id: figs2a-adv-no-competence-by-payoff
+  statement: Competence is not correlated with the choice of the unequal allocation for any of the
+    three advantageous payoffs taken separately.
+  source: SI Appendix, Figure S2a, right, and its legend
+  quote: >-
+    irrespective of the recipient’s competence (right, 15-9: r = −.12, p = .285, 20-5: r = −.06, p =
+    .386, 14-6: r = −.09, p = .331)
+  statistics:
+  - about: payoff 15-9
+    test: permutation test of Pearson's r
+    statistic: r = -.12
+    p: 0.285
+    n: 20 recipients
+  - about: payoff 20-5
+    test: permutation test of Pearson's r
+    statistic: r = -.06
+    p: 0.386
+    n: 20 recipients
+  - about: payoff 14-6
+    test: permutation test of Pearson's r
+    statistic: r = -.09
+    p: 0.331
+    n: 20 recipients
+  criterion: A claim of absence, judged on the paper's test, method B of the opening comment, for each
+    payoff alone. Reproduced when the one-tailed P (tail of negative correlations) is 0.05 or more
+    for all three payoffs, not reproduced when it is below 0.05 for any. The r values are given
+    either way, beside the reported -.12, -.06 and -.09.
+  data: with_inputs
+- id: figs2a-adv-warmth-stronger-by-payoff
+  statement: The effect of warmth is stronger than that of competence for each of the three
+    advantageous payoffs taken separately.
+  source: SI Appendix, legend of Figure S2a
+  quote: >-
+    and the effect of warmth was stronger than competence (15-9: p = .001, 20-5: p = .017, 14-6: p = .004)
+  statistics:
+  - about: payoff 15-9
+    test: permutation test of the difference between the two correlations
+    p: 0.001
+    n: 20 recipients
+  - about: payoff 20-5
+    test: permutation test of the difference between the two correlations
+    p: 0.017
+    n: 20 recipients
+  - about: payoff 14-6
+    test: permutation test of the difference between the two correlations
+    p: 0.004
+    n: 20 recipients
+  criterion: As fig1c-adv-warmth-stronger, for each payoff alone. Reproduced when the difference
+    r(warmth) minus r(competence) is negative with one-tailed P below 0.05 for all three
+    payoffs; partially reproduced when that holds for two.
+  data: with_inputs
+- id: figs2b-disadv-competence-by-payoff
+  statement: The negative correlation between competence and the choice of the unequal allocation is
+    significant for the disadvantageous payoffs 6-14 and 5-20 and not for 9-15.
+  source: SI Appendix, Figure S2b, right, and its legend
+  quote: >-
+    Consistent patterns were observed across these payoff conditions, except that the competence effect
+    did not reach statistical significance in 9-15; participants were less likely to choose the
+    unequal allocation as the recipient's competence was higher (right, 9-15: r = −.28, p = .125,
+    6-14: r = −.44, p = .036, 5-20: r = −.52, p = .018)
+  statistics:
+  - about: payoff 9-15
+    test: permutation test of Pearson's r
+    statistic: r = -.28
+    p: 0.125
+    n: 20 recipients
+  - about: payoff 6-14
+    test: permutation test of Pearson's r
+    statistic: r = -.44
+    p: 0.036
+    n: 20 recipients
+  - about: payoff 5-20
+    test: permutation test of Pearson's r
+    statistic: r = -.52
+    p: 0.018
+    n: 20 recipients
+  expected:
+  - quantity: Pearson's r, unequal choice frequency against competence, payoff 9-15
+    value: -0.28
+    tolerance: 0.028
+  - quantity: Pearson's r, unequal choice frequency against competence, payoff 6-14
+    value: -0.44
+    tolerance: 0.044
+  - quantity: Pearson's r, unequal choice frequency against competence, payoff 5-20
+    value: -0.52
+    tolerance: 0.052
+  criterion: Method B of the opening comment, applied to each payoff alone (Methods, Behavioral
+    Data Analysis, paragraph 2; Figure S2 legend). Reproduced when all three r are within
+    tolerance, the one-tailed P is below 0.05 for 6-14 and 5-20, and it is 0.05 or more for 9-15.
+    Partially reproduced when all three r are negative and P is below 0.05 for 6-14 and 5-20, but
+    the other conditions are not all met.
+  data: with_inputs
+- id: figs2b-disadv-no-warmth-by-payoff
+  statement: Warmth is not correlated with the choice of the unequal allocation for any of the three
+    disadvantageous payoffs taken separately.
+  source: SI Appendix, Figure S2b, left, and its legend
+  quote: >-
+    irrespective of the recipient’s warmth (left, 9-15: r = −.04, p = .417, 6-14: r = −.12, p = .287,
+    5-20: r = −.14, p = .265)
+  statistics:
+  - about: payoff 9-15
+    test: permutation test of Pearson's r
+    statistic: r = -.04
+    p: 0.417
+    n: 20 recipients
+  - about: payoff 6-14
+    test: permutation test of Pearson's r
+    statistic: r = -.12
+    p: 0.287
+    n: 20 recipients
+  - about: payoff 5-20
+    test: permutation test of Pearson's r
+    statistic: r = -.14
+    p: 0.265
+    n: 20 recipients
+  criterion: A claim of absence, judged on the paper's test, method B of the opening comment, for each
+    payoff alone. Reproduced when the one-tailed P (tail of negative correlations) is 0.05 or more
+    for all three payoffs, not reproduced when it is below 0.05 for any. The r values are given
+    either way, beside the reported -.04, -.12 and -.14.
+  data: with_inputs
+- id: figs2b-disadv-competence-stronger-by-payoff
+  statement: The effect of competence is stronger than that of warmth for the three disadvantageous
+    payoffs taken separately, as the legend words it, though its P values are below 0.05 only for
+    5-20.
+  source: SI Appendix, legend of Figure S2b
+  quote: >-
+    and the effect of competence was stronger than warmth (9-15: p = .120, 6-14: p = .054, 5-20: p = .024)
+  statistics:
+  - about: payoff 9-15
+    test: permutation test of the difference between the two correlations
+    p: 0.12
+    n: 20 recipients
+  - about: payoff 6-14
+    test: permutation test of the difference between the two correlations
+    p: 0.054
+    n: 20 recipients
+  - about: payoff 5-20
+    test: permutation test of the difference between the two correlations
+    p: 0.024
+    n: 20 recipients
+  criterion: As fig1c-disadv-competence-stronger, for each payoff alone. The legend's words and its P
+    values do not agree at the 0.05 level, so the claim is held to what the values support.
+    Reproduced when r(competence) is more negative than r(warmth) for all three payoffs and the
+    one-tailed P of the difference is below 0.05 for 5-20. Partially reproduced when only one of
+    these two conditions holds. All three P values are given beside the reported ones.
+  data: with_inputs
+- id: figs2c-equity-warmth-competence
+  statement: In trials with two equal allocations participants choose the one with the higher payoff more
+    often the warmer (r = .57, p = .009) and the more competent (r = .51, p = .022) the recipient.
+  source: SI Appendix, Figure S2c and its legend
+  quote: participants chose the option with higher payoffs more often when the recipient's warmth was
+    higher (r = .57, p = .009), and also when their competence was higher (r = .51, p = .022)
+  statistics:
+  - about: warmth
+    test: permutation test of Pearson's r
+    statistic: r = .57
+    p: 0.009
+    n: 20 recipients
+  - about: competence
+    test: permutation test of Pearson's r
+    statistic: r = .51
+    p: 0.022
+    n: 20 recipients
+  expected:
+  - quantity: Pearson's r, larger payoff choice frequency against warmth, equal allocation trials
+    value: 0.57
+    tolerance: 0.057
+  - quantity: Pearson's r, larger payoff choice frequency against competence, equal allocation trials
+    value: 0.51
+    tolerance: 0.051
+  criterion: Method B of the opening comment, with the frequency of choosing the larger payoff
+    ($10/$10 over $5/$5, and $15/$15 over $10/$10), over both payoffs together (Figure S2c legend).
+    The code stops at the frequency of choosing the option that is not $10/$10 for these trials and
+    does not test it, so the legend's measure is followed. The tail is not stated; the readings are
+    (a) one-tailed toward a positive correlation, as the code counts (permuted r at or above the
+    observed), and (b) two-tailed. The printed P values do not settle it. Student's t with 18
+    degrees of freedom gives .009 and .022 in two tails for these r, as printed, but the
+    permutation P can differ from it when the frequencies are skewed. Reproduced when both r are within tolerance and both P are
+    below 0.05. Partially reproduced when both r are positive with P below 0.05 but one or both are
+    outside the tolerance, or when only one of the two correlations meets both conditions.
+  data: with_inputs
+- id: figs2c-equity-no-difference
+  statement: In trials with two equal allocations the effects of warmth and competence do not differ
+    significantly (p = .362).
+  source: SI Appendix, legend of Figure S2c
+  quote: The effects of warmth and competence did not differ significantly (p = .362).
+  statistics:
+  - test: permutation test of the difference between the two correlations
+    p: 0.362
+    n: 20 recipients
+  criterion: A claim of absence, judged on the paper's permutation test of r(warmth) minus r(competence)
+    (method B of the opening comment), with the measure of figs2c-equity-warmth-competence.
+    Reproduced when P is 0.05 or more, with P the share of permuted differences at or above the
+    observed one, as the code counts; not reproduced when it is below. The two-tailed P is shown as
+    a variant, and the difference is given either way (reported r values .57 and .51).
+  data: with_inputs
+- id: figs2d-equity-by-payoff
+  statement: The larger payoff is chosen more often with higher warmth and with higher competence in
+    each of the two kinds of equal allocation trial, $5/$5 and $15/$15.
+  source: SI Appendix, Figure S2d and its legend
+  quote: >-
+    Consistent behavioral patterns were observed across both payoff conditions in the equity trials; the
+    larger payoff frequency increased with warmth (right, 5-5: r = .63, p = .006, 15-15: r = .49, p =
+    .022) and competence (left, 5-5: r = .52, p = .020, 15-15: r = .46, p = .033)
+  statistics:
+  - about: warmth, payoff 5-5
+    test: permutation test of Pearson's r
+    statistic: r = .63
+    p: 0.006
+    n: 20 recipients
+  - about: warmth, payoff 15-15
+    test: permutation test of Pearson's r
+    statistic: r = .49
+    p: 0.022
+    n: 20 recipients
+  - about: competence, payoff 5-5
+    test: permutation test of Pearson's r
+    statistic: r = .52
+    p: 0.02
+    n: 20 recipients
+  - about: competence, payoff 15-15
+    test: permutation test of Pearson's r
+    statistic: r = .46
+    p: 0.033
+    n: 20 recipients
+  expected:
+  - quantity: Pearson's r, larger payoff choice frequency against warmth, payoff 5-5
+    value: 0.63
+    tolerance: 0.063
+  - quantity: Pearson's r, larger payoff choice frequency against warmth, payoff 15-15
+    value: 0.49
+    tolerance: 0.049
+  - quantity: Pearson's r, larger payoff choice frequency against competence, payoff 5-5
+    value: 0.52
+    tolerance: 0.052
+  - quantity: Pearson's r, larger payoff choice frequency against competence, payoff 15-15
+    value: 0.46
+    tolerance: 0.046
+  criterion: As figs2c-equity-warmth-competence, for each payoff alone, with the same two readings of
+    the tail. Reproduced when all four r are within tolerance and have P below 0.05. Partially
+    reproduced when all four are positive and at least two have P below 0.05.
+  data: with_inputs
+- id: figs2d-equity-no-difference-by-payoff
+  statement: The effects of warmth and competence on choosing the larger payoff are comparable in each
+    of the two kinds of equal allocation trial.
+  source: SI Appendix, legend of Figure S2d
+  quote: >-
+    and their effects were comparable (5-5: p = .287, 15-15: p = .440)
+  statistics:
+  - about: payoff 5-5
+    test: permutation test of the difference between the two correlations
+    p: 0.287
+    n: 20 recipients
+  - about: payoff 15-15
+    test: permutation test of the difference between the two correlations
+    p: 0.44
+    n: 20 recipients
+  criterion: A claim of absence, judged as figs2c-equity-no-difference for each payoff alone.
+    Reproduced when P is 0.05 or more for both payoffs, not reproduced when it is below 0.05 for
+    either. The differences are given either way.
+  data: with_inputs
+- id: fig2b-ofc-trait
+  statement: The dissimilarity of response patterns to the recipients in the left lateral orbitofrontal
+    cortex (OFC) follows their dissimilarity in warmth and competence, in a whole-brain searchlight
+    analysis.
+  source: Figure 2B; Results, Neural Representations of Others' Traits, paragraph 2; SI Appendix, Table S1
+  quote: Our RSA revealed that recipients’ warmth and competence are represented in the left lateral
+    OFC, which has long been associated with inference-based decision-making (whole-brain family-wise
+    error [FWE]–corrected threshold-free cluster enhancement [TFCE] P < 0.05)
+  statistics:
+  - test: permutation test (FSL randomise, 4,999 iterations), threshold-free cluster enhancement
+    p: 0.05
+    p_relation: "<"
+    corrected: whole-brain family-wise error
+    n: 32 participants
+  criterion: |
+    Method R, from Methods, "MRI data analysis: trait perception", paragraphs 2 to 5.
+    Trait RDM. Each rating is z-scored over the 20 recipients, and the RDM is the Euclidean distance
+    between each of the 190 pairs in the plane of warmth and competence.
+    GLM (SPM12). Motion correction only, native space, each run. One boxcar regressor per recipient,
+    from the onset of the recipient to the onset of the payoffs; button presses; both convolved
+    with the canonical response and its temporal derivative; six motion regressors; 128 s
+    high-pass filter; AR(1).
+    Neural RDM. At every gray-matter voxel, the Mahalanobis distance cross-validated over the two
+    runs, from the recipients' coefficients in the gray-matter voxels within 10 mm, whitened with
+    the shrunk covariance of the GLM residuals.
+    Map. Spearman correlation of trait and neural RDMs with the character-count RDM partialled out,
+    Fisher-transformed, normalised to MNI through the T1 image, smoothed at 8 mm FWHM.
+    Group. FSL randomise on the 32 maps, TFCE, 4,999 iterations. With one map per participant this
+    is the one-sample test by sign flipping. The direction tested is a positive correlation
+    (all T in Table S1 are positive). The Methods call the test "cluster-level" and give its
+    threshold as a whole-brain FWE-corrected TFCE P; the TFCE P is the one used here, with no
+    cluster-forming threshold, as none is given.
+    Outcome. Reproduced when voxels with whole-brain FWE-corrected P below 0.05 are found in the left
+    lateral OFC, not reproduced when none is. How near to the printed peak (-26, 24, -22) a cluster
+    must lie is not in the paper, as it names no atlas. The readings are (a) the printed peak lies
+    in a significant cluster and (b) a significant voxel lies within 10 mm of it, the searchlight's
+    radius. The smallest corrected P within 10 mm of the peak is given either way.
+    Open details that could change the outcome, with the readings the text allows. The first of each
+    is the main reading, and the others are run one at a time from it.
+    (1) Character count, either the whole line shown ("Occupation: Nurse"), as the Methods speak of
+    the recipient presentation on the screen, or the group's name alone. Its RDM is taken as
+    the absolute difference in count, the one-dimensional form of the paper's Euclidean distance.
+    (2) Residual covariance, either pooled over the two runs or from the training run alone. The
+    shrinkage follows reference 94, whose title the supplied text lacks; the target and the
+    shrinkage weight are open.
+    (3) Gray matter and the group mask, whose definitions are not given. Either voxels where gray
+    matter is the most probable tissue in the SPM12 segmentation of the T1 image, or gray-matter
+    probability above a fixed threshold, to be stated; the group mask is either the voxels
+    covered in all participants or a template's gray matter.
+    (4) Coefficients, either the canonical regressor's alone or with the temporal derivative's.
+    Standard choices that are not in the paper, to be stated as such, are randomise's default TFCE
+    settings, no variance smoothing, and 2 mm voxels after normalisation (the SPM12 default; the
+    even coordinates of Table S1 fit it).
+  data: with_inputs
+- id: fig2b-mentalizing-trait
+  statement: Recipients' traits are also represented in two regions associated with mentalizing, the
+    right temporoparietal junction (TPJ) and the left superior temporal sulcus (STS).
+  source: Figure 2B; Results, Neural Representations of Others' Traits, paragraph 2; SI Appendix, Table S1
+  quote: In addition to the OFC, traits are also represented in several other regions, including those
+    associated with mentalizing, such as the right TPJ, left STS
+  statistics:
+  - test: permutation test (FSL randomise, 4,999 iterations), threshold-free cluster enhancement
+    p: 0.05
+    p_relation: "<"
+    corrected: whole-brain family-wise error
+    n: 32 participants
+  criterion: Method R and its readings, as in fig2b-ofc-trait, with the printed peaks of Table S1
+    for the right TPJ (56, -56, 18) and the left STS (-56, -14, -14). Reproduced when both regions
+    have voxels with whole-brain FWE-corrected P below 0.05, found as fig2b-ofc-trait says;
+    partially reproduced when one has; not reproduced when neither has.
+  data: with_inputs
+- id: fig2b-frontal-trait
+  statement: Recipients' traits are also represented in the left inferior frontal gyrus (IFG), the left
+    superior frontal gyrus (SFG) and the right premotor cortex (PMC).
+  source: Results, Neural Representations of Others' Traits, paragraph 2; Figure 2B (IFG and SFG); SI
+    Appendix, Table S1
+  quote: traits are also represented in several other regions ... left inferior frontal gyrus, left superior
+    frontal gyrus, and right premotor cortex
+  statistics:
+  - test: permutation test (FSL randomise, 4,999 iterations), threshold-free cluster enhancement
+    p: 0.05
+    p_relation: "<"
+    corrected: whole-brain family-wise error
+    n: 32 participants
+  criterion: Method R and its readings, as in fig2b-ofc-trait, with the printed peaks of Table S1
+    for the left IFG (-48, 30, 12), left SFG (-24, 54, 26) and right PMC (42, 6, 36). Reproduced
+    when all three regions have voxels with whole-brain FWE-corrected P below 0.05, found as
+    fig2b-ofc-trait says; partially reproduced when one or two have; not reproduced when none has.
+  data: with_inputs
+- id: tables1-peaks
+  statement: The six trait regions range from 518 voxels (right TPJ) to 36 voxels (right PMC), with peak T
+    values from 4.25 to 4.71.
+  source: SI Appendix, Table S1
+  inferred: Numbers from Table S1 (region, voxels, T and peak coordinates); no sentence of the paper
+    states them.
+  expected:
+  - quantity: peak T, right TPJ
+    value: 4.71
+    tolerance: 0.47
+  - quantity: peak T, left IFG
+    value: 4.30
+    tolerance: 0.43
+  - quantity: peak T, left OFC
+    value: 4.64
+    tolerance: 0.46
+  - quantity: peak T, left SFG
+    value: 4.25
+    tolerance: 0.43
+  - quantity: peak T, left STS
+    value: 4.52
+    tolerance: 0.45
+  - quantity: peak T, right PMC
+    value: 4.47
+    tolerance: 0.45
+  - quantity: cluster size, right TPJ
+    value: 518
+    tolerance: 51.8
+    unit: voxels
+  - quantity: cluster size, left IFG
+    value: 371
+    tolerance: 37.1
+    unit: voxels
+  - quantity: cluster size, left OFC
+    value: 143
+    tolerance: 14.3
+    unit: voxels
+  - quantity: cluster size, left SFG
+    value: 110
+    tolerance: 11
+    unit: voxels
+  - quantity: cluster size, left STS
+    value: 48
+    tolerance: 4.8
+    unit: voxels
+  - quantity: cluster size, right PMC
+    value: 36
+    tolerance: 3.6
+    unit: voxels
+  criterion: Method R and its readings, as in fig2b-ofc-trait. T is the one-sample T of the 32
+    participants' maps, and size the number of connected voxels with whole-brain FWE-corrected P below
+    0.05. The voxel size of the normalised maps is not given; 2 mm is assumed, as in method R. The
+    table does not say whether T is the largest in the cluster or the T at the TFCE maximum, and
+    both readings are shown. Each cluster is matched to the printed peak as in fig2b-ofc-trait.
+    Reproduced when all twelve values are within tolerance; partially reproduced when all six
+    clusters are found and at least four of the six T values are within tolerance; not reproduced
+    otherwise.
+  data: with_inputs
+  depends_on:
+  - fig2b-ofc-trait
+  - fig2b-mentalizing-trait
+  - fig2b-frontal-trait
+- id: disc-no-mpfc-trait
+  statement: No trait representation is observed in the medial prefrontal cortex at the whole-brain
+    threshold.
+  source: Discussion, paragraph 7 (beginning "Future research could also elucidate")
+  quote: trait representation was not observed in the medial prefrontal cortex in this study, at least at
+    a standard statistical threshold for whole-brain analysis
+  criterion: A claim of absence, judged on the paper's test, method R as in fig2b-ofc-trait in its main
+    reading. Reproduced when no voxel of the medial prefrontal cortex has whole-brain FWE-corrected P below
+    0.05, not reproduced when any has. The paper does not bound the region. The readings are (a) the
+    frontal medial cortex and (b) that with the paracingulate gyrus, both as labelled by the
+    Harvard-Oxford atlas, which comes with the FSL software the paper uses; the paper names no atlas,
+    so the use of this one is an assumption. Region (b) contains (a), so the two can differ only
+    when a significant voxel lies in the paracingulate gyrus alone; the outcome then rests on the
+    choice of region, and is marked so. The smallest corrected P and the largest T in the region are
+    given either way.
+  data: with_inputs
+- id: disc-no-hippocampus-trait
+  statement: No evidence of trait representations is found in the hippocampus.
+  source: Discussion, paragraph 6 (beginning "Our findings raise a number of exciting questions")
+  quote: we did not find evidence of trait representations in the hippocampus
+  criterion: A claim of absence, judged on the paper's test, method R as in fig2b-ofc-trait in its main
+    reading. The paper reports no test of the hippocampus of its own, so the whole-brain test is the
+    one it rests on. Reproduced when no voxel of the left or right hippocampus has whole-brain
+    FWE-corrected P below 0.05, not reproduced when any has. The paper does not bound the region; the
+    Harvard-Oxford subcortical label, which comes with FSL, is used as an assumption. The smallest
+    corrected P and the largest T in the region are given either way.
+  data: with_inputs
+- id: fig3b-ofc-predicts-choice
+  statement: The dissimilarity of response patterns in the left lateral OFC is correlated with the
+    dissimilarity of each participant's own choices toward the recipients, beyond what randomly
+    paired participants give (P = 0.011, corrected across regions).
+  source: Figure 3B; Results, Linking Neural Trait Representations to Choice Behavior, paragraph 2
+  quote: This analysis revealed that only responses in the lateral OFC predicted individual allocation
+    choices above what would be expected by chance (for FWE-corrected across the regions of interest
+    [ROIs], P = 0.011
+  statistics:
+  - test: permutation test pairing choice and neural RDMs of different participants, 4,999 iterations
+    p: 0.011
+    corrected: family-wise error across the six regions, by the largest mean correlation in each
+      iteration
+    n: 32 participants
+  criterion: |
+    Method C, from Methods, "MRI data analysis: correlation with individual choices", paragraphs 2 to 4.
+    Choice RDM. For each participant, the Euclidean distance between recipients in the plane of the
+    frequency of choosing the unequal allocation in the three advantageous trials and in the three
+    disadvantageous trials.
+    Regions. The six clusters of the first RSA (whole-brain FWE-corrected TFCE P below 0.05), as
+    binary masks in MNI space brought to each participant's native space with SPM12.
+    Measure. The z-transformed Spearman correlation of the choice RDM with the neural RDM of method R
+    (fig2b-ofc-trait) at each voxel, averaged over the voxels of the native mask, then over
+    participants.
+    Test. 4,999 iterations that pair each choice RDM with the neural RDMs of a different participant.
+    The null distribution is the largest of the six regions' means in each iteration, so the test
+    is one-tailed toward positive correlations. P = (count + 1) / (iterations + 1), as in the
+    paper's behavioural code; the Methods do not give the formula.
+    Outcome. Reproduced when the corrected P for the OFC is below 0.05. The mean correlation is
+    given; the paper prints it only in the figure.
+    Open details that could change the outcome, with the readings the text allows. The first of each
+    is the main reading, and the others are run one at a time from it.
+    (1) Character count, either not partialled out, as the Methods mention it only for the trait
+    analysis, or partialled out as there.
+    (2) Random pairing, either no participant paired with their own data ("from different
+    participants") or any permutation of the participants.
+    (3) Trials without a response, left out of the participant's frequency, as the code does for
+    the group, or counted as not choosing the unequal allocation. The Methods say that the
+    frequency is 0, 1/3, 2/3 or 1, which assumes three responses.
+    (4) A participant whose choices are the same for all recipients has no defined correlation; the
+    paper does not say whether there was one. Either left out or given a correlation of zero.
+    (5) Masks, the clusters found here or, when a cluster is not found here, none. The paper defines
+    its masks only from its own map, which it does not deposit in the code folder. Without an OFC
+    cluster the test cannot be run as the paper has it, and a region drawn around the printed
+    peak is a variant only.
+  data: with_inputs
+  depends_on:
+  - fig2b-ofc-trait
+  - fig2b-mentalizing-trait
+  - fig2b-frontal-trait
+- id: fig3b-other-regions-no-choice
+  statement: In none of the other five trait regions (right TPJ, left STS, left IFG, left SFG, right PMC)
+    is the neural RDM significantly related to the individual choices (P > 0.50).
+  source: Figure 3B; Results, Linking Neural Trait Representations to Choice Behavior, paragraph 2
+  quote: No other region exhibited a significant relationship with choices ( P > 0.50)
+  statistics:
+  - test: permutation test pairing choice and neural RDMs of different participants, 4,999 iterations
+    p: 0.5
+    p_relation: ">"
+    corrected: family-wise error across the six regions, by the largest mean correlation in each
+      iteration
+    n: 32 participants
+  criterion: A claim of absence, judged on the paper's test, method C as in fig3b-ofc-predicts-choice in
+    its main reading, with the same null distribution of the largest mean over the regions.
+    Reproduced when the corrected P is 0.05 or more in all five regions, not reproduced when it is
+    below 0.05 in any. Each region's mean correlation and corrected P are given either way, and
+    whether each P is above 0.50 as reported. A region without a cluster here cannot be tested and is
+    named.
+  data: with_inputs
+  depends_on:
+  - fig2b-ofc-trait
+  - fig2b-mentalizing-trait
+  - fig2b-frontal-trait
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the SI Appendix PDF and choicecorr_permutation.m (same sha256 as in the
+    opening comment). The quotes and P values the checker does not find in the main text are all from
+    the SI legends, which the supplied .txt does not hold; each was confirmed by reading the PDF.
+  - Opening comment, Tail, it said that all printed P values are one-tailed; that is shown only for the
+    unequal trials, so it is now limited to them.
+  - figs2c-equity-warmth-competence (and figs2d-equity-by-payoff, which follows it), the criterion did
+    not say that the printed P values .009 and .022 equal the two-tailed t-test values for the printed
+    r; added, with the reason it does not settle the tail. The two readings are unchanged.
+  - fig2b-ofc-trait, Method R, the Methods' words "cluster-level permutation test" were left out; added,
+    with the TFCE P the Methods give as the one that decides.
+  - disc-no-mpfc-trait, the criterion did not say what follows when its two regions disagree; added.
+  - Not settled, fig2b-ofc-trait, the paper does not give the character count's distance, the
+    covariance shrinkage, the gray-matter and group masks, or how near a cluster must lie to a
+    printed peak. The 10 mm limit and the absolute difference are assumptions, named as such.
+  - Not settled, disc-no-mpfc-trait and disc-no-hippocampus-trait, the paper does not bound either
+    region and names no atlas; the Harvard-Oxford labels are an assumption.
+  - Not settled, figs2a-adv-warmth-by-payoff, figs2a-adv-no-competence-by-payoff and
+    figs2a-adv-warmth-stronger-by-payoff, the values printed for 14-6 are those printed for the three
+    payoffs together, which may be a copying error in the paper; the expected value stays as printed.
