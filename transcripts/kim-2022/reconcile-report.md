@@ -1,33 +1,49 @@
-I've added the reconciliation block to `attempts/kim-2022-02.yaml`, along with two findings marked `found: on_prompt` and a new notebook, `entries/kim-2022/earlier_findings.ipynb`, which is listed in `entry.yaml`. Both notebooks ran cleanly, `reproduce_kim_2022.ipynb` in 514 s and `earlier_findings.ipynb` in 169 s. Locking left the pins unchanged. `python tools/entry.py check entries/kim-2022` still reports 3 errors (see point 5); they were there before I started. Nothing is committed.
+The reconciliation of `kim-2022-03` with `kim-2022-02` is written. `tools/entry.py check` gives 0 errors, and both notebooks passed a clean run (492 s and 80 s). The blind attempt's outcomes, notes, original findings, claims file and notebook are unchanged. Nothing is committed.
 
-**1. Blind: yes (`blind: true`).** The audit flagged one line, `transcripts/kim-2022/author.md:1988`. It is the author writing its own record, `kim-2022-02`, so it shows nothing from the earlier attempt.
+## 1. Was the author blind?
 
-**2. Earlier findings**
+Yes, `blind: true`. The audit found only the instructions, repository links and one directory listing. That listing showed `summaries/kim-2022-01.md` and `summaries/kim-2022-02.md`, which the author reported and says it did not open. I found no command in the transcripts that opens them.
 
-| Earlier finding | Kind | Status | Now |
+## 2. Earlier findings
+
+All 13 are still present; the dataset versions both attempts used are the same.
+
+| Earlier | Now | Note |
+|---|---|---|
+| 1 | 8 | Fig. 1E thermometry is still missing. The Fig. 3 to 6 dishes are in 000548, 000549 and 000550, now listed for the paper. |
+| 2 | 12 | The paper's cells are still not marked. The new attempt counts 28 and 20 cells in the 9 recordings, so the earlier shortfall (5 and 4 cells) is not supported. |
+| 3 | 1 | Same duplicated image. The new attempt shows it belongs to `Fig2-25-04`. |
+| 4 | 2 | Same. |
+| 5 | 7 | Pixel size and polarity are reported; missing electrode and ROI positions are not restated. |
+| 6 | 11 | The rest of the earlier finding was checked and is still there. |
+| 7 | 12 | Same. |
+| 8 | 12 | Same. |
+| 9 | 18 (`on_prompt`) | All 18 strobe recordings hold unlit frames, 40 in all. |
+| 10 | 13 | The t-test part is in 16. |
+| 11 | 15 | Same. |
+| 12 | 10 | Same. |
+| 13 | 19 (`on_prompt`) | The selection of dishes is still undocumented. With the right image for dish 03, the 100% dishes no longer exceed the unipolar ones overall (largest mean 760 against 826). |
+
+## 3. New findings
+
+3, 4, 5, 6, 9, 14, 16 and 17. Finding 16 is partly new: its t-test question was in earlier finding 10.
+
+## 4. Outcomes that changed
+
+| Claim | Earlier → now | Cause | Why |
 |---|---|---|---|
-| 1 | data_missing (no Figs. 3–6 or Fig. 1E data; nothing points to 000548–000550) | still_present | 1 |
-| 2 | Same YP image in sub-Fig2-0-03 and sub-Fig2-25-04 | still_present | 3 |
-| 3 | Both channels of sub-Fig1F are the same image | still_present | 4 |
-| 4 | ImageSeries of shape (22323, 22323, 2), 2 Hz, unit n.a. | still_present (checked in the new notebook, added as on_prompt) | 12 |
-| 5 | No pixel size, electrode positions, ROI or field | still_present | 5 |
-| 6 | Description says 144 images of a six-well plate | still_present | 6 |
-| 7 | Dish numbers up to 18 with no selection described; 100% dishes take up more than unipolar | still_present (checked in the new notebook, added as on_prompt) | 13 |
-| 8 | Questions for the authors | still_present (2 of the 5 questions asked again) | 10 |
+| `fig2a-uptake-rises-with-field` | reproduced → partially | `data_used` (high) | The earlier attempt left out the valid dish `Fig2-25-04`. With it the 25% group fails under both codes, which supports partially reproduced. |
+| `fig2b-exponential-same-slope` | partially → not | `label` (high) | Both find 3 of 5 amplitudes and no slope difference. The criterion names no outcome for this case. |
+| `fig2c-inhibition-flat-above-8-7` | reproduced → not | `data_used` (medium) | p for 100% pulses goes from 0.78 to 0.041. It takes both the added dish 03 and the measurement differences to cross 0.05, so it is a close call. |
+| `fig2c-weaker-at-6-7` | partially → reproduced | `label` (high) | The new attempt pools every value, as the criterion says; the earlier one tested by dish. Each would get the other's outcome under the other's rule. |
+| 12 claims on Figs. 3 to 6 | blocked → tested | `data_used` (high) | The three added datasets hold these dishes. |
 
-For finding 7, the 100% dishes still take up more YP than the unipolar ones: largest mean 750.5 against 650.8 a.u. with this entry's ROI. The earlier attempt measured 761.0 against 571.1.
+- **Supported outcomes:** Of the 12, I set `supports` for only three. They are `fig3-uptake-linear-in-pulse-number` and `fig4ac-ns-bipolar-20-25pct` (not reproduced), and `fig6cf-cancellation-stronger-at-high-field` (reproduced). The others are close calls, rest on one to three dishes, or depend on an open choice.
+- **Not in a notebook:** The Fig. 2 diagnoses for `fig2a` and `fig2c-inhibition-flat` use a scratch check that ran both attempts' code on both sets of dishes. It reproduced both attempts' recorded numbers. The record says it is not in the notebooks.
 
-**3. New findings in `kim-2022-02`:** 2, 7, 8, 9 and 11. All are about 000448, which the earlier attempt did not use.
+## 5. Protocol points that did not fit
 
-**4. Outcomes that changed**
-- **fig2a-uptake-rises-with-field** (was partially_reproduced, now reproduced): the claims file now judges the unpaired test only. On top of that, the method differs in the footprint disc (0.2 mm against 0.5 mm), the 25% group (2 dishes against 3) and the field scaling. The paired test passes for 3 of 5 amplitudes in both attempts.
-- **fig2b-exponential-same-slope** (was not_reproduced, now partially_reproduced): the claims file now fixes one reading where it used to run 12. The two attempts also label "slopes agree but the exponential fits only 3 of 5" differently.
-- **fig2c-inhibition-flat-above-8-7** (was not_reproduced, now reproduced): a difference in method. The high-field ROI differs, and the smaller footprint discs raise the unipolar mean at 1.8 mm (87.9 against 47.7 a.u.).
-- **fig2c-weaker-at-6-7** (was blocked, now partially_reproduced): a difference in method. The unipolar mean at about 6.7 kV/cm is 19 a.u. now against -8.6 a.u. earlier, and the earlier attempt's own background rule blocked it.
-- **fig7-charging-time-constant, fig7-bipolar-overshoot, fig7-summation-without-buildup** (were blocked): a change in the protocol. Under pilot-14, 000448 counts as one of the paper's datasets, so the blind attempt used it.
-
-**5. What did not fit**
-- **Failing check:** the claims file was rewritten after the earlier attempt and now has three more Fig. 7 claims, which `attempts/kim-2022-01.yaml` has no outcomes for. I left that record alone because the protocol says it stays as it was. Someone needs to decide how `check` should treat a superseded record like this.
-- **Figs. 3–6 claims:** both attempts record them as blocked, so I did not list them under `outcomes`. Only the reason changed (`other` became `dataset_missing`), and I note that under `protocol`.
-- **Finding 1:** I marked it `still_present`, not `partly_fixed`. Fig. 7 became testable because the registry's list of the paper's datasets changed; the dataset itself is the same version.
-- **Pilot-13:** raising the notebook time limit to 60 minutes had no effect here, since neither attempt came near the old limit.
+- `docs/pilot-notes.md` has no headings after pilot-14. I took the changes from `docs/protocol.md` and `tools/entry.py`, and found nothing on pilot-16. The changes affect how findings are recorded, not any outcome.
+- No status fits a finding that is resolved by the registry's dataset list instead of the files (earlier 1), or one whose count the new attempt contradicts (earlier 2). I used `still_present` and explained it in the notes.
+- `tools/blind.sh hide` does not remove `summaries/<paper>-NN.md`, and `audit` does not search for commands that open them by wildcard.
+- The `fig2b` criterion has no outcome for "slopes agree, exponential fails". The pooled reading in `fig2c-weaker-at-6-7` counts each dish ten times. Both gaps changed an outcome, so the claims file should settle them.

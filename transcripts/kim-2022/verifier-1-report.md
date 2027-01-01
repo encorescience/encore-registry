@@ -1,66 +1,109 @@
-**A. Outcomes**
+# Verifier report, round 1: Kim et al. 2022
 
-The claims file has 25 claims. I checked the blocked ones against the archive API: 000489 holds 18 files (Fig1F plus 17 Fig2 dishes), and 000448 holds 18 strobe files covering 9 cells.
+## A. Outcomes
+
+These are my own outcomes for the 25 claims in the claims file: 9 reproduced, 4 partially reproduced, 11 not reproduced, 1 blocked. "Main" means the notebook's primary settings: the footprint with the lower YP, both ROI sides averaged, and `rim30` poles with background removed.
 
 | Claim | Outcome | Reason |
 |---|---|---|
-| fig2a-uptake-rises-with-field | reproduced | Cell 34: under the unpaired test, YP is higher at the strongest-field ROI with p<0.05 for 5/5 amplitudes (p 0.0001 to 0.044), and Spearman ρ ≥ 0.96 for every amplitude. The paired test passes only 3/5, failing for 0% and 25% where n=2 (df=1). The paper's test as written is two-sample. |
-| fig2a-vertical-scales | not_reproduced | Cell 36: for 75% the largest mean is 263 a.u. and the largest mean+sem is 339 a.u., both over 250. The unit-free ratio of largest means (unipolar/75%) is 2.47, against 4.8 for the paper's axis limits. This rests on the raw counts being the paper's units, which can't be proven. |
-| fig2b-exponential-same-slope | not_reproduced | Cell 38, primary reading (8 kV/cm cutoff, NLS): the exponential beats a straight line for only 3/5 amplitudes, below the required 4, while 0/4 bipolar slopes differ from unipolar. The outcome flips with the reading. At 6 or 7 kV/cm with NLS it is reproduced. With log-linear fits at 6 or 7 kV/cm, 4/4 slopes differ. |
-| fig2c-max-inhibition-50-75 | partially_reproduced | Cell 40: the ordering holds at 10/10 fields, and reading (ii) gives p<0.01 at 7/10 fields. The percent is 49.3% (reading a) or 35.1% (reading b), far outside 20±2. If "the test holds" has to hold at every field, the outcome is not_reproduced. |
-| fig2c-inhibition-flat-above-8-7 | reproduced (letter of the criterion, main ROI reading only) | Cell 42: under reading (a), 0/4 amplitudes differ. The differences are large, though: +33 points for 50% (p=0.07) and +51 points for 75% (p=0.15). Under the one-sided readings (b+ and b−), 1/4 amplitudes differ. |
-| fig2c-weaker-at-6-7 | partially_reproduced | Cell 44: 100% passes on a valid test (per-ROI unpaired, max p=0.0215). 50% reaches p<0.01 only through the pooled unpaired test (p=1.5e-9), which treats 50 ROI values from 5 dishes as independent. Its valid tests give per-ROI max p of 0.08 to 0.10 and a pooled paired p of 0.07. |
-| fig3-uptake-linear-in-pulse-number | blocked (data_missing) | Not in 000489 or 000448 (archive listing checked). DANDI:000548, "Effect of the number of pulses…", likely holds it but is outside this attempt. |
-| fig3d-cancellation-independent-of-number | blocked (data_missing) | Same as fig3-uptake-linear-in-pulse-number. |
-| fig4ac-ns-bipolar-20-25pct | blocked (data_missing) | Not in the two named datasets. DANDI:000549, "Effect of the pulse duration…", is a candidate. |
-| fig4d-1200ns-tenfold | blocked (data_missing) | Same as fig4ac-ns-bipolar-20-25pct. |
-| fig4eg-us-bipolar-30-50pct | blocked (data_missing) | Same as fig4ac-ns-bipolar-20-25pct. |
-| fig4h-us-stronger-at-low-field | blocked (data_missing) | Same as fig4ac-ns-bipolar-20-25pct. |
-| fig5-ns-symmetric-along-aa | blocked (data_missing) | Fig. 5 re-analyzes the Fig. 4 dishes, which are not in 000489. The aa' line can't be measured on the Fig. 2 dishes in its place, because the claim is about other pulse durations. |
-| fig5-us-anode-stronger | blocked (data_missing) | Same as fig5-ns-symmetric-along-aa. |
-| fig6ad-unipolar-833khz-enhanced | blocked (data_missing) | Not in the two named datasets. DANDI:000550, "Pulse repetition rate", is a candidate. |
-| fig6be-bipolar-khz-less-than-1hz | blocked (data_missing) | Same as fig6ad-unipolar-833khz-enhanced. |
-| fig6cf-833khz-thirtyfold | blocked (data_missing) | Same as fig6ad-unipolar-833khz-enhanced. |
-| fig6cf-cancellation-stronger-at-high-field | blocked (data_missing) | Same as fig6ad-unipolar-833khz-enhanced. |
-| fig1e-heating | blocked (data_missing) | Neither dataset holds thermometry photographs. Fig1F is a staining image. |
-| fig7-unipolar-pole-polarization | reproduced | Cell 13: at 600 ns the cathodic pole is +22.1% (p=0.0012) and the anodic pole −20.7% (p=0.0026), ratio 0.94. This holds under all 4 pole-mask variants. n=5 cells against the paper's 18. |
-| fig7-charging-time-constant | not_reproduced | Cell 15: the charging τ of 191 ns is inside tolerance. Everything else is outside: amplitude 23.2% (vs 31±3.1), discharge τ 613 ns (vs 520±52), discharge amplitude 22.7%, and pooled r 0.84 (vs 0.93). Partial credit needs both τ inside tolerance, so it fails. |
-| fig7-later-pulses-same-tau-difference | partially_reproduced | Cell 17: discharge τ exceeds charging τ for 4/4 later pulses. No ratio falls in 2.25 to 2.75. Within 10% of the pulse-1 ratio (3.21): 2/4 pulses with the free-start form, 0/4 with the criterion's A(1−exp) form. |
-| fig7-bipolar-overshoot | reproduced | Cell 19: (i) bipolar and unipolar don't differ at 600 ns (21.5 vs 22.1%, p=0.86); (ii) the bipolar trace returns sooner (50% decay at 150 vs 475 ns); (iii) the bipolar minimum is −8.1% (p=0.0012). n=4 bipolar cells against the paper's 17. |
-| fig7-bipolar-alternation | reproduced | Cell 21: 5/5 pulses have a significant positive end of phase 1 and a significant negative minimum in phase 2. |
-| fig7-summation-without-buildup | reproduced (letter of the criterion) | Cell 23: under the unpaired test, later peaks don't differ from the first (p 0.61 to 0.75), and the pre-pulse values stay above zero (p ≤ 0.017). The paired variant does show a build-up: pulses 2 to 4 are 1.7 to 2.2 points higher with p 0.014 to 0.04, at n=5. |
+| fig2a-uptake-rises-with-field | partially_reproduced | 4 of 5 amplitudes pass, unpaired and paired (cell 11). The 25% condition fails (p = 0.098 and 0.18, n = 3, with one dish at 103 against 596 and 639). |
+| fig2a-vertical-scales | not_reproduced | Unipolar mean + s.e.m. is 1028 (limit 1200), but the 75% condition reaches 296 (limit 250). It is over 250 under every reading (265 to 375; cell 13). |
+| fig2b-exponential-same-slope | reproduced (fragile) | At 8 kV/cm the exponential beats a line for 4 of 5 amplitudes, and the smallest slope p is 0.32. The 50% margin is trivial (RSS 3276 against 3292), and unipolar itself favours the line. It fails at a 7 kV/cm cutoff, with the mean footprint, and on the lower side alone. |
+| fig2c-max-inhibition-50-75 | not_reproduced | The ordering holds at 10 of 10 fields. The percent is 32.4 (a) or 23.0 (b) against 18 to 22, and p < 0.01 holds in only 2 of 20 tests (i) and 11 of 40 tests (ii). |
+| fig2c-inhibition-flat-above-8-7 | reproduced (fragile) | No unpaired p is below 0.05 at 8.9 against 15.4 kV/cm; the smallest is 0.066, for 100% (77.5% to 111.3%). It flips with the mean footprint (p = 0.041) and on the upper side alone (p = 0.005). |
+| fig2c-weaker-at-6-7 | reproduced (weak) | 82% and 143% exceed every higher field, and pooled reading (ii) gives p ≤ 0.0001. Reading (i) fails: the smallest 50% p is 0.013, and 0.01 is needed at every field. The paired run is only partial. See B4. |
+| fig3-uptake-linear-in-pulse-number | not_reproduced | Unipolar ratios are 1.63 and 3.87, bipolar 2.73 and 3.51 (expected 2 ± 0.2 and 3 ± 0.3). All readings and cutoffs fail. |
+| fig3d-cancellation-independent-of-number | not_reproduced | 8 of 35 comparisons are below 0.05. Most rest on the single 10-pulse bipolar dish; without it, 1 of 13 remains (p = 0.049). |
+| fig4ac-ns-bipolar-20-25pct | not_reproduced | Mean fit ratios are about 30% (300 ns) and 31 to 35% (600 ns), against 18 to 27.5%, under all fits and cutoffs. |
+| fig4d-1200ns-tenfold | reproduced (borderline) | Under the adopted fit (c) the lowest ratio is 11.0% at 9.3 kV/cm, on the tolerance edge, and below the 300 and 600 ns ratios. Polynomial gives 10.5%; exponential gives 8.9% and fails. There are two unipolar dishes. |
+| fig4eg-us-bipolar-30-50pct | not_reproduced | p < 0.01 holds for no duration (p on the sum 0.078, 0.046, 0.101). Only 100 us with the exponential fit is in range (42.9%). Two of three durations have n = 2 against 2. |
+| fig4h-us-stronger-at-low-field | partially_reproduced | Under fit (c), 50 and 500 us show the trend and 100 us does not (147% at low field, 51% at high). All three hold with the exponential fit or the mean footprint. |
+| fig5-ns-symmetric-along-aa | not_reproduced | 1 of 24 unpaired tests is below 0.05 (unipolar 600 ns at 1.2 mm, p = 0.03), and the criterion allows none. About one is expected by chance, so this is weak evidence against the claim. |
+| fig5-us-anode-stronger | not_reproduced | p < 0.01 for 0 of 3 durations, with either electrode taken as anode. The 1200 ns part holds (6 of 6 distances) if the left electrode is the anode. |
+| fig6ad-unipolar-833khz-enhanced | not_reproduced | The fold is in range at 23 of 33 points (1.89 to 6.26). 1 of 22 kHz against 1 Hz tests is below 0.05 (p = 0.046, 100 kHz, lowest field). The 500 kHz part cannot be tested. |
+| fig6be-bipolar-khz-less-than-1hz | partially_reproduced | All kHz means are below 1 Hz at the highest field, and the ratio there is 2.48 (in tolerance). The maximum (2.91) falls at the adjacent ROI, 15.2 against 15.4 kV/cm. The criterion defines no partial grade; this one is mine (B7). |
+| fig6cf-833khz-thirtyfold | not_reproduced | The ratio is 5.2 to 5.5% against 2.7 to 4.4%, about 19-fold. It is the lowest of all rates, as claimed. |
+| fig6cf-cancellation-stronger-at-high-field | reproduced | At 833 kHz the ratio falls from 7.3 to 4.9% (exponential) or 9.4 to 5.1% (polynomial and best) under every variant; dish test p = 0.003. |
+| fig7-unipolar-pole-polarization | reproduced | +29.9% and −39.6%, size ratio 1.32, both p < 1e-13, in all six pole readings. Which pole is cathodic is assumed (B5). |
+| fig7-charging-time-constant | not_reproduced | Charging is 182 ns and 30.8%, and discharge starts at 31.7%, all in tolerance. Discharge tau is 457 ns against 468 to 572. The outcome depends on the pole region (B2). |
+| fig7-later-pulses-same-tau-difference | partially_reproduced | Discharge is slower for all four pulses, but the ratios are 3.8 to 4.4 against 2.25 to 2.75, or within 10% of the first pulse's 2.51. |
+| fig7-bipolar-overshoot | reproduced | First phase p = 0.54. Return to rest takes 325 ns against 6325 ns. The minimum is −14.9% (p ≈ 1e-10). All pole readings agree. |
+| fig7-bipolar-alternation | reproduced | 5 of 5 pulses, in all pole readings. |
+| fig7-summation-without-buildup | reproduced | Peaks are 29.9 to 30.4%, smallest unpaired p 0.86 and paired p 0.15. The trace stays about 8% above rest before each later pulse. |
+| fig1e-heating | blocked (data_missing) | I listed all assets of the five published versions. They hold only BPAE monolayer images and CHO strobe recordings, and an archive search for "thermochromic" returns nothing. No part is testable. |
 
-No chance levels apply. The paper states none, and the analysis makes no selection against one.
+## B. Problems
 
-**B. Problems**
+1. **[affects a conclusion]** `yp_uptake`, cells 1 and 9: footprint choice.
+   - The paper takes YP_0 and MB_0 "within the electrodes' footprints" (plural). The notebook uses only the footprint with the lower YP.
+   - Its reason, a stained left footprint, applies to microsecond dishes, yet the rule is applied to every nanosecond dish.
+   - Using the mean of both changes fig2b (to not reproduced), fig2c-flat (to not reproduced), fig4d under fit (c) (to not reproduced) and fig4h (to reproduced).
+   - The assumption needs a justification for nanosecond dishes, or those outcomes need to be reported as dependent on it.
 
-1. [affects a conclusion] Cell 44, fig2c-weaker-at-6-7. The "pooled" reading runs `ttest_ind` on every dish×ROI value from 10 ROI, about 50 values from 5 dishes, as if they were independent. That is pseudo-replication, and it is the only route by which 50% reaches p<0.01. The cell also ORs together the paired and unpaired variants. The opening comment of the claims file says pairing is a method choice to adopt or block, not to OR. Part of this sits in the claims file, which permits pooling dish values: that is a statistical flaw rather than a misreading of the paper.
-2. [affects a conclusion] Cells 31, 42 and 44: the low-field percents are not meaningful. The unipolar denominator at low field rests on n=2 dishes near background (19 a.u. at 2.4 mm, 7 a.u. at 3.0 mm). The bipolar groups sit at 30 to 50 a.u. at the same ROI. That gives 198% and 283% "of unipolar" at 6.7 kV/cm, meaning bipolar uptake exceeds unipolar, which is not the paper's "weaker inhibition". A per-group background offset is likely: the 0% and 25% dishes were imaged on 2021-07-29, the 75% and 100% dishes on 2021-08-24. `process_dish` computes footprint-radius variants (`rois_fp01`, `rois_fp03`), and the helper says they are "varied in the notebook", but no cell uses them.
-3. [affects a conclusion] Cell 38, fig2b-exponential-same-slope. The outcome changes with the cutoff and the fit method, both open method choices, and the notebook neither adopts one with a reason nor blocks the claim as the claims file requires. The per-dish slope t-test has almost no power because unipolar has n=2 (slopes 0.205 and 0.41). The slopes of the fits to the means for 50% and 75% are 0.72× unipolar (k 0.189±0.016 and 0.191±0.014 against 0.263±0.027).
-4. [affects a conclusion] Cell 42, fig2c-inhibition-flat-above-8-7. The ROI-placement reading changes the outcome: 0/4 under (a), 1/4 under (b+) and (b−). The notebook does not decide between them. In the every-pair variant, 19/180 pairs differ (10.6%), about twice the 5% expected by chance. "No difference" here comes from n=3 to 5 dishes, not from small effects.
-5. [affects a conclusion] Cell 40, fig2c-max-inhibition-50-75. The notebook prints counts of fields passing (3/10 under reading i, 7/10 under reading ii) but never applies the criterion's "test holds". Whether that must hold at every field decides between partially_reproduced and not_reproduced.
-6. [affects a conclusion] Cells 26 and 31: one YP image is deposited under two dishes, Fig2_0_03 (unipolar) and Fig2_25_04 (25%). Leaving both out is sensible, but it leaves the unipolar reference that every Fig. 2C percent divides by at n=2, below the paper's n=3 to 8. Separately, the 100% bipolar means exceed unipolar at most fields (93 to 139%). That conflicts with the paper's description of 100% as inhibitory. It is not a code error, but it bears on every percent claim and the notebook doesn't mention it.
-7. [affects a conclusion] Cell 36, fig2a-vertical-scales. The verdict depends on the image counts being the paper's units, which the notebook assumes and says it cannot verify. The ratio check (2.47 against 4.8) points the same way, but axis limits only bound the data.
-8. [does not affect a conclusion] Cell 15, `fit_pulse`. The charging window is frames 0 to 23 (0 to 575 ns), where the criterion says 0 to 600 ns. Onset is defined as the first frame above threshold, so t=0 is late by up to a frame. On synthetic data, a half-frame offset biases τ by −12%. The ±1-frame variant moves charging τ from 149 to 250 ns, so "in tolerance" isn't robust. The verdict doesn't change because discharge τ and the amplitudes fail anyway.
-9. [does not affect a conclusion] Cell 17: the free-start charging form is the author's addition, not in the criterion. Both forms give partially_reproduced. The pulse-5 ratio of 2.887 sits just under the 10% bound of 2.889.
-10. [does not affect a conclusion] Cells 19 and 21: the time of the minimum is chosen on the mean trace and then tested on the same cells. The effects are large (p ≤ 0.0013).
-11. [does not affect the letter of the outcome] Cell 23: as the claims file prescribes, pulses within the same cells are compared with an unpaired test. With n=5, the claim of absence is weak, and the paired variant contradicts it.
-12. [does not affect a conclusion] Cell 10: cathode = upper pole is inferred from FluoVolt's sign (it brightens on depolarization), not from metadata. That is reasonable and consistent across all 9 cells.
-13. [does not affect a conclusion] Fig. 7 has n=5 unipolar and n=4 bipolar cells against the paper's 18 and 17, so 120 pooled points against 425. The deposit is a subset, and the notebook states this.
-14. [does not affect a conclusion] Cell 0: the Fig. 3 to 6 claims are blocked because the claims file assigns them to 000489. The API shows that 000548, 000549 and 000550 exist with titles matching Figs. 3, 4 and 6. This is a scoping issue in the claims file, not a notebook error.
-15. Checked and found correct:
-    - `field_kv_cm`: 15.38 kV/cm at the centre, and integrating it between the electrodes gives exactly 5.75 kV.
-    - `square_mean`, `align_lag`, `shift`, `charge_fit` and `discharge_fit` behave correctly on synthetic inputs.
-    - The 0.65 µm pixel size is confirmed by the measured 4.51 mm electrode centre spacing.
-    - The footprint overlays in cell 28 sit on the electrode footprints.
-    - The 15.1/15.38 field scaling doesn't change which ROI is nearest to each named field.
-    - There is no train/test split, so leakage doesn't apply.
+2. **[affects a conclusion]** `POLES`, `pole_signal`, cells 47 to 53: pole region and background.
+   - Pole size is not in the paper, and the paper mentions no background subtraction. The main setting is the author's own, and no reason is given for it.
+   - For the time constants, the six readings give 1 reproduced (`thin30`, background off: 193 ns, 28.0%, 486 ns, 28.7%), 1 partial and 4 not reproduced.
+   - Keeping the background, which is closest to the text, lowers the amplitudes to about 22 to 26%, out of tolerance.
+   - The conclusion must state this dependence, or the claim should be considered for methods_underspecified.
 
-**C. What I could not check, and what output would have let me**
+3. **[affects a conclusion]** `find_onset`, cells 47 and 51: pulse onset.
+   - Onset is fitted from the response to a whole 25 ns frame. One shared value is used although fields differ by one frame. No onset variant is run.
+   - In my synthetic test (true tau 200 and 520 ns), a ±12.5 ns onset error moved the fitted charging tau to 176 or 230 ns. The measured 182 ns is 2 ns inside tolerance.
+   - Discharge tau barely moved (520 to 526 ns), so its miss is not explained by onset.
 
-- Per-dish ROI values and per-dish YP0/MB0. Printing them would show the background offset between imaging dates.
-- The `rois_fp01` and `rois_fp03` results. Rerunning cells 40, 42 and 44 on them would test whether the low-field percents depend on the footprint disc.
-- Fig. 2B under each cutoff and fit method. A table with a stated adopted reading and a semi-log plot of the fits would settle problem 3.
-- Fig. 7 fit residuals and the overlay of the fits on the traces.
-- The masks figure in cell 7. I did not look at it.
-- Whether 000548, 000549 and 000550 hold the Fig. 3 to 6 data. Only their titles and asset counts were checked.
+4. **[affects a conclusion]** Cell 21: pooled test.
+   - Reading (ii) treats 10 ROI per dish as independent, so 5 dishes become 50 values. The claims file allows this pooling, but the "reproduced" outcome rests on it alone.
+   - The paired run omits reading (ii). A dish-level test, 6.7 kV/cm against each dish's mean over the higher fields, is missing.
+
+5. **[does not affect a conclusion]** Cells 47 to 59: cathodic pole.
+   - The top pole is treated as cathodic because it brightens. The strobe file description printed in cell 73 names no polarity, and the notebook does not state this as an assumption.
+   - The mirror-image response is tested; "depolarized at the cathode" is not. The conclusion should say so.
+
+6. **[does not affect a conclusion]** `us_roi`, cell 31: ROI inclusion.
+   - The criterion includes every ROI with unipolar mean above its s.e.m. The code stops at the first failure, which leaves 50 us with 6 ROI. The ratio is also not shown at every ROI, as the criterion asks.
+   - No duration comes near p < 0.01, so fig4eg is unlikely to change. The fig4h ranges could.
+
+7. **[affects a conclusion]** Cell 41: fig6be grading.
+   - The code returns only reproduced or not reproduced. Two of the three criterion parts hold, and the third fails between adjacent ROI whose fields differ by 1%.
+   - The code also limits the search for the maximum to 7 kV/cm and above, which the criterion does not say. This does not change the result.
+
+8. **[does not affect a conclusion]** Cells 9, 27 and 39: shared dishes.
+   - The 600 ns, 1 Hz dishes of July 2021 serve as the 600 ns condition of Fig. 4 and the 1 Hz condition of Fig. 6. This is stated as an assumption and is reasonable, since 000549 and 000550 lack those files.
+   - Both unipolar 833 kHz dishes are from 2021-10-11, so rate is confounded with session. This is not mentioned.
+
+9. **[does not affect a conclusion]** Cell 6: damaged monolayers.
+   - `Fig3-Uni5-03`, `Fig3-Uni10-02` and `Fig3-Uni15-01` show detached areas near an electrode. `Fig3-Uni5-03` enters every 5-pulse unipolar 600 ns reference and has the highest centre YP (966 against 573 and 543).
+   - It is also one of three dishes behind the only significant fig5 nanosecond comparison. No run without it is shown, so its effect on that claim is unknown.
+
+10. **[does not affect a conclusion]** Low n.
+    - Seven conditions have fewer than the paper's minimum of 3 dishes, including one 10-pulse bipolar dish. With n = 2 against 2, p < 0.01 needs |t| > 9.9.
+    - The fig4eg and fig5-us conclusions should mention the low power.
+
+11. **[does not affect a conclusion]** Cell 47: cell count.
+    - The notebook uses 28 unipolar and 20 bipolar cells; the paper has 18 and 17. The pooled fits give r = 0.71 and 0.62 against 0.93 and 0.85, so the paper's cell or pole selection was different.
+
+12. **[does not affect a conclusion]** Cell 53: extra fit form.
+    - "Charging from the level before the pulse" is not in the criterion and should be labelled as an addition. The main outcome is partial under both forms.
+
+**Claims file, reported and not corrected**
+- fig7-charging-time-constant reads 425 points as close to 18 × 24 = 432. But 425 is exactly 17 × 25, which suggests 25 points per segment (both ends included) and 17 cells. That reading was not run. In my synthetic test the extra point changed tau by 0 to 16 ns, depending on onset. The measured discharge tau is 11 ns below tolerance, so this could matter.
+- It lists the claims on Figs. 3 to 6 under 000489. The data are in 000548, 000549 and 000550. The notebook says so and uses them correctly.
+- fig6be and fig6cf-833khz-thirtyfold define no partial outcome.
+
+**Checked and found sound**
+- The closed-form field integrates to 1 V between the electrodes. The change within an ROI is under 10% along bb', and about 16% at 1.2 mm and 22% at 1.4 mm along aa', which supports the 1.2 mm limit.
+- `student` matches SciPy.
+- `measure`, `yp_uptake` and `fit_exp` recovered a synthetic dish: k = 0.195 for a true 0.20, YP within 3 to 9%, electrode centres within about 7 bins (0.05 mm).
+- `find_onset` recovered a known onset.
+- Replacing the faulty `Fig2-0-03` with its 000548 copy is supported by cell 61, and the as-deposited variant is shown.
+- Duplicate files are counted once, and no training and test split is involved.
+
+## C. What I could not check
+
+- **Image-based steps on real data** (electrode fits, segmentation, onset). I did not download the data. Per-dish YP tables along bb' and aa', and per-cell pole traces, would allow recomputation.
+- **Whether fig5-ns depends on the damaged dish.** Add the test without `Fig3-Uni5-03`, plus the dish values at 1.2 mm.
+- **Whether discharge tau reaches 468 ns under other fit choices.** Add fits with 25 points, with per-field onset, and with onset shifted by ±1 frame, for each pole reading.
+- **fig2c-weaker at dish level.** Add the test described in B4.
+- **fig4eg and fig4h under the criterion's own ROI rule.** Add the unipolar mean, s.e.m. and ratio at all 21 ROI for each microsecond duration.
+- **Electrode polarity.** Neither the file descriptions printed in the notebook nor the dataset descriptions give it, so the anode and cathode labels cannot be confirmed.
+- **The paper's figures.** Only its text was available, so I could not compare curves or axis limits.
