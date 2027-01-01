@@ -86,13 +86,15 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:parenting-unrelated-to-demographics
-  notes: 'None of the six tests is significant under either reading of the race groups (smallest p = 0.11).
-    The age and gender statistics equal the paper''s. The race statistics do not: F(3, 26) is 1.08 and
-    1.42 under (a), 1.03 and 1.39 under (b), against 0.78 and 1.07 printed. The printed p-values of the
-    race tests fit F(4, 25), not the printed F(3, 26).'
+  notes: None of the six tests is significant under either reading of the race groups (smallest p = 0.11).
+    The age and gender statistics equal the paper's. For race, the two readings with four groups give
+    F(3, 26) = 1.08 and 1.42 under (a) and 1.03 and 1.39 under (b). The five groups without a merge give
+    the printed values, F = 0.78 (p = 0.546) and 1.07 (p = 0.393), with 4 and 25 degrees of freedom, so
+    the paper tested five groups and its printed F(3, 26) is a mistake in the degrees of freedom.
   deviations:
-  - The paper does not say which race groups were merged; the two readings of the claims file are run,
-    and the five groups without a merge are shown.
+  - The paper does not say which race groups were merged for its printed F(3, 26). The two readings of
+    the claims file are run, and the five groups without a merge, which give the printed F values, are
+    shown.
 - claim: fig2-positive-negative-parenting
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
@@ -127,11 +129,12 @@ outcomes:
   - 0.145
   - 3.1
   - 4.09
-  notes: With the deposited columns, which are the authors' own measures, all values are as printed, both
-    distributions depart from normality and no child is over a limit. Computed here from the images, average
-    displacement agrees with the paper, and outliers are fewer (about 2.6% of volumes), below the tolerance;
-    per child both follow the deposited values closely (r about 0.97). Displacement from the reference
-    volume (reading b) does not fit the paper's numbers.
+  notes: The deposited columns decide. With them all values are as printed, both distributions depart
+    from normality and no child is over a limit. This tests the authors' last step, the statistics on
+    their own values, and not their imaging pipeline. Computed here from the raw images, average displacement
+    is within tolerance (0.205 mm), and outliers are fewer (2.64% of volumes, SD 3.61), below the tolerance,
+    which alone would be partially reproduced. Per child both follow the deposited values closely (r =
+    0.97). Displacement from the reference volume (reading b) does not fit the paper's numbers.
   deviations:
   - The deposited columns piper_motion and piper_outliers decide, as the authors' own ART measures. Values
     computed here from the images are shown beside them (O11a and O11b).
@@ -140,15 +143,17 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:motion-age-ses
-  notes: With the deposited outlier counts the correlations are -0.234 (p = 0.051) with age and -0.208
-    (p = 0.085) with SES, as printed. With the counts computed here the correlation with age is weaker
-    and not significant, and the one with SES is about as strong as the paper's.
+  notes: The deposited outlier counts decide. The correlations are -0.234 (p = 0.051) with age and -0.208
+    (p = 0.085) with SES, as printed. This tests the authors' last step, the statistics on their own values,
+    and not their imaging pipeline. With the counts computed here from the raw images the correlation
+    with age is weaker and not significant (-0.131, p = 0.28), and the one with SES is -0.249 (p = 0.038),
+    which alone would be partially reproduced.
   deviations:
   - The deposited outlier counts decide; counts computed here are shown.
   - Education over both parents and income as deposited, with $200 K for the open bracket, the dataset's
     own value (O5).
 - claim: fig3-event-regressors
-  outcome: reproduced
+  outcome: not_reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:fig3-event-regressors
   measured:
@@ -157,458 +162,604 @@ outcomes:
   - 5
   - 42
   - 7
-  - 91
+  - 90
   - 0
   - 13
   - 8
-  notes: All nine counts and durations equal the paper's.
+  notes: 'Eight of the nine numbers equal the paper''s. The seven parent-child interaction events sum
+    to 90 s and the paper gives 91 s. The criterion has tolerance 0 and allows a partial result only when
+    all three durations match, so one second decides. The rows printed do not show which event is short:
+    one more second at several of the event borders would give 91 s and leave the overlaps of 13 and 8
+    as printed.'
+  deviations:
+  - The claims that use these events were run with the events as deposited, 90 s of interaction events.
 - claim: fig4a-positive-affect-average
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:fig4a-positive-affect-average
   assumed: true
-  notes: All seven regions have significant voxels with the volume-time regressors and at the best-agreeing
-    timing, and under O1b, O2b and O3b. O4b, a movie that starts with the dummy scans, loses some of them,
-    and the comparison with the deposited values above rules that reading out. The map is broad, about
-    a tenth of the brain, so the presence of a region is a weak test.
+  notes: 'All seven regions have significant voxels at volume times and under every other reading but
+    O4b, a movie that starts with the dummy scans, which has five. The comparison with the deposited amygdala
+    values rules O4b out. The rule is lenient: one voxel is enough, the map covers about a tenth of the
+    brain, and 37 of the 48 cortical labels pass it. The named regions have only a slightly larger share
+    of significant voxels than the rest of the cortex (16% against 12%).'
   deviations:
   - FSL, FreeSurfer and Nipy's joint realignment are replaced by the substitutes listed in park2022.py
     (rigid least squares realignment and cubic slice timing, ANTs to FSL's MNI152 template in place of
     the OASIS-30 Atropos template, a boundary-based registration written for the entry, masks from the
     Harvard-Oxford atlas and the T1w intensities in place of BET and FreeSurfer, and FLAME 1 and cluster
     inference written from their formulas).
+  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. The
+    volume times decide, for effects and absences alike, as the standard choice the claims file names.
+    Reading it 1, 2 and 3 s later are added readings. +1 s agrees slightly better with the deposited amygdala
+    values (mean r 0.783 against 0.747, 95% bootstrap interval of the difference 0.006 to 0.071) and is
+    shown for every claim, alone and with O1b, O2b and O3b.
   - Assumed that the movie starts with the first of the 150 volumes (O4a). A start with the dummy scans
     (O4b) removes the agreement with the deposited amygdala values (mean r -0.14), so its result does
     not count.
   - The Harvard-Oxford cortical atlas at 25% decides the region names, as the claims file states (O9);
     the 0% atlas is shown.
-  - The registrations draw random samples. The group results are for one seed, not the five the protocol
-    asks for, as 70 children under four more would take over two hours; one child's maps under four more
-    seeds are compared in the notebook (r 0.993 to 0.998).
+  - Small departures. The functional image that is registered is the median of every third volume. The
+    group models take the deposited outlier counts as covariate, while the regression of each child's
+    data takes the volumes flagged here (equal counts in 32 of 70 children); outliers counted here as
+    covariate are shown as a variant and change no outcome. The full-sample models are also shown without
+    the three children whose runs show no common movie signal.
+  - The registrations draw random samples. The outcome is for one seed; seeds.ipynb repeats it under two
+    more. The five seeds the protocol asks for were not all run in the entry, as each adds about 16 minutes
+    over the 70 children. The processor type of OpenBLAS is fixed, as the same seed gave other maps on
+    another machine before.
 - claim: fig4b-negative-affect-average
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:fig4b-negative-affect-average
   assumed: true
-  notes: All five regions have significant voxels with the volume-time regressors and at the best-agreeing
-    timing, and under O1b, O2b and O3b. O4b loses one, and the deposited values rule it out. The map is
-    broad, more than a tenth of the brain.
+  notes: 'All five regions have significant voxels at volume times, and under every other reading. The
+    rule is lenient: one voxel is enough, the map covers about 11% of the brain, and 32 of the 48 cortical
+    labels pass it. Here the named regions do stand out, with 41% of their voxels significant against
+    10% in the rest of the cortex.'
   deviations:
   - FSL, FreeSurfer and Nipy's joint realignment are replaced by the substitutes listed in park2022.py
     (rigid least squares realignment and cubic slice timing, ANTs to FSL's MNI152 template in place of
     the OASIS-30 Atropos template, a boundary-based registration written for the entry, masks from the
     Harvard-Oxford atlas and the T1w intensities in place of BET and FreeSurfer, and FLAME 1 and cluster
     inference written from their formulas).
+  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. The
+    volume times decide, for effects and absences alike, as the standard choice the claims file names.
+    Reading it 1, 2 and 3 s later are added readings. +1 s agrees slightly better with the deposited amygdala
+    values (mean r 0.783 against 0.747, 95% bootstrap interval of the difference 0.006 to 0.071) and is
+    shown for every claim, alone and with O1b, O2b and O3b.
   - Assumed that the movie starts with the first of the 150 volumes (O4a). A start with the dummy scans
     (O4b) removes the agreement with the deposited amygdala values (mean r -0.14), so its result does
     not count.
   - The Harvard-Oxford cortical atlas at 25% decides the region names, as the claims file states (O9);
     the 0% atlas is shown.
-  - The registrations draw random samples. The group results are for one seed, not the five the protocol
-    asks for, as 70 children under four more would take over two hours; one child's maps under four more
-    seeds are compared in the notebook (r 0.993 to 0.998).
+  - Small departures. The functional image that is registered is the median of every third volume. The
+    group models take the deposited outlier counts as covariate, while the regression of each child's
+    data takes the volumes flagged here (equal counts in 32 of 70 children); outliers counted here as
+    covariate are shown as a variant and change no outcome. The full-sample models are also shown without
+    the three children whose runs show no common movie signal.
+  - The registrations draw random samples. The outcome is for one seed; seeds.ipynb repeats it under two
+    more. The five seeds the protocol asks for were not all run in the entry, as each adds about 16 minutes
+    over the 70 children. The processor type of OpenBLAS is fixed, as the same seed gave other maps on
+    another machine before.
 - claim: fig4c-interaction-average
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:fig4c-interaction-average
   assumed: true
-  notes: All six regions have significant voxels with the volume-time regressors and at the best-agreeing
-    timing, and under O1b, O2b and O3b. O4b loses one, and the deposited values rule it out. The map is
-    broad, more than a tenth of the brain.
+  notes: 'All six regions have significant voxels at volume times and under every other reading but O4b,
+    which has five and is ruled out by the deposited amygdala values. The rule is lenient: one voxel is
+    enough, the map covers about 12% of the brain, and 31 of the 48 cortical labels pass it. The named
+    regions stand out, with 31% of their voxels significant against 9% in the rest of the cortex.'
   deviations:
   - FSL, FreeSurfer and Nipy's joint realignment are replaced by the substitutes listed in park2022.py
     (rigid least squares realignment and cubic slice timing, ANTs to FSL's MNI152 template in place of
     the OASIS-30 Atropos template, a boundary-based registration written for the entry, masks from the
     Harvard-Oxford atlas and the T1w intensities in place of BET and FreeSurfer, and FLAME 1 and cluster
     inference written from their formulas).
+  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. The
+    volume times decide, for effects and absences alike, as the standard choice the claims file names.
+    Reading it 1, 2 and 3 s later are added readings. +1 s agrees slightly better with the deposited amygdala
+    values (mean r 0.783 against 0.747, 95% bootstrap interval of the difference 0.006 to 0.071) and is
+    shown for every claim, alone and with O1b, O2b and O3b.
   - Assumed that the movie starts with the first of the 150 volumes (O4a). A start with the dummy scans
     (O4b) removes the agreement with the deposited amygdala values (mean r -0.14), so its result does
     not count.
   - The Harvard-Oxford cortical atlas at 25% decides the region names, as the claims file states (O9);
     the 0% atlas is shown.
-  - The registrations draw random samples. The group results are for one seed, not the five the protocol
-    asks for, as 70 children under four more would take over two hours; one child's maps under four more
-    seeds are compared in the notebook (r 0.993 to 0.998).
+  - Small departures. The functional image that is registered is the median of every third volume. The
+    group models take the deposited outlier counts as covariate, while the regression of each child's
+    data takes the volumes flagged here (equal counts in 32 of 70 children); outliers counted here as
+    covariate are shown as a variant and change no outcome. The full-sample models are also shown without
+    the three children whose runs show no common movie signal.
+  - The registrations draw random samples. The outcome is for one seed; seeds.ipynb repeats it under two
+    more. The five seeds the protocol asks for were not all run in the entry, as each adds about 16 minutes
+    over the 70 children. The processor type of OpenBLAS is fixed, as the same seed gave other maps on
+    another machine before.
 - claim: no-age-gender-stress-effects
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:no-age-gender-stress-effects
   assumed: true
-  notes: 'Judged on the (a) readings, none of the 18 maps has a significant cluster. At the best-agreeing
-    timing one has: less activity in boys than in girls during parent-child interaction events, 170 voxels,
-    z 4.60 at (-42, -48, 24). The absence therefore rests on the timing of the regressor. Question for
-    the authors. At which moment of each volume was the regressor read, and were the confounds or the
-    regressor filtered (O2, O3)? The outcome depends on these. This cluster was not the one seen in earlier
-    runs with unseeded registrations, where stressful life events during positive affect had it, so clusters
-    at this size depend on the seed.'
+  notes: At volume times, which decide, none of the 18 maps has a significant cluster, and none has under
+    O1b, O2b, with the 70 children of O6b, without the three children who show no movie response, or with
+    outliers counted here. The absence is fragile. With the regressor filtered (O3b) two maps have one
+    (gender and stressful life events, positive affect), and so has one map under O4b, +1 s with O1b,
+    and +1 s with O3b, all of 153 to 226 voxels where about 150 are needed. At +1 s alone there is none.
+    Under two more seeds (seeds.ipynb) it stays at 0 of 18 maps. In preparation, not in a notebook, a
+    fourth seed gave clusters for age and for stressful life events at volume times, so the outcome is
+    marked as depending on the seed. Question for the authors. At which moment of each volume was the
+    convolved regressor read, and was it, or the confounds, high-pass filtered (O2, O3)?
   deviations:
   - FSL, FreeSurfer and Nipy's joint realignment are replaced by the substitutes listed in park2022.py
     (rigid least squares realignment and cubic slice timing, ANTs to FSL's MNI152 template in place of
     the OASIS-30 Atropos template, a boundary-based registration written for the entry, masks from the
     Harvard-Oxford atlas and the T1w intensities in place of BET and FreeSurfer, and FLAME 1 and cluster
     inference written from their formulas).
-  - The claims file has claims of absence judged on the (a) readings, so base decides. The other readings
-    are shown, and the outcome depends on them.
+  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. The
+    volume times decide, for effects and absences alike, as the standard choice the claims file names.
+    Reading it 1, 2 and 3 s later are added readings. +1 s agrees slightly better with the deposited amygdala
+    values (mean r 0.783 against 0.747, 95% bootstrap interval of the difference 0.006 to 0.071) and is
+    shown for every claim, alone and with O1b, O2b and O3b.
   - Stressful life events over the 68 children with a score (O6a); all 70 with the mean for the missing
     scores is shown.
   - Age and gender are two tests of one model, as each is the other's covariate (Whole-brain analyses,
     paragraph 2).
-  - The registrations draw random samples. The group results are for one seed, not the five the protocol
-    asks for, as 70 children under four more would take over two hours; one child's maps under four more
-    seeds are compared in the notebook (r 0.993 to 0.998).
+  - Small departures. The functional image that is registered is the median of every third volume. The
+    group models take the deposited outlier counts as covariate, while the regression of each child's
+    data takes the volumes flagged here (equal counts in 32 of 70 children); outliers counted here as
+    covariate are shown as a variant and change no outcome. The full-sample models are also shown without
+    the three children whose runs show no common movie signal.
+  - The registrations draw random samples. The outcome is for one seed; seeds.ipynb repeats it under two
+    more. The five seeds the protocol asks for were not all run in the entry, as each adds about 16 minutes
+    over the 70 children. The processor type of OpenBLAS is fixed, as the same seed gave other maps on
+    another machine before.
+  seed_sensitive: true
 - claim: fig5-ses-medial-ofc
   outcome: not_reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:fig5-ses-medial-ofc
   notes: No reading gives a significant cluster at the printed place or elsewhere in the frontal medial
-    or subcallosal cortex. The effect there has the paper's sign and a z between 3 and 4 at volume times,
-    in far fewer voxels above 3.1 than the roughly 155 needed. Question for the authors. At which moment
-    of each volume was the convolved regressor read, and was it filtered? Could the group maps be deposited?
-    Best z within 6 mm is 3.27 at volume times and 2.82 at +1 s.
+    or subcallosal cortex. At volume times the best z within 6 mm of the printed peak is 3.30, with 3
+    voxels above 3.1 where 154 are needed; it has the paper's sign. The authors' own values per child
+    (parent_child_ses_zstat1) do rise with SES, t(64) = 4.76, and the values computed here at the place
+    follow them (r = 0.70) and rise with SES more weakly, t(64) = 2.41, p = 0.019. Both were chosen at
+    the place of the effect, so these p-values are inflated, and they cannot show whether a cluster is
+    significant. The effect is in the authors' maps and is too weak here to form a cluster. FSL, FreeSurfer
+    and Nipy are replaced here, so the failure may come from the substitutes and not from the paper. Under
+    two more seeds (seeds.ipynb) the best z is 2.82 and 2.95. Question for the authors. At which moment
+    of each volume was the convolved regressor read, and was it, or the confounds, high-pass filtered
+    (O2, O3)? Could the group maps be deposited?
   deviations:
   - FSL, FreeSurfer and Nipy's joint realignment are replaced by the substitutes listed in park2022.py
     (rigid least squares realignment and cubic slice timing, ANTs to FSL's MNI152 template in place of
     the OASIS-30 Atropos template, a boundary-based registration written for the entry, masks from the
     Harvard-Oxford atlas and the T1w intensities in place of BET and FreeSurfer, and FLAME 1 and cluster
     inference written from their formulas).
-  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. Readings
-    were the volume times (base) and 1, 2 and 3 s later; +1 s, the middle of the volume as in FSL's FEAT,
-    agrees best with the deposited amygdala values over the 70 children (mean r 0.791 against 0.756 for
-    base) and decides claims of an effect, as an assumption. Group maps at +2 and +3 s were made while
-    preparing and are not in the notebook.
+  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. The
+    volume times decide, for effects and absences alike, as the standard choice the claims file names.
+    Reading it 1, 2 and 3 s later are added readings. +1 s agrees slightly better with the deposited amygdala
+    values (mean r 0.783 against 0.747, 95% bootstrap interval of the difference 0.006 to 0.071) and is
+    shown for every claim, alone and with O1b, O2b and O3b.
   - Education over both parents and income as deposited, with $200 K for the open bracket, the dataset's
     own value (O5).
-  - The registrations draw random samples. The group results are for one seed, not the five the protocol
-    asks for, as 70 children under four more would take over two hours; one child's maps under four more
-    seeds are compared in the notebook (r 0.993 to 0.998).
+  - Small departures. The functional image that is registered is the median of every third volume. The
+    group models take the deposited outlier counts as covariate, while the regression of each child's
+    data takes the volumes flagged here (equal counts in 32 of 70 children); outliers counted here as
+    covariate are shown as a variant and change no outcome. The full-sample models are also shown without
+    the three children whose runs show no common movie signal.
+  - The registrations draw random samples. The outcome is for one seed; seeds.ipynb repeats it under two
+    more. The five seeds the protocol asks for were not all run in the entry, as each adds about 16 minutes
+    over the 70 children. The processor type of OpenBLAS is fixed, as the same seed gave other maps on
+    another machine before.
 - claim: ses-no-other-effects
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:ses-no-other-effects
   assumed: true
-  seed_sensitive: true
-  notes: 'Judged on the (a) readings, one of the five maps has a significant cluster: more activity with
-    higher SES during negative affect events, 159 voxels, z 4.34 at (64, -14, 16), barely above the size
-    needed. All readings but O1b have a cluster in that map, 245 voxels at the best-agreeing timing. The
-    other four maps have none under any reading. The result moves with the seed of the registrations.
-    In two earlier full runs with unseeded registrations, not in the notebook, this map had no cluster
-    at volume times, which would have been reproduced, and one of 272 and 255 voxels at the best-agreeing
-    timing. The five seeds the protocol asks for were not run on the group maps, as each takes over half
-    an hour. Question for the authors. At which moment of each volume was the regressor read? Did the
-    map of SES during negative affect events have a cluster near the threshold?'
+  notes: At volume times, which decide, none of the five maps has a significant cluster, and none has
+    under O1b, O2b, O3b or with $225 K. The absence is fragile and rests on the timing of the regressor.
+    Read 1 s later, alone or with O1b, O2b or O3b, more activity goes with higher SES during negative
+    affect events in a cluster of 203 to 213 voxels where about 157 are needed. Volume times with the
+    images scaled, or without the three children who show no movie response, have it too (157 and 204
+    voxels), and O4b has one elsewhere. The other four maps have none under any reading. Under two more
+    seeds (seeds.ipynb) it is 0 of 5 maps at volume times, and the cluster is there at +1 s under both.
+    Question for the authors. At which moment of each volume was the convolved regressor read, and was
+    it, or the confounds, high-pass filtered (O2, O3)? Did the map of SES during negative affect events
+    have a cluster near the threshold?
   deviations:
   - FSL, FreeSurfer and Nipy's joint realignment are replaced by the substitutes listed in park2022.py
     (rigid least squares realignment and cubic slice timing, ANTs to FSL's MNI152 template in place of
     the OASIS-30 Atropos template, a boundary-based registration written for the entry, masks from the
     Harvard-Oxford atlas and the T1w intensities in place of BET and FreeSurfer, and FLAME 1 and cluster
     inference written from their formulas).
-  - The claims file has claims of absence judged on the (a) readings, so base decides. The other readings
-    are shown, and the outcome depends on them.
+  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. The
+    volume times decide, for effects and absences alike, as the standard choice the claims file names.
+    Reading it 1, 2 and 3 s later are added readings. +1 s agrees slightly better with the deposited amygdala
+    values (mean r 0.783 against 0.747, 95% bootstrap interval of the difference 0.006 to 0.071) and is
+    shown for every claim, alone and with O1b, O2b and O3b.
   - Education over both parents and income as deposited, with $200 K for the open bracket, the dataset's
     own value (O5).
-  - The registrations draw random samples. The group results are for one seed, not the five the protocol
-    asks for, as 70 children under four more would take over two hours; one child's maps under four more
-    seeds are compared in the notebook (r 0.993 to 0.998).
+  - Small departures. The functional image that is registered is the median of every third volume. The
+    group models take the deposited outlier counts as covariate, while the regression of each child's
+    data takes the volumes flagged here (equal counts in 32 of 70 children); outliers counted here as
+    covariate are shown as a variant and change no outcome. The full-sample models are also shown without
+    the three children whose runs show no common movie signal.
+  - The registrations draw random samples. The outcome is for one seed; seeds.ipynb repeats it under two
+    more. The five seeds the protocol asks for were not all run in the entry, as each adds about 16 minutes
+    over the 70 children. The processor type of OpenBLAS is fixed, as the same seed gave other maps on
+    another machine before.
 - claim: fig6a-negative-parenting-vta
   outcome: not_reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:fig6a-negative-parenting-vta
   notes: No reading gives a significant cluster. The effect at the printed place has the paper's sign
-    and stays below the cluster-forming threshold of 3.1 both at volume times and at the best-agreeing
-    timing, against a z of 5.32 printed. The deposited column pos_affect_neg_parent_zstat2_2 gives t(25)
-    = -7.74 for negative parenting, so the authors' own map has the effect; it is not found in the maps
-    made here. Best |z| within 6 mm is 2.75 at volume times and 2.86 at +1 s.
+    and stays below the cluster-forming threshold of 3.1 under every reading. The largest |z| within 6
+    mm is 2.60 at volume times and 3.06 under O1b, the highest, against 5.32 printed. FSL, FreeSurfer
+    and Nipy are replaced here, so the failure may come from the substitutes and not from the paper. The
+    deposited column pos_affect_neg_parent_zstat2_2 gives t(25) = -7.74 for negative parenting, so the
+    authors' own map has the effect. Under two more seeds (seeds.ipynb) the best |z| is 2.70 and 2.51.
   deviations:
   - FSL, FreeSurfer and Nipy's joint realignment are replaced by the substitutes listed in park2022.py
     (rigid least squares realignment and cubic slice timing, ANTs to FSL's MNI152 template in place of
     the OASIS-30 Atropos template, a boundary-based registration written for the entry, masks from the
     Harvard-Oxford atlas and the T1w intensities in place of BET and FreeSurfer, and FLAME 1 and cluster
     inference written from their formulas).
-  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. Readings
-    were the volume times (base) and 1, 2 and 3 s later; +1 s, the middle of the volume as in FSL's FEAT,
-    agrees best with the deposited amygdala values over the 70 children (mean r 0.791 against 0.756 for
-    base) and decides claims of an effect, as an assumption. Group maps at +2 and +3 s were made while
-    preparing and are not in the notebook.
-  - The registrations draw random samples. The group results are for one seed, not the five the protocol
-    asks for, as 70 children under four more would take over two hours; one child's maps under four more
-    seeds are compared in the notebook (r 0.993 to 0.998).
+  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. The
+    volume times decide, for effects and absences alike, as the standard choice the claims file names.
+    Reading it 1, 2 and 3 s later are added readings. +1 s agrees slightly better with the deposited amygdala
+    values (mean r 0.783 against 0.747, 95% bootstrap interval of the difference 0.006 to 0.071) and is
+    shown for every claim, alone and with O1b, O2b and O3b.
+  - Small departures. The functional image that is registered is the median of every third volume. The
+    group models take the deposited outlier counts as covariate, while the regression of each child's
+    data takes the volumes flagged here (equal counts in 32 of 70 children); outliers counted here as
+    covariate are shown as a variant and change no outcome. The full-sample models are also shown without
+    the three children whose runs show no common movie signal.
+  - The registrations draw random samples. The outcome is for one seed; seeds.ipynb repeats it under two
+    more. The five seeds the protocol asks for were not all run in the entry, as each adds about 16 minutes
+    over the 70 children. The processor type of OpenBLAS is fixed, as the same seed gave other maps on
+    another machine before.
 - claim: fig6b-negative-parenting-cerebellum
   outcome: not_reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:fig6b-negative-parenting-cerebellum
   assumed: true
-  notes: 'At volume times and at the best-agreeing timing, the two readings that are best supported, there
-    is no significant cluster. The effect is there: it has the paper''s sign and a |z| above 3.1 within
-    6 mm of the printed peak, in fewer voxels than the roughly 150 needed. With the regressor high-pass
-    filtered (O3b) there is a significant cluster at the printed place, 203 voxels where 149 are needed,
-    and its |z| is close to the paper''s 4.25. The criterion asks for a significant cluster, so the outcome
-    is not reproduced, close to the threshold. Question for the authors. Was the event regressor given
-    the 100 s high-pass filter of the data (O3)? The paper does not say, and the cluster is significant
-    here only if it was. Best |z| within 6 mm is 3.55 (82 voxels above 3.1) at volume times, 3.30 (8 voxels)
-    at +1 s and 4.04 (203 voxels) under O3b. The O3b cluster had 204 and 148 voxels in two earlier full
-    runs with unseeded registrations.'
+  notes: At volume times, which decide, there is no significant cluster. The effect has the paper's sign
+    and a largest |z| of 3.53 within 6 mm of the printed peak, with 24 voxels above 3.1 where 148 are
+    needed. The outcome depends on a detail the paper does not give. With the event regressor high-pass
+    filtered (O3b) there is a significant cluster at the printed place, 170 voxels with |z| 4.02 at (-34,
+    -42, -40), close to the paper's 183 voxels and 4.25 at (-34, -44, -42). With that filter and the regressor
+    read 1 s later it has 146 voxels, two short of the 148 needed. No other reading gives a cluster there.
+    FSL, FreeSurfer and Nipy are replaced here, so the failure may come from the substitutes and not from
+    the paper. Under two more seeds (seeds.ipynb) there is no cluster at volume times; under O3b one has
+    it (236 voxels) and one does not. Question for the authors. Was the event regressor given the 100
+    s high-pass filter of the data (O3)? The cluster is significant here only if it was.
   deviations:
   - FSL, FreeSurfer and Nipy's joint realignment are replaced by the substitutes listed in park2022.py
     (rigid least squares realignment and cubic slice timing, ANTs to FSL's MNI152 template in place of
     the OASIS-30 Atropos template, a boundary-based registration written for the entry, masks from the
     Harvard-Oxford atlas and the T1w intensities in place of BET and FreeSurfer, and FLAME 1 and cluster
     inference written from their formulas).
-  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. Readings
-    were the volume times (base) and 1, 2 and 3 s later; +1 s, the middle of the volume as in FSL's FEAT,
-    agrees best with the deposited amygdala values over the 70 children (mean r 0.791 against 0.756 for
-    base) and decides claims of an effect, as an assumption. Group maps at +2 and +3 s were made while
-    preparing and are not in the notebook.
+  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. The
+    volume times decide, for effects and absences alike, as the standard choice the claims file names.
+    Reading it 1, 2 and 3 s later are added readings. +1 s agrees slightly better with the deposited amygdala
+    values (mean r 0.783 against 0.747, 95% bootstrap interval of the difference 0.006 to 0.071) and is
+    shown for every claim, alone and with O1b, O2b and O3b.
   - The left cerebellum is taken as the template's brain left of the midline, behind y = -35 and below
     z = -12 mm, outside the Harvard-Oxford cortex and subcortical labels; no cluster was found in it,
-    so this choice does not change the outcome.
-  - The registrations draw random samples. The group results are for one seed, not the five the protocol
-    asks for, as 70 children under four more would take over two hours; one child's maps under four more
-    seeds are compared in the notebook (r 0.993 to 0.998).
+    outside the printed place, so this choice does not change the outcome.
+  - Small departures. The functional image that is registered is the median of every third volume. The
+    group models take the deposited outlier counts as covariate, while the regression of each child's
+    data takes the volumes flagged here (equal counts in 32 of 70 children); outliers counted here as
+    covariate are shown as a variant and change no outcome. The full-sample models are also shown without
+    the three children whose runs show no common movie signal.
+  - The registrations draw random samples. The outcome is for one seed; seeds.ipynb repeats it under two
+    more. The five seeds the protocol asks for were not all run in the entry, as each adds about 16 minutes
+    over the 70 children. The processor type of OpenBLAS is fixed, as the same seed gave other maps on
+    another machine before.
 - claim: whole-brain-cluster-values
   outcome: not_reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:whole-brain-cluster-values
   assumed: true
-  notes: None of the three clusters is significant here under the readings that decide, so there is no
-    volume to match. The largest |z| at the three places is below the paper's in each; the cerebellar
-    one comes closest. Best |z| within 6 mm of the printed peaks, at +1 s, is 2.82 (medial OFC), 2.86
-    (VTA) and 3.30 (left cerebellum); at volume times 3.27, 2.75 and 3.55.
+  notes: 'None of the three clusters is significant at volume times, which decide, so there is no volume
+    to match. The largest |z| within 6 mm of the printed peaks is 3.30 (medial OFC), 2.60 (VTA) and 3.53
+    (left cerebellum), each below the paper''s tolerance. The outcome depends on O3b: with the regressor
+    filtered, the cerebellar cluster has 170 voxels and |z| 4.02, both within tolerance, which would be
+    partially reproduced. No cluster is significant at volume times under two more seeds (seeds.ipynb).'
   deviations:
   - FSL, FreeSurfer and Nipy's joint realignment are replaced by the substitutes listed in park2022.py
     (rigid least squares realignment and cubic slice timing, ANTs to FSL's MNI152 template in place of
     the OASIS-30 Atropos template, a boundary-based registration written for the entry, masks from the
     Harvard-Oxford atlas and the T1w intensities in place of BET and FreeSurfer, and FLAME 1 and cluster
     inference written from their formulas).
-  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. Readings
-    were the volume times (base) and 1, 2 and 3 s later; +1 s, the middle of the volume as in FSL's FEAT,
-    agrees best with the deposited amygdala values over the 70 children (mean r 0.791 against 0.756 for
-    base) and decides claims of an effect, as an assumption. Group maps at +2 and +3 s were made while
-    preparing and are not in the notebook.
-  - The registrations draw random samples. The group results are for one seed, not the five the protocol
-    asks for, as 70 children under four more would take over two hours; one child's maps under four more
-    seeds are compared in the notebook (r 0.993 to 0.998).
+  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. The
+    volume times decide, for effects and absences alike, as the standard choice the claims file names.
+    Reading it 1, 2 and 3 s later are added readings. +1 s agrees slightly better with the deposited amygdala
+    values (mean r 0.783 against 0.747, 95% bootstrap interval of the difference 0.006 to 0.071) and is
+    shown for every claim, alone and with O1b, O2b and O3b.
+  - Small departures. The functional image that is registered is the median of every third volume. The
+    group models take the deposited outlier counts as covariate, while the regression of each child's
+    data takes the volumes flagged here (equal counts in 32 of 70 children); outliers counted here as
+    covariate are shown as a variant and change no outcome. The full-sample models are also shown without
+    the three children whose runs show no common movie signal.
+  - The registrations draw random samples. The outcome is for one seed; seeds.ipynb repeats it under two
+    more. The five seeds the protocol asks for were not all run in the entry, as each adds about 16 minutes
+    over the 70 children. The processor type of OpenBLAS is fixed, as the same seed gave other maps on
+    another machine before.
 - claim: negative-parenting-no-other-events
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:negative-parenting-no-other-events
-  notes: None of the four maps has a significant cluster at volume times or at the best-agreeing timing.
+  notes: None of the four maps has a significant cluster under any reading. The same holds under two more
+    seeds (seeds.ipynb).
   deviations:
   - FSL, FreeSurfer and Nipy's joint realignment are replaced by the substitutes listed in park2022.py
     (rigid least squares realignment and cubic slice timing, ANTs to FSL's MNI152 template in place of
     the OASIS-30 Atropos template, a boundary-based registration written for the entry, masks from the
     Harvard-Oxford atlas and the T1w intensities in place of BET and FreeSurfer, and FLAME 1 and cluster
     inference written from their formulas).
-  - The registrations draw random samples. The group results are for one seed, not the five the protocol
-    asks for, as 70 children under four more would take over two hours; one child's maps under four more
-    seeds are compared in the notebook (r 0.993 to 0.998).
+  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. The
+    volume times decide, for effects and absences alike, as the standard choice the claims file names.
+    Reading it 1, 2 and 3 s later are added readings. +1 s agrees slightly better with the deposited amygdala
+    values (mean r 0.783 against 0.747, 95% bootstrap interval of the difference 0.006 to 0.071) and is
+    shown for every claim, alone and with O1b, O2b and O3b.
+  - Small departures. The functional image that is registered is the median of every third volume. The
+    group models take the deposited outlier counts as covariate, while the regression of each child's
+    data takes the volumes flagged here (equal counts in 32 of 70 children); outliers counted here as
+    covariate are shown as a variant and change no outcome. The full-sample models are also shown without
+    the three children whose runs show no common movie signal.
+  - The registrations draw random samples. The outcome is for one seed; seeds.ipynb repeats it under two
+    more. The five seeds the protocol asks for were not all run in the entry, as each adds about 16 minutes
+    over the 70 children. The processor type of OpenBLAS is fixed, as the same seed gave other maps on
+    another machine before.
 - claim: positive-parenting-no-effects
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:positive-parenting-no-effects
   assumed: true
-  notes: Judged on the (a) readings, none of the six maps has a significant cluster. No other reading
-    has one either. In an earlier full run with unseeded registrations, not in the notebook, O3b had one
-    cluster of 150 voxels.
+  notes: None of the six maps has a significant cluster, at volume times or under any other reading, with
+    the claim's seed. In seeds.ipynb, seed + 1000 gives one cluster at volume times (150 voxels, z 4.29,
+    positive direction, parent-child interaction events), barely over the size needed, and seed + 2000
+    gives none. Under O3b both have a cluster in that map (185 and 181 voxels).
   deviations:
   - FSL, FreeSurfer and Nipy's joint realignment are replaced by the substitutes listed in park2022.py
     (rigid least squares realignment and cubic slice timing, ANTs to FSL's MNI152 template in place of
     the OASIS-30 Atropos template, a boundary-based registration written for the entry, masks from the
     Harvard-Oxford atlas and the T1w intensities in place of BET and FreeSurfer, and FLAME 1 and cluster
     inference written from their formulas).
-  - The claims file has claims of absence judged on the (a) readings, so base decides. The other readings
-    are shown, and none has a cluster in this run; the outcome is marked as assumed because O3b had one
-    at the threshold in earlier runs.
-  - The registrations draw random samples. The group results are for one seed, not the five the protocol
-    asks for, as 70 children under four more would take over two hours; one child's maps under four more
-    seeds are compared in the notebook (r 0.993 to 0.998).
+  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. The
+    volume times decide, for effects and absences alike, as the standard choice the claims file names.
+    Reading it 1, 2 and 3 s later are added readings. +1 s agrees slightly better with the deposited amygdala
+    values (mean r 0.783 against 0.747, 95% bootstrap interval of the difference 0.006 to 0.071) and is
+    shown for every claim, alone and with O1b, O2b and O3b.
+  - Small departures. The functional image that is registered is the median of every third volume. The
+    group models take the deposited outlier counts as covariate, while the regression of each child's
+    data takes the volumes flagged here (equal counts in 32 of 70 children); outliers counted here as
+    covariate are shown as a variant and change no outcome. The full-sample models are also shown without
+    the three children whose runs show no common movie signal.
+  - The registrations draw random samples. The outcome is for one seed; seeds.ipynb repeats it under two
+    more. The five seeds the protocol asks for were not all run in the entry, as each adds about 16 minutes
+    over the 70 children. The processor type of OpenBLAS is fixed, as the same seed gave other maps on
+    another machine before.
+  seed_sensitive: true
 - claim: vta-cerebellum-robust-to-outliers
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:vta-cerebellum-robust-to-outliers
   assumed: true
-  seed_sensitive: true
-  notes: 'No cluster was found in the two places under the deciding readings, so the voxels within 6 mm
-    of the printed peaks are used. Three parents have outlying scores, as in the paper. Without them the
-    parameter estimates fall with negative parenting in both places. At the best-agreeing timing, which
-    decides, both are significant: VTA t(22) = -2.11, p = 0.046; cerebellum t(22) = -2.16, p = 0.042.
-    At volume times the cerebellum is significant (p = 0.038) and the VTA is not (p = 0.24), which would
-    be partially reproduced. The VTA result is at the edge of significance and moves with the seed of
-    the registrations. The deposited cluster values give the paper''s statistics exactly, t(22) = -4.20
-    and -3.49; by their column names they are Z-statistics, where the paper says parameter estimates.
-    Question for the authors. Were the extracted values Z-statistics or parameter estimates? In two earlier
-    full runs with unseeded registrations, not in the notebook, the VTA had p = 0.137 and 0.066 at the
-    best-agreeing timing, which would be partially reproduced. The five seeds the protocol asks for were
-    not run on the group results.'
+  notes: 'Three parents have outlying scores, as in the paper. No cluster was found in the two places
+    at volume times, so the voxels within 6 mm of the printed peaks are used. Without the three parents
+    the estimates fall with negative parenting in both places; the cerebellum is significant, t(22) =
+    -2.19, p = 0.040, and the VTA is not, t(22) = -1.32, p = 0.20. The VTA is not significant under O1b,
+    O2b or O3b either. It is when the regressor is read 1 s later (p = 0.035), and not with O1b at that
+    timing (p = 0.11). The deposited cluster values give the paper''s statistics exactly, t(22) = -4.20
+    and -3.49. By their column names they are Z-statistics, where the paper says parameter estimates.
+    Under two more seeds (seeds.ipynb) the outcome is the same: VTA p = 0.39 and 0.47, cerebellum p =
+    0.033 and 0.043. Question for the authors. Were the extracted values Z-statistics or parameter estimates?'
   deviations:
   - FSL, FreeSurfer and Nipy's joint realignment are replaced by the substitutes listed in park2022.py
     (rigid least squares realignment and cubic slice timing, ANTs to FSL's MNI152 template in place of
     the OASIS-30 Atropos template, a boundary-based registration written for the entry, masks from the
     Harvard-Oxford atlas and the T1w intensities in place of BET and FreeSurfer, and FLAME 1 and cluster
     inference written from their formulas).
-  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. Readings
-    were the volume times (base) and 1, 2 and 3 s later; +1 s, the middle of the volume as in FSL's FEAT,
-    agrees best with the deposited amygdala values over the 70 children (mean r 0.791 against 0.756 for
-    base) and decides claims of an effect, as an assumption. Group maps at +2 and +3 s were made while
-    preparing and are not in the notebook.
-  - No significant cluster was found at either place under the deciding readings, so the voxels within
-    6 mm of the printed peaks are used, as the criterion says; an assumption.
-  - The registrations draw random samples. The group results are for one seed, not the five the protocol
-    asks for, as 70 children under four more would take over two hours; one child's maps under four more
-    seeds are compared in the notebook (r 0.993 to 0.998).
+  - Timing of the event regressor. The paper does not say at which moment of each volume it is read. The
+    volume times decide, for effects and absences alike, as the standard choice the claims file names.
+    Reading it 1, 2 and 3 s later are added readings. +1 s agrees slightly better with the deposited amygdala
+    values (mean r 0.783 against 0.747, 95% bootstrap interval of the difference 0.006 to 0.071) and is
+    shown for every claim, alone and with O1b, O2b and O3b.
+  - No significant cluster was found at either place at volume times, so the voxels within 6 mm of the
+    printed peaks are used, as the criterion says; an assumption.
+  - Small departures. The functional image that is registered is the median of every third volume. The
+    group models take the deposited outlier counts as covariate, while the regression of each child's
+    data takes the volumes flagged here (equal counts in 32 of 70 children); outliers counted here as
+    covariate are shown as a variant and change no outcome. The full-sample models are also shown without
+    the three children whose runs show no common movie signal.
+  - The registrations draw random samples. The outcome is for one seed; seeds.ipynb repeats it under two
+    more. The five seeds the protocol asks for were not all run in the entry, as each adds about 16 minutes
+    over the 70 children. The processor type of OpenBLAS is fixed, as the same seed gave other maps on
+    another machine before.
 - claim: fig7a-amygdala-above-baseline-positive
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:fig7a-amygdala-above-baseline-positive
   assumed: true
-  notes: The deposited values decide. t(69) = 3.39, one-sided p = 0.0006, as printed. Computed here from
-    the images it holds at the best-agreeing timing under all six ROI readings, and with volume-time regressors
-    the mean is positive and not significant.
+  notes: The deposited values decide. t(69) = 3.39, one-sided p = 0.0006, as printed. This tests the authors'
+    last step, the statistics on their own values, and not their imaging pipeline. Computed here from
+    the raw images at volume times, the mean is positive and at the edge of significance (one-sided p
+    = 0.048 to 0.086, below .05 under two of the six ROI readings). Read 1 s later it is significant under
+    all six.
   deviations:
   - The deposited columns (pos_affect_HO_amyg, neg_affect_HO_amyg, parent_child_HO_amyg) decide, as the
-    values of the paper's own pipeline. They have no description in the dataset; that they are the paper's
-    values is supported by the printed statistics they give and by their agreement with the values computed
-    here (r 0.75 to 0.85 over the children, at the best-agreeing timing). They take the place of readings
-    O1 to O4, O7 and O8, which are run on the values computed here and shown. Assumed, since readings
-    computed here give a different outcome.
+    values of the paper's own pipeline, so the outcome tests the authors' final statistics and not their
+    imaging. They have no description in the dataset; that they are the paper's values is supported by
+    the printed statistics they give and by their agreement with the values computed here (r 0.63 to 0.82
+    over the children at volume times, 0.72 to 0.86 at +1 s). They take the place of readings O1 to O4,
+    O7 and O8, which are run on the values computed here and shown. Assumed, since readings computed here
+    give a different outcome.
 - claim: fig7a-amygdala-below-baseline
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:fig7a-amygdala-below-baseline
   assumed: true
   notes: The deposited values decide. t(69) = -2.00 (one-sided p = 0.025) and -2.30 (p = 0.012), as printed.
-    Computed here both hold at the best-agreeing timing under all ROI readings; with volume-time regressors
-    both means are negative, and the one of negative affect events is not significant.
+    This tests the authors' last step, the statistics on their own values, and not their imaging pipeline.
+    Computed here at volume times, the interaction half holds under all six ROI readings and the negative
+    affect half under none (one-sided p = 0.069 to 0.112), which alone would be partially reproduced.
+    Read 1 s later both hold under all six.
   deviations:
   - The deposited columns (pos_affect_HO_amyg, neg_affect_HO_amyg, parent_child_HO_amyg) decide, as the
-    values of the paper's own pipeline. They have no description in the dataset; that they are the paper's
-    values is supported by the printed statistics they give and by their agreement with the values computed
-    here (r 0.75 to 0.85 over the children, at the best-agreeing timing). They take the place of readings
-    O1 to O4, O7 and O8, which are run on the values computed here and shown. Assumed, since readings
-    computed here give a different outcome.
+    values of the paper's own pipeline, so the outcome tests the authors' final statistics and not their
+    imaging. They have no description in the dataset; that they are the paper's values is supported by
+    the printed statistics they give and by their agreement with the values computed here (r 0.63 to 0.82
+    over the children at volume times, 0.72 to 0.86 at +1 s). They take the place of readings O1 to O4,
+    O7 and O8, which are run on the values computed here and shown. Assumed, since readings computed here
+    give a different outcome.
 - claim: fig7a-amygdala-positive-greater
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:fig7a-amygdala-positive-greater
   assumed: true
   notes: 'The deposited values decide. Both differences are positive with p < .05 under all readings of
-    the test: paired t(69) = 3.64 and 3.36. Computed here they hold at the best-agreeing timing under
-    all ROI readings, and with volume-time regressors under most. The printed t of 3.73 and 4.01 are those
-    of unpaired two-sample tests, which have 138 degrees of freedom, not 68. Question for the authors.
-    Were the printed t values of 3.73 and 4.01 from unpaired tests?'
+    the test: paired t(69) = 3.64 and 3.36. This tests the authors'' last step, the statistics on their
+    own values, and not their imaging pipeline. Computed here at volume times, the paired test gives both
+    under five of the six ROI readings; read 1 s later, under all six. The printed t of 3.73 and 4.01
+    are those of unpaired two-sample tests, which have 138 degrees of freedom, not 68. Question for the
+    authors. Were the printed t values of 3.73 and 4.01 from unpaired tests?'
   deviations:
   - The deposited columns (pos_affect_HO_amyg, neg_affect_HO_amyg, parent_child_HO_amyg) decide, as the
-    values of the paper's own pipeline. They have no description in the dataset; that they are the paper's
-    values is supported by the printed statistics they give and by their agreement with the values computed
-    here (r 0.75 to 0.85 over the children, at the best-agreeing timing). They take the place of readings
-    O1 to O4, O7 and O8, which are run on the values computed here and shown. Assumed, since readings
-    computed here give a different outcome.
+    values of the paper's own pipeline, so the outcome tests the authors' final statistics and not their
+    imaging. They have no description in the dataset; that they are the paper's values is supported by
+    the printed statistics they give and by their agreement with the values computed here (r 0.63 to 0.82
+    over the children at volume times, 0.72 to 0.86 at +1 s). They take the place of readings O1 to O4,
+    O7 and O8, which are run on the values computed here and shown. Assumed, since readings computed here
+    give a different outcome.
   - The test is open (O10); the paired test and the two regression readings agree.
 - claim: amygdala-positive-ses-null
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:amygdala-positive-ses-null
-  notes: The deposited values decide. t(64) = -0.49, p = 0.63, as printed. No reading computed here is
-    significant.
+  notes: The deposited values decide. t(64) = -0.49, p = 0.63, as printed. This tests the authors' last
+    step, the statistics on their own values, and not their imaging pipeline. No reading computed here
+    from the raw images is significant either.
   deviations:
   - The deposited columns (pos_affect_HO_amyg, neg_affect_HO_amyg, parent_child_HO_amyg) decide, as the
-    values of the paper's own pipeline. They have no description in the dataset; that they are the paper's
-    values is supported by the printed statistics they give and by their agreement with the values computed
-    here (r 0.75 to 0.85 over the children, at the best-agreeing timing). They take the place of readings
-    O1 to O4, O7 and O8, which are run on the values computed here and shown.
+    values of the paper's own pipeline, so the outcome tests the authors' final statistics and not their
+    imaging. They have no description in the dataset; that they are the paper's values is supported by
+    the printed statistics they give and by their agreement with the values computed here (r 0.63 to 0.82
+    over the children at volume times, 0.72 to 0.86 at +1 s). They take the place of readings O1 to O4,
+    O7 and O8, which are run on the values computed here and shown.
 - claim: amygdala-positive-stress-marginal
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:amygdala-positive-stress-marginal
   assumed: true
-  notes: The deposited values decide. t(62) = -1.80, p = 0.076, as printed. The values computed here have
-    the same sign; whether they pass p < .10 depends on the reading, and it moved between runs with other
-    registration seeds while preparing (not run here).
+  notes: The deposited values decide. t(62) = -1.80, p = 0.076, as printed. This tests the authors' last
+    step, the statistics on their own values, and not their imaging pipeline. Computed here from the raw
+    images the sign is the same. The mean Z agrees (p = 0.077 to 0.096 over thresholds and timings), and
+    the parameter estimates do not (p = 0.22 to 0.29).
   deviations:
   - The deposited columns (pos_affect_HO_amyg, neg_affect_HO_amyg, parent_child_HO_amyg) decide, as the
-    values of the paper's own pipeline. They have no description in the dataset; that they are the paper's
-    values is supported by the printed statistics they give and by their agreement with the values computed
-    here (r 0.75 to 0.85 over the children, at the best-agreeing timing). They take the place of readings
-    O1 to O4, O7 and O8, which are run on the values computed here and shown. Assumed, since readings
-    computed here give a different outcome.
+    values of the paper's own pipeline, so the outcome tests the authors' final statistics and not their
+    imaging. They have no description in the dataset; that they are the paper's values is supported by
+    the printed statistics they give and by their agreement with the values computed here (r 0.63 to 0.82
+    over the children at volume times, 0.72 to 0.86 at +1 s). They take the place of readings O1 to O4,
+    O7 and O8, which are run on the values computed here and shown. Assumed, since readings computed here
+    give a different outcome.
 - claim: fig7b-amygdala-negative-parenting
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:fig7b-amygdala-negative-parenting
   assumed: true
-  notes: The deposited values decide. t(25) = -2.85, p = 0.009, as printed. Computed here it holds at
-    the best-agreeing timing under all ROI readings; with volume-time regressors it has the same sign
-    and is at the edge of significance.
+  notes: The deposited values decide. t(25) = -2.85, p = 0.009, as printed. This tests the authors' last
+    step, the statistics on their own values, and not their imaging pipeline. Computed here from the raw
+    images at volume times it has the same sign and is not significant (p = 0.071 to 0.134). Read 1 s
+    later it is, under all six ROI readings (p = 0.021 to 0.027).
   deviations:
   - The deposited columns (pos_affect_HO_amyg, neg_affect_HO_amyg, parent_child_HO_amyg) decide, as the
-    values of the paper's own pipeline. They have no description in the dataset; that they are the paper's
-    values is supported by the printed statistics they give and by their agreement with the values computed
-    here (r 0.75 to 0.85 over the children, at the best-agreeing timing). They take the place of readings
-    O1 to O4, O7 and O8, which are run on the values computed here and shown. Assumed, since readings
-    computed here give a different outcome.
+    values of the paper's own pipeline, so the outcome tests the authors' final statistics and not their
+    imaging. They have no description in the dataset; that they are the paper's values is supported by
+    the printed statistics they give and by their agreement with the values computed here (r 0.63 to 0.82
+    over the children at volume times, 0.72 to 0.86 at +1 s). They take the place of readings O1 to O4,
+    O7 and O8, which are run on the values computed here and shown. Assumed, since readings computed here
+    give a different outcome.
 - claim: amygdala-negative-events-null
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:amygdala-negative-events-null
-  notes: The deposited values decide. All four have p > .3, as printed. No reading computed here is significant.
+  notes: The deposited values decide. All four have p > .3, as printed. This tests the authors' last step,
+    the statistics on their own values, and not their imaging pipeline. No reading computed here from
+    the raw images is significant either.
   deviations:
   - The deposited columns (pos_affect_HO_amyg, neg_affect_HO_amyg, parent_child_HO_amyg) decide, as the
-    values of the paper's own pipeline. They have no description in the dataset; that they are the paper's
-    values is supported by the printed statistics they give and by their agreement with the values computed
-    here (r 0.75 to 0.85 over the children, at the best-agreeing timing). They take the place of readings
-    O1 to O4, O7 and O8, which are run on the values computed here and shown.
+    values of the paper's own pipeline, so the outcome tests the authors' final statistics and not their
+    imaging. They have no description in the dataset; that they are the paper's values is supported by
+    the printed statistics they give and by their agreement with the values computed here (r 0.63 to 0.82
+    over the children at volume times, 0.72 to 0.86 at +1 s). They take the place of readings O1 to O4,
+    O7 and O8, which are run on the values computed here and shown.
 - claim: amygdala-interaction-stress
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:amygdala-interaction-stress
   assumed: true
-  notes: The deposited values decide. t(62) = 2.09, p = 0.041, as printed. The values computed here have
-    the same sign and do not reach p < .05, so the raw images as processed here do not confirm it.
+  notes: This outcome comes from the deposited values only. They give t(62) = 2.09, p = 0.041, as printed.
+    This tests the authors' last step, the statistics on their own values, and not their imaging pipeline.
+    None of the 12 readings computed here from the raw images supports the effect at p < .05 (p = 0.14
+    to 0.48 at volume times, 0.087 to 0.35 when read 1 s later), though all have the same sign.
   deviations:
   - The deposited columns (pos_affect_HO_amyg, neg_affect_HO_amyg, parent_child_HO_amyg) decide, as the
-    values of the paper's own pipeline. They have no description in the dataset; that they are the paper's
-    values is supported by the printed statistics they give and by their agreement with the values computed
-    here (r 0.75 to 0.85 over the children, at the best-agreeing timing). They take the place of readings
-    O1 to O4, O7 and O8, which are run on the values computed here and shown. Assumed, since readings
-    computed here give a different outcome.
+    values of the paper's own pipeline, so the outcome tests the authors' final statistics and not their
+    imaging. They have no description in the dataset; that they are the paper's values is supported by
+    the printed statistics they give and by their agreement with the values computed here (r 0.63 to 0.82
+    over the children at volume times, 0.72 to 0.86 at +1 s). They take the place of readings O1 to O4,
+    O7 and O8, which are run on the values computed here and shown. Assumed, since readings computed here
+    give a different outcome.
 - claim: amygdala-interaction-ses-parenting-null
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:amygdala-interaction-ses-parenting-null
-  notes: The deposited values decide. All three have p > .2, as printed. No reading computed here reaches
-    p < .05.
+  notes: The deposited values decide. All three have p > .2, as printed (0.34, 0.45 and 0.26). This tests
+    the authors' last step, the statistics on their own values, and not their imaging pipeline. No reading
+    computed here from the raw images reaches p < .05.
   deviations:
   - The deposited columns (pos_affect_HO_amyg, neg_affect_HO_amyg, parent_child_HO_amyg) decide, as the
-    values of the paper's own pipeline. They have no description in the dataset; that they are the paper's
-    values is supported by the printed statistics they give and by their agreement with the values computed
-    here (r 0.75 to 0.85 over the children, at the best-agreeing timing). They take the place of readings
-    O1 to O4, O7 and O8, which are run on the values computed here and shown.
+    values of the paper's own pipeline, so the outcome tests the authors' final statistics and not their
+    imaging. They have no description in the dataset; that they are the paper's values is supported by
+    the printed statistics they give and by their agreement with the values computed here (r 0.63 to 0.82
+    over the children at volume times, 0.72 to 0.86 at +1 s). They take the place of readings O1 to O4,
+    O7 and O8, which are run on the values computed here and shown.
 - claim: amygdala-interaction-stress-not-robust
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:amygdala-interaction-stress-not-robust
   notes: 'The deposited values decide. Three scores are outlying, and without them t(59) = 1.34, p = 0.18,
-    as printed. The coefficient barely changes (0.040 against 0.044), so the significance goes with the
-    range of the scores, not with the size of the slope. The values computed here behave differently:
-    their t is not smaller without the outlying scores, and under two of the six ROI readings at the best-agreeing
-    timing it is significant (p = 0.047 and 0.035).'
+    as printed. This tests the authors'' last step, the statistics on their own values, and not their
+    imaging pipeline. The coefficient barely changes (0.040 against 0.044), so the significance goes with
+    the range of the scores, not with the size of the slope. The values computed here behave differently:
+    their t is larger without the outlying scores, and it is significant under one or two ROI readings
+    at volume times (p = 0.041, and one at 0.050) and under three when read 1 s later (p = 0.029 to 0.046).'
   deviations:
   - The deposited columns (pos_affect_HO_amyg, neg_affect_HO_amyg, parent_child_HO_amyg) decide, as the
-    values of the paper's own pipeline. They have no description in the dataset; that they are the paper's
-    values is supported by the printed statistics they give and by their agreement with the values computed
-    here (r 0.75 to 0.85 over the children, at the best-agreeing timing). They take the place of readings
-    O1 to O4, O7 and O8, which are run on the values computed here and shown.
+    values of the paper's own pipeline, so the outcome tests the authors' final statistics and not their
+    imaging. They have no description in the dataset; that they are the paper's values is supported by
+    the printed statistics they give and by their agreement with the values computed here (r 0.63 to 0.82
+    over the children at volume times, 0.72 to 0.86 at +1 s). They take the place of readings O1 to O4,
+    O7 and O8, which are run on the values computed here and shown.
 - claim: amygdala-negative-parenting-not-robust
   outcome: reproduced
   notebook: reproduce_park_2022.ipynb
   output: claim:amygdala-negative-parenting-not-robust
   notes: The deposited values decide. Three scores are outlying, and without them t(22) = -1.47, p = 0.15,
-    as printed. The coefficient is unchanged (-0.719 against -0.712). No reading computed here is significant.
+    as printed. This tests the authors' last step, the statistics on their own values, and not their imaging
+    pipeline. The coefficient is unchanged (-0.719 against -0.712). No reading computed here from the
+    raw images is significant.
   deviations:
   - The deposited columns (pos_affect_HO_amyg, neg_affect_HO_amyg, parent_child_HO_amyg) decide, as the
-    values of the paper's own pipeline. They have no description in the dataset; that they are the paper's
-    values is supported by the printed statistics they give and by their agreement with the values computed
-    here (r 0.75 to 0.85 over the children, at the best-agreeing timing). They take the place of readings
-    O1 to O4, O7 and O8, which are run on the values computed here and shown.
+    values of the paper's own pipeline, so the outcome tests the authors' final statistics and not their
+    imaging. They have no description in the dataset; that they are the paper's values is supported by
+    the printed statistics they give and by their agreement with the values computed here (r 0.63 to 0.82
+    over the children at volume times, 0.72 to 0.86 at +1 s). They take the place of readings O1 to O4,
+    O7 and O8, which are run on the values computed here and shown.
 findings:
 - kind: metadata_insufficient
   severity: major
@@ -618,6 +769,7 @@ findings:
     from which region or in which unit. They give the paper's printed statistics, from which the last
     two can be told apart as the cerebellum (_1) and the VTA (_2). Three entries describe columns under
     other names (pos_parent2 for pos_parent, piper1_motion for piper_motion, piper1_outliers for piper_outliers).
+    parent_child_ses_zstat1 rises with SES, t(64) = 4.76, as the medial OFC cluster of Figure 5 would.
   notebook: reproduce_park_2022.ipynb
   output: finding-undocumented-columns
 - kind: metadata_error
@@ -648,7 +800,7 @@ findings:
   severity: minor
   statement: The BOLD runs of sub-39, sub-60 and sub-61, all with much motion, show no correlation with
     the other children's time courses at any shift up to 10 s after the preprocessing done here (at most
-    0.06, where the mean is 0.29). That these children watched the movie in step with the others could
+    0.05, where the mean is 0.29). That these children watched the movie in step with the others could
     not be established.
   notebook: reproduce_park_2022.ipynb
   output: finding-weak-movie-signal
@@ -660,24 +812,288 @@ findings:
 - kind: methods_unavailable
   statement: Question for the authors. At which moment of each volume was the convolved event regressor
     read, and was it or the confound regressors given the 100 s high-pass filter? The paper does not say.
-    Reading it at the middle of each volume agrees best with the deposited amygdala values. Whether clusters
-    are significant for gender during parent-child interaction and for negative parenting in the cerebellum
-    depends on these choices.
+    Reading it 1 s into each volume agrees slightly better with the deposited amygdala values than the
+    volume times do. Whether clusters are significant for SES during negative affect events and for negative
+    parenting in the cerebellum depends on these choices.
 - kind: methods_unavailable
   statement: Question for the authors. Was fsl_glm run on data scaled to a common intensity, how were
     five aCompCor components taken from two tissues, and at which threshold was the Harvard-Oxford amygdala
-    mask cut? Five components from each tissue agree slightly better with the deposited amygdala values
-    than five in all.
+    mask cut? Five components from each tissue and five in all agree equally well with the deposited amygdala
+    values at volume times.
 - kind: paper_inconsistency
   statement: The amygdala comparisons between event types are printed as t(68) = 3.73 and 4.01. The deposited
     values give these as unpaired two-sample tests, which have 138 degrees of freedom. Paired tests on
     the same 70 children give t(69) = 3.64 and 3.36, with the same conclusion.
 - kind: paper_inconsistency
   statement: The tests of parenting against race are printed as F(3, 26) = 0.78, p = .546 and 1.07, p
-    = .39. These p-values fit F(4, 25), five race groups, not F(3, 26). On the deposited data five groups
-    give other values (shown in the notebook), and no merge of two groups that was tried gives both printed
-    statistics.
+    = .39. The deposited data give these F and p values with the five race groups of Table 1 and no merge,
+    which is F(4, 25). The printed degrees of freedom are wrong; the conclusion is the same.
 - kind: paper_inconsistency
   statement: For the test without the three outlying parents the Results say that parameter estimates
     were extracted, while the deposited columns that give the printed t(22) = -4.20 and -3.49 are named
     as Z-statistics, as in the legend of Figure 6.
+- kind: other
+  about: data
+  severity: minor
+  statement: The seven parent-child interaction events of task-piper_events.tsv sum to 90 s, where the
+    paper gives 91 s. The other counts, durations and overlaps equal the paper's. The file does not show
+    which event is a second short; one more second at any of several event borders keeps the printed overlaps.
+  notebook: reproduce_park_2022.ipynb
+  output: finding-interaction-seconds
+verifications:
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper. The verifier had no attempt record. It checked the archive's
+    file list for the blocked claim and tested the helper functions on synthetic data. Agreement is taken
+    against the outcomes the record had before this revision.
+  results:
+  - claim: sample-demographics
+    agrees: true
+    outcome: reproduced
+    reason: All eight values are within tolerance, and the ranges and race counts also match (cell 7).
+    response: No change.
+  - claim: ses-stress-descriptives
+    agrees: true
+    outcome: reproduced
+    reason: All six values are within tolerance (cell 9). The dataset gives $200K for the open bracket,
+      which settles O5.
+    response: No change.
+  - claim: parenting-composites
+    agrees: true
+    outcome: reproduced
+    reason: All eight values are within tolerance (cell 11).
+    response: No change.
+  - claim: interrater-reliability
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no per-pair ratings (checked in the archive, see below).
+    response: No change.
+  - claim: parenting-unrelated-to-demographics
+    agrees: true
+    outcome: reproduced
+    reason: The smallest p is .111 under both race merges (cell 13). The printed F values match five unmerged
+      groups, F(4, 25), so the paper's df appears to be wrong.
+    response: The conclusion and the finding had said that five groups give other values than the printed
+      ones. Both are corrected, as five unmerged groups give exactly the printed F and p. Outcome unchanged.
+  - claim: fig2-positive-negative-parenting
+    agrees: true
+    outcome: reproduced
+    reason: r_s = −0.491, p = .0058 (cell 17).
+    response: No change.
+  - claim: fig2-ses-parenting
+    agrees: true
+    outcome: reproduced
+    reason: Both correlations are within tolerance with p < .01 under every SES reading (cell 19).
+    response: No change.
+  - claim: fig2-stress-parenting
+    agrees: true
+    outcome: reproduced
+    reason: r_s = −0.130, p = .493, and r_s = 0.336, p = .069 (cell 21).
+    response: No change.
+  - claim: motion-summary
+    agrees: true
+    outcome: reproduced
+    reason: Deposited columns meet every part (0.204 mm, 3.10%, W 0.80 and 0.73, maximum 20.0%). Computed
+      from the raw images, reading (a) gives 2.64% outliers (SD 3.61), which would be only partial (cell
+      37). Problem B4. Deposited values test the authors' final regressions, not their imaging pipeline.
+      For amygdala-interaction-stress, no computed reading supports the effect. The conclusions should
+      say so for each claim.
+    response: The conclusion now says that the deposited values test the authors' last step and not their
+      imaging, and gives what the values computed from the raw images show (B4). Outcome unchanged.
+  - claim: motion-age-ses
+    agrees: true
+    outcome: reproduced
+    reason: 'Deposited: −0.234, p = .051, and −0.208, p = .085. With outliers computed here, age gives
+      p = .28, which would be partial (cell 39). Problem B4. Deposited values test the authors'' final
+      regressions, not their imaging pipeline. For amygdala-interaction-stress, no computed reading supports
+      the effect. The conclusions should say so for each claim.'
+    response: The conclusion now says that the deposited values test the authors' last step and not their
+      imaging, and gives what the values computed from the raw images show (B4). Outcome unchanged.
+  - claim: fig3-event-regressors
+    agrees: false
+    outcome: not_reproduced
+    reason: Interaction events sum to 90 s against 91 s with tolerance 0 (cell 23). The criterion allows
+      "partially" only when all three durations match. The other eight values match, so this is a 1 s
+      discrepancy.
+    response: Changed to not_reproduced. The record had said that all nine values match, which the output
+      contradicted. The cell now prints the seven events with their onsets and ends, and where a further
+      second would keep the printed overlaps; it cannot tell which event is short. Recorded as a finding
+      about the data.
+  - claim: fig4a-positive-affect-average
+    agrees: true
+    outcome: reproduced
+    reason: 7 of 7 regions are present in every reading except O4b, which gives 5 (cell 45).
+    response: Added how many of the 48 cortical labels pass the one-voxel rule, and the share of significant
+      voxels in the named regions against the rest of the cortex (B8). Outcome unchanged.
+  - claim: fig4b-negative-affect-average
+    agrees: true
+    outcome: reproduced
+    reason: 5 of 5 regions, except O4b with 4 (cell 47).
+    response: Added how many of the 48 cortical labels pass the one-voxel rule, and the share of significant
+      voxels in the named regions against the rest of the cortex (B8). Outcome unchanged.
+  - claim: fig4c-interaction-average
+    agrees: true
+    outcome: reproduced
+    reason: 6 of 6 regions, except O4b with 5 (cell 49).
+    response: Added how many of the 48 cortical labels pass the one-voxel rule, and the share of significant
+      voxels in the named regions against the rest of the cortex (B8). Outcome unchanged.
+  - claim: no-age-gender-stress-effects
+    agrees: true
+    outcome: reproduced
+    reason: Outcome given as "reproduced, fragile". 0 of 18 maps at base. At +1 s there is a gender cluster
+      of 166 voxels (cell 51); see B1. Problem B1. Effects are decided on +1 s and absences on base. Using
+      +1 s throughout makes no-age-gender-stress-effects and ses-no-other-effects not reproduced. Using
+      base throughout makes vta-cerebellum-robust-to-outliers partial. The split therefore favours agreement
+      with the paper in all three cases.
+    response: Volume times now decide every whole-brain claim, and +1 s is shown with O1b, O2b and O3b.
+      The cluster of 166 voxels for gender at +1 s is not there in the new run. The conclusion lists every
+      reading with a cluster. Two more seeds are run in seeds.ipynb, and the outcome is marked seed_sensitive.
+      Outcome unchanged.
+  - claim: fig5-ses-medial-ofc
+    agrees: true
+    outcome: not_reproduced
+    reason: No significant cluster there or elsewhere in the region under any reading. The best z within
+      6 mm at base is 3.28, with 2 voxels above 3.1 where 154 are needed (cell 54).
+    response: Added the regression of parent_child_ses_zstat1 on SES, t(64) = 4.76 (B5), the signal at
+      the place per child with overlays, and +1 s with O1b, O2b and O3b. The authors' values have the
+      effect, and no reading here gives a cluster. Outcome unchanged.
+  - claim: ses-no-other-effects
+    agrees: false
+    outcome: reproduced
+    reason: Outcome given as "reproduced, fragile". 0 of 5 maps at base. Seven of the ten readings and
+      variants show a cluster for SES, negative affect, positive direction (cell 56); see B1 and B2. Problem
+      B1. Effects are decided on +1 s and absences on base. Using +1 s throughout makes no-age-gender-stress-effects
+      and ses-no-other-effects not reproduced. Using base throughout makes vta-cerebellum-robust-to-outliers
+      partial. The split therefore favours agreement with the paper in all three cases. Problem B2. Results
+      near threshold are not stable, and the text contradicts the output. Either the fixed seed does not
+      make the run deterministic, or the text is stale.
+    response: Changed to reproduced. The record described another execution. The seed was fixed, but OpenBLAS
+      picked other routines on another processor, and the cluster of 159 voxels at volume times was seen
+      in that one run only. The processor type is now fixed, and the same seed gives identical maps in
+      two processes. At volume times there is no cluster under this seed or two more (seeds.ipynb). That
+      the absence rests on the timing is stated, as the cluster is there at +1 s under all three seeds.
+  - claim: fig6a-negative-parenting-vta
+    agrees: true
+    outcome: not_reproduced
+    reason: No cluster in any reading. The best |z| is 2.76 at base and 2.87 at +1 s, against 5.32 (cell
+      58).
+    response: Volume times now decide every whole-brain claim, and +1 s is shown with O1b, O2b and O3b.
+      Signal at the place and overlays are added, and the sign of z at the printed peak is corrected (B10).
+      Outcome unchanged.
+  - claim: fig6b-negative-parenting-cerebellum
+    agrees: true
+    outcome: not_reproduced
+    reason: No cluster at base (74 voxels, 147 needed) or at +1 s (7 voxels). O3b does give one at the
+      printed place, 189 voxels, z 3.98 (cell 60); see B3. Problem B3. O3b was never combined with +1
+      s. The conclusion for fig6b and the cluster values must state this dependence on O3b.
+    response: +1 s is now combined with O1b, O2b and O3b. With O3b at +1 s the cluster has 146 voxels
+      where 148 are needed. The conclusion states the dependence on O3b, and seeds.ipynb shows that the
+      O3b cluster itself holds under one of two more seeds. The sign of z is corrected (B10). Outcome
+      unchanged.
+  - claim: whole-brain-cluster-values
+    agrees: true
+    outcome: not_reproduced
+    reason: No cluster at base or +1 s. Under O3b both cerebellum values are in tolerance, which would
+      be partial (cells 60 and 62). Problem B3. O3b was never combined with +1 s. The conclusion for fig6b
+      and the cluster values must state this dependence on O3b.
+    response: The conclusion now states that both cerebellum values are within tolerance under O3b, which
+      would be partial. The values under O3b and +1 s with O3b are printed. Outcome unchanged.
+  - claim: negative-parenting-no-other-events
+    agrees: true
+    outcome: reproduced
+    reason: 0 of 4 maps in every reading (cell 64).
+    response: Repeated under two more seeds with the same result. Outcome unchanged.
+  - claim: positive-parenting-no-effects
+    agrees: true
+    outcome: reproduced
+    reason: 0 of 6 maps in every reading (cell 66).
+    response: Two more seeds are run in seeds.ipynb. One gives a cluster of 150 voxels at volume times,
+      so the outcome is marked seed_sensitive. Outcome unchanged.
+  - claim: vta-cerebellum-robust-to-outliers
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'The cerebellum holds at base (p = .041). The VTA does not at base, O1b, O2b or O3b (p = .21
+      to .26), and passes only at the later timings (+1 s: p = .042). Deposited columns give the printed
+      t values exactly (cell 68); see B1. Problem B1. Effects are decided on +1 s and absences on base.
+      Using +1 s throughout makes no-age-gender-stress-effects and ses-no-other-effects not reproduced.
+      Using base throughout makes vta-cerebellum-robust-to-outliers partial. The split therefore favours
+      agreement with the paper in all three cases.'
+    response: Changed to partially_reproduced. Volume times now decide effects as well as absences. Two
+      more seeds give the same outcome (seeds.ipynb).
+  - claim: fig7a-amygdala-above-baseline-positive
+    agrees: true
+    outcome: reproduced
+    reason: 'Deposited: t = 3.39, one-sided p = .0006. Computed: p = .051 to .088 at base, p < .005 at
+      +1 s (cell 72).'
+    response: The conclusion now says that the deposited values test the authors' last step and not their
+      imaging, and gives what the values computed from the raw images show (B4). Outcome unchanged.
+  - claim: fig7a-amygdala-below-baseline
+    agrees: true
+    outcome: reproduced
+    reason: 'Deposited: t = −2.00 and −2.30, one-sided p = .025 and .012. Computed at base, only the interaction
+      half holds (cell 74).'
+    response: The conclusion now says that the deposited values test the authors' last step and not their
+      imaging, and gives what the values computed from the raw images show (B4). Outcome unchanged.
+  - claim: fig7a-amygdala-positive-greater
+    agrees: true
+    outcome: reproduced
+    reason: 'Deposited: p ≤ .0013 in every O10 reading. The printed 3.73 and 4.01 equal an unpaired t-test
+      with df 138, not a within-child test with df 68 (cell 76).'
+    response: The conclusion now says that the deposited values test the authors' last step and not their
+      imaging, and gives what the values computed from the raw images show (B4). Outcome unchanged.
+  - claim: amygdala-positive-ses-null
+    agrees: true
+    outcome: reproduced
+    reason: 'Deposited: t(64) = −0.49, p = .628. All readings agree (cell 78).'
+    response: The conclusion now says that the deposited values test the authors' last step and not their
+      imaging, and gives what the values computed from the raw images show (B4). Outcome unchanged.
+  - claim: amygdala-positive-stress-marginal
+    agrees: true
+    outcome: reproduced
+    reason: 'Deposited: t(62) = −1.80, p = .076. Computed mean Z agrees, but parameter estimates give
+      p = .22 to .28 (cell 80).'
+    response: The conclusion now says that the deposited values test the authors' last step and not their
+      imaging, and gives what the values computed from the raw images show (B4). Outcome unchanged.
+  - claim: fig7b-amygdala-negative-parenting
+    agrees: true
+    outcome: reproduced
+    reason: 'Deposited: t(25) = −2.85, p = .009. Computed: p = .053 to .107 at base, .016 to .020 at +1
+      s (cell 82).'
+    response: The conclusion now says that the deposited values test the authors' last step and not their
+      imaging, and gives what the values computed from the raw images show (B4). Outcome unchanged.
+  - claim: amygdala-negative-events-null
+    agrees: true
+    outcome: reproduced
+    reason: 'Deposited: all p ≥ .34. All computed readings are also null (cell 84).'
+    response: The conclusion now says that the deposited values test the authors' last step and not their
+      imaging, and gives what the values computed from the raw images show (B4). Outcome unchanged.
+  - claim: amygdala-interaction-stress
+    agrees: true
+    outcome: reproduced
+    reason: 'Outcome given as "reproduced, from deposited values only". Deposited: t(62) = 2.09, p = .041.
+      None of the 12 computed readings is significant (p = .094 to .50) (cell 86); see B4. Problem B4.
+      Deposited values test the authors'' final regressions, not their imaging pipeline. For amygdala-interaction-stress,
+      no computed reading supports the effect. The conclusions should say so for each claim.'
+    response: The conclusion now says that the deposited values test the authors' last step and not their
+      imaging, and gives what the values computed from the raw images show (B4). Outcome unchanged.
+  - claim: amygdala-interaction-ses-parenting-null
+    agrees: true
+    outcome: reproduced
+    reason: 'Deposited: p = .34, .45 and .26 (cell 88).'
+    response: The conclusion now says that the deposited values test the authors' last step and not their
+      imaging, and gives what the values computed from the raw images show (B4). Outcome unchanged.
+  - claim: amygdala-interaction-stress-not-robust
+    agrees: true
+    outcome: reproduced
+    reason: 'Three outliers found. Deposited: t(59) = 1.34, p = .184. Three of the 12 computed readings
+      give p < .05 (cell 90).'
+    response: The conclusion now says that the deposited values test the authors' last step and not their
+      imaging, and gives what the values computed from the raw images show (B4). Outcome unchanged.
+  - claim: amygdala-negative-parenting-not-robust
+    agrees: true
+    outcome: reproduced
+    reason: 'Three outliers found. Deposited: t(22) = −1.47, p = .154. All readings agree (cell 92).'
+    response: The conclusion now says that the deposited values test the authors' last step and not their
+      imaging, and gives what the values computed from the raw images show (B4). Outcome unchanged.
