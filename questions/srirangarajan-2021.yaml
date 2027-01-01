@@ -1,0 +1,69 @@
+# Questions from attempt srirangarajan-2021-01 (author revisions after verifier rounds 1 to 3, 2027-01-01) about
+# the claims file claims/srirangarajan-2021.yaml. Asked under docs/protocol.md, "Hand over for
+# verification", on points the verifier reported. The attempt applied the criterion as written.
+paper: doi:10.1016/j.neuroimage.2021.118617
+questions:
+- claim: fig3a-mpfc-effect-size
+  asked: 2027-01-01
+  question: The criterion sets the printed d values (1.44, 1.09, 0.88) as expected values and judges the
+    absence on +$5 minus +$0 trials (M5), with hits minus misses as a variant (O3, reading c). The
+    printed values are those of hits minus misses within +$5 trials. Should the contrast that decides
+    this claim be hits minus misses, the one the printed d, t and p come from?
+  passage: >-
+    Results, Direct comparison of original data, paragraph 2, "single-band: d = 1.44, SEM =0.13,
+    MB4: d = 1.09, SEM =0.15; MB8: d = 0.88, SEM =0.18; std . ß =−0.37, p = 0.70". The Methods and the
+    Figure 3 legend name the contrast as large gain (+$5.00) against nongain (+$0.00). The code,
+    Figure3A_effectSize_VOIcomparison.Rmd, takes gainhit_mean minus gainmiss_mean.
+  why: In the authors' published summary table, hits minus misses gives d of 1.441, 1.091 and 0.881 and
+    t = -0.37, p = 0.70, the printed numbers. From the authors' trial table, +$5 minus +$0 gives negative
+    d at every protocol. The expected values can then not be met under the deciding contrast. The part of
+    the criterion for partially reproduced also asks that d be highest at MB1, which can hold under one
+    contrast and fail under the other.
+- claim: figs3-filtering-no-effect
+  asked: 2027-01-01
+  question: The criterion takes the per-subject contrast in percent signal change as the first reading of the outcome of
+    the model in Figure S3B, and the per-subject d as the second, and judges the absence on the first. Should the
+    per-subject d come first, as the legend names effect size?
+  passage: Supplement, legend of Figure S3, "(A) Effect size estimates (Cohen's d ± standard error) were separately
+    calculated for large gain versus nongain anticipation or outcome (only in MPFC) contrasts in each VOI" and "(B)
+    Lowpass filtering did not significantly influence effect size estimates in any of the VOIs, but scan type showed
+    main effects on effect size in NAcc and V1 VOIs."
+  why: The reading decides a claim of absence. Here the filter has no effect under either in the model with the product
+    term (p of 0.83 and 0.94 in the NAcc), so the outcome does not change now. Without the product term it has one on
+    d in the NAcc (p = 0.048).
+- claim: figs3-scan-effect-persists
+  asked: 2027-01-01
+  question: This criterion uses the model of figs3-filtering-no-effect with its open readings, the contrast first. Should the
+    per-subject d be the reading that decides, as the legend names effect size?
+  passage: Supplement, legend of Figure S3, "(A) Effect size estimates (Cohen's d ± standard error) were separately
+    calculated for large gain versus nongain anticipation or outcome (only in MPFC) contrasts in each VOI" and "(B)
+    Lowpass filtering did not significantly influence effect size estimates in any of the VOIs, but scan type showed
+    main effects on effect size in NAcc and V1 VOIs."
+  why: In this attempt both readings give the effect in the NAcc with the high-pass filter now used (p = 0.001 for d, 0.025
+    for the contrast). With two other filters only d does (0.15 and 0.067 for the contrast), and the order of the readings
+    would then decide between reproduced and not reproduced if only the first is to count.
+- claim: fig3a-nacc-effect-size
+  asked: 2027-01-01
+  question: The criterion has no branch for a test that holds while d does not fall in order from MB1 to MB4 to MB8. Partially
+    reproduced asks for that order, and not reproduced asks for the test to fail. Which outcome should such a case get?
+  passage: >-
+    Results, Direct comparison of original data, paragraph 2, "significantly reduced effect sizes for multi-band scans
+    (single-band: d = 1.98, SEM =0.11; MB4: d = 1.77, SEM =0.08; MB8: d = 1.21, SEM =0.05".
+  why: The case occurs here (t = -2.06, p = 0.039; d 2.53, 1.73, 1.84). It was recorded as partially reproduced, the nearest
+    branch, and the verifier agreed.
+- claim: fig3a-nacc-effect-size
+  asked: 2027-01-01
+  question: O10 lists the filter implementation among the standard choices that should not change an outcome. Should the
+    high-pass filter be an open reading of its own, and which readings does the paper allow?
+  passage: Methods, Data preprocessing, which removes "frequencies below 1 cycle / 90 s or 0.011 Hz" in AFNI and names no program.
+  why: Five outcomes of this attempt depend on it (fig3a-nacc-effect-size, fig3a-mpfc-effect-size, tables2-nacc-activity,
+    fig5-acme and figs5-downsampled-mediation). The NAcc test has p = 0.039 with a filter written after 3dFourier, 0.072 with a
+    plain filter with a cutoff of 0.01 Hz and 0.195 with one at 1/90 Hz.
+- claim: figs5-downsampled-mediation
+  asked: 2027-01-01
+  question: The criterion gives partially reproduced when only the first of its three conditions holds (a significant negative
+    effect). Which outcome applies when the direct effect is absent as well and only the interval is missed?
+  passage: Supplement, Figure S5, which prints an average causal mediation effect of -0.04 with a 95% interval from -0.08 to
+    -0.001 and a direct effect of -0.62.
+  why: The case occurs here (effect -0.089, p < 0.001, direct effect p = 0.58). It was recorded as partially reproduced, the
+    nearest branch, and the verifier agreed.
