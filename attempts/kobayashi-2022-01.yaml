@@ -1,0 +1,498 @@
+schema_version: 3
+id: kobayashi-2022-01
+datasets:
+- archive: openneuro
+  id: ds004128
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds004128.v1.0.0
+  relation: primary
+paper: doi:10.1073/pnas.2116944119
+date: 2027-01-01
+entry: kobayashi-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53129487077
+inputs:
+- what: wc.txt, the independent sample's average warmth and competence of the 20 recipients, and the scanned
+    sample's deposited averages. sha256 9865c28ab8e2505c3495859eddcce3ead69bed1f44216e28eb04c9368c61165a
+  source: https://osf.io/qkrhm, version 1 of the file
+- what: targetratings_postscan.csv, the scanned people's own ratings. sha256 ad5440f6572ba436cafc250358b4b5fc76c0ec34e2c7f8c5a2632a30d9e040e0
+  source: https://osf.io/qkrhm, version 1 of the file
+- what: The choice logs of 38 scanned people, used only to check the events files.
+  source: https://osf.io/qkrhm, version 1 of the file
+- what: The 32 first-level maps of the trait analysis (RSAzmap), used to choose between readings, as the
+    reference in the group test and for the masks of the choice analysis. The notebook fmri_rsa.ipynb
+    prints the sha256 of each.
+  source: https://osf.io/qkrhm, version 1 of the file
+- what: choicecorr_permutation.m, the paper's behavioural analysis code, read for the permutation test
+    and the handling of repeated pairs. sha256 begins 367e8992.
+  source: https://osf.io/qkrhm, version 1 of the file
+- what: EPI template, tissue probability maps, brain mask and the Harvard-Oxford labels in MNI152NLin2009cAsym
+    space at 2 mm. desc-fMRIPrep_boldref.nii.gz version id 0orJ9YHWLoY_yShoiJpqabAK0J9YMfNn, label-GM_probseg.nii.gz
+    version id 6bKxZYLIrAQwNW6PjLnlr.46CZq.uOeP, label-WM_probseg.nii.gz version id Z0MZMfc0v8HmhcQS7iU7rjIBN_tJE4ph,
+    label-CSF_probseg.nii.gz version id vxncHSkCIkIu9n5D4kmrDu2UxW9ev7yE, desc-brain_mask.nii.gz version
+    id BwC.I2PVm_9ELJ1ZwIJJhJjHRZ5VhX6A, atlas-HOCPA_desc-th25_dseg.nii.gz version id mY2abewQ0ux7CuKoejUscE5nQJRO3Egx,
+    atlas-HOSPA_desc-th25_dseg.nii.gz version id AjCB8htrZrzC277oeOkDlsRBwC6jLg18
+  source: TemplateFlow, https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym/
+outcomes:
+- claim: figs1-ratings-consistent
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:figs1-ratings-consistent
+  measured:
+  - 0.9453
+  - 0.9779
+  notes: Reading (a), the average of the raw ratings of the 32 participants, gives r 0.945 and 0.978.
+    Reading (b), the average of z-scored ratings, gives 0.952 and 0.976. Both are within tolerance. One
+    warmth and four competence ratings are missing among the 32. No random numbers are drawn.
+  seed_sensitive: false
+- claim: fig1c-adv-warmth
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig1c-adv-warmth
+  measured: -0.5988
+  notes: r -0.599, one-tailed P 0.0040 (0.0033 to 0.0056 over five seeds). With every trial counted r
+    is -0.588 and P 0.0046.
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: fig1c-adv-no-competence
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig1c-adv-no-competence
+  notes: r -0.093 (paper -0.09), one-tailed P 0.342 (0.325 to 0.342 over five seeds; paper 0.331).
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: fig1c-adv-warmth-stronger
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig1c-adv-warmth-stronger
+  notes: Difference r(warmth) minus r(competence) -0.506, one-tailed P 0.0049 (0.0038 to 0.0049 over five
+    seeds; paper 0.004).
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: fig1c-disadv-competence
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig1c-disadv-competence
+  measured: -0.4276
+  notes: r -0.428, one-tailed P 0.0395 (0.0373 to 0.0411 over five seeds; paper 0.040). With every trial
+    counted r is -0.408 and P 0.0436 to 0.0488. In two tails P is 0.059.
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: fig1c-disadv-no-warmth
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:fig1c-disadv-no-warmth
+  notes: r -0.108 (paper -0.11), one-tailed P 0.315 (0.308 to 0.316 over five seeds; paper 0.307).
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: fig1c-disadv-competence-stronger
+  outcome: not_reproduced
+  notebook: behavior.ipynb
+  output: claim:fig1c-disadv-competence-stronger
+  notes: The difference r(warmth) minus r(competence) is 0.320, in the reported direction, with a one-tailed
+    P of 0.0508 under the claim's seed. The five seeds give 0.0508, 0.0513, 0.0489, 0.0488 and 0.0503,
+    so two of five would pass. With 400,000 permutations P is 0.0511. The paper prints 0.049, which agrees
+    within the sampling error of 9,999 permutations (0.0022). Only the side of the threshold differs.
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: true
+- claim: figs2a-adv-warmth-by-payoff
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:figs2a-adv-warmth-by-payoff
+  measured:
+  - -0.6809
+  - -0.4741
+  - -0.6025
+  notes: In the order 15-9, 20-5, 14-6, r is -0.681, -0.474 and -0.602 and the one-tailed P 0.0010, 0.0224
+    and 0.0046. The values for 14-6 match the printed ones too, so their equality with the pooled values
+    is in the data.
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: figs2a-adv-no-competence-by-payoff
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:figs2a-adv-no-competence-by-payoff
+  notes: In the order 15-9, 20-5, 14-6, r is -0.123, -0.055 and -0.092 and the one-tailed P 0.295, 0.400
+    and 0.342.
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: figs2a-adv-warmth-stronger-by-payoff
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:figs2a-adv-warmth-stronger-by-payoff
+  notes: In the order 15-9, 20-5, 14-6, the difference is -0.558, -0.419 and -0.510 and its one-tailed
+    P 0.0017, 0.0135 and 0.0034.
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: figs2b-disadv-competence-by-payoff
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:figs2b-disadv-competence-by-payoff
+  measured:
+  - -0.2785
+  - -0.4399
+  - -0.5169
+  notes: In the order 9-15, 6-14, 5-20, r is -0.279, -0.440 and -0.517 and the one-tailed P 0.117, 0.0344
+    and 0.0170. Only 9-15 is not below 0.05, as in the paper.
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: figs2b-disadv-no-warmth-by-payoff
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:figs2b-disadv-no-warmth-by-payoff
+  notes: In the order 9-15, 6-14, 5-20, r is -0.042, -0.122 and -0.139 and the one-tailed P 0.429, 0.304
+    and 0.275.
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: figs2b-disadv-competence-stronger-by-payoff
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:figs2b-disadv-competence-stronger-by-payoff
+  notes: In the order 9-15, 6-14, 5-20, the difference is 0.236, 0.318 and 0.378 and its one-tailed P
+    0.122, 0.0510 and 0.0241 (paper .120, .054, .024). The legend's wording for all three payoffs holds
+    for the direction only, as the claim says.
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: figs2c-equity-warmth-competence
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:figs2c-equity-warmth-competence
+  measured:
+  - 0.5746
+  - 0.5105
+  notes: Warmth, one-tailed P 0.0130 and two-tailed 0.0132 (paper .009). Competence, 0.0216 and 0.0219
+    (paper .022). The outcome is the same in both readings of the tail.
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: figs2c-equity-no-difference
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:figs2c-equity-no-difference
+  notes: Difference 0.064, one-tailed P 0.363 (0.361 to 0.376 over five seeds; paper .362), two-tailed
+    0.747.
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: figs2d-equity-by-payoff
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:figs2d-equity-by-payoff
+  measured:
+  - 0.6255
+  - 0.4861
+  - 0.5187
+  - 0.4601
+  notes: Warmth at 5-5 and 15-15, one-tailed P 0.0065 and 0.0244, two-tailed 0.0065 and 0.0319. Competence,
+    one-tailed 0.0200 and 0.0314, two-tailed 0.0204 and 0.0405.
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: figs2d-equity-no-difference-by-payoff
+  outcome: reproduced
+  notebook: behavior.ipynb
+  output: claim:figs2d-equity-no-difference-by-payoff
+  notes: At 5-5 and 15-15 the difference is 0.107 and 0.026, with one-tailed P 0.288 and 0.448.
+  deviations:
+  - The paper's code keeps one choice per participant, recipient and payoff (the last with a response).
+    This is followed, and matters in the four participants in whom pairs repeat.
+  seed_sensitive: false
+- claim: fig2b-ofc-trait
+  outcome: not_reproduced
+  notebook: fmri_rsa.ipynb
+  output: claim:fig2b-ofc-trait
+  notes: No voxel within 10 mm of the peak has corrected P below 0.05 in any reading or seed. In the adopted
+    reading the smallest P is 0.221 (0.214 to 0.237 over five seeds) and the largest T 2.75; in the main
+    reading 0.422 and 1.82. The lowest P of any reading is 0.073, without partialling out the characters.
+    In the same group test the authors' deposited maps give P 0.018 and T 5.18, so the difference arises
+    before the group stage. The EPI signal at the peak is 0.64 of the brain's median, the lowest of the
+    six regions. Fitting each map to the deposited one with 12 parameters raises T to 2.92 (P 0.186).
+  deviations:
+  - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
+    come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
+    (Methods, MRI data analysis, trait perception).
+  - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
+    defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
+    Voxels are 2 mm after normalisation.
+  - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
+    94 for it, which the supplied text does not identify.
+  - Assumed, gray matter is a tissue probability above 0.1. The paper gives no definition. Of the readings
+    run, this one gives the maps that agree best with the 32 maps the authors deposited (median r 0.753
+    over gray matter, against 0.691 in the main reading, and better in 32 of 32 participants).
+  assumed: true
+  seed_sensitive: false
+- claim: fig2b-mentalizing-trait
+  outcome: reproduced
+  notebook: fmri_rsa.ipynb
+  output: claim:fig2b-mentalizing-trait
+  notes: Smallest corrected P within 10 mm, adopted reading, right TPJ 0.046 (0.040 to 0.046 over five
+    seeds) and left STS 0.011. Main reading 0.040 and 0.047, deposited maps 0.039 and 0.039. Under reading
+    (a) only the left STS passes (P 0.033; the right TPJ's printed peak has 0.059), which would be a partial
+    reproduction. In development runs, in which the registration's random sampling was not fixed (not
+    run in the notebook), the smallest P at the right TPJ was 0.052 to 0.055, so the margin is smaller
+    than the variation between registrations.
+  deviations:
+  - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
+    come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
+    (Methods, MRI data analysis, trait perception).
+  - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
+    defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
+    Voxels are 2 mm after normalisation.
+  - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
+    94 for it, which the supplied text does not identify.
+  - Assumed, gray matter is a tissue probability above 0.1. The paper gives no definition. Of the readings
+    run, this one gives the maps that agree best with the 32 maps the authors deposited (median r 0.753
+    over gray matter, against 0.691 in the main reading, and better in 32 of 32 participants).
+  - Assumed, a region counts as found when a significant voxel lies within 10 mm of the printed peak,
+    reading (b), because the normalisation lacks the T1 image and the maps sit a median of 3.2 mm from
+    the deposited ones.
+  assumed: true
+  seed_sensitive: false
+- claim: fig2b-frontal-trait
+  outcome: reproduced
+  notebook: fmri_rsa.ipynb
+  output: claim:fig2b-frontal-trait
+  notes: Smallest corrected P within 10 mm, adopted reading and claim's seed, left IFG 0.008, left SFG
+    0.044, right PMC 0.047. Over the five seeds the right PMC gives 0.0470, 0.0448, 0.0510, 0.0486 and
+    0.0526, so under two seeds only two of three regions pass; the left SFG gives 0.042 to 0.047 and the
+    left IFG 0.007 to 0.010. Main reading 0.034, 0.032 and 0.002, deposited maps 0.024, 0.043 and 0.029.
+    Under reading (a) the right PMC does not pass (P 0.070). In development runs, in which the registration's
+    random sampling was not fixed (not run in the notebook), all three passed in the adopted reading and
+    only the right PMC in the main one.
+  deviations:
+  - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
+    come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
+    (Methods, MRI data analysis, trait perception).
+  - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
+    defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
+    Voxels are 2 mm after normalisation.
+  - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
+    94 for it, which the supplied text does not identify.
+  - Assumed, gray matter is a tissue probability above 0.1. The paper gives no definition. Of the readings
+    run, this one gives the maps that agree best with the 32 maps the authors deposited (median r 0.753
+    over gray matter, against 0.691 in the main reading, and better in 32 of 32 participants).
+  - Assumed, a region counts as found when a significant voxel lies within 10 mm of the printed peak,
+    reading (b), because the normalisation lacks the T1 image and the maps sit a median of 3.2 mm from
+    the deposited ones.
+  assumed: true
+  seed_sensitive: true
+- claim: tables1-peaks
+  outcome: not_reproduced
+  notebook: fmri_rsa.ipynb
+  output: claim:tables1-peaks
+  measured:
+  - 4.44
+  - 5.45
+  - 2.75
+  - 3.57
+  - 4.97
+  - 5.1
+  - 17
+  - 1090
+  - 0
+  - 49
+  - 990
+  - 0
+  notes: Under the claim's seed four of six clusters are found (not the OFC, nor the right PMC, which
+    three of the other four seeds give), two T values are within tolerance and no size is. For the OFC
+    and the right PMC the measured T is the largest within 10 mm of the peak and the size is 0. The measured
+    values are in the order of the expected ones, T at the largest voxel first, then sizes. The T at the
+    TFCE maximum gives the same count. The authors' deposited maps give all six clusters, five T values
+    within tolerance (OFC 5.18) and no size (100, 482, 169, 46, 67 and 138 voxels).
+  deviations:
+  - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
+    come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
+    (Methods, MRI data analysis, trait perception).
+  - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
+    defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
+    Voxels are 2 mm after normalisation.
+  - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
+    94 for it, which the supplied text does not identify.
+  - Assumed, gray matter is a tissue probability above 0.1. The paper gives no definition. Of the readings
+    run, this one gives the maps that agree best with the 32 maps the authors deposited (median r 0.753
+    over gray matter, against 0.691 in the main reading, and better in 32 of 32 participants).
+  - Assumed, a region counts as found when a significant voxel lies within 10 mm of the printed peak,
+    reading (b), because the normalisation lacks the T1 image and the maps sit a median of 3.2 mm from
+    the deposited ones.
+  assumed: true
+  seed_sensitive: false
+- claim: disc-no-mpfc-trait
+  outcome: reproduced
+  notebook: fmri_rsa.ipynb
+  output: claim:disc-no-mpfc-trait
+  notes: Smallest corrected P 0.703 and largest T 2.57 in both regions (a) and (b), no voxel below 0.05
+    under any of five seeds. Gray matter above 0.1 gives P 0.393, the deposited maps 0.261.
+  deviations:
+  - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
+    come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
+    (Methods, MRI data analysis, trait perception).
+  - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
+    defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
+    Voxels are 2 mm after normalisation.
+  - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
+    94 for it, which the supplied text does not identify.
+  - Main reading of the criterion, gray matter where it is the most probable tissue.
+  - Assumed, the region is the Harvard-Oxford label (maximum probability, threshold 25%), as the criterion
+    says; the paper names no atlas.
+  assumed: true
+  seed_sensitive: false
+- claim: disc-no-hippocampus-trait
+  outcome: reproduced
+  notebook: fmri_rsa.ipynb
+  output: claim:disc-no-hippocampus-trait
+  notes: Smallest corrected P 0.982 (left) and 0.416 (right), largest T 1.06 and 1.91, no voxel below
+    0.05 under any of five seeds. The deposited maps give 0.991 and 0.281.
+  deviations:
+  - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
+    come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
+    (Methods, MRI data analysis, trait perception).
+  - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
+    defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
+    Voxels are 2 mm after normalisation.
+  - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
+    94 for it, which the supplied text does not identify.
+  - Main reading of the criterion, gray matter where it is the most probable tissue.
+  - Assumed, the region is the Harvard-Oxford label (maximum probability, threshold 25%), as the criterion
+    says; the paper names no atlas.
+  assumed: true
+  seed_sensitive: false
+- claim: fig3b-ofc-predicts-choice
+  outcome: not_reproduced
+  notebook: fmri_rsa.ipynb
+  output: claim:fig3b-ofc-predicts-choice
+  notes: Mean z 0.016 in the left OFC, P corrected over the six regions 0.983 (0.980 to 0.984 over five
+    seeds), P of the region alone 0.143. No reading or mask gives a corrected P below 0.05; the lowest
+    is 0.816. The P of the OFC alone is 0.061 to 0.166. 31 participants, as sub-ITSFVT made the same choice
+    for every recipient and has no defined choice RDM. The neural distances are those that do not show
+    the trait effect in this region.
+  deviations:
+  - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
+    come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
+    (Methods, MRI data analysis, trait perception).
+  - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
+    defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
+    Voxels are 2 mm after normalisation.
+  - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
+    94 for it, which the supplied text does not identify.
+  - Assumed, the masks are the six clusters of the authors' deposited first-level maps in the group test
+    used here. The raw data give no OFC cluster, and the criterion would then leave the test without a
+    mask. The deposited maps are the nearest available to the paper's own. Masks from the raw data's clusters
+    and 10 mm spheres are shown as variants.
+  assumed: true
+  seed_sensitive: false
+- claim: fig3b-other-regions-no-choice
+  outcome: reproduced
+  notebook: fmri_rsa.ipynb
+  output: claim:fig3b-other-regions-no-choice
+  notes: Corrected P, right TPJ 0.969, left STS 0.999, left IFG 0.923, left SFG 0.634, right PMC 0.728,
+    with mean z 0.018, 0.006, 0.023, 0.036 and 0.032. All are above 0.50 as reported, under each of five
+    seeds. The OFC does not pass either, so the absence does not set these regions apart from it.
+  deviations:
+  - The snapshot's T1 images cannot be read, so gray matter and the normalisation to MNI space (affine)
+    come from the mean EPI registered to the MNI152NLin2009cAsym EPI template, and not from the T1 image
+    (Methods, MRI data analysis, trait perception).
+  - SPM12 and FSL randomise are replaced by Python code written for this entry after their documented
+    defaults (realignment, GLM with AR(1), TFCE with H 2, E 0.5 and 6 neighbours, no variance smoothing).
+    Voxels are 2 mm after normalisation.
+  - The covariance shrinkage is Ledoit and Wolf's, toward the diagonal. The paper cites its reference
+    94 for it, which the supplied text does not identify.
+  - Assumed, the masks are the six clusters of the authors' deposited first-level maps in the group test
+    used here. The raw data give no OFC cluster, and the criterion would then leave the test without a
+    mask. The deposited maps are the nearest available to the paper's own. Masks from the raw data's clusters
+    and 10 mm spheres are shown as variants.
+  assumed: true
+  seed_sensitive: false
+findings:
+- kind: data_missing
+  severity: major
+  notebook: fmri_rsa.ipynb
+  output: finding-t1-missing
+  statement: None of the 32 T1-weighted images that snapshot 1.0.0 lists can be read. Each address the
+    archive gives, with its version id, answers 404 NoSuchVersion, while all 64 BOLD runs answer. Segmentation
+    and normalisation from the T1 image, which the paper's imaging analysis uses, cannot be done from
+    this snapshot. Unversioned copies were not looked for.
+- kind: other
+  about: data
+  severity: major
+  notebook: behavior.ipynb
+  output: finding-repeated-pairs
+  statement: In sub-BQEOSS, sub-CTOBJA, sub-INTQZE and sub-UYWGQY, 35 to 39 of the 160 recipient and payoff
+    pairs were shown twice and as many never (149 of 5,120 over the dataset). The Methods say each recipient
+    is seen once with each payoff. The authors' own choice logs show the same. Counting every trial moves
+    the paper's 22 printed correlations by up to 0.049; keeping one choice per pair, as the paper's code
+    does, matches them within 0.005.
+- kind: metadata_error
+  severity: minor
+  notebook: behavior.ipynb
+  output: sanity
+  statement: task-DG_events.json says the right option was always 10-10. The Methods say the equal allocation
+    was on the left. The authors' choice logs agree with the events file's description.
+- kind: code_mismatch
+  statement: choicecorr_permutation.m counts permuted correlations at or above the observed one. For the
+    negative correlations of Figure 1C this gives about 1 minus the P the paper prints. The printed values
+    are obtained by counting at or below.
+- kind: other
+  about: paper
+  notebook: behavior.ipynb
+  output: claim:figs1-ratings-consistent
+  statement: The OSF averages called those of the scanned participants (w_MRI and c_MRI in wc.txt) are
+    over all 38 people rated, not the 32 analysed. The correlations with the independent sample change
+    in the third decimal only.
+- kind: other
+  about: paper
+  notebook: fmri_rsa.ipynb
+  output: claim:tables1-peaks
+  statement: The authors' deposited first-level maps give the six regions of Table S1 in the group test
+    used here, and five of six T values, but none of the cluster sizes within 10% (right TPJ 100 voxels
+    against 518, right PMC 138 against 36). The left OFC has T 5.18 against 4.64. FSL randomise itself
+    was not run, so part of the difference may come from the group mask or the cluster definition.
+- kind: other
+  about: paper
+  notebook: fmri_rsa.ipynb
+  output: sanity
+  statement: The paper excluded people whose displacement exceeded 2 mm or 2.5 degrees. By the realignment
+    used here three of the 32 exceed 2 mm (sub-FPAEIY 2.73, sub-HCQVVC 2.06, sub-MFYQGO 2.21). The reference
+    volume behind the paper's figure is not stated, so this may be a difference of measure.
+- kind: methods_unavailable
+  statement: No code for the imaging analyses is deposited, and these points are open, as questions for
+    the paper's authors. How gray matter and the group mask were defined. The target and weight of the
+    covariance shrinkage. The exact strings whose characters were counted and the distance between counts.
+    How missing responses, and a participant with the same choices for every recipient, were handled in
+    the choice RDM. Which T Table S1 gives for a cluster, and why its sizes differ from those of the deposited
+    maps. Which atlas bounds the medial prefrontal cortex and the hippocampus.
