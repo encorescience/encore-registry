@@ -296,21 +296,37 @@ def _sample(vol, affine, pts, order):
 # ---------------------------------------------------------------- functional runs
 
 
-def slice_time(d, tr, order):
-    """Shift every slice to the middle of the volume, with a cubic spline in time (d: x, y, z, t).
+# The orders in which the slices could have been read. The paper names "slice scan time correction"
+# (MRI/fMRI data analysis) without the order, and the files do not give it. Every claim is run with each of
+# these [assumption]. Slice 1 is the lowest. Interleaved reading takes every other slice, then the rest.
+#
+# "none" leaves the data as they are. It is the main setting, because the time between slices, measured on
+# the images, is nearer to zero than to that of any order (slice_series, rigid_lag and the notebook's data
+# check). Descending order is the runner-up.
+ORDERS = ("none", "descending", "ascending", "interleaved descending", "interleaved ascending")
 
-    `order` is "descending", "ascending" or "none". The files do not give the order [assumption].
-    """
+
+def slice_rank(n, order):
+    """The place of each slice in the order of reading, 0 for the first."""
+    up = np.arange(n)
+    seq = np.r_[up[::2], up[1::2]] if order.startswith("interleaved") else up
+    if order.endswith("descending"):
+        seq = n - 1 - seq
+    elif not order.endswith("ascending"):
+        raise ValueError(order)
+    return np.argsort(seq)
+
+
+def slice_time(d, order):
+    """Shift every slice to the middle of the volume, with a cubic spline in time (d: x, y, z, t)."""
     if order == "none":
         return d
     n, nt = d.shape[2], d.shape[3]
-    rank = np.arange(n) if order == "ascending" else np.arange(n)[::-1]
-    t = np.arange(nt)
-    out = np.empty_like(d)
+    rank, t, out = slice_rank(n, order), np.arange(nt), np.empty_like(d)
     for z in range(n):
         shift = 0.5 - (rank[z] + 0.5) / n  # in volumes; the slice was read at rank/n of the volume
-        tq = np.clip(t + shift, 0, nt - 1)
-        out[:, :, z] = CubicSpline(t, d[:, :, z], axis=-1)(tq)
+        w = CubicSpline(t, np.eye(nt), axis=-1)(np.clip(t + shift, 0, nt - 1))  # the spline is linear in the data
+        out[:, :, z] = (d[:, :, z].reshape(-1, nt) @ w.astype(d.dtype)).reshape(d[:, :, z].shape)
     return out
 
 
@@ -403,9 +419,10 @@ def seed_maps(Y, nuis, seeds, runs, drop=0):
     is time x 4, runs gives the run of each volume. Returns {(F, K): seeds x voxels}.
     nuis holds the mean WM and CSF signals and the six motion parameters. The paper averages "voxel time
     courses in each subject whole brain WM/CSF masks" (FC analysis) and does not say whether before or
-    after smoothing. N1 takes them from the preprocessed, smoothed data, as the seeds are (main
-    reading); N2 takes them before smoothing, with the WM mask eroded by a voxel, so that they carry
-    less grey matter signal. Both are run [assumption].
+    after smoothing, or how the masks were drawn. N1 takes them from the preprocessed, smoothed data, as
+    the seeds are (main reading). N2 takes them before smoothing, with the WM mask eroded by a voxel, so
+    that they carry less grey matter signal. "unsmoothed" and "eroded" make one of these two changes
+    each. All are run [assumption].
     F1 is Fisher z of the correlation after the nuisance covariates are regressed out of both time
     courses. F2 is the weight of the z-normalized seed, in percent signal change (BrainVoyager's
     usual scaling of the data; the paper gives no scale [assumption]).
@@ -434,26 +451,93 @@ def seed_maps(Y, nuis, seeds, runs, drop=0):
     return {("F1", "K1"): z1, ("F2", "K1"): b1, ("F1", "K2"): z2, ("F2", "K2"): b2}
 
 
-def slice_spectrum(d, tr):
-    """Cross-spectrum between the slices' mean signals at 0.18 to 0.29 Hz (breathing), to tell the slice order."""
+SERIES = ("mean signal", "shift along i", "shift along j")
+
+
+def slice_series(d):
+    """Three time courses of every slice, to measure when each was read: slices x time x 3.
+
+    The mean signal of the head, and the in-plane shift of the slice (mm) along each axis, from the
+    linear fit of every image to the run's mean image, its two in-plane gradients and a constant. A
+    movement of the head reaches all slices at the same moment, so the series
+    of two slices are offset by the time between their readings. Slices with little head are zero.
+    """
     m = d.mean(3)
     mask = m > 0.25 * m.max()
-    nt = d.shape[3]
-    t = np.arange(nt) - (nt - 1) / 2
-    ts = np.zeros((d.shape[2], nt))
+    ms = ndimage.gaussian_filter(m, (1, 1, 0))
+    gx, gy = np.gradient(ms, axis=(0, 1))
+    out = np.zeros((d.shape[2], d.shape[3], 3))
     for z in range(d.shape[2]):
-        if mask[:, :, z].sum() > 150:
-            x = d[:, :, z][mask[:, :, z]].mean(0)
-            x = x - x.mean()
-            x = x - (x @ t) / (t @ t) * t
-            ts[z] = x / x.std()
-    F = np.fft.rfft(ts * np.hanning(nt), axis=1)
+        if mask[:, :, z].sum() <= 150:
+            continue
+        out[z, :, 0] = d[:, :, z][mask[:, :, z]].mean(0) / m[:, :, z][mask[:, :, z]].mean()
+        k = ndimage.binary_dilation(mask[:, :, z], iterations=2)
+        y = ndimage.gaussian_filter(d[:, :, z], (1, 1, 0))[k] - ms[:, :, z][k][:, None]
+        X = np.column_stack([gx[:, :, z][k], gy[:, :, z][k], ms[:, :, z][k], np.ones(k.sum())])
+        out[z, :, 1:] = -4 * np.linalg.lstsq(X, y, rcond=None)[0][:2].T  # 4 mm voxels
+    return out
+
+
+def slice_lag(series, tr, apart, parity=None, band=(0.05, 0.2), lowest=4, highest=26):
+    """The time by which a slice was read after the one `apart` slices below it, and their coherence.
+
+    series is runs x slices x time. A slice read later shows an event earlier in its own series. The time
+    is the one that best aligns the two slices' cross-spectrum over the band, pooled over runs and over
+    pairs. parity keeps the pairs whose lower slice has an even (0)
+    or odd (1) index; in interleaved reading the two have times of opposite sign.
+    The band stops short of the highest frequency (0.3 Hz), where a shift in time cannot be made or
+    measured well; slower than 0.05 Hz, drift and noise weigh more than the lag.
+    """
+    nt = series.shape[-1]
+    t = np.arange(nt) - (nt - 1) / 2
+    x = series - series.mean(-1, keepdims=True)
+    x = x - (x @ t)[..., None] * t / (t @ t)
     f = np.fft.rfftfreq(nt, tr)
-    b = (f > 0.18) & (f < 0.29)
-    return F[:, b] @ F[:, b].conj().T
+    b = (f > band[0]) & (f < band[1])
+    F = np.fft.rfft(x * np.hanning(nt), axis=-1)[..., b]
+    z = np.arange(lowest, highest - apart)
+    if parity is not None:
+        z = z[z % 2 == parity]
+    lo, hi = F[:, z], F[:, z + apart]
+    c = (hi * lo.conj()).sum((0, 1))
+    tau = np.linspace(-1.2, 1.2, 2401)
+    best = tau[(c[:, None] * np.exp(-2j * np.pi * f[b][:, None] * tau)).real.sum(0).argmax()]
+    coh = np.abs(c).sum() / np.sqrt((np.abs(lo) ** 2).sum((0, 1)) * (np.abs(hi) ** 2).sum((0, 1))).sum()
+    return best, coh
 
 
-def session(files, sub, ses, template, orders=("descending", "ascending"), check=None):
+def order_lag(n, tr, order, apart, parity=None, lowest=4, highest=26):
+    """The mean time by which a slice is read after the one `apart` slices below it, in a given order."""
+    rank = slice_rank(n, order)
+    z = np.arange(lowest, highest - apart)
+    if parity is not None:
+        z = z[z % 2 == parity]
+    return (rank[z + apart] - rank[z]).mean() * tr / n
+
+
+def rigid_lag(shifts, tr, times, band, lowest=4, highest=26):
+    """How badly a set of slice times fits the in-plane shifts of one axis: a share per run and set.
+
+    A turn of the head moves each slice by an amount that grows with its height, so a turn and a shift
+    with different time courses can look like a lag between slices. Here each run's shifts (runs x slices
+    x time) are put back by the slice times under test (sets x slices, seconds). At the true times, a
+    rigid head gives every slice one common course plus its height times another. The share of the shifts'
+    power that is not of this form is returned.
+    """
+    nt, z = shifts.shape[-1], np.arange(lowest, highest)
+    t = np.arange(nt) - (nt - 1) / 2
+    x = shifts[:, z] - shifts[:, z].mean(-1, keepdims=True)
+    x = x - (x @ t)[..., None] * t / (t @ t)
+    f = np.fft.rfftfreq(nt, tr)
+    b = (f > band[0]) & (f < band[1])
+    F = np.fft.rfft(x * np.hanning(nt), axis=-1)[..., b]
+    q, _ = np.linalg.qr(np.column_stack([np.ones(len(z)), z - z.mean()]))
+    rest = np.eye(len(z)) - q @ q.T
+    out = [(np.abs(np.einsum("zw,nwf->nzf", rest, F * np.exp(-2j * np.pi * f[b] * s[z][:, None]))) ** 2).sum((1, 2)) for s in times]
+    return np.array(out).T / (np.abs(F) ** 2).sum((1, 2))[:, None]
+
+
+def session(files, sub, ses, template, orders=ORDERS):
     """Preprocess one session [P] and return its seed maps and quality measures.
 
     Steps: slice timing; realignment of the three runs to the first volume of run 1; rigid
@@ -476,21 +560,26 @@ def session(files, sub, ses, template, orders=("descending", "ascending"), check
                      "data_md5": hashlib.md5(d.tobytes()).hexdigest(),
                      "affine_same": bool(np.allclose(img.affine, raw[0][1])),
                      "first5": (d[..., :5].mean() / d[..., 5:].mean()),
-                     "global": d.mean((0, 1, 2)), "spectrum": slice_spectrum(d, raw[-1][2])})
+                     "slices": slice_series(d)})
     aff = raw[0][1]
     W = _seed_weights()
     wm, csf = A["prob"]["wm"], A["prob"]["csf"]
-    # motion and coregistration, estimated once, on the data corrected with the first order
-    st = [slice_time(d, tr, orders[0]) for d, _, tr in raw]
-    ra = Realigner(st[0][..., 0], aff)
-    Ms = []
-    for d in st:
-        M, L = Ms[-1][-1] if Ms else np.eye(4), []
-        for k in range(d.shape[3]):
-            M = ra.fit(d[..., k], M)
-            L.append(M)
-        Ms.append(L)
-    par = np.array([_params(M) for L in Ms for M in L])
+
+    def realign(st):
+        ra, Ms = Realigner(st[0][..., 0], aff), []
+        for d in st:
+            M, L = Ms[-1][-1] if Ms else np.eye(4), []
+            for k in range(d.shape[3]):
+                M = ra.fit(d[..., k], M)
+                L.append(M)
+            Ms.append(L)
+        return ra, Ms, np.array([_params(M) for L in Ms for M in L])
+
+    # As in the paper, motion is estimated after the slice timing correction, so each order has its own
+    # estimate. The coregistration and the tissue masks are those of the first (main) order.
+    st = [slice_time(d, orders[0]) for d, _, _ in raw]
+    ra, Ms, par = realign(st)
+    par0 = par
 
     def moved(p, M):
         return (p - ra.c) @ M[:3, :3].T + M[:3, 3] + ra.c
@@ -501,13 +590,11 @@ def session(files, sub, ses, template, orders=("descending", "ascending"), check
     brain = _to_ants(A["t1"].numpy() * A["bmask"].numpy(), _affine(A["t1"]))
     out = _register(_to_ants(mean, aff), brain, [("Rigid[0.1]", "200x100x50", "2x1x0", "3x2x1")])
     in_epi = _apply_points(A["in_t1"], [out + "0GenericAffine.mat"], [True])  # T1 -> EPI
-    if check is not None:
-        check.update(epi=mean, affine=aff, t1=A["t1"], bmask=A["bmask"], coreg=out + "0GenericAffine.mat")
     shift = np.median((in_epi - A["in_t1"])[vox], axis=0)  # where the headers disagree
     epi_n = _sample(mean, aff, in_epi, 1)
     inbrain = epi_n > 0.25 * np.percentile(epi_n[vox], 95)
     mw, mc = (wm > 0.9) & inbrain, (csf > 0.9) & inbrain  # [standard choice] voxels of one tissue
-    mw2 = ndimage.binary_erosion(mw.reshape(SHAPE)).ravel()  # N2, see seed_maps
+    mw2 = ndimage.binary_erosion(mw.reshape(SHAPE)).ravel()  # see seed_maps
     runs = np.repeat(RUNS, [d.shape[3] for d in st])
     near = np.zeros(SHAPE, bool)
     near.ravel()[vox] = True
@@ -515,16 +602,19 @@ def session(files, sub, ses, template, orders=("descending", "ascending"), check
     maps = {}
     for order in orders:
         if order != orders[0]:
-            st = [slice_time(d, tr, order) for d, _, tr in raw]
+            st = [slice_time(d, order) for d, _, _ in raw]
+            ra, Ms, par = realign(st)
+        # the lags left in run 1 after a correction for this order: near zero if the order is the true one
+        info[0].setdefault("slices_after", {})[order] = slice_series(st[0])
         Y, raw_tissue = [], []
         for d, L in zip(st, Ms):
             nt = d.shape[3]
             out = np.zeros((nt, len(GRID)), np.float32)
             v = np.zeros(len(GRID), np.float32)
-            tis = np.empty((nt, 2))
+            tis = np.empty((nt, 3))
             for k in range(nt):
                 v[near] = _sample(d[..., k], aff, moved(in_epi[near], L[k]), 3)
-                tis[k] = v[mw2].mean(), v[mc].mean()
+                tis[k] = v[mw].mean(), v[mw2].mean(), v[mc].mean()
                 out[k] = ndimage.gaussian_filter(v.reshape(SHAPE), FWHM / 2.3548 / VOX).ravel()
             t = np.arange(nt) - (nt - 1) / 2
             mu = out.mean(0)
@@ -535,24 +625,26 @@ def session(files, sub, ses, template, orders=("descending", "ascending"), check
             raw_tissue.append(tis - np.outer(t, (t @ tis) / (t @ t)))
             Y.append(np.nan_to_num(out, nan=0, posinf=0, neginf=0))
         Y = np.concatenate(Y)
+        tis = np.concatenate(raw_tissue)
         nuis = {"N1": np.column_stack([Y[:, mw].mean(1), Y[:, mc].mean(1), par]),
-                "N2": np.column_stack([np.concatenate(raw_tissue), par])}
+                "N2": np.column_stack([tis[:, 1:], par]),
+                "unsmoothed": np.column_stack([tis[:, [0, 2]], par]),
+                "eroded": np.column_stack([Y[:, mw2].mean(1), Y[:, mc].mean(1), par])}
         S = np.column_stack([Y @ W[s].astype(np.float32) for s in SEEDS])
         Yv = Y[:, vox]
         del Y
         # the main reading, and each variant on its own
-        for drop, n in ((0, "N1"), (5, "N1"), (0, "N2")) if order == orders[0] else ((0, "N1"),):
+        for drop, n in ((0, "N1"), (5, "N1"), (0, "N2"), (0, "unsmoothed"), (0, "eroded")) if order == orders[0] else ((0, "N1"),):
             for key, m in seed_maps(Yv, nuis[n], S, runs, drop).items():
                 maps[(order, drop, n) + key] = m.astype(np.float32)
-        if check is not None:
-            check[order] = {"Y": Yv, "nuis": nuis, "S": S, "runs": runs}
         if order == orders[0]:
             seed_r = np.corrcoef(S.T)
     return {"sub": sub, "ses": ses, "anat_ses": anat_ses, "fractions": A["fractions"], "brain_ml": A["brain_ml"], "t1_md5": A["md5"], "r_template": A["r_template"],
             "t1_norm": A["t1_norm"][vox].astype(np.float32), "maps": maps, "info": info, "seconds": time.time() - t0,
-            "seconds_anat": t_anat, "params": par, "n_wm": int(mw.sum()), "n_wm2": int(mw2.sum()), "n_csf": int(mc.sum()), "shift": shift,
-            "epi_norm": epi_n[vox].astype(np.float32), "inbrain": inbrain[vox], "seed_r": seed_r,
-            "epi_seed": [float(epi_n @ W[s]) for s in SEEDS]}
+            "seconds_anat": t_anat, "params": par0, "n_wm": int(mw.sum()), "n_wm2": int(mw2.sum()), "n_csf": int(mc.sum()), "shift": shift,
+            "t1_grid": A["t1_norm"].astype(np.float32), "epi_grid": epi_n.astype(np.float32), "inbrain": inbrain[vox], "seed_r": seed_r,
+            "epi_seed": [float(epi_n @ W[s] / np.median(epi_n[vox][inbrain[vox]])) for s in SEEDS],  # over the brain's median
+            "gm_seed": [float(A["prob"]["gm"] @ W[s]) for s in SEEDS]}
 
 
 # ---------------------------------------------------------------- group maps
@@ -562,23 +654,38 @@ FK = [(f, k) for f in F_READINGS for k in K_READINGS]
 Q_FDR, T_CUT, P_BONF = 0.02, 3.93, 0.05  # [B], [W]
 
 
-class Group:
-    """The sessions' seed maps and the group tests on them, over the voxels every session covers."""
+class Region:
+    """A set of grid voxels with their coordinates and atlas labels."""
 
-    def __init__(self, results, participants, atlas, vox):
-        cover = np.all([r["inbrain"] for r in results], axis=0)
-        self.keep = cover
-        self.vox = vox[cover]
-        self.xyz = GRID[self.vox]
-        self.atlas = {k: v[self.vox] for k, v in atlas.items() if k != "sha256"}
-        self.maps = {(r["sub"], r["ses"]): r["maps"] for r in results}
+    def __init__(self, atlas, vox):
+        self.vox, self.xyz = vox, GRID[vox]
+        self.atlas = {k: v[vox] for k, v in atlas.items() if k != "sha256"}
+
+
+class Group(Region):
+    """The sessions' seed maps and the group tests on them.
+
+    Over the voxels every session covers, or, with `at_least`, over those covered in both sessions of at
+    least that many subjects of each group. The tests then use the subjects each voxel has, and their t
+    is turned into the t of the same p at the full number of subjects, so that one threshold serves.
+    """
+
+    def __init__(self, results, participants, atlas, vox, at_least=None):
+        cover = {(r["sub"], r["ses"]): r["inbrain"] for r in results}
         g = participants.set_index("participant_id")["study_group"]
         self.groups = {n: [s for s in SUBJECTS if g[f"sub-{s}"] == n] for n in ("MODAFINIL", "PLACEBO")}
+        self.cover = {s: cover[s, "pre"] & cover[s, "post"] for s in SUBJECTS}
+        self.keep = np.all([np.sum([self.cover[s] for s in m], 0) >= (at_least or len(m)) for m in self.groups.values()], 0)
+        self.partial = at_least is not None
+        self.maps = {(r["sub"], r["ses"]): r["maps"] for r in results}
+        super().__init__(atlas, vox[self.keep])
 
-    def z(self, group, ses, seed, fk, order="descending", drop=0, nuis="N1", exclude=()):
+    def z(self, group, ses, seed, fk, order=ORDERS[0], drop=0, nuis="N1"):
         i = list(SEEDS).index(seed)
-        return np.array([self.maps[s, ses][(order, drop, nuis) + fk][i][self.keep] for s in self.groups[group]
-                         if s not in exclude], dtype=float)
+        x = np.array([self.maps[s, ses][(order, drop, nuis) + fk][i][self.keep] for s in self.groups[group]], dtype=float)
+        if self.partial:
+            x[~np.array([self.cover[s][self.keep] for s in self.groups[group]])] = np.nan
+        return x
 
     def within(self, group, ses, seed, fk, **kw):
         """[W] one-sample t, and the threshold at p < 0.05, two-sided, Bonferroni over the mask."""
@@ -595,20 +702,39 @@ class Group:
         if not pooled:
             return two_sample(a, b)
         a1, b1 = (self.z(g, "post", seed, fk, **kw) for g in ("MODAFINIL", "PLACEBO"))
-        ss = sum(((x - x.mean(0)) ** 2).sum(0) for x in (a, b, a1, b1))
-        df = 2 * (len(a) + len(b) - 2)  # = the two error terms' df; in a balanced design their SS add to ss
-        return (a.mean(0) - b.mean(0)) / np.sqrt(ss / df * (1 / len(a) + 1 / len(b))), df
+        ss = sum(_ss(x) for x in (a, b, a1, b1))
+        na, nb = _n(a), _n(b)
+        df = 2 * (na + nb - 2)  # = the two error terms' df; in a balanced design their SS add to ss
+        return _full((np.nanmean(a, 0) - np.nanmean(b, 0)) / np.sqrt(ss / df * (1 / na + 1 / nb)), df, 2 * (len(a) + len(b) - 2))
+
+
+# In the tests a missing subject is nan.
+
+
+def _n(x):
+    return np.isfinite(x).sum(0)
+
+
+def _ss(x):
+    return np.nansum((x - np.nanmean(x, 0)) ** 2, 0)
+
+
+def _full(t, df, full):
+    """t, and where subjects are missing (df < full) the t with the same p at the full df."""
+    t, less = np.array(t), df < full
+    t[less] = np.sign(t[less]) * stats.t.isf(stats.t.sf(np.abs(t[less]), df[less]), full)
+    return t, full
 
 
 def one_sample(x):
-    n = len(x)
-    return x.mean(0) / (x.std(0, ddof=1) / np.sqrt(n)), n - 1
+    n = _n(x)
+    return _full(np.nanmean(x, 0) / np.sqrt(_ss(x) / (n - 1) / n), n - 1, len(x) - 1)
 
 
 def two_sample(a, b):
-    na, nb = len(a), len(b)
-    s2 = (((a - a.mean(0)) ** 2).sum(0) + ((b - b.mean(0)) ** 2).sum(0)) / (na + nb - 2)
-    return (a.mean(0) - b.mean(0)) / np.sqrt(s2 * (1 / na + 1 / nb)), na + nb - 2
+    na, nb = _n(a), _n(b)
+    s2 = (_ss(a) + _ss(b)) / (na + nb - 2)
+    return _full((np.nanmean(a, 0) - np.nanmean(b, 0)) / np.sqrt(s2 * (1 / na + 1 / nb)), na + nb - 2, len(a) + len(b) - 2)
 
 
 def bonferroni_t(df, n):
@@ -637,7 +763,7 @@ def above(t, c):
 
 
 def regions(g):
-    """[R] the regions the criteria name, as masks over a Group's voxels."""
+    """[R] the regions the criteria name, as masks over the voxels of a Region or Group."""
     a, xyz = g.atlas, g.xyz
     gy = lambda *n: np.isin(a["gyrus"], n)
     ba = lambda *n: np.isin(a["cell"], [f"Brodmann area {k}" for k in n])
@@ -684,6 +810,14 @@ def clusters(g, mask, diagonal=False):
     lab, n = ndimage.label(vol.reshape(SHAPE), np.ones((3, 3, 3)) if diagonal else None)
     lab = lab.ravel()
     return [(GRID[lab == i].mean(0), int((lab == i).sum()), int((lab == i).sum() * VOX**3)) for i in range(1, n + 1)]
+
+
+def nearest(g, mask, point):
+    """[R] the voxel in mask nearest to a coordinate, and its distance in mm; None when the mask is empty."""
+    if not mask.any():
+        return None
+    d = np.linalg.norm(g.xyz[mask] - point, axis=1)
+    return g.xyz[mask][d.argmin()].astype(int).tolist(), float(d.min())
 
 
 def _one(job):

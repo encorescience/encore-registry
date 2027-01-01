@@ -13,27 +13,31 @@ before and after modafinil (13) or placebo (13).
 | Anterior seeds' maps are similar at T1 | Reproduced |
 | Anterior seeds are also connected with STG and dlPFC at T1 | Partially reproduced |
 | Regions connected with the posterior insula seeds at T1 | Not reproduced |
-| No drug effect for the other three seeds | Reproduced |
+| No drug effect for the other three seeds | Not reproduced |
 | Modafinil increases the connectivity of the right posterior insula | Not reproduced |
 | The regions and clusters of that increase (six claims) | Not reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-Two points bear on how to read these outcomes.
+Three points bear on how to read these outcomes.
 
-- The drug effect rests on the order in which the slices were read, which the files do not give. With
-  the order assumed here no voxel passes the paper's threshold. With the opposite order one voxel does, in
-  two of four readings.
+- No voxel of the right posterior insula's map passes the paper's threshold in any setting. The claim that the
+  other three seeds show no effect fails by one voxel, a decrease for the left posterior insula. It passes in six
+  of ten settings, so this outcome is fragile.
+- The paper corrected for slice timing without giving the order, and the files do not give it. The images rule
+  out interleaved reading and fit no time shift best, with descending order next. The main setting applies no
+  shift, and every claim is also run with four orders.
 - The regions connected with each seed are in the data. At FDR q < 0.05 nearly all are found. At the
   paper's Bonferroni threshold the maps are far smaller than the published ones.
 
 The data were checked for the counts of subjects, sessions and runs, duplicated runs, checksums, TR,
-steady signal, head motion, EPI coverage, and whether each subject's two T1w images are of the same
+steady signal, head motion, EPI coverage by region, registration of every session, and whether each
+subject's two T1w images are of the same
 person. These checks passed. The problems found are in the attempt record,
 [`attempts/cera-2014-01.yaml`](../../attempts/cera-2014-01.yaml).
 
-- `reproduce_cera_2014.ipynb`: the analysis. It takes about 30 minutes on four CPUs, most of it
+- `reproduce_cera_2014.ipynb`: the analysis. It takes about 50 minutes on four CPUs, most of it
   preprocessing, and about 1.6 GB of memory per process.
 - `insula_fc.py`: reading the files, preprocessing, seed maps, group tests and atlas regions. Other
   notebooks on this dataset can import it.
