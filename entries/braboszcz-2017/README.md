@@ -56,8 +56,14 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 Higher 60-110 Hz power in the three meditator groups is reproduced. Its correlation with lifetime hours of meditation is weaker here
 (r 0.14 against 0.33) and not significant. It reaches the paper's size when two subjects, HYT7 and ISY6, are removed as outliers, which
-depends on small choices in how the power is computed. With the log taken after averaging over epochs, the main gamma results also depend
+depends on small choices in how the power is computed. One of them is this attempt's rule of leaving out 1 s epochs over 2 mV. Without it in
+the meditators r is 0.31 and the claim is reproduced, and the authors' power for one of them (VIP7) fits better. A change of this outcome to
+reproduced is proposed and awaits review. With the log taken after averaging over epochs, the main gamma results also depend
 on leaving out the seconds in which the amplifier saturates in one control recording (sub-054 med2); with the mean of the log they do not.
+
+In single conditions the logarithm is taken after averaging, as in the paper's text, although the authors' deposited power fits the other
+order better. With that order `no-med-imw-difference-within-groups` would be reproduced and `eye-components-control-imw-higher` partially
+reproduced.
 
 Two claims about temporal muscle components are blocked. The paper does not say which components it used, and the selections that fit its
 counts equally well give different answers.

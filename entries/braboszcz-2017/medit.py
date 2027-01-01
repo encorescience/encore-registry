@@ -17,7 +17,7 @@ Where the parameters come from (M1 to M9 are the method notes at the top of clai
   of MATLAB's resample (Kaiser, beta 5, n 10), which is also scipy's.
 - Epochs in which a kept electrode passes 2 mV are left out (`LIMIT`). This is this attempt's rule, needed
   for stretches in which the amplifier saturates on many electrodes (sub-054 med2); the results without it are
-  kept as `full_all` (log of the mean) and `log_all` (mean of the log).
+  kept as `full_all` (log of the mean) and `log_all` (mean of the log), for components as `comp_all` and `comp_log_all`.
 - Electrodes at the amplifier's rail (Fp1 in every file, others in some) are kept when the authors kept them.
   The variant `live` interpolates them instead.
 - Spectra (M4). 1 s epochs without overlap inside each uninterrupted stretch, Hanning window, |FFT|^2,
@@ -307,10 +307,10 @@ def process(name, url, rec):
     y, fs, rail = prepare(url); k = [EEG.index(e) for e in rec["kept"]]
     e, ok = epochs(y[k], kept_stretches(rec, y.shape[1]), LIMIT); C0 = cross(e) if not ok.all() else None
     A = np.linalg.pinv(rec["W"]); gc = rec["gc"]; P = np.eye(len(k)) - A[:, gc] @ rec["W"][gc]; G = interpolation(rec["kept"], _POS)
+    U = rec["W"][gc] * np.sqrt((A[:, gc]**2).mean(0))[:, None]  # component activity in uV RMS over the scalp
+    none = np.zeros((0, 128)); comp_log_all = mean_log(e, U) if len(gc) else none
     log_all = None if ok.all() else mean_log(e, G @ P); peak = float(np.abs(y[k]).max()); e = e[:, ok]; C = cross(e); C0 = C if C0 is None else C0
     log = mean_log(e, G @ P); miss = np.full((64, 128), np.nan); miss[k] = power(C, P)
-    U = rec["W"][gc] * np.sqrt((A[:, gc]**2).mean(0))[:, None]  # component activity in uV RMS over the scalp
-    none = np.zeros((0, 128))
     live = [i for i in range(len(k)) if rail[k[i]] < .5]; GL = interpolation([rec["kept"][i] for i in live], _POS)  # variant without electrodes at the rail
     # variant from the dataset alone
     ea, oka = epochs(y, rejcont(y)); Ca = cross(ea); bad = auto_bad(Ca); ka = np.flatnonzero(~bad)
@@ -319,6 +319,7 @@ def process(name, url, rec):
                 n_epochs=int(ok.sum()), n_over=int((~ok).sum()), peak=peak, rail=rail, kept=rec["kept"], gc=gc,
                 full=power(C, G @ P), full_all=power(C0, G @ P), live=power(C, GL @ P[live]), miss=miss, log=log, log_all=log if log_all is None else log_all, noica=power(C, G),
                 comp=power(C, U) if len(gc) else none, comp_log=mean_log(e, U) if len(gc) else none,
+                comp_all=power(C0, U) if len(gc) else none, comp_log_all=comp_log_all,
                 maps=(G @ A[:, gc]).T, auto=auto, auto_bad=[EEG[i] for i in np.flatnonzero(bad)], auto_epochs=ea.shape[1])
 
 
