@@ -40,7 +40,7 @@ and task events of 32 participants in a predictive inference task.
 | Individual differences in the BOLD response to reward relate only marginally to reward effects in behaviour (r2 0.40, p 0.060), and no single region survives correction. | Reproduced |
 | Residual fluctuations in learning rate, not captured by the behavioural model, correlate with BOLD in two DMFC clusters, one superior and one rostral and inferior in the cingulate sulcus. | Partially reproduced |
 | The two residual-related DMFC clusters show no significant effects of CPP, RU or reward, even when tested as regions of interest. | Not reproduced |
-| Residual learning-rate effects are weakly present in the common regions; coefficients tend to be positive, and only the left parietal cluster is significant after correction. | Reproduced |
+| Residual learning-rate effects are weakly present in the common regions; coefficients tend to be positive, and only the left parietal cluster is significant after correction. | Partially reproduced |
 | Trial-wise BOLD of the inferior DMFC region, but not of the superior one, explains significant variance in updating beyond the behavioural model. | Partially reproduced |
 | The coefficient of trial-wise BOLD is greater than zero in the models of both DMFC regions, suggesting that either region could account for variability in behaviour. | Partially reproduced |
 | Trial-wise BOLD of the common regions also improves the behavioural model, in six of the seven regions. | Partially reproduced |
@@ -61,11 +61,12 @@ noise label of each run against the spread of its outcomes; change points agains
 state; repeated runs; image shapes and slice times; and the clock of the events against the images.
 
 The paper used FSL and AFNI, which cannot be installed from PyPI into a locked environment, so the
-preprocessing steps are done with other software, listed in `prep.py`. The attempt record, with the
+preprocessing steps are done with other software, listed in `prep.py`. NumPy, OpenBLAS and Numba are held to one instruction set (AVX2), which the
+processor must have, because results at a threshold otherwise change with the processor. The attempt record, with the
 reasons and the differences from the paper's method, is
 [`attempts/mcguire-2014-01.yaml`](../../attempts/mcguire-2014-01.yaml).
 
-- `reproduce_mcguire_2014.ipynb`: the analysis. It takes 25 to 50 minutes depending on the processor, most of it preprocessing
+- `reproduce_mcguire_2014.ipynb`: the analysis. It takes about 40 minutes (the last cell prints the time), most of it preprocessing
   the raw images, and about 12 GB of memory.
 - `prep.py`: reading the snapshot and preprocessing one participant in memory.
 - `model.py`: the normative model, the behavioural regression, the first-level designs and the

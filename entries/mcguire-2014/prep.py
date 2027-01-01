@@ -19,6 +19,14 @@ These are substitutions of software, not choices between readings of the paper.
 import gzip, io, json, os, re, tempfile, time, urllib.request
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"):
     os.environ.setdefault(_v, "1")
+# One instruction set on every processor. NumPy, OpenBLAS and Numba otherwise choose theirs from the processor, and sums then
+# round differently. Rounding decides near ties in the unwrapping of the fieldmap phase and the last steps of the search in
+# `bbr`, so a run on another processor gives slightly other numbers. AVX2 is used because the processors in common use have
+# it. Set before NumPy is imported; workers inherit it. A standard choice for a detail the paper does not give, not a
+# reading of it.
+for _v, _x in (("NPY_ENABLE_CPU_FEATURES", "SSSE3 SSE41 POPCNT SSE42 AVX F16C FMA3 AVX2"), ("OPENBLAS_CORETYPE", "Haswell"),
+               ("NUMBA_CPU_NAME", "haswell"), ("NUMBA_CPU_FEATURES", "")):
+    os.environ.setdefault(_v, _x)
 os.environ["ANTS_RANDOM_SEED"] = "1"   # the affine stage is then the same on every run
 import nibabel as nib
 import numba as nb
@@ -38,6 +46,17 @@ TEMPLATE_MD5 = {"T1w.nii.gz": "b28139dd120e83da003d717b5ef51f42", "desc-brain_T1
                 "atlas-HOCPAL_desc-th25_dseg.nii.gz": "d7d828cd875e391d5113d731f9c30114", "atlas-HOSPA_desc-th25_dseg.nii.gz": "548ff520a41f3350a53932a03910cf13"}
 GRID_SHAPE = (61, 73, 61)  # 3 mm grid of the MNI box, x from 90 to -90, y from -126 to 90, z from -72 to 108
 GRID_AFFINE = np.array([[-3., 0, 0, 90], [0, 3, 0, -126], [0, 0, 3, -72], [0, 0, 0, 1]])
+
+
+def arithmetic():
+    """The instruction sets in use: NumPy's highest, the kernels of the two OpenBLAS libraries, and Numba's target."""
+    import ctypes, glob, scipy
+    from numpy._core._multiarray_umath import __cpu_features__ as have
+    out = {"NumPy": "AVX512" if have["AVX512F"] else "AVX2" if have["AVX2"] else "older", "Numba": nb.config.CPU_NAME}
+    for m, f in ((np, "scipy_openblas_get_corename64_"), (scipy, "scipy_openblas_get_corename")):
+        c = getattr(ctypes.CDLL(glob.glob(os.path.dirname(m.__file__) + ".libs/libscipy_openblas*")[0]), f); c.restype = ctypes.c_char_p
+        out["OpenBLAS of " + m.__name__] = c().decode()
+    return out
 
 
 def fetch(url, tries=6, data=None, headers=None):
@@ -274,9 +293,11 @@ def bbr(epi, epi_aff, wm, gm, t1_aff, M0):
     return M0 @ rigid(np.r_[best.x[:3] / 50, best.x[3:]], c), first, best.fun, best.x
 
 
-def participant(sub, files, tmpl, mask, align_only=False):
+def participant(sub, files, tmpl, mask, align_only=False, phase=np.float64):
     """Preprocess the four runs of one participant. Returns scaled data (time, mask voxels) per run as float16, centred,
-    the motion parameters, and checks."""
+    the motion parameters, and checks. `phase` is the precision in which the fieldmap's phase difference is taken. In
+    64 bit fewer voxels are tied in the unwrapping than in 32 bit, which is a variant. `moved` is the change of the shift
+    between the two, in voxels, at each voxel of the mask."""
     import ants
     t0 = time.time(); log = {}
     def tick(k): log["t_" + k] = round(time.time() - t0, 1)
@@ -312,17 +333,19 @@ def participant(sub, files, tmpl, mask, align_only=False):
     tick("motion")
     mean = mean / mean.max() * 1000
     # fieldmap: shift along j; its magnitude image is aligned to the undistorted mean
-    shift, hz, fmask = fieldmap_shift(fm["phase1"], fm["phase2"], fm["magnitude1"])
+    shift, hz, fmask = fieldmap_shift(fm["phase1"].astype(phase), fm["phase2"].astype(phase), fm["magnitude1"])
     ijk = np.indices(ref.shape).reshape(3, -1).astype(float)
     def undistort(sign, sh=shift):
         q = ijk.copy(); q[1] += sign * sh.ravel(); o = np.empty(q.shape[1]); _linear(mean, q, o); return o.reshape(ref.shape)
     em = ndi.binary_erosion(fmask, iterations=2)
     log["fmap_corr"] = {s: round(float(np.corrcoef(undistort(s)[em], fm["magnitude2"][em])[0, 1]), 4) for s in (-1, 0, 1)}
+    other = np.float32 if phase is np.float64 else np.float64
+    moved = np.abs(fieldmap_shift(fm["phase1"].astype(other), fm["phase2"].astype(other), fm["magnitude1"])[0] - shift)
     log["shift_sd_vox"] = round(float(shift[fmask].std()), 3)
     und = undistort(tmpl["fmap_sign"])
     Mf = Aligner(und).fit(fm["magnitude2"], np.eye(4), 40)        # reference voxel -> fieldmap voxel
     q = Mf[:3, :3] @ ijk + Mf[:3, 3:]
-    shift = ndi.map_coordinates(shift, q, order=1, mode="nearest").reshape(ref.shape)
+    shift, moved = (ndi.map_coordinates(v, q, order=1, mode="nearest").reshape(ref.shape) for v in (shift, moved))
     log["fmap_move_vox"] = np.round(params(Mf, (np.array(ref.shape) - 1) / 2), 3).tolist()
     und = undistort(tmpl["fmap_sign"], shift)
     tick("fmap")
@@ -364,6 +387,7 @@ def participant(sub, files, tmpl, mask, align_only=False):
     log["point_corr"] = round(float(np.corrcoef(s, ts)[0, 1]), 3)
     E = np.linalg.inv(refaff) @ Mb
     pe = E[:3, :3] @ pt1 + E[:3, 3:]
+    moved = ndi.map_coordinates(moved, pe, order=1, mode="nearest")
     pe[1] += tmpl["fmap_sign"] * ndi.map_coordinates(shift, pe, order=1, mode="nearest")
     inb = mask[box]
     fov = np.ones(pe.shape[1], bool)
@@ -396,7 +420,7 @@ def participant(sub, files, tmpl, mask, align_only=False):
     log["range_mm"] = round(float(np.ptp(mot[..., 3:].reshape(-1, 3), axis=0).max() * 3), 2)
     log["spikes"] = spikes
     good = fov[inb] & (mu.min(0) > 10)
-    return dict(sub=sub, Y=out, motion=mot, mean=mu.mean(0).astype(np.float32), good=good, log=log)
+    return dict(sub=sub, Y=out, motion=mot, mean=mu.mean(0).astype(np.float32), good=good, moved=moved[inb], log=log)
 
 
 def quiet():
