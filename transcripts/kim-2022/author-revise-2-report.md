@@ -1,42 +1,28 @@
-I've worked through the round-2 report and re-run the entry twice with `python tools/entry.py all entries/kim-2022`. Both runs passed (755 s for the second), and the checks report 0 errors. All conclusions now match the new numbers.
+# Kim et al. 2022, round 2 revision
 
-**Outcomes:** none changed and none proposed. The verifier agreed with all 25 (12 tested, 13 blocked), and the new outputs gave no reason to propose a change.
+**Outcomes.** None changed and none are proposed. The verifier agreed with all 25: 6 reproduced, 4 partially reproduced, 14 not reproduced and 1 blocked. The entry re-ran cleanly in 575 s, `entry.py check` gives 0 errors, and I matched the conclusions to the new outputs. Nothing is committed.
 
-**fig2c-weaker-at-6-7 (the verifier's main point):**
-- The record and notebook now say plainly that the criterion's literal wording, pooling every dish and ROI value, would give reproduced. That holds under every variant (50% p = 1.5e-09, 100% p = 2.6e-09), and the notebook now prints it. The per-dish averaging used here is recorded as a departure from the criterion's letter.
-- The notes now say the 100% pass rests on a near-background unipolar mean (19 a.u.) from only 2 dishes. I kept it counted, because the criterion counts it.
-- The verifier's two caveats point in opposite directions: the literal wording gives reproduced, while discounting the 100% pass would give not reproduced. So partially reproduced, which the verifier agreed with, stays.
+**Outputs added**
+- **Microsecond background (`fig4eg`, `fig4h`):** I ran the verifier's check with zero set at each dish's outer six ROI.
+  - The 50 us ratio becomes 27 to 35% (it was 11 to 27%). The p < 0.01 test still fails.
+  - For `fig4h`, the 50 us trend nearly vanishes (32.1 to 34.4%).
+  - That check, like the mean of both footprints, would give all three durations under the adopted fit. I proposed no change, because the first is not the paper's method and the second uses a stained footprint. Both are stated in the notebook.
+- **`fig5-ns`:** the test without the damaged dish (ratio 0.68, p = 0.119).
+- **`fig5-us`:** the bipolar results, including 50 us at 0.8 mm (p = 0.0087), which the conclusion had left out.
+- **`fig6ad`:** the fold against each repetition rate.
+- **`fig7-bipolar-overshoot`:** all three parts of the criterion for each field.
+- **Data checks:** each monolayer file's description is now compared with its name for all 79 dishes. The finding cells read tiles, pixel size and voltage from every file, and the dataset descriptions from the archive.
+- **Critical finding:** its cell now shows the 31 to 67% change and compares the whole central region of the image.
 
-**Pole regions in groups of touching cells:**
-- All 9 recordings in 000448 turned out to be groups of 2 or more cells, so restricting to single cells wasn't possible.
-- Instead I added a variant to the helper (`facing_out`) that keeps only pole pixels facing no other cell along the field axis. It keeps 61 to 100% of pole pixels per file.
-- It changes nothing: pole ratio 0.92, charging amplitude still 23.2%, time constants 191 and 614 ns. The record's assumption and the question for the paper's authors now mention the groups.
+**Corrections**
+- The Summary sentences the verifier quoted are rewritten.
+- The `fig7-charging-time-constant` conclusion says the thin rim passes in only 2 of its 8 fits.
+- The `fig6cf-833khz-thirtyfold` code no longer returns a partial grade its criterion lacks.
+- `fig5-ns-symmetric-along-aa` and `fig6be-bipolar-khz-less-than-1hz` are marked `assumed: true`.
+- Finding 2 (`Fig1F`) goes from `major` to `minor`, as the verifier rated it. The critical rating stays, with the verifier's agreement recorded.
+- The four round 1 qualifiers, such as "(fragile)", are restored in the reasons.
+- Two of the questions to the paper's authors are extended.
 
-**Outputs the verifier could not find, now printed:**
-- conversion, offset, resolution and unit for every 000489 file;
-- series names and descriptions ("Channel1", 144 images in a 12 x 12 grid, "Fig2_25");
-- both dandiset descriptions, including FluoVolt's sensitivity of about 10% dF/F per 100 mV;
-- the darkest frame of each 000448 file;
-- the draft against the published versions of both dandisets;
-- channel ratio ranges, the per-field means for 25% and 100%, and the build-up as a percent of the first peak.
+**Small numerical shift.** Some strobe values differ in the last digit from the earlier run (for example p = 0.541 against 0.543), because the outlines of 4 of 48 cells differ slightly. Segmentation repeats exactly on this machine, so the likely cause is the different hardware, which I did not confirm. No outcome is affected, and the notebook says so.
 
-**Text corrected:**
-- The channel brightness ratio is now 1.28 to 6.54 (below 3 in 10 of 17 dishes), replacing "three to six times".
-- The two unipolar dishes analysed have YP0 of 236 and 292 a.u., not the day mean of 273.
-- Fig2_25_04 is dated 2021-07-26, and the metadata finding now notes that the two files sharing one YP image give different dates.
-- The reverse-trial lag is 74 frames in 8 cells and 75 in cell24.
-- The dark-frame finding now uses the printed counts: the darkest frame is the first in 10 of 18 files, and 5 files have frames below half their median.
-- The build-up is 7.8 to 10.1% for pulses 2 to 4, with pulse 5 separately at 6.1% (p = 0.089).
-- 25% and 100% pulses do not inhibit on average (110.0% and 118.1% of unipolar).
-
-**Differences from the report:**
-- The verifier counted 25% below 100% at 6 of 10 fields; the printed table gives 7, and I used 7.
-- The notebook header said the drafts were modified before publication. That was wrong: they were modified on 2023-06-20, after it, but hold the same assets. The header now says so.
-- The re-run showed that the two channels of the Fig1F sample image are the same image. I added this as a new finding.
-
-**Not done:**
-- The imaging-day confound (amplitudes imaged on different days) can't be separated with these dishes, so it stays disclosed only.
-- The Fig. 3 to 6 claims are listed under the wrong dandiset in the claims file. That is a matter of how the claims file and the registry's dataset list are set up, not a misreading of the paper, so I added no reader question and `questions/kim-2022.yaml` was not created.
-- Nothing was committed, as instructed.
-
-The round-2 review is recorded under `verifications` in `attempts/kim-2022-02.yaml`.
+**Not done.** I added no question for a reader, since the verifier found no new misreading. The existing question on the 425 data points is still open.
