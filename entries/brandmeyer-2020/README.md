@@ -13,7 +13,7 @@ theta neurofeedback or sham feedback. The training recordings are not in it.
 | Correct n-back responses fall with memory load | Reproduced |
 | Correct n-back responses differ between sessions | Reproduced |
 | Correct n-back responses depend on response type, and load acts differently on the two | Reproduced |
-| No group effect on correct n-back responses | Reproduced (partially with the copied recordings in) |
+| No group effect on correct n-back responses | Reproduced (rests on leaving out two copied recordings; partially with them in) |
 | No behavioural change in the SART | Reproduced |
 | No behavioural change in the local-global task | Not reproduced |
 | Gamma power rises in the 2-back with neurofeedback | Not reproduced (it falls) |
@@ -28,11 +28,12 @@ paper's method.
 Two recordings in the dataset are filed under two participants each: the 2-back before training of sub-007 is sub-006's, and that
 of sub-012 is sub-009's. They are left out of sub-007 and sub-012 here, and the results are also given with them in, as the authors' cleaning lists show
 they had them. About half of sub-012's own 2-back survives in `sourcedata` and is used for a variant. The absence of a group by
-session interaction in gamma does not hold with the copies in or with that recording, so it is weakly supported.
+session interaction in gamma does not hold with the copies in or with that recording, so it is weakly supported. The absence of a
+group effect on correct n-back responses holds only in part with the copies in, or when rates are used in place of numbers.
 
 Checks made on the data: the groups in `participants.tsv` against the authors' lists, trial counts, the n-back target and
 local-global correct labels against the letters, reaction time units, sampling rate and onsets, copies among recordings, the
-dates of the source files of the copied recordings, the channel order of the authors' component maps, and the alignment of the evoked responses with the events. The alignment is
+dates of the source files of the copied recordings and of the 3-back of each session, the offsets of the EEG signals, the channel order of the authors' component maps, and the alignment of the evoked responses with the events. The alignment is
 clear in the local-global task and in most SART recordings; in the 2-back it is not settled for each recording.
 
 - `reproduce_brandmeyer_2020.ipynb`: the analysis, about three minutes, most of it reading the EEG.
