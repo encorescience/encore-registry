@@ -1,0 +1,253 @@
+schema_version: 3
+id: cera-2014-01
+datasets:
+- archive: openneuro
+  id: ds000133
+  version: "00001"
+  doi: 10.18112/openneuro.ds000133.v00001
+  relation: primary
+paper: doi:10.1371/journal.pone.0107145
+date: 2026-12-31
+entry: cera-2014
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53056015368
+inputs:
+- what: Talairach Daemon label volume, which names the gyrus and Brodmann area of each voxel. The claims
+    file asks for a Talairach atlas to find the regions.
+  source: https://www.talairach.org/talairach.nii, SHA-256
+    2c8a842d9106fe0b1785c2544527187424600e587e1cc338e84462102a0fb71f (checked when read)
+- what: MNI152NLin2009cAsym T1w template and brain mask at 2 mm, the target of the normalization. They hold
+    no data of this study.
+  source: https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym/, files res-02_T1w.nii.gz (SHA-256
+    e7e3fbdd4ea56da4bfb0eed3aaab6cf0b689b3dee7a22cf02bad19b5cf7c4a4f) and res-02_desc-brain_mask.nii.gz
+    (SHA-256 b9c0c51465ed3a8aac2878923ca3fde123d100ee1e4ac05d127f5e16803722b2), checked when read
+- what: The matrix from MNI (FSL) to Talairach coordinates, icbm_fsl2tal.
+  source: doi:10.1002/hbm.20345 (Lancaster et al. 2007), values as in
+    https://www.brainmap.org/icbm2tal/icbm_fsl2tal.m
+outcomes:
+- claim: t0-no-group-difference
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:t0-no-group-difference
+  notes: >-
+    No voxel passes FDR q < 0.02 for any seed, under F1 or F2, K1 or K2, either slice order, 145 or 140
+    volumes and either source of the tissue signals. The largest |t| (48 df) are 4.11 (AIlh), 4.97
+    (AIrh), 4.76 (PIlh) and 4.03 (PIrh). The two-sample test on the T0 maps (24 df) also finds none. With
+    the printed cut t > 3.93 in place of FDR (B2) 5, 21, 5 and 2 voxels pass. The criterion judges
+    absence on FDR.
+  deviations: &common
+  - Preprocessing and statistics with ANTs and numpy in place of BrainVoyager QX 2.3.
+  - Normalization by an affine and a nonlinear (SyN) warp to an MNI template, converted to Talairach with the
+    matrix of Lancaster et al. 2007, where the paper used a "piecewise affine and continuous
+    transformation" (MRI/fMRI data analysis). All spatial steps are made in one resampling.
+  - Assumed, slices read in descending order. The paper names "slice scan time correction" without the
+    order, and the files do not give it. The images speak against interleaved reading and do not tell the
+    direction. Ascending order is run for every claim.
+  - Assumed, WM and CSF signals averaged from the smoothed data, as the seeds are. The paper averages "voxel
+    time courses in each subject whole brain WM/CSF masks" (FC analysis) without saying at which step.
+    Signals taken before smoothing with an eroded WM mask are run for every claim.
+  - All 145 volumes of each run are used, as the claims file says. The original study reports 140 (Rs-fMRI
+    acquisition). Leaving out the first five is run for every claim.
+  - Tests cover the 44196 voxels of 3 mm that every session's EPI covers, 78% of the template's brain mask.
+  - sub-08 has no T1w image after treatment, so the image from before is used.
+- claim: t0-anterior-insula-fc
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:t0-anterior-insula-fc
+  notes: At the Bonferroni threshold, t(12) > 8.98, 12 of 28 region and map pairs are found (14 would be partial), and 9 to
+    12 under the four readings of the claims file. The ipsilateral IFG and the contralateral anterior insula are found in all four maps.
+    The aMCC, ACC and SFG are found in none, with largest t from 5.3 to 7.6. Three of the twelve variant
+    readings (140 volumes with F1 and K1, and tissue signals from before smoothing with F1) find 15 to 17, which would be partial. The outcome is
+    about the threshold, not about absent connections. At FDR q < 0.05 all 28 pairs are found. Maps as large as
+    those of Table 2 (T0, drug group) would need t > 3.39 (AIlh) and t > 3.13 (AIrh). Question for the paper's authors, what number of
+    voxels the Bonferroni correction used, and whether the maps of Table 2 are from the random-effects test.
+  deviations: *common
+- claim: t0-posterior-insula-fc
+  outcome: not_reproduced
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:t0-posterior-insula-fc
+  notes: At the Bonferroni threshold 8 of 28 pairs are found, and 3 to 12 over all 16 readings. The
+    precentral gyrus is found in all four maps and the right putamen for PIrh. The dorsal ACC is found in none (largest t 6.1). At FDR q
+    < 0.05 26 of 28 are found, so this outcome too is about the threshold. See t0-anterior-insula-fc for
+    the question to the authors.
+  deviations: *common
+- claim: anterior-posterior-patterns-differ
+  outcome: partially_reproduced
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:anterior-posterior-patterns-differ
+  notes: 6 of 8 comparisons go the stated way at T0. The anterior seed has the larger share of the IFG and SFG
+    in all four, under every reading. The posterior seed has the larger share of the putamen and the
+    precentral and postcentral gyri in 2 of 4 (left hemisphere, both groups), and in 0 to 3 under the
+    other readings. Every reading gives a partial outcome. At T1 it is also 4 and 2 of 4.
+  deviations: *common
+- claim: t1-anterior-insula-largely-similar
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:t1-anterior-insula-largely-similar
+  notes: All 12 region and map pairs found at T0 are found at T1 under F1 and K1, and 11 of 11 under F1 and K2.
+    Under F2 it is 9 of 10 and 8 of 9, which would be partial. F1 is the claims file's main reading. Dice
+    overlap 0.51 to 0.60; spatial correlation of the mean z maps 0.91 to 0.93. The test covers only the regions found
+    at T0, which leave out the ACC, aMCC and SFG.
+  deviations: *common
+- claim: t1-anterior-insula-adds-stg-dlpfc
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:t1-anterior-insula-adds-stg-dlpfc
+  notes: Under reading (a) 4 of 8 pairs are found, the STG in all four maps and the dlPFC in none (largest t 7.9).
+    Under reading (b) none is, as the STG is found at T0 in all four maps too. With F2 3 of 8 are found, which
+    would not be reproduced. F1 is the claims file's main reading.
+  deviations: *common
+- claim: t1-posterior-insula-fc
+  outcome: not_reproduced
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:t1-posterior-insula-fc
+  notes: 8 of 28 pairs are found at the Bonferroni threshold, and 5 to 13 over all 16 readings. Counting regions
+    found in either group, 5 of 14. The precentral gyrus is found in all four maps and the putamen for PIrh. The
+    parahippocampal gyrus, MCC and SPL are found in none. At FDR q < 0.05 all 28 are found. See t0-anterior-insula-fc for the
+    question to the authors.
+  deviations: *common
+- claim: no-drug-effect-other-seeds
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:no-drug-effect-other-seeds
+  notes: No voxel passes FDR q < 0.02 for AIlh, AIrh or PIlh, under F1 or F2, K1 or K2 and every variant. The
+    largest |t| (24 df) are 5.69, 4.24 and 6.58. With the printed cut t > 3.93 (B2) 21, 5 and 90 voxels
+    pass, 85 of the 90 for PIlh as decreases. The criterion judges absence on FDR.
+  deviations: *common
+- claim: drug-effect-pirh
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:drug-effect-pirh
+  notes: No voxel passes FDR q < 0.02 for PIrh (t from -5.29 to 4.86, smallest q 0.505). With t > 3.93 (B2) 2
+    voxels are positive and 21 negative. Of the eight readings of the claims file seven have no net increase, and F2 with
+    K2 and B2 (8 positive, 4 negative) would be partial. The outcome rests on the slice order. With ascending
+    order one positive voxel (27 mm3, left parahippocampal gyrus) passes FDR under K1, with F1 (q = 0.012) and F2 (q = 0.003), and no
+    other seed has one, which by the letter of the criterion would be reproduced; under K2 none passes.
+    Descending order was assumed before any group map was computed, and was kept. At the eleven places of
+    Table 1 the change is not larger with the drug, without a threshold. With 13 per group, t = 3.93 is a difference of 1.54 standard
+    deviations, so a smaller effect would be missed. Questions for the paper's authors, the order in which the slices were acquired, the value
+    taken to the group level (correlation or regression weight), how the three runs were combined, and
+    over which voxels the FDR was taken.
+  deviations: *common
+- claim: pirh-sfg-putamen-acc-bilateral
+  outcome: not_reproduced
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:pirh-sfg-putamen-acc-bilateral
+  notes: No positive voxel in any of the six regions under any of the 32 readings, the cut t > 3.93 included.
+    The largest t over the four F and K readings of the main setting are 1.82 and 2.47 in the left and right SFG (BA 6), 1.68 and 3.23 in the left and right putamen, and 3.40 and 3.56 in the left and right
+    BA 24.
+  deviations: *common
+- claim: pirh-right-mtg
+  outcome: not_reproduced
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:pirh-right-mtg
+  notes: No positive voxel in the right MTG or in right BA 22 under any of the 32 readings. The largest t over the
+    four F and K readings of the main setting are 3.24 and 2.47.
+  deviations: *common
+- claim: pirh-left-insula-temporal-pole
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:pirh-left-insula-temporal-pole
+  notes: No voxel passes FDR in the three regions. With t > 3.93 (B2) 2 voxels pass in the left parahippocampal
+    gyrus, which would be partial. FDR (B1) is adopted, as every result and legend states "p<0.02 FDR corrected". With ascending
+    slice order one voxel there passes FDR under K1 (partial). None passes in the left posterior insula or temporal pole
+    under any reading.
+  deviations: *common
+- claim: pirh-mcc-increase
+  outcome: not_reproduced
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:pirh-mcc-increase
+  notes: No positive voxel in the MCC, in the contrast against placebo (a) or in the paired test within the
+    modafinil group (b), under any of the 32 readings. The largest t of (b) in the MCC is 2.79 in the main
+    reading and 3.39 over all.
+  deviations: *common
+- claim: pirh-table1-only-regions
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:pirh-table1-only-regions
+  notes: No positive voxel in the three regions in any reading of the claims file. One of the 32 readings
+    (ascending order, F2, K2, B2) has one voxel in the right precuneus, which would be partial.
+  deviations: *common
+- claim: pirh-table1-clusters
+  outcome: not_reproduced
+  notebook: reproduce_cera_2014.ipynb
+  output: claim:pirh-table1-clusters
+  notes: No cluster passes FDR in the main setting, so there are no coordinates or sizes to give under `measured`. In no reading does a
+    cluster lie within 6 mm of a Table 1 coordinate on each axis, with voxels joined by faces or by edges and corners. Averaged within 6 mm of each
+    coordinate, the change is smaller with modafinil than with placebo at nine of the eleven places and larger by less than 0.01
+    (Fisher z) at the other two. The one difference with p < 0.05 (left anterior prefrontal, t = -2.74, p = 0.011, uncorrected)
+    goes against the paper.
+  deviations: *common
+findings:
+- kind: metadata_error
+  severity: major
+  statement: The T1w and EPI headers of a session disagree by about 7 mm. In the 51 sessions with their own T1w
+    image, a rigid coregistration moves positions by 2.6, 1.9 and 7.0 mm on average along x, y and z, and by 2.9 to
+    11.2 mm along z, always in the same direction. Matching the two images at their header positions, without
+    registration, gives an offset of the same sign and size. Which header is wrong cannot be told from the files. An
+    analysis that overlays the images by their headers is off by nearly two EPI slices; one that coregisters them is not affected.
+  notebook: reproduce_cera_2014.ipynb
+  output: finding-header-offset
+- kind: metadata_error
+  severity: major
+  statement: The BOLD sidecars give PhaseEncodingDirection as `i` (left to right). The ghost of the EPI lies along `j`
+    (anterior to posterior) in all 26 subjects checked, one run each. A distortion correction that takes the field as
+    given would work along the wrong axis. The sidecars' PreparationDirection says Anterior-Posterior.
+  notebook: reproduce_cera_2014.ipynb
+  output: finding-phase-encoding
+- kind: metadata_insufficient
+  severity: major
+  statement: The BOLD sidecars have no SliceTiming, and nothing else gives the order of the slices, which the paper's
+    slice timing correction needs. The images speak against interleaved reading but do not tell ascending from
+    descending. The choice decides whether one voxel passes the paper's test of the drug effect.
+  notebook: reproduce_cera_2014.ipynb
+  output: finding-slice-timing
+- kind: other
+  about: data
+  severity: minor
+  statement: Every BOLD run has 145 volumes, where the original study the paper refers to (Esposito et al. 2013,
+    doi:10.1371/journal.pone.0069224) reports 140 per run. Nothing says whether five volumes were to be left out, or which.
+  notebook: reproduce_cera_2014.ipynb
+  output: finding-volumes
+- kind: data_missing
+  severity: minor
+  statement: sub-08 has no T1w image in the post session. All other sessions have one.
+  notebook: reproduce_cera_2014.ipynb
+  output: finding-missing-t1w
+- kind: metadata_insufficient
+  severity: minor
+  statement: The metadata gives neither the participants' ages (25 to 35 years in the original study) nor the dose
+    (100 mg) nor the time between the pill and the post session (three hours). There is no participants.json or
+    sessions file to describe the columns and the two sessions.
+  notebook: reproduce_cera_2014.ipynb
+  output: finding-participants
+- kind: methods_unavailable
+  statement: The paper leaves open details that decide outcomes here. Questions for its authors are the order in which the slices
+    were acquired; whether the group tests were made on Fisher z correlations or on regression weights; how the
+    three runs of a session were combined; whether WM and CSF signals were taken before or after smoothing; whether 140 or 145
+    volumes were used; the number of voxels of the Bonferroni correction; and the voxels over which the FDR was taken.
+- kind: paper_inconsistency
+  statement: The printed threshold, "q<0.02 corresponding to t>3.93", and Table 1 are hard to fit together. An FDR of 0.02 with its cut
+    at t(24) = 3.93 means that 1.6% (one-sided) to 3.1% (two-sided) of the tested voxels pass, which is 19 to 38 cm3 of the brain
+    volume tested here. Table 1's clusters sum to 8.4 cm3 if its voxels are 1 mm and 228 cm3 if they are 3 mm. Table 1 may not list every
+    cluster, or the FDR may have been taken over a smaller volume; the paper does not say.
+- kind: paper_inconsistency
+  statement: The tables' voxel counts cannot be in the 3 mm voxels of the Methods, as Table 2 has a single cluster of 91610 voxels,
+    which would be 2.5 litres. Table 1 also prints the y coordinate of the right middle temporal cluster as "-407.", read here as -40.7.
