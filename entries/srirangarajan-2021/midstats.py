@@ -251,15 +251,22 @@ def judge(runs, ev, order, at, seed_of):
         pk[f"peak MB{mb} (Hz)"] = f[f > 0.2][w.mean(1)[f > 0.2].argmax()]
     n = sum(0.7 <= x <= 1 for x in pk.values())
     out["figs1-high-frequency-peak"] = ((N, P, R)[n], pk)
-    pf, pm = {}, {}
+    pf, pm, filters = {}, {}, (None, 0.25, 0.20, 0.15)
     for v in mp.VOIS:
-        D = pd.concat([summary(runs, ev, order, v, lowpass=hi).assign(hz=hi or 0.0) for hi in (None, 0.25, 0.20, 0.15)])
-        D["x"], c = D.mb * D.hz, "a" if v == "mpfc" else "ant"
-        pf[v] = test(D, c, ["mb", "hz", "x"], "hz")["p_normal"]
-        a = test(D, c, ["mb", "hz", "x"], "mb")
-        pm[v] = a["p_normal"] if a["t"] < 0 else 1.0
+        D = pd.concat([summary(runs, ev, order, v, lowpass=hi).assign(hz=hi or 0.0, level=i) for i, hi in enumerate(filters)])
+        c = "a" if v == "mpfc" else "ant"
+        for cod in ("hz", "level"):
+            D["x"] = D.mb * D[cod]
+            for y in (c, c + "_d1"):
+                a = test(D, y, ["mb", cod, "x"], "mb")
+                pm[v, cod, y == c] = a["p_normal"] if a["t"] < 0 else 1.0
+                if cod == "hz" and y == c:
+                    pf[v] = test(D, y, ["mb", cod, "x"], cod)["p_normal"]
     out["figs3-filtering-no-effect"] = (R if min(pf.values()) > 0.05 else N, {"least p of the filter": min(pf.values())})
-    out["figs3-scan-effect-persists"] = (R if pm["nacc"] < 0.05 and pm["v1"] < 0.05 else P if pm["nacc"] < 0.05 else N, {"p NAcc": pm["nacc"], "p V1": pm["v1"]})
+    # a found effect: any reading of the filter's coding and of the outcome (the contrast, or the per-run d)
+    reads = [(cod, raw) for cod in ("hz", "level") for raw in (True, False)]
+    out["figs3-scan-effect-persists"] = (R if any(pm["nacc", *k] < 0.05 and pm["v1", *k] < 0.05 for k in reads) else P if any(pm["nacc", *k] < 0.05 for k in reads) else N,
+                                         {f"p {NAME}, {lab}": pm[v, "hz", raw] for raw, lab in ((True, "contrast"), (False, "d")) for v, NAME in (("nacc", "NAcc"), ("v1", "V1"))})
     # maps
     covered = np.all([np.isfinite(r["maps"]["first100_mean"]) for r in runs.values()], axis=0)
     vox = {v: at["voi"][v][at["brain"]] & covered for v in mp.VOIS}

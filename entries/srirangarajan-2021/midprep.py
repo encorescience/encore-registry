@@ -14,9 +14,13 @@ at the head of claims/srirangarajan-2021.yaml, which cites the paper.
 - The paper used AFNI, which cannot be installed from a Python lock file. Each AFNI step is replaced by the
   equivalent written here (standard choices, O10): Fourier slice-timing shift to the start of the volume; rigid-body
   registration by weighted least squares to the middle volume (the method of 3dvolreg) with cubic resampling;
-  Gaussian smoothing; affine registration by mutual information (ANTs) in place of align_epi_anat and 3dAllineate.
+  Gaussian smoothing; affine registration by mutual information (ANTs, after N4 bias correction of the T1) in place of align_epi_anat
+  and 3dAllineate.
 - Each subject's MB1 run is aligned to the T1 by an affine; the multi-band runs are aligned to the MB1 run rigidly. An
-  affine per run to the T1 was tried first and misplaced some MB4 runs by several mm; it is kept as a variant ("own").
+  affine per run to the T1 was tried first and misplaced some MB4 runs by several mm; it is kept as a variant ("own"),
+  for the VOI time courses and the maps. (The CSF and white matter signals of the task model are the same in both.)
+- VOIs are averaged on the 3.4 mm MNI grid. As a variant ("native") they are averaged over the run's own voxels that
+  lie at least half inside the atlas region, with no regridding.
 - CSF and white matter signals: the paper does not say which VOIs; the template's own tissue maps above 0.95,
   eroded once, are used (a standard choice).
 - Haemodynamic response: t^8.6 exp(-t/0.547), the single gamma function of Cohen (1997), which the Methods cite.
@@ -219,12 +223,20 @@ def atlases():
                                  tal_from_mni(nib.affines.apply_affine(one.affine, i1)))
     m1 = ndimage.map_coordinates(tal.astype(np.float32), p.T, order=1).reshape(one.shape)
     v["m1"] = _average_on_grid(m1, one.affine) >= 0.5
+    # each VOI as points in MNI space with the volume (mm3) of one point, for the variant without regridding
+    near = one.affine[:3, :3] @ i1.T + one.affine[:3, 3:]
+    sphere = near.T[np.minimum(*[((near.T - c) ** 2).sum(1) for c in ((5, 50, -1), (-5, 50, -1))]) <= 16]
+    inside = lambda m, a: (nib.affines.apply_affine(a, np.argwhere(m)), abs(np.linalg.det(a[:3, :3])))
+    points = {"nacc": inside(likely, im["cit168"].affine), "nacc_p50": inside(cit[..., 2] > 0.5, im["cit168"].affine),
+              "ains": inside(np.isin(bn, (167, 168)), im["bn"].affine), "v1": inside(np.isin(hcp, (1, 101, 181, 201)), im["hcp"].affine),
+              "mpfc": (sphere, abs(np.linalg.det(one.affine[:3, :3]))), "m1": inside(m1 >= 0.5, one.affine)}
     brain = im["brain"].get_fdata(dtype=np.float32) > 0
     b = _average_on_grid(brain, im["brain"].affine) >= 0.5
     tissue = {k: ndimage.binary_erosion(im[k].get_fdata(dtype=np.float32) > 0.95) for k in ("csf", "wm")}
     t1 = im["t1"].get_fdata(dtype=np.float32)
     return {"voi": {k: m & b for k, m in v.items()}, "brain": b, "tissue": tissue, "t1": t1,
-            "t1_affine": one.affine, "brain1": brain, "t1_grid": _average_on_grid(t1, one.affine)}
+            "t1_affine": one.affine, "brain1": brain, "t1_grid": _average_on_grid(t1, one.affine),
+            "points": points, "nacc_fine": (likely.astype(np.float32), im["cit168"].affine)}
 
 
 # --- registration ----------------------------------------------------------------------------------
@@ -256,32 +268,105 @@ def _matrix(files):
     return f @ m @ f
 
 
-def register(fixed, fixed_aff, moving, moving_aff, kind, mask=None, seed=SEEDS[0]):
+def register(fixed, fixed_aff, moving, moving_aff, kind, mask=None, seed=SEEDS[0], start=None, **kw):
+    """The matrix from fixed to moving. mask: the metric is computed in this region of the fixed image only, and
+    neither image is cut. start: a matrix to start from."""
     import ants
     ants.config.set_ants_deterministic(True, seed)      # the random_seed argument of ants.registration has no effect
     f, m = _ants(fixed, fixed_aff), _ants(moving, moving_aff)
+    if start is not None:
+        import os
+        import tempfile
+        flip = np.diag([-1.0, -1.0, 1.0, 1.0])
+        q = flip @ start @ flip
+        t = ants.create_ants_transform(transform_type="AffineTransform", dimension=3, matrix=q[:3, :3], translation=q[:3, 3])
+        name = tempfile.NamedTemporaryFile(suffix=".mat", delete=False).name
+        ants.write_transform(t, name)
+        kw["initial_transform"] = name
     r = ants.registration(f, m, type_of_transform=kind, aff_metric="mattes",
-                          **({"mask": _ants(mask, fixed_aff)} if mask is not None else {}))
+                          **({"mask": _ants(mask.astype(np.float32), fixed_aff), "mask_all_stages": True} if mask is not None else {}), **kw)
+    if start is not None:
+        os.remove(name)
     return _matrix(r["fwdtransforms"])
 
 
-def align_t1(files, sub, at):
-    """A subject's T1 image, its brain mask, and the matrix from MNI to T1 coordinates."""
+FINE = {"aff_iterations": (1000, 500, 250), "aff_shrink_factors": (4, 2, 1), "aff_smoothing_sigmas": (2, 1, 0)}
+
+
+def even(vol, aff):
+    """A T1 image without its receive field bias (N4), which is strong here, and with its brightest 0.5% cut off."""
+    import ants
+    i = _ants(vol, aff)
+    v = ants.n4_bias_field_correction(i, mask=ants.get_mask(i), shrink_factor=3, spline_param=100).numpy()
+    return np.minimum(v, np.percentile(v, 99.5)).astype(np.float32)
+
+
+def align_t1(files, sub, at, seeds=SEEDS):
+    """A subject's T1 image, its brain mask, and the matrix from MNI to T1 coordinates.
+
+    The T1 is corrected for bias and aligned with its whole head; that is then refined with the metric taken over the
+    template's brain (3 voxels wider) only. The first version of this entry cut the T1 with the mask that the whole
+    head alignment gave, whose edge then held the fit in place: eleven subjects lay 2 to 3 mm off along z and sub-10 far
+    off. It was replaced after round 1 of the verification on the agreement of the images alone (registration_check)."""
     im = nib.as_closest_canonical(nifti(get(files[f"{sub}/anat/{sub}_T1w.nii.gz"]["urls"][0])))
     t1, aff = two_mm(np.squeeze(im.get_fdata(dtype=np.float32)), im.affine)
+    d, hdr = stream_bold(files[bold_name(sub, 1)]["urls"][0])
+    return align_images(t1, aff, mean_image(d[int(round(DROP_S / TR[1])):]), hdr.get_best_affine(), at, seeds)
+
+
+def align_images(t1, aff, ref, ref_aff, at, seeds=SEEDS):
     tpl, tpl_aff = two_mm(at["t1"], at["t1_affine"])
     br = two_mm(at["brain1"].astype(np.float32), at["t1_affine"])[0]
     wide = ndimage.binary_dilation(br > 0.5, iterations=3)
-    first = register(tpl, tpl_aff, t1, aff, "Affine")
-    masked = np.where(resample(wide.astype(np.float32), tpl_aff, t1.shape, aff, np.linalg.inv(first)) > 0.5, t1, 0)
-    tos = [register(np.where(wide, tpl, 0), tpl_aff, masked, aff, "Affine", seed=k) for k in SEEDS]
-    to = tos[0]
-    brain = resample(br, tpl_aff, t1.shape, aff, np.linalg.inv(to)) > 0.5
-    out = {"t1": t1, "affine": aff, "brain": brain, "mni2t1": to}
-    d, hdr = stream_bold(files[bold_name(sub, 1)]["urls"][0])
-    out["ref"], out["ref_affine"] = mean_image(d[int(round(DROP_S / TR[1])):]), hdr.get_best_affine()
-    out["mni2ref"] = [to_t1(out, out["ref"], out["ref_affine"], k) @ m for k, m in zip(SEEDS, tos)]      # one per seed
+    t1 = even(t1, aff)
+    head = register(tpl, tpl_aff, t1, aff, "Affine")
+    tos = [register(tpl, tpl_aff, t1, aff, "Affine", wide, k, head, **FINE) for k in seeds]
+    brain = resample(br, tpl_aff, t1.shape, aff, np.linalg.inv(tos[0])) > 0.5
+    out = {"t1": t1, "affine": aff, "brain": brain, "mni2t1": tos[0], "ref": ref, "ref_affine": ref_aff}
+    out["mni2ref"] = [to_t1(out, ref, ref_aff, k) @ m for k, m in zip(seeds, tos)]      # one per seed
+    out["check"] = registration_check(out, tos, at)
     return out
+
+
+CROP = ((40, 30, 26), np.array([[2.0, 0, 0, -39], [0, 2, 0, -19], [0, 0, 2, -31], [0, 0, 0, 1]]))     # 2 mm, about the NAcc
+
+
+def mutual_information(x, y):
+    h = np.histogram2d(x, y, 48)[0]
+    p = h / h.sum()
+    q = p.sum(1)[:, None] * p.sum(0)[None]
+    return float((p[p > 0] * np.log(p[p > 0] / q[p > 0])).sum())
+
+
+def registration_check(t1, tos, at):
+    """How well a subject's images sit on the template, per seed, inside the template's brain on a 2 mm grid: mutual
+    information of the T1 with the template, correlation of their edges (gradient magnitude), and the shift along each
+    axis (up to 6 mm, by 1 mm) that would raise the mutual information most; the overlap (Dice) of the bright voxels of the
+    MB1 mean image with the brain mask; and by how much the step from T1 to MB1 stretches. Also both images about the
+    NAcc in MNI space, and the NAcc as each seed places it, in the frame of the first seed."""
+    tpl, ta = two_mm(at["t1"], at["t1_affine"])
+    b = two_mm(at["brain1"].astype(np.float32), at["t1_affine"])[0] > 0.5
+    edges = lambda v: ndimage.gaussian_gradient_magnitude(v, 1.0)[b]
+    on_tpl = lambda m: resample(t1["t1"], t1["affine"], tpl.shape, ta, m)
+    rows = []
+    for m, e in zip(tos, t1["mni2ref"]):
+        a = on_tpl(m)
+        row = {"T1 MI": mutual_information(a[b], tpl[b]), "T1 edges r": float(np.corrcoef(edges(a), edges(tpl))[0, 1])}
+        for axis, name in enumerate("xyz"):
+            v = {}
+            for d in range(-6, 7):
+                move = np.eye(4)
+                move[axis, 3] = d
+                v[d] = mutual_information(on_tpl(m @ move)[b], tpl[b])
+            row["best shift " + name] = max(v, key=v.get)
+        q = resample(t1["ref"], t1["ref_affine"], tpl.shape, ta, e)
+        on = q > 0.3 * np.percentile(q[b], 90)
+        size = np.linalg.svd((e @ np.linalg.inv(m))[:3, :3])[1]
+        rows.append({**row, "MB1 Dice": float(2 * (on & b).sum() / (on.sum() + b.sum())), "T1 to MB1, least scale": size.min(), "largest": size.max()})
+    nacc, aff = at["nacc_fine"]
+    place = [resample(nacc, aff, *CROP, np.linalg.inv(e) @ t1["mni2ref"][0]) for e in t1["mni2ref"]]
+    return {"rows": rows, "t1": resample(t1["t1"], t1["affine"], *CROP, tos[0]),
+            "epi": resample(t1["ref"], t1["ref_affine"], *CROP, t1["mni2ref"][0]), "nacc": place}
 
 
 def mean_image(d):
@@ -290,10 +375,14 @@ def mean_image(d):
     return d[mid - 10:mid + 10].mean(0).transpose(2, 1, 0)
 
 
-def to_t1(t1, vol, aff, seed=SEEDS[0]):
-    """Affine (12 parameters) from the skull-stripped T1 to a run's mean image."""
-    return register(np.where(ndimage.binary_dilation(t1["brain"], iterations=2), t1["t1"], 0), t1["affine"], vol, aff, "Affine",
-                    seed=seed)
+def to_t1(t1, vol, aff, seed=SEEDS[0], start=None):
+    """Affine (12 parameters) from the T1 to a run's mean image, with the metric taken over the brain (2 voxels wider),
+    started from a rigid fit: both are images of one head. (The first version cut the T1 at that edge, and squeezed some
+    runs by up to 9% along z to fit it. Without the rigid start, some seeds stretched the brain by 10 to 30%.)"""
+    near = ndimage.binary_dilation(t1["brain"], iterations=2)
+    if start is None:
+        start = register(t1["t1"], t1["affine"], vol, aff, "Rigid", near, seed)
+    return register(t1["t1"], t1["affine"], vol, aff, "Affine", near, seed, start, **FINE)
 
 
 def two_mm(vol, aff):
@@ -510,8 +599,9 @@ def series_maps(Y):
     return m, sd, sdd
 
 
-def process_run(url, sidecar, ev, mb, t1, at, threads=1, glm=True, keep=False, as_listed=False):
-    """One run from stream to results: VOI time courses and maps on the 3.4 mm MNI grid."""
+def process_run(url, sidecar, ev, mb, t1, at, threads=1, glm=True, keep=False, as_listed=False, known=None):
+    """One run from stream to results: VOI time courses and maps on the 3.4 mm MNI grid. known: the
+    alignments (one per seed, and the run's own affine) if they were found before."""
     clock = [("start", time.time())]
     tick = lambda s: clock.append((s, time.time()))
     d, hdr = stream_bold(url)
@@ -525,19 +615,22 @@ def process_run(url, sidecar, ev, mb, t1, at, threads=1, glm=True, keep=False, a
     info["slice_means"] = np.stack([d[drop:, z][:, d[drop + 50:drop + 60, z].mean(0) > 0.3 * np.percentile(d[drop + 50], 98)]
                                     .mean(1) if (d[drop + 50:drop + 60, z].mean(0) > 0.3 * np.percentile(d[drop + 50], 98)).sum() > 50
                                     else np.full(nt - drop, np.nan) for z in range(nz)], 1)
-    early = d[:drop].copy()                       # only for the second reading of O7
+    early = d[:drop + 40].copy()                  # only for the second reading of O7; cut to the first 12 s below
     d = d[drop:]
     n = len(d)
     mid = n // 2
     vol = mean_image(d)
     mean_epi = vol.transpose(2, 1, 0)
     # MNI to T1 (affine), T1 to the subject's MB1 run (affine), MB1 run to this run (rigid: same head, same voxels).
-    # The variant aligns each run to the T1 by its own affine; with the 32 slices of MB4 that fit can stretch the brain.
+    # The variant aligns each run to the T1 by its own affine, started from the chain; with the 32 slices of MB4 that fit
+    # can stretch the brain.
     chain = t1["mni2ref"]
     own = chain[0]
-    if mb > 1:
-        own = to_t1(t1, vol, aff) @ t1["mni2t1"]
+    if known:
+        chain, own = known
+    elif mb > 1:
         chain = [register(t1["ref"], t1["ref_affine"], vol, aff, "Rigid", seed=k) @ m for k, m in zip(SEEDS, chain)]
+        own = to_t1(t1, vol, aff, start=chain[0] @ np.linalg.inv(t1["mni2t1"])) @ t1["mni2t1"]
     mni2epi = chain[0]
     tick("register")
     shape, g = mni_grid()
@@ -559,6 +652,8 @@ def process_run(url, sidecar, ev, mb, t1, at, threads=1, glm=True, keep=False, a
     if aff[2, 2] < 0 and not as_listed:
         offsets = offsets[::-1]
     slice_time(d, offsets, tr)
+    slice_time(early, offsets, tr)
+    early = early[:drop]
     tick("slice timing")
     sig = mean_epi > 0.2 * np.percentile(mean_epi[native], 90)
     mot = Motion(d[mid], ndimage.binary_erosion(wide) & sig)
@@ -593,6 +688,8 @@ def process_run(url, sidecar, ev, mb, t1, at, threads=1, glm=True, keep=False, a
     Wn = [w[:, flat] for w in Ws]
     def grid(x, i=0):
         return np.where(covers[i], Wn[i] @ np.asarray(x, np.float32), np.nan).astype(np.float32)
+    W_all = warp_matrix(nib.affines.apply_affine(own @ g, brain_idx), aff, (nx, ny, nz))[:, flat]
+    own_covers = np.asarray(W_all.sum(1)).ravel() > 0.99
     maps = {}                                     # in the run's own space until the end
     k = min(100, n)
     for name, block in (("first100", Y[:k]), ("first100_all", np.concatenate([E, Y[:100 - drop]])), ("whole", Y)):
@@ -622,12 +719,22 @@ def process_run(url, sidecar, ev, mb, t1, at, threads=1, glm=True, keep=False, a
     for v, w in W_own.items():
         w = w[np.asarray(w.sum(1)).ravel() > 0.99][:, flat]
         voi_own[v] = np.asarray(w.mean(0)).ravel().astype(np.float32) @ Y.T if w.shape[0] else np.full(n, np.nan)
+    voi_native, column = {}, np.full(nz * ny * nx, -1)
+    column[flat] = np.arange(len(flat))
+    for v, (pts, size) in at["points"].items():
+        q = np.rint(nib.affines.apply_affine(np.linalg.inv(aff) @ mni2epi, pts)).astype(int)
+        q = q[((q >= 0) & (q < [nx, ny, nz])).all(1)]
+        count = np.bincount((q[:, 2] * ny + q[:, 1]) * nx + q[:, 0], minlength=nz * ny * nx)
+        c = column[count * size >= 0.5 * abs(np.linalg.det(aff[:3, :3]))]
+        c = c[c >= 0]
+        voi_native[v] = Y[:, c].mean(1) if len(c) else np.full(n, np.nan)
+        info["native_" + v] = len(c)
     nuis = []
     for k2 in ("csf", "wm"):
         pts = nib.affines.apply_affine(mni2epi @ at["t1_affine"], np.argwhere(at["tissue"][k2])[::5])
         w = np.asarray(warp_matrix(pts, aff, (nx, ny, nz))[:, flat].mean(0)).ravel().astype(np.float32)
         nuis.append(w @ Y.T)
-    out = {"info": info, "motion": P, "voi": voi_raw, "voi_own": voi_own, "voi_seeds": voi_seeds, "mni2epi": mni2epi,
+    out = {"info": info, "motion": P, "voi": voi_raw, "voi_own": voi_own, "voi_native": voi_native, "voi_seeds": voi_seeds, "mni2epi": mni2epi,
            "mni2epi_own": own, "mni2epi_seeds": chain, "covered": covered,
            "epi_grid": grid(mean), "nuisance": np.array(nuis)}
     if glm:
@@ -642,10 +749,15 @@ def process_run(url, sidecar, ev, mb, t1, at, threads=1, glm=True, keep=False, a
         df = n - X.shape[1]
         maps["coef"], maps["se"], maps["resid_sd"] = full(f["coef"]), full(f["se"]), full(f["resid_sd"])
         maps["z"] = full(t_to_z(f["coef"] / f["se"], df))
+        # the same with the frequencies taken out by the high-pass filter counted as lost degrees of freedom
+        lost = 2 * (int((~highpass_basis(n, tr)).sum()) - 1)
+        maps["z_df"] = full(t_to_z(f["coef"] / f["se"] * np.sqrt((df - lost) / df), df - lost))
+        info["df"], info["df_filter"] = df, lost
         out["ab"] = np.array([np.mean(f["ab"][:, 0]), np.mean(f["ab"][:, 1]), np.mean(f["ab"][:, 0] >= 0.8)])
         tick("glm")
     out["maps"] = {k: grid(x) for k, x in maps.items()}
     out["maps_seeds"] = [out["maps"]] + [{k: grid(maps[k], i) for k in SEED_MAPS if k in maps} for i in range(1, len(Wn))]
+    out["maps_own"] = {k: np.where(own_covers, W_all @ maps[k].astype(np.float32), np.nan).astype(np.float32) for k in SEED_MAPS if k in maps}
     import resource
     info["peak_gb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
     info["seconds"] = {b[0]: round(b[1] - a[1], 1) for a, b in zip(clock, clock[1:])}
@@ -680,20 +792,23 @@ def _run(job):
                                   mb, t1, _W["at"], **kw)
 
 
-def process_all(files, at, sidecars, evs, subjects, workers=4, as_listed_mbs=(1,)):
-    """Every run of every subject, a few at a time (each needs about 2.4 GB). Also the runs of `as_listed_mbs` once
-    more with the sidecar's slice times in stored order, without the GLM."""
+def process_all(files, at, sidecars, evs, subjects, workers=4):
+    """Every run of every subject, a few at a time (each needs about 2.5 GB). Also the runs of the subjects whose
+    slices are stored from the top of the head down, once more with the sidecar's slice times in stored order; and the
+    registration check of every subject."""
     import multiprocessing as mp
     import os
     for k in ("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ[k] = "1"                    # one thread per worker; with a seed, the registration is repeatable
     with mp.get_context("spawn").Pool(workers, _init, (files, at, sidecars, evs)) as pool:
         t1 = dict(pool.imap_unordered(_t1, subjects))
+        check = {s: x.pop("check") for s, x in t1.items()}
         jobs = [(s, mb, t1[s], {}) for mb in (8, 4, 1) for s in subjects]
         runs = dict(pool.imap_unordered(_run, jobs, chunksize=1))
-        jobs = [(s, mb, t1[s], {"as_listed": True, "glm": False}) for mb in as_listed_mbs for s in subjects]
+        jobs = [(s, mb, t1[s], {"as_listed": True, "known": (runs[s, mb]["mni2epi_seeds"], runs[s, mb]["mni2epi_own"])})
+                for mb in (8, 4, 1) for s in subjects if runs[s, mb]["info"]["axes"].endswith("I")]
         listed = dict(pool.imap_unordered(_run, jobs, chunksize=1))
-    return runs, listed
+    return runs, listed, check
 
 
 # --- checks of the metadata against the data -----------------------------------------------------------
