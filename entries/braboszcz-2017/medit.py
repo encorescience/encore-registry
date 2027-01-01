@@ -16,8 +16,8 @@ Where the parameters come from (M1 to M9 are the method notes at the top of clai
   (40 dB) of EEGLAB's iirfilt: standard choices for what the paper leaves out. Resampling filter: the default
   of MATLAB's resample (Kaiser, beta 5, n 10), which is also scipy's.
 - Epochs in which a kept electrode passes 2 mV are left out (`LIMIT`). This is this attempt's rule, needed
-  for stretches in which the amplifier saturates on many electrodes (sub-054 med2); the result without it is
-  kept as `full_all`.
+  for stretches in which the amplifier saturates on many electrodes (sub-054 med2); the results without it are
+  kept as `full_all` (log of the mean) and `log_all` (mean of the log).
 - Electrodes at the amplifier's rail (Fp1 in every file, others in some) are kept when the authors kept them.
   The variant `live` interpolates them instead.
 - Spectra (M4). 1 s epochs without overlap inside each uninterrupted stretch, Hanning window, |FFT|^2,
@@ -27,6 +27,10 @@ Where the parameters come from (M1 to M9 are the method notes at the top of clai
   dataset alone and is shown as a variant only.
 - Permutation tests (M6) follow FieldTrip: triangulation neighbours (Delaunay on the projected layout, and
   on it compressed in x and in y), maxsum, cluster-forming p 0.05, 2000 resamples.
+- Skipped correlation (M8): a port of skipped_correlation.m of the Robust Correlation toolbox the paper cites
+  (github.com/CPernet/Robust-Correlations, commit f521c6f, the first upload of the toolbox's functions) and of the
+  part of LIBRA's mcdcov.m it calls: the reweighted MCD centre, h = floor((n + 5) / 2), 1000 bootstrap samples of
+  the data left after removing outliers. bivariate_outliers.m of later versions finds outliers in the same way.
 """
 import collections, concurrent.futures as cf, io, json, re, tarfile, time, urllib.request, warnings, zlib
 import numpy as np, pandas as pd, scipy.io, scipy.linalg, scipy.signal, scipy.sparse, scipy.sparse.csgraph, scipy.spatial, scipy.stats as st
@@ -302,9 +306,9 @@ def process(name, url, rec):
         _POS = _sphere()
     y, fs, rail = prepare(url); k = [EEG.index(e) for e in rec["kept"]]
     e, ok = epochs(y[k], kept_stretches(rec, y.shape[1]), LIMIT); C0 = cross(e) if not ok.all() else None
-    peak = float(np.abs(y[k]).max()); e = e[:, ok]; C = cross(e); C0 = C if C0 is None else C0
-    A = np.linalg.pinv(rec["W"]); gc = rec["gc"]; P = np.eye(len(k)) - A[:, gc] @ rec["W"][gc]
-    G = interpolation(rec["kept"], _POS); miss = np.full((64, 128), np.nan); miss[k] = power(C, P)
+    A = np.linalg.pinv(rec["W"]); gc = rec["gc"]; P = np.eye(len(k)) - A[:, gc] @ rec["W"][gc]; G = interpolation(rec["kept"], _POS)
+    log_all = None if ok.all() else mean_log(e, G @ P); peak = float(np.abs(y[k]).max()); e = e[:, ok]; C = cross(e); C0 = C if C0 is None else C0
+    log = mean_log(e, G @ P); miss = np.full((64, 128), np.nan); miss[k] = power(C, P)
     U = rec["W"][gc] * np.sqrt((A[:, gc]**2).mean(0))[:, None]  # component activity in uV RMS over the scalp
     none = np.zeros((0, 128))
     live = [i for i in range(len(k)) if rail[k[i]] < .5]; GL = interpolation([rec["kept"][i] for i in live], _POS)  # variant without electrodes at the rail
@@ -313,7 +317,7 @@ def process(name, url, rec):
     auto = power(Ca[:, ka][:, :, ka], interpolation([EEG[i] for i in ka], _POS))
     return dict(name=name, fs=fs, seconds=y.shape[1] / 256, recorded=rec["pnts"] / 256 + sum(d for _, d in rec["cuts"]) / 256,
                 n_epochs=int(ok.sum()), n_over=int((~ok).sum()), peak=peak, rail=rail, kept=rec["kept"], gc=gc,
-                full=power(C, G @ P), full_all=power(C0, G @ P), live=power(C, GL @ P[live]), miss=miss, log=mean_log(e, G @ P), noica=power(C, G),
+                full=power(C, G @ P), full_all=power(C0, G @ P), live=power(C, GL @ P[live]), miss=miss, log=log, log_all=log if log_all is None else log_all, noica=power(C, G),
                 comp=power(C, U) if len(gc) else none, comp_log=mean_log(e, U) if len(gc) else none,
                 maps=(G @ A[:, gc]).T, auto=auto, auto_bad=[EEG[i] for i in np.flatnonzero(bad)], auto_epochs=ea.shape[1])
 
@@ -343,10 +347,11 @@ def _tmaps(A, B, paired, rng, n):
     return (m1 - m2) / np.sqrt(ss / df * (1 / n1 + 1 / n2)), df
 
 
-def cluster_test(A, B, N, rng, paired=False, n=2000):
+def cluster_test(A, B, N, rng, paired=False, n=2000, null=False):
     """Cluster permutation test of A against B (subjects x electrodes). Each p is the share of resamples whose
     largest cluster of the same sign is at least as large: p < 0.05 is reading (a) of M6 (0.05 per tail),
-    p < 0.025 reading (b). Returns observed t and the clusters (sign, p, electrode indices)."""
+    p < 0.025 reading (b). Returns observed t and the clusters (sign, p, electrode indices); with `null`, also the
+    smaller of the two one-tail p of every resample, the distribution of that p when there is no effect."""
     T, df = _tmaps(np.asarray(A, float), np.asarray(B, float), paired, rng, n)
     S = np.where(np.abs(T) > st.t.ppf(.975, df), np.sign(T), 0).astype(int); R, E = T.shape
     a, b = np.nonzero(np.triu(N)); r, e = np.nonzero((S[:, a] == S[:, b]) & (S[:, a] != 0))  # neighbours of one sign, in every resample
@@ -356,7 +361,10 @@ def cluster_test(A, B, N, rng, paired=False, n=2000):
     for k in np.unique(lab[S[0] != 0]):
         el = np.flatnonzero(lab == k); s, q = int(S[0, el[0]]), w[0, el[0]]
         out.append(dict(sign=s, p=(1 + (mx[s] >= q - 1e-9).sum()) / (n + 1), el=el, mass=q))
-    return T[0], sorted(out, key=lambda c: c["p"])
+    out = sorted(out, key=lambda c: c["p"])
+    if null:
+        return T[0], out, np.min([(v[None] >= v[:, None] - 1e-9).mean(1) for v in mx.values()], 0)
+    return T[0], out
 
 
 def perm_maxt(A, B, rng, paired=False, n=2000):
@@ -407,30 +415,40 @@ def mixed_anova(Y, g):
     return out
 
 
-def _mcd_center(X, rng, starts=200):
-    """Centre of the minimum covariance determinant (FastMCD), as the toolbox takes it from LIBRA."""
-    n, p = X.shape; h = (n + p + 1) // 2; best = (np.inf, None)
+def ranksum(a, b):
+    """Two-sided Wilcoxon rank-sum p by the normal approximation with the correction for ties and for continuity,
+    as MATLAB's ranksum does for samples of this size."""
+    return float(st.mannwhitneyu(a, b, alternative="two-sided", method="asymptotic").pvalue)
+
+
+def _mcd_center(X, rng, starts=500):
+    """`center` of LIBRA's mcdcov (FastMCD) as the toolbox calls it: h = floor((n + 2p + 1) / 2), data scaled by median
+    and MAD, 500 random starts, the smallest determinant; then the mean of the points whose squared robust distance,
+    scaled so that its h-th value is the chi2 quantile h/n, is at most the 97.5% quantile (the reweighted centre)."""
+    med = np.median(X, 0); mad = st.median_abs_deviation(X, 0, scale="normal"); Z = (X - med) / mad
+    n, p = Z.shape; h = (n + 2 * p + 1) // 2; best = np.inf
+    dist = lambda c, S: np.einsum("ij,jk,ik->i", Z - c, np.linalg.inv(S + 1e-12 * np.eye(p)), Z - c)
     for _ in range(starts):
         i = rng.choice(n, p + 1, replace=False)
-        for _ in range(30):
-            c = X[i].mean(0); S = np.cov(X[i].T) + 1e-12 * np.eye(p); d = np.einsum("ij,jk,ik->i", X - c, np.linalg.inv(S), X - c)
-            j = np.argsort(d)[:h]
-            if set(j) == set(i):
+        for _ in range(50):
+            j = np.sort(np.argsort(dist(Z[i].mean(0), np.cov(Z[i].T)), kind="stable")[:h])
+            if np.array_equal(i, j):
                 break
             i = j
-        dt = np.linalg.det(np.cov(X[i].T))
-        if dt < best[0]:
-            best = (dt, X[i].mean(0))
-    return best[1]
+        o = np.linalg.det(np.cov(Z[i].T))
+        if o < best:
+            best, sub = o, i
+    d = dist(Z[sub].mean(0), np.cov(Z[sub].T)); d = d / (np.sort(d)[h - 1] / st.chi2.ppf(h / n, p))
+    return Z[d <= st.chi2.ppf(.975, p)].mean(0) * mad + med
 
 
 def skipped(x, y, rng, n=1000):
-    """Skipped Pearson correlation (Pernet et al. 2013): bivariate outliers by projection on the lines through
-    the MCD centre with the ideal-fourths (interquartile) rule, then Pearson r with a percentile bootstrap CI.
-    1000 bootstrap samples: standard choice (the paper gives no number)."""
+    """Skipped Pearson correlation (Pernet et al. 2013), ported from the toolbox (see the docstring at the top).
+    Bivariate outliers: every point is projected on the line from the MCD centre through each point, and is out when a
+    projected distance passes the median by sqrt(chi2(0.975, 2)) interquartile ranges (ideal fourths). Then Pearson r,
+    and a percentile CI from n bootstrap samples of the points that are left. Returns r, CI, indices of outliers."""
     x, y = np.asarray(x, float), np.asarray(y, float); ok = np.isfinite(x) & np.isfinite(y); x, y = x[ok], y[ok]
-    X = np.c_[x, y]; D = X - _mcd_center((X - np.median(X, 0)) / st.median_abs_deviation(X, 0), rng) * st.median_abs_deviation(X, 0) - np.median(X, 0)
-    out = np.zeros(len(x), bool); gval = np.sqrt(st.chi2.ppf(.975, 2)); m = len(x)
+    X = np.c_[x, y]; D = X - _mcd_center(X, rng); out = np.zeros(len(x), bool); gval = np.sqrt(st.chi2.ppf(.975, 2)); m = len(x)
     j = int(m / 4 + 5 / 12); w = m / 4 + 5 / 12 - j
     for d in D:
         if (d**2).sum() == 0:
@@ -440,8 +458,8 @@ def skipped(x, y, rng, n=1000):
         out |= v > np.median(v) + gval * (q2 - q1)
     a, b = x[~out], y[~out]; i = rng.integers(0, len(a), (n, len(a))); za, zb = a[i], b[i]
     za = za - za.mean(1, keepdims=True); zb = zb - zb.mean(1, keepdims=True)
-    r = (za * zb).sum(1) / np.sqrt((za**2).sum(1) * (zb**2).sum(1))
-    return np.corrcoef(a, b)[0, 1], np.nanpercentile(r, [2.5, 97.5]), np.flatnonzero(out)
+    r = np.sort((za * zb).sum(1) / np.sqrt((za**2).sum(1) * (zb**2).sum(1))); low = round(.05 * n / 2)
+    return np.corrcoef(a, b)[0, 1], r[[low - 1, n - low - 1]], np.flatnonzero(out)
 
 
 def fig3_bin(args):
@@ -482,11 +500,41 @@ def eye_cluster(D, maps, th=.8):
     return s
 
 
-def muscle_cluster(D, slope=0):
-    """Temporal muscle components: "spectrum dominated by high frequency activity" (Results, muscular and ocular
-    artifacts) taken as `slope` > 0, and the map's peak over the temporal scalp of one side; the steepest one
-    per side and subject. This rule stands in for the paper's choice by eye and is an assumption."""
+def muscle_by_slope(D, slope=0):
+    """Variant: "spectrum dominated by high frequency activity" (Results, muscular and ocular artifacts) taken as
+    `slope` > 0, and the map's peak over the temporal scalp of one side; the steepest one per side and subject."""
     return [q.slope.idxmax() for side in TEMPORAL for _, q in D[(D.slope > slope) & D.peak.isin(TEMPORAL[side])].groupby("id", sort=False)]
+
+
+# Subjects with a temporal muscle component in the paper's cluster, by side and group (CTR, HYT, ISY, VIP), from Results,
+# "Analysis of muscular and ocular artifactual activity", paragraph 2. They choose components and enter no test.
+MUSCLE_COUNTS = {"left": (2, 3, 5, 2), "right": (4, 3, 3, 8)}
+
+
+def muscle_clusters(D, maps, eye=()):
+    """Temporal muscle components by Corrmap's procedure, the paper's method, with the template and the threshold it
+    does not give set by the counts it prints. Every component that peaks over the temporal scalp of a side is tried as
+    the template, with thresholds 0.40 to 0.94 in steps of 0.02, without the eye components. For each side the clusters
+    closest to MUSCLE_COUNTS (sum of absolute differences over groups) are kept. Returns every pair of a left and a right
+    one, best first: closest to 24 subjects, then to 30 components, then the higher thresholds. This is an assumption."""
+    ids = D.id.values; g = D.group.values; Z = maps - maps.mean(1, keepdims=True); Z = Z / np.linalg.norm(Z, axis=1, keepdims=True)
+    U = maps / np.sqrt((maps**2).mean(1, keepdims=True)); own = [np.flatnonzero(ids == i) for i in dict.fromkeys(ids)]; best = {}
+    for side, want in MUSCLE_COUNTS.items():
+        found = {}
+        for t0 in np.flatnonzero(D.peak.isin(TEMPORAL[side])):
+            for th in np.arange(40, 95, 2) / 100:
+                t = maps[t0]
+                for _ in range(2):
+                    r = Z @ (t - t.mean()) / np.linalg.norm(t - t.mean()); a = np.abs(r); sel = [w[a[w].argmax()] for w in own]; sel = [int(k) for k in sel if a[k] >= th]
+                    if not sel:
+                        break
+                    t = (np.sign(r[sel])[:, None] * U[sel]).mean(0)
+                if sel and not set(sel) & set(eye):
+                    d = sum(abs(int((g[sel] == q).sum()) - n) for q, n in zip(GROUPS, want)); k = tuple(sel)
+                    found[k] = max(found.get(k, (-d, 0, "")), (-d, th, f"{ids[t0]} {D.peak[t0]}"))
+        top = max(v[0] for v in found.values()); best[side] = [(k, *v) for k, v in found.items() if v[0] == top]
+    out = [dict(idx=list(l[0]) + [k for k in r[0] if k not in l[0]], left=len(l[0]), right=len(r[0]), off=-l[1] - r[1], th=(l[2], r[2]), template=(l[3], r[3])) for l in best["left"] for r in best["right"]]
+    return sorted(out, key=lambda c: (abs(len(set(ids[c["idx"]])) - 24), abs(len(c["idx"]) - 30), -sum(c["th"])))
 
 
 # ---------------------------------------------------------------- questionnaires (sourcedata)

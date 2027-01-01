@@ -36,15 +36,15 @@ instructed mind wandering (IMW), with questionnaires.
 | `gamma-low-ratio-hyt-over-ctr`: The ratio of 60-110 Hz to 2-11 Hz power is higher in the Himalayan yoga group than in controls, both during meditation and during mind wandering. | Partially reproduced | yes |
 | `gamma-low-ratio-no-other-difference`: The gamma to low-frequency power ratio does not differ from controls in the Isha Shoonya and Vipassana groups, nor between meditator groups. | Reproduced | yes |
 | `gamma-low-ratio-no-state-effect`: The gamma to low-frequency power ratio does not differ between meditation and mind wandering in any group. | Reproduced |  |
-| `fig5d-muscle-components-no-difference`: The activity of the temporal muscle independent components shows no group or condition effect. | Not reproduced | yes |
-| `muscle-components-no-gamma-correlation`: The activity of the temporal muscle components does not correlate with 60-110 Hz EEG power across the 24 subjects in the cluster. | Reproduced | yes |
+| `fig5d-muscle-components-no-difference`: The activity of the temporal muscle independent components shows no group or condition effect. | Blocked |  |
+| `muscle-components-no-gamma-correlation`: The activity of the temporal muscle components does not correlate with 60-110 Hz EEG power across the 24 subjects in the cluster. | Blocked |  |
 | `fig5c-eye-components-no-group-difference`: The spectral power of the eye movement independent components does not differ between the four groups. | Reproduced |  |
 | `eye-components-control-imw-higher`: In controls only, the eye movement components have higher power from 25 to 110 Hz during mind wandering than during meditation; Vipassana meditators show a trend at ... | Reproduced | yes |
 | `fig5e-eye-components-correlate-with-gamma`: Among meditators, 60-110 Hz power in the eye components correlates positively with 60-110 Hz EEG power over parieto-occipital electrodes. | Reproduced |  |
 | `fig5f-eye-components-not-with-experience`: 60-110 Hz power in the eye components does not correlate with meditation experience. | Reproduced |  |
-| `fig4d-gamma-correlates-with-experience`: Across the three meditator groups, 60-110 Hz power over parieto-occipital electrodes in the combined condition correlates positively with the log of lifetime ... | Not reproduced | yes |
-| `gamma-experience-imw-only`: The correlation of parieto-occipital gamma power with meditation experience is also found in the mind wandering condition alone. | Partially reproduced | yes |
-| `gamma-experience-med-only-none`: In the meditation condition alone, gamma power does not correlate significantly with meditation experience. | Reproduced |  |
+| `fig4d-gamma-correlates-with-experience`: Across the three meditator groups, 60-110 Hz power over parieto-occipital electrodes in the combined condition correlates positively with the log of lifetime ... | Partially reproduced | yes |
+| `gamma-experience-imw-only`: The correlation of parieto-occipital gamma power with meditation experience is also found in the mind wandering condition alone. | Partially reproduced |  |
+| `gamma-experience-med-only-none`: In the meditation condition alone, gamma power does not correlate significantly with meditation experience. | Reproduced | yes |
 | `alpha-mixed-anova`: 7-11 Hz power differs between groups, with no effect of condition and no interaction. | Reproduced | yes |
 | `fig6a-vipassana-alpha-meditation`: During meditation the Vipassana group has higher 7-11 Hz power than the control, Isha Shoonya and Himalayan yoga groups, at all electrodes. | Partially reproduced |  |
 | `fig6b-alpha-distribution`: During meditation all but three Vipassana meditators have higher median 7-11 Hz power than most of the participants in the other groups. | Reproduced |  |
@@ -54,9 +54,13 @@ instructed mind wandering (IMW), with questionnaires.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Higher 60-110 Hz power in the three meditator groups is reproduced. Its correlation with lifetime hours of meditation is not: in the
-paper's own table it rests on one subject the dataset lacks and on two removed as outliers. The main gamma results also depend on leaving out the seconds in
-which the amplifier saturates in one control recording (sub-054 med2).
+Higher 60-110 Hz power in the three meditator groups is reproduced. Its correlation with lifetime hours of meditation is weaker here
+(r 0.14 against 0.33) and not significant. It reaches the paper's size when two subjects, HYT7 and ISY6, are removed as outliers, which
+depends on small choices in how the power is computed. With the log taken after averaging over epochs, the main gamma results also depend
+on leaving out the seconds in which the amplifier saturates in one control recording (sub-054 med2); with the mean of the log they do not.
+
+Two claims about temporal muscle components are blocked. The paper does not say which components it used, and the selections that fit its
+counts equally well give different answers.
 
 The paper does not name its 64 subjects and rejects electrodes, time spans and components by eye. Both are taken from the authors'
 Zenodo record ([doi:10.5281/zenodo.57911](https://doi.org/10.5281/zenodo.57911)) and applied to the dataset's raw files. 63 of the 64 subjects are in the dataset.
