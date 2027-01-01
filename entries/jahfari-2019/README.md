@@ -34,7 +34,7 @@ learning model fitted to BOLD and a random forest that predicts choices.
 | Forest agreement tracks Delta Value, all participants | Reproduced (assumption) |
 | Ranking putamen, caudate, preSMA, FFA in good learners | Not reproduced (assumption) (seed-sensitive) |
 | OC replaces the FFA in the ranking, all participants | Not reproduced (assumption) (seed-sensitive) |
-| A random variable ranks last with negative importance | Reproduced (assumption) (seed-sensitive) |
+| A random variable ranks last with negative importance | Partially reproduced (assumption) (seed-sensitive) |
 | Removing one or two regions does not lower accuracy | Reproduced (assumption) |
 | One set of regions alone gives lower accuracy | Reproduced (assumption) |
 | Easy choices decoded better (68%) than hard (59%) | Reproduced (assumption) (seed-sensitive) |
@@ -50,11 +50,16 @@ same under all five random seeds. The paper's rule for good learners can be read
 pairs gives 31 participants, and above 60% in each pair gives 19, where the paper has 34. The first is used, as a reader of the paper
 found it the better supported, and the notebook runs every claim on good learners with both. Three outcomes differ between them (shuffled
 labels, the random variable, and Delta Value).
+
+The forest's accuracy matches the paper's numbers but does not show decoding from BOLD. Always answering "optimal" scores higher
+(70.7 against 68.9% in all participants), and a forest given only the participant and the trial type has a higher AUC (0.756 against 0.742).
+The rankings of regions change with the split of the data, and the notebook gives each of them over 20 more splits.
+
 The attempt record, with the reasons and the questions for the authors, is
 [`attempts/jahfari-2019-01.yaml`](../../attempts/jahfari-2019-01.yaml).
 
-Checks of the data: sample size, feedback probabilities, response labels, feedback timing, the learning model's trial values,
-a shared clock of events and images, duplicated recordings, head motion, registration, template coverage and the
+Checks of the data: sample size, feedback probabilities, response labels, feedback timing, the learning model's trial values and their direction,
+a shared clock of events and images, duplicated recordings, head motion, registration (by number and by eye), template coverage and the
 localizer contrast.
 
 What was found about the dataset:
@@ -67,7 +72,7 @@ What was found about the dataset:
 
 Files:
 
-- `reproduce_jahfari_2019.ipynb`: the analysis, about 45 minutes on 4 cores with 8 GB of memory. A quarter is reading and
+- `reproduce_jahfari_2019.ipynb`: the analysis, about 50 minutes on 4 cores with 8 GB of memory. A quarter is reading and
   processing the images, more than half is the forests.
 - `ds002543.py`: loading, preprocessing, single-trial estimates and deconvolution. Other notebooks on ds002543 can import it.
 - `qlearning.py`: the hierarchical Q-learning model.

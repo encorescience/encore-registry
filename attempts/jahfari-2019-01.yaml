@@ -57,13 +57,16 @@ outcomes:
   - 39.78
   notes: With the paper's own trial values, F(2,84) = 39.78, p = 7e-13, mean differences AB 0.294, CD
     0.253, EF 0.129. A fresh hierarchical fit with Q from 0.5 gives F = 42.57, also inside the tolerance
-    (35.73 to 43.67). A fit from 0 gives 47.11, outside it. One participant's parameters did not converge
-    in either fit (R-hat above 1.1).
+    (35.73 to 43.67). A fit from 0 gives 47.11, outside it. The parameters of sub-040 did not converge
+    in either fit (R-hat above 1.1), because one of the four chains settled on another solution (a gain
+    learning rate of 0.82 in place of 0.03 in the fit from 0.5). The own fits use 750 draws per chain,
+    far fewer than the authors, and decide nothing here.
   deviations:
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
   - The main result uses the Q values in the event files (reading c). The own fits use NumPyro in place
-    of Stan.
+    of Stan, 500 warm-up steps and 750 draws in each of 4 chains where the code runs 50000 iterations,
+    and leave out sub-046, who was in the authors' fit but has no events file.
 - claim: fig3a-ef-smallest
   outcome: reproduced
   notebook: reproduce_jahfari_2019.ipynb
@@ -91,8 +94,8 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig4a-dorsal-striatum-ab-value
-  notes: Putamen positive and significant (t = 3.14, p = 0.003, 4.5 to 6.5 s). The caudate has the same
-    sign and timing but does not pass 0.0125 (t = 2.51, p = 0.016 at 6.2 s). The cluster permutation test
+  notes: Putamen positive and significant (t = 3.14, p = 0.003, 4.3 to 6.3 s). The caudate has the same
+    sign and timing but does not pass 0.0125 (t = 2.51, p = 0.016 at 6.0 s). The cluster permutation test
     of the authors' code finds both (p = 0.001 and 0.023). Every reading that uses the paper's trial values
     gives the same outcome, as does leaving out any one participant. A start at 0, which the event files
     rule out, and spreading the decision time to later samples make both significant.
@@ -101,11 +104,16 @@ outcomes:
     a non-linear step follows the authors' settings.
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
+  - Times are those of the design matrix, 1/3 s apart from -2 s, so that the sample at 8.0 s is in the
+    window. The FIRDeconvolution package labels the same samples up to 0.33 s later and would leave it
+    out. Its labels are run as a variant and change no outcome.
+  - sub-032 enters with one learning run, as the other is not in the dataset. Leaving this participant
+    out changes no outcome.
 - claim: fig4a-accumbens-no-ab-value
   outcome: not_reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig4a-accumbens-no-ab-value
-  notes: The accumbens is positive and significant (t = 3.59, p = 0.0009, 4.5 to 5.8 s, peak 0.001% signal
+  notes: The accumbens is positive and significant (t = 3.59, p = 0.0009, 4.3 to 5.7 s, peak 0.001% signal
     change per unit), under every reading, without any one participant, and by the cluster test (p = 0.03).
     It has the size and timing of the putamen's effect.
   deviations:
@@ -117,22 +125,38 @@ outcomes:
     BA4 at 25% or more).
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
+  - Times are those of the design matrix, 1/3 s apart from -2 s, so that the sample at 8.0 s is in the
+    window. The FIRDeconvolution package labels the same samples up to 0.33 s later and would leave it
+    out. Its labels are run as a variant and change no outcome.
+  - The rebuilt accumbens template is centred 10 mm from the midline, where the Methods print 19. That
+    of the other templates matches the text, and 19 mm would lie in the putamen, so the printed value
+    is taken as a misprint. Single-trial values from the template agree with the authors' (r = 0.85).
+  - sub-032 enters with one learning run, as the other is not in the dataset. Leaving this participant
+    out changes no outcome.
   assumed: true
 - claim: fig4b-visual-ab-value
   outcome: partially_reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig4b-visual-ab-value
-  notes: FFA positive and significant (t = 3.60, p = 0.0009, 5.1 to 6.5 s). OC is positive but does not
-    pass 0.0125 (t = 2.52, p = 0.016 at 7.8 s); the cluster test finds both (p = 0.014 and 0.039). All
+  notes: FFA positive and significant (t = 3.60, p = 0.0009, 5.0 to 6.3 s). OC is positive but does not
+    pass 0.0125 (t = 2.52, p = 0.016 at 7.7 s); the cluster test finds both (p = 0.014 and 0.039). All
     readings with the paper's trial values and Q from 0.5 agree. sub-032 has no localizer and two others
-    have no FFA voxel above t 2.0, so 40 participants enter for the FFA and 41 for OC. The OC result is
-    close to the threshold. An earlier version of the preprocessing, not run here, gave a different outcome
-    for it.
+    have fewer than three FFA voxels above t 2.0, so 40 participants enter for the FFA and 41 for OC.
+    The OC result is close to the threshold. At 8.0 s, the last sample of the window, p is 0.017, and
+    it rises after that. Under the other readings with Q from 0.5 and at 4 Hz no positive OC point from
+    7.4 to 8.8 s passes. With all localizer t values as weights (O3 b) the OC effect is negative, but
+    that is an artefact, as the summed weights are negative in 37 participants and turn the signal upside
+    down. It is not evidence against the claim. With the sign put back OC is positive and significant
+    (t = 2.83, 4.7 to 5.3 s) and the FFA is not, which is still partial. An earlier version of the preprocessing,
+    not run here, gave a different outcome for it.
   deviations:
   - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
     a non-linear step follows the authors' settings.
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
+  - Times are those of the design matrix, 1/3 s apart from -2 s, so that the sample at 8.0 s is in the
+    window. The FIRDeconvolution package labels the same samples up to 0.33 s later and would leave it
+    out. Its labels are run as a variant and change no outcome.
 - claim: fig4-no-value-modulation-cd-ef
   outcome: reproduced
   notebook: reproduce_jahfari_2019.ipynb
@@ -155,13 +179,18 @@ outcomes:
     and an intercept only.
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
+  - Times are those of the design matrix, 1/3 s apart from -2 s, so that the sample at 8.0 s is in the
+    window. The FIRDeconvolution package labels the same samples up to 0.33 s later and would leave it
+    out. Its labels are run as a variant and change no outcome.
+  - sub-032 enters with one learning run, as the other is not in the dataset. Leaving this participant
+    out changes no outcome.
   assumed: true
 - claim: fig5a-striatum-signed-rpe
   outcome: reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig5a-striatum-signed-rpe
   notes: Positive and significant in the caudate (t = 4.65), putamen (5.41) and accumbens (5.42), peaks
-    at 5.5 to 6.5 s, under every reading and without any one participant.
+    at 5.3 to 6.3 s, under every reading and without any one participant.
   deviations:
   - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
     a non-linear step follows the authors' settings.
@@ -171,15 +200,21 @@ outcomes:
     BA4 at 25% or more).
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
+  - Times are those of the design matrix, 1/3 s apart from -2 s, so that the sample at 8.0 s is in the
+    window. The FIRDeconvolution package labels the same samples up to 0.33 s later and would leave it
+    out. Its labels are run as a variant and change no outcome.
+  - sub-032 enters with one learning run, as the other is not in the dataset. Leaving this participant
+    out changes no outcome.
   assumed: true
 - claim: fig5a-accumbens-unsigned-rpe
   outcome: reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig5a-accumbens-unsigned-rpe
-  notes: Negative and significant at 10.9 to 11.2 s (t = -2.74, p = 0.009), after the signed RPE peak
-    at 5.8 s. This rests on two time points. It is lost with probability weights, with the own fit from
-    0.5, and in 9 of 43 samples that leave out one participant, and the cluster test does not find it.
-    Question for the authors, which voxel weights were used and where the accumbens template can be found.
+  notes: Negative and significant at 10.7 to 11.0 s (t = -2.74, p = 0.009), after the signed RPE peak
+    at 5.7 s. This is fragile and rests on two time points. It is lost with probability weights, with
+    the own fit from 0.5, and in 9 of 43 samples that leave out one participant, and the cluster test
+    does not find it. Question for the authors, which voxel weights were used and where the accumbens
+    template can be found.
   deviations:
   - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
     a non-linear step follows the authors' settings.
@@ -193,17 +228,27 @@ outcomes:
     and an intercept only.
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
+  - Times are those of the design matrix, 1/3 s apart from -2 s, so that the sample at 8.0 s is in the
+    window. The FIRDeconvolution package labels the same samples up to 0.33 s later and would leave it
+    out. Its labels are run as a variant and change no outcome.
+  - The rebuilt accumbens template is centred 10 mm from the midline, where the Methods print 19. That
+    of the other templates matches the text, and 19 mm would lie in the putamen, so the printed value
+    is taken as a misprint. Single-trial values from the template agree with the authors' (r = 0.85).
+  - sub-032 enters with one learning run, as the other is not in the dataset. Leaving this participant
+    out changes no outcome.
   assumed: true
 - claim: fig5b-visual-signed-rpe
   outcome: reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig5b-visual-signed-rpe
-  notes: Positive and significant in the FFA (t = 3.36, 6.2 to 7.8 s) and OC (t = 3.13, 6.2 to 7.8 s),
+  notes: Positive and significant in the FFA (t = 3.36, 6.0 to 7.7 s) and OC (t = 3.13, 6.0 to 8.0 s),
     without any one participant and by the cluster test (p = 0.006 and 0.009). With all localizer t values
-    as weights, which are mostly negative for faces in OC, the outcome is not or partially reproduced.
-    sub-032 has no localizer and two others have no FFA voxel above t 2.0, so 40 participants enter for
-    the FFA and 41 for OC. Question for the authors, whether only t values above 2.0 were used, as in
-    the code.
+    as weights (O3 b) the outcome is not or partially reproduced, but the negative OC effect there is
+    an artefact, as the summed weights are negative in 37 participants for OC and 9 for the FFA and turn
+    the signal upside down. With the sign put back both regions are positive and significant (t = 3.12
+    and 3.14), so this reading does not speak against the claim. sub-032 has no localizer and two others
+    have fewer than three FFA voxels above t 2.0, so 40 participants enter for the FFA and 41 for OC.
+    Question for the authors, whether only t values above 2.0 were used, as in the code.
   deviations:
   - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
     a non-linear step follows the authors' settings.
@@ -213,26 +258,33 @@ outcomes:
     and an intercept only.
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
+  - Times are those of the design matrix, 1/3 s apart from -2 s, so that the sample at 8.0 s is in the
+    window. The FIRDeconvolution package labels the same samples up to 0.33 s later and would leave it
+    out. Its labels are run as a variant and change no outcome.
   assumed: true
 - claim: fig5b-ffa-unsigned-rpe
   outcome: not_reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig5b-ffa-unsigned-rpe
   notes: The FFA course is positive and overlaps the signed RPE in time, as the paper says, but does not
-    pass 0.0125 (t = 2.46, p = 0.019 at 7.8 s; largest after that t = 2.50, p = 0.017 at 8.5 s). No reading
-    and no cluster test finds it. sub-032 has no localizer and two others have no FFA voxel above t 2.0,
-    so 40 participants enter for the FFA and 41 for OC. The effect has the paper's sign and is close to
-    the threshold, so this is weak evidence against it.
+    pass 0.0125 (t = 2.46, p = 0.019 at 7.7 s; largest after that t = 2.50, p = 0.017 at 8.3 s). No reading
+    finds it in 0 to 8 s, and no cluster test does. With the own fit from 0.5 it passes just after the
+    window (p = 0.0085 at 8.3 s). sub-032 has no localizer and two others have fewer than three FFA voxels
+    above t 2.0, so 40 participants enter for the FFA and 41 for OC. The effect has the paper's sign and
+    is close to the threshold, so this is weak evidence against it.
   deviations:
   - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
     a non-linear step follows the authors' settings.
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
+  - Times are those of the design matrix, 1/3 s apart from -2 s, so that the sample at 8.0 s is in the
+    window. The FIRDeconvolution package labels the same samples up to 0.33 s later and would leave it
+    out. Its labels are run as a variant and change no outcome.
 - claim: fig5-unsigned-rpe-only-accumbens-ffa
   outcome: not_reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig5-unsigned-rpe-only-accumbens-ffa
-  notes: The putamen has a negative unsigned RPE modulation (t = -3.39, p = 0.0016, 4.1 to 6.2 s), under
+  notes: The putamen has a negative unsigned RPE modulation (t = -3.39, p = 0.0016, 4.0 to 6.0 s), under
     every reading, without any one participant and by the cluster test (p = 0.012). Caudate (t = 2.44)
     and OC (t = -1.32) are not significant.
   deviations:
@@ -240,13 +292,21 @@ outcomes:
     a non-linear step follows the authors' settings.
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
+  - Times are those of the design matrix, 1/3 s apart from -2 s, so that the sample at 8.0 s is in the
+    window. The FIRDeconvolution package labels the same samples up to 0.33 s later and would leave it
+    out. Its labels are run as a variant and change no outcome.
+  - sub-032 enters with one learning run, as the other is not in the dataset. Leaving this participant
+    out changes no outcome.
 - claim: figs1-m1-ab-value
   outcome: reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:figs1-m1-ab-value
-  notes: M1 positive and significant (t = 3.24, p = 0.0024, 3.4 to 5.8 s). preSMA (t = 2.00), vmPFC (2.27)
-    and DLPFC (1.82) are not, under all readings with Q from 0.5 and without any one participant. The
-    cluster test over the whole course also marks the DLPFC, outside 0 to 8 s.
+  notes: M1 positive and significant (t = 3.24, p = 0.0024, 3.3 to 5.7 s). preSMA (t = 2.00), vmPFC (2.27)
+    and DLPFC (-2.09) are not, and this holds without any one participant. With covariates in the group
+    model (O4 b) the DLPFC is negative and significant at one point, 8.0 s (t = -2.89, p = 0.006), which
+    is partially reproduced. The other readings with Q from 0.5 give the main outcome. The intercept-only
+    model of the authors' code is adopted as an assumption. The cluster test over the whole course also
+    marks the DLPFC, before the event and from 8.0 to 10.0 s. The vmPFC template is covered to 61% only.
   deviations:
   - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
     a non-linear step follows the authors' settings.
@@ -254,15 +314,24 @@ outcomes:
     FSL atlases the Methods name, following the file names in the authors' code. The thresholds are an
     assumption (Harvard-Oxford accumbens at 40% or more, frontal medial cortex at 31% or more, Juelich
     BA4 at 25% or more).
+  - The text allows two voxel weightings ("binary masks" and "weighting voxels according to ROI probability
+    masks") and does not say what the group GLM holds. The readings differ here. Those of the authors'
+    code are adopted as an assumption, unweighted templates with localizer t above 2.0 for FFA and OC,
+    and an intercept only.
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
+  - Times are those of the design matrix, 1/3 s apart from -2 s, so that the sample at 8.0 s is in the
+    window. The FIRDeconvolution package labels the same samples up to 0.33 s later and would leave it
+    out. Its labels are run as a variant and change no outcome.
+  - sub-032 enters with one learning run, as the other is not in the dataset. Leaving this participant
+    out changes no outcome.
   assumed: true
 - claim: figs12-presma-no-learning-modulation
   outcome: not_reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:figs12-presma-no-learning-modulation
-  notes: CD value modulation in the preSMA is negative and significant (t = -2.97, p = 0.0049, 6.5 to
-    7.8 s), under every reading, without any one participant and by the cluster test (p = 0.003). AB,
+  notes: CD value modulation in the preSMA is negative and significant (t = -2.97, p = 0.0049, 6.3 to
+    8.0 s), under every reading, without any one participant and by the cluster test (p = 0.003). AB,
     EF and both RPE courses are not significant. Five courses are tested, so one of this size is not very
     unlikely by chance.
   deviations:
@@ -270,6 +339,11 @@ outcomes:
     a non-linear step follows the authors' settings.
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
+  - Times are those of the design matrix, 1/3 s apart from -2 s, so that the sample at 8.0 s is in the
+    window. The FIRDeconvolution package labels the same samples up to 0.33 s later and would leave it
+    out. Its labels are run as a variant and change no outcome.
+  - sub-032 enters with one learning run, as the other is not in the dataset. Leaving this participant
+    out changes no outcome.
 - claim: figs2-cortical-rpe
   outcome: partially_reproduced
   notebook: reproduce_jahfari_2019.ipynb
@@ -277,7 +351,8 @@ outcomes:
   notes: Three of the four statements hold. Signed RPE is positive in the vmPFC (t = 4.56) and M1 (4.85)
     and the DLPFC shows neither. The unsigned RPE in M1 is negative but not significant (t = -1.96, p
     = 0.056). The vmPFC has a strong negative unsigned RPE modulation (t = -4.31), which the criterion
-    does not judge. With an own fit from 0.5 all four hold.
+    does not judge. With an own fit from 0.5 all four hold. The vmPFC template is covered to 61% only
+    (median), and in the 22 participants with at least that the signed effect is there too (t = 3.85).
   deviations:
   - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
     a non-linear step follows the authors' settings.
@@ -287,6 +362,11 @@ outcomes:
     BA4 at 25% or more).
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
+  - Times are those of the design matrix, 1/3 s apart from -2 s, so that the sample at 8.0 s is in the
+    window. The FIRDeconvolution package labels the same samples up to 0.33 s later and would leave it
+    out. Its labels are run as a variant and change no outcome.
+  - sub-032 enters with one learning run, as the other is not in the dataset. Leaving this participant
+    out changes no outcome.
   assumed: true
 - claim: good-learners-34
   outcome: partially_reproduced
@@ -297,11 +377,13 @@ outcomes:
   notes: 31 of 43 participants have a mean accuracy above 60% over the three pairs (M10 b) with omissions
     counted as not correct, and 32 with omissions left out, inside 31 to 37 but not 34. Above 60% in each
     pair (M10 a) are 19 either way, as EF limits the count. Rounding the accuracies changes no count.
-    The authors' published matrix labels 32 of 43 participants good, 31 of them among the 31 here. At
-    the 0.65 of the authors' code comment the mean rule gives 24 or 26, which decides nothing. A reader
-    answered that "across all three learning pairs" can also mean the mean of the pairs, and the claims
-    file now judges the count under either reading. Before, only the rule for each pair counted, and the
-    claim was not reproduced with 19.
+    The authors' published matrix labels 32 of 43 participants good, 31 of them among the 31 here. The
+    label does not follow either rule, as it marks sub-014 good (mean 0.590, or 0.600 without omissions,
+    from 247 listed trials of 300) and sub-015 not (0.598 or 0.608). At the 0.65 of the authors' code
+    comment the mean rule gives 24 or 26, which decides nothing. A reader answered that "across all three
+    learning pairs" can also mean the mean of the pairs, and the claims file now judges the count under
+    either reading. Before, only the rule for each pair counted, and the claim was not reproduced with
+    19.
   deviations:
   - Scanner learning runs only. The practice before scanning is not in the dataset.
   - The paper prints "accuracy > 60% across all three learning pairs" and does not say how omissions count.
@@ -315,11 +397,13 @@ outcomes:
   - 68.9
   - 0.742
   notes: Accuracy 68.9%, AUC 0.742 in the validation set (0.729 out of bag). Over the five seeds 68.0
-    to 68.9% and 0.731 to 0.742. All readings agree. Always answering optimal scores 70.7%, and a forest
-    with only subject_id and Trial Sign scores 66.2% with an AUC of 0.756. The accuracy is reproduced,
-    but these outputs do not show that BOLD adds to what participant and trial type predict. 42 of 43
-    participants and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031 are
-    not in the dataset (15354 trials in the authors' matrix).
+    to 68.9% and 0.731 to 0.742. All readings agree. The accuracy is reproduced, but it does not show
+    decoding from BOLD. Always answering optimal scores 70.7%, more than the forest. A forest with only
+    subject_id and Trial Sign scores 66.2% with an AUC of 0.756, higher than with BOLD. Over 20 other
+    splits the nine regions add 1.6 points of accuracy to that forest (in 20 of 20), lower its AUC by
+    0.014 (in 20 of 20) and never reach always answering optimal (68.2 against 71.4%). 42 of 43 participants
+    and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031 are not in the
+    dataset (15354 trials in the authors' matrix).
   deviations:
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
@@ -341,10 +425,13 @@ outcomes:
   notes: Accuracy 71.3%, AUC 0.749 (0.763 out of bag) in the 31 good learners of M10 (b). Over the five
     seeds 71.3 to 72.6% and 0.749 to 0.759. All readings agree. With the 19 of M10 (a) the values are
     75.7% and 0.792, with omissions left out (32 participants) 72.0% and 0.765, and with the authors'
-    labels 71.9% and 0.762, all inside the tolerance. Always answering optimal scores 76.9%, and a forest
-    with only subject_id and Trial Sign 66.3% with an AUC of 0.756. The answer changed the main group
-    from 19 to 31 good learners, which moves accuracy from 75.7 to 71.3%, nearer the paper's 70%. The
-    outcome is the same.
+    labels 71.9% and 0.762, all inside the tolerance. As for all participants, this does not show decoding
+    from BOLD. Always answering optimal scores 76.9%, more than the forest, and a forest with only subject_id
+    and Trial Sign 66.3% with an AUC of 0.756, higher than with BOLD. Over 20 other splits the nine regions
+    add 4.3 points of accuracy to that forest (in 20 of 20), lower its AUC by 0.011 (in 20 of 20) and
+    never reach always answering optimal (72.4 against 77.6%). The answer changed the main group from
+    19 to 31 good learners, which moves accuracy from 75.7 to 71.3%, nearer the paper's 70%. The outcome
+    is the same.
   deviations:
   - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
     b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
@@ -364,11 +451,13 @@ outcomes:
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:rf-better-for-good-learners
   notes: Good learners are 2.4 points higher (2.4 to 4.6 over the five seeds), and higher in all 20 other
-    splits (2.7 to 4.8) and under all readings. With the 19 of M10 (a) the gain is 6.8 points (5.0 to
+    splits (2.6 to 5.1) and under all readings. With the 19 of M10 (a) the gain is 6.8 points (5.0 to
     6.8), with the authors' labels 3.0. Good learners choose the optimal face more often (76.9 against
-    70.7% of validation trials), so always answering optimal would gain 6.3 points. The gain does not
-    show better decoding. The answer changed the main group from 19 to 31 good learners, which lowers
-    the gain from 6.8 to 2.4 points (5 in the paper). The outcome is the same.
+    70.7% of validation trials), so always answering optimal would gain 6.3 points. A forest without any
+    BOLD gains 1.5 points over the same 20 splits (4.1 with BOLD). The gain does not show better decoding
+    from BOLD, as both forests stay below always answering optimal. The answer changed the main group
+    from 19 to 31 good learners, which lowers the gain from 6.8 to 2.4 points (5 in the paper). The outcome
+    is the same.
   deviations:
   - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
     b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
@@ -382,6 +471,8 @@ outcomes:
     second reading.
   - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
     per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  - 42 of 43 participants and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031
+    are not in the dataset (15354 trials in the authors' matrix).
   assumed: true
 - claim: rf-shuffled-labels
   outcome: reproduced
@@ -414,6 +505,8 @@ outcomes:
     second reading.
   - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
     per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  - 42 of 43 participants and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031
+    are not in the dataset (15354 trials in the authors' matrix).
   assumed: true
   seed_sensitive: true
 - claim: rf-oob-matches-validation
@@ -447,6 +540,8 @@ outcomes:
     second reading.
   - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
     per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  - 42 of 43 participants and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031
+    are not in the dataset (15354 trials in the authors' matrix).
   assumed: true
   seed_sensitive: true
 - claim: fig6c-uncertainty-tracks-delta-value
@@ -511,10 +606,14 @@ outcomes:
     but the caudate is fourth and the accumbens is above the FFA, so neither form of the claim holds.
     Of the other seeds, +2000 gives a partial match and three do not (correlation 0.53 to 0.88). One GLM
     per trial with percent signal also gives a partial match. The ranking changes with the split, and
-    the paper reports one split. With the 19 of M10 (a) the order is M1, preSMA, caudate, FFA, vmPFC,
-    putamen, accumbens, OC, DLPFC, not reproduced under any seed, and with the authors' labels it is not
-    reproduced either. The answer changed the main group from 19 to 31 good learners and the order with
-    it. The putamen moves from sixth to first. The outcome is the same, and it now changes with the seed.
+    the paper reports one split. Over 20 other splits the claim is reproduced in 1, in part in 1 and not
+    in 18. The caudate and putamen lead there on average (median rank 2 each), followed by M1, preSMA,
+    accumbens, FFA, vmPFC, OC and DLPFC, and the FFA is never above rank 4. So the dorsal striatum's lead
+    agrees with the paper, and the high rank of the FFA does not. With the 19 of M10 (a) the order is
+    M1, preSMA, caudate, FFA, vmPFC, putamen, accumbens, OC, DLPFC, not reproduced under any seed, and
+    with the authors' labels it is not reproduced either. The answer changed the main group from 19 to
+    31 good learners and the order with it. The putamen moves from sixth to first. The outcome is the
+    same, and it now changes with the seed.
   deviations:
   - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
     b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
@@ -538,11 +637,13 @@ outcomes:
     just below the FFA (importance 1.45 and 1.52 in thousandths), so the claim is not reproduced under
     its seed, whichever group of good learners it is compared with. From good learners to all, the FFA
     goes from sixth to seventh and the vmPFC from seventh to sixth. Under the other four seeds OC ranks
-    above the FFA and one of the FFA and vmPFC falls, which is partially reproduced. With the 19 of M10
-    (a) the outcomes are the same, except that optimal defined by own Q then reproduces the claim. The
-    FFA ranks low in all participants (seventh to ninth) under every seed. The answer changed the good
-    learners that the ranking is compared with, from 19 to 31. The ranking of all participants and the
-    outcome are the same.
+    above the FFA and one of the FFA and vmPFC falls, which is partially reproduced. Of 20 other splits
+    14 give a partial match, 3 a full one and 3 none, and OC is above the FFA in 18. The outcome is that
+    of the claim's own seed, as the protocol asks, and a partial match is the more typical result. With
+    the 19 of M10 (a) the outcomes are the same, except that optimal defined by own Q then reproduces
+    the claim. The FFA ranks low in all participants (seventh to ninth) under every seed. The answer changed
+    the good learners that the ranking is compared with, from 19 to 31. The ranking of all participants
+    and the outcome are the same.
   deviations:
   - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
     b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
@@ -561,20 +662,25 @@ outcomes:
   assumed: true
   seed_sensitive: true
 - claim: fig6d-random-region-last
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig6d-random-region-last
-  notes: In one forest per group, as in the authors' script, the random variable ranks last with negative
-    importance in good learners (-0.10 in thousandths) and in all (-0.49). This is fragile. In good learners
-    it is negative in 2 of 5 forests, and the mean over the five is +0.05, last but not negative, which
-    is partially reproduced (O6 b). In all participants the mean is -0.15. Of the other seeds, two reproduce
-    the claim, one in part and one not. By the mean over forests no seed reproduces it (three in part,
-    two not). Removing the variable changes accuracy by -0.12 points in good learners and +0.29 in all,
-    against +0.5 and +0.3 in the paper. With the 19 of M10 (a) it ranks ninth, above the DLPFC, not reproduced,
-    and with omissions left out (32 participants) it is last but positive in the first forest. The answer
-    changed this outcome from not reproduced to reproduced. The two groups of M10 give different outcomes,
-    and (b) is adopted as an assumption, as is one forest in place of the mean. Questions for the authors,
-    how the 34 good learners were chosen and whether Figure 6d rests on one forest.
+  notes: Over five forests on the claim's split the random variable ranks last in both groups, but its
+    mean importance is negative only in all participants (-0.15 in thousandths) and not in good learners
+    (+0.05, negative in 2 of 5 forests). By the mean over forests (O6 b) the other seeds give a partial
+    match twice and none twice. One forest per group, as the authors' script fits (O6 a), gives -0.10
+    and -0.49, which would be reproduced, but that sign does not hold up. In 20 other splits the variable
+    averages -0.05 in good learners (standard error 0.06) and 0.00 in all (0.06), and is negative in 10
+    and 9 of them. It ranks last in 19 of 20 splits in all participants and in 9 of 20 in good learners,
+    where the DLPFC averages almost as low (0.08). One forest meets the claim in both groups in 3 of the
+    20, in part in 6 and not in 11. An importance near zero is what a variable without information should
+    have. Removing the variable changes accuracy by -0.12 points in good learners and +0.29 in all on
+    the claim's split, and by -0.03 and -0.13 over the 20, against +0.5 and +0.3 in the paper. With the
+    19 of M10 (a) it ranks ninth, not reproduced, and with omissions left out (32 participants) it is
+    last and negative by the mean. The outcome was reproduced before the first verification, on one forest.
+    The verifier found the sign unstable, and the mean over forests is now adopted as an assumption, as
+    is M10 (b). Questions for the authors, how the 34 good learners were chosen and whether Figure 6d
+    rests on one forest.
   deviations:
   - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
     b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
@@ -590,9 +696,9 @@ outcomes:
     second reading.
   - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
     per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
-  - One forest per group decides (O6 a), as the authors' script fits one (Pearl3T, RF/RF_scripts/R2R/dummy_added.R).
-    This is an assumption, as the text does not say how many forests Figure 6d rests on and the mean over
-    five forests gives a partial result.
+  - The mean over five forests decides (O6 b). This is an assumption, as the text does not say how many
+    forests Figure 6d rests on. The authors' script fits one (Pearl3T, RF/RF_scripts/R2R/dummy_added.R),
+    which would give reproduced, but the sign of the variable's importance changes from forest to forest.
   assumed: true
   seed_sensitive: true
 - claim: figs5a-removal-no-effect
@@ -627,13 +733,18 @@ outcomes:
   output: claim:figs5b-isolated-sets-lower
   notes: With regions only, accuracy is 59.7, 59.5 and 56.3% (striatal, frontal, perceptual) in all participants
     against 68.9%, and 62.8, 66.3 and 59.8% in good learners against 71.3%, lower in six of six under
-    every seed and reading and with the 19 of M10 (a). With subject_id and Trial Sign kept it is lower
-    in four of six, partially reproduced (three of six and not reproduced with M10 a); frontal regions
-    alone then do as well as all nine. Regions only is adopted because on the authors' own matrix it gives
-    the paper's bars more closely (mean distance 3.0 against 6.3 points). The drop then mixes the loss
-    of regions with the loss of subject_id and Trial Sign. Question for the authors, whether these two
-    predictors were in the forests of Supplementary Figure 5b. The answer changed the main group from
-    19 to 31 good learners, whose bars are now nearer the paper's 65, 64 and 60%. The outcome is the same.
+    every seed and reading and with the 19 of M10 (a). With subject_id and Trial Sign kept (reading a)
+    it is lower in four of six, which is partially reproduced (one of the other four seeds gives three
+    of six, not reproduced, as does M10 a); frontal regions alone then do as well as all nine. Regions
+    only is adopted because the authors' plotting script (RF_evalR2Rcontrolregions.R) reads forests named
+    R2Rcheck and has a file named R2RcheckID commented out, so by its name the plotted version has no
+    subject_id. The distance to the paper's bars on the authors' matrix supports this for their good learners
+    only (0.8 against 7.8 points); for all participants the two readings are equally far off (5.2 and
+    4.9). The drop from 68.9 and 71.3% mixes the loss of regions with the loss of two strong predictors.
+    Against nine regions without those two (64.9% in all, 70.9% in good learners) each set is still 4.5
+    to 11.0 points lower, in six of six. Question for the authors, whether these two predictors were in
+    the forests of Supplementary Figure 5b. The answer changed the main group from 19 to 31 good learners,
+    whose bars are now nearer the paper's 65, 64 and 60%. The outcome is the same.
   deviations:
   - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
     b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
@@ -648,7 +759,8 @@ outcomes:
   - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
     per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
   - Whether subject_id and Trial Sign stay in is not stated ("evaluated in isolation") and the script
-    is not public. Regions only is an assumption.
+    that fits these forests is not public. Regions only is an assumption, based on the file names in the
+    authors' plotting script (Pearl3T, RF/RF_scripts/R2R/RF_evalR2Rcontrolregions.R).
   assumed: true
 - claim: figs6a-accuracy-easy-hard
   outcome: reproduced
@@ -661,8 +773,9 @@ outcomes:
   - 0.63
   notes: Easy 72.9% (AUC 0.765), hard 58.9% (AUC 0.630). Over the five seeds easy is 72.0 to 75.6% (AUC
     0.765 to 0.791) and hard 58.6 to 60.5% (0.621 to 0.647). One seed puts easy at 75.6%, above the tolerance
-    of 74.8, which is partially reproduced. All readings agree. Optimal choices are 83.6% of easy and
-    54.5% of hard trials.
+    of 74.8, which is partially reproduced. Over 20 other splits easy is 73.4% on average (above the tolerance
+    in 3) and hard 59.2%, and easy is higher in all 20. All readings agree. Optimal choices are 83.6%
+    of easy and 54.5% of hard trials.
   deviations:
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
@@ -685,8 +798,9 @@ outcomes:
   output: claim:figs6b-ranking-easy
   notes: The order is caudate, M1, accumbens, vmPFC, preSMA, OC, FFA, DLPFC, putamen. The caudate and
     accumbens are first and third, and OC is negative (-0.76 in thousandths), but the putamen is last
-    and OC is sixth, so neither form of the claim holds. The five seeds agree. With Q from 0 it is partially
-    reproduced.
+    and OC is sixth, so neither form of the claim holds. The five seeds agree. Over 20 other splits 7
+    give a partial match and 13 none. The caudate is in the first three in 19 of them, OC is negative
+    in 13, and the putamen is in the last three in 16. With Q from 0 it is partially reproduced.
   deviations:
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
@@ -708,7 +822,9 @@ outcomes:
   output: claim:figs6c-ranking-hard
   notes: The order is M1, vmPFC, preSMA, FFA, caudate, OC, putamen, DLPFC, accumbens. Of the other four
     seeds, one puts the FFA and OC in the first four (partially reproduced) and three do not. The order
-    changes with each split.
+    changes with each split. Over 20 other splits 8 give a partial match and 12 none, and the order of
+    the mean importance (M1, FFA, caudate, OC) is a partial match, so perceptual regions do tend to rank
+    high.
   deviations:
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
@@ -737,14 +853,18 @@ outcomes:
   notes: All 36 correlations are positive (lowest 0.39). Caudate and putamen 0.75, OC and FFA 0.77, caudate
     and preSMA 0.75, caudate and DLPFC 0.65, against 0.77, 0.76, 0.75 and 0.64. OC and M1 correlate as
     strongly (0.76), which the statement does not mention. The other three single-trial readings keep
-    all correlations positive but miss the values. Question for the authors, how the single-trial estimates
-    were made.
+    all correlations positive but miss the values, which is not reproduced. The agreement is partly circular,
+    as the reading was chosen because it gives back the authors' published matrix (r = 0.89), and the
+    paper's four values come from that matrix. What it shows is that the deposited images, processed this
+    way, lead to the published correlations. It does not confirm the method independently. Question for
+    the authors, how the single-trial estimates were made.
   deviations:
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
     voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
     (mean within-participant correlation 0.89, against 0.82, 0.60 and 0.54 for the other readings). All
-    four readings are shown.
+    four readings are shown. For this claim the choice is partly circular, as the paper's values come
+    from the same matrix.
   - 42 of 43 participants and 14764 trials, as the transfer BOLD of sub-032 and two transfer runs of sub-031
     are not in the dataset (15354 trials in the authors' matrix).
   assumed: true
@@ -843,7 +963,8 @@ findings:
   statement: Question for the authors. Were subject_id and Trial Sign kept as predictors in the forests
     on isolated regions (Supplementary Figure 5b)? The text says "evaluated in isolation" and the script
     is not public. With regions only the claim is reproduced, with both kept only in part. Regions only
-    is assumed because on the published matrix it gives the bars more closely.
+    is assumed because the plotting script (RF_evalR2Rcontrolregions.R) reads files named R2Rcheck and
+    has one named R2RcheckID commented out.
 - kind: paper_inconsistency
   statement: The paper counts 34 good learners by accuracy above 60% across all three learning pairs.
     On the deposited behaviour 31 or 32 participants pass on the mean of the pairs (omissions counted
@@ -854,27 +975,333 @@ findings:
   about: paper
   statement: The Random Forest accuracy is near what the behaviour alone gives. On the deposited data
     a forest with only subject_id and Trial Sign reaches 66.2% and an AUC of 0.756 in all participants,
-    against 68.9% and 0.742 with nine regions, and always answering optimal scores 70.7%. The paper reports
-    neither reference.
+    against 68.9% and 0.742 with nine regions, and always answering optimal scores 70.7%. In good learners
+    the values are 66.3% and 0.756, against 71.3% and 0.749, and 76.9%. Over 20 other splits the nine
+    regions add 1.6 points (all) and 4.3 points (good) of accuracy to the forest without BOLD and lower
+    its AUC. The paper reports neither reference.
 - kind: other
   about: paper
   statement: The FIRDeconvolution package that the Methods name spreads the duration of an event towards
     earlier samples. Spreading it to later samples, as a convolution with the event would, changes the
-    outcomes of fig4a-dorsal-striatum-ab-value and fig4-no-value-modulation-cd-ef here.
+    outcomes of fig4a-dorsal-striatum-ab-value and fig4-no-value-modulation-cd-ef here. The package also
+    labels the samples of a course with linspace(-2, 16, n), up to one sample later than they are, which
+    changes no outcome here.
 - kind: methods_unavailable
   statement: Question for the authors. How were the 34 good learners chosen? The text says "accuracy >
     60% across all three learning pairs", and the script that assigns the group is not public. Was it
     the mean over the three pairs or each pair, how did omitted trials count, and was the threshold 60%
     or the 65% of the code comment? The mean of the pairs above 60% is assumed here (31 participants).
-    With the 19 above 60% in each pair, the outcomes of rf-shuffled-labels, fig6d-random-region-last and
-    figs4-no-delta-value-correlation change from reproduced to not reproduced.
+    With the 19 above 60% in each pair, rf-shuffled-labels and figs4-no-delta-value-correlation change
+    from reproduced to not reproduced, and fig6d-random-region-last from partially to not reproduced.
 - kind: methods_unavailable
   statement: Question for the authors. Does the ranking with the random control variable (Figure 6d, right)
-    rest on one forest, as in dummy_added.R? One forest is assumed here. In good learners the variable's
-    importance is negative in 2 of 5 forests and its mean over them is slightly positive, so the claim
-    that it is negative depends on the forest.
+    rest on one forest, as in dummy_added.R? The mean over five forests is assumed here. In good learners
+    the variable's importance is negative in 2 of 5 forests and its mean over them is slightly positive,
+    and over 20 other splits it averages about zero in both groups, so that it is negative depends on
+    the forest.
 - kind: methods_unavailable
   statement: Question for the authors. Is a transfer choice optimal by the feedback scheme (A over C over
     E over F over D over B) or by each participant's own learned values? The Methods call it correct,
     and the feedback scheme is assumed here. With own values, rf-shuffled-labels and fig6d-random-region-last
     are not reproduced and fig6c-uncertainty-tracks-delta-value only in part.
+verifications:
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The executed notebook with the conclusion cells and the summary removed, the helper modules
+    and the claims file, with the paper. The verifier tested the design matrix against the package, the
+    ridge, the forest and the single-trial estimates on synthetic data, and checked the archive's file
+    list. It found no misreading of the paper in the claims file in the passages it checked, and noted
+    that the file leaves no rule for choosing between the two figs5b readings or for seeds that disagree.
+    Both are settled by the protocol (an assumption, and the claim's own seed), so no question to a reader
+    was added. Its report is transcripts/jahfari-2019/verifier-1-report.md.
+  results:
+  - claim: learning-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: Means are 0.725, 0.758 and 0.622, all p ≤ 2.6e-5 against 0.5 (cell 20).
+    response: No change.
+  - claim: learning-decreases-with-uncertainty
+    agrees: true
+    outcome: reproduced
+    reason: F = 13.49 (tolerance 12.37–15.11), p = 8.3e-6, and EF is lowest.
+    response: No change.
+  - claim: fig3a-delta-value-by-pair
+    agrees: true
+    outcome: reproduced
+    reason: F = 39.78 with the event files' values. The fresh fit from 0.5 gives 42.57, also inside tolerance.
+      Only a start at 0 falls outside (47.11), and the event files rule that start out. (Problem 8, does
+      not affect a conclusion) The fit uses 750 draws per chain, against 50,000 iterations in the authors'
+      code. R-hat exceeds 1.1 for sub-040. sub-046 is not in the fit because it has no events. The main
+      results use the event files' own values.
+    response: No change of outcome. The deviation now states the number of draws and that sub-046 is missing,
+      and the notebook prints the chain means for sub-040, where one chain of four settles on another
+      solution. The fit was not made longer, as it decides nothing. The direction of Q_choice in the transfer
+      files, which the verifier could not check, is now compared with the replayed value of the chosen
+      face. They agree within 0.006, with the same sign in 13161 of 13161 trials.
+  - claim: fig3a-ef-smallest
+    agrees: true
+    outcome: reproduced
+    reason: EF is below AB (p = 3e-17) and below CD (p = 3e-10), Bonferroni adjusted.
+    response: No change.
+  - claim: fig3ce-model-captures-choices
+    agrees: true
+    outcome: not_reproduced
+    reason: The criterion is that no bin differs. Between 1 and 6 of 18 bins differ under every seed and
+      reading. CD4 differs every time (0.82 observed, about 0.72 simulated).
+    response: No change.
+  - claim: fig4a-dorsal-striatum-ab-value
+    agrees: true
+    outcome: partially_reproduced
+    reason: The putamen is significant (p = 0.0031). The caudate is not (minimum p = 0.016).
+    response: No change of outcome. The time axis now uses the true sample times, so the sample at 8.0
+      s is in the window, and the package's labels are a variant (problem 5). The registration, which
+      the verifier could not judge by eye, is now shown for six participants, among them sub-023, 031,
+      038 and 045, and compared with the group mean in all 43. The templates follow the anatomy in each.
+      The result without sub-032 is printed (problem 7).
+  - claim: fig4a-accumbens-no-ab-value
+    agrees: true
+    outcome: not_reproduced
+    reason: The accumbens is significant at 4.5–5.8 s (p = 0.0009), under every reading. (Problem 9, does
+      not affect a conclusion) The accumbens centre is |x| = 10 mm, against 19 in the paper. This is printed
+      but not discussed. Agreement with the published accumbens values is still 0.85.
+    response: No change of outcome. The centre is now discussed in the data check and in a deviation.
+      The notebook prints the atlas probabilities at 19 mm, which is in the putamen, so the printed value
+      is taken as a misprint. With true sample times the effect is at 4.3 to 5.7 s.
+  - claim: fig4b-visual-ab-value
+    agrees: true
+    outcome: partially_reproduced
+    reason: The FFA is significant (p = 0.0009). OC is not (p = 0.016). (Problem 4) Signed localizer t-values
+      are divided by the sum of their absolute values. Median OC t is negative, so the OC signal flips.
+      The negative OC effects under O3 b are artefacts of this and should not count as evidence against
+      fig4b or fig5b. (Problem 5) Labels run late by up to 0.33 s, and the true 8.0 s sample is left out
+      of the 0–8 s window. This could have mattered for OC, where t is still 2.52 at the last included
+      point. I could not check the other readings.
+    response: No change of outcome. The time axis now uses the true sample times, so the sample at 8.0
+      s is in the window, and the package's labels are a variant (problem 5). t and p of OC from 7.4 to
+      8.8 s are printed under every reading and at 4 Hz. At 8.0 s p is 0.017 in the main reading, and
+      no reading with Q from 0.5 has a positive OC point below 0.0125 there. The conclusion says the negative
+      OC effect under O3 b is an artefact, and a reading with the sign put back is added, in which OC
+      is significant and the FFA is not, still partial.
+  - claim: fig4-no-value-modulation-cd-ef
+    agrees: true
+    outcome: reproduced
+    reason: None of the ten courses is significant in the main reading. One point (putamen CD) appears
+      under O3 b with O4 b.
+    response: No change of outcome. The time axis now uses the true sample times, so the sample at 8.0
+      s is in the window, and the package's labels are a variant (problem 5). No course is significant
+      with the sample at 8.0 s included.
+  - claim: fig5a-striatum-signed-rpe
+    agrees: true
+    outcome: reproduced
+    reason: All three regions are positive, t 4.7–5.4, under every reading.
+    response: No change of outcome. The time axis now uses the true sample times, so the sample at 8.0
+      s is in the window, and the package's labels are a variant (problem 5).
+  - claim: fig5a-accumbens-unsigned-rpe
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, fragile. Two negative points at 10.9–11.2 s (p = 0.0089), after the signed peak.
+      It fails with O3 b, with the own fit from 0.5, in 9 of 43 leave-one-out runs, and in the cluster
+      test.
+    response: No change of outcome. The conclusion now calls it fragile. With true sample times the points
+      are at 10.7 and 11.0 s.
+  - claim: fig5b-visual-signed-rpe
+    agrees: true
+    outcome: reproduced
+    reason: FFA p = 0.0017 and OC p = 0.0033. It fails only with signed localizer weights (see B4). (Problem
+      4) The negative OC effects under O3 b are artefacts and should not count as evidence against fig4b
+      or fig5b.
+    response: No change of outcome. The conclusion says so, and with the sign of the summed weights put
+      back the claim is reproduced under O3 b as well (t = 3.12 and 3.14).
+  - claim: fig5b-ffa-unsigned-rpe
+    agrees: true
+    outcome: not_reproduced
+    reason: The effect is positive but minimum p = 0.0186 in 0–8 s (0.0167 in 0–16 s), under every reading.
+    response: No change of outcome. The values from 7.4 to 8.8 s are now printed under every reading.
+      At 8.0 s p is 0.0187 in the main reading. With the own fit from 0.5 it passes just after the window,
+      at 8.3 s, which the conclusion now says.
+  - claim: fig5-unsigned-rpe-only-accumbens-ffa
+    agrees: true
+    outcome: not_reproduced
+    reason: The putamen is negative at 4.1–6.2 s (p = 0.0016), under every reading.
+    response: No change of outcome. With true sample times the effect is at 4.0 to 6.0 s.
+  - claim: figs1-m1-ab-value
+    agrees: true
+    outcome: reproduced
+    reason: M1 p = 0.0024, and the other three regions are not significant. (Problem 9) Median vmPFC coverage
+      is only 61%.
+    response: No change of outcome. With the sample at 8.0 s in the window, the DLPFC is significant at
+      that one point under O4 b (p = 0.006), which is partially reproduced. The conclusion and a deviation
+      now say that the outcome rests on the intercept-only model of the authors' code. The coverage of
+      the vmPFC is stated.
+  - claim: figs12-presma-no-learning-modulation
+    agrees: true
+    outcome: not_reproduced
+    reason: The CD differential is negative at 6.5–7.8 s (p = 0.0049), under every reading.
+    response: No change of outcome. With true sample times the effect is at 6.3 to 8.0 s.
+  - claim: figs2-cortical-rpe
+    agrees: true
+    outcome: partially_reproduced
+    reason: Three of four statements hold. The M1 unsigned effect misses (p = 0.056). (Problem 9) Median
+      vmPFC coverage is only 61%.
+    response: No change of outcome. The vmPFC result is now also given for the 22 participants with at
+      least the median coverage, where the signed effect holds (t = 3.85).
+  - claim: good-learners-34
+    agrees: true
+    outcome: partially_reproduced
+    reason: M10 (b) gives 31 or 32, and (a) gives 19. None gives 34. I could not check why the count is
+      31 or 32. The authors' published label marks 32, and their assignment script is not in the repository.
+    response: No change of outcome. The accuracies of the two participants in doubt are now printed (sub-014,
+      labelled good at 0.590, and sub-015, not labelled good at 0.598), and the label fits neither rule.
+      The question to the authors stays.
+  - claim: fig6b-accuracy-all
+    agrees: true
+    outcome: reproduced
+    reason: 68.9%, AUC 0.742 (OOB 0.729). (Problem 1, affects a conclusion) The decoding accuracy does
+      not show decoding from BOLD. Always answering "optimal" scores 70.7% for all participants and 76.9%
+      for good learners. Both beat the forest (68.9% and 71.3%). A forest given only subject_id and Trial
+      Sign has AUC 0.756 in both groups, at least as high as the full model (0.742 and 0.749). Its accuracy
+      is lower (66.2% and 66.3%). The criterion makes these figures context only, so the outcomes stand.
+      Any conclusion on fig6b or rf-better-for-good-learners must say this.
+    response: No change of outcome. The conclusion, the notes, the summary and the README now say that
+      the accuracy does not show decoding from BOLD. The comparison with a forest without BOLD and with
+      always answering optimal is added over 20 other splits. The nine regions add 1.6 points of accuracy,
+      lower the AUC in all 20 and never reach always answering optimal.
+  - claim: fig6b-accuracy-good
+    agrees: true
+    outcome: reproduced
+    reason: 71.3%, AUC 0.749 (OOB 0.763). (Problem 1, affects a conclusion) The decoding accuracy does
+      not show decoding from BOLD. Always answering "optimal" scores 70.7% for all participants and 76.9%
+      for good learners. Both beat the forest (68.9% and 71.3%). A forest given only subject_id and Trial
+      Sign has AUC 0.756 in both groups, at least as high as the full model (0.742 and 0.749). Its accuracy
+      is lower (66.2% and 66.3%). The criterion makes these figures context only, so the outcomes stand.
+      Any conclusion on fig6b or rf-better-for-good-learners must say this.
+    response: No change of outcome. The conclusion says it, with the same comparison over 20 other splits
+      (4.3 points more accuracy than without BOLD, a lower AUC in all 20, below always answering optimal
+      in all 20).
+  - claim: rf-better-for-good-learners
+    agrees: true
+    outcome: reproduced
+    reason: +2.4 points, and positive in 20 of 20 other splits. Always answering "optimal" gains 6.3 points.
+      (Problem 1, affects a conclusion) The decoding accuracy does not show decoding from BOLD. Always
+      answering "optimal" scores 70.7% for all participants and 76.9% for good learners. Both beat the
+      forest (68.9% and 71.3%). A forest given only subject_id and Trial Sign has AUC 0.756 in both groups,
+      at least as high as the full model (0.742 and 0.749). Its accuracy is lower (66.2% and 66.3%). The
+      criterion makes these figures context only, so the outcomes stand. Any conclusion on fig6b or rf-better-for-good-learners
+      must say this.
+    response: No change of outcome. The conclusion says the gain does not show better decoding from BOLD,
+      and now gives the gain of a forest without BOLD over the same splits (1.5 points, against 4.1 with
+      BOLD).
+  - claim: rf-shuffled-labels
+    agrees: true
+    outcome: reproduced
+    reason: 54.4% and 57.6%. The 200-permutation means (54.9 and 59.4) are also inside tolerance. One
+      of five seeds misses by rounding.
+    response: No change. The outcome stays marked as seed-sensitive.
+  - claim: rf-oob-matches-validation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Validation error for all participants is 31.1, below the 31.5 bound. The gaps are 0.5 and
+      1.1 points.
+    response: No change.
+  - claim: fig6c-uncertainty-tracks-delta-value
+    agrees: true
+    outcome: reproduced
+    reason: Slope is positive and adjusted R² = 0.350 (tolerance 0.342–0.418), on all five seeds. Under
+      O5 b it is 0.304, which is partial.
+    response: No change.
+  - claim: figs3a-uncertainty-all
+    agrees: true
+    outcome: reproduced
+    reason: R² = 0.425 (tolerance 0.369–0.451).
+    response: No change.
+  - claim: fig6d-ranking-good
+    agrees: true
+    outcome: not_reproduced
+    reason: The order is putamen, M1, accumbens, caudate, preSMA, FFA. One of five seeds reaches partial.
+      (Problem 6, does not affect a conclusion) Forest rankings vary strongly with the split. Spread between
+      forests on one split is small, but the order changes across seeds. The printed standard deviations
+      understate the uncertainty. Each ranking conclusion should give the five-seed results.
+    response: No change of outcome. Ranks over 20 other splits are added, as asked. The claim is reproduced
+      in 1, in part in 1 and not in 18. The conclusion gives these beside the five seeds, and a note says
+      the standard deviations over forests understate the uncertainty.
+  - claim: figs3b-ranking-all
+    agrees: true
+    outcome: not_reproduced
+    reason: Not reproduced, unstable. On the claim's own seed OC (8) ranks below the FFA (7), though their
+      importances are almost tied (1.45 and 1.52). The four other seeds all give partial. (Problem 6,
+      does not affect a conclusion) Forest rankings vary strongly with the split. Spread between forests
+      on one split is small, but the order changes across seeds. The printed standard deviations understate
+      the uncertainty. Each ranking conclusion should give the five-seed results.
+    response: No change of outcome, as the protocol takes the claim's own seed. Over 20 other splits 14
+      are partial, 3 full and 3 not, and the conclusion now says that a partial match is the more typical
+      result.
+  - claim: fig6d-random-region-last
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'The variable ranks last in both groups on the own seed. Its sign is not stable: good learners
+      give −0.10 in one forest and +0.05 over five.'
+    response: Outcome changed from reproduced to partially_reproduced. The mean over forests (O6 b) now
+      decides in place of one forest, as an assumption, because the sign of one forest does not hold up.
+      Over 20 other splits the variable's importance averages about zero in both groups and is negative
+      in 10 and 9 of them. One forest is still shown.
+  - claim: figs5a-removal-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: 8 of 8 comparisons are within 1 point, on all five seeds.
+    response: No change.
+  - claim: figs5b-isolated-sets-lower
+    agrees: true
+    outcome: reproduced
+    reason: Regions only gives 6 of 6 lower. Keeping subject_id and Trial Sign gives 4 of 6, which is
+      partial. (Problem 2, affects a conclusion) keep() records only the regions-only reading. The stated
+      ground is distance to the paper's bars, 3.0 against 6.3 points. That comes entirely from the good
+      learners. Better evidence exists. The authors' RF_evalR2Rcontrolregions.R loads R2Rcheck_… and has
+      an R2RcheckID_… file commented out. By its name, the plotted version has no subject ID. I accept
+      regions only, but the partial result of reading (a) must be reported. Regions only also removes
+      two strong predictors, so the drop is not due to the missing regions alone.
+    response: No change of outcome. Both readings are now recorded in the table of readings, and the conclusion
+      gives the partial result of reading (a) with its seeds. The ground for regions only is now the authors'
+      script, whose lines the notebook prints, and the distance to the bars is given per group (0.8 against
+      7.8 points in good learners, 5.2 and 4.9 in all). A like-for-like reference is added, nine regions
+      without subject_id and Trial Sign, against which each set is still 4.5 to 11.0 points lower.
+  - claim: figs6a-accuracy-easy-hard
+    agrees: true
+    outcome: reproduced
+    reason: Easy 72.9%, AUC 0.765. Hard 58.9%, AUC 0.630. One of five seeds exceeds the easy bound.
+    response: No change of outcome. Twenty other splits are added. Easy is above its bound in 3 of them
+      and above hard in all.
+  - claim: figs6b-ranking-easy
+    agrees: true
+    outcome: not_reproduced
+    reason: DLPFC and putamen are last, and the FFA and OC are not both in the last three. OC is negative.
+      (Problem 6, does not affect a conclusion) Forest rankings vary strongly with the split. Spread between
+      forests on one split is small, but the order changes across seeds. The printed standard deviations
+      understate the uncertainty. Each ranking conclusion should give the five-seed results.
+    response: No change of outcome. Over 20 other splits 7 are partial and 13 not, which the conclusion
+      now says.
+  - claim: figs6c-ranking-hard
+    agrees: true
+    outcome: not_reproduced
+    reason: M1 is first, the caudate is fifth and OC is sixth. One of five seeds gives partial. (Problem
+      6, does not affect a conclusion) Forest rankings vary strongly with the split. Spread between forests
+      on one split is small, but the order changes across seeds. The printed standard deviations understate
+      the uncertainty. Each ranking conclusion should give the five-seed results.
+    response: No change of outcome. Over 20 other splits 8 are partial and 12 not, which the conclusion
+      now says.
+  - claim: figs4-single-trial-correlations
+    agrees: true
+    outcome: reproduced
+    reason: 0.75, 0.77, 0.75 and 0.65, with all 36 positive. This holds only for the adopted estimate
+      (see B3). (Problem 3, affects a conclusion) The O2 reading was chosen by agreement with the authors'
+      published matrix. It is stated as an assumption and is reasonable, with mean r = 0.89. For figs4-single-trial-correlations
+      it is partly circular, because the paper's values come from that matrix. The other three estimates
+      all give not_reproduced. The main accuracy claims do not depend on it.
+    response: No change of outcome. The conclusion, the data check and a deviation now say that the agreement
+      is partly circular and that the other three estimates give not reproduced. The assumption is kept,
+      as the verifier finds it reasonable and no other source settles the method.
+  - claim: figs4-no-delta-value-correlation
+    agrees: true
+    outcome: reproduced
+    reason: The largest |r| is 0.049 for M10 (b). M10 (a) gives −0.070, which fails.
+    response: No change.

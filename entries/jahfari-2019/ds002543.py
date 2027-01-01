@@ -434,15 +434,18 @@ WEIGHTS = ["a", "b", "u"]
 READINGS = ["lsa_psc", "lsa_t", "lss_psc", "lss_t"]
 
 
-def process(sub, files, tpl, events, loc_events, mask_threshold=0.001, keep=False):
+def process(sub, files, tpl, events, loc_events, mask_threshold=0.001, keep=()):
     """ROI signals of one participant (M3) and single-trial estimates (O2).
 
     Voxel weights (O3): "a" is the claims file's reading (a): unweighted for the anatomical templates, the
     localizer t above 2.0 for FFA and OC. "b" is its reading (b): atlas probability, and all localizer
     t-values (the sum is divided by the sum of absolute weights, an assumption, since signed weights can
-    cancel). "u" is an unweighted mean of every template, shown for the single trials only.
+    cancel). Where a participant's localizer t-values are mostly negative, as they are for faces in OC, "b" turns
+    the signal upside down. qc["w_sum"] holds the sum of the weights over the sum of their absolute values, so that
+    the notebook can undo the sign. "u" is an unweighted mean of every template, shown for the single trials only.
     A voxel belongs to a template when the interpolated mask is above 0.001 (MNI_mask_threshold in
-    analysis_settings.json).
+    analysis_settings.json). keep names images to return on the template's grid, to look at the registration:
+    "epi" (the task runs' reference volume), "t1" and "loc" (the localizer's).
     """
     t0 = time.time()
     runs = [(ph, i, r) for ph in ("learn", "test") for i, r in enumerate(RUNS[ph]) if bold_name(sub, r) in files]
@@ -492,8 +495,9 @@ def process(sub, files, tpl, events, loc_events, mask_threshold=0.001, keep=Fals
         g = np.argwhere(np.ones(tpl["brain"].shape, bool)).T
         w = tpl["head_affine"][:3, :3] @ g + tpl["head_affine"][:3, 3:]
         inT = apply(M2T, w)
-        img["t1"] = sample_at(np.nan_to_num(np.asarray(t1.dataobj, np.float32)), t1.affine, inT).reshape(tpl["brain"].shape)
-        img["epi"] = sample_at(ref, aff, apply(np.linalg.inv(E2T), inT)).reshape(tpl["brain"].shape)
+        if "t1" in keep:
+            img["t1"] = sample_at(np.nan_to_num(np.asarray(t1.dataobj, np.float32)), t1.affine, inT).reshape(tpl["brain"].shape)
+        img["epi"] = sample_at(ref, aff, apply(np.linalg.inv(E2T), inT)).reshape(tpl["brain"].shape).astype(np.float32)
 
     qc["s_reg"] = time.time() - t0
     # localizer t-values at the voxels of the task runs
@@ -508,7 +512,7 @@ def process(sub, files, tpl, events, loc_events, mask_threshold=0.001, keep=Fals
         L2E, mi_loc = register_multi(to_sitk(lref, li.affine), refs, to_sitk(lfg.astype(np.float32), li.affine),
                                      [np.eye(4), np.linalg.inv(E2T), shift(d1), shift(d1 + [0, 0, 15])])
         qc["mi_loc"] = mi_loc
-        if keep:
+        if "loc" in keep:
             img["loc"] = sample_at(lref, li.affine, apply(np.linalg.inv(L2E), apply(np.linalg.inv(E2T), inT))).reshape(tpl["brain"].shape)
         lz = li.header.get_zooms()
         lw = apply(np.linalg.inv(L2E), world)
@@ -540,6 +544,7 @@ def process(sub, files, tpl, events, loc_events, mask_threshold=0.001, keep=Fals
     qc["t_med"] = {r: float(np.nanmedian(tval[bw[r] > 0])) if np.isfinite(tval[bw[r] > 0]).any() else np.nan
                    for r in ("FFA", "OC")}
 
+    qc["w_sum"] = {r: float(np.nansum(W["b"][r]) / max(np.nansum(np.abs(W["b"][r])), 1e-12)) for r in ROIS}
     qc["s_loc"] = time.time() - t0
     rl = Realign(ref, zo)
     learn, test, trials = {}, {}, []
@@ -653,7 +658,15 @@ def deconvolve(o, ev, q, freq=3, weights=("a", "b"), forward=False):
     B = np.full((X.shape[1], S.shape[1]), np.nan); al = np.full(S.shape[1], np.nan)
     B[:, ok], al[ok] = ridge_cv(X, U)
     C = B[:-1].reshape(len(FIR_NAMES), k, len(weights), len(ROIS))
-    return {w: C[:, :, i] for i, w in enumerate(weights)}, al, np.linspace(-2, 16, k)
+    return {w: C[:, :, i] for i, w in enumerate(weights)}, al, fir_times(k)
+
+
+def fir_times(k, package=False):
+    """Times of the k samples of a course, in s after the event: 1/freq apart from -2 s, as the design matrix has
+    them. FIRDeconvolution labels them np.linspace(-2, 16, k) instead, which runs late by up to one sample
+    (package=True, a variant). Onsets are cut down to whole samples, as in the package, so that the true time of a
+    sample is earlier than its label by 0 to 1/freq s, whichever labels are used."""
+    return np.linspace(-2, 16, k) if package else -2 + 18 * np.arange(k) / k
 
 
 def course_test(Y, cov=None):
@@ -699,18 +712,18 @@ def cluster_test(Y, seed, nperm=1000, alpha=0.05):
 
 def one_participant(args):
     """Worker for the pool: reads the events and processes one participant."""
-    sub, files, tpl = args
+    sub, files, tpl, keep = args
     ev = read_events(files, sub, RUNS["test"]); loc = read_events(files, sub, ["ppaffalomapper"])
-    return process(sub, files, tpl, ev, loc)
+    return process(sub, files, tpl, ev, loc, keep=keep)
 
 
-def process_all(files, tpl, subjects=None, workers=4):
-    """All participants, four at a time (about 1.8 GB of memory each)."""
+def process_all(files, tpl, subjects=None, workers=4, keep=None):
+    """All participants, four at a time (about 1.8 GB of memory each). keep: {participant: images to return}."""
     from concurrent.futures import ProcessPoolExecutor
     from multiprocessing import get_context
     subs = subjects or SUBJECTS
     with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as ex:
-        return list(ex.map(one_participant, [(s, files, tpl) for s in subs]))
+        return list(ex.map(one_participant, [(s, files, tpl, (keep or {}).get(s, ())) for s in subs]))
 
 
 REF_COL = dict(Caudate="Caudate40exc", Putamen="Putamen40exc", Accumbens="Accumbens", FFA="FFA23", OC="V1",

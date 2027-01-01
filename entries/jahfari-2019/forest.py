@@ -125,9 +125,8 @@ def _tree(X, cat, y, order, w, mtry, nmax, feat, thr, left, right, lab, catset, 
 
 
 @njit(cache=False)
-def _predict(X, i, cat, feat, thr, left, right, lab, catset, pj, pv):
-    """Class of row i; variable pj (if >= 0) is read as pv instead of its own value."""
-    k = 0
+def _predict(X, i, cat, feat, thr, left, right, lab, catset, pj, pv, k=0):
+    """Class of row i; variable pj (if >= 0) is read as pv instead of its own value. k is the node to start from."""
     while feat[k] >= 0:
         j = feat[k]
         v = pv if j == pj else X[i, j]
@@ -135,6 +134,24 @@ def _predict(X, i, cat, feat, thr, left, right, lab, catset, pj, pv):
             g = v <= thr[k]
         else:
             g = ((catset[k] >> np.uint64(int(v))) & np.uint64(1)) == 1
+        k = left[k] if g else right[k]
+    return lab[k]
+
+
+@njit(cache=False)
+def _first_use(X, i, cat, feat, thr, left, right, lab, catset, first):
+    """Class of row i. first[j] becomes the first node on its path that splits on variable j, or -1: above that node
+    a permuted value of j changes nothing, so the importance loop starts there (same result, less work)."""
+    first[:] = -1
+    k = 0
+    while feat[k] >= 0:
+        j = feat[k]
+        if first[j] < 0:
+            first[j] = k
+        if cat[j] == 0:
+            g = X[i, j] <= thr[k]
+        else:
+            g = ((catset[k] >> np.uint64(int(X[i, j]))) & np.uint64(1)) == 1
         k = left[k] if g else right[k]
     return lab[k]
 
@@ -162,8 +179,10 @@ def _forest(X, cat, y, order, Xt, ntree, mtry, samp, seeds, importance):
                 vt[blk, i] += _predict(Xt, i, cat, feat, thr, left, right, lab, cs, -1, 0.0)
             oob = np.nonzero(w == 0)[0]
             ok = 0
-            for i in oob:
-                c = _predict(X, i, cat, feat, thr, left, right, lab, cs, -1, 0.0)
+            first = np.empty((len(oob), p), np.int32); own = np.empty(len(oob), np.int64)
+            for q in range(len(oob)):
+                i = oob[q]
+                c = _first_use(X, i, cat, feat, thr, left, right, lab, cs, first[q]); own[q] = c
                 oob1[blk, i] += c; oobn[blk, i] += 1
                 ok += c == y[i]
             if importance:
@@ -171,7 +190,10 @@ def _forest(X, cat, y, order, Xt, ntree, mtry, samp, seeds, importance):
                     pm = np.random.permutation(oob)
                     k2 = 0
                     for q in range(len(oob)):
-                        k2 += _predict(X, oob[q], cat, feat, thr, left, right, lab, cs, j, X[pm[q], j]) == y[oob[q]]
+                        c = own[q]
+                        if first[q, j] >= 0:
+                            c = _predict(X, oob[q], cat, feat, thr, left, right, lab, cs, j, X[pm[q], j], first[q, j])
+                        k2 += c == y[oob[q]]
                     imp[t, j] = (ok - k2) / len(oob)
     a = np.zeros(nt); b = np.zeros(n); c = np.zeros(n)
     for k in range(B):
