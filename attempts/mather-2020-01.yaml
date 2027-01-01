@@ -1,0 +1,1376 @@
+schema_version: 3
+id: mather-2020-01
+datasets:
+- archive: openneuro
+  id: ds002647
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds002647.v1.0.1
+  relation: primary
+paper: doi:10.1016/j.neuroimage.2020.116560
+date: '2026-12-31'
+entry: mather-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52917069872
+inputs:
+- what: The authors' companion data, deposited by them for this paper and named in the dataset's README. Used are
+    IHG_Oddball_Summary_Data.xlsx (version 2, SHA-256 cb435b88f82d72c0b9606206bbb1d0cc404ee11ed3313abc0124fb6fd4870473)
+    for saliva, participant pupil means, LC contrast, loadings and connectivity scores, the oddball trial table
+    with pupil values, and the raw oddball pupil traces. Its trial table stores zeros, without a flag, for participants
+    who have no pupil data.
+  source: https://osf.io/2y47s/ (public project, files at fixed versions, checked by SHA-256)
+- what: The 20 network maps of Laird et al. (2011), used to choose and name the frontoparietal component. maps.zip,
+    SHA-256 054f02205c156be8a339442f5dd2cfb5b2e56ee7fbdf47c7d69b78bcfbb2dd04.
+  source: https://www.brainmap.org/icns/maps.zip
+- what: The source code of FSL's MELODIC, read to write the tensor ICA in Python. No code is copied at run time.
+  source: https://git.fmrib.ox.ac.uk/fsl/melodic at commit 0017006
+outcomes:
+- claim: handgrip-pupil-increase
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:handgrip-pupil-increase
+  measured:
+  - 69.11
+  - 71.66
+  - 67.73
+  - 73.08
+  notes: Event F(1,43) = 65.11, interaction F(1,43) = 8.17, p = .0065 (.0045 to .0074 over sums of squares and sub-230's
+    label). The rise is 2.55 points in controls and 5.35 after handgrip. The 49 participants include sub-101 and
+    sub-104, whom the paper excludes from all analyses. Without them the interaction has p = .0094. The paper says
+    that all other effects have F < 1, but on its own values the group effect has F(2,43) = 3.41, p = .042.
+  deviations:
+  - Only each participant's mean in the two periods, and one value per period of each cycle, are deposited, after
+    the authors' cleaning, scaling and exclusions. The trial rule and the periods could not be checked.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: fig2-handgrip-pupil-divergence
+  outcome: blocked
+  blocked_by: other
+  notes: The claim needs the pupil time course within a trial. The OSF project holds raw traces of the two oddball
+    runs only, the dataset holds no pupil files, and no trace of the handgrip task was found in either. The cell
+    finding-handgrip-pupil-missing lists the files. The second workbook on OSF is the same participant table with
+    one more column, and the longest raw oddball trace lasts 453 s in run 1 and 371 s in run 2, so none also covers
+    the 424 s handgrip task. The table has one mean for the grip and one for the rest period of each cycle, and
+    no course within a period. The reason is missing data. It is recorded as other because the claims file places
+    the data of this claim in OSF 2y47s (data elsewhere), for which the registry does not accept data_missing.
+- claim: oddball-accuracy-group
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:oddball-accuracy-group
+  measured:
+  - 0.9325
+  - 0.9889
+  - 0.99
+  notes: With false alarms over all 108 non-target tones, reading (a), F(2,81) = 4.93, p = .0095, postmenopausal
+    women lowest. Reading (b), the sum of the two rates, gives p = .0100 and .918, .973, .982, with the luteal mean
+    outside its tolerance. The claim rests on reading (a), which equals the authors' own accuracy column to 5e-10
+    and so is the reading they used.
+  deviations:
+  - The denominator of the false alarm rate is open (O3). Both readings are shown and one matches.
+  - The behaviour of sub-331 comes from OSF, as the dataset has no files for this participant.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: fig3a-rt-group
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig3a-rt-group
+  measured:
+  - 539.4
+  - 569.1
+  - 599.0
+  notes: F(2,81) = 3.19, p = .0462 (.0451 to .0497 over the readings of O1 and sub-230's label). Luteal women are
+    faster than postmenopausal women by 59.5 ms, p = .022 (two-sample) and .013 (pooled error). Without sub-331,
+    p = .0463.
+  deviations:
+  - The behaviour of sub-331 comes from OSF. Its values for the other participants equal those of the event files
+    on every trial.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: fig3a-rt-handgrip
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig3a-rt-handgrip
+  measured:
+  - 551.5
+  - 586.9
+  notes: F(1,81) = 3.43, p = .068 (type II .071), so the effect is a trend and p is not below .05. With the dataset's
+    label of sub-230 p is .048 (type II .0498).
+  deviations:
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+  - The behaviour of sub-331 comes from OSF.
+- claim: rt-handgrip-older
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:rt-handgrip-older
+  notes: Handgrip women are 76.3 ms faster (14 and 14 women), p = .057 by the two-sample t-test and .026 with the
+    pooled error.
+  deviations:
+  - The behaviour of sub-331, a postmenopausal handgrip participant, comes from OSF.
+- claim: rt-no-interaction
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:rt-no-interaction
+  notes: p = .21 (.20 with the dataset's label of sub-230). Handgrip minus control is -37.7 ms on contraception,
+    7.8 in luteal and -76.3 in postmenopausal women.
+  deviations:
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: estradiol-group
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:estradiol-group
+  measured:
+  - 1.89
+  - 2.28
+  - 1.23
+  notes: F(2,80) = 12.86, p < .001. Postmenopausal against contraception p = .0032 and .0023, against luteal p <
+    .001 in both readings of O2. Luteal against contraception p = .085 and .062, a trend as the paper says. sub-230
+    has no hormone values.
+  deviations:
+  - The authors' deposited values are used, so the statistics are repeated and not the measurement.
+- claim: progesterone-group
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:progesterone-group
+  measured:
+  - 89.72
+  - 174.72
+  - 64.13
+  notes: F(2,80) = 7.05, p = .0015. Two-sample tests give p = .0030 for luteal against contraception, .0027 for
+    luteal against postmenopausal and .38 for contraception against postmenopausal (.0069, .0006 and .41 with the
+    pooled error). So the paper's p = .38 belongs to the last pair.
+  deviations:
+  - The authors' deposited values are used, so the statistics are repeated and not the measurement.
+- claim: saa-concentration-group
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:saa-concentration-group
+  measured:
+  - 248.49
+  - 162.58
+  - 151.65
+  notes: F(2,81) = 6.02, p = .0037 (.0036 to .0040 over the readings), postmenopausal women highest.
+  deviations:
+  - The authors' deposited values are used, so the statistics are repeated and not the measurement.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: saa-concentration-timing
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:saa-concentration-timing
+  measured:
+  - 225.82
+  - 149.33
+  notes: F(1,81) = 23.35, p < .001.
+  deviations:
+  - The authors' deposited values are used, so the statistics are repeated and not the measurement.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: saa-secretion-timing
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:saa-secretion-timing
+  measured:
+  - 1.918
+  - 1.668
+  notes: n = 74, F(1,68) = 23.86, p < .001. Secretion recomputed from concentration and collection time agrees with
+    the authors' values to .005.
+  deviations:
+  - The authors' deposited values are used, so the statistics are repeated and not the measurement.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: saa-secretion-group
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:saa-secretion-group
+  measured:
+  - 1.884
+  - 1.853
+  - 1.643
+  notes: F(2,68) = 3.35, p = .041 (.034 to .043 over the readings), luteal women lowest.
+  deviations:
+  - The authors' deposited values are used, so the statistics are repeated and not the measurement.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: saa-no-condition-effect
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:saa-no-condition-effect
+  notes: The smallest p of any term with condition is .157 for concentration and .132 for secretion, over all readings.
+    Condition means are 169.9 (control) and 205.3 U/ml (handgrip), and 1.74 and 1.85 log10 U/min.
+  deviations:
+  - The authors' deposited values are used, so the statistics are repeated and not the measurement.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: tonic-pupil-overall-null
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:tonic-pupil-overall-null
+  notes: F(1,45) = 2.39, p = .129, means 69.61 (control) and 65.76 (handgrip). Type II gives .108. With the dataset's
+    label of sub-230 p is .063 (type III) and .045 (type II), so one of the four combinations finds the effect.
+    The raw traces give p = .70. O9 does not change the outcome. Over blink velocity thresholds of 2 to 12 px the
+    raw traces give p of .66 or more.
+  deviations:
+  - Type III sums of squares are assumed (O1). The paper does not name the type. Type III is the usual default for
+    unbalanced designs, and it gives the paper's printed F values to within .01 in every ANOVA repeated on the authors'
+    values, including those whose outcome does not depend on it.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+  - Main values are the authors' trial values from OSF, after their blink correction with its manual step. The raw
+    60 Hz traces, with automatic cleaning only (linear interpolation of blinks, the Methods' limit of 1 s), are
+    the variant. The dark-screen recordings are not deposited, so the raw traces are scaled by the maximum in the
+    authors' table. The velocity threshold for blinks in the raw traces (4 px per sample) is an assumption, and
+    2 to 12 px are shown.
+  assumed: true
+- claim: tonic-pupil-first-segment
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:tonic-pupil-first-segment
+  measured:
+  - 67.7
+  - 72.99
+  notes: Segment 1, F(1,50) = 4.71, p = .035, and segments 2 and 3 p = .17 and .26. Type II gives .057 in segment
+    1. The dataset's label of sub-230 gives .010 and .016. The effect depends on six of the 56 participants. On
+    the 50 who also have a usable raw trace the authors' values give p = .20 and the raw ones .28. Leaving out one
+    participant gives p from .015 to .10, above .05 for 6 of 56. The raw traces with automatic cleaning do not show
+    the effect (p = .45, means 68.87 and 70.98; .42 to .83 over velocity thresholds of 2 to 12 px). Three of the
+    six (sub-115, sub-121, sub-319, handgrip) have no dark-screen maximum in the authors' table, so their traces
+    cannot be scaled. The other three (sub-306, sub-312, sub-326, controls with large pupils) have 56 to 60% of
+    samples missing, just over the limit.
+  deviations:
+  - Type III sums of squares are assumed (O1). The paper does not name the type. Type III is the usual default for
+    unbalanced designs, and it gives the paper's printed F values to within .01 in every ANOVA repeated on the authors'
+    values, including those whose outcome does not depend on it.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+  - Main values are the authors' trial values from OSF, after their blink correction with its manual step. The raw
+    60 Hz traces, with automatic cleaning only (linear interpolation of blinks, the Methods' limit of 1 s), are
+    the variant. The dark-screen recordings are not deposited, so the raw traces are scaled by the maximum in the
+    authors' table. The velocity threshold for blinks in the raw traces (4 px per sample) is an assumption, and
+    2 to 12 px are shown.
+  assumed: true
+- claim: tonic-pupil-no-hormone-group
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:tonic-pupil-no-hormone-group
+  notes: The group effect has p of .34 or more in all four ANOVAs under every reading (raw traces .39 or more).
+    Group means over the whole task are 67.3 (contraception), 65.6 (luteal) and 70.2 (postmenopausal).
+  deviations:
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+  - Main values are the authors' trial values from OSF, after their blink correction with its manual step. The raw
+    60 Hz traces, with automatic cleaning only (linear interpolation of blinks, the Methods' limit of 1 s), are
+    the variant. The dark-screen recordings are not deposited, so the raw traces are scaled by the maximum in the
+    authors' table. The velocity threshold for blinks in the raw traces (4 px per sample) is an assumption, and
+    2 to 12 px are shown.
+- claim: fig5-phasic-tone-type
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig5-phasic-tone-type
+  measured:
+  - 3.05
+  - 1.55
+  - 0.12
+  notes: F(2,88) = 82.50, p < .001. The raw traces give 2.93, 1.37 and 0.18 with F(2,82) = 52.03 (O9 a) and 3.00,
+    1.36 and 0.15 with F(2,80) = 59.17 (b).
+  deviations:
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+  - Main values are the authors' trial values from OSF, after their blink correction with its manual step. The raw
+    60 Hz traces, with automatic cleaning only (linear interpolation of blinks, the Methods' limit of 1 s), are
+    the variant. The dark-screen recordings are not deposited, so the raw traces are scaled by the maximum in the
+    authors' table. The velocity threshold for blinks in the raw traces (4 px per sample) is an assumption, and
+    2 to 12 px are shown.
+- claim: fig5-phasic-tone-by-grip
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig5-phasic-tone-by-grip
+  notes: F(2,88) = 3.75, p = .027 with type III and .055 with type II. The dataset's label of sub-230 gives .041
+    and .079. The raw traces give .034 (O9 a) and .065 (b), type III. Over velocity thresholds of 2 to 12 px they
+    give .007 to .081.
+  deviations:
+  - Type III sums of squares are assumed (O1). The paper does not name the type. Type III is the usual default for
+    unbalanced designs, and it gives the paper's printed F values to within .01 in every ANOVA repeated on the authors'
+    values, including those whose outcome does not depend on it.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+  - Main values are the authors' trial values from OSF, after their blink correction with its manual step. The raw
+    60 Hz traces, with automatic cleaning only (linear interpolation of blinks, the Methods' limit of 1 s), are
+    the variant. The dark-screen recordings are not deposited, so the raw traces are scaled by the maximum in the
+    authors' table. The velocity threshold for blinks in the raw traces (4 px per sample) is an assumption, and
+    2 to 12 px are shown.
+  assumed: true
+- claim: phasic-grip-main-effect
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:phasic-grip-main-effect
+  measured:
+  - 1.79
+  - 1.35
+  notes: F(1,44) = 3.00, p = .090 with type III and .1003 with type II, just above the .10 used to grade a trend.
+    The dataset's label gives .079 and .086. The raw traces give p = .029 and .033. Over velocity thresholds of
+    2 to 12 px they give .007 to .054.
+  deviations:
+  - Type III sums of squares are assumed (O1). The paper does not name the type. Type III is the usual default for
+    unbalanced designs, and it gives the paper's printed F values to within .01 in every ANOVA repeated on the authors'
+    values, including those whose outcome does not depend on it.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+  - Main values are the authors' trial values from OSF, after their blink correction with its manual step. The raw
+    60 Hz traces, with automatic cleaning only (linear interpolation of blinks, the Methods' limit of 1 s), are
+    the variant. The dark-screen recordings are not deposited, so the raw traces are scaled by the maximum in the
+    authors' table. The velocity threshold for blinks in the raw traces (4 px per sample) is an assumption, and
+    2 to 12 px are shown.
+  assumed: true
+- claim: fig5-phasic-oddball-handgrip
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig5-phasic-oddball-handgrip
+  measured:
+  - 3.63
+  - 2.48
+  notes: F(1,44) = 5.68, p = .022 (.022 to .046 over the readings). The raw traces give p = .016 and .025. Over
+    velocity thresholds of 2 to 12 px they give .003 to .043.
+  deviations:
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+  - Main values are the authors' trial values from OSF, after their blink correction with its manual step. The raw
+    60 Hz traces, with automatic cleaning only (linear interpolation of blinks, the Methods' limit of 1 s), are
+    the variant. The dark-screen recordings are not deposited, so the raw traces are scaled by the maximum in the
+    authors' table. The velocity threshold for blinks in the raw traces (4 px per sample) is an assumption, and
+    2 to 12 px are shown.
+- claim: fig5-phasic-novel-standard-null
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig5-phasic-novel-standard-null
+  notes: p = .63 for novel (1.64 after handgrip, 1.45 in controls) and .90 for standard tones (0.11 and 0.13). The
+    smallest p over all readings is .26 at the main velocity threshold of the raw traces and .11 over thresholds
+    of 2 to 12 px.
+  deviations:
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+  - Main values are the authors' trial values from OSF, after their blink correction with its manual step. The raw
+    60 Hz traces, with automatic cleaning only (linear interpolation of blinks, the Methods' limit of 1 s), are
+    the variant. The dark-screen recordings are not deposited, so the raw traces are scaled by the maximum in the
+    authors' table. The velocity threshold for blinks in the raw traces (4 px per sample) is an assumption, and
+    2 to 12 px are shown.
+- claim: fig3b-lc-contrast-group
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig3b-lc-contrast-group
+  notes: F(2,81) = 4.55, p = .013. Means .217 (postmenopausal), .198 (luteal), .179 (contraception). Postmenopausal
+    against contraception p = .0065 and .0034 (two-sample, pooled), against luteal .17 and .15. Luteal against contraception
+    .057 and .12, where the paper prints .33.
+  deviations:
+  - The raters' deposited values are used, as the criterion says. They give one mean per participant, so the sides,
+    the raters and the readings of O7 cannot be told apart.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: fig6a-component-matches-fpn
+  outcome: partially_reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig6a-component-matches-fpn
+  measured:
+  - 0.415
+  - 0.136
+  notes: In the adopted reading the component's best match is network 15, r = .415 in the brain mask (as measured)
+    and .401 over the whole image, and the next network has .136 and .134. Both values are outside 10%. The best
+    match is network 15 in eleven of the twelve readings shown, and both values are within 10% in one (smoothing
+    and motion regressed out, brain mask, .508 and .188). The exception is smoothing alone with the component picked
+    over the whole image (.347, and .445 for another network). Under the five seeds r is .415 in four and .514 in
+    one (seed plus 3000), and the next network .136 and .256, with the same outcome. In the run read in round 2
+    the values were .402 and .138.
+  deviations:
+  - The paper gives no BOLD preprocessing (O4). Assumed is reading (b), FSL's default steps for group ICA without
+    spatial smoothing, because its loadings agree best with the authors' deposited ones (r = .91, and .88 within
+    condition by group cells, against .83 and .80 with smoothing and .76 and .72 with smoothing and motion regressed
+    out). All three are shown.
+  - FSL cannot be installed from a Python lock file. Motion correction, registration (ANTs SyN) and a tensor ICA
+    written from MELODIC's source (commit 0017006) stand in for it, on a 4 mm grid. Of the fifteen starts (five
+    seeds, three preprocessing readings) only seed plus 3000 without smoothing meets MELODIC's tolerances, after
+    30 steps. The others do not, at its limit of 500 steps (used) or at 5000. Without smoothing, and with motion
+    regressed out, their loadings have settled and only the unmixing matrix still changes (.00009 to .00021 against
+    .00005). With smoothing alone they have not.
+  - 86 participants, not 87, as sub-331 has no files in the dataset.
+  - Two components match network 15 about equally in the adopted preprocessing (O6). The brain mask picks one (r
+    = .415 against .368) and the whole image the other (.415 against .401). The one picked in the brain mask is
+    assumed to be the paper's, because of the 20 its loadings agree best with the authors' deposited ones (r = .91,
+    the other -.16), and its map has the right frontal and parietal peaks of network 15 where the other is diffuse.
+    The results for both are shown. This choice, like that of the preprocessing, uses the authors' loadings, which
+    are also the outcome variable of the loading claims, so those tests are not fully independent of theirs.
+  - The Laird maps are served with a Talairach template and the paper does not say whether they were moved to MNI
+    space. Both are shown.
+  assumed: true
+- claim: fpn-responds-to-oddball-and-novel
+  outcome: partially_reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fpn-responds-to-oddball-and-novel
+  notes: Two sets of 12 regressors are possible. With events, derivatives and averaged motion (a), F(12,166) = 8.3,
+    oddball z = 3.4, novel 5.4, standard 0.6, as the claim says. With four response functions per event type (b),
+    oddball z = 5.6, novel 6.6 and standard 2.3 (2.8 with a gamma response), so standards are significant too. The
+    paper does not say which it used and mentions no motion, so only what both give is counted. Oddballs and novel
+    sounds are significant under every set of regressors in the adopted preprocessing. With motion regressed out
+    of the data, oddballs are significant only with set b (z = 4.0, against 0.8 with a). With smoothing and set
+    a they are for one seed of five. Both sets were run under the five seeds. Set a gives oddball z = 3.4 in all,
+    novel 5.4 in four and 2.8 in one (seed plus 3000), standard 0.6 in all. Set b gives oddball 5.6 and 4.2, novel
+    6.6 and 3.2, standard 2.3 and 1.4 (2.8 and 2.0 with a gamma response). So under seed plus 3000 set b meets the
+    whole criterion with the double gamma response and not with the gamma one, and what all fits give is the same
+    under every seed. The component picked over the whole image does not respond to the tones under four seeds (set
+    a, z = -0.4, -0.7 and -0.1), where the claim would not be reproduced, and under seed plus 3000 it is the adopted
+    component. In the run read in round 2 it did not respond under three seeds, and under two it responded to oddballs
+    alone (z = 2.3).
+  deviations:
+  - The paper gives no BOLD preprocessing (O4). Assumed is reading (b), FSL's default steps for group ICA without
+    spatial smoothing, because its loadings agree best with the authors' deposited ones (r = .91, and .88 within
+    condition by group cells, against .83 and .80 with smoothing and .76 and .72 with smoothing and motion regressed
+    out). All three are shown.
+  - FSL cannot be installed from a Python lock file. Motion correction, registration (ANTs SyN) and a tensor ICA
+    written from MELODIC's source (commit 0017006) stand in for it, on a 4 mm grid. Of the fifteen starts (five
+    seeds, three preprocessing readings) only seed plus 3000 without smoothing meets MELODIC's tolerances, after
+    30 steps. The others do not, at its limit of 500 steps (used) or at 5000. Without smoothing, and with motion
+    regressed out, their loadings have settled and only the unmixing matrix still changes (.00009 to .00021 against
+    .00005). With smoothing alone they have not.
+  - 86 participants, not 87, as sub-331 has no files in the dataset.
+  - Two components match network 15 about equally in the adopted preprocessing (O6). The brain mask picks one (r
+    = .415 against .368) and the whole image the other (.415 against .401). The one picked in the brain mask is
+    assumed to be the paper's, because of the 20 its loadings agree best with the authors' deposited ones (r = .91,
+    the other -.16), and its map has the right frontal and parietal peaks of network 15 where the other is diffuse.
+    The results for both are shown. This choice, like that of the preprocessing, uses the authors' loadings, which
+    are also the outcome variable of the loading claims, so those tests are not fully independent of theirs.
+  - The 12 regressors are not named (O5). Set a has the three event types, their temporal derivatives (FSL's default)
+    and six motion parameters. As a tensor ICA has one time course for the group, the motion parameters are averaged
+    over the 86 participants, which is an assumption. Set b has four response functions per event type. The outcome
+    assumes that either set may be the paper's. The averaged motion lowers the oddball z from 4.5 to 3.4 in the
+    adopted preprocessing. A double gamma response is used, and a gamma response gives the same outcome.
+  assumed: true
+- claim: fpn-oddball-over-novel-over-standard
+  outcome: partially_reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fpn-oddball-over-novel-over-standard
+  notes: Novel > standard z = 6.2 and oddball > standard z = 4.2 hold. Oddball > novel has z = -1.8, and is negative
+    in all 18 readings (-3.3 to -0.4) under the claim's seed, also with the onsets moved by 1 or 2 s and without
+    the averaged motion (-1.1). Oddball > standard misses significance in 2 of the 18 (z = 1.6 and 1.5). Under the
+    five seeds oddball > novel is -1.8 in four and 0.9 in one (seed plus 3000), never significant, with the same
+    outcome. For the component picked over the whole image oddball > standard is -0.6 under four seeds, where the
+    claim would not be reproduced, and under seed plus 3000 it is the adopted component and gives partially reproduced.
+    In the run read in round 2 the whole-image component would not reproduce the claim under three seeds and would
+    partially reproduce it under two (oddball > novel z = 2.6, oddball > standard 2.6).
+  deviations:
+  - The paper gives no BOLD preprocessing (O4). Assumed is reading (b), FSL's default steps for group ICA without
+    spatial smoothing, because its loadings agree best with the authors' deposited ones (r = .91, and .88 within
+    condition by group cells, against .83 and .80 with smoothing and .76 and .72 with smoothing and motion regressed
+    out). All three are shown.
+  - FSL cannot be installed from a Python lock file. Motion correction, registration (ANTs SyN) and a tensor ICA
+    written from MELODIC's source (commit 0017006) stand in for it, on a 4 mm grid. Of the fifteen starts (five
+    seeds, three preprocessing readings) only seed plus 3000 without smoothing meets MELODIC's tolerances, after
+    30 steps. The others do not, at its limit of 500 steps (used) or at 5000. Without smoothing, and with motion
+    regressed out, their loadings have settled and only the unmixing matrix still changes (.00009 to .00021 against
+    .00005). With smoothing alone they have not.
+  - 86 participants, not 87, as sub-331 has no files in the dataset.
+  - Two components match network 15 about equally in the adopted preprocessing (O6). The brain mask picks one (r
+    = .415 against .368) and the whole image the other (.415 against .401). The one picked in the brain mask is
+    assumed to be the paper's, because of the 20 its loadings agree best with the authors' deposited ones (r = .91,
+    the other -.16), and its map has the right frontal and parietal peaks of network 15 where the other is diffuse.
+    The results for both are shown. This choice, like that of the preprocessing, uses the authors' loadings, which
+    are also the outcome variable of the loading claims, so those tests are not fully independent of theirs.
+  - Regressors as in fpn-responds-to-oddball-and-novel (O5), an assumption.
+  assumed: true
+- claim: fig6b-handgrip-increases-fpn
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig6b-handgrip-increases-fpn
+  notes: F(1,80) = 6.15, p = .015, means 1.68 (handgrip) and 1.07 (control). For the component picked in the brain
+    mask it holds in all three preprocessing readings (p = .021, .015, .011), both types and both labels of sub-230
+    (largest p .033). So it does not depend on choosing the preprocessing by the authors' loadings. Under the five
+    seeds p is .015 in four and .047 in one (seed plus 3000). The component picked over the whole image shows no
+    effect under four seeds (p = .60), and under seed plus 3000 it is the adopted one. With smoothing alone the
+    whole image also picks another component under the claim's seed (p = .42). In the run read in round 2 the whole-image
+    component had p = .59 and .31 without smoothing, and .48 and .45 under two seeds with smoothing. The authors'
+    deposited loadings give F(1,81) = 5.44, p = .022, means 2.42 and 1.80.
+  deviations:
+  - The paper gives no BOLD preprocessing (O4). Assumed is reading (b), FSL's default steps for group ICA without
+    spatial smoothing, because its loadings agree best with the authors' deposited ones (r = .91, and .88 within
+    condition by group cells, against .83 and .80 with smoothing and .76 and .72 with smoothing and motion regressed
+    out). All three are shown.
+  - FSL cannot be installed from a Python lock file. Motion correction, registration (ANTs SyN) and a tensor ICA
+    written from MELODIC's source (commit 0017006) stand in for it, on a 4 mm grid. Of the fifteen starts (five
+    seeds, three preprocessing readings) only seed plus 3000 without smoothing meets MELODIC's tolerances, after
+    30 steps. The others do not, at its limit of 500 steps (used) or at 5000. Without smoothing, and with motion
+    regressed out, their loadings have settled and only the unmixing matrix still changes (.00009 to .00021 against
+    .00005). With smoothing alone they have not.
+  - 86 participants, not 87, as sub-331 has no files in the dataset.
+  - Two components match network 15 about equally in the adopted preprocessing (O6). The brain mask picks one (r
+    = .415 against .368) and the whole image the other (.415 against .401). The one picked in the brain mask is
+    assumed to be the paper's, because of the 20 its loadings agree best with the authors' deposited ones (r = .91,
+    the other -.16), and its map has the right frontal and parietal peaks of network 15 where the other is diffuse.
+    The results for both are shown. This choice, like that of the preprocessing, uses the authors' loadings, which
+    are also the outcome variable of the loading claims, so those tests are not fully independent of theirs.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+  assumed: true
+- claim: fig6b-older-lower-fpn
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig6b-older-lower-fpn
+  notes: F(2,80) = 6.86, p = .0018, means 0.72 (postmenopausal), 1.67 (contraception) and 1.73 (luteal). Under the
+    five seeds p is .0018 in four and .075 in one (seed plus 3000), which would not reproduce the claim. That start
+    is the only one of the fifteen that meets MELODIC's tolerances, and its loadings agree less well with the authors'
+    (r = .75 against .91). In the run read in round 2 all five seeds gave p = .002. The result also depends on the
+    preprocessing, which was chosen by its agreement with the authors' loadings and has the smallest p. With smoothing
+    p is .042 (.034 to .075 under the other seeds, and that reading does not converge), and .080 with motion regressed
+    out. Postmenopausal women are lowest in all of these. The component picked over the whole image shows no effect
+    under four seeds (p = .47). The authors' deposited loadings give F(2,81) = 5.66, p = .005, means 1.47, 2.39
+    and 2.48.
+  deviations:
+  - The paper gives no BOLD preprocessing (O4). Assumed is reading (b), FSL's default steps for group ICA without
+    spatial smoothing, because its loadings agree best with the authors' deposited ones (r = .91, and .88 within
+    condition by group cells, against .83 and .80 with smoothing and .76 and .72 with smoothing and motion regressed
+    out). All three are shown.
+  - FSL cannot be installed from a Python lock file. Motion correction, registration (ANTs SyN) and a tensor ICA
+    written from MELODIC's source (commit 0017006) stand in for it, on a 4 mm grid. Of the fifteen starts (five
+    seeds, three preprocessing readings) only seed plus 3000 without smoothing meets MELODIC's tolerances, after
+    30 steps. The others do not, at its limit of 500 steps (used) or at 5000. Without smoothing, and with motion
+    regressed out, their loadings have settled and only the unmixing matrix still changes (.00009 to .00021 against
+    .00005). With smoothing alone they have not.
+  - 86 participants, not 87, as sub-331 has no files in the dataset.
+  - Two components match network 15 about equally in the adopted preprocessing (O6). The brain mask picks one (r
+    = .415 against .368) and the whole image the other (.415 against .401). The one picked in the brain mask is
+    assumed to be the paper's, because of the 20 its loadings agree best with the authors' deposited ones (r = .91,
+    the other -.16), and its map has the right frontal and parietal peaks of network 15 where the other is diffuse.
+    The results for both are shown. This choice, like that of the preprocessing, uses the authors' loadings, which
+    are also the outcome variable of the loading claims, so those tests are not fully independent of theirs.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+  assumed: true
+  seed_sensitive: true
+- claim: fpn-younger-groups-similar
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fpn-younger-groups-similar
+  notes: Luteal minus contraception is 0.05, p = .87 (two-sample) and .82 (pooled). The other preprocessing readings
+    give p of .60 or more, the deposited loadings .85 and .79, and the component picked over the whole image .23
+    under four seeds. Under the five seeds p is .87 in four and .83 in one.
+  deviations:
+  - The paper gives no BOLD preprocessing (O4). Assumed is reading (b), FSL's default steps for group ICA without
+    spatial smoothing, because its loadings agree best with the authors' deposited ones (r = .91, and .88 within
+    condition by group cells, against .83 and .80 with smoothing and .76 and .72 with smoothing and motion regressed
+    out). All three are shown.
+  - FSL cannot be installed from a Python lock file. Motion correction, registration (ANTs SyN) and a tensor ICA
+    written from MELODIC's source (commit 0017006) stand in for it, on a 4 mm grid. Of the fifteen starts (five
+    seeds, three preprocessing readings) only seed plus 3000 without smoothing meets MELODIC's tolerances, after
+    30 steps. The others do not, at its limit of 500 steps (used) or at 5000. Without smoothing, and with motion
+    regressed out, their loadings have settled and only the unmixing matrix still changes (.00009 to .00021 against
+    .00005). With smoothing alone they have not.
+  - 86 participants, not 87, as sub-331 has no files in the dataset.
+  - Two components match network 15 about equally in the adopted preprocessing (O6). The brain mask picks one (r
+    = .415 against .368) and the whole image the other (.415 against .401). The one picked in the brain mask is
+    assumed to be the paper's, because of the 20 its loadings agree best with the authors' deposited ones (r = .91,
+    the other -.16), and its map has the right frontal and parietal peaks of network 15 where the other is diffuse.
+    The results for both are shown. This choice, like that of the preprocessing, uses the authors' loadings, which
+    are also the outcome variable of the loading claims, so those tests are not fully independent of theirs.
+- claim: fpn-no-condition-by-group
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fpn-no-condition-by-group
+  notes: p = .75, and .60 and .85 in the other preprocessing readings (deposited loadings .64, component picked
+    over the whole image .27 under four seeds). Handgrip minus control is 0.83 on contraception, 0.64 in luteal
+    and 0.37 in postmenopausal women. Under the five seeds p is .75 in four and .39 in one.
+  deviations:
+  - The paper gives no BOLD preprocessing (O4). Assumed is reading (b), FSL's default steps for group ICA without
+    spatial smoothing, because its loadings agree best with the authors' deposited ones (r = .91, and .88 within
+    condition by group cells, against .83 and .80 with smoothing and .76 and .72 with smoothing and motion regressed
+    out). All three are shown.
+  - FSL cannot be installed from a Python lock file. Motion correction, registration (ANTs SyN) and a tensor ICA
+    written from MELODIC's source (commit 0017006) stand in for it, on a 4 mm grid. Of the fifteen starts (five
+    seeds, three preprocessing readings) only seed plus 3000 without smoothing meets MELODIC's tolerances, after
+    30 steps. The others do not, at its limit of 500 steps (used) or at 5000. Without smoothing, and with motion
+    regressed out, their loadings have settled and only the unmixing matrix still changes (.00009 to .00021 against
+    .00005). With smoothing alone they have not.
+  - 86 participants, not 87, as sub-331 has no files in the dataset.
+  - Two components match network 15 about equally in the adopted preprocessing (O6). The brain mask picks one (r
+    = .415 against .368) and the whole image the other (.415 against .401). The one picked in the brain mask is
+    assumed to be the paper's, because of the 20 its loadings agree best with the authors' deposited ones (r = .91,
+    the other -.16), and its map has the right frontal and parietal peaks of network 15 where the other is diffuse.
+    The results for both are shown. This choice, like that of the preprocessing, uses the authors' loadings, which
+    are also the outcome variable of the loading claims, so those tests are not fully independent of theirs.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: fpn-older-handgrip-like-young-control
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fpn-older-handgrip-like-young-control
+  notes: Postmenopausal handgrip women (mean 0.90) against the younger control cells pooled, difference -0.43, p
+    = .25 (two-sample) and .26 (pooled error); against contraception control (1.25) -0.35, p = .44; against luteal
+    control (1.42) -0.51, p = .22. No comparison is significant in any reading (smallest p .199). Under the five
+    seeds the pooled comparison has p of .25 in four and .59 in one. The cells hold 13 to 16 women (13 postmenopausal
+    handgrip women, as sub-331 has no scans) and have little power, so this is weak evidence of similarity.
+  deviations:
+  - The paper gives no BOLD preprocessing (O4). Assumed is reading (b), FSL's default steps for group ICA without
+    spatial smoothing, because its loadings agree best with the authors' deposited ones (r = .91, and .88 within
+    condition by group cells, against .83 and .80 with smoothing and .76 and .72 with smoothing and motion regressed
+    out). All three are shown.
+  - FSL cannot be installed from a Python lock file. Motion correction, registration (ANTs SyN) and a tensor ICA
+    written from MELODIC's source (commit 0017006) stand in for it, on a 4 mm grid. Of the fifteen starts (five
+    seeds, three preprocessing readings) only seed plus 3000 without smoothing meets MELODIC's tolerances, after
+    30 steps. The others do not, at its limit of 500 steps (used) or at 5000. Without smoothing, and with motion
+    regressed out, their loadings have settled and only the unmixing matrix still changes (.00009 to .00021 against
+    .00005). With smoothing alone they have not.
+  - 86 participants, not 87, as sub-331 has no files in the dataset.
+  - Two components match network 15 about equally in the adopted preprocessing (O6). The brain mask picks one (r
+    = .415 against .368) and the whole image the other (.415 against .401). The one picked in the brain mask is
+    assumed to be the paper's, because of the 20 its loadings agree best with the authors' deposited ones (r = .91,
+    the other -.16), and its map has the right frontal and parietal peaks of network 15 where the other is diffuse.
+    The results for both are shown. This choice, like that of the preprocessing, uses the authors' loadings, which
+    are also the outcome variable of the loading claims, so those tests are not fully independent of theirs.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: lc-fpn-connectivity-no-group-effects
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:lc-fpn-connectivity-no-group-effects
+  notes: 'Run in 30 versions (three preprocessing readings, five slice heights, two masks), of which 27 are different,
+    but the scores could not be rebuilt. They correlate at only .16 to .36 with the authors'' deposited ones. The
+    peak masks at -18 and -19 mm hold the same ten voxels. This is a coincidence of the 20% threshold, as 17 of
+    84 participants have another slice and other peaks at the two heights. The result also depends on a slice height
+    that nothing available settles. Six of the 27 have an effect with p < .05, the group effect in five (smallest
+    p .029) and the interaction in one (p = .0494). In the adopted preprocessing the group effect has p = .045 to
+    .38. No single brainstem voxel follows the deposited scores better than r = .41, so the mask alone may not settle
+    it. The deposited scores give p = .80, .96 and .15, as the paper says. Question for the authors: where did the
+    raters place the LC, and can the group mask be shared? (Methods, Quantifying LC MRI contrast; Results, LC-frontoparietal
+    network connectivity analysis.)'
+  deviations:
+  - The raters' LC positions are not deposited. An automatic peak search stands in for them (O7), an assumption.
+    The slice is set from the MNI height of the lower edge of the inferior colliculi, chosen for the agreement of
+    the automatic contrast with the raters' values, which is thus fitted and no independent check. Edges from -17
+    to -21 mm agree about as well (r = .51 to .62), and all five were run.
+  - The 74 participants of the group mask are not listed. All with a readable FSE scan (84) are used. The mask is
+    built from (a) crosses and (b) single peaks (O8).
+  - The paper gives no BOLD preprocessing (O4). Assumed is reading (b), FSL's default steps for group ICA without
+    spatial smoothing, because its loadings agree best with the authors' deposited ones (r = .91, and .88 within
+    condition by group cells, against .83 and .80 with smoothing and .76 and .72 with smoothing and motion regressed
+    out). All three are shown.
+  - FSL cannot be installed from a Python lock file. Motion correction, registration (ANTs SyN) and a tensor ICA
+    written from MELODIC's source (commit 0017006) stand in for it, on a 4 mm grid. Of the fifteen starts (five
+    seeds, three preprocessing readings) only seed plus 3000 without smoothing meets MELODIC's tolerances, after
+    30 steps. The others do not, at its limit of 500 steps (used) or at 5000. Without smoothing, and with motion
+    regressed out, their loadings have settled and only the unmixing matrix still changes (.00009 to .00021 against
+    .00005). With smoothing alone they have not.
+  - 86 participants, not 87, as sub-331 has no files in the dataset.
+  - Two components match network 15 about equally in the adopted preprocessing (O6). The brain mask picks one (r
+    = .415 against .368) and the whole image the other (.415 against .401). The one picked in the brain mask is
+    assumed to be the paper's, because of the 20 its loadings agree best with the authors' deposited ones (r = .91,
+    the other -.16), and its map has the right frontal and parietal peaks of network 15 where the other is diffuse.
+    The results for both are shown. This choice, like that of the preprocessing, uses the authors' loadings, which
+    are also the outcome variable of the loading claims, so those tests are not fully independent of theirs.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: fig7a-lc-contrast-fpn-connectivity
+  outcome: blocked
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig7a-lc-contrast-fpn-connectivity
+  notes: 'It uses the same recomputed scores as lc-fpn-connectivity-no-group-effects, which do not follow the authors''
+    (r of .16 to .36), so it is blocked for the same reason. Run all the same, no correlation is significant in
+    any of the 30 versions, 27 of them different (r = -.11 to .21, smallest p .057). If the scores were accepted
+    as a valid stand-in the claim would not be reproduced. The authors'' deposited scores give the printed values,
+    r = .254 (p = .017), .272 (.011) and .272 (.012), which repeats the statistics and not the measurement. Question
+    for the authors: where did the raters place the LC, and can the group mask be shared? (Methods, Quantifying
+    LC MRI contrast; Results, LC-frontoparietal network connectivity analysis.)'
+  deviations:
+  - The raters' LC positions are not deposited. An automatic peak search stands in for them (O7), an assumption.
+    The slice is set from the MNI height of the lower edge of the inferior colliculi, chosen for the agreement of
+    the automatic contrast with the raters' values, which is thus fitted and no independent check. Edges from -17
+    to -21 mm agree about as well (r = .51 to .62), and all five were run.
+  - The 74 participants of the group mask are not listed. All with a readable FSE scan (84) are used. The mask is
+    built from (a) crosses and (b) single peaks (O8).
+  - The paper gives no BOLD preprocessing (O4). Assumed is reading (b), FSL's default steps for group ICA without
+    spatial smoothing, because its loadings agree best with the authors' deposited ones (r = .91, and .88 within
+    condition by group cells, against .83 and .80 with smoothing and .76 and .72 with smoothing and motion regressed
+    out). All three are shown.
+  - FSL cannot be installed from a Python lock file. Motion correction, registration (ANTs SyN) and a tensor ICA
+    written from MELODIC's source (commit 0017006) stand in for it, on a 4 mm grid. Of the fifteen starts (five
+    seeds, three preprocessing readings) only seed plus 3000 without smoothing meets MELODIC's tolerances, after
+    30 steps. The others do not, at its limit of 500 steps (used) or at 5000. Without smoothing, and with motion
+    regressed out, their loadings have settled and only the unmixing matrix still changes (.00009 to .00021 against
+    .00005). With smoothing alone they have not.
+  - 86 participants, not 87, as sub-331 has no files in the dataset.
+  - Two components match network 15 about equally in the adopted preprocessing (O6). The brain mask picks one (r
+    = .415 against .368) and the whole image the other (.415 against .401). The one picked in the brain mask is
+    assumed to be the paper's, because of the 20 its loadings agree best with the authors' deposited ones (r = .91,
+    the other -.16), and its map has the right frontal and parietal peaks of network 15 where the other is diffuse.
+    The results for both are shown. This choice, like that of the preprocessing, uses the authors' loadings, which
+    are also the outcome variable of the loading claims, so those tests are not fully independent of theirs.
+  - LC contrast is the raters' deposited value.
+  blocked_by: methods_underspecified
+- claim: fig7b-lc-contrast-rt
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig7b-lc-contrast-rt
+  notes: r = -.286 (p = .0076) with age partialled out, -.296 (p = .0059) with age and condition. Without a covariate
+    r = -.20, p = .061. Within groups, age partialled out, r is -.07, -.19 and -.40.
+  deviations:
+  - The raters' deposited LC contrast is used, so O7 cannot be varied.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+- claim: fig7c-lc-contrast-pupil
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig7c-lc-contrast-pupil
+  notes: With oddball minus standard (O10 b), r = .290 (p = .041), .294 (.040) with age, .317 (.028) with age and
+    condition. With the response to oddballs alone (a) r = .218 (p = .13), .216 and .234, none significant. The
+    raw traces under (b) give r = .24 to .31, p = .040 to .10.
+  deviations:
+  - Oddball-evoked dilation is assumed to be the response to oddballs minus that to standards. The paper defines
+    it so in the next section of its Results (Relationship with pupil dilation, paragraph 1), and this reading gives
+    the printed r and p. The authors' own table on OSF describes its column Oddball_Evoked as the difference between
+    the dilations to oddballs and to standards.
+  - The raters' deposited LC contrast is used.
+  - Main values are the authors' trial values from OSF, after their blink correction with its manual step. The raw
+    60 Hz traces, with automatic cleaning only (linear interpolation of blinks, the Methods' limit of 1 s), are
+    the variant. The dark-screen recordings are not deposited, so the raw traces are scaled by the maximum in the
+    authors' table. The velocity threshold for blinks in the raw traces (4 px per sample) is an assumption, and
+    2 to 12 px are shown.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+  assumed: true
+- claim: fig8-pupil-rt
+  outcome: reproduced
+  notebook: reproduce_mather_2020.ipynb
+  output: claim:fig8-pupil-rt
+  notes: r = -.393 (p = .0047), -.392 (.0053) with age, -.379 (.0080) with age and condition. The raw traces give
+    -.32 to -.36, p = .013 to .035.
+  deviations:
+  - Main values are the authors' trial values from OSF, after their blink correction with its manual step. The raw
+    60 Hz traces, with automatic cleaning only (linear interpolation of blinks, the Methods' limit of 1 s), are
+    the variant. The dark-screen recordings are not deposited, so the raw traces are scaled by the maximum in the
+    authors' table. The velocity threshold for blinks in the raw traces (4 px per sample) is an assumption, and
+    2 to 12 px are shown.
+  - sub-230 is taken as a handgrip participant, as in the authors' OSF table. participants.tsv says Control. The
+    dataset's label is shown beside it.
+verifications:
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper's full text. The verifier had no attempt record, so `agrees` compares its
+    outcome with the one recorded before this revision. It listed the files of both archives for the blocked claims
+    and tested helper functions on synthetic inputs. It read the functions preprocess, dual_regression and match_templates
+    but did not run them. Its report is transcripts/mather-2020/verifier-1-report.md. It found no misreading of
+    the paper in the claims file that changes a criterion, so no question was added.
+  results:
+  - claim: handgrip-pupil-increase
+    agrees: true
+    outcome: reproduced
+    reason: 'Deposited period means (cell 36): event F(1,43)=65.11, event × condition F=8.17, p=.0065. All four
+      means are within tolerance. (Problem 9) The paper says all other F<1 in the handgrip pupil ANOVA. The notebook
+      gives a group effect of F(2,43)=3.41, p=.042, and does not remark on it. (Problem 10) The 49 participants
+      include sub-101 and sub-104, whom the paper excludes from all analyses. The notebook shows this, and the result
+      holds without them.'
+    response: The conclusion now states the group effect, and it is a new finding about the paper. The printed interaction
+      without the two excluded participants has p = .0094.
+  - claim: fig2-handgrip-pupil-divergence
+    agrees: true
+    outcome: blocked
+    reason: blocked (data_missing). It needs handgrip pupil time courses. Neither archive lists any. No part of
+      it can be tested from the files listed. The handgrip period means cannot give a divergence time.
+    response: 'The unopened workbook and the time span of the raw traces are now shown: the workbook is the same
+      participant table with one more column, and no trace is long enough to cover the handgrip task too. The reason
+      stays recorded as other, because the claims file places the data elsewhere and the registry does not accept
+      data_missing for such a claim. The notes say that the data are missing.'
+  - claim: oddball-accuracy-group
+    agrees: true
+    outcome: reproduced
+    reason: 'Reading (a): F=4.93, p=.0095, all means within tolerance. Reading (b) puts luteal at .973, outside
+      tolerance, but (a) matches the authors'' own accuracy column to 5e-10.'
+    response: No change to the outcome.
+  - claim: fig3a-rt-group
+    agrees: true
+    outcome: reproduced
+    reason: F=3.19, p=.046. Luteal vs postmenopausal p=.022 (two-sample) and .013 (pooled). Order and means hold.
+    response: No change to the outcome.
+  - claim: fig3a-rt-handgrip
+    agrees: true
+    outcome: reproduced
+    reason: 551 vs 587 ms, p=.068. With the dataset's label for sub-230, p=.048, so it falls below .05. (Problem
+      12) Using the authors' label is justified, because it reproduces the printed statistics. It decides whether
+      the response-time trend is above or below .05.
+    response: No change to the outcome. The conclusion already says that one label decides it.
+  - claim: rt-handgrip-older
+    agrees: true
+    outcome: reproduced
+    reason: −76 ms, p=.057 (two-sample) and .026 (pooled). Both are below .10.
+    response: No change to the outcome.
+  - claim: rt-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: p=.21, and .20 with the dataset's label.
+    response: No change to the outcome.
+  - claim: estradiol-group
+    agrees: true
+    outcome: reproduced
+    reason: 'Deposited: F(2,80)=12.86. Both comparisons with postmenopausal women have p≤.0032, and means match.'
+    response: No change to the outcome.
+  - claim: progesterone-group
+    agrees: true
+    outcome: reproduced
+    reason: 'Deposited: F=7.05. Luteal vs contraception p=.003, luteal vs postmenopausal p=.0027. The printed p=.38
+      is contraception vs postmenopausal (.379).'
+    response: No change to the outcome.
+  - claim: saa-concentration-group
+    agrees: true
+    outcome: reproduced
+    reason: F(2,81)=6.02, p=.0037. Postmenopausal is highest and means match.
+    response: No change to the outcome.
+  - claim: saa-concentration-timing
+    agrees: true
+    outcome: reproduced
+    reason: F=23.35, 149.33 vs 225.82.
+    response: No change to the outcome.
+  - claim: saa-secretion-timing
+    agrees: true
+    outcome: reproduced
+    reason: n=74, F(1,68)=23.86, 1.67 vs 1.92.
+    response: No change to the outcome.
+  - claim: saa-secretion-group
+    agrees: true
+    outcome: reproduced
+    reason: p=.041 (.034 to .043 over readings). Luteal is lowest and means match.
+    response: No change to the outcome.
+  - claim: saa-no-condition-effect
+    agrees: true
+    outcome: reproduced
+    reason: The smallest p of any condition term is .132.
+    response: No change to the outcome.
+  - claim: tonic-pupil-overall-null
+    agrees: true
+    outcome: reproduced
+    reason: p=.129, controls larger (69.6 vs 65.8). One non-main reading (dataset label, type II) gives p=.045.
+    response: No change to the outcome. The raw traces are now shown over velocity thresholds of 2 to 12 px (p of
+      .66 or more).
+  - claim: tonic-pupil-first-segment
+    agrees: true
+    outcome: reproduced
+    reason: 'reproduced, fragile. Deposited: p=.035, means match, segments 2 and 3 p=.17 and .26. Type II gives
+      p=.057, and the raw traces give p=.45. (Problem 3) On the 50 participants with both measures, even the deposited
+      values give p=.198. The effect therefore depends on six participants whom automatic cleaning drops. The conclusion
+      should say so. (Problem 8) The 4 px velocity threshold is a stated assumption, but its sensitivity is not
+      shown.'
+    response: 'The conclusion now says that the effect is fragile and depends on six participants. The percent missing
+      by participant and segment, six velocity thresholds and a leave-one-out are added. They correct the cause
+      given in round 1: only three of the six (sub-306, sub-312, sub-326) are lost to cleaning. The other three
+      (sub-115, sub-121, sub-319) have no dark-screen maximum in the authors'' table, so their traces cannot be
+      scaled at any threshold.'
+  - claim: tonic-pupil-no-hormone-group
+    agrees: true
+    outcome: reproduced
+    reason: All p≥.338 on deposited values and ≥.39 on raw traces.
+    response: No change to the outcome.
+  - claim: fig5-phasic-tone-type
+    agrees: true
+    outcome: reproduced
+    reason: F(2,88)=82.50. Order and means hold, and raw traces agree on order.
+    response: No change to the outcome.
+  - claim: fig5-phasic-tone-by-grip
+    agrees: true
+    outcome: reproduced
+    reason: p=.027. Type II gives .055, raw traces .034 and .065. Type III is the paper's evident method because
+      its F values match exactly.
+    response: No change to the outcome. The raw traces over six velocity thresholds (p = .007 to .081) are added.
+  - claim: phasic-grip-main-effect
+    agrees: true
+    outcome: reproduced
+    reason: p=.090, 1.79 vs 1.35. Type II gives p=.1003.
+    response: No change to the outcome. The raw traces over six velocity thresholds are added.
+  - claim: fig5-phasic-oddball-handgrip
+    agrees: true
+    outcome: reproduced
+    reason: p=.022, means match. Raw traces give p=.016 and .025.
+    response: No change to the outcome. The raw traces over six velocity thresholds are added.
+  - claim: fig5-phasic-novel-standard-null
+    agrees: true
+    outcome: reproduced
+    reason: p=.63 and .90. Raw traces are also non-significant.
+    response: No change to the outcome. The raw traces over six velocity thresholds are added.
+  - claim: fig3b-lc-contrast-group
+    agrees: true
+    outcome: reproduced
+    reason: 'Deposited: F=4.55, p=.013. All three post hoc tests fall on the paper''s side of .05. Luteal vs contraception
+      is p=.057 or .120, not the printed .33. (Problem 11) It should be reported as a discrepancy.'
+    response: No change. The discrepancy is in the conclusion and is recorded as a finding about the paper.
+  - claim: fig6a-component-matches-fpn
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Adopted reading (no smoothing, brain mask): r=.415, next .136. Network 15 is the best match, but both
+      values are outside tolerance. Only 1 of 12 readings is within tolerance (motion removed, brain mask: .508
+      and .188). (Problem 2) The preprocessing reading and the component were chosen by agreement with the authors''
+      deposited loadings. (Problem 5) The first-seed ICA did not meet MELODIC''s tolerances in any reading after
+      500 iterations.'
+    response: No change to the outcome. Added are maps of the adopted and the competing component and of network
+      15, overlays of the registration, a table of every claim's result under each choice, and the convergence of
+      all 15 runs at 500 and at 5000 steps. No run meets the tolerances. The adopted reading has settled and the
+      smoothed one has not, and the text says so. The values are those of the new run.
+  - claim: fpn-responds-to-oddball-and-novel
+    agrees: false
+    outcome: partially_reproduced
+    reason: On the adopted component, regressor set (a) meets the criterion (3.38, 5.36, 0.58). The other 12-regressor
+      set (b) makes standard significant (2.32 and 2.81). With smoothing or motion removal, set (a) gives non-significant
+      oddball (0.35 to 0.84). (Problem 4) Regressor set (a) uses motion parameters averaged over 86 participants.
+      This choice is made in code and never stated as an assumption. It matters.
+    response: Changed from reproduced to partially reproduced. Both sets make 12 regressors and the paper does not
+      say which it used, so only what both give is counted. The averaged motion is now stated as an assumption,
+      and the fit without it and the t of each regressor are shown.
+  - claim: fpn-oddball-over-novel-over-standard
+    agrees: true
+    outcome: partially_reproduced
+    reason: On the adopted component, novel>standard and oddball>standard hold. Oddball>novel is negative in all
+      18 rows of cell 73.
+    response: No change to the outcome. The contrasts without the averaged motion are added, and oddball > novel
+      is negative there too.
+  - claim: fig6b-handgrip-increases-fpn
+    agrees: true
+    outcome: reproduced
+    reason: p=.015. Smoothed gives .021 and motion removed .011, handgrip higher in each. (Problem 2) Those loadings
+      are also the outcome variable of the fig6b and fpn loading claims. Removing cell means reduces the circularity
+      but does not end it, and the notebook admits this only in part.
+    response: No change to the outcome. The conclusion now states the circularity, and that the effect does not
+      depend on choosing the adopted preprocessing but is absent for the component picked over the whole image.
+  - claim: fig6b-older-lower-fpn
+    agrees: true
+    outcome: reproduced
+    reason: reproduced, preprocessing-dependent. p=.0018 in the adopted reading, with postmenopausal lowest. Motion
+      removed gives p=.080, 3 of 5 smoothed seeds give .071 to .075, and one adopted-reading seed gives .075. (Problem
+      2) The adopted reading also has the smallest p for the group effect.
+    response: No change to the outcome. The conclusion now says that the significance rests on the preprocessing,
+      which was chosen with the authors' loadings, and that the smoothed reading does not converge at 5000 steps
+      either. In the new run all five seeds of the adopted reading agree. The mark of seed sensitivity is kept because
+      of the seed seen in round 1.
+  - claim: fpn-younger-groups-similar
+    agrees: true
+    outcome: reproduced
+    reason: p=.87 and .82. All preprocessing readings are non-significant.
+    response: No change to the outcome.
+  - claim: fpn-no-condition-by-group
+    agrees: true
+    outcome: reproduced
+    reason: p=.75 (.60 to .96 over readings).
+    response: No change to the outcome.
+  - claim: fpn-older-handgrip-like-young-control
+    agrees: true
+    outcome: reproduced
+    reason: All p≥.199, but cells have 14 to 16 women. The adopted difference is −0.43 against a young control mean
+      near 1.3, so this is weak evidence of similarity.
+    response: No change to the outcome. The conclusion and the notes now call it weak evidence of similarity.
+  - claim: lc-fpn-connectivity-no-group-effects
+    agrees: true
+    outcome: blocked
+    reason: blocked (methods_underspecified). The raters' positions and the list of 74 participants are missing.
+      The stand-in scores correlate only .18 to .35 with the authors'. The group effect changes side with the fitted
+      slice height (p=.18 vs .045 in the adopted reading). (Problem 7) For an odd gap the paper moves the region
+      closer to the left LC. The code centres it half a voxel towards the right. Only the stand-in contrast is affected.
+      (Problem 6) The slice height is fitted to the raters' contrast. This is disclosed. At −18 mm, which agrees
+      slightly better (.610 vs .604), the connectivity group effect becomes significant in two of three preprocessing
+      readings. This supports blocked.
+    response: No change to the outcome. The reference region is corrected, and the affine that shows the direction
+      of the axis is printed. The scores are now computed at five slice heights with two masks.
+  - claim: fig7a-lc-contrast-fpn-connectivity
+    agrees: false
+    outcome: blocked
+    reason: blocked (methods_underspecified). It uses the same unvalidated scores. None of the nine recomputed versions
+      is significant, while the deposited scores give the paper's r=.254, .272 and .272. If the recomputed scores
+      are accepted as a valid test, the outcome is not_reproduced. (Problem 1) Both rest on the same recomputed
+      scores, so they need the same treatment or a stated reason for the difference.
+    response: Changed from not reproduced to blocked, methods_underspecified, like the other claim on these scores.
+  - claim: fig7b-lc-contrast-rt
+    agrees: true
+    outcome: reproduced
+    reason: r(84)=−.286, p=.0076; r(83)=−.296, p=.0059.
+    response: No change to the outcome.
+  - claim: fig7c-lc-contrast-pupil
+    agrees: true
+    outcome: reproduced
+    reason: 'reproduced, reading-dependent. Reading (b), oddball minus standard: r=.290, .294, .317, all p<.05,
+      matching the printed r. Reading (a) gives none (p=.11 to .14).'
+    response: No change to the outcome. The outcome was already marked as resting on that reading.
+  - claim: fig8-pupil-rt
+    agrees: true
+    outcome: reproduced
+    reason: r=−.393, −.392, −.379, all p≤.008. Raw traces are also all significant.
+    response: No change to the outcome.
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The printed outputs, figures, helper code and paper text, with the author's conclusions, the
+    README and the attempt record. The verifier re-ran nothing. It agreed with all 36 outcomes, found the ten assumptions
+    stated and reasonable, and found no misreading of the paper in the claims file that changes a criterion, so
+    no question was added. Its report is transcripts/mather-2020/verifier-2-report.md. Item numbers in the reasons
+    are those of its section 2. Two items belong to no single claim. Item 13, that the README's sentence on participant
+    means rested on a comparison of exclusions only, is answered by a printed comparison (largest difference 9e-14).
+    The pointer of finding 6 is answered by printing the participants without a dark-screen maximum in the cell
+    it names. The notebook was then run again, and the responses give the numbers of that run.
+  results:
+  - claim: handgrip-pupil-increase
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36. (Item 10) The record says that one value per period of each cycle is deposited.
+      The columns printed in cell 53 show five response blocks and one baseline, with no rest value per cycle. (Item
+      11) Cell 137 says that tests on the authors' values give its printed numbers. Exceptions are p = .33 for LC
+      contrast, the F < 1 sentence and the pair given p = .38.
+    response: No change to the outcome. The statement on the periods is kept, because the table has a rest column
+      for each cycle, which the cell had not printed and now does. The summary names the three exceptions.
+  - claim: fig2-handgrip-pupil-divergence
+    agrees: true
+    outcome: blocked
+    reason: I agree it is blocked. I had called the reason data_missing. The record uses other, explains why, and
+      says in its notes that the data are missing. That is acceptable. (Item 9) Cell 51 and the record say that
+      the longest lasts 453 s. Cell 53 covers run 1 only. The 58 run-2 traces were not opened. (Item 10) Cell 51
+      says the table has a mean for the grip and the rest period of each cycle. The columns printed in cell 53 show
+      five response blocks and one baseline, with no rest value per cycle.
+    response: 'The 58 run-2 traces are now read, and the longest lasts 371 s. On item 10 the statement is kept:
+      the table has a rest column for each of the five cycles (PD Response Block 1 Rest and so on). The cell had
+      printed only columns with HG, Handgrip or LC in their name, which left these out, and it now prints them all.'
+  - claim: oddball-accuracy-group
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36. (Item 15) The claim stands under one reading, which is what the protocol asks.
+      The better reason is that reading (a) equals the authors' own accuracy column to 5e-10 (cell 10). fpn-responds-to-oddball-and-novel
+      also holds under one reading but is graded partial, so the difference should be explained this way.
+    response: No change to the outcome. The conclusion and the notes now give that reason and explain the difference.
+  - claim: fig3a-rt-group
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  - claim: fig3a-rt-handgrip
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  - claim: rt-handgrip-older
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  - claim: rt-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  - claim: estradiol-group
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  - claim: progesterone-group
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36. (Item 11) Cell 137 says that tests on the authors' values give its printed numbers.
+      Exceptions include the pair given p = .38, which is reported elsewhere.
+    response: No change to the outcome. The summary now names the exception.
+  - claim: saa-concentration-group
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  - claim: saa-concentration-timing
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  - claim: saa-secretion-timing
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  - claim: saa-secretion-group
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  - claim: saa-no-condition-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  - claim: tonic-pupil-overall-null
+    agrees: true
+    outcome: reproduced
+    reason: Type III sums of squares is well supported. It gives the printed F values to rounding. (Item 12) Cell
+      58 and the record say that type III gives the printed F in every ANOVA. The tonic F is 2.39 against 2.40,
+      which is rounding.
+    response: No change to the outcome. The text and the record now say to within .01.
+  - claim: tonic-pupil-first-segment
+    agrees: true
+    outcome: reproduced
+    reason: 'Type III sums of squares is well supported. It gives the printed F values to rounding. The first-segment
+      pupil effect depends on six participants. This is stated. The author''s correction is right: three of the
+      six are lost to cleaning, and three have no dark-screen maximum (cells 60 and 61).'
+    response: No change to the outcome.
+  - claim: tonic-pupil-no-hormone-group
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  - claim: fig5-phasic-tone-type
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36. (Item 7) Cell 68 says that the raw traces give an effect as strong. Cell 67 prints
+      only p = 0.0 for them, with no F.
+    response: No change to the outcome. F and partial eta squared of the raw traces are now printed (F = 52.0 and
+      59.2, .56 and .60 against .65), and the text says that the effect is a little smaller.
+  - claim: fig5-phasic-tone-by-grip
+    agrees: true
+    outcome: reproduced
+    reason: Type III sums of squares is well supported. It gives the printed F values to rounding.
+    response: No change to the outcome.
+  - claim: phasic-grip-main-effect
+    agrees: true
+    outcome: reproduced
+    reason: Type III sums of squares is well supported. It gives the printed F values to rounding.
+    response: No change to the outcome.
+  - claim: fig5-phasic-oddball-handgrip
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  - claim: fig5-phasic-novel-standard-null
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36. (Item 8) Cell 80 says .71 for standard tones. The value is .7048 (cell 79), so
+      .70.
+    response: No change to the outcome. Corrected to .70.
+  - claim: fig3b-lc-contrast-group
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36. (Item 11) Cell 137 says that tests on the authors' values give its printed numbers.
+      Exceptions include p = .33 for LC contrast, which is reported elsewhere.
+    response: No change to the outcome. The summary now names the exception.
+  - claim: fig6a-component-matches-fpn
+    agrees: true
+    outcome: partially_reproduced
+    reason: The assumptions are reasonable but partly circular, which is now said openly. The maps in cell 102 support
+      the component without using the authors' loadings.
+    response: No change to the outcome. The values are those of a new run. One start of the fifteen (seed plus 3000
+      without smoothing) now meets MELODIC's tolerances, and the text says so.
+  - claim: fpn-responds-to-oddball-and-novel
+    agrees: true
+    outcome: partially_reproduced
+    reason: Now partially reproduced, which matches my round-1 outcome. The assumptions are reasonable but partly
+      circular, which is now said openly. (Item 1) The component picked over the whole image is described from the
+      first seed only. For +1000 and +4000 that component gives oddball z = 2.29. (Item 5) Cell 136 says that no
+      outcome of the adopted reading depends on the seed. Here the outcome rests on regressor set b, which is printed
+      for the first seed only (cell 105). The record's figures under the five seeds are for set a.
+    response: No change to the outcome. A new table gives both sets of regressors, with both response functions,
+      for both ways of picking the component, under all five seeds. What all fits give is the same under every seed.
+      Under seed plus 3000 set b meets the whole criterion with one response function and not with the other. The
+      text on the whole-image component now covers all seeds.
+  - claim: fpn-oddball-over-novel-over-standard
+    agrees: true
+    outcome: partially_reproduced
+    reason: The assumptions are reasonable but partly circular, which is now said openly. (Item 1) Cell 110 says
+      that there the claim would not be reproduced. For +1000 and +4000 the whole-image component gives oddball
+      z = 2.29, oddball > novel 2.64 and oddball > standard 2.61. Under the criterion the order claim would then
+      be partially reproduced. That in no reading the response to oddballs is larger than to novel sounds is true
+      only of the component picked in the brain mask.
+    response: No change to the outcome. The conclusion is limited to the component picked in the brain mask under
+      the claim's seed, and the whole-image component is described for all seeds. In the new run it would not reproduce
+      the claim under four seeds and would partially reproduce it under one.
+  - claim: fig6b-handgrip-increases-fpn
+    agrees: true
+    outcome: reproduced
+    reason: The assumptions are reasonable but partly circular, which is now said openly. (Item 2) Cell 104 says
+      that handgrip raises the loading in every choice except the whole image in reading b. In cell 135, reading
+      a with the whole-image pick gives p = .480 and .445 for seeds +1000 and +3000. The statement holds for the
+      first seed only, and cell 113's sentence that FSL's default (a) gives it too needs the same limit.
+    response: No change to the outcome. Both sentences are now limited to the component picked in the brain mask,
+      and the whole-image results of readings a and b are given over all seeds.
+  - claim: fig6b-older-lower-fpn
+    agrees: true
+    outcome: reproduced
+    reason: 'seed_sensitive is justified by the round-1 run. The significance of the group effect on loadings depends
+      on the preprocessing: p = .002 in b, .033 to .073 in a, and .078 in c. (Item 14) That the .075 came from seed
+      +3000, and that only the thread limit differed, cannot be checked from these outputs.'
+    response: 'No change to the outcome. The new run gives .075 at seed plus 3000 itself, so the mark now rests
+      on printed output. The statement on the thread limit was wrong and is withdrawn: the limit is in place in
+      the new run too. Repeated preprocessing on one machine gives identical values, so differences between machines
+      are the likely cause, which was not shown.'
+  - claim: fpn-younger-groups-similar
+    agrees: true
+    outcome: reproduced
+    reason: This unmarked network claim does not need the mark of an assumption. It holds for every choice shown.
+    response: No change to the outcome.
+  - claim: fpn-no-condition-by-group
+    agrees: true
+    outcome: reproduced
+    reason: This unmarked network claim does not need the mark of an assumption. It holds for every choice shown.
+    response: No change to the outcome.
+  - claim: fpn-older-handgrip-like-young-control
+    agrees: true
+    outcome: reproduced
+    reason: This unmarked network claim does not need the mark of an assumption. It holds for every choice shown.
+      (Item 3) Cell 125 and the record say that the cells hold 14 to 16 women. The scan analysis has 13 postmenopausal
+      handgrip women, because sub-331 has no files (cell 5). My round-1 report made the same mistake. The correct
+      number makes the evidence of similarity slightly weaker.
+    response: No change to the outcome. Corrected to 13 to 16, and the cell sizes of the scan analysis are printed.
+  - claim: lc-fpn-connectivity-no-group-effects
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 36. (Item 4) The 30 LC versions are not 30 different ones. The peak-mask rows at −18
+      and −19 mm are identical in all three preprocessing readings, so there are 27 distinct results. One of the
+      5 of the 30 significant versions is counted twice. The fifth version cannot be identified from the print.
+      The record's sentence that the group effect is significant in 5 is therefore not verifiable. The author should
+      check that the identical masks are a coincidence. The claims stay blocked either way.
+    response: 'No change to the outcome. The masks are identical by coincidence of the 20% threshold: 17 of 84 participants
+      have another slice and other peaks at the two heights, and the share changes in 69 voxels without crossing
+      20%. Versions are now counted as 27 different ones, and each effect with p < .05 is listed to five decimals.
+      The new run has six of 27, the group effect in five and the interaction in one.'
+  - claim: fig7a-lc-contrast-fpn-connectivity
+    agrees: true
+    outcome: blocked
+    reason: Now blocked, which matches my round-1 outcome. (Item 4) The 30 LC versions are not 30 different ones.
+      There are 27 distinct results. The claims stay blocked either way.
+    response: No change to the outcome. The text and the notes now say that 27 of the 30 versions are different.
+  - claim: fig7b-lc-contrast-rt
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  - claim: fig7c-lc-contrast-pupil
+    agrees: true
+    outcome: reproduced
+    reason: Oddball minus standard is well supported. The paper defines it this way in its next section, and it
+      gives the printed r. (Item 6) Cell 89 and the record say that the raw traces give r = .25 to .31. The lowest
+      is .243 (cell 88), so .24.
+    response: No change to the outcome. Corrected to .24. The authors' table also describes its column Oddball_Evoked
+      as this difference, which is now printed and cited.
+  - claim: fig8-pupil-rt
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 36.
+    response: No change to the outcome.
+  findings:
+  - finding: 3
+    agrees: true
+    reason: Shown by the outputs, yes. Both runs have the same MD5 and size. Both image headers give 39598.3 s,
+      while the sidecars give 39598.3 and 40028.2 s. It is the only duplicated image in the dataset. critical is
+      right. One recording is deposited as two, and nothing warns the user. It shows only on comparing checksums
+      or header times, so a run-2 analysis would silently use run-1 data. It does not affect this paper's claims,
+      which use run 1. The finding gives no versions or fixed_in. The outputs cover 1.0.1 only, so they say nothing
+      about 1.0.0.
+    response: Rating kept. No other version is claimed. The attempt read 1.0.1, the newest version, and did not
+      look at the images of 1.0.0.
+findings:
+- kind: metadata_error
+  about: data
+  statement: participants.tsv has sub-230 as Control and the authors' own table on OSF as handgrip (IHG). The paper's
+    printed statistics come out only with IHG (response time by condition, p = .068, against .048 with Control).
+    The paper's cell sizes of 15 and 15 in the contraception group, and the alternation of conditions by odd and
+    even number, fit Control. The files do not settle which is right. The authors are asked which condition sub-230
+    did.
+  severity: major
+  notebook: reproduce_mather_2020.ipynb
+  output: finding-participants
+- kind: data_missing
+  about: data
+  statement: sub-331, a postmenopausal handgrip participant and one of the paper's 87, is in the authors' OSF table
+    but has no files in the dataset.
+  severity: minor
+  notebook: reproduce_mather_2020.ipynb
+  output: finding-participants
+- kind: other
+  about: data
+  statement: The second oddball run of sub-108 is a byte-for-byte copy of the first. The image header carries the
+    acquisition time of run 1 (39598.3 s), while the run-2 sidecar gives 40028.2 s, so the scan of run 2 is missing
+    and run 1 is deposited twice.
+  severity: critical
+  notebook: reproduce_mather_2020.ipynb
+  output: finding-duplicate-run
+- kind: data_missing
+  about: data
+  statement: The neuromelanin-sensitive FSE scans of sub-115 and sub-119 are zero in every voxel of their lowest
+    five and seven slices and in most of the others, so the locus coeruleus cannot be seen in them. The authors'
+    table has an LC contrast for both.
+  severity: major
+  notebook: reproduce_mather_2020.ipynb
+  output: finding-blank-fse
+- kind: other
+  about: data
+  statement: The oddball scans differ from the Methods. The files have 41 slices of 3 mm, an echo time of 25 ms
+    and 178 volumes (5 min 56 s). The paper states 37 slices of 3.5 mm, 30 ms and 6 min 12 s.
+  severity: minor
+  notebook: reproduce_mather_2020.ipynb
+  output: finding-scan-parameters
+- kind: data_missing
+  about: data
+  statement: The pupil recordings of the handgrip task and of the dark screen that sets the pupil scale are in neither
+    the dataset nor the OSF project its README names. The time course of Figure 2 cannot be tested, and the raw
+    oddball traces cannot be scaled without the authors' table. The table has no such maximum for sub-115, sub-121
+    and sub-319, although it gives their baseline pupil as percent of it.
+  severity: major
+  notebook: reproduce_mather_2020.ipynb
+  output: finding-handgrip-pupil-missing
+- kind: other
+  about: data
+  statement: Tone onsets differ between participants, by .04 s at the first tone and up to 3.3 s at the last, where
+    the paper says that timing was the same for everyone. Each participant's event file has to be used.
+  severity: minor
+  notebook: reproduce_mather_2020.ipynb
+  output: sanity
+- kind: paper_inconsistency
+  about: paper
+  statement: The Results say both that luteal women had more progesterone than women on contraception (p = .003)
+    and that these two did not differ (p = .38). On the authors' values the first is right, and p = .38 is contraception
+    against postmenopausal women.
+- kind: paper_inconsistency
+  about: paper
+  statement: The handgrip pupil analysis has 49 participants, among them sub-101 and sub-104, whom the paper says
+    it excluded from all analyses. The printed degrees of freedom need both.
+- kind: other
+  about: paper
+  statement: The printed p = .33 for LC contrast in luteal women against women on contraception does not come out
+    of the authors' values, which give .057 (two-sample) or .12 (pooled error). The other printed tests of LC contrast
+    do.
+- kind: methods_unavailable
+  about: paper
+  statement: 'The paper does not describe the preprocessing of the BOLD data. Question for the authors: which steps
+    were run before the tensor ICA (motion correction, smoothing and its width, temporal filter, registration, voxel
+    size, removal of motion or noise, volumes discarded)? The response to oddballs and the group effect on the loadings
+    depend on the preprocessing. Unsmoothed data were assumed. A second question: was the match to the Laird maps
+    computed over the whole image or inside a brain mask, and in which space? In the adopted preprocessing the two
+    choose different components, and the brain mask was assumed.'
+- kind: methods_unavailable
+  about: paper
+  statement: 'The GLM of the component''s time course has 12 regressors, F(12,166), and the paper names three event
+    types. Question for the authors: what are the 12 regressors and which response function was used? Three event
+    types with temporal derivatives and six motion parameters make 12, and so do four response functions per event
+    type. With the first set standards are not significant, as printed, and with the second they are.'
+- kind: methods_unavailable
+  about: paper
+  statement: 'The positions of the raters'' LC crosses, the group LC mask and the list of its 74 participants are
+    not available. Question for the authors: can the mask and the positions be shared? Rebuilt with an automatic
+    search, the connectivity scores correlate at .36 or less with the deposited ones, so the group comparison of
+    LC connectivity and the correlation of Figure 7A could not be tested on them.'
+- kind: methods_unavailable
+  about: paper
+  statement: 'The paper does not say what ''oddball-evoked'' dilation is in its correlation with LC contrast (Figure
+    7C). Question for the authors: is it the response to oddballs minus that to standards, as in the next section?
+    That was assumed, and the authors'' table on OSF describes its column Oddball_Evoked in the same way. The response
+    to oddballs alone gives r = .22, p = .13.'
+- kind: methods_unavailable
+  about: paper
+  statement: 'The paper does not name the type of sums of squares of its unbalanced ANOVAs. Question for the authors:
+    was it type III? That was assumed. With type II the first-segment effect on baseline pupil size has p = .057
+    and the tone type by grip interaction p = .055.'
+- kind: paper_inconsistency
+  about: paper
+  statement: The paper says of the handgrip pupil ANOVA that all effects other than event and its interaction with
+    condition have F < 1. On the authors' values the group effect has F(2,43) = 3.41, p = .042. The two printed
+    effects come out exactly.
