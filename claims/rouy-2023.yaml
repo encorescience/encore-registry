@@ -14,9 +14,10 @@
 # Code read. gitlab.com/nfaivre/meta_scz_public at commit 95875fb (2023-02-21), linked under Data
 # availability. MATLAB preprocessing (eeg/preprocessing/preprocessing.m and functions/), R statistics
 # (eeg/analysis/functions/), the behavioural analysis of the earlier paper on the larger cohort
-# (behav/analysis_master.Rmd, ref. 21), and the preregistration. The repository holds no data. Not in
-# it: a script for the behavioural results on this paper's 33 participants, for the confidence-history
-# model, or for Table 1 ("script shared but no data"), and no saved model outputs.
+# (behav/analysis_master.Rmd and behav/subscripts/, ref. 21), and the preregistration. The repository
+# holds no data. Not in it: a script for the behavioural results on this paper's 33 participants, for
+# the confidence-history model, or for Table 1 on those 33. The larger cohort's version of Table 1 is in
+# behav/subscripts/quest_analysis.R ("script shared but no data"). No saved model outputs either.
 #
 # The datasets, from their archive descriptions and the README of the code. ds004367 is the raw EEG
 # (the input of preprocessing.m), 40 subjects. ds004368 is the preprocessed EEG, 39 subjects; the code
@@ -61,9 +62,10 @@
 # - Step 1, electrodes. Per electrode and sample, amplitude ~ predictor * group + (1 | participant),
 #   raw predictor; F tests with Satterthwaite degrees of freedom and sum-to-zero contrasts (afex mixed,
 #   method "S", code); FDR at 0.05. OPEN, the family of the FDR: (F-a) the code, over samples within
-#   each electrode and effect (-0.2 to 1 s; -1 to 1 s for movement onset); (F-b) the Methods' window,
-#   over all electrodes and samples in 0 to 500 ms. OPEN, when an electrode "responded": (S-a) one
-#   significant sample or more in 0 to 500 ms; (S-b) a significant run longer than 50 ms there, the rule
+#   each electrode and effect (-0.2 to 1 s; -1 to 1 s for movement onset); (F-b) the Methods' window, 0
+#   to 500 ms, over all electrodes and samples; (F-c) the same window, over samples within each electrode
+#   (the Methods give the window and do not say whether electrodes are pooled). OPEN,
+#   when an electrode "responded": (S-a) one significant sample or more in 0 to 500 ms; (S-b) a significant run longer than 50 ms there, the rule
 #   the Methods give for the clusters. The code lists the electrodes by hand. OPEN, the region of
 #   interest ("central and fronto-central electrodes"): (I-a) C3, C1, Cz, C2, C4, FC3, FC1, FCz, FC2,
 #   FC4, F3, F1, Fz, F2, F4, as the paper's lists include F electrodes; (I-b) the C and FC ones only.
@@ -74,14 +76,18 @@
 # - Effect size. Mean over electrodes and trials per participant, over the peak sample plus or minus 25
 #   ms, then the difference of conditions, mean and SD over participants (code, load_analysis.R). The
 #   signs follow from the code: incorrect minus correct; "Very sure" minus "Unsure" confidence
-#   tertiles; short minus long movement-onset tertiles. Tertiles are within participant.
+#   tertiles; short minus long movement-onset tertiles. Figures 2 to 4 show the same directions. Tertiles
+#   are within participant (curate_data.R). Those of confidence are cut among trials of the same
+#   correctness with confidence of 50% or more; those of movement onset among all trials left after the
+#   amplitude exclusion, before changes of mind and confidence under 50% are removed.
 # - Step 3, Bayesian. brms, Gaussian, four chains of 2000 iterations with 1000 warmup, on the amplitude
 #   averaged over the cluster's window, one value per trial and electrode; treatment contrasts with
 #   incorrect and control as references (code), so a "main effect" is the effect in controls. Evidence
 #   ratio is the posterior odds of the stated direction; BF01 is the Savage-Dickey ratio of the point
 #   hypothesis "= 0" (brms hypothesis(), code). Thresholds, from the note to Table 1: above 3 is
 #   moderate evidence. The random seed is free (standard choice). In model (4) the code z-scores
-#   amplitude within participant, which the paper does not say; in model (5) it is in microvolts.
+#   amplitude within participant, over all channels, samples and trials, which the paper does not say;
+#   in model (5) it is in microvolts.
 # - Evidence ratios of 12000 and 16000 cannot come from the 4000 posterior draws the Methods describe, so
 #   more iterations were run for some models. Ratios are compared with the threshold, not with the
 #   printed value.
@@ -122,9 +128,11 @@ claims:
   - {quantity: "premorbid IQ, controls", value: 104.2, tolerance: 4.0}
   - {quantity: "premorbid IQ, SSD", value: 101.8, tolerance: 4.6}
   criterion: >-
-    A claim of absence. Two-sided t-test between the 19 controls and 14 SSD for each variable
-    (Table 1; the code for ref. 21 uses R's default Welch test, and the preregistration says Student,
-    so both are shown). Reproduced when none has p < 0.05, the preregistered threshold. Tolerances are
+    A claim of absence. Two-sided Welch t-test between the 19 controls and 14 SSD for each variable, R's
+    default, as in the code for the same table on the larger cohort (behav/subscripts/quest_analysis.R).
+    The p-values printed in Table 1 for depression and the BCIS composite fit Welch and not Student. The
+    preregistration says Student, which is shown as a variant. Reproduced when none has p < 0.05, the
+    preregistered threshold. Tolerances are
     the 95% CIs of Table 1. The code says the questionnaire data are not shared, and that age was not
     shared for ref. 21.
   datasets: [openneuro-ds004367, openneuro-ds004368]
@@ -166,7 +174,7 @@ claims:
   - {quantity: "BCIS self-reflectiveness, controls", value: 8.6, tolerance: 1.3}
   - {quantity: "BCIS self-reflectiveness, SSD", value: 16.0, tolerance: 2.4}
   criterion: >-
-    Two-sided t-tests as in table1-groups-matched. Reproduced when depression, composite and
+    Two-sided Welch t-tests as in table1-groups-matched. Reproduced when depression, composite and
     self-reflectiveness are higher in SSD at p < 0.05 and self-certainty is not different. Tolerances
     are the 95% CIs of Table 1.
   datasets: [openneuro-ds004367, openneuro-ds004368]
@@ -188,8 +196,8 @@ claims:
   - {quantity: "trials excluded, SSD", value: 15.3, tolerance: 5.2, unit: "%"}
   criterion: >-
     Per participant, the percentage of the 300 trials with movement onset under 100 ms or over 6 s; the
-    two groups compared by a two-sided t-test (Welch and Student shown). Needs every trial before
-    rejection. Reproduced when SSD is higher at p < 0.05 and both means are within tolerance. Movement
+    two groups compared by a two-sided t-test (Welch, R's default, as in the code; Student shown).
+    Needs every trial before rejection. Reproduced when SSD is higher at p < 0.05 and both means are within tolerance. Movement
     onset as the Methods define it, from mouse velocity; recreate_trigger.m rejects onsets of 0.1 s or
     less, and preprocessing.m applies the 6 s limit to the response time, not to the onset, so the late
     limit is shown for both.
@@ -478,6 +486,8 @@ claims:
     Discussion calls response time, or (R-b) the time of the click. The priors, which BF01 depends on, are
     not given and the script is not in the repository; the readings are normal (mean 0, SD 1), the width
     used in models (4) and (5), and SD 0.5 as a check. BF01 cannot be computed under brms's flat default.
+    The supplement's RT effect (-0.29 [-0.36, -0.23]) and RT by group interaction (0.11 [0.01, 0.21],
+    evidence ratio 28.8) are shown beside it and not judged here, as they restate the two fig1c claims.
     History needs the order of all trials, so trials rejected from the EEG files would be missing from it.
   datasets: [openneuro-ds004367, openneuro-ds004368]
 - id: correctness-electrodes
@@ -489,7 +499,7 @@ claims:
     post-movement window, and were thus selected for further analyses.
   criterion: >-
     Step 1 of the common EEG method (opening comment), amplitude ~ correctness * group + (1 |
-    participant), main effect of correctness. The FDR family (F-a, F-b), the rule for an electrode (S-a,
+    participant), main effect of correctness. The FDR family (F-a to F-c), the rule for an electrode (S-a,
     S-b) and the region of interest (I-a, I-b) are open and every combination is shown. Reproduced when,
     under one combination, the responsive electrodes of the region are exactly Cz, C1 and C2; partially
     reproduced when at least two of the three are found under one combination, whatever else is found.
@@ -543,7 +553,9 @@ claims:
     A claim of absence, judged on model (4) as in fig2-correctness-effect. Reproduced when BF01 for the
     correctness by group coefficient exceeds 3 (the threshold for evidence in the note to Table 1). BF01
     depends on the prior, which the Methods give (normal, mean -1, SD 1). Not reproduced when BF01 is 3 or
-    less. The estimate and the interaction F tests of model (1) after FDR are shown.
+    less. The estimate and the interaction F tests of model (1) after FDR are shown. Also shown, and not
+    judged, is the interaction at FCz and FC1, which the code lists as the electrodes of a correctness by
+    group interaction (load_analysis.R, electrodes_inter) and the paper does not report.
   datasets: [openneuro-ds004368]
 - id: fig2-no-group-effect
   statement: Amplitude in the correctness cluster does not differ between SSD and controls.
@@ -702,7 +714,9 @@ claims:
   - {quantity: "end of the significant period", value: 742, tolerance: 75, unit: ms}
   - {quantity: "time of the peak", value: 133, tolerance: 25, unit: ms}
   criterion: >-
-    Common EEG method on the ten electrodes, trials and baselines B-a and B-b as in onset-electrodes. Step
+    The direction (short less negative than long) is read from Figure 4 and the code (Short minus Long), as
+    the text prints only the size. Common EEG method on the ten electrodes, trials and baselines B-a and
+    B-b as in onset-electrodes. Step
     2, model (3), amplitude ~ z_onset * group + z_confidence + (1 | participant/electrode). Step 3, the
     evidence ratio for a negative slope of onset in model (5), with the priors of fig3-confidence-effect.
     What model (5) is fitted to is open for the movement-onset results. (Y-a) The code, one model on the
@@ -731,8 +745,10 @@ claims:
   depends_on: [fig4-onset-effect]
   criterion: >-
     The onset by group term of model (3), as in fig4-onset-effect, with the same readings of the baseline
-    and of model (5). Group effects are taken over 50 ms at the largest interaction F between -50 and 150
-    ms (code, load_analysis.R). Reproduced when, under one reading, a significant run longer than 50 ms
+    and of model (5). Group effects are taken over 50 ms at the largest interaction F. Where that peak is
+    sought is open. (P-a) Between -50 and 150 ms (code, load_analysis.R); (P-b) within the significant run
+    found, as the first arrow of Figure 4 is at about 160 ms, outside the code's range. Reproduced when,
+    under one reading, a significant run longer than 50 ms
     overlaps -39 to 289 ms, the effect is smaller in SSD, the evidence ratio for a positive onset by group
     coefficient exceeds 3, and the values are within tolerance; partially reproduced when the run, its
     direction and the evidence ratio hold but a value is outside.
@@ -798,8 +814,10 @@ claims:
     correct trials; EEGLAB newtimef with Morlet wavelets, 165 linear frequencies from 4 Hz (3 cycles) to 45
     Hz (16.875 cycles), epochs -500 to 1000 ms (supplement). From the code (time_freq_confidence.m),
     channel 30 of the montage, which is Cz in the channel list of preprocessing.m (the supplement names no
-    electrode), cycles [3 0.5], padratio 16, the default baseline, changes of mind before the response
-    removed, and trials at the median counted as high. Two-sample two-sided t-tests across participants at
+    electrode), cycles [3 0.5], padratio 16, the default baseline, and trials at the median counted as
+    high. Changes of mind of both kinds are removed before the split, as the Methods exclude them; the
+    code removes only those before the response and keeps confidence under 50%, which is the variant to
+    show. Two-sample two-sided t-tests across participants at
     each point and Benjamini-Hochberg FDR over the whole map. Reproduced when no point has an adjusted p
     under 0.05.
   datasets: [openneuro-ds004368]
@@ -820,7 +838,55 @@ claims:
   criterion: >-
     A claim of absence, with the method of figs2-timefreq-confidence-no-group-difference and the contrast
     of correct and incorrect trials. The code (time_freq_accuracy.m) uses all trials of the cleaned file,
-    with no exclusion of changes of mind; the supplement says "the same" analysis, so their exclusion is
-    the main result and the code's selection the variant. Reproduced when no point has an adjusted p under
-    0.05.
+    with no exclusion of changes of mind; the Methods exclude both kinds and the supplement says "the
+    same" analysis, so their exclusion is the main result and the code's selection the variant.
+    Reproduced when no point has an adjusted p under 0.05.
   datasets: [openneuro-ds004368]
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Checker. Three items are not found in the main text alone, the quotes of the two time-frequency claims
+    and the bound -0.09 of figs1-confidence-history. They are in the supplement PDF, and were confirmed by
+    reading it.
+  - Read against the main text, the supplement PDF, the image files of Figures 2 to 4 in the code
+    repository, and the code at commit 95875fb. Statements, quotes, statistics, expected values and
+    tolerances needed no correction.
+  - Opening comment, code read. It said no script for Table 1 exists. The larger cohort's version is in
+    behav/subscripts/quest_analysis.R; corrected.
+  - table1-groups-matched, table1-depression-insight, excluded-onsets-more-in-ssd. Welch and Student were
+    left side by side. quest_analysis.R uses R's default, Welch, and the printed p for depression (0.009)
+    and the BCIS composite (0.012) fit Welch and not Student (about 0.005 and 0.009 with 31 degrees of
+    freedom), so Welch is the test and Student a variant.
+  - Opening comment, FDR family, and correctness-electrodes. F-b was given as what the Methods say, but the
+    Methods give the 0 to 500 ms window and not whether electrodes are pooled. Added F-c, the same window
+    within each electrode.
+  - Opening comment, effect size. Added which trials the tertiles are cut from (curate_data.R), which
+    changes the "Very sure" minus "Unsure" and short minus long values.
+  - Opening comment, step 3. Added that the z-score of amplitude in model (4) runs over all channels,
+    samples and trials of a participant, as coded.
+  - fig2-no-blunted-ern. Added as shown, not judged, the correctness by group interaction at FCz and FC1,
+    which the code lists (load_analysis.R) and the paper does not report.
+  - fig4-onset-effect. Said that the direction comes from Figure 4 and the code, as the text prints only a
+    size.
+  - fig4-early-interaction. The code seeks the peak of the interaction between -50 and 150 ms, but the
+    first arrow of Figure 4 is at about 160 ms. Added the peak within the run found as a second reading.
+  - Not settled. That arrow does not fit the 133 ms the text gives for the peak of the main effect either.
+    fig4-onset-effect keeps the value of the text.
+  - figs1-confidence-history. The supplement's RT effect and RT by group interaction were not mentioned.
+    Added as shown, not judged, as they restate the fig1c claims.
+  - figs2-timefreq-confidence-no-group-difference, figs3-timefreq-correctness-no-group-difference. The first
+    followed the code, which keeps confidence under 50%, while the second followed the Methods, which
+    exclude it. Both now follow the Methods, with the code's selection as the variant.
+  - Not settled. The text says of the second interaction cluster that voltage increases more steeply with
+    movement onset time in SSD, while Figure 4 and the code have amplitude more negative for long onsets.
+    The claims follow the figure and the code.
+  - Not settled. The evidence ratios of the four fig4 claims are not under statistics, as the schema asks
+    for a p-value or an interval and the paper gives neither. They are in the quotes and criteria.
+  - Not settled. The Methods and the code differ on what model (5) was fitted to for the movement-onset
+    results. The priors of the confidence-history model and the trials behind the behavioural results are
+    in neither. The criteria name the readings.
+  - Not checked. What the opening comment says of the archive descriptions of ds004367 and ds004368, as the
+    datasets were not opened.
