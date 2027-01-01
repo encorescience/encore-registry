@@ -54,10 +54,15 @@ and the differences from the paper's method.
 
 Where the authors deposited the map a claim is about, that map decides the outcome, and a
 re-analysis from the raw BOLD is shown beside it. Agreement with a deposited map shows that the paper
-matches its own files. The notebook has a table of what the raw BOLD alone would give: it is weaker for
-the two cerebellar larynx representations and for the vowel count map. The attempt record, with the reasons and the
-differences from the paper's method, is
+matches its own files. The notebook has a table of what the raw BOLD alone would give: under the
+readings adopted, it is weaker for the two cerebellar larynx representations and for the vowel count map, and with
+the double gamma response also for the two vocalization regions (`fig2a-vocalization-two-regions`). The attempt
+record, with the reasons and the differences from the paper's method, is
 [`attempts/eichert-2020-01.yaml`](../../attempts/eichert-2020-01.yaml).
+
+Two outcomes depend on which subject is left out of the microstructure analysis. The files point to sub-16; the
+authors' code says 19. With sub-19 left out, `clean-no-interaction` would be reproduced and `lda-larynx-accuracy`
+would miss its tolerance.
 
 Checks made on the data: the clock of the events against the BOLD (they start at the 26th volume),
 sub-06's own block order, duplicate recordings by checksum (none), the direction of the field map,
@@ -66,5 +71,5 @@ the raw breathing recordings against the deposited traces, the registration of e
 the deposited maps, where a plain mean in each patch does not give the authors' values exactly and a
 Gaussian weighting comes closer.
 
-- `reproduce_eichert_2020.ipynb`: the analysis. It takes about 30 minutes, most of it streaming and modelling the 40 BOLD runs with four processes (about 9 GB of memory).
+- `reproduce_eichert_2020.ipynb`: the analysis. It takes about 30 minutes, most of it streaming and modelling the 40 BOLD runs with four processes (its first code cell prints their peak memory).
 - `larynx.py`: loading, motion correction, unwarping, registration, first-level and group models, surface measures and the mixed model. Other notebooks on this dataset can import it.

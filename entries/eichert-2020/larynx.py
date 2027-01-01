@@ -336,7 +336,7 @@ def _run(a):
     s,task,an,g=a; return s,task,process_run(s,task,an,g)
 def mni_grid(b): return apply(b.affine,np.argwhere(b.get_fdata()>0))
 def pool_all(subs,m,b,anatomy=None,workers=4,log=print):
-    """anatomy of every subject, then every run; four processes of about 2.2 GB each. Volumes are dropped once used."""
+    """anatomy of every subject, then every run; in four processes, whose peak memory the notebook prints. Volumes are dropped once used."""
     from concurrent.futures import ProcessPoolExecutor,as_completed
     import multiprocessing as mp
     t0=time.time(); files(); AN=dict(anatomy or {}); R={}
