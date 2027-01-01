@@ -46,12 +46,15 @@ four sound categories in six training blocks, 30 with an information-integration
 | In RB learners the representation peaks in the middle of training in right PreCG, right IPL/SPL, right ACC, right precuneus and right hippocampus and parahippocampus | Not reproduced |
 | In RB learners the neural representation of perceptual category distance increases over training in the SMA, right dorsal PreCG and right IPL | Not reproduced |
 
-"Assumption" marks an outcome that rests on a choice the paper leaves open. A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
+"Assumption" marks an outcome that rests on a choice the paper leaves open. For the growth of the correlation in II learners a change to
+reproduced is proposed and waits for a third round of verification. A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The behaviour gives the paper's accuracy statistics exactly. The activation maps agree in the main. Of the
 similarity analysis, the group difference in the left precentral and parietal cortex is found, and the changes over training
-mostly do not survive the cluster correction. The deposited maps use cluster extents that 23 to 80% of null datasets reach here.
+mostly do not survive the cluster correction. The deposited similarity maps use cluster extents that 23 to 80% of null datasets reach here in the
+tests of blocks, interaction and patterns, and 99% in the test of the group effect.
 Coverage of the group mask explains a few of the missing regions; in most the effect is weak.
+A wider mask, which fills missing participants with their group's mean, is shown as a variant; counting only those with data changes no outcome.
 The reasons and the differences from the paper's method are in
 [`attempts/feng-2021-01.yaml`](../../attempts/feng-2021-01.yaml).
 
