@@ -48,17 +48,19 @@ detected or discriminated faint gratings and rated their confidence.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the
 paper's method.
 
-The behaviour follows the paper closely. In the images, the effects of confidence in regions mostly hold, and the group maps follow the authors' maps,
-but the whole-brain clusters are smaller. The paper's models include physiological measures that are not in the dataset. With the columns the authors' own
+The behaviour follows the paper closely. In the images, the effects of confidence in regions mostly hold, and the group maps of four confidence contrasts follow the authors' maps
+(correlations of 0.60 to 0.85), but the whole-brain clusters are smaller. Two other maps of the authors do not match the contrast they are named for, the main effect of task (0.06) and
+global confidence (-0.04); the attempt record lists both as findings about the paper. The paper's models include physiological measures that are not in the dataset. With the columns the authors' own
 design files hold, two of the whole-brain outcomes (`rtpj-confidence-by-response` and `wholebrain-quadratic-detection-clusters`) would change from not reproduced to partially reproduced,
 so these failures may reflect missing data.
 
 Some outcomes lie near a threshold and would change under one or more of the variants: `rtpj-quadratic`, `prespecified-rois-no-quadratic`, `prespecified-rois-no-interaction-categorical`,
-`fpc-positive-quadratic`, `rba10-linear-by-task`, `quadratic-similar-for-yes-and-no` and `switch-against-repeat`. The notebook says which variants. `model-sdt` and `model-attention-monitoring` depend on the random seed.
+`fpc-positive-quadratic`, `rba10-linear-by-task`, `quadratic-similar-for-yes-and-no`, `metacognitive-efficiency-uncorrelated` and `switch-against-repeat`. The notebook says which variants.
+`prespecified-rois-no-quadratic` would be reproduced with slice timing first, which is the order the authors used although the Methods state the reverse. `model-sdt` and `model-attention-monitoring` depend on the random seed.
 The regions defined by clusters are the authors' own, cut from their group maps of the same participants, so tests in them are not independent of their selection.
 
 Checks made on the data: counts and ranges of the events; the clock of the events against the images, run by run; repeated runs; slice times; readout times; motion; the
-direction of the field-map correction in every participant; the normalized images; the settings, participants and runs in the authors' design files; and the 35 participants and their usable runs against the paper. The problems found are in the notebooks' `finding-` cells and in the attempt record,
+direction of the field-map correction in the 42 participants whose images are modelled; the normalized images; the settings, participants and runs in the authors' design files; and the 35 participants and their usable runs against the paper. The problems found are in the notebooks' `finding-` cells and in the attempt record,
 [`attempts/mazor-2020-01.yaml`](../../attempts/mazor-2020-01.yaml).
 
 - `behaviour_mazor_2020.ipynb`: data checks, exclusions, behaviour and the three simulated models. About twenty minutes.

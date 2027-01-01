@@ -92,8 +92,8 @@ def run_exclusions(t, per="task"):
     """M1 for each run, all rules but motion. `per` is reading (a) "task" or (b) "run" of O1.
 
     The bias rule is excludeSubjects.m's comparison, abs(rate - 0.5) > 0.3 with the rate of "anticlockwise" or "yes".
-    Two runs lie exactly on the limit, and there floating point decides: 0.8 is out and 0.2 is not. MP02332 run 4
-    (80% anticlockwise) is therefore dropped and MP02333 run 3 kept, which the paper's counts of usable runs, and the
+    Four runs lie exactly on the limit, and there floating point decides: 0.8 is out and 0.2 is not. Of the two in
+    participants who are kept, MP02332 run 4 (80% anticlockwise) is therefore dropped and MP02333 run 3 kept, which the paper's counts of usable runs, and the
     runs in the authors' design files, both need.
     """
     rows = []
@@ -118,7 +118,8 @@ def run_exclusions(t, per="task"):
 def subject_exclusions(t, per="task", last_run_only=False):
     """M1 for each participant, all rules but motion, over all of the participant's runs.
 
-    `last_run_only` gives the variant of O1: the 80% confidence rule on the last run, as excludeSubjects.m has it.
+    `last_run_only` gives the variant of O1: the 80% confidence rule on the last run, as excludeSubjects.m has it
+    in a block that is commented out there.
     """
     rows = []
     for s, g in t.groupby("subject"):
@@ -144,7 +145,7 @@ def subject_exclusions(t, per="task", last_run_only=False):
 def sample(t, motion=None, per="task", last_run_only=True, limit=4.0):
     """The participants kept and their usable runs under M1, {subject: [runs]}.
 
-    `last_run_only` is the 80% confidence rule as the paper's code applies it, which gives the paper's 35
+    `last_run_only` is the 80% confidence rule as the commented-out lines of the paper's code have it, which gives the paper's 35
     participants; False gives the rule as the Methods state it. `motion` is {(subject, run): mm}. sub-MP02340
     repeats the events of sub-MP02319 and has no images, so it is left out.
     """
