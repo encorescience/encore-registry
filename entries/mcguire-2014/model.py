@@ -3,7 +3,8 @@
 Letters M1 to M9 and O1 to O9 are those of the header of claims/mcguire-2014.yaml. A parameter with no other source
 named is from the criterion of the claim that uses it. Choices made here, none of them in the paper:
   - rows left out of the behavioural regression under O4a: those where trial t or trial t+1 is invalid, since the update
-    of row t ends at the prediction of trial t+1;
+    of row t ends at the prediction of trial t+1. The claims file says only 'invalid trials left out', so two other ways of
+    taking that are run as variants: 'p' drops the rows where trial t is invalid, and 'n' those where trial t+1 is;
   - RU of the first trial of a run is 0.5 under O1a (it is multiplied by 1 - CPP = 0 there);
   - the edge term is -sign(q) (q/150)^2, with q the position less 150, so that it is positive towards the centre;
   - the cluster-defining t is that of one-sided p = 0.001 (the usual randomise input), and the null is the largest mass
@@ -64,7 +65,7 @@ def add_model(d):
     d["err"] = (d.B < np.minimum(pB, pX) - 30) | (d.B > np.maximum(pB, pX) + 30)
     d["invalid"] = d.err | d.groupby(["sub", "run"], sort=False).err.shift(fill_value=False).astype(bool)
     nxt = d.groupby(["sub", "run"], sort=False).invalid.shift(-1)
-    d["skip_row"] = d.invalid | (nxt == True)
+    d["next_invalid"] = nxt == True; d["skip_row"] = d.invalid | d.next_invalid
     d["update"] = g.B.shift(-1) - d.B
     d["delta"] = d.X - d.B
     d["trial"] = g.cumcount(); d["n"] = g.B.transform("size")
@@ -77,7 +78,8 @@ BEH_READINGS = ["".join(o) for o in itertools.product("ab", repeat=4)]      # O1
 
 
 def rows(x, o4):
-    return x[x["update"].notna() & ~(x.skip_row if o4 == "a" else False)]
+    """O4: 'a' and 'b' of the claims file, with 'p' and 'n' (see the top of this file) as narrower ways to take 'a'."""
+    return x[x["update"].notna() & ~{"a": x.skip_row, "p": x.invalid, "n": x.next_invalid, "b": False}[o4]]
 
 
 def design(x, o):
@@ -180,11 +182,13 @@ def residual_reading(res, delta, o6):
 
 MAP_READINGS = list(itertools.product("ab", HRF, "abc", "ab"))                          # O1, O5, O6, O9
 RES_READINGS = list(itertools.product("ab", HRF, "abc", "ab", "ab", "ab"))              # the same, with O2 and O4
+ROW_VARIANTS = list(itertools.product("a", HRF, "abc", "a", "a", "pn"))                 # variants of O4a, not readings
 
 
 def first_level(x, motion, resid, Y):
     """Coefficient maps of M6 for every reading. resid: {(O1, O2, O4): residual aligned to x}; Y (904, voxels).
-    Returns CPP, RU and reward maps per MAP_READINGS (with O2a and O4a) and the residual map per RES_READINGS."""
+    Returns CPP, RU and reward maps per MAP_READINGS (with O2a and O4a) and the residual map per RES_READINGS, then
+    per ROW_VARIANTS."""
     f = First(x, motion); d = f.x
     cols, index = [], {}
     def col(key, v):
@@ -199,11 +203,11 @@ def first_level(x, motion, resid, Y):
                 col(("rew", h, o9), lambda: f.clean(f.reg(d.rew, h, o9), h)),
                 col(("res", o1, h, o6, o9, o2, o4),
                     lambda: f.clean(f.reg(residual_reading(resid[o1, o2, o4], d.delta, o6), h, o9), h))]
-    plan = {r: need(*r) for r in RES_READINGS}
+    every = RES_READINGS + ROW_VARIANTS; plan = {r: need(*r) for r in every}
     A = np.array(cols).T
     XY = A.T.astype(np.float32) @ Y; G = A.T @ A
-    main = np.empty((len(MAP_READINGS), 3, Y.shape[1]), np.float32); res = np.empty((len(RES_READINGS), Y.shape[1]), np.float32)
-    for i, r in enumerate(RES_READINGS):
+    main = np.empty((len(MAP_READINGS), 3, Y.shape[1]), np.float32); res = np.empty((len(every), Y.shape[1]), np.float32)
+    for i, r in enumerate(every):
         k = plan[r]; iG = np.linalg.inv(G[np.ix_(k, k)]).astype(np.float32)
         res[i] = iG[5] @ XY[k]
         if r[4:] == ("a", "a"):

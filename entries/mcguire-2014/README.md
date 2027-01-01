@@ -40,7 +40,7 @@ and task events of 32 participants in a predictive inference task.
 | Individual differences in the BOLD response to reward relate only marginally to reward effects in behaviour (r2 0.40, p 0.060), and no single region survives correction. | Reproduced |
 | Residual fluctuations in learning rate, not captured by the behavioural model, correlate with BOLD in two DMFC clusters, one superior and one rostral and inferior in the cingulate sulcus. | Partially reproduced |
 | The two residual-related DMFC clusters show no significant effects of CPP, RU or reward, even when tested as regions of interest. | Not reproduced |
-| Residual learning-rate effects are weakly present in the common regions; coefficients tend to be positive, and only the left parietal cluster is significant after correction. | Partially reproduced |
+| Residual learning-rate effects are weakly present in the common regions; coefficients tend to be positive, and only the left parietal cluster is significant after correction. | Reproduced |
 | Trial-wise BOLD of the inferior DMFC region, but not of the superior one, explains significant variance in updating beyond the behavioural model. | Partially reproduced |
 | The coefficient of trial-wise BOLD is greater than zero in the models of both DMFC regions, suggesting that either region could account for variability in behaviour. | Partially reproduced |
 | Trial-wise BOLD of the common regions also improves the behavioural model, in six of the seven regions. | Partially reproduced |
@@ -51,6 +51,11 @@ and task events of 32 participants in a predictive inference task.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
+Several outcomes lie near a threshold or rest on one choice: the reward effect in behaviour, the residual cluster
+in DMFC, the PPI by region, the residual effect in the common regions, and the absence in the individual
+differences for reward. The notebook's summary says what each depends on. The common regions are 6 mm spheres
+at the printed peaks, because the conjunction does not give the paper's clusters.
+
 Checks made on the data: counts of participants, runs and trials; age and sex against the paper; the
 noise label of each run against the spread of its outcomes; change points against changes of the
 state; repeated runs; image shapes and slice times; and the clock of the events against the images.
@@ -60,7 +65,7 @@ preprocessing steps are done with other software, listed in `prep.py`. The attem
 reasons and the differences from the paper's method, is
 [`attempts/mcguire-2014-01.yaml`](../../attempts/mcguire-2014-01.yaml).
 
-- `reproduce_mcguire_2014.ipynb`: the analysis. It takes about 25 minutes, most of it preprocessing
+- `reproduce_mcguire_2014.ipynb`: the analysis. It takes 25 to 50 minutes depending on the processor, most of it preprocessing
   the raw images, and about 12 GB of memory.
 - `prep.py`: reading the snapshot and preprocessing one participant in memory.
 - `model.py`: the normative model, the behavioural regression, the first-level designs and the

@@ -67,15 +67,23 @@ outcomes:
   measured: 0.021
   assumed: true
   notes: The median coefficient is 0.021 (paper 0.03), p = 6.1e-04, positive in 25 of 32 participants.
-    The 8 readings without invalid trials meet the criterion. The 8 that keep them give p between 0.0018
-    and 0.005, which would be a partial reproduction. Question for the authors, whether invalid trials
-    were left out of the behavioural regression.
+    The 8 readings that leave invalid trials out meet the criterion. They also drop the row before an
+    invalid trial, whose update is made by the invalid placement, and the outcome rests on that. When
+    only the rows of the invalid trials themselves are dropped, p is 0.0024 to 0.0057, and when every
+    trial is kept it is 0.0018 to 0.005. Either would be a partial reproduction. When only the rows that
+    end in an invalid trial are dropped, p is below 0.001 again. Question for the authors, whether invalid
+    trials were left out of the behavioural regression and, if so, whether the update that ends in an
+    invalid placement was left out too.
   deviations:
   - The edge term's equation is in an image that was not supplied (O2). Both readings are run, with the
     distance from the centre divided by 150.
   - Assumption (O4). Invalid trials are left out of the behavioural regression. The paper gives the rule
-    for the fMRI analysis only. Trials flagged because the bucket was not collected from the home position
-    cannot be found in the files, so only the placement rule is applied.
+    for the fMRI analysis only. A row is dropped when its trial or the next one is invalid, since the
+    update of a row is made by the placement on the next trial, and the paper calls an invalid placement
+    'an obvious response error' (fMRI analysis, paragraph 3). The claims file says only that invalid trials
+    are left out, so dropping the row before is this attempt's addition. The narrower rules are run as
+    variants. Trials flagged because the bucket was not collected from the home position cannot be found
+    in the files, so only the placement rule is applied.
   - The criterion asks for a match under one reading, and the readings do not all give it, so the outcome
     rests on the reading adopted.
 - claim: behavior-regression-fit
@@ -163,15 +171,20 @@ outcomes:
   measured: 0.653
   assumed: true
   notes: The coefficients correlate positively with r2 = 0.653 (p = 2.3e-08), against 0.64 in the paper.
-    The 8 readings without invalid trials are within tolerance (0.648 to 0.694). The 8 that keep them
-    give 0.712 to 0.741, above it. Question for the authors, whether invalid trials were left out of the
-    behavioural regression.
+    The 8 readings without invalid trials are within tolerance (0.648 to 0.694), and so are the two narrower
+    rules for leaving them out (0.637 to 0.697). The 8 readings that keep every trial give 0.712 to 0.741,
+    above it. Question for the authors, whether invalid trials were left out of the behavioural regression
+    and, if so, whether the update that ends in an invalid placement was left out too.
   deviations:
   - The edge term's equation is in an image that was not supplied (O2). Both readings are run, with the
     distance from the centre divided by 150.
   - Assumption (O4). Invalid trials are left out of the behavioural regression. The paper gives the rule
-    for the fMRI analysis only. Trials flagged because the bucket was not collected from the home position
-    cannot be found in the files, so only the placement rule is applied.
+    for the fMRI analysis only. A row is dropped when its trial or the next one is invalid, since the
+    update of a row is made by the placement on the next trial, and the paper calls an invalid placement
+    'an obvious response error' (fMRI analysis, paragraph 3). The claims file says only that invalid trials
+    are left out, so dropping the row before is this attempt's addition. The narrower rules are run as
+    variants. Trials flagged because the bucket was not collected from the home position cannot be found
+    in the files, so only the placement rule is applied.
   - The criterion asks for a match under one reading, and the readings do not all give it, so the outcome
     rests on the reading adopted.
 - claim: motor-amplitude-decoupled
@@ -188,9 +201,9 @@ outcomes:
   output: finding-home-position
   notes: The files do not record whether the bucket was collected from the home position, one of the two
     rules for an invalid trial. By the other rule alone (placement more than 30 units outside the allowed
-    range), 20 participants have no invalid trial, against 18 in the paper, and the highest rate is 7.5%
-    counting the next trial and 3.75% without it, against 10.2%. The missing rule can only add trials,
-    so these numbers do not contradict the paper.
+    range), 20 participants have no invalid trial, against 18 in the paper, and 12 have some, against
+    14. The highest rate is 7.5% counting the next trial and 3.75% without it, against 10.2%. The missing
+    rule can only add trials, so these numbers do not contradict the paper.
 - claim: hazard-rate-robust
   outcome: partially_reproduced
   notebook: reproduce_mcguire_2014.ipynb
@@ -222,8 +235,8 @@ outcomes:
     or double-gamma HRF. With BLOCK, the HRF adopted for the other imaging claims, every region but the
     left insula is found, which alone would be a partial reproduction. There the cluster at the left insula
     has 57 voxels and a corrected p of 0.057 (printed under fig5a-three-way-conjunction). Five seeds and
-    a two-sided cluster-defining threshold give the same outcome. Question for the authors, which HRF
-    was used.
+    a two-sided cluster-defining threshold give the same outcome. The table `One HRF for all maps` gives
+    the outcome of each map claim by HRF. Question for the authors, which HRF was used.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
@@ -251,7 +264,7 @@ outcomes:
   output: claim:fig3-reward-bold
   notes: Ventral striatum and parietal cortex are found in all 36 readings, DMFC and the bilateral insula
     in none. At the printed peaks the uncorrected t is 3.09 in DMFC, 3.83 in the right insula and 3.91
-    in the left, but the clusters there have 21 to 37 voxels and do not survive correction (p = 0.11 to
+    in the left, but the clusters there have 21 to 38 voxels and do not survive correction (p = 0.10 to
     0.24, printed under fig5a-three-way-conjunction). Five seeds agree.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
@@ -286,11 +299,11 @@ outcomes:
   output: claim:fig4b-ru-selective-positive
   assumed: true
   notes: At the base reading the parietal cluster, both cerebellar clusters, right anterior PFC and right
-    lateral occipital cortex are RU selective. 23 of 36 readings meet the criterion. In 11, all with the
-    double gamma, the parietal cluster is missing, which would be not reproduced, and in 2 anterior PFC
-    is. The other six positive clusters of Table 1 are not found at the base reading, left lateral occipital
-    cortex and left anterior PFC among them. Five seeds agree. Question for the authors, which HRF was
-    used.
+    lateral occipital cortex are RU selective. 23 of 36 readings meet the criterion, 10 of 12 with BLOCK,
+    12 of 12 with GAM and 1 of 12 with the double gamma. In the other 11 with the double gamma the parietal
+    cluster is missing, which would be not reproduced, and in 2 with BLOCK anterior PFC is. The other
+    six positive clusters of Table 1 are not found at the base reading, left lateral occipital cortex
+    and left anterior PFC among them. Five seeds agree. Question for the authors, which HRF was used.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
@@ -306,7 +319,7 @@ outcomes:
   notebook: reproduce_mcguire_2014.ipynb
   output: claim:fig4b-ru-selective-negative
   notes: vmPFC and both medial temporal clusters are found in all 36 readings. The posterior cingulate
-    cluster is found in none; at its printed peak the t of RU is -4.06, and the nearest surviving voxel
+    cluster is found in none; at its printed peak the t of RU is -4.07, and the nearest surviving voxel
     is 23 mm away. Five seeds agree.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
@@ -347,7 +360,7 @@ outcomes:
   notes: Only the two parietal regions survive in the three corrected maps, and the right insula as well
     in 8 of 36 readings. DMFC is found in none, and the criterion needs it for a partial reproduction.
     Without cluster correction all three effects are positive near every printed peak, with a smallest
-    t of 3.09 (right lateral PFC) to 4.68 (left parietal). In DMFC the clusters of RU and reward are too
+    t of 3.10 (right lateral PFC) to 4.69 (left parietal). In DMFC the clusters of RU and reward are too
     small (20 and 21 voxels, corrected p = 0.24). The overlap is therefore weaker here than in the paper,
     not absent. Five seeds and a two-sided cluster-defining threshold agree.
   deviations:
@@ -372,24 +385,26 @@ outcomes:
   output: claim:figs5-ppi-matched
   measured: 0.017
   assumed: true
-  notes: The contrast of matched and mismatched terms is 0.017 [0.007, 0.027] as a sum and 0.008 as a
-    mean, p = 0.0093, against 0.031 [0.001, 0.068], p = 0.002, in the paper. With z-scored amplitudes
-    it is 0.039 (p = 0.0026). All 8 readings in the spheres meet the criterion, and 4 of 8 in the overlap
-    variant; the other 4 use LSA and have p = 0.057 to 0.091. RU by aPFC is positive (p = 0.023), and
-    CPP by aPFC is negative but not significant (p = 0.21; p = 0.029 with z-scored amplitudes). The result
-    depends on the HRF. With GAM the contrast is significant (p = 0.0083), and with the double gamma it
-    is not (0.008, p = 0.071). The physiological regions are the same under five seeds. Question for the
-    authors, which single-trial estimator was used and whether the amplitudes of the target regions were
-    z-scored.
+  notes: The contrast of matched and mismatched terms is 0.017 [0.008, 0.027] as a sum and 0.008 as a
+    mean, p = 0.0099, against 0.031 [0.001, 0.068], p = 0.002, in the paper. It is thus about half the
+    printed size. With z-scored amplitudes it is 0.039 (p = 0.0026). All 8 readings in the 6 mm spheres
+    meet the criterion, the 4 with amplitudes as measured among them, and all 8 in 9 mm spheres do. In
+    the overlap variant 4 of 8 do; the other 4 use LSA and have p = 0.057 to 0.091. RU by aPFC is positive
+    (p = 0.023), and CPP by aPFC is negative but not significant (p = 0.22; p = 0.031 with z-scored amplitudes).
+    The result depends on the HRF. With GAM the contrast is significant (p = 0.0093), and with the double
+    gamma it is not (0.008, p = 0.074). The physiological regions are the same under five seeds. Question
+    for the authors, which single-trial estimator was used and whether the amplitudes of the target regions
+    were z-scored.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
     for MCFLIRT, boundary-based registration, 3dTshift and 3dDespike). randomise is replaced by an own
     sign-flipping cluster-mass test with 5000 flips.
-  - Assumption. The seven common regions are 33-voxel spheres at the peaks printed in Table 2, the sphere
-    size of the Figure 4 legend, because the conjunction computed here does not give the seven clusters.
-    Voxels within 15 mm of each peak at which all three effects have p < 0.01 are the variant; that set
-    is chosen on the same data, so it favours an effect of CPP, RU and reward.
+  - Assumption. The seven common regions are 6 mm spheres (30 to 33 voxels) at the peaks printed in Table
+    2, the sphere size of the Figure 4 legend, because the conjunction computed here does not give the
+    seven clusters. Spheres of 9 mm are a variant. Voxels within 15 mm of each peak at which all three
+    effects have p < 0.01 are the variant; that set is chosen on the same data, so it favours an effect
+    of CPP, RU and reward.
   - Assumption (O7). One GLM per trial (LSS), which the cited Mumford et al. (2012) recommend, is the
     base reading. One GLM with a regressor per trial (LSA) is run as well.
   - Assumption. Only the psychological and physiological terms are z-scored before the products, as the
@@ -404,20 +419,22 @@ outcomes:
   output: claim:figs5-ppi-other-ru-regions
   assumed: true
   notes: At the adopted reading the contrast is not significant with the parietal region (p = 0.26; paper
-    0.184) or with the cerebellum (p = 0.084; paper 0.067). The medians are 0.012 and 0.019. Both stay
-    above 0.05 in 12 of 16 readings. The right cerebellum alone is significant (p = 0.029), so the absence
-    is a narrow one. With LSS the other two HRFs agree (parietal p = 0.48 and 0.49, cerebellum 0.071 and
-    0.10, printed under figs5-ppi-matched), and with GAM and LSA the cerebellum is significant (p = 0.028).
-    The same question as for figs5-ppi-matched applies.
+    0.184) or with the cerebellum (p = 0.077; paper 0.067). The medians are 0.012 and 0.019. Both stay
+    above 0.05 in 7 of 8 readings in the 6 mm spheres, in all 8 in 9 mm spheres and in 5 of 8 in the overlap
+    variant. The right cerebellum alone is significant (p = 0.029), so the absence is a narrow one. With
+    LSS the other two HRFs agree (parietal p = 0.48 and 0.49, cerebellum 0.071 and 0.098, printed under
+    figs5-ppi-matched), and with GAM and LSA the cerebellum is significant (p = 0.028). The same question
+    as for figs5-ppi-matched applies.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
     for MCFLIRT, boundary-based registration, 3dTshift and 3dDespike). randomise is replaced by an own
     sign-flipping cluster-mass test with 5000 flips.
-  - Assumption. The seven common regions are 33-voxel spheres at the peaks printed in Table 2, the sphere
-    size of the Figure 4 legend, because the conjunction computed here does not give the seven clusters.
-    Voxels within 15 mm of each peak at which all three effects have p < 0.01 are the variant; that set
-    is chosen on the same data, so it favours an effect of CPP, RU and reward.
+  - Assumption. The seven common regions are 6 mm spheres (30 to 33 voxels) at the peaks printed in Table
+    2, the sphere size of the Figure 4 legend, because the conjunction computed here does not give the
+    seven clusters. Spheres of 9 mm are a variant. Voxels within 15 mm of each peak at which all three
+    effects have p < 0.01 are the variant; that set is chosen on the same data, so it favours an effect
+    of CPP, RU and reward.
   - Assumption (O7). One GLM per trial (LSS), which the cited Mumford et al. (2012) recommend, is the
     base reading. One GLM with a regressor per trial (LSA) is run as well.
   - Assumption. Only the psychological and physiological terms are z-scored before the products, as the
@@ -432,23 +449,26 @@ outcomes:
   notebook: reproduce_mcguire_2014.ipynb
   output: claim:figs5b-ppi-by-region
   assumed: true
-  notes: At the adopted reading four of seven regions have p < 0.05 (right parietal, DMFC, left insula
-    and right lateral PFC) and only the right parietal region survives correction (p = 0.0004). This is
-    fragile. Right lateral PFC is at p = 0.0498, and only 2 of the 16 readings meet the criterion; the
-    others mostly have too few regions below 0.05. The exceptions also differ from the paper's. DMFC is
-    significant here (p = 0.0099) and PCC is not (p = 0.14), as left parietal (p = 0.22) and right insula
-    (p = 0.21) are not. The right parietal region alone survives in all LSS readings but one. With GAM
-    or the double gamma at most three regions are below 0.05. The same question as for figs5-ppi-matched
-    applies.
+  notes: This holds by the count the criterion asks for, and not in the pattern the paper describes. At
+    the adopted reading four of seven regions have p < 0.05 (right parietal, DMFC, left insula and right
+    lateral PFC) and only the right parietal region survives correction (p = 0.0004). The fourth region,
+    right lateral PFC, is at p = 0.0498, and the other 7 readings in the 6 mm spheres fail, as do GAM
+    and the double gamma, with at most three regions below 0.05. The exceptions differ from the paper's.
+    DMFC is significant here (p = 0.0099; paper 0.197), and left parietal (p = 0.23) and right insula
+    (p = 0.21) are not, where the paper has them significant. PCC is not significant (p = 0.15), as in
+    the paper. In 9 mm spheres 1 of 8 readings meets the criterion, the one adopted here, and 4 are partial.
+    With the spheres moved by a tenth of a voxel the criterion is met in 6 of 7 positions (printed under
+    fig6b-residual-in-common-rois). The same question as for figs5-ppi-matched applies.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
     for MCFLIRT, boundary-based registration, 3dTshift and 3dDespike). randomise is replaced by an own
     sign-flipping cluster-mass test with 5000 flips.
-  - Assumption. The seven common regions are 33-voxel spheres at the peaks printed in Table 2, the sphere
-    size of the Figure 4 legend, because the conjunction computed here does not give the seven clusters.
-    Voxels within 15 mm of each peak at which all three effects have p < 0.01 are the variant; that set
-    is chosen on the same data, so it favours an effect of CPP, RU and reward.
+  - Assumption. The seven common regions are 6 mm spheres (30 to 33 voxels) at the peaks printed in Table
+    2, the sphere size of the Figure 4 legend, because the conjunction computed here does not give the
+    seven clusters. Spheres of 9 mm are a variant. Voxels within 15 mm of each peak at which all three
+    effects have p < 0.01 are the variant; that set is chosen on the same data, so it favours an effect
+    of CPP, RU and reward.
   - Assumption (O7). One GLM per trial (LSS), which the cited Mumford et al. (2012) recommend, is the
     base reading. One GLM with a regressor per trial (LSA) is run as well.
   - Assumption. Only the psychological and physiological terms are z-scored before the products, as the
@@ -463,21 +483,24 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_mcguire_2014.ipynb
   output: claim:fig5b-individual-differences-normative
-  measured: 0.265
+  measured: 0.266
   assumed: true
-  notes: The seven regions explain r2 = 0.265 of the variance (F = 1.24, p = 0.32), against 0.44 (F =
-    2.74, p < 0.030) in the paper. Over 144 readings r2 is 0.207 to 0.351 in the spheres and 0.278 to
-    0.371 in the overlap variant, and p is never below 0.094. Question for the authors, how the values
-    of a region were combined and which HRF was used.
+  notes: In 6 mm spheres at the printed peaks, which stand in for the paper's seven clusters, the regions
+    explain r2 = 0.266 of the variance (F = 1.24, p = 0.32), against 0.44 (F = 2.74, p < 0.030) in the
+    paper. Over 144 readings r2 is 0.207 to 0.352 there, 0.201 to 0.308 in 9 mm spheres and 0.278 to 0.371
+    in the overlap variant, and p is never below 0.094. This is a result about these regions. The clusters
+    of the paper, which the conjunction does not give here, were not tested. Question for the authors,
+    how the values of a region were combined and which HRF was used.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
     for MCFLIRT, boundary-based registration, 3dTshift and 3dDespike). randomise is replaced by an own
     sign-flipping cluster-mass test with 5000 flips.
-  - Assumption. The seven common regions are 33-voxel spheres at the peaks printed in Table 2, the sphere
-    size of the Figure 4 legend, because the conjunction computed here does not give the seven clusters.
-    Voxels within 15 mm of each peak at which all three effects have p < 0.01 are the variant; that set
-    is chosen on the same data, so it favours an effect of CPP, RU and reward.
+  - Assumption. The seven common regions are 6 mm spheres (30 to 33 voxels) at the peaks printed in Table
+    2, the sphere size of the Figure 4 legend, because the conjunction computed here does not give the
+    seven clusters. Spheres of 9 mm are a variant. Voxels within 15 mm of each peak at which all three
+    effects have p < 0.01 are the variant; that set is chosen on the same data, so it favours an effect
+    of CPP, RU and reward.
   - Assumption (O5). The paper says only 'an HRF'. AFNI's BLOCK shape is adopted, because with it the
     predicted CPP and RU time courses correlate at a median of 0.107, next to the printed 0.10, and the
     paper used AFNI. GAM and the double gamma are run as well.
@@ -487,19 +510,23 @@ outcomes:
   output: claim:fig5b-dmfc-correlation
   measured: 0.22
   assumed: true
-  notes: Six of seven correlations are positive, as in the paper, but DMFC has r = 0.220 (p = 0.23), against
-    0.47. Its highest value in any reading is 0.369 (p = 0.038), which does not reach 0.05/7. The 95%
-    interval of a true r of 0.47 with 32 participants is 0.15 to 0.70, so the two values are compatible.
-    The same question as for fig5b-individual-differences-normative applies.
+  notes: Six of seven correlations are positive, as in the paper, but DMFC has r = 0.220 (p = 0.23) in
+    the 6 mm sphere at its printed peak, against 0.47. It is 0.213 to 0.284 over the readings there and
+    0.247 to 0.298 in 9 mm spheres. Its highest value in any reading is 0.369 (p = 0.038), in the overlap
+    variant, which does not reach 0.05/7. The 95% interval of a true r of 0.47 with 32 participants is
+    0.15 to 0.70, so the two values are compatible. The DMFC cluster of the paper itself was not tested,
+    as the conjunction does not give it here. The same question as for fig5b-individual-differences-normative
+    applies.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
     for MCFLIRT, boundary-based registration, 3dTshift and 3dDespike). randomise is replaced by an own
     sign-flipping cluster-mass test with 5000 flips.
-  - Assumption. The seven common regions are 33-voxel spheres at the peaks printed in Table 2, the sphere
-    size of the Figure 4 legend, because the conjunction computed here does not give the seven clusters.
-    Voxels within 15 mm of each peak at which all three effects have p < 0.01 are the variant; that set
-    is chosen on the same data, so it favours an effect of CPP, RU and reward.
+  - Assumption. The seven common regions are 6 mm spheres (30 to 33 voxels) at the peaks printed in Table
+    2, the sphere size of the Figure 4 legend, because the conjunction computed here does not give the
+    seven clusters. Spheres of 9 mm are a variant. Voxels within 15 mm of each peak at which all three
+    effects have p < 0.01 are the variant; that set is chosen on the same data, so it favours an effect
+    of CPP, RU and reward.
   - Assumption (O5). The paper says only 'an HRF'. AFNI's BLOCK shape is adopted, because with it the
     predicted CPP and RU time courses correlate at a median of 0.107, next to the printed 0.10, and the
     paper used AFNI. GAM and the double gamma are run as well.
@@ -508,21 +535,26 @@ outcomes:
   notebook: reproduce_mcguire_2014.ipynb
   output: claim:fig5c-individual-differences-reward
   assumed: true
-  notes: At the reading adopted for the normative factors the F test gives r2 = 0.357, F = 1.91, p = 0.11,
-    against 0.40, 2.31 and 0.060, and no single correlation is significant at 0.05/7 (smallest p 0.035).
-    All seven correlations are positive. The absence depends on the HRF. With GAM or the double gamma
-    the F test is significant (p = 0.018 and 0.016), and it is above 0.05 in 72 of 288 readings in the
-    spheres and in none in the overlap variant. Question for the authors, which HRF was used, as the outcome
-    depends on it.
+  notes: No reading of fig5b-individual-differences-normative succeeds, so the adopted reading is the
+    base one. There the F test gives r2 = 0.357, F = 1.90, p = 0.11, against 0.40, 2.31 and 0.060, and
+    no single correlation is significant at 0.05/7 (smallest p 0.035). All seven correlations are positive.
+    The size of the relation agrees with the paper, and its absence is fragile. In the 6 mm spheres p
+    is above 0.05 in 72 of 288 readings, all with BLOCK. That is every BLOCK reading without invalid trials
+    (smallest p 0.077) and half of those with them. GAM and the double gamma are always significant (p
+    = 0.018 and 0.017 with the other details as adopted). In 9 mm spheres p is above 0.05 in 192 of 288
+    readings, and with the adopted details it is 0.34, 0.093 and 0.071 for the three HRFs. In the overlap
+    variant it is below 0.05 in all. Question for the authors, which HRF was used, as the outcome depends
+    on it.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
     for MCFLIRT, boundary-based registration, 3dTshift and 3dDespike). randomise is replaced by an own
     sign-flipping cluster-mass test with 5000 flips.
-  - Assumption. The seven common regions are 33-voxel spheres at the peaks printed in Table 2, the sphere
-    size of the Figure 4 legend, because the conjunction computed here does not give the seven clusters.
-    Voxels within 15 mm of each peak at which all three effects have p < 0.01 are the variant; that set
-    is chosen on the same data, so it favours an effect of CPP, RU and reward.
+  - Assumption. The seven common regions are 6 mm spheres (30 to 33 voxels) at the peaks printed in Table
+    2, the sphere size of the Figure 4 legend, because the conjunction computed here does not give the
+    seven clusters. Spheres of 9 mm are a variant. Voxels within 15 mm of each peak at which all three
+    effects have p < 0.01 are the variant; that set is chosen on the same data, so it favours an effect
+    of CPP, RU and reward.
   - Assumption (O5). The paper says only 'an HRF'. AFNI's BLOCK shape is adopted, because with it the
     predicted CPP and RU time courses correlate at a median of 0.107, next to the printed 0.10, and the
     paper used AFNI. GAM and the double gamma are run as well.
@@ -532,12 +564,16 @@ outcomes:
   output: claim:fig6a-residual-update-dmfc
   assumed: true
   notes: With the residual signed by the error and invalid trials left out, all 24 readings show a positive
-    superior DMFC cluster (80 voxels, peak t 5.45 at (6, 21, 63), corrected p = 0.032 at the base reading).
+    superior DMFC cluster (80 voxels, peak t 5.45 at (6, 21, 63), corrected p = 0.033 at the base reading).
     Its nearest voxel is 9 mm from the printed common DMFC peak. The rostral and inferior cluster is not
-    found; the highest t in the cingulate part of DMFC is 3.81 at (6, 42, 9). A second cluster, centred
+    found; the highest t in the cingulate part of DMFC is 3.80 at (6, 42, 9). A second cluster, centred
     in the posterior cingulate, reaches into the DMFC labels. The other 120 readings show nothing in DMFC.
-    Over five seeds the p of the superior cluster is 0.028 to 0.033. Question for the authors, how the
-    residual update entered the GLM (signed, by the sign of the error, or as a rate).
+    The cluster also rests on leaving out the updates that end in an invalid placement. When only the
+    rows of the invalid trials themselves are dropped, nothing survives in DMFC with any HRF (t = 3.10
+    at the same voxel with BLOCK), which would be not reproduced. When only the rows that end in an invalid
+    trial are dropped, the cluster is there with all three. Over five seeds the p of the superior cluster
+    is 0.027 to 0.033. Question for the authors, how the residual update entered the GLM (signed, by the
+    sign of the error, or as a rate), and whether updates that end in an invalid placement were left out.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
@@ -547,24 +583,32 @@ outcomes:
     positive value means more learning than predicted, as the Results describe it. The residual divided
     by the error and the signed residual are run as well.
   - Assumption (O4). Invalid trials are left out of the behavioural regression. The paper gives the rule
-    for the fMRI analysis only. Trials flagged because the bucket was not collected from the home position
-    cannot be found in the files, so only the placement rule is applied.
+    for the fMRI analysis only. A row is dropped when its trial or the next one is invalid, since the
+    update of a row is made by the placement on the next trial, and the paper calls an invalid placement
+    'an obvious response error' (fMRI analysis, paragraph 3). The claims file says only that invalid trials
+    are left out, so dropping the row before is this attempt's addition. The narrower rules are run as
+    variants. Trials flagged because the bucket was not collected from the home position cannot be found
+    in the files, so only the placement rule is applied.
   - Assumption (O5). The paper says only 'an HRF'. AFNI's BLOCK shape is adopted, because with it the
     predicted CPP and RU time courses correlate at a median of 0.107, next to the printed 0.10, and the
     paper used AFNI. GAM and the double gamma are run as well.
+  - The criterion asks for a match under one reading, and the readings do not all give it, so the outcome
+    rests on the reading adopted.
 - claim: fig6a-residual-clusters-not-model-factors
   outcome: not_reproduced
   notebook: reproduce_mcguire_2014.ipynb
   output: claim:fig6a-residual-clusters-not-model-factors
   assumed: true
-  notes: The superior cluster shows a positive effect of CPP (signed-rank p = 0.023, t-test p = 0.028),
-    so the absence does not hold on the test the criterion names. With Bonferroni correction for six tests
-    the p is 0.14, and this cluster alone would agree with the paper. It has no effect of RU (p = 0.72)
-    or reward (p = 0.89). The inferior cluster is not found here; a 15 mm sphere at the highest t in its
-    place has effects of RU (p = 0.0001) and reward (p = 0.0014), but it is not the paper's region and
-    does not decide the outcome. The residual map is the same under five seeds. With the other two HRFs
-    the effect of CPP in the superior cluster is there too (p = 0.021 and 0.015). Question for the authors,
-    which test was used on the two regions and whether it was corrected.
+  notes: The verdict rests on the superior cluster alone, the only one of the two that is found. It shows
+    a positive effect of CPP (signed-rank p = 0.023, t-test p = 0.028), so the absence does not hold on
+    the test the criterion names. This depends on leaving the test uncorrected, which the claims file
+    states as an assumption. With Bonferroni correction for six tests the p is 0.14, and the cluster would
+    agree with the paper. It has no effect of RU (p = 0.72) or reward (p = 0.89). The paper's inferior
+    cluster is not tested. The second region in the table is a 15 mm sphere at the highest t in its place,
+    not a cluster. It shares 290 of its 515 voxels with the corrected RU map, and its effects of RU and
+    reward say nothing about the paper's cluster. The residual map is the same under five seeds. With
+    the other two HRFs the effect of CPP in the superior cluster is there too (p = 0.021 and 0.015). Question
+    for the authors, which test was used on the two regions and whether it was corrected.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
@@ -572,58 +616,78 @@ outcomes:
     sign-flipping cluster-mass test with 5000 flips.
   - Assumption. The signed-rank test without correction, as the criterion says. The paper does not name
     the test.
-  - Assumption. The inferior cluster is replaced by a 15 mm sphere at the highest t of the residual effect
-    in the paracingulate and cingulate labels, as no such cluster survives.
+  - The inferior cluster is not found, so only the superior cluster is tested. A 15 mm sphere at the highest
+    t of the residual effect in the paracingulate and cingulate labels is shown beside it and does not
+    count.
   - Assumption (O6). The residual update is multiplied by the sign of the prediction error, so that a
     positive value means more learning than predicted, as the Results describe it. The residual divided
     by the error and the signed residual are run as well.
   - Assumption (O4). Invalid trials are left out of the behavioural regression. The paper gives the rule
-    for the fMRI analysis only. Trials flagged because the bucket was not collected from the home position
-    cannot be found in the files, so only the placement rule is applied.
+    for the fMRI analysis only. A row is dropped when its trial or the next one is invalid, since the
+    update of a row is made by the placement on the next trial, and the paper calls an invalid placement
+    'an obvious response error' (fMRI analysis, paragraph 3). The claims file says only that invalid trials
+    are left out, so dropping the row before is this attempt's addition. The narrower rules are run as
+    variants. Trials flagged because the bucket was not collected from the home position cannot be found
+    in the files, so only the placement rule is applied.
   - Assumption (O5). The paper says only 'an HRF'. AFNI's BLOCK shape is adopted, because with it the
     predicted CPP and RU time courses correlate at a median of 0.107, next to the printed 0.10, and the
     paper used AFNI. GAM and the double gamma are run as well.
 - claim: fig6b-residual-in-common-rois
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_mcguire_2014.ipynb
   output: claim:fig6b-residual-in-common-rois
   assumed: true
-  notes: Six of seven medians are positive, but no region survives correction; left parietal has p = 0.014
-    and PCC p = 0.015, against a threshold of 0.0071. In the overlap variant left parietal (p = 0.0039)
-    and PCC (p = 0.0061) both survive, which is also a partial reproduction. With the signed residual
-    the effects are mostly negative and none is significant. With GAM only PCC survives (p = 0.0069),
-    and with the double gamma left parietal and PCC do (p = 0.0036 and 0.0044). Question for the authors,
+  notes: This is decided at the threshold. In the 6 mm spheres six of seven medians are positive, and
+    by the t-test only left parietal survives correction (p = 0.0070 against 0.0071, corrected 0.049;
+    paper 0.030). By the signed-rank test no region does (left parietal p = 0.013, PCC p = 0.015), which
+    alone would be a partial reproduction. Moving the spheres by a tenth of a voxel gives p = 0.0065 to
+    0.0078 for left parietal, and 5 of 7 positions meet the criterion. In 9 mm spheres left parietal does
+    not survive (p = 0.0092 by the t-test, where PCC does, and 0.017 by the signed-rank test, where none
+    does). In the overlap variant left parietal (p = 0.0039) and PCC (p = 0.0061) both survive, which
+    is a partial reproduction. With the signed residual the effects are mostly negative and none is significant.
+    With the signed-rank test, GAM leaves only PCC (p = 0.0069), and the double gamma leaves left parietal
+    and PCC (p = 0.0029 and 0.0044). The run reviewed in round 1, with the same code on a processor of
+    another type, gave p = 0.0078 for left parietal and so a partial reproduction. Question for the authors,
     how the residual update entered the GLM and which test was used.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
     for MCFLIRT, boundary-based registration, 3dTshift and 3dDespike). randomise is replaced by an own
     sign-flipping cluster-mass test with 5000 flips.
-  - Assumption. The seven common regions are 33-voxel spheres at the peaks printed in Table 2, the sphere
-    size of the Figure 4 legend, because the conjunction computed here does not give the seven clusters.
-    Voxels within 15 mm of each peak at which all three effects have p < 0.01 are the variant; that set
-    is chosen on the same data, so it favours an effect of CPP, RU and reward.
+  - Assumption. The seven common regions are 6 mm spheres (30 to 33 voxels) at the peaks printed in Table
+    2, the sphere size of the Figure 4 legend, because the conjunction computed here does not give the
+    seven clusters. Spheres of 9 mm are a variant. Voxels within 15 mm of each peak at which all three
+    effects have p < 0.01 are the variant; that set is chosen on the same data, so it favours an effect
+    of CPP, RU and reward.
   - Assumption (O6). The residual update is multiplied by the sign of the prediction error, so that a
     positive value means more learning than predicted, as the Results describe it. The residual divided
     by the error and the signed residual are run as well.
   - Assumption (O5). The paper says only 'an HRF'. AFNI's BLOCK shape is adopted, because with it the
     predicted CPP and RU time courses correlate at a median of 0.107, next to the printed 0.10, and the
     paper used AFNI. GAM and the double gamma are run as well.
+  - The criterion asks for a match under one reading, and the readings do not all give it, so the outcome
+    rests on the reading adopted.
 - claim: fig6c-dmfc-bold-model-fit
   outcome: partially_reproduced
   notebook: reproduce_mcguire_2014.ipynb
   output: claim:fig6c-dmfc-bold-model-fit
   measured:
-  - 0.42
+  - 0.41
   - 0.04
   assumed: true
   notes: The pattern holds at the base reading. Amplitudes from the inferior region improve the model
-    (median z = 0.42, p = 0.036) and those from the superior one do not (0.04, p = 0.20). The medians
+    (median z = 0.41, p = 0.014) and those from the superior one do not (0.04, p = 0.20). The medians
     are outside the tolerance around 0.68 and 0.34. Three of six readings show this pattern. In the other
-    three the superior region is significant too. With GAM and the double gamma the inferior median is
-    0.69 to 0.75 (p < 0.012), near the printed 0.68, and the superior region is significant only with
-    the double gamma and LSA. Question for the authors, which single-trial estimator was used and how
-    inferior and superior peaks were told apart.
+    three the superior region is significant too. The inferior peak is sought in the cingulate labels
+    in front of and below the common DMFC peak, as the paper calls its cluster rostral and inferior. It
+    is less stable than in the paper, where the regions were identical in 30 of 32 iterations. Here the
+    left-out peaks fall at 7 places, 26 of 32 at two of them, (6, 42, 9) and (3, 33, 21), and no inferior
+    cluster survives in the group map. So this may not be the paper's region. In the whole of the cingulate
+    labels the peaks fall at 11 places, some of them not rostral, and the outcome is the same (inferior
+    p = 0.043). With GAM and the double gamma the inferior median is 0.69 to 0.75 (p < 0.035), near the
+    printed 0.68, and the superior region is significant only with the double gamma and LSA. Question
+    for the authors, which single-trial estimator was used and how inferior and superior peaks were told
+    apart.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
@@ -637,19 +701,22 @@ outcomes:
   - Assumption (O5). The paper says only 'an HRF'. AFNI's BLOCK shape is adopted, because with it the
     predicted CPP and RU time courses correlate at a median of 0.107, next to the printed 0.10, and the
     paper used AFNI. GAM and the double gamma are run as well.
-  - Inferior DMFC is taken as the paracingulate and anterior cingulate labels, superior DMFC as the other
-    medial frontal labels, to find the left-out peaks. The paper does not say how the two were told apart.
-    No inferior cluster survives in the group map.
+  - Inferior DMFC is taken as the paracingulate and anterior cingulate labels in front of y = 18 and below
+    z = 51, the printed common DMFC peak, to find the left-out peaks. The Results call the inferior cluster
+    'rostral/inferior and centered in the cingulate sulcus'. Superior DMFC is the other medial frontal
+    labels. The paper does not say how the two were told apart. The whole of the cingulate labels, used
+    in round 1, is a variant. No inferior cluster survives in the group map.
 - claim: fig6c-dmfc-bold-coefficients
   outcome: partially_reproduced
   notebook: reproduce_mcguire_2014.ipynb
   output: claim:fig6c-dmfc-bold-coefficients
   assumed: true
   notes: The coefficient of the superior region is positive (p = 0.036), that of the inferior one is not
-    significant (median 0.001, p = 0.25). One region is significant in three of six readings, both in
-    none. With the other two HRFs the inferior region is never significant either (p = 0.10 to 0.62, printed
-    under fig6c-dmfc-bold-model-fit). The medians are 0.001 and 0.003 for amplitudes in standard deviations.
-    The same question as for fig6c-dmfc-bold-model-fit applies.
+    significant (median 0.001, p = 0.26). One region is significant in three of six readings, both in
+    none. With the other two HRFs the inferior region is never significant either (p = 0.065 to 0.36,
+    printed under fig6c-dmfc-bold-model-fit). The medians are 0.001 and 0.003 for amplitudes in standard
+    deviations. The inferior region may not be the paper's, as said under fig6c-dmfc-bold-model-fit. The
+    same question as for fig6c-dmfc-bold-model-fit applies.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
@@ -669,20 +736,22 @@ outcomes:
   notebook: reproduce_mcguire_2014.ipynb
   output: claim:common-rois-bold-model-fit
   assumed: true
-  notes: All seven medians are positive and four regions have p < 0.05 (left parietal, both insulae and
-    right lateral PFC). Six medians are above 0.297 (0.33 less 10%); right parietal is at 0.015. The paper
-    has six significant regions, all but right lateral PFC. All four combinations of estimator and region
-    definition give a partial reproduction. With LSS the other two HRFs give five and four significant
-    regions, and with LSA two and four. Question for the authors, which single-trial estimator was used.
+  notes: In the 6 mm spheres all seven medians are positive and four regions have p < 0.05 (left parietal,
+    both insulae and right lateral PFC). Six medians are above 0.297 (0.33 less 10%); right parietal is
+    at 0.015. The paper has six significant regions, all but right lateral PFC. Both estimators give a
+    partial reproduction in the 6 mm spheres, in 9 mm spheres (five regions) and in the overlap variant
+    (four). With LSS the other two HRFs give four significant regions each, and with LSA two and three.
+    Question for the authors, which single-trial estimator was used.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
     for MCFLIRT, boundary-based registration, 3dTshift and 3dDespike). randomise is replaced by an own
     sign-flipping cluster-mass test with 5000 flips.
-  - Assumption. The seven common regions are 33-voxel spheres at the peaks printed in Table 2, the sphere
-    size of the Figure 4 legend, because the conjunction computed here does not give the seven clusters.
-    Voxels within 15 mm of each peak at which all three effects have p < 0.01 are the variant; that set
-    is chosen on the same data, so it favours an effect of CPP, RU and reward.
+  - Assumption. The seven common regions are 6 mm spheres (30 to 33 voxels) at the peaks printed in Table
+    2, the sphere size of the Figure 4 legend, because the conjunction computed here does not give the
+    seven clusters. Spheres of 9 mm are a variant. Voxels within 15 mm of each peak at which all three
+    effects have p < 0.01 are the variant; that set is chosen on the same data, so it favours an effect
+    of CPP, RU and reward.
   - Assumption (O7). One GLM per trial (LSS), which the cited Mumford et al. (2012) recommend, is the
     base reading. One GLM with a regressor per trial (LSA) is run as well.
   - Assumption (O5). The paper says only 'an HRF'. AFNI's BLOCK shape is adopted, because with it the
@@ -693,21 +762,23 @@ outcomes:
   notebook: reproduce_mcguire_2014.ipynb
   output: claim:common-rois-bold-coefficients
   assumed: true
-  notes: All seven medians are positive, and left parietal (p = 0.0021) and PCC (p = 0.0002) are significant,
-    as in the paper. Right parietal is not (p = 0.16). The other combinations of estimator and region
-    definition also give a partial reproduction; in the overlap variant with LSS right parietal is significant
-    (p = 0.048), with both insulae. With LSS the other two HRFs also give left parietal and PCC but not
-    right parietal. With the double gamma and LSA one median is negative. Question for the authors, which
-    single-trial estimator was used.
+  notes: In the 6 mm spheres all seven medians are positive, and left parietal (p = 0.0018) and PCC (p
+    = 0.0002) are significant, as in the paper. Right parietal is not (p = 0.16). In 9 mm spheres the
+    same two are significant and right parietal has p = 0.074. The other combinations of estimator and
+    region definition also give a partial reproduction; in the overlap variant with LSS right parietal
+    is significant (p = 0.0498), with both insulae. With LSS the other two HRFs also give left parietal
+    and PCC but not right parietal. With the double gamma and LSA one median is negative. Question for
+    the authors, which single-trial estimator was used.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
     for MCFLIRT, boundary-based registration, 3dTshift and 3dDespike). randomise is replaced by an own
     sign-flipping cluster-mass test with 5000 flips.
-  - Assumption. The seven common regions are 33-voxel spheres at the peaks printed in Table 2, the sphere
-    size of the Figure 4 legend, because the conjunction computed here does not give the seven clusters.
-    Voxels within 15 mm of each peak at which all three effects have p < 0.01 are the variant; that set
-    is chosen on the same data, so it favours an effect of CPP, RU and reward.
+  - Assumption. The seven common regions are 6 mm spheres (30 to 33 voxels) at the peaks printed in Table
+    2, the sphere size of the Figure 4 legend, because the conjunction computed here does not give the
+    seven clusters. Spheres of 9 mm are a variant. Voxels within 15 mm of each peak at which all three
+    effects have p < 0.01 are the variant; that set is chosen on the same data, so it favours an effect
+    of CPP, RU and reward.
   - Assumption (O7). One GLM per trial (LSS), which the cited Mumford et al. (2012) recommend, is the
     base reading. One GLM with a regressor per trial (LSA) is run as well.
   - Assumption (O5). The paper says only 'an HRF'. AFNI's BLOCK shape is adopted, because with it the
@@ -720,19 +791,21 @@ outcomes:
   assumed: true
   notes: Both terms are positive in all seven regions. At the base reading both have corrected p < 0.05
     in four regions and p < 0.01 in three. The learning-rate term fails in DMFC, and the error term in
-    right lateral PFC and PCC. All 24 readings in the spheres are partial. In the overlap variant, which
-    is selected on effects of CPP and RU in the same data, 2 of 24 readings meet the full criterion. Question
-    for the authors, whether the prediction error was the participant's or the model's, which HRF was
-    used and which test.
+    right lateral PFC and PCC. All 24 readings in the 6 mm spheres are partial. In 9 mm spheres 18 are,
+    and 6 with the double gamma have only three regions, which would be not reproduced. The overlap variant
+    is selected on effects of CPP and RU in the same data, so its 2 readings of 24 that meet the full
+    criterion are not used. Question for the authors, whether the prediction error was the participant's
+    or the model's, which HRF was used and which test.
   deviations:
   - The preprocessing follows the paper's steps with other software, because FSL and AFNI cannot be installed
     from PyPI into a locked environment. prep.py lists each substitution (ANTs SyN for FNIRT, own code
     for MCFLIRT, boundary-based registration, 3dTshift and 3dDespike). randomise is replaced by an own
     sign-flipping cluster-mass test with 5000 flips.
-  - Assumption. The seven common regions are 33-voxel spheres at the peaks printed in Table 2, the sphere
-    size of the Figure 4 legend, because the conjunction computed here does not give the seven clusters.
-    Voxels within 15 mm of each peak at which all three effects have p < 0.01 are the variant; that set
-    is chosen on the same data, so it favours an effect of CPP, RU and reward.
+  - Assumption. The seven common regions are 6 mm spheres (30 to 33 voxels) at the peaks printed in Table
+    2, the sphere size of the Figure 4 legend, because the conjunction computed here does not give the
+    seven clusters. Spheres of 9 mm are a variant. Voxels within 15 mm of each peak at which all three
+    effects have p < 0.01 are the variant; that set is chosen on the same data, so it favours an effect
+    of CPP, RU and reward.
   - Assumption (O5). The paper says only 'an HRF'. AFNI's BLOCK shape is adopted, because with it the
     predicted CPP and RU time courses correlate at a median of 0.107, next to the printed 0.10, and the
     paper used AFNI. GAM and the double gamma are run as well.
@@ -816,9 +889,11 @@ findings:
     or whether the matched and mismatched terms were summed or averaged. The printed contrast of 0.031
     depends on both.
 - kind: methods_unavailable
-  statement: The behavioural regression leaves open whether invalid trials were left out. The printed
-    p < 0.001 for reward and r2 of 0.64 between the CPP and RU coefficients come out only without them.
-    Were they left out?
+  statement: The behavioural regression leaves open whether invalid trials were left out, and whether
+    the update that ends in an invalid placement (that of the trial before) was. The printed r2 of 0.64
+    between the CPP and RU coefficients comes out only without invalid trials. The printed p < 0.001 for
+    reward, and the residual cluster in superior DMFC, come out only when the updates that end in an invalid
+    placement are left out too. Which trials were dropped?
 - kind: methods_unavailable
   statement: The Figure S1B legend names three terms of interest but not the other terms of the model.
     The printed values come out when the fixed rate, RU and reward terms are kept, and not when only the
@@ -828,3 +903,352 @@ findings:
     which test was used for the regions of Figure 6A and 6B, or how the inferior and superior DMFC peaks
     were told apart when one participant was left out. The text of the accepted manuscript also gives
     no coordinates for the two DMFC clusters.
+verifications:
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
+    modules and the claims file. The verifier did not re-run the notebook. It tested helper functions
+    on synthetic data, and checked the blocked claims against the archive's file list. It found no leakage
+    and no misreading in the claims file. Cell numbers in the reasons are those of the notebook it was
+    given. Its report is transcripts/mcguire-2014/verifier-1-report.md.
+  results:
+  - claim: fig2c-cpp-learning
+    agrees: true
+    outcome: reproduced
+    reason: Median 0.529, p = 5e-10; 16 of 16 readings pass (cell 14).
+    response: No change.
+  - claim: fig2c-ru-learning
+    agrees: true
+    outcome: reproduced
+    reason: Median 0.310, p = 1.5e-6; 16 of 16 readings (cell 16).
+    response: No change.
+  - claim: fig2c-fixed-learning-rate
+    agrees: true
+    outcome: reproduced
+    reason: Median 0.393, p = 1.5e-8; 16 of 16 readings (cell 18).
+    response: No change.
+  - claim: fig2c-reward-learning
+    agrees: true
+    outcome: reproduced
+    reason: Median 0.021, p = 6e-4. It passes in 8 of 16 readings; with invalid trials kept (O4b), p is
+      0.002 to 0.005, which is only partial (see B6). (Problem 6) O4a drops more trials than the invalid-trial
+      rule. It also removes trials whose next trial is invalid. This is stated and sensible, but it goes
+      beyond the claims file and was not compared with the plain rule. O4 changes the outcome for this
+      claim.
+    response: Rows are now dropped in three ways and compared, in a cell of their own. Under the plain
+      rule the reward p is 0.0024 to 0.0057, which would be a partial reproduction. When only the rows
+      that end in an invalid trial are dropped it is below 0.001. The difference is 42 rows whose update
+      is the response error itself. The rule is kept, as the paper calls that placement an obvious response
+      error, and the assumption, the result and the question to the authors now say that the outcome rests
+      on it. Outcome kept.
+  - claim: behavior-regression-fit
+    agrees: true
+    outcome: reproduced
+    reason: Median r2 is 0.967 to 0.969 in all readings (cell 22).
+    response: No change.
+  - claim: behavior-bias-and-edge
+    agrees: true
+    outcome: reproduced
+    reason: Intercept 0.305 (p = 0.005); edge term positive (p = 5e-8); 16 of 16 readings (cell 24).
+    response: No change.
+  - claim: behavior-variants-equivalent
+    agrees: true
+    outcome: reproduced
+    reason: All four coefficients are positive at p < 0.05 in all four fits, in every reading (cell 26).
+    response: No change.
+  - claim: figs1a-trialwise-learning-rate
+    agrees: true
+    outcome: reproduced
+    reason: Values are 0.519, 0.925, 0.485 and 0.398, p = 9e-10. All are within tolerance in 4 of 4 readings
+      (cell 28).
+    response: No change.
+  - claim: figs1a-learning-rate-decays
+    agrees: true
+    outcome: reproduced
+    reason: Median rho is -0.104 to -0.121, p < 1e-4, in 4 of 4 readings (cell 30).
+    response: No change.
+  - claim: figs1b-noise-sensitivity
+    agrees: true
+    outcome: reproduced
+    reason: Medians 0.455, 0.117 and -0.202, all p < 0.001, when the other terms are kept. The reduced
+      model fails in all 16 readings (cell 32).
+    response: No change.
+  - claim: behavior-cpp-ru-correlated
+    agrees: true
+    outcome: reproduced
+    reason: r2 is 0.648 to 0.694 under O4a. O4b gives 0.712 to 0.741, out of tolerance (cell 34, see B6).
+      (Problem 6) O4a drops more trials than the invalid-trial rule. It also removes trials whose next
+      trial is invalid. This is stated and sensible, but it goes beyond the claims file and was not compared
+      with the plain rule. O4 changes the outcome for this claim.
+    response: Rows are now dropped in three ways and compared, in a cell of their own. r2 is within tolerance
+      under the plain rule too (0.637 to 0.687), so the outcome does not depend on the added drop. Outcome
+      unchanged.
+  - claim: motor-amplitude-decoupled
+    agrees: true
+    outcome: reproduced
+    reason: Median r = 0.014 under both readings (cell 36).
+    response: No change.
+  - claim: invalid-trial-rates
+    agrees: true
+    outcome: blocked
+    reason: There is no home-position flag. The placement rule alone gives 20 participants with none and
+      a maximum of 7.5%. For this claim the placement rule gives lower bounds only, 12 participants affected
+      against the paper's 14, and a maximum of 7.5% against 10.2%. These are compatible with the paper
+      but cannot be judged by the criterion.
+    response: The notes now give the 12 participants affected, against 14. Outcome unchanged.
+  - claim: hazard-rate-robust
+    agrees: true
+    outcome: partially_reproduced
+    reason: Three of four medians pass. RU at H = 0.2 is 0.974, below the 0.975 cut, under both starts
+      (cell 38).
+    response: No change.
+  - claim: cpp-ru-bold-predictors-uncorrelated
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.107 with BLOCK and 0.082 with double gamma. GAM gives 0.022, out of tolerance (cell
+      47). (Problem 7) No single HRF supports all the map outcomes. The criteria allow a separate best
+      reading per claim. The write-up should still say so and give the counts.
+    response: The new table by HRF includes this claim. Outcome unchanged.
+  - claim: fig3-cpp-bold
+    agrees: true
+    outcome: reproduced
+    reason: All nine regions are found with GAM and DG (24 of 36 readings). BLOCK, the base reading, misses
+      the bilateral insula (cell 51). (Problem 7) No single HRF supports all the map outcomes. The criteria
+      allow a separate best reading per claim. The write-up should still say so and give the counts.
+    response: A table of the outcomes of every map claim by HRF is added, with the counts, and the summary
+      says that no one HRF gives every printed result. Outcome unchanged.
+  - claim: fig3-ru-bold
+    agrees: true
+    outcome: partially_reproduced
+    reason: At best seven of eight regions; the bilateral insula is never found, and DMFC in only 2 of
+      36 readings (cell 53).
+    response: No change.
+  - claim: fig3-reward-bold
+    agrees: true
+    outcome: partially_reproduced
+    reason: Ventral striatum and parietal cortex are found. DMFC and the insulae are not, in any of 36
+      readings (cell 55).
+    response: No change.
+  - claim: fig4a-cpp-selective-positive
+    agrees: true
+    outcome: reproduced
+    reason: Calcarine cortex and PCC are found in 36 of 36 readings (cell 57).
+    response: No change.
+  - claim: fig4a-cpp-selective-negative
+    agrees: true
+    outcome: reproduced
+    reason: Both lateral occipital clusters are found in 36 of 36 readings (cell 59).
+    response: No change.
+  - claim: fig4b-ru-selective-positive
+    agrees: true
+    outcome: reproduced
+    reason: 23 of 36 readings pass. With DG, 11 of 12 fail because the parietal cluster is missed (cell
+      61). (Problem 7) No single HRF supports all the map outcomes. The criteria allow a separate best
+      reading per claim. The write-up should still say so and give the counts.
+    response: The counts by HRF are now in the result and in the new table. Outcome unchanged.
+  - claim: fig4b-ru-selective-negative
+    agrees: true
+    outcome: partially_reproduced
+    reason: vmPFC and both MTL clusters are found; posterior cingulate never is (nearest voxel 23 mm,
+      cell 63).
+    response: No change.
+  - claim: fig4e-reward-selective
+    agrees: true
+    outcome: reproduced
+    reason: Both sides are found and there is no negative cluster, in 36 of 36 readings (cell 65).
+    response: No change.
+  - claim: fig4cd-timecourses
+    agrees: true
+    outcome: reproduced
+    reason: Peaks are at 5.0 s and 10.0 s with both sets of peaks (cell 67).
+    response: No change.
+  - claim: fig5a-three-way-conjunction
+    agrees: true
+    outcome: not_reproduced
+    reason: Only the two parietal regions are found, plus the right insula in 8 readings. DMFC never is,
+      and four regions including DMFC are needed (cell 69). (Problem 9) Replaced FSL and AFNI steps remain
+      a possible reason for the near misses in fig5a.
+    response: Preprocessing is not compared with FSL and AFNI, which cannot be installed here. fmap_corr,
+      shift_sd_vox and point_corr are now printed for every participant. The mean EPI matches the magnitude
+      image better with the sign used than without correction in 24 of 32 participants, and better than
+      with the other sign in 31. Outcome unchanged.
+  - claim: fig5a-negative-conjunction
+    agrees: true
+    outcome: reproduced
+    reason: At least one posterior insula cluster is matched in 36 of 36 readings (cell 71).
+    response: No change.
+  - claim: figs5-ppi-matched
+    agrees: true
+    outcome: reproduced
+    reason: Contrast 0.017, p = 0.009; all 8 sphere readings pass. The effect is about half the printed
+      one, and p = 0.07 with DG (cell 77). (Problem 1) The seven common regions are replaced by 6 mm spheres
+      at the printed Table 2 peaks. The substitution is stated and reasonable, but every region-level
+      claim rests on it. Negative results, above all the two fig5b claims, should be worded as applying
+      to these spheres. (Problem 8) Z-scoring the target amplitudes is not listed in the claims file.
+      The unscaled rows alone give the same outcomes. The matched contrast loses significance with DG.
+    response: The 9 mm spheres asked for under C are added as a variant to every analysis of the common
+      regions. All 8 readings meet the criterion there. The result now says that the 4 readings with amplitudes
+      as measured suffice and that the effect is about half the printed one. Outcome unchanged.
+  - claim: figs5-ppi-other-ru-regions
+    agrees: true
+    outcome: reproduced
+    reason: In the adopted reading, parietal p = 0.262 and cerebellum p = 0.084. The right cerebellum
+      alone is significant (p = 0.029, cell 79). (Problem 1) The seven common regions are replaced by
+      6 mm spheres at the printed Table 2 peaks. The substitution is stated and reasonable, but every
+      region-level claim rests on it. Negative results, above all the two fig5b claims, should be worded
+      as applying to these spheres.
+    response: The 9 mm spheres asked for under C are added as a variant to every analysis of the common
+      regions. Both contrasts stay above 0.05 in all 8 readings there. Outcome unchanged.
+  - claim: figs5b-ppi-by-region
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, by the letter only. Four regions have p < 0.05 and only right parietal survives
+      correction. This holds in 1 of 8 sphere readings (cell 81, see B2). (Problem 1) The seven common
+      regions are replaced by 6 mm spheres at the printed Table 2 peaks. The substitution is stated and
+      reasonable, but every region-level claim rests on it. Negative results, above all the two fig5b
+      claims, should be worded as applying to these spheres. (Problem 2) Passes on a knife edge. The fourth
+      region, right lateral PFC, has p = 0.0498. Seven of eight sphere readings and all four other-HRF
+      variants fail. The pattern contradicts the claim's statement. The criterion asks only for a count,
+      so "reproduced" must carry this caveat.
+    response: The result now opens by saying that the count holds and the paper's pattern does not, and
+      the summary lists it among the outcomes that could have gone the other way. The 9 mm spheres asked
+      for under C are added as a variant to every analysis of the common regions. 1 of 8 readings meets
+      the criterion there, the adopted one. A new cell moves the spheres by a tenth of a voxel, and the
+      criterion is met in 6 of 7 positions. Outcome kept, as the criterion asks for the count.
+  - claim: fig5b-individual-differences-normative
+    agrees: true
+    outcome: not_reproduced
+    reason: r2 is 0.21 to 0.35 and p is at least 0.12 over 144 readings. The overlap regions also fail
+      (cell 83). (Problem 1) The seven common regions are replaced by 6 mm spheres at the printed Table
+      2 peaks. The substitution is stated and reasonable, but every region-level claim rests on it. Negative
+      results, above all the two fig5b claims, should be worded as applying to these spheres.
+    response: The 9 mm spheres asked for under C are added as a variant to every analysis of the common
+      regions. r2 is 0.201 to 0.308 there and p is never below 0.20. The result now says that it is about
+      these spheres and that the paper's clusters were not tested. Outcome unchanged.
+  - claim: fig5b-dmfc-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: DMFC r is 0.21 to 0.28; the smallest p is 0.115 (cell 85). (Problem 1) The seven common regions
+      are replaced by 6 mm spheres at the printed Table 2 peaks. The substitution is stated and reasonable,
+      but every region-level claim rests on it. Negative results, above all the two fig5b claims, should
+      be worded as applying to these spheres.
+    response: The 9 mm spheres asked for under C are added as a variant to every analysis of the common
+      regions. DMFC r is 0.247 to 0.298 there. The result now says that it is about this sphere and that
+      the paper's cluster was not tested. Outcome unchanged.
+  - claim: fig5c-individual-differences-reward
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, fragile. In the adopted reading F test p = 0.113 and smallest correlation p =
+      0.035. Most other readings are significant (cell 87, see B3). (Problem 1) The seven common regions
+      are replaced by 6 mm spheres at the printed Table 2 peaks. The substitution is stated and reasonable,
+      but every region-level claim rests on it. Negative results, above all the two fig5b claims, should
+      be worded as applying to these spheres. (Problem 3) Depends on a fallback. No reading of fig5b succeeded,
+      so the "adopted" reading is just the base one. The effect size agrees while the "absence" does not
+      hold up.
+    response: The count by HRF is printed. All 72 readings above 0.05 use BLOCK, 36 apart from the reward
+      coding, which does not change p. The 9 mm spheres asked for under C are added as a variant to every
+      analysis of the common regions. p is above 0.05 in 192 of 288 readings there, and with the adopted
+      details it is 0.34, 0.093 and 0.071 for the three HRFs. The result now says that the adopted reading
+      is the base one for lack of a reading that succeeds, and that the absence is fragile. Outcome kept,
+      as the criterion fixes the reading.
+  - claim: fig6a-residual-update-dmfc
+    agrees: true
+    outcome: partially_reproduced
+    reason: One clear DMFC cluster, at (6, 21, 63), and no rostral, inferior one. It appears only with
+      O6a and O4a (cell 73). (Problem 6) O4a drops more trials than the invalid-trial rule. It also removes
+      trials whose next trial is invalid. This is stated and sensible, but it goes beyond the claims file
+      and was not compared with the plain rule. O4 changes the outcome for this claim.
+    response: Rows are now dropped in three ways and compared, in a cell of their own. Under the plain
+      rule nothing survives in DMFC with any HRF, which would be not reproduced. When only the rows that
+      end in an invalid trial are dropped, the cluster is there with all three. The notes, the result
+      and the question to the authors now say so. Outcome kept, as resting on the assumption.
+  - claim: fig6a-residual-clusters-not-model-factors
+    agrees: true
+    outcome: not_reproduced
+    reason: The one real cluster has a CPP effect at p = 0.023. The criterion fails on any significant
+      test (cell 89, see B4). (Problem 4) The second region in cell 89 is not a residual cluster. Its
+      RU and reward effects say nothing about the paper's second cluster. The verdict should rest on the
+      superior cluster alone. That cluster's CPP effect is p = 0.023 uncorrected and 0.137 after correction
+      for six tests. The outcome therefore depends on the uncorrected-test assumption in the claims file.
+    response: The verdict in the code now uses the superior cluster alone. The second region is relabelled
+      as not a cluster, and the result says that its effects do not bear on the paper's cluster and that
+      the outcome depends on the uncorrected test. Outcome unchanged.
+  - claim: fig6b-residual-in-common-rois
+    agrees: true
+    outcome: partially_reproduced
+    reason: Six of seven medians are positive, but no region survives. Left parietal is closest, p = 0.0078
+      by t-test against 0.0071 (cell 91). (Problem 1) The seven common regions are replaced by 6 mm spheres
+      at the printed Table 2 peaks. The substitution is stated and reasonable, but every region-level
+      claim rests on it. Negative results, above all the two fig5b claims, should be worded as applying
+      to these spheres.
+    response: Outcome changed from partially reproduced to reproduced, with no change in this analysis.
+      The run reviewed had left parietal at p = 0.0078 by the t-test. The new run, on a processor of another
+      type, gives 0.0070, below 0.05/7 = 0.0071, and the criterion is then met under one reading. Repeated
+      runs on one machine are identical for the four participants compared. A new cell moves the spheres
+      by a tenth of a voxel and gives p = 0.0065 to 0.0078, with the criterion met in 5 of 7 positions.
+      The outcome is the one the criterion gives on the run of record, and the result says that it is
+      decided at the threshold. The 9 mm spheres asked for under C are added as a variant to every analysis
+      of the common regions. Left parietal does not survive there (p = 0.0092).
+  - claim: fig6c-dmfc-bold-model-fit
+    agrees: true
+    outcome: partially_reproduced
+    reason: Inferior p = 0.036 and superior p = 0.197 show the pattern. Medians 0.42 and 0.04 are out
+      of tolerance (cell 93, see B5). (Problem 5) The inferior DMFC region is unstable. Left-out peaks
+      fall at 11 locations, from y = -12 to y = 42. The paper reports identical regions in 30 of 32 iterations.
+      Some participants' spheres are neither rostral nor inferior. The two fig6c outcomes do not test
+      the same region as the paper.
+    response: The inferior peak is now sought in the cingulate labels in front of and below the printed
+      common DMFC peak, as the paper calls its cluster rostral and inferior. All peaks are then rostral
+      and inferior and fall at 7 places, 26 of 32 at two of them. The pattern is the same (inferior p
+      = 0.014, superior 0.20). The round-1 search is kept as a variant. The result says that this may
+      still not be the paper's region. Outcome unchanged.
+  - claim: fig6c-dmfc-bold-coefficients
+    agrees: true
+    outcome: partially_reproduced
+    reason: Superior p = 0.036; inferior p = 0.25 (cell 95). (Problem 5) The inferior DMFC region is unstable.
+      Left-out peaks fall at 11 locations, from y = -12 to y = 42. The paper reports identical regions
+      in 30 of 32 iterations. Some participants' spheres are neither rostral nor inferior. The two fig6c
+      outcomes do not test the same region as the paper.
+    response: The inferior peak is sought as now described under fig6c-dmfc-bold-model-fit. The inferior
+      coefficient stays not significant (p = 0.26). Outcome unchanged.
+  - claim: common-rois-bold-model-fit
+    agrees: true
+    outcome: partially_reproduced
+    reason: All medians are positive and four regions have p < 0.05, for both LSS and LSA. Right parietal
+      does not (cell 97). (Problem 1) The seven common regions are replaced by 6 mm spheres at the printed
+      Table 2 peaks. The substitution is stated and reasonable, but every region-level claim rests on
+      it. Negative results, above all the two fig5b claims, should be worded as applying to these spheres.
+    response: The 9 mm spheres asked for under C are added as a variant to every analysis of the common
+      regions. Five regions are significant there with either estimator. Outcome unchanged.
+  - claim: common-rois-bold-coefficients
+    agrees: true
+    outcome: partially_reproduced
+    reason: All medians are positive. Left parietal and PCC are significant; right parietal is not (p
+      = 0.16, cell 99). (Problem 1) The seven common regions are replaced by 6 mm spheres at the printed
+      Table 2 peaks. The substitution is stated and reasonable, but every region-level claim rests on
+      it. Negative results, above all the two fig5b claims, should be worded as applying to these spheres.
+    response: The 9 mm spheres asked for under C are added as a variant to every analysis of the common
+      regions. Left parietal and PCC are again significant with LSS, and right parietal has p = 0.074.
+      Outcome unchanged.
+  - claim: figs4-common-rois-beyond-error-size
+    agrees: true
+    outcome: partially_reproduced
+    reason: All 14 medians are positive. Four to six regions pass at corrected p < 0.05, never all seven
+      at 0.01 (cell 101). (Problem 1) The seven common regions are replaced by 6 mm spheres at the printed
+      Table 2 peaks. The substitution is stated and reasonable, but every region-level claim rests on
+      it. Negative results, above all the two fig5b claims, should be worded as applying to these spheres.
+    response: The 9 mm spheres asked for under C are added as a variant to every analysis of the common
+      regions. 18 of 24 readings are partial there and 6, with the double gamma, have only three regions.
+      (The report says of Problem 1 that the two reproduced rows of the overlap set must not be used.
+      They are not, and the notebook and notes now say so.) Outcome unchanged.
+  - claim: figs3-followup-behavior
+    agrees: true
+    outcome: blocked
+    reason: No follow-up session is in the archive. No part of the two follow-up claims can be tested.
+    response: No change.
+  - claim: figs4-saccades-track-error-size
+    agrees: true
+    outcome: blocked
+    reason: No eye-tracking files are in the archive. No part of the two follow-up claims can be tested.
+    response: No change.
