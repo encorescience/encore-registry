@@ -39,18 +39,24 @@ measures, visual sleep scores and drug recordings are not in it.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The four spectral outcomes on Figures 2E and 4 rest on assumptions, as the paper does not give the
-EEG channel, the band limits or a readable form of its spectral-slope step. Figure 4C is reproduced on the
-anterior M2 channel the lab scored from, and Figure 4A on the spectra stored in the files.
+The four spectral outcomes, on Figures 2E and 4, rest on assumptions. The paper does not give the EEG channel, the band limits, a
+readable form of its spectral-slope step, or the exact normalization. The main analysis follows the claims file. The notebook also
+applies each criterion to 64 combinations of channel, slope step, baseline and scale, and no combination reproduces more
+than two of the four claims. Figure 4C is reproduced on both anterior M2 channels tried: the one the lab scored from, and the one in
+the public analysis code of one of the paper's first authors ([melissafasol/GRIN2B](https://github.com/melissafasol/GRIN2B)), which the
+paper does not link.
 
-The SWD event times of GRIN2B-424 run on another clock than its EEG and are multiplied by 1.024. With
-the times as stored, Figure 2B would be reproduced, and REM bout duration and the NREM bouts would be
-partially reproduced.
+The SWD event times of GRIN2B-424 run on another clock than its EEG and are multiplied by 1.02396, after which no offset is left. With
+the times as stored, Figure 2B would be reproduced, and REM bout duration and the NREM bouts would be partially reproduced.
+
+The Figure S5B test covers the Het value only, as one WT has such SWDs, and it was not blind: the claims file's rule was corrected after an
+earlier rule had failed on the data.
 
 Checks made on the data: counts of animals by genotype and sex, sampling rate and units, start of the
 days, coverage of the epochs, duration column of the events, the clocks of the sleep scores and of the
 SWD events against the EEG, recordings deposited twice, the stored hourly counts and SWD flags against
-the events, and the lab's SWD detector rerun on six animals.
+the events, the lab's SWD detector rerun on six animals, lost samples on each channel used, and the ANOVA, Tukey and rank-sum
+functions against other implementations.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/hristova-2025-02.yaml`](../../attempts/hristova-2025-02.yaml).

@@ -15,6 +15,8 @@ Supplementary Methods, section "Absence seizure detection and sleep-wake scoring
   and the bands are the claims file's. SM prints the limit as "3000 mV"; the recording range is 13 mV, so uV is meant.
 - Lost samples are bridged by a straight line before filtering, as the lab's scorer does (rat.patchsgn in
   Sleep_autoscore_Beta.R of AUTOMATIC-SLEEP-SCORER, commit 95b25fb), and every epoch that holds one is dropped (claims).
+- "SM" does not name the channel of the spectra; the Results say "one representative channel". The claims file takes
+  S1_Tr_R. The first author's public code for the paper (CODE_BANDS below) plots channel 2, M2_anterior_R, a variant here.
 - The filter is run forwards and backwards, a standard choice: it only sets the phase and the slope outside the bands.
 """
 
@@ -40,9 +42,15 @@ EPOCH_S, N_EPOCHS, DAY_S = 5, 17280, 86400
 RATE, EPOCH_SAMPLES = 250.4, 1252
 LOST = 32767                                        # raw value of a lost sample (description of the series)
 BANDS = {"delta": (1, 4), "theta": (4, 8), "sigma": (10, 15), "beta": (15, 30), "gamma": (30, 48)}
+# The bands, and the limits of the spectral-slope step, in the public analysis code of one of the paper's first authors
+# (github.com/melissafasol/GRIN2B at commit fc5313c, notebooks/wake_power_barplots.ipynb and scripts/power.py). The paper
+# does not link that code, so it gives variants here and not the main analysis.
+CODE_BANDS = {"delta": (1, 5), "theta": (5, 10), "sigma": (10, 16), "beta": (16, 30), "gamma": (30, 48)}
+SLOPE_MIN, OFFSET_MAX = -5, 500                     # also the numbers in the SM
 # The SWD event times of GRIN2B-424 run on another clock than its traces and sleep states: they must be multiplied by
-# 1.024 to fall on the SWDs of its own raw EEG. The value is measured in the notebook (cell finding-event-clock-424).
-EVENT_CLOCK = {"424": 1.024}
+# 1.02396 to fall on the SWDs of its own raw EEG. The value is measured in the notebook (cell finding-event-clock-424),
+# with no constant offset left.
+EVENT_CLOCK = {"424": 1.02396}
 WINDOWS = (b"baseline_window_1", b"baseline_window_2")
 
 
@@ -103,6 +111,8 @@ def load_tables(files, workers=8):
     with ProcessPoolExecutor(workers) as pool:
         out = list(pool.map(_load_tables, files.url.items()))
     for d in out:
+        if d["genotype"] not in ("WT", "LE-Grin2bem1Mcwi"):
+            raise ValueError(f"unknown genotype {d['genotype']} in {d['animal']}")
         d["het"] = d["genotype"] != "WT"
         d["stored"] = d["sleep"]["sleep_score"].reshape(2, N_EPOCHS)
         d["swd_stored"] = swd_events(d)
@@ -142,11 +152,13 @@ def swd_epoch_mask(d, rule="overlap"):
     return m
 
 
-def event_power(events, power, scale=1.0, shift=0.0):
-    """Mean of a 0.2-s power trace inside the SWD events, with the event times scaled and shifted (s)."""
-    c = np.r_[0, np.cumsum(power, dtype=float)]
-    a = np.clip(np.round((events * scale + shift) * 5).astype(int), 0, len(power))
-    return (c[a[:, 1]] - c[a[:, 0]]).sum() / max(1, (a[:, 1] - a[:, 0]).sum())
+def event_power(events, power, scales=1.0, shifts=0.0):
+    """Mean of a 0.2-s power trace inside the SWD events, with the event times scaled and then shifted (s), for every pair
+    of a scale and a shift. The power is integrated between the exact event limits."""
+    c, edge = np.r_[0, np.cumsum(power, dtype=float)], np.arange(len(power) + 1) / 5
+    out = np.array([[np.diff(np.interp(events * a + b, edge, c)).sum() for b in np.atleast_1d(shifts)] for a in np.atleast_1d(scales)])
+    out = out / (5 * np.atleast_1d(scales)[:, None] * max(1e-9, np.diff(events).sum()))
+    return float(out[0, 0]) if np.ndim(scales) == np.ndim(shifts) == 0 else out
 
 
 def log_power(power):
@@ -209,21 +221,24 @@ def hourly_minutes(data, code, rule="overlap"):
 
 
 def swd_context(data):
-    """One row per SWD: the stored state of the epoch before the one that holds its start, whether any of the six
-    epochs before is NREM, and whether they hold a wake epoch followed directly by a NREM epoch. The days are
-    consecutive, so epochs before ZT 0 of BL2 come from BL1."""
+    """One row per SWD: the stored state of the epoch before the one that holds its start, whether that epoch is itself an
+    SWD epoch, the state of the last epoch before it that is not, whether any of the six epochs before is NREM, and
+    whether they hold a wake epoch followed directly by a NREM epoch. The days are consecutive, so epochs before ZT 0 of
+    BL2 come from BL1."""
     rows = []
     for d in data:
-        s = d["stored"].ravel()
+        s, swd = d["stored"].ravel(), swd_epoch_mask(d).ravel()
+        free = np.flatnonzero(~swd)
         for day, events in enumerate(d["swd"]):
             for start in events[:, 0]:
                 i = day * N_EPOCHS + int(start // EPOCH_S)
                 if i == 0:
                     continue                         # no epoch before it (counted by the notebook)
                 six = s[max(0, i - 6):i]
-                rows.append((d["animal"], d["het"], day, s[i - 1], (six == NREM).any(),
+                last = free[max(0, np.searchsorted(free, i) - 1)]
+                rows.append((d["animal"], d["het"], day, s[i - 1], swd[i - 1], s[last], (six == NREM).any(),
                              ((six[:-1] == WAKE) & (six[1:] == NREM)).any()))
-    t = pd.DataFrame(rows, columns=["animal", "het", "day", "before", "nrem_in_six", "transition"])
+    t = pd.DataFrame(rows, columns=["animal", "het", "day", "before", "after_swd", "before_swds", "nrem_in_six", "transition"])
     t["before_six"] = np.where(t.nrem_in_six, NREM, t.before)
     return t
 
@@ -262,18 +277,37 @@ def split_plot(y, het):
 
 
 def two_way(long, value, a, b):
-    """Type II two-way ANOVA with interaction, and Tukey's HSD over the a-by-b groups, read for the pairs of a within
-    each level of b."""
+    """Type II two-way ANOVA with interaction, and the Tukey-Kramer p of the pairs of `a` within each level of `b`, over
+    all a-by-b groups. Written out here, as statsmodels integrates all 45 pairs (the notebook compares the two)."""
+    y = long[value].to_numpy(float)
+    la, lb = (pd.Categorical(long[k].astype(str)) for k in (a, b))
+    da, db = (np.eye(len(c.categories))[c.codes] for c in (la, lb))
+    cells = (da[:, :, None] * db[:, None, :]).reshape(len(y), -1)
+
+    def rss(x):
+        return ((y - x @ np.linalg.lstsq(x, y, rcond=None)[0]) ** 2).sum()
+    full, both, ka, kb = rss(cells), rss(np.c_[da, db]), da.shape[1], db.shape[1]
+    df = len(y) - ka * kb
+    mse, out = full / df, {}
+    for name, ss, k in ((a, rss(db) - both, ka - 1), (b, rss(da) - both, kb - 1), ("interaction", both - full, (ka - 1) * (kb - 1))):
+        out[name] = ss / k / mse, stats.f.sf(ss / k / mse, k, df)
+    n = cells.sum(0).reshape(ka, kb)
+    mean = (cells.T @ y).reshape(ka, kb) / n
+    q = np.abs(mean[0] - mean[1]) / np.sqrt(mse / 2 * (1 / n[0] + 1 / n[1]))
+    return out, {k: float(p) for k, p in zip(lb.categories, stats.studentized_range.sf(q, ka * kb, df).clip(0, 1))}
+
+
+def two_way_statsmodels(long, value, a, b):
+    """The same from statsmodels, for comparison."""
     import statsmodels.api as sm
     import statsmodels.formula.api as smf
     from statsmodels.stats.multicomp import pairwise_tukeyhsd
-    t = long[[value, a, b]].rename(columns={value: "y", a: "a", b: "b"})
-    t["a"] = t["a"].astype(str)
+    t = pd.DataFrame({"y": long[value], "a": long[a].astype(str), "b": long[b].astype(str)})
     table = sm.stats.anova_lm(smf.ols("y ~ C(a) * C(b)", t).fit(), typ=2)
     hsd = pairwise_tukeyhsd(t.y.to_numpy(), (t.a + "|" + t.b).to_numpy())
     pairs = {}
     for (i, j), p in zip(zip(*np.triu_indices(len(hsd.groupsunique), 1)), hsd.pvalues):
-        (a1, b1), (a2, b2) = (str(hsd.groupsunique[q]).split("|") for q in (i, j))
+        (_, b1), (_, b2) = (str(hsd.groupsunique[q]).split("|") for q in (i, j))
         if b1 == b2:
             pairs[b1] = float(p)
     names = {"C(a)": a, "C(b)": b, "C(a):C(b)": "interaction"}
@@ -291,15 +325,20 @@ def _bridge(x, lost):
 
 def epoch_spectra(task):
     """Stream the two baseline days of one animal and return, per channel asked for, the Welch spectrum (uV^2/Hz, 0-48
-    Hz) of each 5-s epoch, which epochs are usable, and the 5-20 Hz power in 0.2-s bins of the first channel. Epochs
-    lie on the scoring grid. Chunks are read one at a time and only the channels needed are kept."""
+    Hz) of each 5-s epoch, which epochs are usable, the slope and offset of a line through its power as the first author's
+    code fits them (one 5-s Hann segment, 0-125 Hz), and the 5-20 Hz power in 0.2-s bins of the first channel. Epochs lie
+    on the scoring grid. Chunks are read one at a time and only the channels needed are kept. Lost samples are located on
+    the first channel; 'lost_elsewhere' counts, per channel, the samples lost there and not on the first."""
     animal, url, windows, channels = task
     freq = np.fft.rfftfreq(501, 1 / RATE)
     keep = freq <= 48
     band = signal.butter(3, [0.2, 100], "bandpass", fs=RATE, output="sos")
     fast = signal.butter(3, [5, 20], "bandpass", fs=RATE, output="sos")
     out = dict(animal=animal, freq=freq[keep], psd={c: [] for c in channels}, ok={c: [] for c in channels},
-               lost=[], too_high={c: [] for c in channels}, power=[], chunk_start=None)
+               lost=[], too_high={c: [] for c in channels}, line={c: [] for c in channels}, power=[],
+               lost_elsewhere={c: 0 for c in channels})
+    f626 = np.arange(626) * RATE / EPOCH_SAMPLES
+    f626_c = f626 - f626.mean()
     with open_nwb(url) as f:
         data = f["acquisition/EEGElectricalSeries/data"]
         scale, step = data.attrs["conversion"] * 1e6, data.chunks[0]
@@ -315,6 +354,7 @@ def epoch_spectra(task):
             lost_epoch = lost.reshape(N_EPOCHS, -1).mean(1)
             out["lost"].append(lost_epoch)
             for j, c in enumerate(channels):
+                out["lost_elsewhere"][c] += int(((raw[:, j] == LOST) != lost).sum())
                 x = _bridge(raw[:, j].astype(np.float64), lost) * scale
                 x -= x.mean()
                 if j == 0:
@@ -324,26 +364,33 @@ def epoch_spectra(task):
                     del p
                 x = signal.sosfiltfilt(band, x).reshape(N_EPOCHS, EPOCH_SAMPLES)
                 high = np.abs(x).max(1) > 3000
-                spec = np.empty((N_EPOCHS, keep.sum()), np.float32)
+                spec, line = np.empty((N_EPOCHS, keep.sum()), np.float32), np.empty((N_EPOCHS, 2), np.float32)
                 for a in range(0, N_EPOCHS, 2880):
                     spec[a:a + 2880] = signal.welch(x[a:a + 2880], RATE, "hann", 501, 250)[1][:, keep]
+                    whole = signal.welch(x[a:a + 2880], RATE, "hann", EPOCH_SAMPLES)[1][:, :626]
+                    slope = whole @ f626_c / (f626_c @ f626_c)
+                    line[a:a + 2880] = np.c_[slope, whole.mean(1) - slope * f626.mean()]
+                out["line"][c].append(line)
                 out["psd"][c].append(spec)
                 out["too_high"][c].append(high)
                 out["ok"][c].append((lost_epoch == 0) & ~high)
                 del x
-    for k in ("psd", "ok", "too_high"):
+    for k in ("psd", "ok", "too_high", "line"):
         out[k] = {c: np.stack(v) for c, v in out[k].items()}
     out["lost"], out["power"] = np.stack(out["lost"]), np.stack(out["power"])
     return out
 
 
 def all_epoch_spectra(data, workers=3):
-    """epoch_spectra for every animal: channel S1_Tr_R (index 0), and the channel the lab's sleep scorer used."""
+    """epoch_spectra for every animal: channel S1_Tr_R (index 0), the channel the lab's sleep scorer used, and, where that
+    is another one, M2_anterior_R (index 2), the channel of the figures in the first author's code. Each animal gets
+    'scorer', the index of the scorer's channel on each day (375 and 404 were scored on a different one each day)."""
     tasks = []
     for d in data:
         names = d["electrodes"]["channel_name"].tolist()
-        used = {names.index(c) for c in d["epochs"]["sleep_scoring_eeg_channel"]}
-        tasks.append((d["animal"], d["url"], d["windows"], [names.index(b"S1_Tr_R")] + sorted(used)))
+        d["scorer"] = [names.index(c) for c in d["epochs"]["sleep_scoring_eeg_channel"]]
+        tasks.append((d["animal"], d["url"], d["windows"],
+                      [names.index(b"S1_Tr_R")] + sorted({*d["scorer"], names.index(b"M2_anterior_R")})))
     with ProcessPoolExecutor(workers) as pool:
         return {r["animal"]: r for r in pool.map(epoch_spectra, tasks)}
 
@@ -361,23 +408,65 @@ def window_mask(d, zts=(0, 4, 8, 12, 16, 20)):
 
 
 def state_spectra(spec, d, channel, where=None, rule="overlap", extra=None):
-    """Spectra of one animal by state, from the usable epochs (inside `where`): absolute (uV^2/Hz) and divided by the
-    mean spectrum over wake, NREM and REM epochs. A value is the mean of the two days' means. Also the epochs used."""
-    s, ok = states(d, rule), spec["ok"][channel]
-    if where is not None:
-        ok = ok & where
-    if extra is not None:
-        ok = ok & extra
-    psd = spec["psd"][channel]
-    base = psd[ok & (s != SWD)].mean(0, dtype=np.float64)
-    absolute, count = {}, {}
-    for name, code in {**STATES, "SWD": SWD}.items():
-        k = ok & (s == code)
-        count[name] = int(k.sum())
-        days = [psd[i][k[i]].mean(0, dtype=np.float64) for i in (0, 1) if k[i].any()]
-        if days:
-            absolute[name] = np.mean(days, 0)
-    return absolute, {n: v / base for n, v in absolute.items()}, count
+    """Spectra of one animal by state (uV^2/Hz), from the usable epochs (inside `where`), as the mean of the two days'
+    means; the mean spectrum over all its wake, NREM and REM epochs; and the number of epochs used. `channel` is one
+    channel, or one per day."""
+    s, pair = states(d, rule), [channel, channel] if np.ndim(channel) == 0 else channel
+    days, total, n, count = {k: [] for k in (*STATES, "SWD")}, 0.0, 0, dict.fromkeys((*STATES, "SWD"), 0)
+    for day, c in enumerate(pair):
+        ok, psd = spec["ok"][c][day], spec["psd"][c][day]
+        for mask in (where, extra):
+            ok = ok if mask is None else ok & mask[day]
+        for name, code in {**STATES, "SWD": SWD}.items():
+            k = ok & (s[day] == code)
+            if k.any():
+                mean = psd[k].mean(0, dtype=np.float64)
+                days[name].append(mean)
+                count[name] += int(k.sum())
+                if name != "SWD":
+                    total, n = total + mean * k.sum(), n + int(k.sum())
+    return {name: np.mean(v, 0) for name, v in days.items() if v}, total / max(n, 1), count
+
+
+def normalize(absolute, pooled, freq, baseline="epochs"):
+    """The spectra of one animal divided by its baseline. The SM normalize "to the average spectral power across REM,
+    NREM, and wake for each animal", which allows several: the mean spectrum over all wake, NREM and REM epochs ('epochs',
+    the claims file's), the mean of the three states' mean spectra ('states'), or that mean averaged over 1-48 Hz to one
+    number ('scalar'). 'none' leaves the power in uV^2/Hz, as the first author's code does."""
+    if baseline == "epochs":
+        base = pooled
+    elif baseline == "none":
+        base = 1.0
+    else:
+        if not all(s in absolute for s in STATES):
+            return {}
+        base = np.mean([absolute[s] for s in STATES], 0)
+        if baseline == "scalar":
+            base = base[(freq >= 1) & (freq < 48)].mean()
+    return {name: v / base for name, v in absolute.items()}
+
+
+def slope_rule(spec, channel, reading):
+    """Epochs kept by the SM's step "Epochs that were outside of the visually selected threshold of -5 log10(mV2)/Hz for
+    the spectral slope and 500 mV for the spectral offset were removed", the slope being "calculated between 1-48 Hz using
+    the NumPy polyfit function". An epoch goes when its slope is below -5 or its offset above 500, as in the first author's
+    code (scripts/power.py). Readings: 'linear', a line through the power (uV^2/Hz) at 1-48 Hz; 'code', the same over 0-125
+    Hz on one 5-s segment, as that code does; 'log-log', log10 power against log10 frequency, the offset being the fitted
+    power at 1 Hz; 'log-log slope', its slope alone."""
+    pair, out = [channel, channel] if np.ndim(channel) == 0 else channel, []
+    f = spec["freq"][(spec["freq"] >= 1) & (spec["freq"] <= 48)]
+    x = np.log10(f) if reading.startswith("log") else f
+    for day, c in enumerate(pair):
+        if reading == "code":
+            slope, offset = spec["line"][c][day].T
+        else:
+            p = spec["psd"][c][day][:, (spec["freq"] >= 1) & (spec["freq"] <= 48)]
+            y = np.log10(p + 1e-12) if reading.startswith("log") else p
+            slope = y @ (x - x.mean()) / ((x - x.mean()) ** 2).sum()
+            offset = y.mean(1) - slope * x.mean()
+            offset = {"linear": offset, "log-log": 10.0 ** offset, "log-log slope": np.zeros_like(offset)}[reading]
+        out.append((slope >= SLOPE_MIN) & (offset <= OFFSET_MAX))
+    return np.stack(out)
 
 
 def stored_spectra(d, state):

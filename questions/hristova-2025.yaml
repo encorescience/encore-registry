@@ -1,0 +1,67 @@
+# Questions from attempt hristova-2025-02 (author revision after verifier round 1, 2027-01-01) about
+# the claims file claims/hristova-2025.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: dandi:001888
+paper: doi:10.1111/epi.18606
+questions:
+- claim: fig4c-wake-power
+  asked: 2027-01-01
+  question: The opening comment says the spectra follow the Supplementary Methods on the SWD-detection
+    channel (S1_Tr_R, AP -3.0, ML 2.8). Does the paper say that the spectra of Figures 2D, 2E and 4 come
+    from that channel? The Supplementary Methods give that electrode for SWD detection only. If the paper
+    does not name the channel, should the claims file say that it is open and list the readings the
+    text allows? The same question applies to fig2d-swd-spectrum-peak, fig2e-swd-delta-power,
+    fig4a-rem-spectrum and fig4b-nrem-beta.
+  passage: Results, the paragraph on Figure 4, "We calculated the average EEG spectral power from one
+    representative channel across all animals and epochs of each brain state." Supplementary Methods,
+    Absence seizure detection and sleep-wake scoring, "We applied an automated SWD seizure detection
+    algorithm to voltage traces from the EEG grid electrode lead overlaid approximately on primary somatosensory
+    cortex (right hemisphere, AP -3.0 mm and ML 2.8 mm from bregma)".
+  why: The outcome depends on the channel. On S1_Tr_R wake power is not lower in Het (p = .45, not
+    reproduced). On the channel the files name for the sleep scores (p = .009) and on M2_anterior_R
+    (p = .010) it is lower, and the claim would be reproduced. Figure 4B would change from not
+    reproduced to partially reproduced on both.
+- claim: fig4a-rem-spectrum
+  asked: 2027-01-01
+  question: The opening comment lists the steps by which the spectra are made and omits the removal of
+    epochs by spectral slope and offset. Should the claims file include this step, and with which
+    readings? The cited method (reference 7 of the Supplementary Methods, Fasol et al. 2023) is described
+    in its abstract as a regression of the logarithmic power spectra.
+  passage: Supplementary Methods, Absence seizure detection and sleep-wake scoring, "The spectral slope, a
+    regression-based fitting measurement which describes the rate of change of the EEG power spectra,
+    was calculated between 1-48 Hz using the NumPy polyfit function. Epochs that were outside of the
+    visually selected threshold of -5 log10(mV2)/Hz for the spectral slope and 500 mV for the spectral
+    offset were removed from further analyses."
+  why: Without the step REM power differs between genotypes (not reproduced). On S1_Tr_R it still does
+    under every reading tried. On the scorer's channel a line through the power (p = .29) or a log-log line
+    (p = .32) leaves no significant difference, and the claim would be reproduced. Some outcomes of
+    Figures 2E, 4B and 4C change between not and partially reproduced.
+- claim: fig4b-nrem-beta
+  asked: 2027-01-01
+  question: The opening comment divides each epoch by the animal's mean spectrum over all wake, NREM and
+    REM epochs, frequency by frequency. Does the paper's sentence also allow the mean of the three states' mean
+    spectra, or one number per animal averaged over frequencies? If so, should the claims file list these
+    readings?
+  passage: Supplementary Methods, Absence seizure detection and sleep-wake scoring, "Spectral power for
+    each epoch was baseline-corrected by normalizing to the average spectral power across REM, NREM, and
+    wake for each animal." Legend of Figure 4, "frequency F = 4037.23, df = 4".
+  why: With the claims file's form beta is not higher in Het (not reproduced). With the mean of the three
+    states it is higher without a significant interaction (partially reproduced). The paper's F of the
+    frequency band in NREM sleep is 4037 and the claims file's form gives 53, as it puts every band near
+    1. One number per animal with log10 power gives 1275 on S1_Tr_R and 6010 on M2_anterior_R, without the slope step.
+- claim: fig2b-swd-hourly
+  asked: 2027-01-01
+  question: The opening comment leaves GRIN2B-132 out of genotype comparisons, because it had no genotype, and describes
+    17 rats with two WT. The version tested holds 24 rats, 15 Grin2b+/- and 9 WT, and gives 132 as a male
+    WT. The paper compares 15 with 9. Should the rule to leave 132 out be dropped, and the comment be brought in line
+    with the paper's group sizes?
+  passage: Legend of Figure 2, "(n +/+ = 9, n +/- = 15)".
+  why: The attempt keeps 132 as a WT, and hour of day has p = .048 (partially reproduced). Without 132 it
+    has p = .17, and the claim would be reproduced. Of the other sleep and SWD outcomes tested without 132, none changes.
+- claim: figs8-swd-sex
+  asked: 2027-01-01
+  question: The criterion says that the paper's two-way ANOVA with interaction cannot be fitted, as both WT are
+    female. The paper has WT of both sexes. Should the criterion use the paper's model?
+  passage: Legend of Supplementary Figure 8, "(male n+/+ = 3, female n+/+ = 6, male n+/- = 8, female n+/- = 7)".
+  why: It does not change the outcome here. The sex terms have p = .57, .97 and .98 without the
+    interaction and .58, .97 and .98 with it.
