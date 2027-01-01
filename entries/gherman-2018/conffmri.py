@@ -58,21 +58,34 @@ def _ants(im, data=None):
     return ants.from_numpy(d, origin=list(flip @ a[:3, 3]), spacing=list(sp), direction=flip @ a[:3, :3] / sp)
 
 
-def register(files, s, t1name, tmpl, tmask, seed=1):
+def prepare(files, s, t1name):
+    """The inputs of `register`, which no seed changes: the T1 at 2 mm with its bias field corrected, and each run's mean volume."""
+    import ants
+    t1 = ants.resample_image(_ants(nifti(files.url[t1name])), (2, 2, 2), False, 0)
+    t1 = ants.n4_bias_field_correction(t1, shrink_factor=3, convergence={"iters": [30, 20, 10], "tol": 1e-6})
+    means = {}
+    for run in RUNS:
+        v, shape, affine = bold(files, s, run)
+        means[run] = nib.Nifti1Image(v.mean(0).reshape(shape, order="F"), affine)
+        del v
+    return t1, means
+
+
+def register(files, s, t1name, tmpl, tmask, seed=1, prep=None):
     """Maps from each run's voxels to the 2 mm MNI grid.
 
     T1 (at 2 mm) to MNI: affine and symmetric normalisation of the whole head (ANTs, in place of FNIRT); brain mask from
     the template; each run's mean volume to the T1 brain: rigid, mutual information (in place of boundary-based
     registration). Returns per run a sparse matrix (MNI brain voxels x run voxels, trilinear), the run's mask, and checks:
-    correlations with the template, and the T1 and mean BOLD volume at the MNI brain voxels (t1, epi).
+    correlations with the template, the T1 and mean BOLD volume at the MNI brain voxels (t1, epi), and the mean BOLD volume on
+    the whole MNI grid, not cut to the template's brain (whole).
+    The seed is a standard choice, 1; registration_seeds.ipynb repeats the analysis with two more (seed plus 1000 and 2000).
     The seed is set in ants.config: the functions of antspyx take a random_seed argument and ignore it. With one thread and
     this seed the maps repeat exactly on one machine.
     """
     import ants
     ants.config._random_seed = seed
-    t1 = _ants(nifti(files.url[t1name]))
-    t1 = ants.resample_image(t1, (2, 2, 2), False, 0)
-    t1 = ants.n4_bias_field_correction(t1, shrink_factor=3, convergence={"iters": [30, 20, 10], "tol": 1e-6})
+    t1, means = prep or prepare(files, s, t1name)
     tm, km = _ants(tmpl), _ants(tmask)
     r = ants.registration(tm, t1, "antsRegistrationSyNQuickRepro[s]")
     brain = t1 * ants.apply_transforms(t1, km, r["invtransforms"], interpolator="nearestNeighbor",
@@ -81,10 +94,8 @@ def register(files, s, t1name, tmpl, tmask, seed=1):
     w1 = ants.apply_transforms(tm, t1, r["fwdtransforms"]).numpy()
     out = dict(t1_corr=float(np.corrcoef(w1[inside], np.asarray(tmpl.dataobj)[inside])[0, 1]), t1=w1[inside].astype("f4"), runs={})
     for run in RUNS:
-        v, shape, affine = bold(files, s, run)
-        b = nib.Nifti1Image(v.mean(0).reshape(shape, order="F"), affine)
+        b = means[run]
         mean = np.asarray(b.dataobj)
-        del v
         q = ants.registration(brain, _ants(b, mean), "Rigid", aff_metric="mattes")
         chain = r["fwdtransforms"] + q["fwdtransforms"]
         # where each MNI voxel comes from: the run's voxel indices carried through the same transforms
@@ -102,6 +113,7 @@ def register(files, s, t1name, tmpl, tmask, seed=1):
         out["runs"][run]["epi_corr"] = float(np.corrcoef(e[cov], np.asarray(tmpl.dataobj)[inside][cov])[0, 1])
         out["runs"][run]["epi"] = np.where(cov, e, np.nan).astype("f4")
         out["runs"][run]["coverage"] = float(cov.mean())
+        out["runs"][run]["whole"] = ants.apply_transforms(tm, _ants(b, mean), chain, defaultvalue=0).numpy().astype("f4")
     return out
 
 
@@ -181,8 +193,8 @@ def columns(tr, events, amps):
         c[name] = convolved(onset, 0.1, a - a.mean())
     for k, a in amps.items():
         mod(k, dot, a, "valid_dot")
-        if k == "y":
-            mod("y_rat", prompt, a, "valid_rat")
+        if k in ("y", "y_s", "y_w", "y_w_s"):
+            mod("y_rat" + k[1:], prompt, a, "valid_rat")
     mod("rdec", dot, tr.rating.values, "valid_dot")
     mod("rrat", prompt, tr.rating.values, "valid_rat")
     mod("rt", resp, tr.RT.values / 1000, "resp")
@@ -208,7 +220,6 @@ def columns(tr, events, amps):
 
 
 MOTION = ["rotX", "rotY", "rotZ", "translX", "translY", "translZ"]
-MODULATED = {"y", "y_rat", "rdec", "rrat", "rt", "alpha"}
 
 
 def model(name, y="y", box="box_a"):
@@ -217,7 +228,7 @@ def model(name, y="y", box="box_a"):
     the amplitudes then changes nothing, as the valid trials' own mean is in the model."""
     dec, rat = [y, "rdec", "alpha", "accuracy", "dots", "rt"], ["rrat", box, "prompts"]
     return {"full": dec + rat, "no_rdec": [k for k in dec if k != "rdec"] + rat, "no_y": dec[1:] + rat,
-            "rating_y": ["y_rat"] + rat, "decision": dec, "rating": rat, "resp": dec + ["resp"] + rat,
+            "rating_y": ["y_rat" + y[1:]] + rat, "decision": dec, "rating": rat, "resp": dec + ["resp"] + rat,
             "full_m": dec + rat + ["missed_dot", "missed_rat"]}[name] + ["rest"]
 
 
@@ -407,6 +418,18 @@ def found(lab, peaks):
     return out
 
 
+# peaks of Supplementary Tables 1 and 2 and of the text, as the criteria list them, and per claim on the ratings: peaks, sign, regressor,
+# and the number of peaks found that the criterion asks for (reproduced, partial)
+PEAKS = dict(
+    fig4a=[[-10, 4, -10], [12, 4, -10], [-28, 46, -8], [32, 38, -6], [2, 36, 6], [-42, -68, -10], [48, -82, 8], [40, 62, 10], [-28, -18, 2], [4, -102, 8], [22, -46, -22], [54, -46, -16]],
+    fig4a_neg=[[14, 12, 64], [-6, 12, 52], [50, 16, 2], [50, 4, 46], [-44, 2, 38]],
+    fig4b=[[-58, -56, 34], [60, -54, 36], [24, 58, 26], [-20, 52, 26], [-44, 24, -8], [42, 22, -6], [44, 20, 42], [-40, 20, 42], [0, 42, 34], [-50, 22, 6], [58, 30, 8], [-2, -68, 38], [-38, -62, -22],
+           [-2, -26, 32], [50, 2, -34], [10, -10, 2], [-12, -10, 6], [-2, -80, 0], [16, -90, 2], [-12, -92, 2], [56, -34, -12], [-54, -30, -8], [28, -90, -10], [44, -74, 20], [-40, -88, 20]],
+    fig4b_pos=[[28, -10, -14], [-28, -12, -12], [-22, 18, 2], [-38, -10, 70], [38, -14, 70]],
+    vmpfc=[[-8, 40, -14]], precentral=[[30, -20, 64]], ppi=[[16, 18, -16], [-28, 28, -20], [-40, 46, 4], [48, 22, 30]])
+RULE = {"fig4a-ratings-positive-decision": ("fig4a", 1, "rdec", 9, 6), "ratings-negative-decision": ("fig4a_neg", -1, "rdec", 4, 3), "fig4b-ratings-negative-rating-phase": ("fig4b", -1, "rrat", 19, 13), "ratings-positive-rating-phase": ("fig4b_pos", 1, "rrat", 4, 3)}
+
+
 # ------------------------------------------------------------------------------------------------------ whole analysis
 
 O10, O11, O12 = "abc", "ab", "ab"         # amplitudes; engagement boxcar; derivatives (claims O10 to O12)
@@ -426,7 +449,24 @@ def plan():
             ("full", "y_b", ["y_b"], two), ("full", "y_c", ["y_c"], two), ("full", "y_d", ["y_d"], two), ("full", "y_w", ["y_w"], two), ("full", "y_dep", ["y_dep"], two),
             ("full", "y_s", ["y_s"], two[:1]), ("full", "y_w_s", ["y_w_s"], two[:1]),
             ("full", "y_dep_s", ["y_dep_s"], two[:1]), ("no_rdec", "y_w", ["y_w"], two), ("no_rdec", "y_dep", ["y_dep"], two),
-            ("full_m", "y", ["y", "rdec", "rrat"], two), ("full_m", "y_w_s", ["y_w_s"], two[:1]), ("full_m", "y_dep_s", ["y_dep_s"], two[:1])]
+            ("full_m", "y", ["y", "rdec", "rrat"], two), ("full_m", "y_w_s", ["y_w_s"], two[:1]), ("full_m", "y_dep_s", ["y_dep_s"], two[:1])] + others()
+
+
+def others():
+    """Variants: the remaining tests of y with this attempt's y shifted, and with the authors' windows, as it is and shifted."""
+    one, none = [ADOPTED], [("c", "a", "a")]                               # the decision model has no rating boxcar
+    out = [("no_rdec", "y_s", ["y_s"], one), ("no_rdec", "y_w_s", ["y_w_s"], one)]
+    for y in ("y_s", "y_w", "y_w_s"):
+        a = [("a", "a", "a")] if y == "y_w" else []
+        out += [("rating_y", y, ["y_rat" + y[1:]], one + a), ("decision", y, [y], none + a), ("resp", y, [y], one + a)]
+    return out + [("full", y, [y], one + ([("a", "a", "a")] if y == "oos_w" else [])) for y in ("oos_a_s", "oos_w", "oos_w_s")]
+
+
+def seed_plan():
+    """What registration_seeds.ipynb fits: the readings that decide the outcomes, with this attempt's own y."""
+    a, c, d = ("a", "a", "a"), ADOPTED, ("c", "a", "a")
+    return [("full", "y", ["y", "rdec", "rrat"], [c, a]), ("no_y", "y", ["rdec"], [a]), ("no_rdec", "y", ["y"], [c]), ("rating_y", "y", ["y_rat"], [c, a]),
+            ("decision", "y", ["y", "rdec"], [d]), ("rating", "y", ["rrat"], [c]), ("full", "oos_a", ["oos_a"], [c]), ("full", "oos_b", ["oos_b"], [c]), ("resp", "y", ["y"], [c])]
 
 
 def answers(tcs, tr, events):
@@ -453,20 +493,23 @@ def regions(cortex, subcortex):
     return np.where(cortex > 0, cortex + 100 * left, np.where((subcortex > 3) & ~np.isin(subcortex, (12, 13, 14)), subcortex + 200, 0))
 
 
-def fit_run(files, tr, events, amps, s, run, reg, lab=None):
-    """All models of one run, in MNI space: {(model, y, contrast, reading): (cope, varcope)}, and the mean time course
-    of each region of `lab` (region numbers over the MNI brain)."""
-    W, mask = reg["W"], reg["mask"]
+def fit_run(files, tr, events, amps, s, run, regs, lab=None, todo=None, y=None):
+    """All models of one run (`todo`, or plan()), in MNI space: for each registration in the list `regs`, {(model, y, contrast,
+    reading): (cope, varcope)}; and the mean time course of each region of `lab` (region numbers over the MNI brain) under
+    the first. The models are fitted in the run's own space, so several registrations share one fit. y: the run's data, if loaded."""
+    todo = todo or plan()
+    W, mask = regs[0]["W"], regs[0]["mask"]
+    assert all(np.array_equal(r["mask"], mask) for r in regs)
     c, mean, sd = columns(tr, events, amps)
-    task = [k for k in c if k not in MOTION]
-    for k in task:
+    with_d = {k for name, ycol, _, reads in todo for _, b, d in reads if d == "b" for k in model(name, ycol, "box_" + b)}
+    for k in [k for k in c if k in with_d or (with_d and k in ("valid_dot", "valid_rat", "resp"))]:
         c["d_" + k] = np.gradient(c[k])
-    y = load_bold(files, s, run, mask)
+    y = load_bold(files, s, run, mask) if y is None else y
     tc = None if lab is None else np.stack([np.asarray(W[np.flatnonzero(lab == k)].sum(0)) @ y for k in np.unique(lab[lab > 0])])[:, 0]
     q = Run(y, c, model("full") + MOTION, mask)
     del y
-    out = {}
-    for name, ycol, want, readings in plan():
+    out = [{} for _ in regs]
+    for name, ycol, want, readings in todo:
         done = {}
         for a, b, d in readings:
             key = ("a" if a == "b" else a, b, d)
@@ -476,10 +519,12 @@ def fit_run(files, tr, events, amps, s, run, reg, lab=None):
                 if d == "b":
                     names = names + ["d_" + k for k in names]
                     mix |= {"d_" + k: ("d_" + u, m) for k, (u, m) in mix.items()}
-                done[key] = {k: (to_mni(W, p), to_mni(W, v)) for k, (p, v) in q.fit(names + MOTION, want, mix).items()}
-            for k, (p, v) in done[key].items():
-                f = sd[k] if a == "b" else 1.0
-                out[name, ycol, k, a + b + d] = (p * f).astype("f4"), (v * f * f).astype("f4")
+                got = q.fit(names + MOTION, want, mix)
+                done[key] = [{k: (to_mni(r["W"], p), to_mni(r["W"], v)) for k, (p, v) in got.items()} for r in regs]
+            for o, maps in zip(out, done[key]):
+                for k, (p, v) in maps.items():
+                    f = sd[k] if a == "b" else 1.0
+                    o[name, ycol, k, a + b + d] = (p * f).astype("f4"), (v * f * f).astype("f4")
     return out, tc
 
 
@@ -498,14 +543,15 @@ def ppi_columns(tr, events, seed):
     return c
 
 
-def subject_ppi(files, tr, events, s, reg, seeds, own_z, inside_brain):
+def subject_ppi(files, tr, events, s, reg, seeds, own_z, hows="abcd", data=None):
     """PPI of one subject for each seed region (name: voxels of the MNI brain) and each choice of its voxels:
-    a all, b own y_CONF Z above 2.57, c the 162 with the highest own Z, d the 162 that follow the region's mean best."""
+    a all, b own y_CONF Z above 2.57, c the 162 with the highest own Z, d the 162 that follow the region's mean best.
+    data: {run: voxels x volumes}, if loaded."""
     u, parts, used = tr[tr.subject == s], [], {}
     for run in RUNS:
         t, r = u[u.run == run], reg["runs"][run]
         W, mask = r["W"], r["mask"]
-        y, out = load_bold(files, s, run, mask), {}
+        y, out = load_bold(files, s, run, mask) if data is None else data[run], {}
         cover = np.asarray(W.sum(1)).ravel() > 0.5
         back = np.asarray(W.sum(0)).ravel()
         for name, vox in seeds.items():
@@ -514,7 +560,8 @@ def subject_ppi(files, tr, events, s, reg, seeds, own_z, inside_brain):
             follow = np.array([np.corrcoef(v, ts.mean(0))[0, 1] for v in ts])
             z = own_z[ix]
             pick = {"a": ix, "b": ix[z > Z_MIN], "c": ix[np.argsort(-z)[:K_MIN]], "d": ix[np.argsort(-follow)[:K_MIN]]}
-            for how, sel in pick.items():
+            for how in hows:
+                sel = pick[how]
                 m = np.zeros(W.shape[0], "f4")
                 m[sel] = 1
                 f = (W.T @ m) / np.maximum(back, 1e-6) > 0.5                 # back to the run's own voxels
@@ -549,6 +596,6 @@ def subject_fmri(files, tr, events, amps, s, t1name, tmpl, tmask, lab=None, reg=
     u, parts, tcs = tr[tr.subject == s], [], {}
     for run in RUNS:
         m = (u.run == run).values
-        p, tcs[run] = fit_run(files, u[m], events[s, run][1], {k: v[m] for k, v in amps.items()}, s, run, reg["runs"][run], lab)
-        parts.append(p)
+        p, tcs[run] = fit_run(files, u[m], events[s, run][1], {k: v[m] for k, v in amps.items()}, s, run, [reg["runs"][run]], lab)
+        parts.append(p[0])
     return reg, {k: pack(*fixed([p[k] for p in parts])) for k in parts[0]}, tcs

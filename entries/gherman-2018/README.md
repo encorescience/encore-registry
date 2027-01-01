@@ -44,19 +44,39 @@ not reproduced (falls, decision phase), partially reproduced (falls, rating phas
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-Most of the fMRI claims that fail share one cause. The paper's rule for choosing each subject's EEG
-window does not give the windows the authors used, not even on their own deposited curves. With
-their windows the VMPFC cluster appears in these data. It is near the threshold when only valid
-trials count, and strong when the amplitudes are shifted to be positive, as in the authors' deposited
-regressors, so that missed trials count as the lowest confidence. The notebooks show this as a
-variant.
+The seven fMRI claims on the EEG-derived signal that fail have no single cause. Two things differ from the
+authors' analysis, and the paper's text settles neither.
+
+- The EEG windows. The paper's rule for choosing each subject's window does not give the windows the authors
+  used. Part of the difference (88 of 202 ms) is that the Az curves here differ from theirs, and part
+  (114 ms) is that the rule does not give their windows on their own curves either.
+- How the amplitudes enter the model. The authors' deposited regressors hold the amplitudes plus an
+  offset that makes the subject's lowest value about 0, so that missed trials count as the lowest confidence.
+  The paper does not mention it.
+
+The offset matters at least as much as the windows. With the offset and this attempt's windows, the posterior
+cingulate pattern appears, and the VMPFC cluster falls just short of the size limit (137 voxels of 162).
+With the authors' windows and no offset, the posterior cingulate effect appears and the VMPFC cluster does not,
+unless the amplitudes are demeaned or missed trials are modelled apart. With both, the VMPFC cluster is strong.
+The regions of the rating phase come back only in part, and the precentral cluster in no variant. Part of the
+effect of the offset is a response to missed trials. These are variants, shown in `fmri.ipynb`, and decide no
+outcome.
+
+Some outcomes lie at the edge of a threshold.
+
+- The registration to MNI space is random. An earlier pass of this code without a fixed seed, outside the
+  notebooks, would have reversed "Reported confidence has no significant effect in the VMPFC". The
+  notebook `registration_seeds.ipynb` gives every outcome that rests on group maps under two more seeds.
+- The 3% of variance explained by earlier amplitudes is missed by 0.0002. Of the six combinations of decoder
+  and window limit that the claims file lists, only the adopted one misses it.
 
 Before using the EEG of this dataset, note that the files named sub-02 repeat those of sub-03, that
 the files named sub-01 hold subject 2's recording, and that subject 1's EEG is missing. The channels
 of every subject are linearly dependent, so a decoder without a penalty needs the empty combinations
-removed.
+removed. In four runs the EEG clock jumps by 10 or 20 s against the fMRI clock.
 
-These checks passed: trial counts, RTs and stimulus times agree between the EEG and fMRI event files;
+These checks passed: trial counts and RTs agree between the EEG and fMRI event files, and stimulus times do
+up to one offset per run in the other 44 runs;
 accuracy agrees with choice and direction; the 46 EEG recordings used answer to the stimuli of the
 run they are used with; the BOLD of 42 of 48 runs is best explained by its own events, and four of
 the other six lose only to a run with the same stimulus times.
@@ -68,6 +88,8 @@ The attempt record, with the reasons and the differences from the paper's method
   about 40 minutes, with 35 GB of EEG streamed).
 - `fmri.ipynb`: registration, first-level and group models of the BOLD data (16 claims, about 45
   minutes with four processes). The registration has a fixed seed.
+- `registration_seeds.ipynb`: the same group maps and criteria under two other seeds of the registration
+  (about 40 minutes). It decides no outcome.
 - `confeeg.py`: loading of every file type of the dataset, the decoder and the trial measures.
 - `conffmri.py`: registration to MNI space, prewhitened GLM, group statistics, clusters, PPI.
 - `confmodel.py`: the race model, percentage bend correlation and mediation.

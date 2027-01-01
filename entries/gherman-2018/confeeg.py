@@ -234,7 +234,7 @@ def signal_space(*epochs):
     components out of the data, so the deposited channels are linearly dependent: some directions hold nothing but the
     rounding error of single precision, eight orders below the largest. A decoder without penalty gives these weights of
     about 1e5, and its output then carries the rounding error. Taking them out leaves the regression as it is defined.
-    Directions below 1e-5 of the largest singular value go; the next kept one is near 5e-3 (the notebook prints both)."""
+    Directions below 1e-5 of the largest singular value go; the smallest kept one is above 1e-3 (the notebook prints both)."""
     C = 0
     for x in epochs:
         for a in range(0, len(x), 50):
