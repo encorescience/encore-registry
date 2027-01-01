@@ -8,7 +8,8 @@ Where each parameter comes from (M, O and V numbers are those of the header of c
 - the filter keeps what lies between 0.1 and 30 Hz and nothing else, run by run. ASSUMPTION (O2): the Methods give no
   design, only "to retain data within the 0.1 to 30 Hz range", and the authors' own epochs match this filter at every
   frequency. Variant: EEGLAB's default (pop_eegfiltnew, Hamming windowed sinc, transition 0.1 Hz here because of the
-  low edge), which passes half the amplitude at 0.05 Hz; the authors' epochs do not match it below 1 Hz.
+  low edge), which passes half the amplitude at 0.05 Hz; the authors' epochs do not match it below 1 Hz. The claims file calls
+  the default a standard choice, so the adopted filter departs from it; the change was made after verification round 1.
 - ICA is extended Infomax, EEGLAB's default algorithm, solved with Picard, which maximises the same likelihood;
   components with an ICLabel "eye" probability of 0.9 or more (EEGLAB's default flag for eye components) are
   removed. ASSUMPTION (O1): the paper gives neither the algorithm nor the rule. Variants: components picked by

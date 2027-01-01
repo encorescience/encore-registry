@@ -36,7 +36,13 @@ from the paper's method.
 
 "Assumption" marks an outcome that rests on a method detail the paper leaves open. The main ones are how the EEG
 was filtered and how ICA was used to clean it, and everything about the networks that was in scripts the authors did not deposit. The notebooks show
-the result under each other reading. The record, with the reasons and the questions for the paper's authors, is
+the result under each other reading that can be computed.
+
+The filter was changed after the first verification round, from EEGLAB's default to one that keeps nothing outside 0.1 to 30 Hz. It
+decides three outcomes, which are partially reproduced with the default filter and reproduced with this one: new against immediate repeats
+of familiar and unfamiliar faces, immediate against delayed for faces over scrambled faces, and the largest differences across times for familiar faces.
+It was chosen because the authors' own epochs match it and not the default, but by then two of the three were already known to be reproduced on those epochs.
+ The record, with the reasons and the questions for the paper's authors, is
 [`attempts/lu-2023-01.yaml`](../../attempts/lu-2023-01.yaml).
 
 Checks made on the data: the trial tables agree with the image names, with the events in the recordings and with the
@@ -46,10 +52,10 @@ onset; the authors' own epochs match the recordings, filtered with a sharp edge 
 
 - `reproduce_lu_2023_fig2.ipynb`: the data checks and the decoding of Figure 2, about 25 minutes.
 - `reproduce_lu_2023_fig4.ipynb`: the networks and their similarity with the EEG, Figure 4, about 55 minutes. It needs
-  about 8 GB of memory.
+  about 10 GB of memory, which it prints.
 - `facerep_eeg.py`: reads and preprocesses the recordings, and holds the decoding, the smoothing and the cluster tests.
 - `facerep_net.py`: VGG-Face and untrained VGG-16 without a deep learning framework, the Fatigue and Sharpening models,
   the RDMs and the similarity with the EEG.
 
 Outside the dataset the notebooks read the VGG-Face weights (Hugging Face) and the authors' epochs (OSF unhzm). OSF limits
-how often it is asked, and refused a run that asked too often, so `facerep_eeg.py` reads each participant in one request.
+how often it is asked. It refused a run made while preparing the entry (not shown in the notebooks), so `facerep_eeg.py` reads each participant in as few requests as it can.
