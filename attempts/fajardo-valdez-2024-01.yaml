@@ -1,0 +1,502 @@
+schema_version: 3
+id: fajardo-valdez-2024-01
+datasets:
+- archive: openneuro
+  id: ds004469
+  version: 1.2.0
+  doi: 10.18112/openneuro.ds004469.v1.2.0
+  relation: primary
+paper: doi:10.1371/journal.pone.0295142
+date: 2027-01-01
+entry: fajardo-valdez-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53168032844
+inputs:
+- what: MNI152NLin6Asym T1 template, brain mask and Harvard-Oxford atlases at 2 mm, fixed by S3 object
+    version in tle_fmri.py.
+  source: https://github.com/templateflow/tpl-MNI152NLin6Asym at commit 318c81a96ed68654e4f07f369866060b538daedd
+- what: The authors' 46 connectivity matrices and group maps, shown beside the results. They informed
+    the choice of framewise displacement, filter order, order of terms and NBS size. No outcome is computed
+    from them.
+  source: https://github.com/alffajardo/TLE2023_fMRI at commit d853302c3b186bf72331034d0c998080f443840f
+outcomes:
+- claim: fig2-scores-lower-in-tle
+  outcome: partially_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig2-scores-lower-in-tle
+  notes: All nine means are lower in TLE at uncorrected p < 0.05 (28 TLE, 25 controls). After Bonferroni
+    correction VWMI fails as in the paper (p 0.13 to 0.17). Of the other eight, six survive under Student's
+    and Welch's t (PS and VCI fail) and seven under Mann-Whitney U (VMI fails). The printed p-values come
+    back exactly from Welch's test on seven indexes and Mann-Whitney on VCI and PS with Holm factors from
+    9.
+  deviations:
+  - The paper does not name the test. Student's t, Welch's t and Mann-Whitney U were all run, and all
+    give this outcome.
+- claim: fig2-controls-at-norm
+  outcome: reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig2-controls-at-norm
+  measured:
+  - 96.76
+  - 101.72
+  - 93.64
+  - 95.92
+  - 98.16
+  - 100.72
+  - 100.04
+  - 94.36
+  - 96.84
+  - 79.39
+  - 86.46
+  - 83.25
+  - 80.64
+  - 86.79
+  - 91.89
+  - 87.96
+  - 77.64
+  - 78.14
+  notes: All 18 means are within tolerance, with a largest difference of 1.08 points. Judged against values
+    read from Figure 2.
+- claim: fig2-memory-indexes-lowest
+  outcome: reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig2-memory-indexes-lowest
+  notes: TLE means are IMI 77.6, DMI 78.1, AMI 79.4, VMI 80.6, then VWMI 83.2.
+- claim: s2-subsamples-same-differences
+  outcome: partially_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:s2-subsamples-same-differences
+  notes: With n = 46 all eight indexes survive Bonferroni correction and VWMI does not, under all three
+    tests. With n = 49 all nine are lower and five (t, Welch) or six (U) of the eight survive.
+  deviations:
+  - The paper does not name the test. Three were run and all give this outcome.
+- claim: fig3-nbs-dmn-decrease
+  outcome: partially_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig3-nbs-dmn-decrease
+  notes: Over the whole matrix one component of nine edges holds all six DMN nodes named and one TPN node,
+    I.POS, joined by the edge C.HIPP-I.POS. Intensity p is 0.035 (0.029 to 0.038 over five seeds) and
+    extent p 0.092 (0.079 to 0.096). Within the DMN block the component has the six nodes only, with p
+    0.0016 and 0.0046, which would count as reproduced. The whole matrix is the criterion's plain reading
+    and decides. Five of the six edges of Figure 3A are in it. An earlier development run without a fixed
+    registration seed gave no TPN node, so this part depends on small differences in registration. Question
+    for the authors, which size measure and which set of edges were used.
+  deviations:
+  - C-PAC, FSL and fMRIPrep are replaced by ANTs and code written for this attempt, because they cannot
+    be installed with pip. Images go to the 2 mm MNI152NLin6Asym template.
+  - Framewise displacement is taken as Jenkinson's and the band-pass filter follows the regression. The
+    paper does not settle either (Methods, Resting-state fMRI preprocessing). Of four combinations this
+    one agrees best with the authors' matrices, and the notebook shows Power's definition beside it.
+  - Component size is taken as NBS intensity. The paper does not say whether it used intensity or extent
+    (Methods, Functional connectivity and network analysis). Intensity is assumed because the authors'
+    own matrices give the paper's components by intensity and not by extent.
+  assumed: true
+- claim: fig3-nbs-tpn-decrease
+  outcome: not_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig3-nbs-tpn-decrease
+  notes: The largest component with the named nodes is PCG, I.INS and C.INS with two edges, p 0.77 (intensity)
+    and 0.61 (extent) over the whole matrix, 0.46 and 0.30 within the TPN block. Intensity p is 0.770
+    to 0.787 over five seeds.
+  deviations: &id001
+  - C-PAC, FSL and fMRIPrep are replaced by ANTs and code written for this attempt, because they cannot
+    be installed with pip. Images go to the 2 mm MNI152NLin6Asym template.
+  - Framewise displacement is taken as Jenkinson's and the band-pass filter follows the regression. The
+    paper does not settle either (Methods, Resting-state fMRI preprocessing). Of four combinations this
+    one agrees best with the authors' matrices, and the notebook shows Power's definition beside it.
+- claim: fig3-nbs-dmn-tpn-anticorrelation-lost
+  outcome: not_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig3-nbs-dmn-tpn-anticorrelation-lost
+  notes: No DMN-TPN component is significant (smallest p 0.31, by intensity within the block). Over the
+    15 edges the authors' matrices give, mean Fisher z is -0.084 in controls and -0.011 in TLE, with 13
+    of 15 edges higher in TLE. In the authors' matrices these are -0.286 and -0.119. Under five seeds
+    the whole-matrix intensity p of the first component is 0.749 to 0.757.
+  deviations: *id001
+- claim: fig3-edges-fdr
+  outcome: not_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig3-edges-fdr
+  notes: C.HIPP-I.HIPP t = 3.38, p = 0.0015, FDR p = 0.122. PCG-I.INS t = 2.22, p = 0.032, FDR p = 0.568.
+    C.MTG-I.MTG passes FDR here. With the authors' matrices both edges have FDR p = 0.0032.
+  deviations: *id001
+- claim: s3-covariates
+  outcome: not_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:s3-covariates
+  measured: 2
+  notes: Two edges pass in all seven models with onset set to zero in controls, and one to six over the
+    codings of onset. One edge passes FDR in the models with age and sex and with sclerosis, and several
+    models with covariates have a component with intensity p < 0.05 (0.027 to 0.045 over five seeds in
+    the models with age and sex, sclerosis, or volumes), so both parts of the criterion fail. The authors'
+    matrices give nine edges with onset zero, and there too edges pass FDR.
+  deviations:
+  - C-PAC, FSL and fMRIPrep are replaced by ANTs and code written for this attempt, because they cannot
+    be installed with pip. Images go to the 2 mm MNI152NLin6Asym template.
+  - Framewise displacement is taken as Jenkinson's and the band-pass filter follows the regression. The
+    paper does not settle either (Methods, Resting-state fMRI preprocessing). Of four combinations this
+    one agrees best with the authors' matrices, and the notebook shows Power's definition beside it.
+  - Onset in controls is set to zero or to age, and onset is age at onset or years since. All four codings
+    give this outcome.
+- claim: fig4a-glm-associations
+  outcome: not_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig4a-glm-associations
+  measured: 49
+  notes: 49 pairs pass with connectivity entered first, and 16 of them are among the paper's 53. About
+    10 are expected by chance. Adjusted for group 15 pass, 3 among the 53. All 53 pairs have the paper's
+    sign here, with a median absolute r of 0.26 against 0.40.
+  deviations:
+  - C-PAC, FSL and fMRIPrep are replaced by ANTs and code written for this attempt, because they cannot
+    be installed with pip. Images go to the 2 mm MNI152NLin6Asym template.
+  - Framewise displacement is taken as Jenkinson's and the band-pass filter follows the regression. The
+    paper does not settle either (Methods, Resting-state fMRI preprocessing). Of four combinations this
+    one agrees best with the authors' matrices, and the notebook shows Power's definition beside it.
+  - Connectivity is entered before group, so its term is not adjusted for group. The paper does not give
+    the order of terms. This order is assumed because it returns all 53 pairs of S4C Fig from the authors'
+    matrices.
+- claim: fig4a-sign-within-between
+  outcome: reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig4a-sign-within-between
+  notes: 22 of 23 within-network pairs are positive and 26 of 26 DMN-TPN pairs negative. Adjusted for
+    group, 3 of 3 and 12 of 12.
+  deviations:
+  - C-PAC, FSL and fMRIPrep are replaced by ANTs and code written for this attempt, because they cannot
+    be installed with pip. Images go to the 2 mm MNI152NLin6Asym template.
+  - Framewise displacement is taken as Jenkinson's and the band-pass filter follows the regression. The
+    paper does not settle either (Methods, Resting-state fMRI preprocessing). Of four combinations this
+    one agrees best with the authors' matrices, and the notebook shows Power's definition beside it.
+  - Connectivity is entered before group, so its term is not adjusted for group. The paper does not give
+    the order of terms. This order is assumed because it returns all 53 pairs of S4C Fig from the authors'
+    matrices.
+  assumed: true
+- claim: fig4a-example-correlations
+  outcome: partially_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig4a-example-correlations
+  measured:
+  - 0.372
+  - -0.386
+  notes: PCG-C.INS with DMI r = 0.37 (p = 0.011) and I.HIPP-I.PrG with WMI r = -0.39 (p = 0.008), both
+    outside tolerance. The authors' matrices give 0.54 and -0.53.
+  deviations: *id001
+- claim: inter-hippocampal-fc-delayed-memory
+  outcome: reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:inter-hippocampal-fc-delayed-memory
+  measured: 0.441
+  notes: r = 0.44 (p = 0.002), connectivity term p = 0.0010. Adjusted for group p = 0.073, which would
+    not reproduce it, and with the authors' matrices it is 0.18.
+  deviations:
+  - C-PAC, FSL and fMRIPrep are replaced by ANTs and code written for this attempt, because they cannot
+    be installed with pip. Images go to the 2 mm MNI152NLin6Asym template.
+  - Framewise displacement is taken as Jenkinson's and the band-pass filter follows the regression. The
+    paper does not settle either (Methods, Resting-state fMRI preprocessing). Of four combinations this
+    one agrees best with the authors' matrices, and the notebook shows Power's definition beside it.
+  - Connectivity is entered before group, so its term is not adjusted for group. The paper does not give
+    the order of terms. This order is assumed because it returns all 53 pairs of S4C Fig from the authors'
+    matrices.
+  assumed: true
+- claim: ihipp-iprg-fc-negative
+  outcome: partially_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:ihipp-iprg-fc-negative
+  measured:
+  - -0.264
+  - -0.386
+  - -0.259
+  - -0.404
+  notes: All four are negative. The term passes 0.0055 for WMI (0.0027) and VCI (0.0032), not for AMI
+    (0.048) and IMI (0.058). Adjusted for group none passes, which would not reproduce it.
+  deviations:
+  - C-PAC, FSL and fMRIPrep are replaced by ANTs and code written for this attempt, because they cannot
+    be installed with pip. Images go to the 2 mm MNI152NLin6Asym template.
+  - Framewise displacement is taken as Jenkinson's and the band-pass filter follows the regression. The
+    paper does not settle either (Methods, Resting-state fMRI preprocessing). Of four combinations this
+    one agrees best with the authors' matrices, and the notebook shows Power's definition beside it.
+  - Connectivity is entered before group, so its term is not adjusted for group. The paper does not give
+    the order of terms. This order is assumed because it returns all 53 pairs of S4C Fig from the authors'
+    matrices.
+  assumed: true
+- claim: fig4a-edges-also-differ-between-groups
+  outcome: not_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig4a-edges-also-differ-between-groups
+  notes: The shares are 0.14, 0.14 and 0.14 under readings (a), (b) and (c). With the authors' matrices
+    they are 0.37, 0.47 and 0.81.
+  deviations:
+  - C-PAC, FSL and fMRIPrep are replaced by ANTs and code written for this attempt, because they cannot
+    be installed with pip. Images go to the 2 mm MNI152NLin6Asym template.
+  - Framewise displacement is taken as Jenkinson's and the band-pass filter follows the regression. The
+    paper does not settle either (Methods, Resting-state fMRI preprocessing). Of four combinations this
+    one agrees best with the authors' matrices, and the notebook shows Power's definition beside it.
+  - Connectivity is entered before group, so its term is not adjusted for group. The paper does not give
+    the order of terms. This order is assumed because it returns all 53 pairs of S4C Fig from the authors'
+    matrices.
+- claim: fig4b-ancova-interactions
+  outcome: not_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig4b-ancova-interactions
+  measured: 6
+  notes: Six pairs pass, two of them among the paper's eight. About 10 are expected by chance. The authors'
+    matrices give the eight pairs.
+  deviations: *id001
+- claim: fig4b-correlated-in-tle-only
+  outcome: not_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig4b-correlated-in-tle-only
+  measured:
+  - 0.362
+  - -0.485
+  notes: Three of the eight pairs are significant in TLE and one in controls. C.HIPP-I.FP with VWMI has
+    r = 0.36 and PCC-C.POS with VWMI r = -0.48.
+  deviations: *id001
+- claim: pcc-cpos-fc-negative-in-tle
+  outcome: not_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:pcc-cpos-fc-negative-in-tle
+  measured:
+  - -0.485
+  - -0.426
+  notes: In TLE, VWMI r = -0.48 (p = 0.026, interaction p = 0.024) and PS r = -0.43 (p = 0.054, interaction
+    p = 0.091). PS misses p < 0.05 narrowly on both scales. With Power's framewise displacement it is
+    -0.49 (p = 0.026), which would be partially reproduced.
+  deviations: *id001
+- claim: ps-negative-fc-pairs-in-tle
+  outcome: not_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:ps-negative-fc-pairs-in-tle
+  measured:
+  - -0.576
+  - -0.101
+  notes: I.PPL-I.SMG r = -0.58 (p = 0.006, interaction p = 0.0034) as in the paper. I.PrG-I.FP r = -0.10
+    (p = 0.66, interaction p = 0.46).
+  deviations: *id001
+- claim: fig6c-insula-seeds
+  outcome: partially_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig6c-insula-seeds
+  notes: On Fisher z the ipsilateral seed has one voxel with controls > TLE (smallest p 0.049) and the
+    contralateral seed none (0.266), which meets the criterion's wording for partial. The evidence is
+    weak. It is a single voxel, it passes under two of five seeds (smallest p 0.049, 0.035, 0.055, 0.055,
+    0.060), and on the scale r there is none (0.445). The place of the voxel was not examined beyond its
+    lying more than 10 mm from the seed centre. Neither map resembles the paper's. The contralateral seed
+    also has one voxel with TLE > controls.
+  deviations:
+  - C-PAC, FSL and fMRIPrep are replaced by ANTs and code written for this attempt, because they cannot
+    be installed with pip. Images go to the 2 mm MNI152NLin6Asym template.
+  - Framewise displacement is taken as Jenkinson's and the band-pass filter follows the regression. The
+    paper does not settle either (Methods, Resting-state fMRI preprocessing). Of four combinations this
+    one agrees best with the authors' matrices, and the notebook shows Power's definition beside it.
+  - Permutations are 5000 for the main test, and 200 for the scale r and for each of the four extra seeds,
+    to limit the run time.
+  - Correlations are taken as Fisher z, assumed because the paper's other connectivity values are Fisher
+    z (Figure 4 legend). The scale r gives not reproduced.
+  assumed: true
+  seed_sensitive: true
+- claim: fig6c-ismg-ifp-seeds
+  outcome: not_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig6c-ismg-ifp-seeds
+  notes: Smallest corrected p for controls > TLE is 0.79 (I.SMG, 0.79 to 0.84 over five seeds) and 0.22
+    (I.FP, 0.21 to 0.26).
+  deviations:
+  - C-PAC, FSL and fMRIPrep are replaced by ANTs and code written for this attempt, because they cannot
+    be installed with pip. Images go to the 2 mm MNI152NLin6Asym template.
+  - Framewise displacement is taken as Jenkinson's and the band-pass filter follows the regression. The
+    paper does not settle either (Methods, Resting-state fMRI preprocessing). Of four combinations this
+    one agrees best with the authors' matrices, and the notebook shows Power's definition beside it.
+  - Permutations are 5000 for the main test, and 200 for the scale r and for each of the four extra seeds,
+    to limit the run time.
+- claim: fig6c-hippocampal-seeds
+  outcome: not_reproduced
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig6c-hippocampal-seeds
+  notes: Smallest corrected p for controls > TLE is 0.105 (contralateral seed) and 0.121 (ipsilateral),
+    and 0.07 to 0.14 over all seeds of the generator. For TLE > controls it is 0.90 and 0.62. The mean
+    t at the opposite hippocampus is 2.9 and 2.8 before correction.
+  deviations:
+  - C-PAC, FSL and fMRIPrep are replaced by ANTs and code written for this attempt, because they cannot
+    be installed with pip. Images go to the 2 mm MNI152NLin6Asym template.
+  - Framewise displacement is taken as Jenkinson's and the band-pass filter follows the regression. The
+    paper does not settle either (Methods, Resting-state fMRI preprocessing). Of four combinations this
+    one agrees best with the authors' matrices, and the notebook shows Power's definition beside it.
+  - Permutations are 5000 for the main test, and 200 for the scale r and for each of the four extra seeds,
+    to limit the run time.
+- claim: accuracy-no-group-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: cognition_and_resting_state.ipynb
+  output: finding-task-events
+  notes: The dataset holds no responses, reaction times or memory loads. The events files have onset,
+    duration and trial_type only.
+- claim: accuracy-wmi-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: cognition_and_resting_state.ipynb
+  output: finding-task-events
+  notes: The dataset holds no responses, reaction times or memory loads. The events files have onset,
+    duration and trial_type only.
+- claim: accuracy-load-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: cognition_and_resting_state.ipynb
+  output: finding-task-events
+  notes: The dataset holds no responses, reaction times or memory loads. The events files have onset,
+    duration and trial_type only.
+- claim: accuracy-controls-2-vs-4
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: cognition_and_resting_state.ipynb
+  output: finding-task-events
+  notes: The dataset holds no responses, reaction times or memory loads. The events files have onset,
+    duration and trial_type only.
+- claim: accuracy-no-interaction
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: cognition_and_resting_state.ipynb
+  output: finding-task-events
+  notes: The dataset holds no responses, reaction times or memory loads. The events files have onset,
+    duration and trial_type only.
+- claim: rt-group-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: cognition_and_resting_state.ipynb
+  output: finding-task-events
+  notes: The dataset holds no responses, reaction times or memory loads. The events files have onset,
+    duration and trial_type only.
+- claim: rt-load-effect-controls
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: cognition_and_resting_state.ipynb
+  output: finding-task-events
+  notes: The dataset holds no responses, reaction times or memory loads. The events files have onset,
+    duration and trial_type only.
+- claim: rt-no-interaction
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: cognition_and_resting_state.ipynb
+  output: finding-task-events
+  notes: The dataset holds no responses, reaction times or memory loads. The events files have onset,
+    duration and trial_type only.
+- claim: fig5b-retention-activation
+  outcome: blocked
+  blocked_by: other
+  notes: The dataset allows this test and task_fmri.ipynb holds the analysis, but the time of this attempt
+    ran out while that notebook was executing, so there is no executed copy and no outcome is recorded.
+    The notebook ran to its end once during development, before the registration seed was fixed. A new
+    run of the entry, of under two and a half hours, is what is missing.
+- claim: fig5c-iprg-iins-lower-in-tle
+  outcome: blocked
+  blocked_by: other
+  notes: The dataset allows this test and task_fmri.ipynb holds the analysis, but the time of this attempt
+    ran out while that notebook was executing, so there is no executed copy and no outcome is recorded.
+    The notebook ran to its end once during development, before the registration seed was fixed. A new
+    run of the entry, of under two and a half hours, is what is missing.
+- claim: contralateral-frontal-operculum-greater
+  outcome: blocked
+  blocked_by: other
+  notes: The dataset allows this test and task_fmri.ipynb holds the analysis, but the time of this attempt
+    ran out while that notebook was executing, so there is no executed copy and no outcome is recorded.
+    The notebook ran to its end once during development, before the registration seed was fixed. A new
+    run of the entry, of under two and a half hours, is what is missing.
+- claim: fig5c-controls-greater-everywhere
+  outcome: blocked
+  blocked_by: other
+  notes: The dataset allows this test and task_fmri.ipynb holds the analysis, but the time of this attempt
+    ran out while that notebook was executing, so there is no executed copy and no outcome is recorded.
+    The notebook ran to its end once during development, before the registration seed was fixed. A new
+    run of the entry, of under two and a half hours, is what is missing.
+- claim: fig6a-bold-score-correlation
+  outcome: blocked
+  blocked_by: other
+  notes: The dataset allows this test and task_fmri.ipynb holds the analysis, but the time of this attempt
+    ran out while that notebook was executing, so there is no executed copy and no outcome is recorded.
+    The notebook ran to its end once during development, before the registration seed was fixed. A new
+    run of the entry, of under two and a half hours, is what is missing.
+- claim: fig6b-bold-score-group-interaction
+  outcome: blocked
+  blocked_by: other
+  notes: The dataset allows this test and task_fmri.ipynb holds the analysis, but the time of this attempt
+    ran out while that notebook was executing, so there is no executed copy and no outcome is recorded.
+    The notebook ran to its end once during development, before the registration seed was fixed. A new
+    run of the entry, of under two and a half hours, is what is missing.
+- claim: fig6b-positive-in-tle-only
+  outcome: blocked
+  blocked_by: other
+  notes: The dataset allows this test and task_fmri.ipynb holds the analysis, but the time of this attempt
+    ran out while that notebook was executing, so there is no executed copy and no outcome is recorded.
+    The notebook ran to its end once during development, before the registration seed was fixed. A new
+    run of the entry, of under two and a half hours, is what is missing.
+findings:
+- kind: data_missing
+  statement: The Sternberg events files hold onset, duration and trial_type (Coding, Retention, Test)
+    only. The number of digits, the responses, their correctness and the reaction times are nowhere in
+    the dataset, so the behavioural results cannot be tested and the paper's load and error regressors
+    cannot be built.
+  severity: major
+  notebook: cognition_and_resting_state.ipynb
+  output: finding-task-events
+- kind: metadata_error
+  statement: participants.json describes hasMTS as 0 = yes and 1 = no, and the values say the reverse.
+    All 35 controls have 0. Of 16 patients with code 1 and hippocampal volumes, 10 have a hippocampus
+    more than 10% smaller on the side of the focus (median asymmetry -18.2%), against none of 12 with
+    code 0 (-0.1%). The 17 imaged patients with code 1 match the paper's 17 with sclerosis.
+  severity: critical
+  notebook: cognition_and_resting_state.ipynb
+  output: finding-mts-labels-reversed
+- kind: metadata_error
+  statement: Resting runs of sub-27872, sub-27934, sub-27960 and sub-27974 have 130 volumes where the
+    paper states 200. sub-27960 is in the paper's resting-state sample. Runs also have 32 to 34 slices,
+    1.87 mm in-plane voxels and slice thickness of 3.0 to 3.6 mm, where the paper states 34 slices of
+    2 x 2 x 3 mm.
+  severity: minor
+  notebook: cognition_and_resting_state.ipynb
+  output: finding-short-resting-runs
+- kind: metadata_insufficient
+  statement: participants.tsv has 74 rows and 66 participants have images. The eight rows without images
+    are not marked. The column Treatements has no description, as the sidecar spells it Treatments. sub-32907
+    has no resting run and sub-04166, sub-04202 and sub-36387 no task run.
+  severity: minor
+  notebook: cognition_and_resting_state.ipynb
+  output: finding-participants-table
+- kind: methods_unavailable
+  statement: The paper's repository holds maps and matrices but no analysis code. Questions for the authors.
+    Which definition of framewise displacement was used, and did filtering come before or after the regression?
+    Was connectivity entered before group in the score models? Was NBS size intensity or extent, and over
+    which edges? Which onset value did controls get? Over what period did the load regressors run, and
+    which smoothing and high-pass cut-off were used for the task? How were missed trials scored?
+- kind: paper_inconsistency
+  statement: The p-values of Figure 2 are called Bonferroni-corrected. They are returned to the printed
+    digits by Welch's test on seven indexes and Mann-Whitney on VCI and PS with the step-wise Holm correction.
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig2-scores-lower-in-tle
+- kind: paper_inconsistency
+  statement: The paper prints a corrected p below 5e-6 for the two edges of Figure 3. The authors' matrices
+    give an FDR p of 0.0032 for both, and uncorrected p of 1.6e-5 and 3.1e-5.
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:fig3-edges-fdr
+- kind: paper_inconsistency
+  statement: The paper says no edge passes FDR in the models with covariates. With the authors' matrices
+    and the dataset's covariates two edges pass with onset, with age and sex, and with hippocampal volumes
+    (smallest FDR p 0.001).
+  notebook: cognition_and_resting_state.ipynb
+  output: claim:s3-covariates
+- kind: other
+  statement: The authors' connectivity array all_array.nii.gz has no description of its order. By matching
+    with the dataset, its nodes follow Table 1 in reverse, and its subjects are 9 right TLE, 12 left TLE
+    and 25 controls. With this order and the dataset's scores it returns the 53 and 8 pairs of Figure
+    4.
+  about: paper
+  notebook: cognition_and_resting_state.ipynb
+  output: authors-matrices
