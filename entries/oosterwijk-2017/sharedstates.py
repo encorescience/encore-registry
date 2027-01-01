@@ -25,6 +25,7 @@ paper and its code.
 import io
 import json
 import re
+import tarfile
 import time
 import zlib
 
@@ -601,9 +602,11 @@ def to_mni(values, vox, affine, pts, order=1):
 
 def atlas(brain_shape=MNI_SHAPE):
     """The Harvard-Oxford masks of the authors' package (skbold, unilateral, MNI152 2 mm), thresholded at 20 (percent)."""
-    tree = requests.get("https://api.github.com/repos/lukassnoek/skbold/git/trees/8f791d725ca0ed4c7519e6480bc5bb98433b2a7c?recursive=1", timeout=60).json()
-    names = [t["path"].split("/")[-1] for t in tree["tree"] if "harvard_oxford/unilateral/" in t["path"] and t["path"].endswith(".nii.gz")]
-    return {n[:-7]: nifti(get(SKBOLD + "harvard_oxford/unilateral/" + n))[0] > 20 for n in names}
+    # One archive of the pinned commit: listing the folder through GitHub's API fails when its hourly limit for anonymous calls is used up.
+    commit = SKBOLD.split("/")[5]
+    with tarfile.open(fileobj=io.BytesIO(get(f"https://codeload.github.com/lukassnoek/skbold/tar.gz/{commit}")), mode="r:gz") as tar:
+        return {m.name.split("/")[-1][:-7]: nifti(tar.extractfile(m).read())[0] > 20 for m in tar
+                if "/harvard_oxford/unilateral/" in m.name and m.name.endswith(".nii.gz")}
 
 
 # ---------------------------------------------------------------- group level
