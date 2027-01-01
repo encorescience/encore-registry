@@ -1,0 +1,457 @@
+schema_version: 3
+id: hristova-2025-02
+datasets:
+- archive: dandi
+  id: "001888"
+  version: 0.261119.1736
+  doi: 10.48324/dandi.001888/0.261119.1736
+  relation: primary
+paper: doi:10.1111/epi.18606
+date: 2027-01-01
+entry: hristova-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53165863179
+inputs:
+- what: The lab's SWD detector (cepstral_analysis.m and the functions it calls), ported to Python
+    to compare its output with the stored SWDs on three channels.
+  source: https://github.com/Gonzalez-Sulser-Team/SWD-Automatic-Identification at commit 3fd91f566555b88d1e1fcf77884cdf22ca467db8
+- what: The lab's sleep scorer, read for the rule that flags SWD epochs (a variant) and the normalization
+    of the stored spectra.
+  source: https://github.com/Gonzalez-Sulser-Team/AUTOMATIC-SLEEP-SCORER at commit 95b25fb06274f225731a359a7fd7f0e25b210f06
+outcomes:
+- claim: fig2b-swd-hourly
+  outcome: partially_reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig2b-swd-hourly
+  notes: Het 29.80 and WT 1.31 SWDs per hour, genotype F = 57.87, p < .00001; interaction F = 1.22,
+    p = .224. Hour F = 1.56, p = .0485, where the paper has p = .16. With the event times of GRIN2B-424
+    as stored hour has p = .077, and without GRIN2B-132 p = .17; either would make the claim reproduced.
+    With type II sums of squares hour is significant in every variant (p .0006 or less).
+  deviations:
+  - The mixed model is tested as a split-plot ANOVA with type III sums of squares (claims file; lmerTest's
+    default). The paper names lmerTest and car and not the type.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig2c-swd-number
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig2c-swd-number
+  notes: Het 715.3 and WT 31.4 SWDs per day, W = 4.5, p = .0002, the paper's statistic. GRIN2B-228
+    (Het) has 2 SWDs in two days; GRIN2B-132 and 240 (WT) have over 100 per day.
+  deviations:
+  - None known; the repair of GRIN2B-424 does not change its count.
+- claim: fig2c-swd-mean-duration
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig2c-swd-mean-duration
+  notes: Het 4.58 s and WT 1.38 s, T = -4.31, p = .0003. GRIN2B-238 and 375 (WT) have no SWDs and
+    are left out. The paper's 22 degrees of freedom need all 24 animals; with 0 s for those two, T
+    = -5.23 (paper -5.26).
+  deviations:
+  - Two WT without SWDs are left out (claims file).
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig2c-swd-total-duration
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig2c-swd-total-duration
+  notes: Het 59.95 and WT 0.79 min per day, W = 5, p = .0002 (paper W = 5.5).
+  deviations:
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: disc-het-swd-minutes
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:disc-het-swd-minutes
+  measured: 59.95
+  notes: Het mean 59.95 min per day (SEM 8.70, range 0.01 to 124.9), WT mean 0.79 min. With the stored
+    times of GRIN2B-424 the Het mean is 59.81.
+  deviations:
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: figs5a-swd-light-dark
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:figs5a-swd-light-dark
+  notes: Phase F = 1.70, p = .206 (type II p = .130); interaction p = .392; genotype F = 57.87, p
+    < .00001. Het have 318 SWDs in the light and 397 in the dark.
+  deviations:
+  - The mixed model is tested as a split-plot ANOVA with type III sums of squares (claims file; lmerTest's
+    default). The paper names lmerTest and car and not the type.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: figs8-swd-sex
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:figs8-swd-sex
+  notes: Sex has p = .567 (number), .974 (mean duration) and .981 (total duration). With the interaction,
+    which this version allows as it has WT of both sexes, p = .575, .974 and .982.
+  deviations:
+  - The main test has no interaction term (claims file); the paper's model is shown too.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig2d-swd-spectrum-peak
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig2d-swd-spectrum-peak
+  notes: All 17 animals with at least 5 usable SWD epochs (3 WT, 14 Het) have a peak at 6.5 to 8.5
+    Hz and another within 1 Hz of twice that. The WT have 6, 17 and 26 epochs. With every epoch of
+    both days 17 of 18 animals do (GRIN2B-401, WT, lacks the harmonic), and on the scorer's channel
+    all 18.
+  deviations:
+  - Spectra use one 24-min chunk at six times of each day (claims file); every epoch of both days
+    is a variant.
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The paper does not say which channel the spectra come from; S1_Tr_R and the scorer's channel are
+    shown, and the criterion holds on both.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig2e-swd-delta-power
+  outcome: not_reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig2e-swd-delta-power
+  notes: Delta, Het minus WT, is -0.009 of the animal's mean power, Tukey p = 1.0. The interaction
+    has F = 3.01, p = .023, from beta (p = .001) and gamma (p = .035), which are higher in Het. n
+    = 3 WT and 14 Het. On the scorer's channel delta is +0.007 (p = 1.0), which the criterion would
+    call partially reproduced. No variant has delta p below .9.
+  deviations:
+  - 3 WT have enough SWD epochs.
+  - Assumed, as the paper does not say. The spectra are computed on S1_Tr_R (claims file); the files
+    name an anterior M2 channel for the sleep scores. Both are shown.
+  - Assumed, as the paper does not say. Band limits are the claims file's (delta 1-4, theta 4-8, sigma
+    10-15, beta 15-30, gamma 30-48 Hz); contiguous bands are a variant.
+  - Assumed. The paper drops epochs "outside of the visually selected threshold of -5 log10(mV2)/Hz
+    for the spectral slope and 500 mV for the spectral offset" (Supplementary Methods). Its units
+    fit no single reading, so the step is left out and a linear reading is a variant.
+  - Spectra use one 24-min chunk at six times of each day (claims file); every epoch of both days
+    is a variant.
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+  assumed: true
+- claim: fig3d-rem-hourly
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig3d-rem-hourly
+  notes: REM sleep 1.97 min per hour in Het and 2.73 in WT, genotype F = 6.77, p = .016; interaction
+    F = 0.95, p = .53. The genotype effect holds in every variant.
+  deviations:
+  - The mixed model is tested as a split-plot ANOVA with type III sums of squares (claims file; lmerTest's
+    default). The paper names lmerTest and car and not the type.
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig3g-rem-total
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig3g-rem-total
+  notes: Het 47.4 and WT 65.4 min per day, T = 2.60, p = .016 (paper T = 3.16, p = .0045). Without
+    GRIN2B-132 T = 3.17, p = .0046.
+  deviations:
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig3g-rem-bouts
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig3g-rem-bouts
+  notes: Het 40.3 and WT 67.1 bouts per day, T = 3.68, p = .0013 (paper T = 3.94).
+  deviations:
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig3g-rem-bout-duration
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig3g-rem-bout-duration
+  notes: Het 71.6 and WT 62.4 s, W = 32, p = .035 (paper W = 33, p = .043). With the event times of
+    GRIN2B-424 as stored p = .064, which the criterion would call partially reproduced.
+  deviations:
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig3h-nrem-total
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig3h-nrem-total
+  notes: Het 457 and WT 445 min per day, T = -0.66, p = .51.
+  deviations:
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig3h-nrem-bouts
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig3h-nrem-bouts
+  notes: Het have 222 and WT 264 bouts per day (W = 104, p = .030), lasting 127 and 104 s (W = 20,
+    p = .0035). With the event times of GRIN2B-424 as stored the number of bouts has p = .064 and
+    the claim would be partially reproduced.
+  deviations:
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig3i-wake-total
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig3i-wake-total
+  notes: Het 821 and WT 926 min per day, Welch T = 3.59, p = .0019 (paper T = 2.26, p = .047). The
+    scorer's SWD flags give T = 2.16, p = .046. With SWD epochs left in their stored state wake is
+    the same in both (931 and 930 min, p = .97), so the difference is the time in SWDs.
+  deviations:
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig3i-wake-bouts
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig3i-wake-bouts
+  notes: Het have 577 and WT 267 bouts per day (W = 8, p = .0001), lasting 97 and 217 s (Welch T =
+    5.59, p < .0001). With SWD epochs left in their stored state the direction reverses (194 and 236
+    bouts, 297 and 246 s), so the result follows from SWD epochs ending a wake bout.
+  deviations:
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig4a-rem-spectrum
+  outcome: not_reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig4a-rem-spectrum
+  notes: Genotype F = 50.1, p < .0001, interaction F = 2.87, p = .026. Het are lower by 0.10 (delta)
+    to 0.49 (beta) of the animal's mean power. On the scorer's channel F = 36.7, p < .0001. Two readings
+    leave no significant difference, the linear slope rule on the scorer's channel (p = .35) and the
+    spectra stored in the files (p = .19, or .30 without their shifted days), and by these the claim
+    would be reproduced.
+  deviations:
+  - Assumed, as the paper does not say. The spectra are computed on S1_Tr_R (claims file); the files
+    name an anterior M2 channel for the sleep scores. Both are shown.
+  - Assumed, as the paper does not say. Band limits are the claims file's (delta 1-4, theta 4-8, sigma
+    10-15, beta 15-30, gamma 30-48 Hz); contiguous bands are a variant.
+  - Assumed. The paper drops epochs "outside of the visually selected threshold of -5 log10(mV2)/Hz
+    for the spectral slope and 500 mV for the spectral offset" (Supplementary Methods). Its units
+    fit no single reading, so the step is left out and a linear reading is a variant.
+  - Spectra use one 24-min chunk at six times of each day (claims file); every epoch of both days
+    is a variant.
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+  assumed: true
+- claim: fig4b-nrem-beta
+  outcome: not_reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig4b-nrem-beta
+  notes: NREM beta, Het minus WT, is -0.038 of the animal's mean power, Tukey p = 1.0; interaction
+    p = .96. On the scorer's channel it is +0.149 (p = .87), which the criterion would call partially
+    reproduced, as it would +0.048 without the two Het with a noisy S1_Tr_R. No variant has a significant
+    beta difference.
+  deviations:
+  - Assumed, as the paper does not say. The spectra are computed on S1_Tr_R (claims file); the files
+    name an anterior M2 channel for the sleep scores. Both are shown.
+  - Assumed, as the paper does not say. Band limits are the claims file's (delta 1-4, theta 4-8, sigma
+    10-15, beta 15-30, gamma 30-48 Hz); contiguous bands are a variant.
+  - Assumed. The paper drops epochs "outside of the visually selected threshold of -5 log10(mV2)/Hz
+    for the spectral slope and 500 mV for the spectral offset" (Supplementary Methods). Its units
+    fit no single reading, so the step is left out and a linear reading is a variant.
+  - Spectra use one 24-min chunk at six times of each day (claims file); every epoch of both days
+    is a variant.
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+  assumed: true
+- claim: fig4c-wake-power
+  outcome: not_reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig4c-wake-power
+  notes: Averaged over the bands Het are 0.037 of the animal's mean power higher, genotype F = 0.66,
+    p = .42. On the scorer's channel Het are lower, F = 7.08, p = .009, interaction p = .69 (paper
+    F = 6.84, p = .01), and the claim would be reproduced; the same holds on S1_Tr_R without the two
+    Het with a noisy S1_Tr_R (F = 7.51, p = .007).
+  deviations:
+  - Assumed, as the paper does not say. The spectra are computed on S1_Tr_R (claims file); the files
+    name an anterior M2 channel for the sleep scores. Both are shown.
+  - Assumed, as the paper does not say. Band limits are the claims file's (delta 1-4, theta 4-8, sigma
+    10-15, beta 15-30, gamma 30-48 Hz); contiguous bands are a variant.
+  - Assumed. The paper drops epochs "outside of the visually selected threshold of -5 log10(mV2)/Hz
+    for the spectral slope and 500 mV for the spectral offset" (Supplementary Methods). Its units
+    fit no single reading, so the step is left out and a linear reading is a variant.
+  - Spectra use one 24-min chunk at six times of each day (claims file); every epoch of both days
+    is a variant.
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+  assumed: true
+- claim: fig5a-swd-state-distribution
+  outcome: partially_reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig5a-swd-state-distribution
+  measured:
+  - 95.49
+  - 4.31
+  - 0.2
+  notes: Reading (a) gives wake 95.49, NREM 4.31 and REM 0.20%; (b) 93.33, 6.38, 0.30; (c) 93.21,
+    6.65, 0.15; (d) 89.87, 9.92, 0.21. Wake and NREM are within tolerance under (a), REM under none.
+    With the event times of GRIN2B-424 as stored (a) gives 94.41, 5.25, 0.34. 22 animals have SWDs.
+  deviations:
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig5a-het-more-nrem-swds
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig5a-het-more-nrem-swds
+  notes: Share of SWDs in NREM 6.0% in Het and 0.7% in WT (Tukey p = .0086), in wake 93.7 and 99.3%
+    (p = .0047), REM p = 1.0; interaction F = 13.6, p = .00001. It holds with the six-epoch rule and
+    with the stored event times. 15 Het and 7 WT have SWDs, four of these WT fewer than 20.
+  deviations:
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig5c-transition-swds
+  outcome: partially_reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig5c-transition-swds
+  notes: 14 of 15 Het and 1 of 9 WT have an SWD at a wake-NREM transition, Fisher p = .0001 (paper
+    15 of 15 and 3 of 9). The exception, GRIN2B-228, has 2 SWDs in the two days.
+  deviations:
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: figs5b-transition-percent
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:figs5b-transition-percent
+  measured: 22.88
+  notes: Reading (i) gives 22.88% for 14 Het (23.36% with the two days pooled, 21.86% with the stored
+    times of GRIN2B-424); reading (ii) gives 2.12%. Only one WT has a transitional SWD, a single one,
+    so the t test is not run.
+  deviations:
+  - The denominator is not stated; reading (i) of the claims file matches.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig5f-swd-wake-correlation
+  outcome: reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig5f-swd-wake-correlation
+  measured: -0.75
+  notes: R = -0.75 (95% interval -0.91 to -0.38), p = .0013, n = 15. With SWD epochs left in their
+    stored state R = -0.23, p = .41, so part of the correlation follows from taking SWD epochs out
+    of wake.
+  deviations:
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig5def-no-other-correlations
+  outcome: partially_reproduced
+  notebook: reproduce_hristova_2025.ipynb
+  output: claim:fig5def-no-other-correlations
+  notes: Two of eight measures correlate with SWD time, the number of wake bouts (R = 0.58, p = .024)
+    and their duration (R = -0.61, p = .016). The other six have p = .09 or more. With SWD epochs
+    left in their stored state none does.
+  deviations:
+  - SWD epochs are all epochs an SWD event overlaps (claims file). The lab's scorer flags fewer, and
+    the paper adds epochs from a second detector whose output is not in the files.
+  - The event times of GRIN2B-424 are multiplied by 1.024, a repair of the data (see findings).
+- claim: fig1c-glun2b-reduced
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the western blot quantification, which is not in the dandiset.
+- claim: fig1df-other-proteins-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the western blot quantification, which is not in the dandiset.
+- claim: figs4-normal-development
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the survival, weight and reflex measures, which are not in the dandiset.
+- claim: figs1-scorer-agreement
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the visual sleep scores of the validation periods, which are not in the dandiset.
+- claim: fig6b-systemic-etx-number
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the recordings with systemic drugs, which are not in the dandiset.
+- claim: fig6c-systemic-duration
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the recordings with systemic drugs, which are not in the dandiset.
+- claim: fig6d-systemic-total
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the recordings with systemic drugs, which are not in the dandiset.
+- claim: fig7c-nrt-infusion
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the recordings with thalamic infusion, which are not in the dandiset.
+findings:
+- kind: other
+  about: data
+  statement: The SWD event times of GRIN2B-424 (processing/behavior/seizure_events) are on another
+    clock than its EEG and sleep scores. They have to be multiplied by 1.024 to fall on the SWDs of
+    its own traces, on both days, an error of 34 min by the end of a day, and the stored durations
+    are 2.3% short. 5-20 Hz power inside the events rises from 0.12 to 0.78 standard deviations with
+    the factor in a two-hour window, and the overlap with the lab's detector rerun on the raw EEG
+    rises from under 0.08 to between 0.45 and 0.53. In every other animal with at least 7 events a
+    day the factor is 1.000.
+  severity: critical
+  notebook: reproduce_hristova_2025.ipynb
+  output: finding-event-clock-424
+- kind: other
+  about: data
+  statement: The electrode used for SWD detection and sleep scoring differs between the paper and
+    the files. The Supplementary Methods place it over primary somatosensory cortex at AP -3.0, ML
+    2.8 mm (S1_Tr_R in the files); the files name M2_anterior_R or M2_anterior_L as the scoring channel.
+    The lab's detector, rerun on the raw EEG of BL1, matches the stored SWDs better on the named M2
+    channel than on S1_Tr_R in four of five animals (GRIN2B-424 does not tell them apart), and in
+    GRIN2B-240 finds none on S1_Tr_R. The wake result of Figure 4C depends on the channel. The dandiset's
+    description says the electrode labels are under review.
+  severity: major
+  notebook: reproduce_hristova_2025.ipynb
+  output: finding-detection-channel
+- kind: other
+  about: data
+  statement: The stored sleep_state_power_spectra of seven days (129 BL2, 131 BL2, 132 BL1 and BL2,
+    236 BL2, 241 BL2, 401 BL1) are on another scale than the rest. They are log10 amplitude minus
+    each frequency's 5th percentile over the day, and in these days, and only these, over 5% of the
+    epochs have no signal, so that percentile is the floor of the log. At 1 to 10 Hz the wake spectra
+    are 0.84 to 1.01 in these days and 0.21 to 0.59 (median 0.26) in the others. The description gives
+    the normalization and not this effect.
+  severity: major
+  notebook: reproduce_hristova_2025.ipynb
+  output: finding-stored-spectra-scale
+- kind: data_missing
+  statement: Some tables are incomplete. GRIN2B-424 has no per-epoch SWD flags and no SWD spectrum;
+    375 has flags and hourly counts for one day; 140 and 378 have spectra for one day; 238 and 375
+    have no seizure_events table, without a note that no SWD was found.
+  severity: minor
+  notebook: reproduce_hristova_2025.ipynb
+  output: finding-incomplete-tables
+- kind: metadata_error
+  statement: The dandiset's description says animal 424 will be added in a later version, and its
+    file is in this one.
+  severity: minor
+  notebook: reproduce_hristova_2025.ipynb
+  output: finding-incomplete-tables
+- kind: metadata_insufficient
+  statement: Noise and lost samples are not described per recording. S1_Tr_R passes 3000 uV in 15.9%
+    of the epochs of GRIN2B-139, 3.2% of 131 and 1.7% of 130, and 8 to 66% of the epochs of a recording
+    have lost samples.
+  severity: minor
+  notebook: reproduce_hristova_2025.ipynb
+  output: finding-noise-and-loss
+- kind: data_missing
+  statement: The western blots, the survival, weight and reflex measures, the visual sleep scores
+    and the systemic and thalamic drug recordings are not in the dandiset. Eight of the paper's claims
+    cannot be tested. The paper says raw data are available on request.
+  severity: major
+  notebook: reproduce_hristova_2025.ipynb
+  output: finding-missing-recordings
+- kind: methods_unavailable
+  statement: The paper does not say which EEG channel the spectra of Figures 2D, 2E and 4 come from,
+    nor the limits of its frequency bands. Question for the authors. Which channel and which band
+    limits were used? Figure 4C is reproduced on the anterior M2 channel and not on S1_Tr_R.
+- kind: methods_unavailable
+  statement: The Supplementary Methods drop epochs "outside of the visually selected threshold of
+    -5 log10(mV2)/Hz for the spectral slope and 500 mV for the spectral offset". The units fit no
+    single reading. As a slope of log10 power it drops nothing, and as a line through the power in
+    uV^2/Hz it drops 35 to 86% of an animal's epochs. Question for the authors. Was the line fitted
+    to power or to log power, and in which units?
+- kind: methods_unavailable
+  statement: The type of sums of squares of the mixed models is not given. The paper names lmerTest
+    (type III by default) and car (type II by default). With unequal groups the hour effect of Figure
+    2B has p = .049 by type III and .0002 by type II. Question for the authors. Which type was used?

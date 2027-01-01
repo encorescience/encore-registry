@@ -1,39 +1,61 @@
 # Hristova, Fasol et al. (2025) from dandiset 001888
 
-Tests the findings of [Hristova, Fasol et al. (2025)](https://doi.org/10.1111/epi.18606) that can
-be tested on [DANDI:001888](https://dandiarchive.org/dandiset/001888/draft) (draft as modified on
-2026-07-31; there is no published version). The dandiset holds 73 to 99 h wireless EEG and EMG
-recordings, each with two 24-h baseline windows, and the automated sleep scores and SWD events of
-those windows, for 14 Grin2b+/- rats, 2 wild type rats and one rat without genotype. The paper analysed 15 Grin2b+/- and 9 wild type rats, so every genotype
-comparison here rests on two wild type rats; each is also shown without the Grin2b+/- rat with
-almost no SWDs (GRIN2B-228) and without the wild type rat with none (GRIN2B-238).
+Tests the findings of [Hristova, Fasol et al. (2025)](https://doi.org/10.1111/epi.18606) that can be
+tested on [DANDI:001888](https://dandiarchive.org/dandiset/001888/0.261119.1736), which holds the
+EEG and EMG recordings of 15 *Grin2b*+/- (Het) and 9 wild-type (WT) rats, with the lab's sleep
+scores and spike-wave discharge (SWD) events for two days each. The western blots, development
+measures, visual sleep scores and drug recordings are not in it.
 
 | Claim | Outcome |
 |---|---|
-| More SWDs per hour, number and total time in Grin2b+/- (Fig. 2B, 2C) | Reproduced |
-| Longer SWDs in Grin2b+/- (Fig. 2C) | Partially reproduced |
-| Grin2b+/- spend 59.97 min a day in SWDs, WT under 1 min | Partially reproduced |
-| No light-dark or sex effect on SWDs (Fig. S5A, S8) | Reproduced |
-| SWD spectrum peaks in theta with a harmonic (Fig. 2D) | Reproduced |
-| Less REM per hour, less REM, fewer REM bouts (Fig. 3D, 3G) | Reproduced |
-| Longer REM bouts; fewer, longer NREM bouts; less wake; more, shorter wake bouts (Fig. 3G-I) | Partially reproduced |
-| No NREM time difference; no REM spectral difference (Fig. 3H, 4A) | Reproduced |
-| Higher NREM beta and lower wake power in Grin2b+/- (Fig. 4B, 4C) | Not reproduced |
-| SWDs mostly in wake (94.8%, 4.4%, 0.5%); all Grin2b+/- have transitional SWDs (Fig. 5A, 5C) | Partially reproduced |
-| 24.2% of SWDs at wake-NREM transitions (Fig. S5B) | Reproduced |
-| SWD time correlates with wake time only (Fig. 5D-F) | Reproduced (wake), partially (others) |
-| SWD delta power and state share by genotype (Fig. 2E, 5A) | Blocked: data missing (one WT rat with SWDs) |
-| Western blots, development, scorer validation, pharmacology (Figs. 1, 6, 7, S1, S4) | Blocked: data missing |
+| Het have more SWDs, with no effect of hour (Figure 2B) | Partially reproduced |
+| Het have more SWDs per day (2C) | Reproduced |
+| SWDs last longer in Het (2C) | Reproduced |
+| Het spend more time in SWDs (2C) | Reproduced |
+| Het spend about 60 min per day in SWDs, WT under 1 (Discussion) | Reproduced |
+| SWDs do not differ between light and dark (S5A) | Reproduced |
+| SWDs do not differ between sexes (S8B) | Reproduced |
+| The SWD spectrum has a 5 to 10 Hz peak and a harmonic (2D) | Reproduced |
+| Het have more delta power during SWDs (2E) | Not reproduced |
+| Het have less REM sleep across the day (3D) | Reproduced |
+| Het have less REM sleep in total (3G) | Reproduced |
+| Het have fewer REM bouts (3G) | Reproduced |
+| REM bouts last longer in Het (3G) | Reproduced |
+| Total NREM sleep does not differ (3H) | Reproduced |
+| Het have fewer and longer NREM bouts (3H) | Reproduced |
+| Het are awake for less time (3I) | Reproduced |
+| Het have more and shorter wake bouts (3I) | Reproduced |
+| REM spectra do not differ (4A) | Not reproduced |
+| Het have more beta power in NREM sleep (4B) | Not reproduced |
+| Het have less power in wake (4C) | Not reproduced |
+| SWDs start in wake 94.8%, NREM 4.4%, REM 0.5% (5A) | Partially reproduced |
+| Het have a larger share of SWDs in NREM sleep (5A) | Reproduced |
+| All Het have SWDs at wake-NREM transitions, few WT do (5C) | Partially reproduced |
+| 24.2% of SWDs of Het are at a transition (S5B) | Reproduced |
+| SWD time correlates with less wake in Het (5F) | Reproduced |
+| SWD time correlates with no other sleep measure (5D-F) | Partially reproduced |
+| GluN2B and other proteins, development, agreement of the scorer, drugs (eight claims) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The attempt record, with the reasons and the differences from the paper's method, is
-[`attempts/hristova-2025-01.yaml`](../../attempts/hristova-2025-01.yaml).
+The four spectral outcomes on Figures 2E and 4 rest on assumptions, as the paper does not give the
+EEG channel, the band limits or a readable form of its spectral-slope step. Figure 4C is reproduced on the
+anterior M2 channel the lab scored from, and Figure 4A on the spectra stored in the files.
 
-- `reproduce_hristova_2025.ipynb`: the analysis. It takes about four minutes, most of it streaming
-  the processed tables of the 17 files and about 4.8 h of raw EEG per rat.
-- `grin2b.py`: loading the files, the per-day sleep and SWD measures (with SWD epochs or only SWD
-  time removed, and bouts split or not by SWD epochs), raw-EEG spectra following the Methods on
-  either S1 channel, and the split-plot ANOVA used for the paper's mixed models. Other notebooks on this
-  dandiset can import it.
+The SWD event times of GRIN2B-424 run on another clock than its EEG and are multiplied by 1.024. With
+the times as stored, Figure 2B would be reproduced, and REM bout duration and the NREM bouts would be
+partially reproduced.
+
+Checks made on the data: counts of animals by genotype and sex, sampling rate and units, start of the
+days, coverage of the epochs, duration column of the events, the clocks of the sleep scores and of the
+SWD events against the EEG, recordings deposited twice, the stored hourly counts and SWD flags against
+the events, and the lab's SWD detector rerun on six animals.
+
+The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/hristova-2025-02.yaml`](../../attempts/hristova-2025-02.yaml).
+
+- `reproduce_hristova_2025.ipynb`: the analysis. It takes about eight minutes, most of it streaming
+  the EEG.
+- `grin2b.py`: loading the files, sleep and SWD measures, spectra, the statistical tests and the port
+  of the lab's SWD detector. Other notebooks on this dandiset can import it.
