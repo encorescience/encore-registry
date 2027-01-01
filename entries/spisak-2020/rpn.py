@@ -437,6 +437,67 @@ def dropped_regions_r(series, y, form, nodes, count, reps, seed):
     return out
 
 
+def noisy_features_r(x, y, form, levels, reps, seed):
+    """Mean correlation with noise on the features, and on the prediction (the reference), at each weight.
+
+    Supplementary Note 2, Step 1, as its code does it (criterion of suppfig14, reading b)."""
+    f, w, b = form
+    rng, x = np.random.RandomState(seed), x[:, f]
+    mu, sd = x.mean(0), x.std(0)
+    base = x @ w + b
+    out, ref = np.empty((len(levels), reps)), np.empty((len(levels), reps))
+    for i, lv in enumerate(levels):
+        for k in range(reps):
+            out[i, k] = np.corrcoef(y, (x + lv * rng.normal(mu, sd, x.shape)) @ w)[0, 1]
+            ref[i, k] = np.corrcoef(y, base + lv * rng.normal(base.mean(), base.std(), len(base)))[0, 1]
+    return out.mean(1), ref.mean(1)
+
+
+def dropped_connections_r(x, y, form, seed, reps=50):
+    """Mean correlation with 0 to 21 of the model's connections set to zero (criterion of suppfig15, reading b)."""
+    f, w, b = form
+    rng, x = np.random.RandomState(seed), x[:, f]
+    out = np.full((22, reps), np.nan)
+    for i in range(min(22, len(f) + 1)):
+        for k in range(reps):
+            u = w.copy()
+            u[rng.choice(len(f), i, replace=False)] = 0
+            if u.any():
+                out[i, k] = np.corrcoef(y, x @ u)[0, 1]
+    return np.nanmean(out, 1)
+
+
+def last_above(v):
+    """The largest number dropped up to which every mean is above 0.206."""
+    bad = np.flatnonzero(~(v > 0.206))
+    return int(bad[0] - 1) if len(bad) else len(v) - 1
+
+
+def modality_bias(df, seed, n=1000):
+    """Share of simulated scores that correlate less with each threshold than the prediction (Supplementary Note 1, Q4)."""
+    rng = np.random.RandomState(seed)
+    s, r = df.score.to_numpy(), np.corrcoef(df.score, df.prediction)[0, 1]
+    e = rng.normal(size=(n, len(s)))
+    c0 = s - s.mean()
+    e = e - e.mean(1, keepdims=True)
+    e = e - (e @ c0 / (c0 @ c0))[:, None] * c0
+    sim = r * e.std(1, ddof=1)[:, None] * s + e * s.std(ddof=1) * np.sqrt(1 - r**2)
+    out = {"r with composite": r}
+    for k in ("HPT", "CPT", "MPT"):
+        obs, null = np.corrcoef(df[k], df.prediction)[0, 1], corr(sim, df[k].to_numpy()[None])
+        out[k] = ((null < obs) if k == "CPT" else (null > obs)).mean()
+    return out
+
+
+NOISE_LEVELS = np.linspace(0, 4, 10)  # criterion of suppfig14
+LEARNING_SIZES = [20, 22, 24, 26, 28, 30, 32, 34, 35]  # criterion of fig2a
+
+
+def scrubbed_others(studies):
+    """Scrubbed series of the participants kept in Studies 2 and 3, one list."""
+    return [drop_frames(studies[s]["ts"][i], studies[s]["fd"][i]) for s in ("essen", "szeged") for i in np.flatnonzero(studies[s]["kept"])]
+
+
 # ------------------------------------------------------------------ the image-based claims for one set of features
 
 KEY_NODES = {"PO/SII": [119], "posterior putamen": [25], "SI": [102, 116], "habenula": [36], "pgACC": [115],
@@ -468,14 +529,15 @@ def modality_targets(df):
             "HPT": df.HPT, "CPT": df.CPT, "MPT": df.MPT}
 
 
-def key_values(X, y, regs, table, others):
+def key_values(X, y, regs, table, others, grid=None):
     """The numbers that decide the claims on the images, for one set of Study 1 features.
 
     `table` is the Study 1 table of the same participants with the FD measures; `others` the pooled thresholds and
-    features of Studies 2 and 3. Permutation seed 0 or the claim's own, as in the main notebook."""
+    features of Studies 2 and 3; `grid` the result of `grid_predictions(X, y)` if there is one. Permutation seed 0 or
+    the claim's own, as in the main notebook."""
     at = lambda p: (K_GRID.index(p["k"]), L1_GRID.index(p["l1_ratio"]), ALPHA_GRID.index(p["alpha"]))
     out = {}
-    grid = grid_predictions(X, y)
+    grid = grid_predictions(X, y) if grid is None else grid
     best, _, mse = best_of(grid, y)
     p = grid[at(best)]
     d = performance(y, p)
@@ -487,9 +549,11 @@ def key_values(X, y, regs, table, others):
     w = weights(m, regs)
     nodes = set(w.a) | set(w.b)
     out["connections"], out["links per node"] = len(w), 2 * len(w) / len(nodes)
+    out["links per node, without grey matter"] = (2 * len(w) - ((w.a == 0) | (w.b == 0)).sum()) / len(nodes - {0})
     weight = dict(zip(w.feature, w.weight))
     for a, b in PAPER_FOUR:
         out[f"weight {a}-{b}"] = weight.get(feature_of(a, b, regs), 0.0)
+    out["the four are the strongest"] = "yes" if set(w.feature[:4]) == {feature_of(a, b, regs) for a, b in PAPER_FOUR} else "no"
     for k, v in zip("abc", share_of(m, X, w.feature.to_numpy()[:4], None)):
         out[f"own four, ({k})"] = v
     out["paper's four, (a)"] = share_of(m, X, [feature_of(a, b, regs) for a, b in PAPER_FOUR], None)[0]
@@ -514,6 +578,52 @@ def key_values(X, y, regs, table, others):
     return out
 
 
+def more_values(X, y, series, fds, table, studies, grid):
+    """The same for the learning curve, the absence of modality bias, noise and drop-out, which `key_values` leaves out.
+
+    `series` and `fds` are those X was computed from. Seeds as in the main notebook's first run of each claim."""
+    others, out = pooled_others(studies), {}
+    best = best_of(grid, y)[0]
+    left = grid[K_GRID.index(best["k"]), L1_GRID.index(best["l1_ratio"]), ALPHA_GRID.index(best["alpha"])]
+    m = make_model(**PAPER_PARAMS).fit(X, y)
+    form = linear_form(m)
+    # modality bias (seed 1 in the criterion)
+    first = pd.DataFrame(dict(HPT=table.HPT, CPT=table.CPT, MPT=table.MPT_log_geom, score=table.score, prediction=left))
+    df = pd.concat([first] + [o["pool"].assign(prediction=m.predict(o["X"])) for o in others.values()]).dropna()
+    for k, v in modality_bias(df, 1).items():
+        out["bias, " + (k if k.startswith("r ") else "p of " + k)] = v
+    # noise, drop-out and the learning curve
+    ser = [drop_frames(s, f) for s, f in zip(series, fds)] + scrubbed_others(studies)
+    x = np.vstack([X] + [o["X"] for o in others.values()])
+    obs = np.concatenate([np.asarray(y)] + [o["pool"].score.to_numpy() for o in others.values()])
+    nodes = np.unique(np.r_[PAIRS[0][form[0]], PAIRS[1][form[0]]])
+    jobs = [delayed(learning_curve)(X, y, best, LEARNING_SIZES, 10, seed("fig2a-learning-curve"))]
+    jobs += [delayed(noisy_series_r)(ser, obs, form, NOISE_LEVELS[i], 100, [0, i]) for i in range(1, 10)]
+    jobs += [delayed(dropped_regions_r)(ser, obs, form, nodes, i, 50, [0, i]) for i in range(22)]
+    got = Parallel(n_jobs=4)(jobs)
+    c, gap = got[0], got[0].test - got[0].train
+    out["test error at 20"], out["test error at 35"] = c.test.iloc[0], c.test.iloc[-1]
+    out["gap at 20"], out["gap at 35"] = gap.iloc[0], gap.iloc[-1]
+    features_, ref = noisy_features_r(x, obs, form, NOISE_LEVELS, 100, 0)
+    out["noise, weights above reference, (a) series"] = int((np.array([g.mean() for g in got[1:10]]) > ref[1:]).sum())
+    out["noise, weights above reference, (b) features"] = int((features_[1:] > ref[1:]).sum())
+    for k, v in (("(a) regions", np.array([np.nanmean(g) for g in got[10:]])), ("(b) connections", dropped_connections_r(x, obs, form, 0))):
+        out[f"drop-out, last above 0.206, {k}"], out[f"drop-out, r at 19, {k}"], out[f"drop-out, r at 0, {k}"] = last_above(v), v[19], v[0]
+    return out
+
+
+def more_outcomes(v):
+    """The outcome each criterion gives for the numbers of `more_values`."""
+    three = lambda full, part: "reproduced" if full else "partially_reproduced" if part else "not_reproduced"
+    lower, smaller = v["test error at 35"] < v["test error at 20"], v["gap at 35"] < v["gap at 20"]
+    above = max(v[f"noise, weights above reference, {k}"] for k in ("(a) series", "(b) features"))
+    # "up to one within tolerance of 19" is up to 18 or more
+    drop = any(v[f"drop-out, last above 0.206, {k}"] >= 18 and v[f"drop-out, r at 19, {k}"] < v[f"drop-out, r at 0, {k}"] for k in ("(a) regions", "(b) connections"))
+    return {"fig2a-learning-curve": three(lower and smaller, lower or smaller),
+            "suppfig13-no-modality-bias": three(all(v[f"bias, p of {k}"] >= 0.05 for k in ("HPT", "CPT", "MPT")), False),
+            "suppfig14-robust-to-noise": three(above == 9, above >= 5), "suppfig15-robust-to-dropout": three(drop, False)}
+
+
 def outcomes_of(v):
     """The outcome each criterion gives for the numbers of `key_values`."""
     near = lambda x, c, t: abs(x - c) <= t
@@ -523,9 +633,10 @@ def outcomes_of(v):
     o["study1-optimal-hyperparameters"] = three(v["grid search"] == "K 25, 0.999, 0.005", False)
     o["fig2b-internal-validation"] = three(sig and near(v["left-out MSE"], 0.316, 0.032) and near(v["left-out EV"], 39.2, 3.9) and near(v["left-out r"], 0.63, 0.063), sig and v["left-out r"] > 0)
     o["rpn-21-connections"] = three(near(v["connections"], 21, 2.1), False)
-    o["rpn-links-per-node"] = three(near(v["links per node"], 1.2, 0.12), False)
-    present = [v[f"weight {a}-{b}"] for a, b in PAPER_FOUR]
-    o["rpn-four-strongest-connections: pairs present"] = sum(x != 0 for x in present)
+    o["rpn-links-per-node"] = three(near(v["links per node"], 1.2, 0.12) or near(v["links per node, without grey matter"], 1.2, 0.12), False)
+    got, tol = [v[f"weight {a}-{b}"] for a, b in PAPER_FOUR], (0.11, 0.125, 0.17, 0.13)
+    signs = all(np.sign(x) == np.sign(c) for x, c in zip(got, PAPER_FOUR.values()))
+    o["rpn-four-strongest-connections"] = three(signs and v["the four are the strongest"] == "yes" and all(near(x, c, t) for x, c, t in zip(got, PAPER_FOUR.values(), tol)), signs)
     o["rpn-four-strongest-half-of-variance"] = three(any(near(v[f"own four, ({k})"], 0.5, 0.05) for k in "abc"), False)
     g = v["grey matter with L IPL"]
     o["rpn-global-signal"] = three(g < 0 and near(g, -0.086, 0.082), v["other grey-matter connections"] > 0)

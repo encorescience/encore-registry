@@ -23,7 +23,7 @@ from scipy import linalg, ndimage, optimize
 
 from rpn import REPO, fetch
 
-SEEDS = (1, 1001, 2001)  # of ANTs; the first, a standard choice, decides the outcomes
+SEEDS = (1, 1001, 2001, 3001, 4001)  # of ANTs; the first, a standard choice, decides the outcomes
 
 DATASET, TAG = "ds002608", "1.0.2"  # doi:10.18112/openneuro.ds002608.v1.0.2
 TR = 2.5  # s (Table 4 and the image headers)

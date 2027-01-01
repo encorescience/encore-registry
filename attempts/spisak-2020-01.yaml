@@ -54,9 +54,8 @@ outcomes:
     flirt BBR, mcflirt, 3dDespike, 3dBandpass) are replaced by the equivalents preproc.py names, and the registration
     to MNI is at 2 mm in place of 1 mm.
   - The motion estimate that follows mcflirt's cost was chosen over exact least squares by comparing FD with the
-    authors' in a few participants (004, 005, 020 and 045 were looked at), before exclusions were counted. It
-    is thus partly tuned to the authors' files. The notebook shows the comparison for these four and for the other
-    37.
+    authors' in a few participants (004, 005, 020 and 045 were looked at). It is thus partly tuned to the authors'
+    files. The notebook shows the comparison for these four and for the other 37.
 - claim: study1-pain-sensitivity-range
   outcome: reproduced
   notebook: reproduce_spisak_2020.ipynb
@@ -80,8 +79,10 @@ outcomes:
   - 0.05
   notes: MSE is 0.385 at the values selected and 0.727 at the paper's. None of the three agrees. On the authors'
     series the Methods' grid gives K 15, ratio 0.1 and alpha 0.01 (MSE 0.3155 against 0.3245 at the paper's values),
-    and only the code's short grid gives 25, 0.999 and 0.005. Under the two further registration seeds (registration_seeds.ipynb)
-    the grid selects K 10, 0.1, 0.1 and K 180, 0.7, 0.1.
+    the code's exhaustive grid gives 25, 0.5 and 0.005, and only its short grid gives 25, 0.999 and 0.005. Under
+    the four further registration seeds (registration_seeds.ipynb and registration_seeds_2.ipynb; 1001, 2001,
+    3001, 4001) the grid selects K 10, 0.1, 0.1; K 180, 0.7, 0.1; K 40, 0.1, 0.001; and K 195, 0.5, 0.5, the same
+    outcome.
   deviations:
   - FSL and AFNI are not on PyPI, and an entry is installed from a Python lock file only. Their steps (bet, fast,
     flirt BBR, mcflirt, 3dDespike, 3dBandpass) are replaced by the equivalents preproc.py names, and the registration
@@ -91,6 +92,7 @@ outcomes:
   - Six CompCor components as in the Methods (fMRI preprocessing). The code has five, shown as a variant.
 - claim: fig2b-internal-validation
   outcome: partially_reproduced
+  seed_sensitive: true
   notebook: reproduce_spisak_2020.ipynb
   output: claim:fig2b-internal-validation
   measured:
@@ -100,14 +102,17 @@ outcomes:
   - 0.495
   notes: p is 0.006 for MSE and 0.0006 for r, and all values are out of tolerance. The p-values are too small,
     as the hyperparameters are chosen on the errors that are then reported (as in the paper and the criterion)
-    and the test does not repeat that choice. With the search repeated on the code's short grid in 100 shuffles
-    of the scores p is 0.485 for MSE and 0.505 for r, so the images give no evidence of prediction beyond what
-    the search itself finds. With the choice inside the loop MSE is 0.678 and r 0.022, and at the paper's values
-    0.727 and -0.014. The authors' series at the paper's values give 0.324, 39.2% and 0.627, with the nested search
-    r 0.561 (p 0.0004), and with the search repeated in the shuffles p 0.079 and 0.109. Their median absolute
-    error of 0.275 fits the paper's 0.271. Under the two further registration seeds (registration_seeds.ipynb)
-    MSE is 0.502 and 0.376, explained variance 5.9 and 29.6% and r 0.352 and 0.563, with p below 0.05, the same
-    outcome.
+    and the test does not repeat that choice. With the search repeated on the code's short grid (MSE 0.480, r
+    0.325) in 100 shuffles of the scores p is 0.485 for MSE and 0.505 for r, so the images give no evidence of
+    prediction beyond what the search itself finds. The Methods' grid was not searched again in the shuffles.
+    With the choice inside the loop MSE is 0.678 and r 0.022, and at the paper's values 0.727 and -0.014. The
+    authors' series at the paper's values give 0.324, 39.2% and 0.627, with the nested search r 0.561 (p 0.0004),
+    and with the search repeated in the shuffles p 0.079 and 0.109 under the claim's seed (0.020 to 0.109 and
+    0.040 to 0.129 over five seeds of 100 shuffles, 0.058 and 0.080 over all 500). Their median absolute error
+    of 0.275 fits the paper's 0.271. Under the four further registration seeds (registration_seeds.ipynb and registration_seeds_2.ipynb;
+    1001, 2001, 3001, 4001) MSE is 0.502, 0.376, 0.397 and 0.516, explained variance 5.9, 29.6, 25.6 and 3.3%
+    and r 0.352, 0.563, 0.514 and 0.200. Both p are below 0.05 under the first three, the same outcome, and not
+    under 4001 (p 0.229 and 0.116), which would be not reproduced.
   deviations:
   - FSL and AFNI are not on PyPI, and an entry is installed from a Python lock file only. Their steps (bet, fast,
     flirt BBR, mcflirt, 3dDespike, 3dBandpass) are replaced by the equivalents preproc.py names, and the registration
@@ -117,11 +122,15 @@ outcomes:
   - Six CompCor components as in the Methods (fMRI preprocessing). The code has five, shown as a variant.
 - claim: fig2a-learning-curve
   outcome: reproduced
+  seed_sensitive: true
   notebook: reproduce_spisak_2020.ipynb
   output: claim:fig2a-learning-curve
   notes: From 20 to 35 participants the test error falls from 0.233 to 0.148 and the gap from 0.226 to 0.132.
     Over the five seeds the error at 20 is 0.214 to 0.328, and both fall each time. At the paper's hyperparameters
-    the test error of the images rises from 0.324 to 0.468.
+    the test error of the images rises from 0.324 to 0.468. Under the four further registration seeds (registration_seeds.ipynb
+    and registration_seeds_2.ipynb; 1001, 2001, 3001, 4001) the test error goes from 0.191 to 0.228, 0.259 to
+    0.092, 0.272 to 0.053 and 0.234 to 0.123, and the gap is smaller at 35 each time. The first would be partially
+    reproduced and the others reproduced.
   deviations:
   - FSL and AFNI are not on PyPI, and an entry is installed from a Python lock file only. Their steps (bet, fast,
     flirt BBR, mcflirt, 3dDespike, 3dBandpass) are replaced by the equivalents preproc.py names, and the registration
@@ -139,8 +148,9 @@ outcomes:
   - 7503
   notes: All 25 pre-selected connections keep a weight. Variants of the preprocessing give 21 or 22. The count
     says little, since K = 25 caps it. Only one of the 25 is also in the network of the authors' series. Under
-    the two further registration seeds (registration_seeds.ipynb) the count is 23 and 22, within tolerance, which
-    would be reproduced.
+    the four further registration seeds (registration_seeds.ipynb and registration_seeds_2.ipynb; 1001, 2001,
+    3001, 4001) the count is 23, 22, 22 and 21, all within tolerance, which would be reproduced. The outcome recorded
+    is thus that of one registration seed in five.
   deviations:
   - FSL and AFNI are not on PyPI, and an entry is installed from a Python lock file only. Their steps (bet, fast,
     flirt BBR, mcflirt, 3dDespike, 3dBandpass) are replaced by the equivalents preproc.py names, and the registration
@@ -159,8 +169,9 @@ outcomes:
   - 0
   notes: Only 119 with 25 is in the network, fifth by weight. A measured 0 means the connection is absent. The
     authors' series give all four in the paper's order (0.274, 0.249, -0.204, 0.151). The four features computed
-    here correlate with the authors' at 0.20 to 0.54 across participants. Under the two further registration seeds
-    (registration_seeds.ipynb) the same single pair is present, with weights of 0.022 and 0.005.
+    here correlate with the authors' at 0.20 to 0.54 across participants. Under the four further registration
+    seeds (registration_seeds.ipynb and registration_seeds_2.ipynb; 1001, 2001, 3001, 4001) the same single pair
+    is present, with weights of 0.022, 0.005, 0.056 and 0.064.
   deviations:
   - FSL and AFNI are not on PyPI, and an entry is installed from a Python lock file only. Their steps (bet, fast,
     flirt BBR, mcflirt, 3dDespike, 3dBandpass) are replaced by the equivalents preproc.py names, and the registration
@@ -176,8 +187,9 @@ outcomes:
   notes: For the four strongest connections of the network here the readings give (a) 0.748, (b) 0.743 and (c)
     0.319, none within 0.45 to 0.55. For the four pairs the paper names they give 0.393, 0.301 and 0.058. The
     authors' series give 0.845, 0.843 and 0.489 for both, as the connections are the same. Question for the paper's
-    authors, how was the share computed. Under the two further registration seeds (registration_seeds.ipynb) no
-    reading is within the band either (0.768, 0.744, 0.352 and 0.698, 0.670, 0.322).
+    authors, how was the share computed. Under the four further registration seeds (registration_seeds.ipynb and
+    registration_seeds_2.ipynb; 1001, 2001, 3001, 4001) no reading is within the band either ((a) 0.654 to 0.831,
+    (b) 0.638 to 0.816, (c) 0.322 to 0.359).
   deviations:
   - The paper does not define the share. The three readings of the criterion are shown, for the four strongest
     connections of the network fitted here (the main form) and for the four pairs the paper names.
@@ -194,8 +206,8 @@ outcomes:
   measured: 0
   notes: No connection of the mean grey-matter signal has a weight. With 5 CompCor components one has (with 37,
     -0.064), not the one named. The named feature correlates with the score at -0.39 here and -0.51 in the authors'
-    series, which give it -0.088. Under the two further registration seeds (registration_seeds.ipynb) no connection
-    of the signal has a weight either.
+    series, which give it -0.088. Under the four further registration seeds (registration_seeds.ipynb and registration_seeds_2.ipynb;
+    1001, 2001, 3001, 4001) no connection of the signal has a weight either.
   deviations:
   - FSL and AFNI are not on PyPI, and an entry is installed from a Python lock file only. Their steps (bet, fast,
     flirt BBR, mcflirt, 3dDespike, 3dBandpass) are replaced by the equivalents preproc.py names, and the registration
@@ -205,13 +217,15 @@ outcomes:
   - Six CompCor components as in the Methods (fMRI preprocessing). The code has five, shown as a variant.
 - claim: supp-table4-bootstrap-weights
   outcome: not_reproduced
+  seed_sensitive: true
   notebook: reproduce_spisak_2020.ipynb
   output: claim:supp-table4-bootstrap-weights
   measured: 11
   notes: 11 of 25 connections have p below 0.05 (10 or 11 under the five bootstrap seeds). Those without include
     ranks 8, 10, 11 and 13 by weight. The authors' series give 16, without the five weakest. The criterion has
-    no rule for a partial outcome, and the count decides. Under the two further registration seeds (registration_seeds.ipynb)
-    the count is 5 and 14, out of tolerance as well.
+    no rule for a partial outcome, and the count decides. Under the four further registration seeds (registration_seeds.ipynb
+    and registration_seeds_2.ipynb; 1001, 2001, 3001, 4001) the count is 5, 14, 17 and 11. The 17 under 3001 is
+    within tolerance and would be reproduced by the count.
   deviations:
   - FSL and AFNI are not on PyPI, and an entry is installed from a Python lock file only. Their steps (bet, fast,
     flirt BBR, mcflirt, 3dDespike, 3dBandpass) are replaced by the equivalents preproc.py names, and the registration
@@ -226,8 +240,9 @@ outcomes:
   output: claim:rpn-links-per-node
   measured: 1.163
   notes: 25 connections touch 43 nodes. The authors' series give 1.135. Any network of so few connections has
-    a value near 1. Under the two further registration seeds (registration_seeds.ipynb) the value is 1.070 and
-    1.158, the first just below the band.
+    a value near 1. Under the four further registration seeds (registration_seeds.ipynb and registration_seeds_2.ipynb;
+    1001, 2001, 3001, 4001) the value is 1.070, 1.158, 1.128 and 1.077. The first and the last are just below
+    the band and would be not reproduced.
   deviations:
   - FSL and AFNI are not on PyPI, and an entry is installed from a Python lock file only. Their steps (bet, fast,
     flirt BBR, mcflirt, 3dDespike, 3dBandpass) are replaced by the equivalents preproc.py names, and the registration
@@ -242,8 +257,9 @@ outcomes:
   notes: Four of seven regions have a connection (119, 25, 102 and 116, and 105), and no parcel of the posterior
     insula has. Random networks of this size touch 2.8 on average and 5 at the 95th percentile, so four is no
     more than chance gives. Counted by atlas name it is also four. The authors' series give all seven. Question
-    for the paper's authors, which parcels are the dlPFC and the habenula. Under the two further registration
-    seeds (registration_seeds.ipynb) four regions are found as well.
+    for the paper's authors, which parcels are the dlPFC and the habenula. Under the four further registration
+    seeds (registration_seeds.ipynb and registration_seeds_2.ipynb; 1001, 2001, 3001, 4001) four regions are found
+    each time.
   deviations:
   - The paper does not say which parcel is the dlPFC. Reading (b), 105, matches here and (a), 58, does not.
   - The atlas has no parcel named after the habenula. Index 36, which Table 2 calls pThal/Hb, is named THALAMUS_ventral
@@ -261,9 +277,9 @@ outcomes:
   output: claim:table1-study1-no-confounds
   notes: Two of 19 variables are significant, WDT (R2 0.195, p = 0.006) and T50 (R2 0.130, p = 0.033), under all
     five seeds and by the parametric test. T50 is itself a measure of heat pain. No motion measure is (R2 0.068
-    or less). With the authors' series no variable is. All variables of the table were tested. Under the two further
-    registration seeds (registration_seeds.ipynb) no variable and T50 alone are significant, so the first would
-    be reproduced.
+    or less). With the authors' series no variable is. All variables of the table were tested. Under the four
+    further registration seeds (registration_seeds.ipynb and registration_seeds_2.ipynb; 1001, 2001, 3001, 4001)
+    the variables significant are none, T50, GLX and STAI state, so the first would be reproduced.
   deviations:
   - FSL and AFNI are not on PyPI, and an entry is installed from a Python lock file only. Their steps (bet, fast,
     flirt BBR, mcflirt, 3dDespike, 3dBandpass) are replaced by the equivalents preproc.py names, and the registration
@@ -280,8 +296,9 @@ outcomes:
   - 0.109
   - 0.106
   notes: Both are out of tolerance and both are at least 0.09 (n = 11 for menses; p = 0.37 and 0.057). The authors'
-    series at the paper's hyperparameters give 0.262 and 0.089. Under the two further registration seeds (registration_seeds.ipynb)
-    R2 is 0.125 and 0.080 for menses and 0.021 and 0.004 for GLX, which would be not reproduced.
+    series at the paper's hyperparameters give 0.262 and 0.089. Under the four further registration seeds (registration_seeds.ipynb
+    and registration_seeds_2.ipynb; 1001, 2001, 3001, 4001) R2 is 0.125, 0.080, 0.190 and 0.002 for menses and
+    0.021, 0.004, 0.115 and 0.003 for GLX. 3001 gives the same outcome, and the other three would be not reproduced.
   deviations:
   - The Study 1 table has no column on contraceptives, so only reading (a), all women with a day, was run.
   - FSL and AFNI are not on PyPI, and an entry is installed from a Python lock file only. Their steps (bet, fast,
@@ -333,8 +350,9 @@ outcomes:
     r (0.027 to 0.028 and 0.024 to 0.026 over five seeds). Explained variance is out of tolerance (15.05 by scikit-learn's
     form, 10.8 about the Study 3 mean), as is the mean absolute error. Under reading (a) MSE is 0.457 with p =
     0.52, so a match needs the centring. With the code's threshold runs MSE is 0.174, explained variance 16.5%
-    and r 0.467. Question for the paper's authors, were the Study 3 scores centred for the numbers printed. This
-    tests the authors' processed data, and the model trained on the images has r = -0.12.
+    and r 0.467, all within tolerance, and the mean absolute error is 0.335, which is not. Question for the paper's
+    authors, were the Study 3 scores centred for the numbers printed. This tests the authors' processed data,
+    and the model trained on the images has r = -0.12.
   deviations:
   - The paper does not mention the centring of the Study 3 scores. Both readings of the criterion are shown, and
     only (b) matches in part.
@@ -424,8 +442,8 @@ outcomes:
     in Study 2 and -0.12 in Study 3, where the model of the images meets series from another preprocessing. The
     failure thus mixes a change of pipeline with the claim itself. The authors' series throughout, at the paper's
     hyperparameters, give 0.459, 0.425, 0.398, -0.437, 0.359 and -0.232, all significant and within tolerance,
-    which would be reproduced. Under the two further registration seeds (registration_seeds.ipynb) none and one
-    of the six are significant, the same outcome.
+    which would be reproduced. Under the four further registration seeds (registration_seeds.ipynb and registration_seeds_2.ipynb;
+    1001, 2001, 3001, 4001) none, one, five and none of the six are significant, the same outcome.
   deviations:
   - Assumed that Study 1 predictions and the model come from the images, as the protocol has the analysis run
     on the dataset's data, while Studies 2 and 3 come from the authors' processed series. The two preprocessings
@@ -436,7 +454,8 @@ outcomes:
   output: claim:suppfig13-no-modality-bias
   notes: p is 0.744, 0.263 and 0.514 for HPT, CPT and MPT, and above 0.05 under all five seeds. The prediction
     correlates with the composite at only 0.199, so the test is weak. The authors' series give r 0.475 and p 0.921,
-    0.658 and 0.081.
+    0.658 and 0.081. Under the four further registration seeds (registration_seeds.ipynb and registration_seeds_2.ipynb;
+    1001, 2001, 3001, 4001) all p are above 0.05 (0.089 to 0.875), the same outcome.
   deviations:
   - Assumed that Study 1 predictions and the model come from the images, as the protocol has the analysis run
     on the dataset's data, while Studies 2 and 3 come from the authors' processed series. The two preprocessings
@@ -449,7 +468,8 @@ outcomes:
     under all five seeds. Reading (a), noise on the time series as the text says, is above it at none. The authors'
     series give the same. The statement speaks of regional signals, and that reading fails. The pooled r without
     noise (0.511) comes from Study 1, which the model was fitted to (0.979), and not from Studies 2 and 3 (0.084
-    and -0.124).
+    and -0.124). Under the four further registration seeds (registration_seeds.ipynb and registration_seeds_2.ipynb;
+    1001, 2001, 3001, 4001) the readings are above the reference at 0 and 9 weights each time, the same outcome.
   deviations:
   - The text and the code of Supplementary Note 2 differ on where the noise is added. Both are shown and only
     the code's matches.
@@ -464,7 +484,9 @@ outcomes:
     (0.357 and 0.350) than at none (0.511), under all five seeds. This meets the criterion, which asks that it
     hold up to a number within tolerance of 19; the largest number itself is above that band. The model here has
     25 connections, the paper's 21. The values come from Study 1, which the model was fitted to. At 19 dropped
-    r is 0.800 there, 0.012 in Study 2 and -0.099 in Study 3. The authors' series give 21 and 19.
+    r is 0.800 there, 0.012 in Study 2 and -0.099 in Study 3. The authors' series give 21 and 19. Under the four
+    further registration seeds (registration_seeds.ipynb and registration_seeds_2.ipynb; 1001, 2001, 3001, 4001)
+    the mean stays above 0.206 up to 21 regions, and up to 20, 20, 20 and 18 connections, the same outcome.
   deviations:
   - The text drops regions and the code connections. Both are shown and both match.
   - Study 1 comes from the images and Studies 2 and 3 from the authors' processed series.
@@ -474,16 +496,18 @@ findings:
   severity: major
   statement: The dataset holds images only. It has no participants.tsv and no other table, so the pain thresholds,
     age, sex and every other measure of the paper are missing. They are in the authors' GitHub repository (spisakt/RPN-signature)
-    and can be joined by participant number.
+    and can be joined by participant number. The README names the paper and the project's web page, and does not
+    say that the measures are missing.
   notebook: reproduce_spisak_2020.ipynb
   output: finding-no-phenotype
 - kind: metadata_error
   about: data
-  severity: major
+  severity: minor
   statement: task-rest_bold.json describes a T1 sequence (t1_mprage, echo time 0.00207 s, inversion time 0.9 s,
     flip angle 9) and not the functional scan (echo time 35 ms, flip angle 90 in the paper's Table 4). T1w.json
     has the repetition and echo times the paper gives for the Siemens scanner of Study 2 (2300 and 2.07 ms) where
     Study 1 had 8500 and 3.9 ms on a Philips scanner. SliceTiming is missing, so slice timing cannot be corrected.
+    The repetition time of the functional scan is right.
   notebook: reproduce_spisak_2020.ipynb
   output: finding-sidecars
 - kind: selection_undocumented
@@ -495,9 +519,10 @@ findings:
   output: finding-participant-count
 - kind: code_mismatch
   about: paper
-  statement: The published Study 3 series are shorter than their FD in all 29 participants, so frames were already
-    removed, and the code removes frames by FD position again. This drops the wrong frames and counts 8 motion
-    exclusions, where FD alone gives 5. The 19 participants analysed depend on it.
+  statement: The published Study 3 series are shorter than their FD in all 29 participants, so some frames had
+    already been left out, and the code removes frames by FD position again. Positions in the series and in the
+    FD then no longer correspond, which suggests that frames other than those with high FD are dropped. It counts
+    8 motion exclusions, where FD alone gives 5. The 19 participants analysed depend on it.
   notebook: reproduce_spisak_2020.ipynb
   output: finding-study3-scrubbed-twice
 - kind: code_mismatch
@@ -513,7 +538,7 @@ findings:
     errors of the authors' series (0.275, 0.560 and 0.254, the last two with the code's thresholds). The mean
     absolute error of Study 1 is 0.416.
   notebook: reproduce_spisak_2020.ipynb
-  output: claim:fig2b-internal-validation
+  output: claim:fig2d-external-validation-study3
 - kind: paper_inconsistency
   about: paper
   statement: Supplementary Note 2 says that noise was added to the regional time series, and its code adds it
@@ -533,8 +558,10 @@ findings:
   about: paper
   statement: The permutation test of the internal validation in Study 1 does not repeat the search for hyperparameters,
     which uses the same left-out errors. With the code's short grid searched again in each of 100 shuffles, the
-    authors' own series give p = 0.079 for MSE and 0.109 for r, where the test as published gives p below 0.001.
-    The external validation is not affected.
+    authors' own series give p = 0.079 for MSE and 0.109 for r under the claim's seed, and 0.058 and 0.080 over
+    500 shuffles of five seeds, where the test as published gives p below 0.001. These p-values rest on few shuffles
+    and the short grid. A nested search on the same series, also on the short grid, still predicts (r 0.561, p
+    0.0004). The external validation is not affected.
   notebook: reproduce_spisak_2020.ipynb
   output: claim:fig2b-internal-validation
 verifications:
@@ -595,7 +622,8 @@ verifications:
     reason: 'MSE 0.332, EV 37.8%, r 0.627, p_MSE 0.0005 and p_r 0.0 meet the criterion. The evidence is weak:
       hyperparameters are chosen on the same left-out errors that are then reported, and the permutation p-values
       do not repeat the search, so they are too small. The nested variant gives MSE 0.451, EV 15.6% and r 0.40.
-      The conclusion should state this.'
+      At the paper''s hyperparameters MSE is 0.525, EV 1.7% and p_MSE 0.064. In 40 simulations with random features
+      and a reduced grid, both p were below 0.05 in 30%. The conclusion should state this.'
     response: Outcome changed to partially reproduced, as the revised preprocessing gives MSE 0.385, 27.8% and
       r 0.540, out of tolerance with both p below 0.05. A permutation test that repeats the search was added (p
       0.485 and 0.505 for the images, 0.079 and 0.109 for the authors' series), and the conclusion says that the
@@ -753,3 +781,204 @@ verifications:
       split is not shown.
     response: Outcome kept. Both readings now hold up to 21, the most tested, which is above the band for the
       number itself; the notes say so. The split by study was added.
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebooks with the conclusions, the helper modules, the claims file, the
+    attempt record and the README, with the paper and its supplement. Nothing was run again. Its report is transcripts/spisak-2020/verifier-2-report.md.
+    Cell numbers are those of the copy it read, and they have not changed. Points not tied to one claim, and the
+    replies. (Critical findings) No finding is rated critical, and the verifier saw none that should be. It called
+    major right for finding 1 and minor right for finding 3, and would rate finding 2 minor, as the error is evident
+    from the values and no main analysis is blocked or changed. Finding 2 is now minor. (Registration seeds) The
+    verifier noted that three seeds were run where the protocol asks for five and that four claims on the images
+    were not repeated. registration_seeds_2.ipynb adds two seeds, and both notebooks now cover the learning curve,
+    modality bias, noise and drop-out. Three more outcomes are marked seed sensitive, and none is changed. The
+    brain mask and tissue maps are still those of the first seed. (Cell 107) The statement that the dataset has
+    no pointer to the repository was not shown. Cell 8 now prints the README and dataset_description.json. They
+    name the project's web page, so the statement was wrong and is corrected. (Findings 3, 4, 6 and 9) Cell 9
+    now shows the two participants marked as excluded, finding 4 is worded as an inference, cell 72 prints the
+    absolute errors of all three studies, and finding 9 gives the nested search beside the shuffles. (README)
+    The sentence that the authors' series give the paper's numbers now names the exceptions. (Statements about
+    history) Those on what was settled before results were seen and on an earlier run's choice of K were removed
+    from the notebook. Where they stand in the reply to round 1 they are the author's word, which no output can
+    confirm. Not done, the raw images of Study 2 (ds002609) and the search on the Methods' grid inside the loop
+    or the shuffles. The run for this revision gave the same numbers as the copy reviewed wherever the analysis
+    is the same.
+  results:
+  - claim: study1-images-link
+    agrees: true
+    outcome: reproduced
+    reason: 41/41 series and 41/41 FD (cell 15).
+    response: No change.
+  - claim: study1-motion-exclusions
+    agrees: true
+    outcome: not_reproduced
+    reason: 5 excluded, 0.083 mm, 8.07%. Only one of the two means fits (cell 19).
+    response: Outcome kept. The remark that the motion estimate was chosen before exclusions were counted is removed,
+      as no output can confirm it.
+  - claim: study1-pain-sensitivity-range
+    agrees: true
+    outcome: reproduced
+    reason: -1.471, 1.547 and 2.605 fit (cell 22).
+    response: No change.
+  - claim: study1-optimal-hyperparameters
+    agrees: true
+    outcome: not_reproduced
+    reason: K 150, 0.99, 0.05 (cell 27). The sentence of cell 28 that only the short grid gives 25 and 0.005 on
+      the authors' series is not supported, as the code's exhaustive grid also gives K 25 and alpha 0.005 there,
+      with ratio 0.5. Only the full triple is unique to the short grid.
+    response: Outcome kept. Two more registration seeds were run, which makes five. Cell 28 and the notes now
+      say that the exhaustive grid gives 25, 0.5 and 0.005 and only the short grid all three values.
+  - claim: fig2b-internal-validation
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.385, 27.8%, 0.540, p 0.006 and 0.0006 (cell 30). The sentence of cell 107 that the left-out prediction
+      is no better than the same search finds in shuffled scores should name the grid. The shuffles use the code's
+      short grid (observed MSE 0.480), and the reported 0.385 comes from the Methods' grid. The conclusion still
+      stands, as 0.385 is above the shuffles' 5th percentile (0.327) and r 0.540 is below their 95th (0.637).
+      The p-values of 0.079 and 0.109 for the authors' series rest on 100 shuffles and the short grid, so they
+      are imprecise.
+    response: Outcome kept, and marked seed sensitive, as one of two added registration seeds (4001) gives p 0.229
+      and 0.116, which would be not reproduced. Cells 31 and 107 name the grid. The shuffles for the authors'
+      series were run under five seeds, 500 in all (p 0.058 and 0.080). The Methods' grid was not searched again
+      in the shuffles, as 100 of them would take longer than the limit for a notebook. The two points of round
+      1 that the reason left out were added there.
+  - claim: fig2a-learning-curve
+    agrees: true
+    outcome: reproduced
+    reason: Test error and gap fall for all five seeds (cell 33). The claim was not repeated under other registration
+      seeds.
+    response: Outcome kept. It was repeated under four registration seeds. The test error does not fall under
+      1001, which would be partially reproduced, so the outcome is marked seed sensitive.
+  - claim: rpn-21-connections
+    agrees: true
+    outcome: not_reproduced
+    reason: 25, limit 23.1 (cell 37). The recorded outcome is in the minority across registration seeds. The other
+      two seeds would be reproduced (23 and 22), and so would every preprocessing variant in cell 37 (21 or 22).
+    response: Outcome kept. Two more registration seeds were run, which makes five. They give 22 and 21, so all
+      four further seeds would be reproduced, and the notes say that the outcome is that of one seed in five.
+  - claim: rpn-four-strongest-connections
+    agrees: true
+    outcome: not_reproduced
+    reason: Three pairs absent (cell 40). The criterion does have a partial rule, against what cell 105 says.
+    response: Outcome kept. Two more registration seeds were run, which makes five. Cell 105 is corrected, and
+      the table of cell 106 now applies the criterion's rule.
+  - claim: rpn-four-strongest-half-of-variance
+    agrees: true
+    outcome: not_reproduced
+    reason: No reading in 0.45 to 0.55, for either set of four (cell 43).
+    response: Outcome kept. Two more registration seeds were run, which makes five. The README now says that the
+      readings as variance do not fit with the authors' series either.
+  - claim: rpn-global-signal
+    agrees: true
+    outcome: not_reproduced
+    reason: No such connection (cell 46).
+    response: Outcome kept. Two more registration seeds were run, which makes five. Neither has such a connection.
+  - claim: supp-table4-bootstrap-weights
+    agrees: true
+    outcome: not_reproduced
+    reason: 11, band 14.4 to 17.6 (cell 49).
+    response: Outcome kept. Two more registration seeds were run, which makes five. They give 17 and 11. As 17
+      is within the band, the outcome is marked seed sensitive.
+  - claim: rpn-links-per-node
+    agrees: true
+    outcome: reproduced
+    reason: 1.163 (cell 52).
+    response: Outcome kept. Two more registration seeds were run, which makes five. They give 1.128 and 1.077.
+      It was already marked seed sensitive.
+  - claim: fig3-key-nodes
+    agrees: true
+    outcome: partially_reproduced
+    reason: 4 of 7, no posterior insula (cell 55).
+    response: Outcome kept. Two more registration seeds were run, which makes five. Both give four regions.
+  - claim: table1-study1-no-confounds
+    agrees: true
+    outcome: not_reproduced
+    reason: WDT and T50 (cell 59).
+    response: Outcome kept. Two more registration seeds were run, which makes five. They find GLX and STAI state.
+  - claim: table1-study1-largest-effects
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.109 and 0.106, both at least 0.09 (cell 62). The recorded outcome is in the minority across registration
+      seeds, as the other two seeds would be not reproduced.
+    response: Outcome kept. Two more registration seeds were run, which makes five. One of them gives the same
+      outcome and the other would be not reproduced, so the outcome stays in the minority, two seeds in five.
+  - claim: studies23-pain-sensitivity-range
+    agrees: true
+    outcome: reproduced
+    reason: All six values fit (cell 66).
+    response: No change.
+  - claim: fig2c-external-validation-study2
+    agrees: true
+    outcome: reproduced
+    reason: 0.524, 17.8%, 0.429 (cell 69). There is still no image-based external test, because ds002609 was not
+      used.
+    response: Outcome kept. The raw images of Study 2 were not processed. That is a new analysis, which no later
+      round would review, and it is left to a new attempt.
+  - claim: fig2d-external-validation-study3
+    agrees: true
+    outcome: partially_reproduced
+    reason: Explained variance 15.05%, limit 15.3, with centring (cell 72). Cell 73 says that all values fit with
+      the code's choice of runs, which is true of the three listed, but the mean absolute error (0.335, expected
+      0.248 within 0.025) does not fit.
+    response: Outcome kept. Cell 73 and the notes now say that the mean absolute error does not fit.
+  - claim: table1-study2-no-confounds
+    agrees: true
+    outcome: not_reproduced
+    reason: Delay p 0.048, borderline (cell 75).
+    response: No change.
+  - claim: table1-study3-no-confounds
+    agrees: true
+    outcome: reproduced
+    reason: Nothing significant (cell 78).
+    response: No change.
+  - claim: table1-studies23-largest-effects
+    agrees: true
+    outcome: reproduced
+    reason: All four fit (cell 81).
+    response: No change.
+  - claim: suppfig6-threshold-correlations
+    agrees: true
+    outcome: reproduced
+    reason: Values and significance pattern fit (cell 85).
+    response: No change.
+  - claim: suppfig8-shared-component
+    agrees: true
+    outcome: reproduced
+    reason: p 0.0481, borderline (cell 88).
+    response: No change.
+  - claim: suppfig10-composite-captures-shared-component
+    agrees: true
+    outcome: reproduced
+    reason: All four fit (cell 91).
+    response: No change.
+  - claim: suppfig11-12-prediction-by-modality
+    agrees: true
+    outcome: not_reproduced
+    reason: Two of six significant (cell 94). The assumption that the images supply Study 1 and the model, while
+      Studies 2 and 3 come from the authors' series, is stated and defensible, but it decides the outcome, as
+      the authors' series throughout would be reproduced. The sentence of cell 95 that the predictions hold in
+      Study 1 conflicts with cell 31, which finds no evidence of prediction beyond the search.
+    response: Outcome kept. Two more registration seeds were run, which makes five. Neither changes it. Cell 95
+      now says that the correlation in Study 1 is no more than the search finds in shuffled scores.
+  - claim: suppfig13-no-modality-bias
+    agrees: true
+    outcome: reproduced
+    reason: 0.744, 0.263, 0.514 (cell 97). It states the same assumption as suppfig11-12 without the flag, which
+      is acceptable because its outcome is the same either way. The claim was not repeated under other registration
+      seeds.
+    response: Outcome kept. It was repeated under four registration seeds, all reproduced.
+  - claim: suppfig14-robust-to-noise
+    agrees: true
+    outcome: reproduced
+    reason: Reading (b) only, 9 of 9 (cell 100). It is reproduced on the images only through the participants
+      the model was fitted to, which is disclosed. The claim was not repeated under other registration seeds.
+    response: Outcome kept. It was repeated under four registration seeds, all reproduced. The README now says
+      that noise on the series does not fit with the authors' series either.
+  - claim: suppfig15-robust-to-dropout
+    agrees: true
+    outcome: reproduced
+    reason: Holds through 19, lower at 19 than at none (cell 103). It is reproduced on the images only through
+      the participants the model was fitted to, which is disclosed. The claim was not repeated under other registration
+      seeds.
+    response: Outcome kept. It was repeated under four registration seeds, all reproduced.

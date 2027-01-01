@@ -39,14 +39,18 @@ regional time series of Studies 2 and 3.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-"Seed sensitive" here means the seed of a permutation test. The registration of the images has a seed too, and
-`registration_seeds.ipynb` shows the outcomes of the claims on the images under two more of them.
+"Seed sensitive" here means the seed of a permutation test. The registration of the images has a seed too.
+`registration_seeds.ipynb` and `registration_seeds_2.ipynb` show the outcomes of the claims that use it under four more
+of them, and the attempt record marks those that change.
 
 FSL and AFNI are not on PyPI, and an entry is installed from a Python lock file only, so their steps are replaced by
-equivalents that `preproc.py` names. Results from the images depend on small differences in preprocessing. Before the first
-verification, the same code with the same seed gave different numbers on two machines. The processor kernels are now fixed so that machines
-should agree, which could not be tried on a second type of processor. The authors' regional series give the paper's numbers, or come close, and are
-shown beside the images for each claim.
+equivalents that `preproc.py` names. Results from the images depend on small differences in preprocessing. An earlier
+version, not kept here, gave different numbers on two machines with the same code and seed. The processor kernels are now
+fixed so that machines should agree.
+
+The authors' regional series are shown beside the images. At the paper's hyperparameters they give the paper's numbers or
+come close for most claims. They do not for the choice of hyperparameters by the grid of the Methods, for the share
+of variance of the four strongest connections when it is computed as variance (about 0.84), or for noise added to the time series.
 
 Checks made on the data: image sizes and TR against the paper's Table 4, duplicate images, registration quality, the match of each
 participant's series and FD with the authors' files, and brain volume by sex against the table.
@@ -54,6 +58,7 @@ participant's series and FD with the authors' files, and brain volume by sex aga
 The attempt record is [`attempts/spisak-2020-01.yaml`](../../attempts/spisak-2020-01.yaml).
 
 - `reproduce_spisak_2020.ipynb`: the analysis. It takes about 50 minutes, half of them to read and preprocess the images.
-- `registration_seeds.ipynb`: the claims on the images under two more seeds of the registration, in about 35 minutes.
+- `registration_seeds.ipynb`, `registration_seeds_2.ipynb`: the claims that use the registration of the images, under two more
+  seeds of it each, in about 35 minutes each. Nothing else is repeated in them.
 - `preproc.py`: from a raw T1 and functional image to cleaned regional series and framewise displacement.
 - `rpn.py`: the authors' tables and series, the pain-sensitivity score, connectivity features, the model and the tests.
