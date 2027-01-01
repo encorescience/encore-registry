@@ -1,0 +1,822 @@
+# Claims for Srirangarajan, Mortazavi, Bortolini, Moll & Knutson (2021), "Multi-band FMRI compromises
+# detection of mesolimbic reward responses", NeuroImage, doi:10.1016/j.neuroimage.2021.118617, tested on
+# OpenNeuro dataset ds003858.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-31,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the full text as served by PubMed Central (PMC8626533, JATS XML flattened to text), with
+# Methods, figure legends and Tables 1 to 3, and the supplement (NIHMS1756243-supplement-1.docx) with
+# Tables S1 and S2 and the images of Figures S1 to S5. Not supplied: the images of Figures 1 to 5, so no
+# value was read from them. The preregistration (AsPredicted 57984) was read by the checker from
+# preregistration.pdf in the OSF project; where it and the Methods differ, the Methods are followed.
+# Code read: OSF project pef8g, folder code, four R Markdown files. OSF has no commits; the files are
+# dated 2021-05-04 (Figure3B_timecourse_plots.Rmd, Figure3B_timecourse_stats.Rmd, Figure5_mediation.Rmd)
+# and 2021-10-10 (Figure3A_effectSize_VOIcomparison.Rmd). They plot and test summary tables. The code that
+# preprocessed the images, extracted the VOIs, computed the effect sizes, made the whole-brain maps,
+# filtered the data or ran the meta-analysis is not there. The project's data folder was not opened.
+# Seen of the dataset: no data and no file listing. The registry's record of the match between paper and
+# dataset (papers/match/openneuro-ds003858.yaml) was read.
+#
+# Data the paper used.
+# - Direct comparison: 19 people scanned, 3 excluded for motion and 4 for a faulty button box, 12 analysed.
+#   Each did three runs of the Monetary Incentive Delay (MID) task in one session, one per protocol, in
+#   counterbalanced order. MB1: TR 2 s, flip 77, 41 slices. MB4: TR 0.5 s, flip 42, 32 slices. MB8: TR
+#   0.5 s, flip 42, 41 slices. All at 3 T (GE), TE 25 ms, 3.4 mm voxels. One T1-weighted image each.
+# - Task run: 72 trials, 12 each of +$5, +$1, +$0, -$5, -$1, -$0. From trial onset: cue 0 to 2 s, fixation
+#   2 to 4 s, target between 4 and 4.5 s, outcome 6 to 8 s, then an interval of 2, 4 or 6 s. Hits are held
+#   near 66%. 864 s per run.
+# - Meta-analysis: 44 samples from published MID studies, 35 single-band and 9 multi-band (Table 2). These
+#   are not recordings of the paper; their claims are marked data elsewhere.
+#
+# Shared methods, cited in the criteria by letter.
+# M1 Preprocessing (Methods, Data preprocessing), in AFNI: drop the first 12 s (6 volumes at MB1, 24 at MB4
+#    and MB8); slice timing correction (sinc interpolation, printed "sync"); motion
+#    correction; 4 mm FWHM smoothing; percent signal change per
+#    voxel over the run; high-pass filter at 1 cycle per 90 s (0.011 Hz); affine alignment to the
+#    anatomical image and to MNI space (mni_icbm152_t1_tal_nlin_asym_09a), transformations concatenated.
+# M2 VOIs (Methods, Data analysis): bilateral NAcc (CIT168 atlas); bilateral AIns (Brainnetome labels 167 and
+#    168); bilateral MPFC (8 mm diameter spheres at MNI +/-5, 50, -1); bilateral V1 (HCP MMP 1.0); left M1
+#    (AFNI TT_Daemon left precentral gyrus, moved to MNI). The signal is averaged over the VOI.
+# M3 Exclusions (Methods, Data analysis): volumes displaced by more than 1 mm from the one before, and values
+#    beyond three standard deviations. The preregistration adds that a subject is left out when more than 1%
+#    of volumes move by more than 1 mm, or when under 30% of targets are hit in a condition; the 12 analysed
+#    are those left after exclusions.
+# M4 Windows (Methods, Data analysis): anticipation is seconds 0 to 4 after trial onset and outcome seconds
+#    6 to 8, each shifted by 6 s of haemodynamic lag, so 6 to 10 s and 12 to 14 s. The plotting code
+#    shades 5.5 to 9.5 s and 11.9 to 13.9 s, which holds the samples from 6 s up to but not including 10 s
+#    and from 12 s up to but not including 14 s. That sampling is used.
+# M5 Contrasts. Anticipation: mean over the window of all +$5 trials minus all +$0 trials (Methods; code,
+#    gainant_mean minus nongainant_mean). Outcome: +$5 trials minus +$0 trials, all trials of
+#    each. The Task section defines nongain as +$0.00, the Figure 3 legend gives +$5.00 versus +$0.00 for
+#    outcome in the MPFC, and Table S2 lists "+$5 gain outcome" and "+$0 gain outcome". The code differs:
+#    it takes hits minus misses (gainhit_mean minus gainmiss_mean), and its plot uses +$5 trials only. The
+#    Methods come first, so the code's contrast is a named variant (O3, reading c), always shown.
+# M6 Test across protocols (code, Figure3A_effectSize_VOIcomparison.Rmd): per VOI, a linear mixed model of
+#    the per-subject contrast, contrast ~ 1 + mb + order + (1|subject), with mb a number (1, 4, 8), 36
+#    values from 12 subjects; the p-value of mb is from the likelihood ratio test against the model
+#    without mb (R anova, which refits by maximum likelihood). Pairwise form (code, NAcc): the same model and
+#    test on the 24 values of MB1 and MB4 only, or of MB1 and MB8 only. Where a criterion asks about MB4
+#    and MB8 separately, the pairwise form is used.
+#    The "std. beta" values of the text are read as the t values of the coefficients: several are far
+#    above 1 in size, and Figure S3B prints pairs (-3.07 with 0.002, -2.66 with 0.008) that fit a normal test
+#    of a t value. They are recorded under statistics and are compared, not required.
+# M7 TSNR (Methods, Data analysis, last paragraph): mean over standard deviation of the unmodeled series
+#    (slice timing, motion correction and smoothing only) over the first 100 volumes of each scan.
+#    Downsampled TSNR: every four multi-band volumes averaged first, to 2 s; over the entire scan (Figure
+#    S4 legend). Maps are moved to MNI space before group tests.
+# M8 Task model (Methods, Data analysis): AFNI 3dREMLfit in native space with four contrast regressors (gain
+#    against nongain anticipation, gain against nongain outcome, loss against nonloss anticipation,
+#    nonloss against loss outcome), two unit regressors for the anticipation and outcome phases, six motion
+#    parameters, mean CSF and white matter signals; single gamma haemodynamic response.
+# M9 Group maps (Methods, Data analysis): AFNI 3dANOVA2, multi-band factor fixed and subject random, with
+#    the contrasts MB4 minus MB1 and MB8 minus MB1 (panels of Figure S4).
+#
+# Details the paper and its code leave open, with the readings the text allows.
+# O1 Group Cohen's d. No formula is given and the code reads d from a table. Readings: (a) difference of
+#    the two condition means over the root mean square of their two standard deviations across subjects;
+#    (b) mean of the paired differences over their standard deviation. Table S2 supports (a): its
+#    rounded means and SDs give about 1.96, 1.83 and 1.24 for the NAcc, where the paper prints 1.98,
+#    1.77 and 1.21, and it also fits the left M1 and AIns bars of Figure S3A. It does not fit the MPFC at MB1
+#    (about 1.19 from Table S2, 1.44 printed), nor V1 at MB4 unless the printed SD of 0.015 is 0.15.
+# O2 Per-subject d, the outcome of the mediation (code column gvnant_d). No formula. Readings: difference of
+#    the two condition means in a run over the pooled standard deviation of (a) the single samples in the
+#    window, over trials and volumes; (b) the trial averages over the window.
+# O3 Outcome contrast. Readings: (a) all +$5 trials minus all +$0 trials (M5); (b) +$5 hits minus +$0 hits,
+#    as the Methods average hits and misses separately; (c) the code's, +$5 hits minus +$5 misses.
+# O4 Order covariate. The code names a column "order" and does not say how it is coded. Readings: position
+#    of the run in the session (1, 2, 3) (a) as a number, (b) as a category.
+# O5 Three standard deviation rule. Not said over what. Readings: (a) over each run's VOI time course; (b)
+#    over all subjects' values for the VOI and protocol.
+# O6 The 1 mm rule. Readings: (a) Euclidean norm of the volume to volume differences of the six motion
+#    parameters; (b) any one translation.
+# O7 First 100 volumes. Readings: (a) after the 12 s of calibration volumes are dropped; (b) from the first
+#    volume. Either way it is 200 s at MB1 and 50 s at MB4 and MB8.
+# O8 Detrending before TSNR. The Methods do not mention it; the mediation code uses a column named
+#    mean/sd_detrend. So TSNR without detrending for the maps, detrended for the mediation, each with the
+#    other as a variant. The order of the trend is not given; a linear trend is used as a standard choice.
+# O9 NAcc mask. The CIT168 atlas is probabilistic and no cut is given. Readings: (a) every voxel most likely
+#    to be NAcc; (b) probability above 0.5.
+# O10 Standard choices that should not change an outcome: the AFNI program and interpolation for each step
+#    of M1, the filter implementation, the regridding of VOIs to 3.4 mm, faces-touching clusters.
+# For findings that are present, a claim is reproduced when it holds under one combination of these readings
+# and every combination run is shown. For claims of absence the first reading of each decides.
+schema_version: 2
+paper: doi:10.1016/j.neuroimage.2021.118617
+claims:
+- id: fig1-nacc-single-vs-multi
+  statement: Across published MID studies, peak NAcc effect sizes for gain versus nongain anticipation
+    are larger in single-band studies (weighted mean d 2.39) than in multi-band studies (0.64).
+  source: Results, Meta-analysis of historical data, paragraph 2; Figure 1, left; Table 2
+  quote: peak NAcc responses for gain versus nongain anticipation contrasts in single-band studies (weighted
+    mean d = 2.39) were significantly larger than those in multi-band studies (weighted mean d = 0.64;
+    t (42)=4.16, p <0.001)
+  statistics:
+  - test: t-test, single-band against multi-band studies
+    statistic: t(42) = 4.16
+    p: 0.001
+    p_relation: <
+    n: 44 samples, 35 single-band and 9 multi-band
+  expected:
+  - quantity: weighted mean d, single-band
+    value: 2.39
+    tolerance: 0.239
+  - quantity: weighted mean d, multi-band
+    value: 0.64
+    tolerance: 0.064
+  data: elsewhere
+  where: Table 2 of the paper prints each study's effect size, standard error and covariates; the paper
+    says all its data are in OSF project pef8g (osf.io/pef8g).
+  criterion: From Table 2, the weighted mean of the gain versus nongain anticipation effect sizes in
+    each group. The weights are not stated in words. Standard errors are 1 over the square root of n
+    (Results, Meta-analysis, paragraph 1) and a fixed effects model is named for the funnel plots
+    (Methods, Meta-analysis), so inverse variance weights are used; on Table 2 they give the printed
+    2.39 and 0.64, and random effects weights do not (2.63 and 1.47). The printed standard error of
+    Green et al. does not fit its printed N of 14, so weighting by N differs slightly. The test has
+    42 degrees of freedom, so it compares 44 values in two groups; the unweighted t-test with equal
+    variances is used, which gives the printed 4.16 on Table 2. Reproduced when both means are
+    within tolerance and the test gives p < 0.05 with single-band higher; partially reproduced when
+    only the test holds.
+- id: fig1-mpfc-single-vs-multi
+  statement: Peak MPFC effect sizes for gain versus nongain outcomes are larger in single-band studies
+    (weighted mean d 1.47) than in the one multi-band study that reports them (0.44).
+  source: Results, Meta-analysis of historical data, paragraph 2; Figure 1, right; Table 2
+  quote: peak MPFC responses for gain versus nongain outcomes in single-band studies (weighted mean
+    d = 1.47) were larger than in the multi-band study (single study d = 0.44)
+  expected:
+  - quantity: weighted mean d, single-band
+    value: 1.47
+    tolerance: 0.147
+  - quantity: d of the multi-band study
+    value: 0.44
+    tolerance: 0.044
+  data: elsewhere
+  where: Table 2 of the paper prints each study's effect size, standard error and covariates; the paper
+    says all its data are in OSF project pef8g (osf.io/pef8g).
+  criterion: From the gain versus nongain outcome columns of Table 2, weighted as in
+    fig1-nacc-single-vs-multi. Table 2 labels some outcome peaks ACC, VMPFC or Ant.Orb.Gyrus.
+    Readings (a) all rows with an outcome effect size, (b) rows labelled MPFC or VMPFC only.
+    Reproduced when both values are within tolerance under one reading. The paper reports no test.
+- id: fig2-publication-bias
+  statement: Effect size is associated with standard error in both groups of studies, more strongly
+    in multi-band than in single-band studies, so publication bias does not explain the smaller multi-band
+    effects.
+  source: Results, Meta-analysis of historical data, paragraph 3; Figure 2
+  quote: although single-band studies showed some evidence of association ( z = 2.64, p = 0.0083), multi-band
+    studies showed even stronger evidence ( z = 5.64, p <0.0001), and that the difference between multi-band
+    and single-band associations was significant ( z = 3.00, p <0.01)
+  statistics:
+  - about: single-band studies
+    test: Egger regression test
+    statistic: z = 2.64
+    p: 0.0083
+  - about: multi-band studies
+    test: Egger regression test
+    statistic: z = 5.64
+    p: 0.0001
+    p_relation: <
+  - about: multi-band against single-band association
+    statistic: z = 3.00
+    p: 0.01
+    p_relation: <
+  data: elsewhere
+  where: Table 2 of the paper prints each study's effect size, standard error and covariates; the paper
+    says all its data are in OSF project pef8g (osf.io/pef8g).
+  criterion: Egger regression of effect size on standard error with a fixed effects model in the R
+    package metafor (Methods, Meta-analysis), for each group on the anticipation columns of Table 2.
+    The printed z values do not follow from Table 2 with that model (it gives about 7.5 and 19.5),
+    so they are not targets; a mixed effects model is shown as a variant. How the two associations
+    are compared is not stated. Readings (a) the difference of the two z values, which the printed
+    3.00 equals (5.64 minus 2.64), (b) the difference of the two slopes over its standard error.
+    Reproduced when both groups have a positive association at p < 0.05, the multi-band z is the
+    larger, and the difference has p < 0.05 under one reading; partially reproduced when all but the
+    last hold.
+- id: meta-brand-field-strength
+  statement: NAcc effect sizes for gain versus nongain anticipation do not differ with scanner brand
+    or field strength.
+  source: Results, Meta-analysis of historical data, paragraph 4
+  quote: peak NAcc responses to gain versus nongain anticipation did not significantly differ as a function
+    of scanner brand (Siemens d = 2.38±0.18 versus GE d = 2.45±0.24 versus Philips d = 2.34±0.45, F
+    (2,41)=2.15, p = 0.13) or field strength (1.5 T d = 2.46±0.16 versus 3.0 T d = 2.38±0.17, t (42)=0.25,
+    p = 0.80)
+  statistics:
+  - about: scanner brand
+    test: ANOVA
+    statistic: F(2,41) = 2.15
+    p: 0.13
+  - about: field strength
+    test: t-test
+    statistic: t(42) = 0.25
+    p: 0.8
+  expected:
+  - quantity: mean d, Siemens
+    value: 2.38
+    tolerance: 0.18
+  - quantity: mean d, GE
+    value: 2.45
+    tolerance: 0.24
+  - quantity: mean d, Philips
+    value: 2.34
+    tolerance: 0.45
+  - quantity: mean d, 1.5 T
+    value: 2.46
+    tolerance: 0.16
+  - quantity: mean d, 3.0 T
+    value: 2.38
+    tolerance: 0.17
+  data: elsewhere
+  where: Table 2 of the paper prints each study's effect size, standard error and covariates; the paper
+    says all its data are in OSF project pef8g (osf.io/pef8g).
+  criterion: A claim of absence, judged on the paper's tests over the 44 rows of Table 2, a one-way
+    ANOVA on brand and a t-test on field strength, unweighted as the degrees of freedom suggest.
+    Reproduced when neither has p < 0.05. The group means are compared with the printed ones, with
+    the printed spread as tolerance, and do not decide the claim. The printed F of 2.15 does not
+    follow from Table 2, where the three means give an F near 0.04; it is not a target.
+- id: meta-peak-location
+  statement: Peak coordinates in the ventral striatum do not differ between single-band and multi-band
+    studies in x, y or z.
+  source: Results, Meta-analysis of historical data, paragraph 4
+  quote: peak coordinates for single-band versus multi-band studies did not differ in x ( t (42)=0.67,
+    p = 0. 51), y ( t (42)=−0.22, p = 0. 83), or z ( t (42)=−0.73, p = 0.47) coordinates
+  statistics:
+  - about: x
+    test: t-test
+    statistic: t(42) = 0.67
+    p: 0.51
+  - about: y
+    test: t-test
+    statistic: t(42) = -0.22
+    p: 0.83
+  - about: z
+    test: t-test
+    statistic: t(42) = -0.73
+    p: 0.47
+  data: elsewhere
+  where: The coordinates are not in Table 2 or the supplement; the paper says all its data are in OSF
+    project pef8g (osf.io/pef8g).
+  criterion: A claim of absence, judged on t-tests with 42 degrees of freedom of each coordinate,
+    single-band against multi-band. Reproduced when none has p < 0.05. Whether x was signed or
+    absolute, and how Talairach and MNI coordinates were brought together, is not stated.
+- id: meta-age-trend
+  statement: Adolescent samples tend towards smaller NAcc effect sizes than adult samples (mean d 1.90
+    against 2.51), short of significance.
+  source: Results, Meta-analysis of historical data, paragraph 5
+  quote: adolescent versus adult samples trended towards showing reduced NAcc gain versus nongain anticipation
+    contrast peaks (adolescent d = 1.90±0.41 versus adult d = 2.51±0.13, t (42)=1.80; p = 0.08)
+  statistics:
+  - test: t-test
+    statistic: t(42) = 1.80
+    p: 0.08
+  expected:
+  - quantity: mean d, adolescents
+    value: 1.9
+    tolerance: 0.41
+  - quantity: mean d, adults
+    value: 2.51
+    tolerance: 0.13
+  data: elsewhere
+  where: Table 2 of the paper prints each study's effect size, standard error and covariates; the paper
+    says all its data are in OSF project pef8g (osf.io/pef8g).
+  criterion: Unweighted t-test with equal variances over the 44 rows of Table 2, by its Subjects
+    column. Tolerances are the printed spreads. Reproduced when both means are within tolerance and
+    the test gives p between 0.05 and 0.10, the usual meaning of a trend and the range the printed
+    value falls in; partially reproduced when the means are within tolerance only.
+- id: meta-covariates
+  statement: Larger effect sizes go with earlier publication, smaller samples and larger flip angles,
+    and not with voxel size.
+  source: Results, Meta-analysis of historical data, paragraph 5
+  quote: increases in publication date (standardized (std.) r =−0.42; t (42)=−2.98, p = 0.005) and number
+    of subjects (std. r =−0.31; t (42)=−2.14, p = 0.038) were associated with decreased effect sizes,
+    but that image acquisition flip angle (std. r = 0.36; t (42)=2.50, p = 0. 016) was associated with
+    increased effect sizes. Voxel size, however, was not significantly associated with effect sizes
+    as expected (std. r =−0.03; t (42)=−1.16, p = 0.252)
+  statistics:
+  - about: publication date
+    test: linear regression
+    statistic: r = -0.42, t(42) = -2.98
+    p: 0.005
+  - about: number of subjects
+    test: linear regression
+    statistic: r = -0.31, t(42) = -2.14
+    p: 0.038
+  - about: flip angle
+    test: linear regression
+    statistic: r = 0.36, t(42) = 2.50
+    p: 0.016
+  - about: voxel size
+    test: linear regression
+    statistic: r = -0.03, t(42) = -1.16
+    p: 0.252
+  expected:
+  - quantity: r, publication date
+    value: -0.42
+    tolerance: 0.042
+  - quantity: r, number of subjects
+    value: -0.31
+    tolerance: 0.031
+  - quantity: r, flip angle
+    value: 0.36
+    tolerance: 0.036
+  data: elsewhere
+  where: Table 2 of the paper prints each study's effect size, standard error and covariates; the paper
+    says all its data are in OSF project pef8g (osf.io/pef8g).
+  criterion: Separate simple regressions of the anticipation effect size on year, N, flip angle and
+    voxel size (the volume column of Table 2), 44 rows, unweighted, since the printed r and t of the
+    first three agree with an unweighted regression. Reproduced when the three coefficients are
+    within tolerance with p < 0.05 and voxel size has p > 0.05; partially reproduced when the signs
+    and significance hold for at least two of the three. The printed r and t for voxel size do not
+    agree with each other (r = -0.03 at 42 degrees of freedom gives t near -0.2), and Table 2 gives
+    r near 0.18 with t near 1.16, the printed t with the opposite sign, so neither is a target.
+- id: table3-ancova-band
+  statement: With age, publication date, sample size and flip angle in one model, only single-band versus
+    multi-band scanning remains associated with the NAcc effect size.
+  source: Results, Meta-analysis of historical data, paragraph 5; Table 3
+  quote: only variation in single-band versus multi-band scanning continued to be associated with NAcc
+    response during gain versus nongain anticipation ( F (1,37)=7.68, p = 0.009; Table 3 )
+  statistics:
+  - about: band
+    test: ANCOVA, type III
+    statistic: F(1,37) = 7.68
+    p: 0.009
+  - about: age
+    test: ANCOVA, type III
+    statistic: F = 0.089
+    p: 0.767
+  - about: age by band
+    test: ANCOVA, type III
+    statistic: F = 0.910
+    p: 0.346
+  - about: date
+    test: ANCOVA, type III
+    statistic: F = 0.289
+    p: 0.594
+  - about: sample size
+    test: ANCOVA, type III
+    statistic: F = 1.578
+    p: 0.217
+  - about: flip angle
+    test: ANCOVA, type III
+    statistic: F = 0.851
+    p: 0.362
+  expected:
+  - quantity: F for band
+    value: 7.676
+    tolerance: 0.768
+  data: elsewhere
+  where: Table 2 of the paper prints each study's effect size, standard error and covariates; the paper
+    says all its data are in OSF project pef8g (osf.io/pef8g).
+  criterion: ANCOVA with the terms of Table 3 (age group, band, age by band, date, sample size, flip
+    angle), type III sums of squares, 37 residual degrees of freedom, on the 44 rows of Table 2.
+    Sum-to-zero contrasts are used for the two factors, the usual choice for type III tests.
+    Reproduced when band has p < 0.05 with F within tolerance and every other term has p > 0.05;
+    partially reproduced when the pattern of significance holds and F is outside tolerance.
+- id: meta-mb-factor
+  statement: Within the nine multi-band studies, effect size falls with multi-band factor, but not significantly
+    (r = -0.40).
+  source: Results, Meta-analysis of historical data, paragraph 5
+  quote: the association of multi-band factor with NAcc gain versus nongain effect size was negative
+    as predicted, but not significant (r(9) =−0.40, p = 0.28)
+  statistics:
+  - test: correlation
+    statistic: r(9) = -0.40
+    p: 0.28
+    n: 9 multi-band studies
+  expected:
+  - quantity: correlation of multi-band factor with effect size
+    value: -0.4
+    tolerance: 0.04
+  data: elsewhere
+  where: Table 2 of the paper prints each study's effect size, standard error and covariates; the paper
+    says all its data are in OSF project pef8g (osf.io/pef8g).
+  criterion: Correlation over the nine multi-band rows of Table 2. The coefficient is not named.
+    Readings (a) Pearson, whose p for r = -0.40 and n = 9 is the printed one, (b) Spearman.
+    Reproduced when r is within tolerance and p > 0.05.
+- id: fig3a-nacc-effect-size
+  statement: In the same subjects, the NAcc effect size for large gain versus nongain anticipation falls
+    from single-band (d 1.98) to MB4 (1.77) and MB8 (1.21).
+  source: Results, Direct comparison of original data, paragraph 2; Figure 3A
+  quote: 'group contrasts revealed large or huge effect sizes for gain versus nongain anticipation contrasts
+    in the NAcc VOI for single-band data, but significantly reduced effect sizes for multi-band scans
+    (single-band: d = 1.98, SEM =0.11; MB4: d = 1.77, SEM =0.08; MB8: d = 1.21, SEM =0.05; std . ß =−3.00,
+    p = 0.004)'
+  statistics:
+  - test: linear mixed model, effect of multi-band factor
+    statistic: std. beta = -3.00
+    p: 0.004
+    n: 12 subjects, three runs each
+  expected:
+  - quantity: Cohen's d, MB1
+    value: 1.98
+    tolerance: 0.11
+  - quantity: Cohen's d, MB4
+    value: 1.77
+    tolerance: 0.08
+  - quantity: Cohen's d, MB8
+    value: 1.21
+    tolerance: 0.05
+  criterion: M1 to M5, NAcc, anticipation contrast. Group d per protocol by the readings of O1; test
+    of multi-band factor by M6 on the per-subject contrast (percent signal change), as the code
+    does, with O4 to O6 and O9 open. Tolerances are the printed SEMs. Reproduced when multi-band
+    factor has a negative coefficient with p < 0.05 and the three d values are within tolerance
+    under one reading; partially reproduced when the test holds and d falls from MB1 to MB4 to MB8
+    but not all values are within tolerance; not reproduced when the test fails. The code's pairwise
+    tests (MB1 with MB4, MB1 with MB8) are shown.
+- id: fig3a-mpfc-effect-size
+  statement: The MPFC effect size for gain versus nongain outcome is somewhat higher for single-band
+    (d 1.44) than MB4 (1.09) and MB8 (0.88), but the difference is not significant.
+  source: Results, Direct comparison of original data, paragraph 2; Figure 3A
+  quote: 'The effect size for gain versus nongain outcome contrasts in the MPFC VOI was also slightly
+    higher for single-band than for multi-band scans, but this difference was not significant (single-band:
+    d = 1.44, SEM =0.13, MB4: d = 1.09, SEM =0.15; MB8: d = 0.88, SEM =0.18; std . ß =−0.37, p = 0.70)'
+  statistics:
+  - test: linear mixed model, effect of multi-band factor
+    statistic: std. beta = -0.37
+    p: 0.7
+    n: 12 subjects, three runs each
+  expected:
+  - quantity: Cohen's d, MB1
+    value: 1.44
+    tolerance: 0.13
+  - quantity: Cohen's d, MB4
+    value: 1.09
+    tolerance: 0.15
+  - quantity: Cohen's d, MB8
+    value: 0.88
+    tolerance: 0.18
+  criterion: M1 to M5, MPFC, outcome contrast of M5 (+$5 trials minus +$0 trials). The absence is
+    judged on the test of M6 with that contrast; the other contrasts of O3, the code's among them,
+    are variants for the test and readings for the d values, computed by O1. Tolerances are the
+    printed SEMs. Reproduced when multi-band factor has p > 0.05 and the three d values are within
+    tolerance under one reading; partially reproduced when p > 0.05 and d is highest at MB1 but not
+    all values are within tolerance; not reproduced when multi-band factor has p < 0.05.
+- id: fig3a-control-vois
+  statement: AIns, V1 and left M1 show large effect sizes (all d above 1.5) for gain versus nongain
+    anticipation that do not differ significantly between single-band and multi-band scans.
+  source: Results, Direct comparison of original data, paragraph 2; Figure 3A
+  quote: These control VOIs yielded large effect sizes which did not significantly differ between single-band
+    and multi-band scans ( Fig. 3 ; all ds > 1.5, all std . ß values<1.82, all p -values >0.05)
+  statistics:
+  - about: each of AIns, V1 and left M1
+    test: linear mixed model, effect of multi-band factor
+    statistic: std. beta < 1.82
+    p: 0.05
+    p_relation: '>'
+    n: 12 subjects, three runs each
+  criterion: M1 to M5, AIns, V1 and left M1, anticipation contrast; group d by O1 for each VOI and
+    protocol; test of M6 for each VOI, uncorrected as in the code. Reproduced when multi-band factor
+    has p > 0.05 in all three VOIs and all nine d values exceed 1.5 under one reading of O1;
+    partially reproduced when the three tests hold but some d is 1.5 or less, or when the test holds
+    in two of the three VOIs; not reproduced otherwise. The supplement's model with filters finds an
+    effect in V1 (figs3-scan-effect-persists).
+- id: order-effects
+  statement: Scan order has no significant effect on activity in the VOIs except in the AIns.
+  source: Results, Direct comparison of original data, paragraph 2
+  quote: revealed no significant effects of order on brain activity, except for the AIns VOI ( std .
+    ß =2.44, p = 0.016, all std . ß values for other VOIs <1.26, all other p -values >0.20)
+  statistics:
+  - about: AIns
+    test: linear mixed model, effect of order
+    statistic: std. beta = 2.44
+    p: 0.016
+  - about: NAcc, MPFC, V1 and left M1
+    test: linear mixed model, effect of order
+    statistic: std. beta < 1.26
+    p: 0.2
+    p_relation: '>'
+  criterion: The order term of the models of M6, contrasts as in M5, with order as a number (O4,
+    reading a), which a single coefficient per VOI implies; as a category it is a variant. The code
+    prints t values and no p-value for order; readings for p are (a) a likelihood ratio test like
+    that of multi-band factor, (b) a normal test of the t value. Reproduced when the AIns has p <
+    0.05 with a positive coefficient and the other four VOIs have p > 0.05; partially reproduced
+    when the four hold and the AIns does not.
+- id: fig3b-single-band-responses
+  statement: In single-band scans, activity rises in NAcc, AIns, V1 and left M1 for gain versus nongain
+    anticipation, and in MPFC for gain versus nongain outcome.
+  source: Results, Direct comparison of original data, paragraph 3; Figure 3B
+  quote: visual inspection of the single-band activity time courses revealed the predicted increases
+    in activity in the NAcc and AIns (as well as in primary visual and motor cortices) during gain versus
+    nongain anticipation, and also in MPFC activity in response to gain versus nongain outcomes
+  criterion: M1 to M5, MB1 runs. The paper judges by eye; the code that goes with the figure
+    (Figure3B_timecourse_stats.Rmd) tests it, and that test is used. Per VOI, the mean of each of
+    the two conditions per subject, value ~ condition + order + (1|subject), with a likelihood ratio
+    test of condition. For the MPFC the two conditions are those of the outcome contrast, with the
+    readings of O3 (the code has hits and misses). Reproduced when condition has p < 0.05 with gain
+    higher in all five VOIs; partially reproduced in three or four; not reproduced below three or
+    when the NAcc fails. The same tests at MB4 and MB8, also in the code, are shown.
+- id: tables2-nacc-activity
+  statement: NAcc activity during large gain anticipation is 0.19, 0.15 and 0.12 percent signal change
+    at MB1, MB4 and MB8, and stays near zero (-0.01, 0.01, 0.02) during nongain anticipation.
+  source: Supplement, Table S2, Nucleus Accumbens rows
+  inferred: Numbers from Table S2 of the supplement; no sentence of the paper states them. The table
+    gives no unit; percent signal change is taken from the preprocessing and from the axis of Figure
+    S2.
+  expected:
+  - quantity: +$5 anticipation, MB1
+    value: 0.19
+    tolerance: 0.035
+    unit: percent signal change
+  - quantity: +$5 anticipation, MB4
+    value: 0.15
+    tolerance: 0.026
+    unit: percent signal change
+  - quantity: +$5 anticipation, MB8
+    value: 0.12
+    tolerance: 0.02
+    unit: percent signal change
+  - quantity: +$0 anticipation, MB1
+    value: -0.01
+    tolerance: 0.023
+    unit: percent signal change
+  - quantity: +$0 anticipation, MB4
+    value: 0.01
+    tolerance: 0.017
+    unit: percent signal change
+  - quantity: +$0 anticipation, MB8
+    value: 0.02
+    tolerance: 0.026
+    unit: percent signal change
+  criterion: M1 to M5, NAcc, mean over the 12 subjects of each subject's mean in the anticipation
+    window. Tolerances are the standard errors, the printed SD over the square root of 12, as the SD
+    describes subjects and not the mean. Reproduced when all six values are within tolerance under
+    one combination of O5, O6 and O9; partially reproduced when at least four are.
+- id: figs1-high-frequency-peak
+  statement: Mesolimbic time courses show high frequency oscillation, with a peak around 1 Hz in the
+    periodograms.
+  source: Results, Direct comparison of original data, paragraph 3; Figure S1
+  quote: high frequency oscillatory activity in the mesolimbic VOIs was also apparent ( Fig. 3B ). Inspection
+    of periodograms of these regions’ activity confirmed a frequency peak around 1 Hz
+  criterion: The paper judges by inspection and gives no rule. Only the MB4 and MB8 runs, sampled at
+    2 Hz, reach 1 Hz. Periodogram of the NAcc time course of each run after M1. Figure S1 boxes the
+    peaks it calls task-unrelated, all between about 0.7 and 1 Hz, in six subjects at MB4 and three
+    at MB8. Readings (a) in the periodogram averaged over the 12 subjects, the highest power above
+    0.2 Hz (clear of the task band the figure marks near 0.1 Hz) lies between 0.7 and 1 Hz, (b) the
+    same in single subjects. Reproduced when (a) holds at MB4 and MB8, partially reproduced when it
+    holds at one of them or when (b) holds in at least six subjects at MB4 and three at MB8. This
+    rule is an operational form of the inspection, so the outcome rests on an assumption.
+- id: figs3-filtering-no-effect
+  statement: Low-pass filtering at 0.25, 0.20 or 0.15 Hz does not significantly change the effects in
+    any VOI.
+  source: Results, Direct comparison of original data, paragraph 3; Figure S3
+  quote: low-pass filtering had no significant effect on findings in any region (all std . ßs < 0.33,
+    all p -values > 0.70)
+  statistics:
+  - about: low-pass filter, each of five VOIs
+    test: linear mixed model, effect of low-pass filter
+    statistic: std. beta < 0.33
+    p: 0.7
+    p_relation: '>'
+    n: 12 subjects, 144 observations per VOI
+  criterion: M1 to M5 repeated with a band-pass filter with the same high-pass and a low-pass of
+    0.25, 0.20 or 0.15 Hz (Methods, Data preprocessing). The model is read from the table in Figure
+    S3B, per VOI, multi-band factor, low-pass filter and their product as fixed effects, subject as
+    random intercept, 144 observations (12 subjects, 3 protocols, 4 filter settings). Its code is
+    not in the OSF project. Open are the coding of the filter, one coefficient so a number, with (a)
+    no filter as 0 and the cutoffs in Hz or (b) ordered levels 0 to 3; and the outcome, (a) the
+    per-subject contrast as in M6 or (b) the per-subject d of O2, as the figure speaks of effect
+    size. A claim of absence, judged with reading (a) of each; reproduced when the filter has p >
+    0.05 in all five VOIs, not reproduced when it has p < 0.05 in any. The p-value is a normal test
+    of the t value, which the pairs printed in the table fit. The filter by protocol terms are shown
+    (all p > 0.65 in the table).
+- id: figs3-scan-effect-persists
+  statement: With low-pass filtered data included, multi-band factor still lowers the gain versus nongain
+    anticipation effect in NAcc and also in V1.
+  source: Results, Direct comparison of original data, paragraph 3; Figure S3
+  quote: scan sequence continued to exert a main effect on NAcc ( std. ß =−3.07, p = 0.002) as well
+    as V1
+  statistics:
+  - about: NAcc
+    test: linear mixed model, effect of multi-band factor
+    statistic: std. beta = -3.07
+    p: 0.002
+    n: 12 subjects, 144 observations
+  - about: V1
+    test: linear mixed model, effect of multi-band factor
+    statistic: std. beta = -2.66
+    p: 0.008
+    n: 12 subjects, 144 observations
+  criterion: The model of figs3-filtering-no-effect, with its open readings. Reproduced when
+    multi-band factor has a negative coefficient with p < 0.05 in both NAcc and V1; partially
+    reproduced when only in NAcc; not reproduced when not in NAcc. Figure S3B gives p of 0.087,
+    0.287 and 0.366 for M1, MPFC and AIns, shown beside the results.
+  depends_on:
+  - figs3-filtering-no-effect
+- id: fig4-mean-and-sd-lower
+  statement: Both the mean and the standard deviation of the raw signal are lower across the whole brain
+    in multi-band than in single-band data.
+  source: Results, Direct comparison of original data, paragraph 4; Figure 4, rows 1 and 2
+  quote: both the mean and standard deviation of the raw signal were lower across the whole brain in
+    the multi-band data
+  criterion: Mean and standard deviation maps of the unmodeled data over the first 100 volumes (M7,
+    O7), compared by M9. The paper gives no number, threshold or test statistic for this. Readings
+    (a) the brain-mask average is lower at MB4 and at MB8 than at MB1, by the pairwise form of M6 on
+    the averages at p < 0.05; (b) in the voxelwise maps, voxels significantly lower at p < 0.01 (the
+    Figure 4 legend gives this threshold for row 4 only) make up more than half of the brain. Only
+    voxels covered by all three protocols count, as MB4 has 32 slices. Reproduced when one reading
+    holds for both measures and both multi-band protocols; partially reproduced when it holds for
+    one measure in both protocols, or for both measures in one protocol. The paper gives no rule for
+    this, so the outcome rests on an assumption.
+- id: fig4-tsnr-subcortical
+  statement: Temporal signal-to-noise ratio is lower in multi-band than in single-band data specifically
+    in subcortical regions that overlap the mesolimbic VOIs.
+  source: Results, Direct comparison of original data, paragraph 4; Figure 4, row 3
+  quote: TSNR (calculated as the ratio of the mean over standard deviation over the first 100 vol ...
+    was specifically lower in subcortical regions that overlapped with the mesolimbic VOIs
+  criterion: TSNR maps by M7 (O7, O8) and group contrasts by M9. The paper gives no threshold for
+    this row and no test of specificity. Threshold p < 0.01, which the Figure 4 legend gives for row
+    4 only. Two parts. First, TSNR is lower in the NAcc at MB4 and MB8 than at MB1, as (a)
+    significant voxels inside the VOI or (b) the VOI average by the pairwise form of M6 at p < 0.05.
+    Second, it is specific, as the share of voxels significantly lower is greater in the NAcc than
+    in the paper's control VOIs V1 and left M1. Reproduced when both parts hold for MB4 and MB8;
+    partially reproduced when the first holds for both and the second does not, or both hold for one
+    protocol. The paper gives no rule for this, so the outcome rests on an assumption.
+- id: figs4-downsampled-tsnr
+  statement: TSNR per unit time, with multi-band data averaged to 2 s, is also lower in multi-band data
+    in subcortical regions that overlap the mesolimbic VOIs.
+  source: Results, Direct comparison of original data, paragraph 4; Figure S4
+  quote: or per unit time (in two second increments; Todd et al., 2016 ; Fig. S4 ) was specifically
+    lower in subcortical regions that overlapped with the mesolimbic VOIs
+  criterion: As fig4-tsnr-subcortical, with the downsampled TSNR of M7 over the entire scan. The
+    colour bars of Figure S4 are marked at Z of 2.58 and 3.29 (two-sided p of 0.01 and 0.001); 2.58
+    is used and 3.29 shown. Same rule for reproduced and partially reproduced, resting on the same
+    assumption.
+- id: fig4-nacc-coefficient-not-lower
+  statement: Gain versus nongain anticipation coefficients from the task model are not significantly
+    lower in the NAcc in multi-band data.
+  source: Results, Direct comparison of original data, paragraph 4; Figure 4, row 4
+  quote: In the modeled multi-band scan data, gain versus nongain anticipation contrast coefficients
+    were not significantly lower in the NAcc
+  criterion: M1, M8 and M9, contrasts MB4 minus MB1 and MB8 minus MB1. A claim of absence, judged on
+    the voxelwise maps at p < 0.01 with a cluster size of 4 (Figure 4 legend). The Methods say that
+    t maps turned to Z scores went into the group analysis, and the preregistration writes
+    "activation coefficients (Z-scores)", so the Z maps decide; maps of the raw coefficients, the
+    word of the Results and the figure, are a variant. Reproduced when no surviving cluster with
+    lower multi-band coefficients overlaps the NAcc VOI in either contrast; not reproduced when one
+    does. The VOI average difference and its test are given either way.
+- id: fig4-residual-sd-larger
+  statement: The standard deviation of the task model residuals is larger in multi-band data, particularly
+    in mesolimbic regions.
+  source: Results, Direct comparison of original data, paragraph 4; Figure 4, row 5
+  quote: the standard deviation of task fit residuals was larger, particularly in mesolimbic regions
+  criterion: M1, M8 and M9 on maps of the residual standard deviation. The Results call it the
+    standard deviation of the regression residuals and the Figure 4 legend the standard deviation of
+    the anticipation coefficient. Readings (a) standard deviation of the residuals of the fit, (b)
+    standard error of the coefficient. The paper gives no threshold for this row; p < 0.01 is taken
+    from row 4 of the legend. Reproduced when, under one reading, the NAcc has a larger value at MB4
+    and MB8 than at MB1 (significant voxels in the VOI, or VOI average by the pairwise form of M6 at
+    p < 0.05), and the share of significantly larger voxels is greater in the NAcc than in V1 and
+    left M1; partially reproduced when the first part holds for both protocols and the second does
+    not, or both parts hold for one protocol. The paper gives no rule for this, so the outcome rests
+    on an assumption.
+- id: fig5-mediation-paths
+  statement: Multi-band factor lowers both the NAcc anticipation effect size and NAcc TSNR, and higher
+    NAcc TSNR goes with a larger NAcc effect size.
+  source: Results, Direct comparison of original data, paragraph 5; Figure 5
+  quote: Multi-band factor was associated with decreased effect size for NAcc gain versus nongain anticipation
+    ( std.ß =−3.25, p <0.007) as well as with decreased NAcc TSNR ( std. ß =−7.48, p <0.00001). Further,
+    NAcc TSNR was positively associated with NAcc gain versus nongain anticipation effect size ( std.
+    ß =4.25, p <0.001)
+  statistics:
+  - about: multi-band factor on effect size
+    test: linear mixed model
+    statistic: std. beta = -3.25
+    p: 0.007
+    p_relation: <
+    n: 12 subjects, three runs each
+  - about: multi-band factor on TSNR
+    test: linear mixed model
+    statistic: std. beta = -7.48
+    p: 1.0e-05
+    p_relation: <
+    n: 12 subjects, three runs each
+  - about: TSNR on effect size
+    test: linear mixed model
+    statistic: std. beta = 4.25
+    p: 0.001
+    p_relation: <
+    n: 12 subjects, three runs each
+  criterion: Code, Figure5_mediation.Rmd. Per subject and run, NAcc TSNR averaged over the VOI,
+    detrended (O8, O7), divided by 100 and centred; multi-band factor as a centred number; outcome
+    the per-subject d of O2; three mixed models with order fixed (O4) and subject as random
+    intercept, namely d on multi-band factor, TSNR on multi-band factor, and d on TSNR without
+    multi-band factor. Each p is a likelihood ratio test against the model without the term.
+    Reproduced when all three have p < 0.05 with signs negative, negative and positive; partially
+    reproduced when two do; not reproduced otherwise.
+- id: fig5-direct-effect
+  statement: With NAcc TSNR controlled for, the association between multi-band factor and NAcc effect
+    size shrinks and is no longer significant.
+  source: Results, Direct comparison of original data, paragraph 5; Figure 5
+  quote: After statistically controlling for TSNR, the association between multi-band factor and NAcc
+    gain versus nongain anticipation effect size was significantly diminished ( std. ß =−3.25, p <0.002)
+    and rendered nonsignificant
+  statistics:
+  - about: as printed in this sentence; the value is that of the total effect, not of the diminished
+      one
+    test: linear mixed model
+    statistic: std. beta = -3.25
+    p: 0.002
+    p_relation: <
+  depends_on:
+  - fig5-mediation-paths
+  criterion: Code, Figure5_mediation.Rmd. Per subject and run, NAcc TSNR averaged over the VOI,
+    detrended (O8, O7), divided by 100 and centred; multi-band factor as a centred number; outcome
+    the per-subject d of O2; model d ~ multi-band factor + TSNR + order + (1|subject), with a
+    likelihood ratio test of multi-band factor. A claim of absence, judged on that test. Reproduced
+    when it has p > 0.05 and the t value is nearer zero than in the model without TSNR; not
+    reproduced when p < 0.05. The sentence repeats the -3.25 of the total effect, so the text gives
+    no value for the direct effect; Figure S5 gives -0.62 for the downsampled TSNR. If multi-band
+    factor has no significant effect without TSNR, there is nothing to diminish and the claim is not
+    reproduced.
+- id: fig5-acme
+  statement: NAcc TSNR fully mediates the association between multi-band factor and the NAcc effect
+    size (average causal mediation effect -0.046, 88.54% of the total effect).
+  source: Results, Direct comparison of original data, paragraph 5; Figure 5
+  quote: 'NAcc TSNR could fully mediate the association between multi-band factor and NAcc gain versus
+    nongain anticipation effect size (average causal mediation effect: ß =−0.046, p = 0.017, 95% quasi-Bayesian
+    Confidence Interval [−0.09, −0.01]), with the mediator accounting for 88.54% of the total effect'
+  statistics:
+  - about: average causal mediation effect
+    test: causal mediation model, 3000 simulations
+    p: 0.017
+    ci:
+      level: 0.95
+      low: -0.09
+      high: -0.01
+    n: 12 subjects, three runs each
+  expected:
+  - quantity: average causal mediation effect per unit of multi-band factor
+    value: -0.046
+    tolerance: 0.036
+  - quantity: share of the total effect mediated
+    value: 88.54
+    tolerance: 8.854
+    unit: percent
+  depends_on:
+  - fig5-mediation-paths
+  - fig5-direct-effect
+  criterion: Code, Figure5_mediation.Rmd. Per subject and run, NAcc TSNR averaged over the VOI,
+    detrended (O8, O7), divided by 100 and centred; multi-band factor as a centred number; outcome
+    the per-subject d of O2; mediate() of the R package mediation 4.5.0 with 3000 simulations and
+    seed 1371, mediator model TSNR ~ multi-band factor + order + (1|subject), outcome model d ~
+    multi-band factor + TSNR + order + (1|subject). The default treatment step of one unit of
+    multi-band factor is used, as in the code. The tolerance of the effect keeps it inside the
+    printed interval. Reproduced when the effect is negative with p < 0.05, both values are within
+    tolerance and the direct effect is not significant; partially reproduced when the effect is
+    negative with p < 0.05 but a value is outside tolerance or the direct effect is significant; not
+    reproduced when p is 0.05 or more.
+- id: figs5-downsampled-mediation
+  statement: The mediation also holds when TSNR is computed per unit time from downsampled data.
+  source: Results, Direct comparison of original data, paragraph 5; Figure S5
+  quote: Similar mediation results held using a different calculation of TSNR per unit time
+  criterion: As fig5-acme, with the downsampled TSNR of M7 as mediator. The code for this variant is
+    not in the OSF project; that it was detrended and scaled in the same way is assumed, with no
+    detrending as the other reading. Figure S5 prints -8.73 for multi-band factor on TSNR, 4.01 for
+    TSNR on effect size, -3.25 for the total effect, -0.62 for the direct effect, and an average
+    causal mediation effect of -0.04 with a 95% interval from -0.08 to -0.001, marked p < .05.
+    Reproduced when the mediation effect is negative with p < 0.05 and lies inside that interval,
+    and the direct effect has p > 0.05; partially reproduced when only the first of these holds; not
+    reproduced when p is 0.05 or more.
+  statistics:
+  - about: average causal mediation effect (Figure S5)
+    test: causal mediation model
+    p: 0.05
+    p_relation: <
+    n: 12 subjects, three runs each
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the supplement with its six images, the four OSF code files and
+    preregistration.pdf from the OSF project. No data file was opened. Table 2 was recomputed to
+    test the meta-analysis criteria.
+  - Opening comment, the preregistration is on OSF and was read; its subject exclusion rules are
+    added to M3 and the slice timing interpolation to M1. It plans a 2 s anticipation window, the
+    Methods use 4 s, and the Methods are followed.
+  - M5 and O3, fig3a-mpfc-effect-size, fig3b-single-band-responses, the outcome contrast was the
+    code's hits minus misses. The Task section, the Figure 3 legend and Table S2 say +$5 against
+    +$0, and the protocol puts the Methods before the code, so +$5 minus +$0 is now the main
+    contrast and the code's is a named variant. This also applies to the MPFC in order-effects and
+    the low-pass filter claims.
+  - M6, the pairwise form of the code is now described. fig4-mean-and-sd-lower,
+    fig4-tsnr-subcortical, figs4-downsampled-tsnr and fig4-residual-sd-larger asked about MB4 and
+    MB8 separately but cited a model with one slope for multi-band factor, which cannot answer that.
+  - The same four claims, the p < 0.01 threshold is given in the Figure 4 legend for row 4 only, and
+    the share-of-voxels rules are not in the paper; both are now said, and the outcomes are marked
+    as resting on an assumption.
+  - fig4-nacc-coefficient-not-lower, the deciding maps are now the Z maps, as the Methods state for
+    the group analysis; raw coefficient maps are the variant.
+  - fig1-nacc-single-vs-multi, readings closed, since inverse variance weights and an unweighted
+    t-test give the printed 2.39, 0.64 and 4.16 from Table 2. Weighting by N is not the same, as one
+    standard error does not fit its N.
+  - fig2-publication-bias, meta-brand-field-strength and meta-covariates, noted that the printed
+    Egger z values, the brand F and the sign of the voxel size t do not follow from Table 2.
+  - O1, added what Table S2 supports and where it does not fit.
+  - Not settled, MPFC effect sizes. Table S2 gives about 1.19 at MB1 under O1 reading (a), not the
+    printed 1.44, so the printed d may come from the code's contrast or another formula.
+  - Not settled, fig2-publication-bias, which model gave z of 2.64 and 5.64. Fixed effects and the
+    usual mixed effects estimators were tried on Table 2 and none gives both.
+  - Not settled, fig5-direct-effect, the text prints the total effect in place of the direct effect,
+    so there is no value to match.
+  - Not settled, O2 and O4 to O9 stay open in the paper, the supplement, the code and the
+    preregistration, with the readings named. The images of Figures 1 to 5 were not supplied, so
+    nothing was checked against them.
