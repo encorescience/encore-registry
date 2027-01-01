@@ -96,7 +96,8 @@ outcomes:
       of 10 voxels or more, F threshold 6.9. Rule a under the five seeds gives 11, 11, 12, 11, 12, so
       the claim is reproduced under two. Without sub-06 the count is 12, without sub-04 or without both
       11. An earlier run on another machine, before the numerical kernels were fixed, gave 12 under the
-      claim seed; the round 1 verifier saw that run. Table 1's peaks were not judged.
+      claim seed; the round 1 verifier saw that run, and the present notebook does not repeat it. Table
+      1's peaks were not judged.
     deviations:
       - Assumed matching rule a. It uses the positions the paper prints, and rule b is met by chance almost
         everywhere.
@@ -122,7 +123,10 @@ outcomes:
       threshold 6.9. The right precentral cluster has 171 voxels in the inferior frontal gyrus or anterior
       insula. Under rule b the left striatal cluster is missed in five of eight readings, which would
       be partially reproduced. Same outcome under all five alignment seeds (5, 5, 5, 5, 5). Without both
-      sub-04 and sub-06 rule a finds four of five.
+      sub-04 and sub-06 rule a finds four of five. The criterion matches positions. By the Harvard-Oxford
+      atlas none of the left striatal cluster's voxels are in the caudate or accumbens (76% are in subcallosal
+      cortex), and 13 and 14% of the left and right putamen clusters are in the putamen (36 and 40% in
+      the pallidum).
     deviations:
       - Assumed matching rule a, see table1-condition-clusters.
       - Rebuilt pipeline, see fig2-target-identified.
@@ -150,10 +154,11 @@ outcomes:
       1.1, 0.5, 0.3). The transfer mean is above NF2 and below training in all 16 readings. Slope -0.43
       per run, p = 0.13. Without sub-06 1.53, 1.01, -0.13, 0.40. Under the five seeds training is 1.22
       to 1.25, NF1 0.86 to 0.88, NF2 -0.21 to -0.18 and transfer 0.07 to 0.14, partially reproduced in
-      all. Without sub-04, who moves most, the means are 1.58, 0.76, -0.06, -0.13 and the claim would
-      be reproduced; without both sub-04 and sub-06 it stays partial. The criterion asks for a fall at
-      every step, where the text says only "a trend for a slight decrease"; a reader is asked about this
-      (questions/direito-2021.yaml).
+      all. The rise from NF2 to transfer comes from sub-03 (t rises by 6.2), sub-08 (4.2) and sub-04 (3.9),
+      and leaving out any one of them removes it. Only without sub-04 do the means fall at every step
+      (1.58, 0.76, -0.06, -0.13), which would be reproduced; without both sub-04 and sub-06 it stays partial.
+      The criterion asks for a fall at every step, where the text says only "a trend for a slight decrease";
+      a reader is asked about this (questions/direito-2021.yaml).
     deviations:
       - Target region rebuilt, see text-threshold-tau.
       - Rebuilt pipeline, see fig2-target-identified.
@@ -186,11 +191,11 @@ outcomes:
     notebook: reproduce_direito_2021.ipynb
     output: claim:fig5-response-shape
     notes: Over participants 01, 07, 09 and 10, 4OMI peaks at 10 s (0.135%) and its last four volumes
-      average 0.086, above onset (-0.145). 2OMI peaks at 22 s (0.130%), the last volume of the block,
-      so it fails. The same in all 32 readings and under all five seeds (2OMI fails, 4OMI holds). Other
-      ways to combine the runs that give four participants give the same four. With five participants
-      (sub-04 added) or two (09, 10) the shape holds for both conditions, with three (07, 09, 10) only
-      for 4OMI.
+      average 0.086, above onset (-0.145). 2OMI peaks at 22 s (0.130%), the onset of the next block and
+      after the block's last volume at 20 s, so it fails. With unsmoothed data it peaks at 20 s and fails
+      too. The same in all 32 readings and under all five seeds (2OMI fails, 4OMI holds). Other ways to
+      combine the runs that give four participants give the same four. With five participants (sub-04
+      added) or two (09, 10) the shape holds for both conditions, with three (07, 09, 10) only for 4OMI.
     deviations:
       - Target region rebuilt, see text-threshold-tau.
       - Rebuilt pipeline, see fig2-target-identified.
@@ -211,6 +216,8 @@ outcomes:
       - Assumed serial correlation correction AR(2). The paper is silent; the BrainVoyager User's Guide
         gives AR(2) as the default since QX 2.4, and the paper used BrainVoyager 21.2 (Methods). It decides
         which participants enter the curves.
+      - Assumed size of the box of the target region, 5 x 5 x 7 voxels, as the paper drew its box by hand
+        and gives no size. The largest of the five boxes tried reverses the order (-0.0051%).
       - Rebuilt pipeline, see fig2-target-identified.
   - claim: fig6-threshold-unrelated-to-success
     outcome: not_reproduced
@@ -224,14 +231,18 @@ outcomes:
       -0.32, -0.63; -0.22, -0.59; -0.22, -0.59; -0.22, -0.59, so the claim is reproduced under three.
       The thresholds are rebuilt and do not match the paper's (text-threshold-tau). With one participant
       left out NF2 is significant in 3 of 10 samples (r -0.40 without sub-10, -0.52 without sub-08, and
-      p = 0.07 without sub-04 or sub-06), and the rank correlation is -0.43 (p = 0.21). The result is
-      fragile and is not evidence of a relation. Question for the paper's authors, the same as for text-threshold-tau
-      and text-four-of-ten-modulate; the individual thresholds and t-values would settle it.
+      p = 0.07 without sub-04 or sub-06), and the rank correlation is -0.43 (p = 0.21). Two of four other
+      boxes of the target region give no significant correlation. The result is fragile and is not evidence
+      of a relation. Question for the paper's authors, the same as for text-threshold-tau and text-four-of-ten-modulate;
+      the individual thresholds and t-values would settle it.
     deviations:
       - Thresholds and target region rebuilt, see text-threshold-tau.
       - Assumed the first reading of tau (motion correction only, as tau was set during the session) and
-        the primary reading of the modulation t (smoothed, spike predictors, AR(2)). Both were fixed before
-        this outcome was known; 123 of 128 combinations would reproduce the claim.
+        the primary reading of the modulation t (smoothed, spike predictors, AR(2)); 123 of 128 combinations
+        would reproduce the claim.
+      - Assumed size of the box of the target region, 5 x 5 x 7 voxels, as the paper gives none. Two of
+        the four other boxes give no significant correlation (p in NF2 0.186 and 0.078), which would be
+        reproduced; the other two give 0.011 and 0.047.
       - sub-06 is analysed on its complete volumes, about 191 to 193 of 275 per imagery run, because its
         files are truncated.
   - claim: fig7ab-putamen-active
@@ -242,7 +253,11 @@ outcomes:
       left 0.026 and 0.075%, right 0.022 and 0.076% (2OMI, 4OMI); peaks are 0.138 to 0.277%. Over participants
       the 2OMI mean (spheres) does not differ from zero (p = 0.43 and 0.44). The 2OMI means (left, right)
       under the five seeds are 0.026, 0.022; 0.027, 0.021; 0.028, 0.021; 0.028, 0.020; 0.027, 0.022, reproduced
-      in all. Same outcome without sub-04, sub-06 or both.
+      in all. Same outcome without sub-04, sub-06 or both. By the Harvard-Oxford atlas 13 and 14% of the
+      left and right clusters lie in the putamen and 36 and 40% in the pallidum. In the atlas putamen
+      itself, which the criterion does not name, the 2OMI block mean is not above zero (-0.004 and -0.017%,
+      peaks 0.170 and 0.150%), so the increase for 2OMI is not shown for the putamen as an anatomical
+      area.
     deviations:
       - Regions are this attempt's clusters and 8 mm spheres at Table 1's coordinates (the criterion's
         readings), moved from Talairach to MNI with the inverse of the Lancaster et al. (2007) transform.
@@ -257,7 +272,8 @@ outcomes:
       clusters have p of 0.002 to 0.017, which are optimistic, as the clusters were selected by a test
       of the same conditions. Cluster mean differences (left, right) under the five seeds are 0.049, 0.054;
       0.048, 0.053; 0.048, 0.054; 0.048, 0.053; 0.048, 0.054, reproduced in all. Same outcome without
-      sub-04, sub-06 or both.
+      sub-04, sub-06 or both. In the atlas putamen, which the criterion does not name, 4OMI is greater
+      on both sides too (paired p = 0.011 and 0.009).
     deviations:
       - Regions are this attempt's clusters and 8 mm spheres at Table 1's coordinates (the criterion's
         readings), moved from Talairach to MNI with the inverse of the Lancaster et al. (2007) transform.
@@ -276,7 +292,8 @@ outcomes:
       0.051; 0.054, 0.051; 0.059, 0.051; 0.055, 0.051, partially reproduced in all. Question for the paper's
       authors, how was the response of these regions measured when it was called less evident? The difference
       between insula and putamen in the clusters is 0.003% or less, close to a tie. Without both sub-04
-      and sub-06 the insula's is the smaller and the claim would be reproduced.
+      and sub-06 the insula's is the smaller and the claim would be reproduced. Per participant the insula's
+      difference is smaller than the putamen's in 6 of 10 (paired p = 0.84).
     deviations:
       - Assumed regions, the clusters found here, because the legend of Figure 7 says the regions are
         the clusters of the ANOVA. Spheres are the other reading.
@@ -290,9 +307,9 @@ outcomes:
     output: claim:fig7ef-dmn-deactivation
     notes: Both regions are below zero in all 8 readings. Block means are -0.117 to -0.186% (right posterior
       cingulate) and -0.049 to -0.082% (left middle temporal). The 4OMI mean of the middle temporal region
-      does not differ from zero over participants (p = 0.064). The values nearest zero in the two regions
-      under the five seeds are -0.117, -0.049; -0.118, -0.046; -0.121, -0.041; -0.127, -0.041; -0.123,
-      -0.045, reproduced in all. Same outcome without sub-04, sub-06 or both.
+      does not differ from zero over participants (sphere, p = 0.064). The values nearest zero in the
+      two regions under the five seeds are -0.117, -0.049; -0.118, -0.046; -0.121, -0.041; -0.127, -0.041;
+      -0.123, -0.045, reproduced in all. Same outcome without sub-04, sub-06 or both.
     deviations:
       - Regions are this attempt's clusters and 8 mm spheres at Table 1's coordinates (the criterion's
         readings), moved from Talairach to MNI with the inverse of the Lancaster et al. (2007) transform.
@@ -308,9 +325,10 @@ outcomes:
       and 242 negative cues (10). The curves differ already before the cue (left insula 0.213 against
       0.011%, left putamen 0.110 against 0.007%), as valence was chosen from the preceding signal. With
       each window's level before the cue taken away, positive exceeds negative in all four regions in
-      none of the 16 readings, so this is not evidence of a response to valence. The outcome holds without
-      sub-04, sub-06 or both, and with motion removed and spike volumes left out. Same outcome under all
-      five alignment seeds (4, 4, 4, 4, 4 of 4).
+      none of the 16 readings, so this is not evidence of a response to valence. By the peak it still
+      does in two of the four regions, and by the mean in none or one. The outcome holds without sub-04,
+      sub-06 or both, and with motion removed and spike volumes left out. Same outcome under all five
+      alignment seeds (4, 4, 4, 4, 4 of 4).
     deviations:
       - Regions are this attempt's clusters and 8 mm spheres at Table 1's coordinates (the criterion's
         readings), moved from Talairach to MNI with the inverse of the Lancaster et al. (2007) transform.
@@ -328,8 +346,10 @@ outcomes:
       the claim in 2 of 8 readings with AR(2), and with the clusters and no AR(2). With all cues no reading
       reproduces it, even in part. Question for the paper's authors, what do the asterisks of Figure 9
       mark, by which test, and do cues in static-imagery blocks enter? Events have unit area, so a beta
-      of 1 peaks at 0.21%; the paper gives no scale and sizes are not compared. Partially reproduced also
-      without sub-04, sub-06 or both. The levels differ before the cue, as for fig8-positive-stronger.
+      of 1 peaks at 0.21%; the paper's betas are in percent too ("directly related to PSC, considering
+      a percent-transform time course normalization"), but it does not say how its predictors were scaled,
+      so sizes are not compared. Partially reproduced also without sub-04, sub-06 or both. The levels
+      differ before the cue, as for fig8-positive-stronger.
     deviations:
       - Assumed events, cues in motion-imagery blocks, because Figure 8's panels are labelled "in motion
         conditions" and Figure 9 complements it. The criterion names all cues as the other reading.
@@ -349,12 +369,16 @@ outcomes:
       p = 0.045, n = 9 (sphere p = 0.032). With these cues the paired test is significant in all 8 readings
       with AR(2) and in none of 8 without; with all cues in none. Fixed effects in the cluster give p
       = 0.094. p under the five seeds is 0.045, 0.026, 0.022, 0.033, 0.021, reproduced in all. The result
-      needs sub-04, who moves most and has a negative beta of -1.54 and a curve that falls to -4.5% two
-      seconds before the cue. Without sub-04 p is 0.100 in the same region and 0.066 with the map made
-      again, which would be partially reproduced. The curves differ before the cue, as for fig8-positive-stronger,
-      and with that level taken away the negative curve is the higher one (-0.069 against 0.178%). This
-      is weak evidence, and not evidence of a response to valence. Question for the paper's authors, which
-      analysis supports the statement on the ventral striatum?
+      depends on nearly every participant. With one left out p is 0.058 to 0.100 without 01, 04, 05, 08,
+      09 or 10, which would be partially reproduced, 0.0496 without 03, 0.011 without 02 and 0.041 without
+      07. sub-04, who moves most, is an outlier, with a negative beta of -1.54 and a curve that falls
+      to -4.5% two seconds before the cue; with the map made again without sub-04 p is 0.066. The curves
+      differ before the cue, as for fig8-positive-stronger, and with that level taken away the negative
+      curve is the higher one (-0.069 against 0.178%). This is weak evidence, and not evidence of a response
+      to valence. Question for the paper's authors, which analysis supports the statement on the ventral
+      striatum? The cluster lies in subcallosal cortex (76%), with no voxel in the caudate or accumbens
+      of the Harvard-Oxford atlas. In the atlas accumbens, which the criterion does not name, the betas
+      are 0.42 and -0.20 (paired p = 0.0004, at most 0.0016 with one participant left out).
     deviations:
       - Assumed events, cues in motion-imagery blocks, because Figure 8's panels are labelled "in motion
         conditions" and Figure 9 complements it. The criterion names all cues as the other reading.
@@ -366,9 +390,11 @@ outcomes:
   - claim: text-worse-than-previous-study
     outcome: blocked
     blocked_by: data_missing
-    notes: Needs the t-values of Sousa et al. (2016), doi:10.1371/journal.pone.0155961. That article prints
-      none, and its data availability statement says the data cannot be made public. The success rates
-      are 40% here (4 of 10) against the 85% and 75% the paper quotes, and do not settle the claim.
+    notes: Needs the t-values of Sousa et al. (2016), doi:10.1371/journal.pone.0155961. No output of the
+      notebook shows this; it was read on the article's page at the journal on 2027-01-01. The text there
+      gives no t-value of the contrast, and its data availability statement says that the data "cannot
+      be made publicly available due to ethical restrictions surrounding participant consent". The success
+      rates are 40% here (4 of 10) against the 85% and 75% the paper quotes, and do not settle the claim.
   - claim: text-debriefing-distracting
     outcome: blocked
     blocked_by: data_missing
@@ -462,7 +488,10 @@ verifications:
     kind: agent
     by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
     reviewed: Round 1. The executed notebook without the conclusions and the summary, nfmt.py, the claims
-      file and the paper's text. Report in transcripts/direito-2021/verifier-1-report.md.
+      file and the paper's text. Report in transcripts/direito-2021/verifier-1-report.md. Its first problem
+      was that the primary readings for the cue set, the other predictors, the test, the regions, the
+      matching rule and the insula measure were not declared, and that these decide fig7cd, fig9, the
+      ventral striatum claim and partly fig3. They are now declared in the notebook's first cell.
     results:
       - claim: fig2-target-identified
         agrees: true
@@ -624,4 +653,165 @@ verifications:
         outcome: blocked
         reason: No debriefing or phenotype file is deposited. The README repeats the abstract and contains
           no reports, so no part can be tested.
+        response: No change.
+  - date: '2027-01-01'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: Round 2. The executed notebook with its conclusions and summary, its plots, the README,
+      the record, nfmt.py, the claims file and the paper's text. Report in transcripts/direito-2021/verifier-2-report.md.
+      It agreed with all 20 outcomes. No finding is rated critical, and it would raise none. It asked
+      whether the logs of sub-02's two feedback runs could be swapped, as NF2 followed the other run's
+      log better (0.41 against -0.01), and said that this is a question and not evidence of a swap. In
+      reply a check of every scan with both logs was added. For the volume 4 s before the cue all 20 runs
+      follow their own log better (sub-02 0.81 against 0.45 in NF1, 0.75 against 0.02 in NF2), and sub-02's
+      own logs explain more variance in both runs, so no swap was found.
+    results:
+      - claim: fig2-target-identified
+        agrees: true
+        outcome: reproduced
+        reason: 9 of 10 in the two maps with AR(2) and no spike predictors. In the plot, the t-values
+          come from the unsmoothed map without spikes or AR(2), which the axis does not say, peaks from
+          all heights are drawn on one slice, and the voxel count that decides the claim is not plotted.
+        response: Outcome kept. The plot now shows the voxel count inside the atlas outline per participant
+          and hemisphere, the outline over all heights from above and from the side, and names the map
+          the peaks come from.
+      - claim: text-target-volume
+        agrees: true
+        outcome: blocked
+        reason: Agree.
+        response: No change.
+      - claim: text-threshold-tau
+        agrees: true
+        outcome: not_reproduced
+        reason: 0 of 16 readings match.
+        response: No change.
+      - claim: table1-condition-clusters
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree, which changes my round-1 outcome. This run finds 11 of 15 and the cut-off is 12.
+          The plot's title promises Table 1's positions, but only 13 of 15 are drawn, and the color scale
+          starts at 0 although the threshold is 6.9. "The processor matters as much as the seed" rests
+          on a run outside this notebook.
+        response: Outcome kept. The plot now draws all 15 positions, numbered, with the 8 mm of the rule,
+          and its scale starts at the threshold. The sentence on the processor now says that nothing in
+          the notebook shows the size of the effect.
+      - claim: fig3-reward-salience-clusters
+        agrees: true
+        outcome: reproduced
+        reason: Agree. No slice of the plot shows the left ventral striatal cluster or the right precentral
+          peak, and the five positions are not marked. The "putamen" clusters sit mostly medial to the
+          striatum outline.
+        response: Outcome kept. The plot now has one slice for each of the five positions, marked. The
+          share of each region in ten atlas areas was added, and the conclusion says that the clusters
+          lie mostly outside the atlas putamen, caudate and accumbens.
+      - claim: text-target-no-condition-difference
+        agrees: true
+        outcome: reproduced
+        reason: Agree.
+        response: No change.
+      - claim: fig4-success-declines
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree. "The rise at the end comes from sub-04" is not supported. From NF2 to transfer,
+          t rises by 6.2 in sub-03, 4.2 in sub-08 and 3.9 in sub-04. Leaving out any one of the three
+          removes the rise. Only leaving out sub-04 also gives a fall at every step. My round-1 point
+          stands, a fall at every step is stricter than "a trend for a slight decrease".
+        response: Outcome kept and the sentence corrected. The means with each participant left out and
+          the rise per participant are now printed. The criterion remains with a reader (questions/direito-2021.yaml).
+      - claim: text-four-of-ten-modulate
+        agrees: true
+        outcome: reproduced
+        reason: Agree. The README says "ten participants who learned to raise the activity". Only 4 of
+          10 did.
+        response: Outcome kept. The README now says that they were trained to, and that four of the ten
+          did.
+      - claim: fig5-response-shape
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree. The record calls 22 s the last volume of the block. The last volume is at 20 s;
+          22 s is the next block's onset.
+        response: Outcome kept. The record and the conclusion are corrected.
+      - claim: fig5-peak-4omi-higher
+        agrees: true
+        outcome: reproduced
+        reason: Agree, as a near tie (+0.0052%). The stated assumption names AR(2) only. The largest box
+          also reverses it (-0.0051). The note says so, but the box is not listed as an assumption.
+        response: Outcome kept. The size of the box is now listed as an assumption in the record, the
+          conclusion and the notebook's first table.
+      - claim: fig6-threshold-unrelated-to-success
+        agrees: true
+        outcome: not_reproduced
+        reason: Agree on the letter of the criterion only. It also depends on the box. Two of the four
+          other boxes give no significant correlation, and the record's note omits this. "Both were fixed
+          before this outcome was known" cannot be shown by any output.
+        response: Outcome kept. The box is now listed as an assumption and its effect is in the notes
+          and the conclusion. The sentence on the order of the choices was removed.
+      - claim: fig7ab-putamen-active
+        agrees: true
+        outcome: reproduced
+        reason: Agree. The p-values come from the spheres, but the text does not say so. No share of voxels
+          inside the putamen is printed. The criterion uses positions, so the outcome stands, but the
+          label needs that number.
+        response: Outcome kept. The text names the spheres. The shares were added with a plot, 13 and
+          14% of the clusters lie in the atlas putamen. As a variant the measures were taken in the atlas
+          putamen itself, where the 2OMI block mean is not above zero. The criterion does not name that
+          region, so no change of outcome is proposed.
+      - claim: fig7ab-putamen-4omi-greater
+        agrees: true
+        outcome: reproduced
+        reason: Agree. The criterion uses positions, so the outcome stands, but the label needs the share
+          of voxels inside the putamen.
+        response: Outcome kept. The shares were added, and in the atlas putamen 4OMI is greater too.
+      - claim: fig7cd-insula-4omi-greater
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree. The right panel of the plot shows the frontal and insular part, not the whole cluster
+          of the primary reading. No plot compares the insula's difference with the putamen's, which decides
+          the outcome.
+        response: Outcome kept. The plot now shows the whole right cluster beside its part, and the difference
+          in putamen and insula for each participant.
+      - claim: fig7ef-dmn-deactivation
+        agrees: true
+        outcome: reproduced
+        reason: Agree. The p-values come from the spheres, but the text does not say so. The posterior
+          cingulate panel shows the sphere, while the primary reading is the cluster.
+        response: Outcome kept. The text names the spheres, and the panel now shows the cluster.
+      - claim: fig8-positive-stronger
+        agrees: true
+        outcome: reproduced
+        reason: Agree on the criterion. It does not show a response to valence. The README's "With that
+          difference taken away, positive cues no longer give the stronger response" holds for the mean.
+          By the peak, positive is still higher in 2 of 4 regions in all 8 peak readings.
+        response: Outcome kept. The README, the conclusion and the notes now give the mean and the peak
+          apart.
+      - claim: fig9-valence-betas
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree. The notebook says "The paper does not give its scale". The paper says the betas
+          "are directly related to PSC, considering a percent-transform time course normalization". Only
+          the predictor's scaling is missing.
+        response: Outcome kept. The output, the conclusion and the notes now quote the passage and say
+          that only the scaling of the predictors is missing.
+      - claim: text-ventral-striatum-valence
+        agrees: true
+        outcome: reproduced
+        reason: Agree, but more fragile than stated. "It needs sub-04" is true but singles out one participant.
+          p is above 0.05 without 01, 04, 05, 08, 09 or 10, and prints as 0.050 without 03. It stays clearly
+          below 0.05 only without 02 or 07. The result depends on nearly every participant. The plot has
+          no leave-one-out panel.
+        response: Outcome kept. The conclusion, the notes and the README now say that it depends on nearly
+          every participant, p is printed to four decimals (0.0496 without 03), and a leave-one-out panel
+          was added. The cluster's place, outside the atlas accumbens, and the result in the atlas accumbens
+          were added.
+      - claim: text-worse-than-previous-study
+        agrees: true
+        outcome: blocked
+        reason: Agree. The statements about the Sousa et al. article are not in any output. I could not
+          check them.
+        response: Outcome kept. The article's page was read again, and the notes now quote its data availability
+          statement and say that no output shows it.
+      - claim: text-debriefing-distracting
+        agrees: true
+        outcome: blocked
+        reason: Agree.
         response: No change.
