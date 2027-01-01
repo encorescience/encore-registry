@@ -14,12 +14,21 @@ Where parameters come from
   the TR, SPM8's canonical response, SPM8's grand mean scaling (scan mean 100), AR(1) prewhitening with one coefficient
   per scan, SPM8's implicit mask (80% of the scan's global mean), trilinear resampling in one step, 2 x 2 x 4 mm voxels
   (O7), SPM8's default bounding box.
+- Assumed, as the paper does not mention it: every scan also holds a block of 1-back trials. Its correct trials get a
+  regressor of their own (`design`, `MAIN`), so that they are neither task nor baseline; the variant leaves them out.
+- "The 24th image" is taken as the 24th image of the file. The files lack the first six of the paper's 145 images, so it
+  could also be the file's 18th (`REF_ALT`); the movement measures are given for both.
 - SPM8 itself (Matlab) is not used. Realignment, the GLM and the random field theory p-values are written here after
   SPM8's algorithms; coregistration and normalisation use ANTs (mutual information, affine and SyN).
 """
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"):
     os.environ.setdefault(_v, "1")
+# The runners' processors differ, and numpy and its linear algebra pick other instructions on each. With these two settings the
+# slice timing came out the same to the last bit under every instruction set tried on one machine. They changed no printed
+# result there. An earlier run on another machine gave slightly different imaging numbers, and the cause is not known.
+os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
+os.environ.setdefault("NPY_DISABLE_CPU_FEATURES", "AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR")
 import functools, gzip, hashlib, io, json, tempfile, time, zlib
 import numpy as np, pandas as pd, requests, nibabel as nib
 from scipy import ndimage as ndi, stats, special, linalg
@@ -32,7 +41,7 @@ TALAIRACH_SHA256 = "2c8a842d9106fe0b1785c2544527187424600e587e1cc338e84462102a0f
 # The paper's conditions and the dataset's task names: S = visuospatial, L/S = large/small, D/I = delayed/immediate feedback
 TASKS = {"LR-noFB": "SLD", "LR-FB": "SLI", "SR-noFB": "SSD", "SR-FB": "SSI"}
 CONDS = list(TASKS)
-TR, REF = 2.0, 23                      # REF: the 24th image, counted from 0
+TR, REF, REF_ALT = 2.0, 23, 17         # REF: the 24th image of the file, counted from 0; REF_ALT: the 24th if six discarded ones count
 
 # ---------------------------------------------------------------- reading
 def _get(url, size=None, tries=6, **kw):
@@ -135,7 +144,13 @@ def select(d):
     boys with all four tasks; ADHD with a prior diagnosis, combined type at present, 6 or more symptoms of each kind (5
     hyperactive-impulsive ones allowed, the paper's one exception), and no other ongoing disorder than the oppositional-defiant
     and tic disorders the paper names; NC with 4 or fewer of each kind and a reviewed file that names no disorder. `wide`
-    drops the conditions on other disorders, prior diagnosis and review."""
+    drops the conditions on other disorders, prior diagnosis and review.
+
+    The list in O1 (b) of the claims file names only the cut-offs, combined type, handedness and the four tasks, which is `wide`.
+    `strict` departs from that list. The added conditions are the paper's own, from the same paragraphs: "with a prior diagnosis
+    of ADHD combined type"; "Individuals that were diagnosed as having another significant ongoing condition were excluded";
+    "boys in the NC group had no history of neurological disorder, psychiatric disorder or learning disability"; "A psychologist
+    specializing in ADHD reviewed each participant file". Neither the paper nor O1 excludes a boy for movement, so none is here."""
     s = d.summary.str.lower()
     base = (d.sex == 1) & (d.hand == 2) & (d.ntasks == 4)
     comb = s.str.contains("combined type") & ~s.str.contains("current primarily inattentive")
@@ -301,7 +316,7 @@ def rigid_matrix(tx):
     m[:3, :3], m[:3, 3] = a, b + c - a @ c
     return LPS @ m @ LPS
 
-def normalise(t1, aff, seed):
+def normalise(t1, aff, seed, pitches=(-20, 0, 20)):
     """T1 to the MNI305 template (affine, then SyN). Returns, for each point of the grid, its place in the T1's world."""
     import ants
     tv, ta = spm_image("canonical/avg305T1.nii")
@@ -323,7 +338,7 @@ def normalise(t1, aff, seed):
     reg = ants.registration
     coarse = dict(aff_iterations=(100, 50, 0, 0))
     with tempfile.TemporaryDirectory() as tmp:
-        for deg in (-20, 0, 20):
+        for deg in pitches:
             r = np.deg2rad(deg)
             m = 0.85 * np.array([[1, 0, 0], [0, np.cos(r), -np.sin(r)], [0, np.sin(r), np.cos(r)]])
             f = os.path.join(tmp, f"start{deg}.mat")
@@ -337,14 +352,14 @@ def normalise(t1, aff, seed):
                     syn_sampling=32, reg_iterations=(40, 20, 0), flow_sigma=4, total_sigma=0.5)
             made += a1["fwdtransforms"] + a2["fwdtransforms"] + a3["fwdtransforms"] + r["fwdtransforms"] + r["invtransforms"]
             tries.append((score(ants.apply_transforms(fixed, mov, r["fwdtransforms"])), deg, r["fwdtransforms"]))
-    best, _, fwd = max(tries)
+    best, pitch, fwd = max(tries)
     gridimg = to_ants(np.zeros(GRID), GAFF)
     ijk = np.stack(np.meshgrid(*[np.arange(n) for n in t1.shape], indexing="ij"), -1)
     w = (ijk @ aff[:3, :3].T + aff[:3, 3]).astype("f4")
     # coordinate images resampled through the transform give where each grid point falls in the T1
     out = np.stack([ants.apply_transforms(gridimg, to_ants(w[..., d], aff), fwd, "linear",
                                           defaultvalue=1e4).numpy().reshape(-1) for d in range(3)], -1)
-    q = dict(match=best, warped=ants.apply_transforms(gridimg, mov, fwd, "linear").numpy().reshape(-1).astype("f4"))
+    q = dict(match=best, pitch=pitch, warped=ants.apply_transforms(gridimg, mov, fwd, "linear").numpy().reshape(-1).astype("f4"))
     for f in set(made):
         if os.path.exists(f):
             os.remove(f)
@@ -425,58 +440,80 @@ def head_movement(rp):
 # The registration tool samples voxels at random, so it takes a seed, from the first imaging claim (protocol, step 3).
 SEED = zlib.crc32(b"hammer-2015/table4-activated-network-nc") % 2 ** 31
 
-def subject(sub, models=MODELS, seed=SEED):
-    """All of M4 and M5 for one boy: contrast maps (models x conditions x brain voxels), masks and movement."""
+def resample(x, aff, M, pts, brain, bad):
+    """Every image at the grid's places in one step, smoothed; images with too much movement replaced from their neighbours."""
+    n, ia = x.shape[3], np.linalg.inv(aff)
+    Y, glob, mean = np.empty((n, brain.sum()), "f4"), [], np.zeros(GRID)
+    for t in range(n):                                       # the whole bounding box, so that smoothing and the global mean are SPM8's
+        a = ia @ M[t]
+        vol = ndi.map_coordinates(x[..., t], (pts @ a[:3, :3].T + a[:3, 3]).T, order=1, mode="constant").reshape(GRID)
+        vol = smooth_mm(vol, (4, 4, 8), GVOX)
+        mean += vol / n
+        vol = vol.reshape(-1)
+        glob.append(vol[vol > vol.mean() / 8].mean())        # spm_global
+        Y[t] = vol[brain]
+    good = np.flatnonzero(~bad)
+    for t in np.flatnonzero(bad):                            # interpolated from the nearest images on each side
+        lo, hi = good[good < t], good[good > t]
+        Y[t] = Y[[*lo[-1:], *hi[:1]]].mean(0)
+    return Y, np.mean(glob), mean.astype("f4")
+
+SHIFTS = np.arange(-6, 7)
+def clock(Y, ev, rp):
+    """95th percentile over voxels of the F of the task regressors, with every onset shifted by each of SHIFTS (s)."""
+    out = []
+    for sh in SHIFTS:
+        X = design(ev, len(Y), rp, **{**MAIN, "trials": "all", "fix": "all", "motion": True}, shift=float(sh))
+        rss = lambda Z: ((Y - Z @ (np.linalg.pinv(Z) @ Y)) ** 2).sum(0)
+        a1, a0 = rss(X), rss(X[:, 3:])
+        out.append(np.percentile(((a0 - a1) / 3) / (a1 / (len(Y) - X.shape[1])), 95))
+    return np.array(out)
+
+def over(M, ref, limit=4):
+    """Images displaced by more than 4 mm in x, y or z from image `ref`, and the movement parameters relative to it."""
+    rp = np.array([params(m @ np.linalg.inv(M[ref])) for m in M])
+    return (np.abs(rp[:, :3]) > limit).any(1), rp
+
+def subject(sub, models=MODELS, seeds=(SEED,), checks=True):
+    """All of M4 and M5 for one boy: contrast maps (models x conditions x brain voxels), masks and movement. Returns one result
+    per seed of the registration tool. Seeds after the first keep the head pitch chosen under the first. checks: also compare the onsets with the images (`clock`)."""
     t0 = time.time()
     brain = brain_grid()
     im = nifti(f"{sub}/ses-T1/anat/{sub}_ses-T1_T1w.nii.gz")
     t1, taff = im.get_fdata(dtype="f4"), im.affine
-    place, q = normalise(t1, taff, seed)
-    seen = (place < 9e3).all(1)[brain]
-    con = np.full((len(models), 4, brain.sum()), np.nan, "f4")
-    out = dict(sub=sub, move=[], rp=[], nbad=[], nvol=[], rho=[], mask=[], epi=[], shape=[])
+    res, norm = [], [normalise(t1, taff, seeds[0])]
+    norm += [normalise(t1, taff, s, (norm[0][1]["pitch"],)) for s in seeds[1:]]
+    for place, q in norm:
+        res.append(dict(sub=sub, move=[], rp=[], nbad=[], nbad_alt=[], nvol=[], rho=[], mask=[], shape=[], clock=[], t1=q["warped"], match=q["match"],
+                        pitch=q["pitch"], con=np.full((len(models), 4, brain.sum()), np.nan, "f4"), seen=(place < 9e3).all(1)[brain]))
     first = None
     for c, cond in enumerate(CONDS):
         x, aff, M = scan(sub, cond)
-        n = x.shape[3]
-        ref = x[..., REF].copy()
+        n, ref = x.shape[3], x[..., REF].copy()
+        mean = x.mean(3)
         if first is None:
-            first = (Aligner(ref, aff), coregister(x.mean(3), aff, t1, taff, seed))
-            S = np.eye(4)
-        else:
-            S = first[0](ref) if x.shape[:3] == first[2] and np.allclose(aff, first[3]) else None
-            if S is None:                                    # a scan with another geometry is coregistered by itself
-                S = coregister(x.mean(3), aff, t1, taff, seed) @ np.linalg.inv(first[1])
-        if len(first) == 2:
-            first = (*first, x.shape[:3], aff)
-        rp = np.array([params(m) for m in M])
-        bad = (np.abs(rp[:, :3]) > 4).any(1)                 # more than 4 mm in x, y or z from the 24th image
-        pts = place @ (S @ first[1])[:3, :3].T + (S @ first[1])[:3, 3]
-        ia = np.linalg.inv(aff)
-        Y = np.empty((n, brain.sum()), "f4")
-        glob = []
-        for t in range(n):                                   # the whole bounding box, so that smoothing and the global mean are SPM8's
-            a = ia @ M[t]
-            vol = ndi.map_coordinates(x[..., t], (pts @ a[:3, :3].T + a[:3, 3]).T, order=1, mode="constant").reshape(GRID)
-            vol = smooth_mm(vol, (4, 4, 8), GVOX).reshape(-1)
-            glob.append(vol[vol > vol.mean() / 8].mean())    # spm_global
-            Y[t] = vol[brain]
-        good = np.flatnonzero(~bad)
-        for t in np.flatnonzero(bad):                        # interpolated from the nearest images on each side
-            lo, hi = good[good < t], good[good > t]
-            near = [*lo[-1:], *hi[:1]]
-            Y[t] = Y[near].mean(0)
-        g = np.mean(glob)
-        out["mask"].append((Y > 0.8 * g).all(0) & seen)
-        out["epi"].append((Y.mean(0) / g).astype("f4"))
-        Y *= 100 / g
-        ev = events(sub, cond)
-        w = np.where(bad, 0.01, 1.0)
-        for k, o in enumerate(models.values()):
-            con[k, c], rho = glm(Y, design(ev, n, rp, **{**MAIN, **o}), w)
-            if k == 0:
-                out["rho"].append(rho)
-        out["move"].append(head_movement(rp)); out["rp"].append(rp); out["nbad"].append(int(bad.sum())); out["nvol"].append(n)
-        out["shape"].append(x.shape)
+            first = (Aligner(ref, aff), x.shape[:3], aff)
+            cor = [coregister(mean, aff, t1, taff, s) for s in seeds]
+        same = x.shape[:3] == first[1] and np.allclose(aff, first[2])
+        S = first[0](ref) if same else None
+        bad, rp = over(M, REF)                               # more than 4 mm in x, y or z from the 24th image
+        ev, w = events(sub, cond), np.where(bad, 0.01, 1.0)
+        for k, (seed, (place, _), r) in enumerate(zip(seeds, norm, res)):
+            m = S @ cor[k] if same else coregister(mean, aff, t1, taff, seed)     # a scan with another geometry is coregistered by itself
+            Y, g, epi = resample(x, aff, M, place @ m[:3, :3].T + m[:3, 3], brain, bad)
+            r["mask"].append((Y > 0.8 * g).all(0) & r["seen"])
+            Y *= 100 / g
+            for j, o in enumerate(models.values()):
+                r["con"][j, c], rho = glm(Y, design(ev, n, rp, **{**MAIN, **o}), w)
+                if j == 0:
+                    r["rho"].append(rho)
+            if k == 0 and checks:
+                r["clock"].append(clock(Y[:, r["mask"][-1]][:, ::10].astype("f8"), ev, rp))
+            if c == 0:
+                r["epi"] = epi / g
+            r["move"].append(head_movement(rp)); r["rp"].append(rp); r["nbad"].append(int(bad.sum())); r["nvol"].append(n); r["shape"].append(x.shape)
+            r["nbad_alt"].append(int(over(M, REF_ALT)[0].sum()))
         del x, Y
-    return {**out, "con": con, "t1": q["warped"][brain], "match": q["match"], "seconds": time.time() - t0}
+    for r in res:
+        r["seconds"] = time.time() - t0
+    return res
