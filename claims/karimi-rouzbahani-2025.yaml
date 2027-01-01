@@ -1,0 +1,701 @@
+# Claims for Karimi-Rouzbahani & McGonigal (2025), "Directionality of neural activity in and out of
+# the seizure onset zone in focal epilepsy", Network Neuroscience, doi:10.1162/netn_a_00454, tested
+# on OpenNeuro ds004100 (the paper cites version 1.1.3).
+#
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2027-01-01, protocol as stated in docs/protocol.md. Nothing of the dataset's files was looked at.
+#
+# TEXT READ. The full text as served by PubMed Central (PMC12226147, JATS flattened): main text,
+# Methods, legends. The supplement (PDF: Table S1, Text S1, Figures S1 to S5), read in full, with the
+# Bayes factors (BF) and medians printed in Figures S1 to S5 read from the page images. The PDF of the
+# main article was not supplied, so the numbers printed inside Figures 3 to 6 (each BF, each r and P of
+# Figure 4, the median AUCs of Figure 6A) were not read. Claims on those figures rest on the text.
+#
+# CODE READ. github.com/HamidKarimi-Rouzbahani/Intracranial_epilepsy_connectivity, commit
+# 0ffc3fb5fc4d6cbc449b42e7ab4c3b57104fdc1e: ten MATLAB scripts (Pap_*.m) for plotting, statistics and
+# classification, and Pap_method_visulisation.m, which repeats the preprocessing for one patient. It
+# does NOT hold the scripts that ran PySpi, drew the channels or computed the node metrics. To see what
+# the named toolboxes do, their public code was read: PySpi (github.com/DynamicsAndNeuralSystems/pyspi,
+# tags v0.4 and v1.1.1, and CHANGELOG.md at 23d2e9f), the Brain Connectivity Toolbox (BCT, copy at
+# github.com/brainlife/BCT 049f05b) and bayesFactor (github.com/klabhub/bayesFactor 8253c13).
+#
+# DATA THE PAPER USED. 57 patients with ECoG (grid/strip) or SEEG, then resection or ablation; two left
+# out (one without interictal, one without ictal recordings), so 55 (Table 1: Engel I 35, Engel II-IV
+# 20; SEEG 35, ECoG 20). Two interictal recordings per patient and 1 to 5 ictal ones (110 and 204 in the
+# Methods). The code runs 109 and 203 over its 55 patients: HUP064 has interictal run 2 only, and HUP158
+# (one ictal run, no interictal) is left out. Seizure onset zone (SOZ) contacts are those whose
+# status_description in the channels table contains "soz" (Pap_method_visulisation.m); surgical
+# outcome, target, lesion status and implant come from participants.tsv (the ANOVA script).
+#
+# SHARED METHOD, cited in the criteria as M1 to M7.
+# M1 Signals. Bad channels, as marked in the dataset, dropped. Resampled to 256 Hz and a 60 Hz notch
+#   applied (Methods, Preprocessing); the code's filter is a 55 to 65 Hz bandstop after resampling.
+#   No re-referencing is described, so signals are used as stored.
+# M2 Contacts. At most 30 per patient: all SOZ contacts, the rest drawn at random from non-SOZ contacts
+#   in grey matter and at least 10 mm from other contacts; drawn 10 times, and a patient's result is the
+#   average of the 10 (Methods, Preprocessing). The code goes through contacts in file order and keeps
+#   a non-SOZ contact when it is 10 mm or more from every contact kept so far. Grey matter in the code
+#   is a contact whose MNI coordinate gets a label without "White" from atlas 3 of the mni2atlas
+#   tool; unlabelled contacts are excluded.
+# M3 Epochs. Three 2 s epochs per recording. Interictal: 0-2, 59-61 and 118-120 s of a 2 min window
+#   (the code takes the first 2 min of the file). Ictal: the first 2 s from seizure onset, the last 2 s
+#   before its end, and 2 s halfway (Methods, Calculation of Directed Connectivity Measures).
+# M4 Connectivity. PySpi's 13 directed measures, on the full 0-128 Hz band and averaged over it for the
+#   spectral ones: ANM, IGCI, CDS, RECI, CCE, DI (information theory), GD, PSI, DTF, DCOH, PDCOH, SGC
+#   (frequency domain), LMFIT (time domain). Text S1 gives CCE and DI a "Gaussian kernel" and a
+#   history of 10 (the PySpi releases read default to 5), SGC the nonparametric method, LMFIT ridge
+#   regression. "Gaussian kernel" is read as PySpi's "gaussian" estimator; its "kernel" estimator is a
+#   variant. PySpi z-scores each series by default. Before the network step the code takes the
+#   absolute value of CCE, GD and PSI, replaces IGCI, LMFIT, CDS and RECI by 1/|value|, leaves the
+#   other six as they are, and sets undefined values to 0 (Pap_method_visulisation.m).
+# M5 Node metrics, from BCT (Methods, Node Metrics), one value per contact: in strength (sum of inward
+#   weights), out strength (sum of outward weights), first passage time, clustering coefficient,
+#   eccentricity (longest shortest path), betweenness centrality.
+# M6 Patient values. Within each recording and epoch, the absolute metric is rescaled over the
+#   patient's contacts to 0-1 (minus minimum, over range), then averaged over SOZ and over non-SOZ
+#   contacts, over the 3 epochs and over recordings: one SOZ and one non-SOZ value per patient
+#   (Pap_Measures_plotting.m; the Methods do not mention the rescaling).
+# M7 Test. Bayes factor t test with a JZS prior (Methods, Statistical Analysis). The code calls
+#   bf.ttest2, a two-sample (unpaired) test, default Cauchy scale sqrt(2)/2, on the 55 SOZ and 55
+#   non-SOZ values. BF > 10 is evidence for a difference, BF < 1/10 for none, between is
+#   insufficient. The direction is the sign of the difference of the group means.
+#   The Methods do not say paired or unpaired, so the code is followed and a paired test is a variant.
+#
+# OPEN DETAILS, fixed by neither paper nor code, cited in the criteria as O1 to O6. The readings named
+# are all to be run where a criterion cites them.
+# O1 Direction of the spectral matrices. The Methods define in strength by inward links. PySpi before
+#   3.0, the releases that existed when the paper was written, returned DTF, DCOH, PDCOH and SGC with
+#   entry (i,j) as the influence of j on i, the transpose of its other directed measures (its
+#   CHANGELOG, "Directed spectral SPIs were transposed"). BCT reads (i,j) as i to j. The paper does
+#   not give the PySpi version or say the matrices were transposed; its Figure 1 legend says columns are
+#   sources and rows destinations. Readings: (a) in and out strength true to the Methods' definition,
+#   each measure oriented by what its entries mean; (b) PySpi's pre-3.0 output passed to BCT unchanged,
+#   so that in and out are exchanged for DTF, DCOH, PDCOH and SGC. Reading (a) is the main one.
+# O2 Path-based metrics need lengths, not weights. Readings: (a) lengths are 1/weight of the matrix of
+#   M4, as BCT documents; (b) the matrix of M4 is passed as the length matrix unchanged.
+#   Concerns eccentricity and betweenness.
+# O3 First passage time is a pairwise matrix in BCT; the paper does not say how it becomes one value
+#   per contact. Readings: (a) mean over destinations of the time from the contact (the code's label is
+#   "source passage time"); (b) mean over starting contacts of the time to reach it.
+# O4 The contact cap when SOZ contacts number 30 or more. Readings: (a) all SOZ contacts are kept and no
+#   limit applies to them, with too few or no non-SOZ contacts left making the patient missing; (b) a
+#   random 30 of all eligible contacts.
+# O5 The PySpi release. Use one that existed when the paper was written (before 3.0) and name it; later
+#   releases changed several estimators.
+# O6 Paper internal: 125 frequency bins are quoted, while a 2 s epoch at 256 Hz gives more. The bins
+#   follow from the epoch and cannot be set apart; no reading is needed.
+# Bands for "partially reproduced" are this file's, as the paper has none.
+#
+# OUTSIDE DATA. M2 needs a brain atlas to name the tissue at each contact, unless the dataset itself
+# carries a tissue label. The atlas only labels contacts the dataset holds and adds no measurement, so
+# every claim is marked with_labels.
+#
+# SLIPS IN THE PAPER. (1) "Switching of Activity Direction", paragraph 1, and the Discussion,
+# paragraph 2, describe ictal out strength as higher in non-SOZ; the Results and Figure S1 show the
+# opposite. (2) The ictal half of Figure S4 prints the region panel twice, so the ictal BF for
+# pathology is not shown.
+schema_version: 2
+paper: doi:10.1162/netn_a_00454
+claims:
+- id: fig3a-sink-five-measures
+  statement: In the interictal period in strength is higher in SOZ than in non-SOZ contacts for five of
+    the 13 directed connectivity measures (ANM, DI, DTF, DCOH and PDCOH), which supports the "sink SOZ"
+    hypothesis.
+  source: Results, Strength of Neural Activity Flow In and Out of the SOZ, paragraph 1; Figure 3A
+  quote: there was evidence (BF > 10) for higher in strength in SOZ than non-SOZ areas for five
+    connectivity measures (ANM [additive noise model], DI [directed information], DTF, DCOH, and PDCOH
+    [partial DCOH])
+  data: with_labels
+  criterion: Interictal in strength per patient and group by M1 to M6, tested per measure by M7. The
+    prediction is BF > 10 with the SOZ mean higher for ANM, DI, DTF, DCOH and PDCOH. Reproduced when
+    all five hold, partially reproduced when three or four do, not reproduced below three. Run under
+    both readings of O1, which bears on DTF, DCOH and PDCOH, and both of O4. The paired test is a
+    variant. The BF of all 13 measures are shown.
+- id: fig3a-cds-opposite
+  statement: In the interictal period CDS is the only measure with evidence for the opposite, a higher in
+    strength in non-SOZ than in SOZ contacts.
+  source: Results, Strength of Neural Activity Flow In and Out of the SOZ, paragraph 1; Figure 3A
+  quote: there was evidence (BF > 10) for higher in strength in non-SOZ than SOZ areas only for the
+    conditional distribution similarity fit (CDS) connectivity measure
+  data: with_labels
+  criterion: The same values and test as fig3a-sink-five-measures (M1 to M7). Reproduced when CDS has
+    BF > 10 with the non-SOZ mean higher and no other measure does; partially reproduced when CDS does
+    and so does another measure; not reproduced when CDS does not. Run under both readings of O1 and
+    O4. The sign for CDS depends on the code's 1/|value| conversion (M4), so the result without that
+    conversion is shown as a variant.
+- id: fig3a-seven-insufficient
+  statement: For the other seven measures (IGCI, RECI, CCE, GD, PSI, SGC and LMFIT) there is insufficient
+    evidence either way for a difference in interictal in strength.
+  source: Results, Strength of Neural Activity Flow In and Out of the SOZ, paragraph 1; Figure 3A
+  quote: There was insufficient evidence (0.1 < BF < 10) either way for the rest of the connectivity
+    measures. In the ictal period
+  data: with_labels
+  criterion: A claim of absence, judged on the paper's test (M7) on the values of M1 to M6, under
+    reading (a) of O1 and of O4. Reproduced when none of the seven has BF > 10; not reproduced when any
+    does. Whether each BF is also above 0.1, as the paper says, is reported, with the size of each
+    difference. Readings (b) and the paired test are variants.
+- id: fig3b-source-anm-sgc
+  statement: In the ictal period out strength is higher in SOZ than in non-SOZ contacts for two measures,
+    ANM and SGC, which supports the "source SOZ" hypothesis.
+  source: Results, Strength of Neural Activity Flow In and Out of the SOZ, paragraph 1; Figure 3B
+  quote: In the ictal period, there was evidence (BF > 10) for higher out strength in SOZ than non-SOZ
+    areas for ANM and spectral Granger causality (SGC) connectivity measures, respectively
+  data: with_labels
+  criterion: Ictal out strength per patient and group by M1 to M6, tested per measure by M7. Reproduced
+    when ANM and SGC both have BF > 10 with the SOZ mean higher; partially reproduced when one does;
+    not reproduced when neither does. Run under both readings of O1, which bears on SGC, and both of
+    O4. The paired test is a variant.
+- id: fig3b-eleven-insufficient
+  statement: For the other 11 measures there is insufficient evidence either way for a difference in
+    ictal out strength, so none speaks against the "source SOZ" hypothesis.
+  source: Discussion, paragraph 2; Results, Strength of Neural Activity Flow In and Out of the SOZ,
+    paragraph 1; Figure 3B
+  quote: In the ictal period, two connectivity measures showed evidence for the “source SOZ” hypothesis,
+    no connectivity measures showed evidence against it, and the other 11 connectivity measures did not
+    show any evidence either way
+  data: with_labels
+  criterion: A claim of absence, judged on the paper's test (M7) on the values of M1 to M6, under
+    reading (a) of O1 and of O4. Reproduced when none of the 11 measures other than ANM and SGC has
+    BF > 10; not reproduced when any does. Whether each BF is also above 0.1 is reported, with the size
+    of each difference. Readings (b) and the paired test are variants.
+- id: fig3-anm-supports-both
+  statement: ANM is the only one of the 13 measures that supports both the interictal sink and the ictal
+    source hypothesis.
+  source: Results, Strength of Neural Activity Flow In and Out of the SOZ, paragraph 4; Discussion,
+    paragraph 8; Figure 3
+  quote: Amongst the 13 connectivity measures evaluated, the ANM measure supported both hypotheses
+  data: with_labels
+  depends_on:
+  - fig3a-sink-five-measures
+  - fig3b-source-anm-sgc
+  criterion: From the tests of Figure 3 (M1 to M7), a measure supports both when it has BF > 10 with SOZ
+    higher for interictal in strength and for ictal out strength. Reproduced when ANM does and no other
+    measure does; partially reproduced when ANM and another do; not reproduced when ANM does not. Run
+    under both readings of O1 and O4.
+- id: figs1-engel-groups-similar
+  statement: Seizure-free (Engel I) and non-seizure-free (Engel II-IV) patients, analysed apart, show
+    similar patterns of interictal in strength and ictal out strength.
+  source: Results, Strength of Neural Activity Flow In and Out of the SOZ, paragraph 1; Supporting
+    Information Figure S1
+  quote: Separate analyses of seizure-free (Engel I) and non-seizure-free (Engel II–IV) patients showed
+    similar patterns of results
+  data: with_labels
+  criterion: The analysis of Figure 3 (M1 to M7) within each outcome group. The paper gives no measure of
+    "similar". Two readings. (a) Same direction - for the eight effects with evidence in the whole
+    sample (interictal in strength for ANM, CDS, DI, DTF, DCOH and PDCOH, ictal out strength for ANM
+    and SGC) the SOZ minus non-SOZ difference has the same sign in both groups. (b) No contradiction -
+    no measure has BF > 10 in one direction in one group and BF > 10 in the other direction in the
+    other. Reproduced when both hold, partially reproduced when one does. Figure S1 itself
+    shows that evidence does not match measure for measure. Engel I has BF > 10 for interictal ANM, CDS
+    and DI (DTF and PDCOH 9.84, DCOH 5.59) and ictal ANM and SGC; Engel II-IV for interictal CDS, DI,
+    DTF, DCOH and PDCOH (ANM 4.33) and ictal SGC (ANM 0.32). Main reading (a) of O1 and O4, with
+    (b) shown.
+- id: figs2-in-strength-stable
+  statement: The pattern of interictal in strength is similar in the early, mid and late 2 s epochs.
+  source: Results, Strength of Neural Activity Flow In and Out of the SOZ, paragraph 2; Supporting
+    Information Figure S2A
+  quote: The patterns of in strength were relatively similar across the three interictal windows (cf.,
+    Figure 3A )
+  data: with_labels
+  criterion: The analysis of fig3a-sink-five-measures for each epoch of M3 alone (no average over
+    epochs). In Figure S2A the same six measures have BF > 10 in every epoch, ANM, DI, DTF, DCOH and
+    PDCOH with SOZ higher and CDS with non-SOZ higher, and no other measure does. Reproduced when at
+    least five of these six have BF > 10 in the stated direction in all three epochs; partially
+    reproduced when all six keep the stated direction in all three epochs without that evidence. Run
+    under both readings of O1 and O4.
+- id: figs2-out-strength-stable
+  statement: The pattern of ictal out strength is similar in the early, mid and late 2 s epochs and
+    resembles the average over epochs.
+  source: Results, Strength of Neural Activity Flow In and Out of the SOZ, paragraph 2; Supporting
+    Information Figure S2B
+  quote: The patterns of out strength were also similar across the three ictal windows and resembled the
+    time-averaged results (cf., Figure 3B )
+  data: with_labels
+  criterion: The analysis of fig3b-source-anm-sgc for each epoch of M3 alone. In Figure S2B SGC has
+    BF > 100 with SOZ higher in every epoch, and no other measure reaches 10 in any (ANM 0.98, 3.94 and
+    3.91, with SOZ higher). Reproduced when SGC has BF > 10 with SOZ higher in all three epochs and ANM
+    has the SOZ mean higher in all three; partially reproduced when the directions hold for both but
+    SGC has BF > 10 in only one or two epochs. Run under both readings of O1, which bears on SGC, and
+    of O4.
+- id: figs3-interictal-out-strength
+  statement: Interictal out strength, tested as the non-hypothesised opposite, is higher in non-SOZ than
+    in SOZ contacts for CDS only, and higher in SOZ for ANM and SGC.
+  source: Results, Strength of Neural Activity Flow In and Out of the SOZ, paragraph 3; Supporting
+    Information Figure S3, top
+  quote: In the interictal period, there was evidence (BF > 10) for higher out strength in non-SOZ than
+    SOZ areas for the CDS connectivity measure only. However, there was evidence (BF > 10) for higher
+    out strength in SOZ than non-SOZ areas for ANM and SGC, respectively
+  data: with_labels
+  criterion: Interictal out strength by M1 to M6, tested by M7. Figure S3 prints BF > 100 for ANM, 40.57
+    for CDS and 63.34 for SGC, and below 10 for the rest. Reproduced when CDS has BF > 10 with non-SOZ
+    higher, ANM and SGC have BF > 10 with SOZ higher, and no other measure has BF > 10 with non-SOZ
+    higher; partially reproduced when two of the three named effects hold. Run under both readings of O1
+    and O4.
+- id: figs3-ictal-in-strength
+  statement: Ictal in strength, tested as the non-hypothesised opposite, is higher in non-SOZ than in SOZ
+    contacts for CDS only, and higher in SOZ for ANM.
+  source: Results, Strength of Neural Activity Flow In and Out of the SOZ, paragraph 3; Supporting
+    Information Figure S3, bottom
+  quote: In the ictal period, there was evidence (BF > 10) for higher in strength in non-SOZ than SOZ
+    areas for the CDS only, but also evidence (BF > 10) for higher in strength in SOZ than non-SOZ
+    areas
+  data: with_labels
+  criterion: Ictal in strength by M1 to M6, tested by M7. The sentence does not name the measure with SOZ
+    higher; Figure S3 shows it is ANM (BF > 100), with CDS at 45.28 and every other measure below 10.
+    Reproduced when CDS has BF > 10 with non-SOZ higher, ANM has BF > 10 with SOZ higher, and no other
+    measure has BF > 10 with non-SOZ higher; partially reproduced when one of the two named effects
+    holds. Run under both readings of O1 and O4.
+- id: fig4a-cross-patient-correlation
+  statement: Across patients, the SOZ minus non-SOZ difference in interictal in strength correlates
+    positively with the same difference in ictal out strength for 8 of the 13 measures, five of them at
+    p < 0.01; for the other five the correlation is negative and not significant.
+  source: Results, Switching of Activity Direction From the Interictal to Ictal Period, paragraph 1;
+    Figure 4A
+  quote: Majority (8 of 13) of connectivity measures showed positive correlations between the direction of
+    effects across the interictal and ictal periods over patients, with five reaching significance at p
+    < 0.01 ( Pearson correlation) ... The correlations were nonsignificantly negative for the rest of
+    the five connectivity measures
+  statistics:
+  - about: each of the five measures with a significant positive correlation
+    test: Pearson correlation
+    p: 0.01
+    p_relation: "<"
+    n: 55 patients
+  data: with_labels
+  expected:
+  - quantity: measures with a positive correlation, of 13
+    value: 8
+    tolerance: 0.8
+    unit: measures
+  - quantity: measures with a positive correlation at p < 0.01, of 13
+    value: 5
+    tolerance: 0.5
+    unit: measures
+  criterion: Per patient, SOZ minus non-SOZ of the values of M6, interictal in strength against ictal out
+    strength; Pearson correlation over patients for each measure (Pap_Measures_cross_time_correlation.m,
+    last section, which uses the rescaled values and patients with both), uncorrected. Reproduced when
+    both counts match and no negative correlation has p < 0.01. Partially reproduced when a majority
+    (7 or more) is positive, at least one positive correlation has p < 0.01, and no negative one does.
+    Which measures are in each group is printed only in Figure 4A, which was not read. Run under both
+    readings of O1 and O4.
+- id: fig4b-within-patient-correlation
+  statement: Across the SOZ contacts within a patient, interictal in strength correlates positively with
+    ictal out strength for nine of the 13 measures, so contacts that receive more between seizures send
+    more during them.
+  source: Results, Switching of Activity Direction From the Interictal to Ictal Period, paragraph 2;
+    Figure 4B, top
+  quote: The level of correlation between interictal in strength and ictal out strength across SOZ
+    contacts, within each individual patient ( Figure 4B , top panel), looked like the cross-patient
+    analysis (cf., Figure 4A ) and showed positive correlations for nine of the connectivity measures
+    while the rest showed negative correlations
+  data: with_labels
+  expected:
+    quantity: measures with a positive correlation across SOZ contacts, of 13
+    value: 9
+    tolerance: 0.9
+    unit: measures
+  criterion: For each SOZ contact, the absolute metric averaged over epochs and recordings, without the
+    0-1 rescaling of M6; per patient and measure, the Pearson r over SOZ contacts of interictal in
+    strength with ictal out strength (Pap_Measures_across_contacts_and_time_comparison_plotting.m, with
+    SOZ_or_NON = 1). The code plots one r per patient as a box plot and the paper does not say how the
+    sign for a measure is read from them. Readings are the sign of (a) the median r over patients, which
+    the box plot shows, and (b) the mean r. Reproduced when nine measures are positive under either;
+    partially reproduced when 7, 8, 10 or more are. Also run under both readings of O1 and O4. The code
+    sets no minimum number of SOZ contacts, and two contacts give r of 1 or -1; a minimum of three is
+    shown as a variant.
+- id: fig4b-negative-frequency-domain
+  statement: The four measures with negative within-patient correlations are all frequency-domain
+    measures, and their correlations are not significant.
+  source: Results, Switching of Activity Direction From the Interictal to Ictal Period, paragraph 2;
+    Figure 4B, top
+  quote: the four measures with nonsignificant negative correlations, which were all frequency-domain
+    measures, captured a different transition
+  data: with_labels
+  depends_on:
+  - fig4b-within-patient-correlation
+  criterion: From the correlations of fig4b-within-patient-correlation. Reproduced when every measure
+    with a negative correlation is one of GD, PSI, DTF, DCOH, PDCOH and SGC and there are four;
+    partially reproduced when all are in that list but the number differs (at least one). The test
+    behind "nonsignificant" is named in neither the paper nor the code, so it does not decide the
+    outcome; the number of patients with p < 0.01 per measure, and a BF t test of r against zero, are
+    shown. Run under the readings of fig4b-within-patient-correlation.
+- id: fig5a-first-passage-time
+  statement: In the interictal period first passage time is higher in SOZ than in non-SOZ contacts for
+    five measures (ANM, DI, DTF, DCOH and PDCOH), with no measure showing the opposite.
+  source: Results, Separation of the SOZ From the Rest of the Network, paragraphs 2 and 4; Figure 5A
+  quote: In the interictal period, there was evidence (BF > 10) for higher first passage time in SOZ than
+    non-SOZ for five (ANM, DI, DTF, DCOH, and PDCOH) ... the relative consistency and non-opposing
+    results across connectivity measures in terms of first passage time in the interictal data
+  data: with_labels
+  criterion: Interictal first passage time by M1 to M6, tested by M7. Reproduced when all five named
+    measures have BF > 10 with SOZ higher and none of the 13 has BF > 10 with non-SOZ higher; partially
+    reproduced when three or four of the five do and none is opposite. Run under both readings of O1
+    (the transpose changes the random walk for DTF, DCOH and PDCOH), O3 and O4.
+- id: fig5a-eccentricity
+  statement: In the interictal period eccentricity is higher in SOZ than in non-SOZ contacts for five
+    measures (ANM, RECI, DI, SGC and LMFIT), so the SOZ sits apart from the rest of the network.
+  source: Results, Separation of the SOZ From the Rest of the Network, paragraphs 2 and 4; Figure 5A
+  quote: higher eccentricity for five (ANM, RECI [regression error-based causal inference], DI, SGC, and
+    LMFIT [linear model fit]) connectivity measures ... a higher eccentricity in SOZ than non-SOZ
+    contacts suggests that the SOZ was positioned distantly from the rest of the network
+  data: with_labels
+  criterion: Interictal eccentricity (BCT's charpath on the shortest-path matrix, the longest path from
+    the contact) by M1 to M6, tested by M7. Reproduced when all five named measures have BF > 10 with
+    SOZ higher; partially reproduced when three or four do. Any measure with BF > 10 the other way is
+    reported. Run under both readings of O1, O2 and O4.
+- id: fig5a-clustering-coefficient
+  statement: In the interictal period the clustering coefficient gives mixed results, higher in SOZ than
+    in non-SOZ for ANM, DI and DCOH and lower for CDS.
+  source: Results, Separation of the SOZ From the Rest of the Network, paragraph 2; Figure 5A
+  quote: There was evidence (BF > 10) for higher clustering coefficient in SOZ than non-SOZ for three
+    connectivity measures (ANM, DI, and DCOH) but also evidence (BF > 10) for lower clustering
+    coefficient in SOZ than non-SOZ for CDS
+  data: with_labels
+  criterion: Interictal clustering coefficient, in BCT's form for weighted directed networks, by M1 to
+    M6, tested by M7. The measure is the same for a matrix and its transpose, so O1 does not bear on it,
+    and the 0-1 rescaling of M6 removes the effect of scaling the weights. Reproduced when ANM, DI and
+    DCOH have BF > 10 with SOZ higher and CDS has BF > 10 with SOZ lower; partially reproduced when CDS
+    and at least one of the three do, or all three do without CDS. Run under both readings of O4.
+- id: fig5a-betweenness
+  statement: In the interictal period betweenness centrality gives mixed results, higher in SOZ than in
+    non-SOZ for ANM, RECI and LMFIT and lower for CDS.
+  source: Results, Separation of the SOZ From the Rest of the Network, paragraph 2; Figure 5A
+  quote: There was evidence (BF > 10) for higher betweenness centrality in SOZ than non-SOZ for three
+    connectivity measures (ANM, RECI, and LMFIT) but also evidence (BF > 10) for lower betweenness
+    centrality in SOZ than non-SOZ for CDS
+  data: with_labels
+  criterion: Interictal betweenness centrality (BCT, weighted) by M1 to M6, tested by M7. Reproduced when
+    ANM, RECI and LMFIT have BF > 10 with SOZ higher and CDS has BF > 10 with SOZ lower; partially
+    reproduced when CDS and at least one of the three do, or all three do without CDS. Run under both
+    readings of O2 and O4; O1 does not bear on it, as shortest paths through a contact are the same in
+    the transpose.
+- id: fig5b-eccentricity
+  statement: In the ictal period eccentricity is higher in SOZ than in non-SOZ contacts for five measures
+    (ANM, RECI, PSI, SGC and LMFIT), much as in the interictal period.
+  source: Results, Separation of the SOZ From the Rest of the Network, paragraph 3; Figure 5B
+  quote: There was evidence (BF > 10) for higher eccentricity in SOZ than non-SOZ for five connectivity
+    measures (ANM, RECI, PSI [phase slope index], SGC, and LMFIT) similar to the interictal period
+  data: with_labels
+  criterion: As fig5a-eccentricity, on the ictal recordings. Reproduced when all five named measures have
+    BF > 10 with SOZ higher; partially reproduced when three or four do. Run under both readings of O1,
+    O2 and O4.
+- id: fig5b-betweenness
+  statement: In the ictal period betweenness centrality is higher in SOZ than in non-SOZ contacts for
+    RECI, DCOH and SGC and lower for IGCI.
+  source: Results, Separation of the SOZ From the Rest of the Network, paragraph 3; Figure 5B
+  quote: There was evidence (BF > 10) for higher betweenness centrality in SOZ than non-SOZ for three
+    connectivity measures (RECI, DCOH, and SGC) but also evidence (BF > 10) for lower betweenness
+    centrality in SOZ than non-SOZ for information-geometric causal inference (IGCI)
+  data: with_labels
+  criterion: As fig5a-betweenness, on the ictal recordings. Reproduced when RECI, DCOH and SGC have
+    BF > 10 with SOZ higher and IGCI has BF > 10 with SOZ lower; partially reproduced when IGCI and at
+    least one of the three do, or all three do without IGCI. Run under both readings of O2 and O4.
+- id: fig5b-passage-clustering-inconsistent
+  statement: In the ictal period first passage time and clustering coefficient are less consistent, with
+    two measures higher for SOZ and one higher for non-SOZ.
+  source: Results, Separation of the SOZ From the Rest of the Network, paragraph 3; Figure 5B
+  quote: In the ictal period, results were less consistent across measures in terms of first passage time
+    and clustering coefficient , with two connectivity measures higher for SOZ and one higher for
+    non-SOZ
+  data: with_labels
+  criterion: Ictal first passage time and clustering coefficient by M1 to M6, tested by M7, counting
+    measures with BF > 10 in each direction. The measures are named only in Figure 5B, which was not
+    read. The counts can be read as (a) two and one for each metric, or (b) two and one over the two
+    metrics together. Reproduced when the counts match under either; partially reproduced when, for at
+    least one metric, measures with BF > 10 exist in both directions. Run under both readings of O1, O3
+    and O4.
+- id: fig6a-interictal-above-chance
+  statement: A random forest on the six node metrics of the 13 measures tells SOZ from non-SOZ contacts
+    above chance from interictal data, at the group level.
+  source: Results, Localisation of SOZ Using Network Metrics, paragraph 1; Figure 6A
+  quote: There was evidence (BF > 10) for above-chance (i.e., AUC > 0.5) localisation of the SOZ in both
+    interictal and ictal periods at the group level
+  data: with_labels
+  criterion: Within each patient, the 78 absolute metrics of M5 per contact, with the contacts of all
+    interictal recordings and epochs pooled as observations
+    (Pap_Classification_of_channels_usampling_pooled_trials_epchs.m) and z-scored. Random forest of 50
+    trees, 10-fold cross-validation, the smaller class repeated to equal size in the training folds only,
+    training and test folds z-scored apart (Methods, Multivariate Pattern Classification); AUC averaged
+    over folds and repeats, one value per patient. The Methods give 1,000 repeats and 1,000 label
+    shuffles for chance; fewer may be run, as the number sets precision only, and it is to be stated.
+    Reproduced when a BF t test of the patients' AUCs against their chance AUCs has BF > 10 with the
+    true mean higher. Open in the paper is the form of that test. Readings are (a) two-sample against each
+    patient's mean shuffled AUC, the form of the code's commented-out line, and (b) the same paired. The
+    code differs from the Methods in using 5 folds and 10 repeats (a variant). It computes the AUC from
+    predicted classes, where the Methods say only AUC; readings are (c) predicted classes and (d) the
+    forest's class scores. Pooling puts one contact's epochs in both training and test folds; folds split
+    by contact are shown as a variant, as is the Methods' per-recording run. Also under O1 to O4.
+- id: fig6a-ictal-above-chance
+  statement: The same classifier tells SOZ from non-SOZ contacts above chance from ictal data, at the
+    group level.
+  source: Results, Localisation of SOZ Using Network Metrics, paragraph 1; Figure 6A
+  quote: There was evidence (BF > 10) for above-chance (i.e., AUC > 0.5) localisation of the SOZ in both
+    interictal and ictal periods at the group level
+  data: with_labels
+  criterion: As fig6a-interictal-above-chance, on the ictal recordings, with the same readings and
+    variants. Reproduced when BF > 10 with the true mean AUC above the chance mean.
+- id: fig6a-patient-range
+  statement: Localisation varies widely between patients, from around the chance level of 0.5 to above
+    0.9.
+  source: Results, Localisation of SOZ Using Network Metrics, paragraph 1; Figure 6A
+  quote: At the individual patient level, the performance varied across patients from around chance level
+    of 0.5 to above 0.9
+  data: with_labels
+  depends_on:
+  - fig6a-interictal-above-chance
+  - fig6a-ictal-above-chance
+  expected:
+  - quantity: lowest patient AUC
+    value: 0.5
+    tolerance: 0.05
+  criterion: From the patients' AUCs of the two claims above. Reproduced when the lowest AUC is at or
+    below 0.55 ("around" 0.5, at 10%; lower values also count, as Figure S4 shows patients near 0.4) and
+    the highest is above 0.9. The range can be read as (a) over interictal and ictal values together or
+    (b) in each period. Partially reproduced when only one end holds. The code drops outliers
+    (rmoutliers) before plotting; the range is given with and without them.
+- id: fig6a-interictal-as-good-as-ictal
+  statement: Interictal activity gives as much localisation power as ictal activity.
+  source: Results, Localisation of SOZ Using Network Metrics, paragraph 1; Figure 6A
+  quote: These results also showed that interictal activity could also provide as much localisation power
+    as the ictal activity, which is dominantly used in clinical practice
+  data: with_labels
+  depends_on:
+  - fig6a-interictal-above-chance
+  - fig6a-ictal-above-chance
+  criterion: The paper reports no test of interictal against ictal AUC, so what "as much" rests on is
+    open. Readings are (a) both periods are above chance with BF > 10, which is the evidence the
+    paragraph gives; (b) the BF t test of the Methods, comparing the patients' interictal and
+    ictal AUCs, does not reach 10 with ictal higher; (c) the interictal median AUC is no more than 10%
+    below the ictal one. Reproduced when all three hold, partially reproduced when (a) holds and one of
+    the others fails, not reproduced when (a) fails. The two medians and their difference are given.
+- id: figs4-no-demographic-effects
+  statement: There is insufficient evidence for an effect of surgical outcome, region of resection or
+    pathology on localisation performance, in interictal or ictal data; Figure S4 shows the same for
+    recording modality.
+  source: Results, Localisation of SOZ Using Network Metrics, paragraph 1; Supporting Information Figure
+    S4
+  quote: There was insufficient evidence (0.1 < BF < 10) for any effects of these demographic variables
+    (surgery outcome [Engel I/Engel II–IV], region of resection [FRT/TPRMTL], pathology
+    [lesional/nonlesional] on the localisation performance in either interictal or ictal data
+  data: with_labels
+  depends_on:
+  - fig6a-interictal-above-chance
+  - fig6a-ictal-above-chance
+  criterion: A claim of absence, judged on the paper's test, a BF ANOVA of patient AUC on outcome, region
+    (frontal, temporal, mesiotemporal), pathology and modality, each effect being the BF of the full
+    model over the model without that factor (Pap_Classification_of_channels_usampling_plotting_ANOVA.m).
+    Patients with insular, frontoparietal, parietal and mesiofrontal targets are left out (Methods,
+    Statistical Analysis), and the one without a lesion status. Reproduced when no effect has BF > 10 in
+    either period; not reproduced when any does. Whether each BF is above 0.1 is reported. Figure S4
+    prints interictal 0.24 (outcome), 0.24 (region), 0.25 (pathology), 0.21 (modality) and ictal 0.21,
+    1.85, not shown, 0.22. The AUC is that of the main analysis, averaged over folds and repeats; the
+    code keeps one repeat and its last fold only, a variant.
+- id: figs5-epochs-above-chance
+  statement: Trained and tested within single recordings and epochs, classifiers localise the SOZ above
+    chance in every interictal and ictal recording and epoch, with median AUCs of 0.67 to 0.80.
+  source: Supporting Information Figure S5 and its legend; Results, Localisation of SOZ Using Network
+    Metrics, paragraph 2
+  inferred: The legend of Figure S5, in the supplement PDF, says all classification results were above
+    chance (BF > 10). The medians are printed in its panels; no sentence of the main text states
+    either.
+  data: with_labels
+  expected:
+  - quantity: median AUC, interictal recording 1, early epoch
+    value: 0.69
+    tolerance: 0.069
+  - quantity: median AUC, interictal recording 1, mid epoch
+    value: 0.76
+    tolerance: 0.076
+  - quantity: median AUC, interictal recording 1, late epoch
+    value: 0.71
+    tolerance: 0.071
+  - quantity: median AUC, interictal recording 2, early epoch
+    value: 0.69
+    tolerance: 0.069
+  - quantity: median AUC, interictal recording 2, mid epoch
+    value: 0.69
+    tolerance: 0.069
+  - quantity: median AUC, interictal recording 2, late epoch
+    value: 0.67
+    tolerance: 0.067
+  - quantity: median AUC, ictal recording 1, early epoch
+    value: 0.77
+    tolerance: 0.077
+  - quantity: median AUC, ictal recording 1, mid epoch
+    value: 0.72
+    tolerance: 0.072
+  - quantity: median AUC, ictal recording 1, late epoch
+    value: 0.72
+    tolerance: 0.072
+  - quantity: median AUC, ictal recording 2, early epoch
+    value: 0.77
+    tolerance: 0.077
+  - quantity: median AUC, ictal recording 2, mid epoch
+    value: 0.78
+    tolerance: 0.078
+  - quantity: median AUC, ictal recording 2, late epoch
+    value: 0.71
+    tolerance: 0.071
+  - quantity: median AUC, ictal recording 3, early epoch
+    value: 0.80
+    tolerance: 0.08
+  - quantity: median AUC, ictal recording 3, mid epoch
+    value: 0.78
+    tolerance: 0.078
+  - quantity: median AUC, ictal recording 3, late epoch
+    value: 0.76
+    tolerance: 0.076
+  - quantity: median AUC, ictal recording 4, early epoch
+    value: 0.80
+    tolerance: 0.08
+  - quantity: median AUC, ictal recording 4, mid epoch
+    value: 0.72
+    tolerance: 0.072
+  - quantity: median AUC, ictal recording 4, late epoch
+    value: 0.72
+    tolerance: 0.072
+  - quantity: median AUC, ictal recording 5, early epoch
+    value: 0.75
+    tolerance: 0.075
+  - quantity: median AUC, ictal recording 5, mid epoch
+    value: 0.73
+    tolerance: 0.073
+  - quantity: median AUC, ictal recording 5, late epoch
+    value: 0.74
+    tolerance: 0.074
+  criterion: The classifier of fig6a-interictal-above-chance on the contacts of one recording and epoch
+    at a time (Pap_Classification_of_channels_usampling_per_epoch_sel.m). Medians are over patients with
+    that recording after the code's outlier removal (MATLAB rmoutliers, more than three scaled median
+    absolute deviations from the median); folds without both classes have no AUC and are skipped. The
+    test is that of fig6a-interictal-above-chance. Reproduced when all 21 sets have BF > 10 against
+    chance with the true mean higher and at least 17 medians are within tolerance; partially reproduced
+    when at least 17 sets have BF > 10 but fewer medians match. Same readings as
+    fig6a-interictal-above-chance; the code's 5 folds and 10 repeats are shown as a variant.
+- id: figs5-interictal-epochs-equal
+  statement: Localisation performance does not differ between the early, mid and late interictal epochs.
+  source: Results, Localisation of SOZ Using Network Metrics, paragraph 2; Supporting Information Figure
+    S5A
+  quote: there was no evidence for difference between performances across interictal epochs (BF < 10;
+    Supporting Information Figure S5A )
+  data: with_labels
+  depends_on:
+  - figs5-epochs-above-chance
+  criterion: A claim of absence, judged on a BF t test of patient AUCs between each pair of epochs within
+    each interictal recording (six comparisons). Reproduced when none has BF > 10; not reproduced when
+    any does. Figure S5A prints 5.1 (early-mid), 3.4 (mid-late) and 0.23 (early-late) for recording 1,
+    and 0.41, 0.23 and 0.21 for recording 2. Neither the paper nor the code says whether this test is
+    paired; the two-sample form, which the code uses for every other BF t test, decides, and the
+    paired form is shown as a variant.
+- id: figs5-ictal-early-higher
+  statement: In several ictal recordings localisation is better in the early epoch, at seizure onset, than
+    in the mid and late epochs.
+  source: Results, Localisation of SOZ Using Network Metrics, paragraph 2; Supporting Information Figure
+    S5B
+  quote: the localisation performance was higher in early than mid and late epochs of several ictal
+    recordings (BF > 10; Supporting Information Figure S5B )
+  data: with_labels
+  depends_on:
+  - figs5-epochs-above-chance
+  criterion: BF t tests of patient AUCs between epochs within each of the five ictal recordings. Figure
+    S5B prints, for early-mid and early-late, 9.7 and 10.1 (recording 1), 0.23 and 8.2 (2), 2.0 and 4.4
+    (3), 12.5 and 15.3 (4), 1.2 and 1.3 (5), so BF > 10 with early higher occurs in recordings 1 and 4.
+    Reproduced when at least two recordings have BF > 10 with the early mean higher than mid or late,
+    and none has BF > 10 with early lower; partially reproduced when one recording does. The form of the
+    test is open. Readings are (a) two-sample, as the code's other BF t tests, and (b) paired over
+    patients with that recording.
+- id: fig6-separate-windows-better
+  statement: Localisation is better when classifiers are trained and tested separately for each time
+    window than on all windows together.
+  source: Results, Localisation of SOZ Using Network Metrics, paragraph 4; Figure 6A against Supporting
+    Information Figure S5
+  quote: We also observed that localisation was improved when done separately for each time window and was
+    higher in early than later epochs of the ictal data
+  data: with_labels
+  depends_on:
+  - fig6a-interictal-above-chance
+  - fig6a-ictal-above-chance
+  - figs5-epochs-above-chance
+  criterion: The paper reports no test, and the medians of Figure 6A were not read. The comparison is of
+    the group median AUC of the pooled analysis with those of the single recordings and epochs. Readings
+    are (a) the mean of the single-window medians exceeds the pooled median, in each period; (b) every
+    single-window median exceeds it. Reproduced when both hold in both periods, partially reproduced
+    when (a) holds in at least one. A BF t test of each patient's mean single-window AUC against the
+    pooled AUC is shown.
+- id: fig6b-eccentricity-highest
+  statement: In the interictal period eccentricity contributes more to localisation than first passage
+    time and clustering coefficient, and has the highest median contribution of the six node metrics,
+    above in strength and out strength.
+  source: Results, Localisation of SOZ Using Network Metrics, paragraphs 3 and 4; Figure 6B
+  quote: there was evidence (BF > 10) for higher contribution of eccentricity than first passage time and
+    clustering coefficient ... The median contributions of other node metrics varied in the range between
+    the medians of betweenness centrality and eccentricity ... had even higher localisation power than
+    in strength and out strength
+  data: with_labels
+  depends_on:
+  - fig6a-interictal-above-chance
+  criterion: Contribution is the forest's out-of-bag permuted predictor importance (MATLAB
+    OOBPermutedPredictorDeltaError), averaged over folds, per patient and feature. Each node metric's
+    values are concatenated over the 13 measures and all patients (Methods, Statistical Analysis),
+    outliers dropped by the code's rmoutliers, and pairs of metrics compared with the two-sample BF t
+    test the code uses. Reproduced when eccentricity has BF > 10 and a higher mean against first
+    passage time and against clustering coefficient, and the highest median of the six; partially
+    reproduced when one of these two parts holds. The Methods say class labels were permuted for each
+    feature and that contribution is inversely proportional to performance drop, which the named option
+    does not do; the option, which both Methods and code name, is followed, higher meaning more
+    contribution. The code keeps only the last repeat; the average over repeats is used and the last is
+    a variant. Run under both readings of O1 to O4.
+- id: fig6b-betweenness-lowest
+  statement: In the interictal period betweenness centrality contributes less than each of the other five
+    node metrics.
+  source: Results, Localisation of SOZ Using Network Metrics, paragraph 3; Figure 6B
+  quote: lower contribution from betweenness centrality than the other five node metrics
+  data: with_labels
+  depends_on:
+  - fig6a-interictal-above-chance
+  criterion: Contributions and test as in fig6b-eccentricity-highest. Reproduced when betweenness
+    centrality has BF > 10 and a lower mean against all five other metrics; partially reproduced when it
+    has the lowest median and BF > 10 against at least three. Run under both readings of O1 to O4.
+- id: fig6b-measures-di-anm
+  statement: In the interictal period DI and ANM contribute more to localisation, and SGC less, than
+    several other connectivity measures.
+  source: Results, Localisation of SOZ Using Network Metrics, paragraphs 3 and 4; Figure 6B
+  quote: There was evidence (BF > 10) for higher contributions of DI and ANM and lower contribution of SGC
+    than several other node metrics ... the connectivity metrics of DI and ANM provided the highest
+    localisation power
+  data: with_labels
+  depends_on:
+  - fig6a-interictal-above-chance
+  criterion: Contributions as in fig6b-eccentricity-highest, each measure's values concatenated over its
+    six node metrics and all patients, and pairs of measures compared with the same test. The sentence
+    says "node metrics" where connectivity measures are meant. "Several" is read as three or more; the
+    pairs are marked only in Figure 6B, which was not read. Reproduced when DI and ANM each have BF > 10
+    with a higher mean against three or more measures, they have the two highest medians, and SGC has
+    BF > 10 with a lower mean against three or more; partially reproduced when two of these three parts
+    hold. Run under both readings of O1 to O4.
+- id: fig6c-metrics-ictal
+  statement: In the ictal period eccentricity has the highest and betweenness centrality the lowest
+    contribution of the six node metrics, as in the interictal period.
+  source: Results, Localisation of SOZ Using Network Metrics, paragraph 3; Figure 6C
+  quote: node eccentricity and betweenness centrality showed the highest and lowest contributions amongst
+    other node metrics
+  data: with_labels
+  depends_on:
+  - fig6a-ictal-above-chance
+  criterion: As fig6b-eccentricity-highest, on the ictal recordings. The sentence gives no BF, so it is
+    judged on the order of the medians, the summary the paper uses for Figure 6B. Reproduced when
+    eccentricity has the highest median and betweenness centrality the lowest; partially reproduced when
+    one holds. The BF of every pair are shown. Run under both readings of O1 to O4.
+- id: fig6c-measures-ictal
+  statement: In the ictal period DI and ANM contribute more to localisation than the other connectivity
+    measures.
+  source: Results, Localisation of SOZ Using Network Metrics, paragraph 3; Figure 6C
+  quote: There was also evidence (BF > 10) for higher contribution of DI and ANM than other connectivity
+    measures
+  data: with_labels
+  depends_on:
+  - fig6a-ictal-above-chance
+  criterion: As fig6b-measures-di-anm, on the ictal recordings. "Other connectivity measures" can be read
+    as (a) all 11 others or (b) several, three or more, as in the interictal sentence. Reproduced when
+    DI and ANM have the two highest medians and each has BF > 10 with a higher mean against the others
+    under either reading; partially reproduced when this holds for one of DI and ANM. Run under both
+    readings of O1 to O4.
