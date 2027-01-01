@@ -32,6 +32,7 @@ import pandas as pd
 import requests
 from scipy import ndimage as ndi
 from scipy import optimize, stats
+from threadpoolctl import threadpool_limits
 
 DATASET, VERSION = "ds002647", "1.0.1"
 OSF_NODE = "2y47s"
@@ -439,6 +440,11 @@ def preprocess(sub):
     R = np.eye(NT) - K @ np.linalg.pinv(K)
     p4, p2 = to_epi(G4[tp["m4"]]), to_epi(G2.reshape(-1, 3))
     out["covered"] = _sample(em.astype("f4"), B.affine, p4) > 0.5
+    # for the check of the registrations: mean EPI, its brain mask and the T1 on the 2 mm template grid; FSE against T1
+    pa = to_epi(_apply(mma, np.indices(m.shape).reshape(3, -1).T))
+    out["epi_mni"] = (_sample(me, B.affine, pa) / me[em].mean()).reshape(m.shape).astype("f2")
+    out["epi_mask_mni"] = (_sample(em.astype("f4"), B.affine, pa) > 0.5).reshape(m.shape)
+    out["t1_mni"] = (r["warpedmovout"].numpy() / ra[mm].mean()).astype("f2")
     for v, x in (("a", sm), ("b", dm)):
         for g, pts in (("4", p4), ("2", p2)):
             y = H @ (np.stack([_sample(x[..., t], B.affine, pts) for t in range(NT)]) * (1e4 / gm))
@@ -449,6 +455,11 @@ def preprocess(sub):
     ii = np.stack(np.meshgrid(np.arange(100, 412, 2), np.arange(100, 412, 2), np.arange(11), indexing="ij"), -1)
     pt = _apply(imma, _apply(np.linalg.inv(A), _apply(S @ Q.affine, ii.reshape(-1, 3))))
     pm = _warp_points(pt, iw, [f.endswith(".mat") for f in iw])
+    iq = ii.reshape(-1, 3)
+    u, v_ = q[tuple(iq.T)], _sample(tf, T.affine, _apply(S @ Q.affine, iq))
+    both = (u > 0) & (v_ > 0)
+    out["cc_fse"] = np.corrcoef(u[both], v_[both])[0, 1] if both.sum() > 1000 else np.nan
+    out["fse_affine"] = Q.affine
     out["fse"], out["fse_mni"] = q[100:412, 100:412].astype("i2"), _apply(mma, pm).reshape(ii.shape).astype("f4")
     for f in set(fw + iw):
         if os.path.exists(f):
@@ -457,8 +468,13 @@ def preprocess(sub):
     return out
 
 
+def _one_thread():
+    """Linear algebra on one thread in each worker process, also when numpy was loaded before this module."""
+    threadpool_limits(1)
+
+
 def preprocess_all(subs, workers=4):
-    with ProcessPoolExecutor(workers) as ex:
+    with ProcessPoolExecutor(workers, initializer=_one_thread) as ex:
         return {r["sub"]: r for r in ex.map(preprocess, subs)}
 
 
@@ -480,7 +496,7 @@ def reduce_subjects(P, v, mask, k=20):
     """MELODIC's data reduction with its default options: joint variance normalisation from the mean data (structure
     above 2.3 removed before the variance is taken), then each participant's own whitening to k dimensions."""
     subs = sorted(P)
-    mean = np.mean([P[s]["4" + v][:, mask].astype("f8") for s in subs], axis=0)
+    mean = sum(P[s]["4" + v][:, mask].astype("f8") for s in subs) / len(subs)
     C = np.cov(mean)
     rank = int((np.linalg.eigvalsh(C) > 1e-8 * np.linalg.eigvalsh(C)[-1]).sum())
     W, D = _whitener(C, rank)
@@ -592,6 +608,25 @@ def match_templates(maps, mask, laird, brain_only=True):
     return zs(a) @ zs(b).T / a.shape[1]
 
 
+def ica_runs(reduced, seeds, limits=(500, 5000)):
+    """tensor_ica from several random starts, at MELODIC's limit of 500 iterations and at a longer one."""
+    return {(n, k): tensor_ica(reduced, k, maxit=n) for n in limits for k in seeds}
+
+
+def ica_all(P, mask, seeds, readings="abc"):
+    """ica_runs for each preprocessing reading, one process each: {reading: {(limit, seed): result}}."""
+    with ProcessPoolExecutor(len(readings), initializer=_one_thread) as ex:
+        jobs = {v: ex.submit(ica_runs, reduce_subjects(P, v, mask), seeds) for v in readings}
+        return {v: j.result() for v, j in jobs.items()}
+
+
+def unmask(values, mask):
+    """Values of the group mask's voxels as a volume on the 4 mm grid, missing elsewhere."""
+    full = np.full(G4.shape[:3], np.nan)
+    full[tuple(np.argwhere(template()["m4"])[mask].T)] = values
+    return full
+
+
 # ---------------------------------------------------------------- task relation of a time course (claims file O5)
 
 def _gamma(t, mean, sd):
@@ -603,10 +638,13 @@ def _double_gamma(t):
 
 
 def design_matrix(onsets, reading, motion=None, hrf="double gamma", dur=0.2, dt=0.05):
-    """Regressors for claims file O5: a three event types with temporal derivatives and six motion parameters; b three
+    """Regressors for claims file O5: a three event types with temporal derivatives and six motion parameters (without
+    `motion`, the events and derivatives alone); b three
     event types with four response functions each (the response, its first and second temporal derivatives and its
     dispersion derivative); c the three event types alone. The response is FSL's double gamma or its gamma (mean lag
-    6 s, SD 3 s). The regressors are high-pass filtered like the data. `onsets` maps event type to onset times (s)."""
+    6 s, SD 3 s). The regressors are high-pass filtered like the data. `onsets` maps event type to onset times (s).
+    A tensor ICA has one time course for the whole group, so participants' own motion cannot enter. `motion` is the mean of
+    the six parameters over participants (assumption; the paper names only event onsets as predictors)."""
     t = np.arange(0, 32, dt)
     h = _double_gamma(t) if hrf == "double gamma" else _gamma(t, 6.0, 3.0)
     wide = (_double_gamma(t / 1.1) / 1.1 if hrf == "double gamma" else _gamma(t, 6.0, 3.3))
@@ -622,7 +660,7 @@ def design_matrix(onsets, reading, motion=None, hrf="double gamma", dur=0.2, dt=
             cols.append(H @ x[int(TR / 2 / dt)::int(TR / dt)][:NT])   # sampled at the middle of each volume
     X = np.column_stack(cols)
     X = X / np.abs(X[:, ::len(funcs)]).max()                        # one scale for all, so contrasts stay comparable
-    if reading == "a":
+    if reading == "a" and motion is not None:
         X = np.column_stack([X, H @ motion])
     return X, len(funcs)
 
@@ -650,7 +688,8 @@ def glm(y, X, step):
 LC_MNI = (5.5, -37.0)          # mm from the midline and along y: where the search for each LC is centred (assumption)
 IC_EDGE_Z = -20.0              # MNI z of the most inferior slice counted as showing the inferior colliculi (assumption).
 # Fitted: chosen for agreement of the automatic contrast with the raters' deposited values, which are the only trace of the
-# slice the raters used. The notebook shows six heights, of which -18 and -20 agree about equally, and runs both. The deposited values, not this stand-in, are used for every test of LC contrast.
+# slice the raters used. The notebook shows nine heights and runs the connectivity tests at five of them. Every test of LC
+# contrast uses the deposited values and not this stand-in.
 
 
 def lc_contrast(p, cross="plus"):
@@ -679,9 +718,11 @@ def lc_contrast(p, cross="plus"):
         if not ok.any():
             return None
         peak[side] = np.unravel_index(np.where(ok, avg, -np.inf).argmax(), avg.shape)
-    # voxel axes of the scan: first to the left, second to the front
+    # voxel axes of the scan: first to the left, second to the front (the notebook prints the affine)
     front = max(peak["left"][1], peak["right"][1])
-    mid = int(np.floor((peak["left"][0] + peak["right"][0] + 1) / 2)) # nearer the left LC when the gap is odd
+    # columns mid - 5 to mid + 4 are centred on mid - 0.5: on the midpoint when the number of voxels between the two LC is
+    # even, and half a voxel nearer the left LC when it is odd (paper, Quantifying LC MRI contrast)
+    mid = (peak["left"][0] + peak["right"][0]) // 2 + 1
     ref = im[mid - 5:mid + 5, front + 6:front + 16].mean()
     c = {s: (avg[v] - ref) / ref for s, v in peak.items()}
     return dict(left=c["left"], right=c["right"], mean=(c["left"] + c["right"]) / 2, slice=k, z=zs[k],
@@ -759,7 +800,7 @@ def pupil_from_raw(rec, trials, dark_max, reading="a", jump=4.0):
     preprocessing). Scale is percent of the dark-screen maximum, taken from the authors' table because the
     dark-screen recording is not deposited. Baseline is the mean in the 1 s before the tone, the phasic response the mean
     0.5 to 1.5 s after it minus the baseline. A trial with more than half its samples missing is left out, counted over
-    -1 to 1.5 s (reading a) or to the next tone (reading b) (claims file O9)."""
+    -1 to 1.5 s (reading a) or to the next tone (reading b) (claims file O9). `missing` is each trial's percent of missing samples."""
     t, v = rec.Timestamp.to_numpy(float), rec.Pupil_Diameter.to_numpy(float)
     dv = np.abs(np.diff(v, prepend=v[0]))
     bad = ndi.binary_dilation((v <= 5) | (dv > jump) | (np.roll(dv, -1) > jump), iterations=3)
@@ -777,8 +818,8 @@ def pupil_from_raw(rec, trials, dark_max, reading="a", jump=4.0):
         b, r = x[(t >= o - 1) & (t < o)], x[(t >= o + 0.5) & (t < o + 1.5)]
         ok = w.any() and np.isnan(x[w]).mean() <= 0.5 and np.isfinite(b).any()
         base = np.nanmean(b) if ok else np.nan
-        rows.append((base, np.nanmean(r) - base if ok and np.isfinite(r).any() else np.nan))
-    return trials.assign(base=[r[0] for r in rows], phasic=[r[1] for r in rows])
+        rows.append((base, np.nanmean(r) - base if ok and np.isfinite(r).any() else np.nan, 100 * np.isnan(x[w]).mean() if w.any() else 100.0))
+    return trials.assign(base=[r[0] for r in rows], phasic=[r[1] for r in rows], missing=[r[2] for r in rows])
 
 
 def pupil_table(tr):
