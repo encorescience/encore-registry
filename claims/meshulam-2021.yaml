@@ -1,0 +1,993 @@
+# Claims for Meshulam et al. (2021), "Neural alignment predicts learning outcomes in students taking
+# an introduction to computer science course", Nature Communications. Data in OpenNeuro ds003233
+# (the paper cites version 1.2.0).
+#
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-31, protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record as served by PubMed Central (PMC7997890, JATS flattened), main text
+# and Methods; the Supplementary Information PDF (Supplementary Results, Figures 1 to 3, Tables 1 and 2,
+# exam questions); the Reporting Summary; the Peer Review File (for method details only); the first rows
+# of each sheet of the Source Data workbook. Quotes are from the main text. The supplement is a PDF
+# outside the text file the quote checker reads, so a finding stated only there is marked `inferred`.
+#
+# Code read: github.com/me-sh/think_like_an_expert_paper at commit 318c793 (notebooks for the behaviour,
+# the ROI analyses and their figures; py/similarity_searchlight.py; py/rough_match.fsf and the shell
+# scripts for preprocessing; masks/). It does not hold the searchlight correlation of lecture alignment with
+# exam score, the stable prediction index, the response-length regression, the intersection maps, or
+# the step that trims fillers from the videos.
+#
+# What the reader had seen: no file of the dataset. The code's notebooks print their outputs, and the
+# reader saw those: exam scores per participant, and the r, p and FDR p of every ROI in Tables 2
+# and 3. The criteria follow the paper's text; printed values are cited where they settle a reading.
+#
+# Data the paper used. Students: 24 recruited, 4 dropped the course, 20 analysed (18 complete; one
+# skipped scan 3, one has no exam scan). Experts: 5 (one did not complete the exam). 3-T fMRI, TR 2 s,
+# 3 mm voxels, and a T1 image. Students: five lecture scans (21 video segments, 197 min, one run per segment)
+# and a sixth scan with five 3-min recap videos and a 16-question exam answered aloud. Experts: sixth
+# scan only. Behaviour: a score of 0 to 3 per question (mean of two raters) and the timing of each
+# question. Hence n: lectures 20 students; recaps 20 students and 5 experts; exam 19 students and 4
+# experts (Source Data Fig. 3A lists 20 participants and Fig. 3B lists 19).
+#
+# Methods shared by the criteria, cited there by label.
+#
+# M1 Preprocessing (Methods, fMRI preprocessing; Reporting Summary): FSL 6.0.1 FEAT with slice time
+#    correction, motion correction, linear detrending, 100 s high-pass filter, 6 mm FWHM smoothing;
+#    affine transform to MNI 152 at 3 mm; six motion parameters regressed out; no censoring.
+#    From the code, where the Methods are silent: interleaved slice order, brain extraction with
+#    bet -f 0.3. The code disagrees on one point: rough_match.fsf and slurm_warp.sh use a nonlinear warp.
+#    The affine transform is the main result and the nonlinear warp a variant.
+# M2 ROIs (Methods, fMRI preprocessing): eight bilateral Harvard-Oxford masks at >20% probability, all
+#    voxels. Angular gyrus, precuneus, anterior cingulate (ACC), hippocampus, posterior superior temporal
+#    gyrus (STG), amygdala, Heschl's gyrus (early auditory), intracalcarine cortex (early visual). The
+#    masks used are in the code repository (masks/*_3mm_thr20_bin.nii.gz).
+# M3 Time points (Methods, Participants and stimuli; Experimental procedures): videos lose the filler
+#    clips and the first 12 s of the video. No shift for haemodynamic delay is mentioned in the
+#    Methods or made in the code, so none is made.
+#    Each voxel's time course is z-scored over the loaded run (code, ddof 1; not in the Methods).
+#    Open: whether the z-score comes after the fillers are removed. Readings: (a) z-score the trimmed
+#    video; (b) z-score the whole run, then trim.
+# M4 Video patterns (Methods, Alignment during lectures): mean over non-overlapping 30 s bins (15 TRs); a
+#    last partial bin is dropped (code). Alignment-to-class is the Pearson correlation across voxels of
+#    a student's pattern with the mean pattern of all other students.
+# M5 Exam patterns (Methods, Experimental procedures and Neural alignment to experts): mean over each
+#    question's time points without its first 8 s, to the end of the answer (code: onset + 4 TRs up
+#    to, not including, the offset TR). Alignment-to-class as in M4, one value per question and student.
+#    Alignment-to-experts uses the mean expert pattern, without expert answers scored below 2.
+#    Each voxel is first z-scored over the whole exam run (code, ddof 1; not in the Methods).
+# M6 Averages of correlations use Fisher's z, then back-transform (Methods, Alignment during lectures,
+#    "throughout the manuscript"). The code averages bins within a video without it; that is a variant.
+# M7 Test (Results, Prediction of learning outcomes, paragraph 1; Methods): one-sided permutation test
+#    for a positive correlation, 1000 shuffles; FDR at q = 0.05, over the eight ROIs of one table
+#    column (table legends; code), or over the voxels of a map. From the code: p = (count of null values
+#    at or above the observed + 1)/(1000 + 1), Benjamini-Hochberg. The random seed is not given; any
+#    fixed seed is a standard choice, and an ROI whose corrected p is close to 0.05 is reported as such.
+# M8 Searchlight (Results, same paragraph): cubes of 5 x 5 x 5 voxels. From the code: centred on the
+#    voxels of masks/MNI152_T1_3mm_cortex_mask.nii.gz, at least 20% of the cube in the mask.
+#    Open: the students in the lecture and recap maps. The paper gives no n for them. Readings: (a) all
+#    20, as in the ROI analyses; (b) 19, without the student who has no exam scan, whom
+#    similarity_searchlight.py drops from every run, the lectures and recaps included. In (b) that student
+#    is also left out of the class average. Both are run. The exam maps have 19 students either way.
+# M9 Regions of a map. The paper names the regions of its maps in words and gives no voxel count, cluster
+#    size or coordinates. This is open. Regions are taken from the paper's own atlas and threshold (M2),
+#    with two readings: (a) the paper's ROI masks alone (ACC for anterior medial, precuneus for
+#    posterior medial, posterior STG for superior temporal); (b) the same with the neighbouring
+#    Harvard-Oxford regions the words cover (frontal medial and paracingulate; posterior cingulate;
+#    anterior STG). A region counts as shown when at least one voxel in it survives the paper's
+#    threshold. This rule is lenient, so the number and share of surviving voxels per region are reported.
+#
+# Tolerances are 10% of the reported value, as the paper gives no interval for its correlations.
+# The paper has no rule for a partial match: the cuts for "partially reproduced" are the reader's,
+# fixed here before any analysis of the data.
+schema_version: 2
+paper: doi:10.1038/s41467-021-22202-3
+claims:
+- id: fig1b-exam-gains
+  statement: All students scored zero on the exam before the course and gained knowledge by its end,
+    with final scores from 22 to 76 out of 100 (median 53.1, s.d. 17.1).
+  source: Results, paragraph 2 (after Table 1); Figure 1b
+  quote: All students received a score of zero on the baseline exam ... By the end of the course, all
+    students demonstrated knowledge gains (pre-post comparison, two-sided t -test, t (19) = −12.6, p
+    < 0.001), with substantial variance across students (range 22–76 out of 100, median 53.1, s.d. 17.1)
+  statistics:
+  - about: exam score before against after the course
+    test: two-sided t-test
+    statistic: t(19) = -12.6
+    p: 0.001
+    p_relation: <
+    n: 20 students
+  expected:
+  - quantity: t statistic, before minus after
+    value: -12.6
+    tolerance: 1.26
+  - quantity: median final score
+    value: 53.1
+    tolerance: 5.31
+    unit: points of 100
+  - quantity: s.d. of final scores
+    value: 17.1
+    tolerance: 1.71
+    unit: points of 100
+  - quantity: lowest final score
+    value: 22
+    tolerance: 2.2
+    unit: points of 100
+  - quantity: highest final score
+    value: 76
+    tolerance: 7.6
+    unit: points of 100
+  criterion: Each student's final score is the sum over the 16 questions, scaled to 0 to 100 (Methods,
+    Experimental procedures). The test is a paired two-sided t-test of the scores before and after,
+    and the s.d. has n - 1 in the denominator (behavior.ipynb). The code enters the score before the
+    course as 0 for every student, as the text reports; if the dataset has no pretest scores, the zeros
+    are the paper's and the notes say so. Reproduced when p < 0.001, every student gains, and all five
+    values are within tolerance.
+- id: exam-response-length
+  statement: Spoken answers to the exam questions lasted 31.9 s on average (s.d. 24.7).
+  source: Results, paragraph 2 (after Table 1)
+  quote: participants were asked to give verbal responses to visually presented questions (mean response
+    length 31.9 s, s.d. 24.7)
+  expected:
+  - quantity: mean response length
+    value: 31.9
+    tolerance: 3.19
+    unit: s
+  - quantity: s.d. of response length
+    value: 24.7
+    tolerance: 2.47
+    unit: s
+  criterion: Mean and s.d. over single answers. The paper does not say whose answers are pooled or where
+    an answer starts. Readings for the pool are (a) students and experts, as "participants" is used
+    for both; (b) students only. Readings for the length are (i) from the start of the question to the
+    end of the answer; (ii) from 10 s after the start of the question, when an answer could begin (Methods,
+    Experimental procedures), to its end; (iii) from 8 s after the start, the time points the analysis
+    keeps; (iv) a response length recorded in the timing file, which the code reads as q_RT. Reproduced
+    when one combination puts both values within tolerance.
+- id: expert-exam-scores
+  statement: The experts who took the exam had a median score of 85.4 out of 100 (range 69 to 100, s.d.
+    14.2), and 6 of their 64 answers were rated below 2.
+  source: Methods, Experimental procedures, paragraph 2
+  quote: The median score for experts was 85.4 out of 100 (range 69–100, s.d. 14.2). Expert responses
+    rated below 2 were omitted from analyses (6 out of 64 responses in total)
+  expected:
+  - quantity: median expert score
+    value: 85.4
+    tolerance: 8.54
+    unit: points of 100
+  - quantity: s.d. of expert scores
+    value: 14.2
+    tolerance: 1.42
+    unit: points of 100
+  - quantity: lowest expert score
+    value: 69
+    tolerance: 6.9
+    unit: points of 100
+  - quantity: highest expert score
+    value: 100
+    tolerance: 10.0
+    unit: points of 100
+  - quantity: expert answers rated below 2
+    value: 6
+    tolerance: 0.6
+    unit: answers
+  criterion: Scores as in fig1b-exam-gains, over the four experts who completed the exam. The s.d. is
+    taken with n in the denominator. The paper does not state this and its code does not compute the
+    expert s.d. (behavior.ipynb takes n - 1, for the students only), but the printed values fix it.
+    Question scores are means of two raters in steps of 0.5 (Methods, Experimental procedures; behavior.ipynb),
+    so totals are multiples of 100/96. Of all sets of four such totals with the printed median and range,
+    none gives an s.d. of 14.2 with n - 1 (the nearest are 14.1 and 14.5) and one does with n. The s.d.
+    with n - 1 is reported as a variant and not judged. Reproduced when all five values are within
+    tolerance.
+- id: fig2b-alignment-map
+  statement: During lectures, alignment-to-class varied across the cortex and was strongest in visual
+    occipital regions, auditory and language regions, and parts of the default mode and attention networks.
+  source: Results, Prediction of learning outcomes, paragraph 1; Figure 2b
+  quote: Alignment values varied across the cortex, with the strongest values recorded in visual occipital
+    regions, auditory and language regions, and parts of the default mode and attention networks
+  criterion: Alignment-to-class per searchlight (M1, M3, M4, M8), averaged over bins, segments and students
+    (M6), not thresholded (Figure 2b legend). The paper gives no number and no test, so how "strongest"
+    is judged is open. Readings, by the atlas of M2, are (a) the mean of the map in a mask is above
+    the mean of the whole cortical map; (b) a mask holds voxels in the top 10% of the map, a cut that
+    is the reader's and not the paper's. The masks are early visual, early auditory and posterior STG,
+    and, for the default mode network, angular gyrus, precuneus and ACC. The text says "parts of" that
+    network, so one of its three masks is enough. The attention networks are not defined in the paper
+    and are not judged. Reproduced when, under (a) or (b), the three sensory and language masks and
+    at least one default mode mask pass; partially reproduced when only the three sensory and language
+    masks do. The result of every mask is reported.
+- id: table2-lectures-roi
+  statement: Alignment-to-class during lectures correlates positively across students with the final
+    exam score in the angular gyrus, ACC, hippocampus, posterior STG, precuneus, early auditory and
+    early visual ROIs.
+  source: Table 2, column Lectures; Figure 2c; Results, Prediction of learning outcomes, paragraph 2
+  quote: Alignment-to-class in ROIs during lecture videos showed a significant positive correlation
+    with final exam scores in the angular gyrus, precuneus, anterior cingulate cortex (ACC) (all overlap
+    with the DMN), and the hippocampus, as well as early visual and auditory areas
+  statistics:
+  - about: angular gyrus, ACC, hippocampus, precuneus
+    test: one-sided permutation test
+    p: 0.01
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 20 students
+  - about: posterior STG, early auditory, early visual
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 20 students
+  expected:
+  - quantity: r of lecture alignment-to-class and exam score, angular gyrus
+    value: 0.62
+    tolerance: 0.062
+  - quantity: r of lecture alignment-to-class and exam score, ACC
+    value: 0.53
+    tolerance: 0.053
+  - quantity: r of lecture alignment-to-class and exam score, hippocampus
+    value: 0.75
+    tolerance: 0.075
+  - quantity: r of lecture alignment-to-class and exam score, posterior STG
+    value: 0.4
+    tolerance: 0.04
+  - quantity: r of lecture alignment-to-class and exam score, precuneus
+    value: 0.61
+    tolerance: 0.061
+  - quantity: r of lecture alignment-to-class and exam score, early auditory
+    value: 0.46
+    tolerance: 0.046
+  - quantity: r of lecture alignment-to-class and exam score, early visual
+    value: 0.41
+    tolerance: 0.041
+  criterion: M1 to M4, M6, M7. Alignment is averaged over the bins of a segment, then over the 21 segments
+    (Methods, Alignment during lectures); the student who skipped scan 3 is averaged over the segments
+    present (ROI_alignment_during_videos.ipynb). Pearson correlation of the 20 values with total exam
+    score. Both readings of M3 are run. Table 2 marks the ACC p < 0.01, but the notebook prints an FDR
+    p of 0.020 for it (0.010 before correction); the criterion needs only 0.05, so this does not bear
+    on the outcome. Reproduced when every ROI listed is positive with corrected
+    p < 0.05 and every r is within its tolerance; partially reproduced when the significance holds for
+    every ROI listed but one or more r values are outside tolerance, or when it holds for more than
+    half of them.
+- id: table2-lectures-amygdala
+  statement: Alignment-to-class during lectures does not correlate significantly with exam score in
+    the amygdala, a control region (r = 0.29).
+  source: Table 2, column Lectures, row Amygdala
+  inferred: Read from Table 2, where the amygdala is marked n.s.; no sentence of the main text states
+    it.
+  statistics:
+  - test: one-sided permutation test
+    p: 0.05
+    p_relation: '>'
+    corrected: FDR across ROIs
+    n: 20 students
+  criterion: A claim of absence, judged on the test of table2-lectures-roi in the amygdala mask. Reproduced
+    when the corrected p is 0.05 or more, not reproduced when it is below; r is reported either way
+    (paper 0.29).
+- id: table2-lectures-hippocampus-highest
+  statement: Of the eight ROIs, the hippocampus shows the highest correlation between lecture alignment-to-class
+    and exam score.
+  source: Results, Prediction of learning outcomes, paragraph 2; Table 2
+  quote: Across ROIs, the highest correlation values were observed in the hippocampus, allowing the
+    most reliable prediction of learning outcomes
+  criterion: The eight r values of table2-lectures-roi and table2-lectures-amygdala. Reproduced when
+    the hippocampus has the largest. The paper reports no test of the difference between ROIs, so none
+    is required.
+  depends_on:
+  - table2-lectures-roi
+  - table2-lectures-amygdala
+- id: fig2d-lectures-searchlight
+  statement: Across the cortex, lecture alignment-to-class predicts exam score in anterior and posterior
+    medial areas and the bilateral angular gyrus, and also in temporal and insular cortex.
+  source: Results, Prediction of learning outcomes, paragraph 2; Figure 2d
+  quote: these regions included anterior and posterior medial (PM) areas as well as the bilateral angular
+    gyrus, key nodes of the DMN. In addition, we observed significant correlations in temporal and insular
+    cortex
+  statistics:
+  - about: voxels shown in the map
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across voxels
+    n: not stated for the map; 20 students in the sample, 19 in the searchlight code (M8)
+  criterion: 'The analysis of table2-lectures-roi in each searchlight (M8), FDR over voxels (M7). Regions
+    as in M9: anterior medial, posterior medial, left angular gyrus, right angular gyrus, temporal cortex
+    and insular cortex (for the last two, the Harvard-Oxford temporal regions and insular cortex). Reproduced
+    when all six hold surviving voxels under reading (a) or (b) of M9; partially reproduced when the
+    two medial areas and at least one angular gyrus do.'
+- id: supptable1-shorter-bins
+  statement: Lecture alignment-to-class from shorter time bins (10 s, or every TR) gives similar but
+    somewhat weaker correlations with exam score.
+  source: Results, Prediction of learning outcomes, paragraph 2; Supplementary Table 1, left and middle
+    columns
+  quote: Alternative measures of alignment-to-class, in which we varied the length of the time bin used
+    for calculating spatial alignment, yielded similar though somewhat weaker results
+  statistics:
+  - about: 10 s bins, in angular gyrus, ACC, hippocampus, precuneus, early auditory
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 20 students
+  - about: every TR, in angular gyrus, precuneus, early auditory
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 20 students
+  expected:
+  - quantity: r with exam score, 10 s bins, angular gyrus
+    value: 0.51
+    tolerance: 0.051
+  - quantity: r with exam score, 10 s bins, ACC
+    value: 0.5
+    tolerance: 0.05
+  - quantity: r with exam score, 10 s bins, hippocampus
+    value: 0.59
+    tolerance: 0.059
+  - quantity: r with exam score, 10 s bins, precuneus
+    value: 0.59
+    tolerance: 0.059
+  - quantity: r with exam score, 10 s bins, early auditory
+    value: 0.54
+    tolerance: 0.054
+  - quantity: r with exam score, every TR, angular gyrus
+    value: 0.46
+    tolerance: 0.046
+  - quantity: r with exam score, every TR, precuneus
+    value: 0.59
+    tolerance: 0.059
+  - quantity: r with exam score, every TR, early auditory
+    value: 0.51
+    tolerance: 0.051
+  criterion: 'As table2-lectures-roi with bins of 5 TRs and of 1 TR (Methods, Alignment during lectures,
+    paragraph 2). "Similar" is judged on the ROIs Supplementary Table 1 marks significant; "somewhat
+    weaker" on the mean of r over the eight ROIs being lower than with 30 s bins, for both bin lengths
+    (true of the reported values). Reproduced when both hold and all r values are within tolerance;
+    partially reproduced when all r values listed are positive and the means are lower, but some r values
+    or corrected p values do not match. The ROIs marked n.s. are reported (10 s: posterior STG 0.30,
+    amygdala 0.35, early visual 0.41; every TR: ACC 0.42, hippocampus 0.26, posterior STG 0.30, amygdala
+    0.30, early visual 0.42).'
+  depends_on:
+  - table2-lectures-roi
+- id: supptable1-temporal-isc
+  statement: A temporal measure of alignment-to-class (inter-subject correlation of the ROI mean time
+    course) also correlates with exam score, in seven of the eight ROIs.
+  source: Results, Prediction of learning outcomes, paragraph 2; Supplementary Table 1, right column
+  quote: likewise, we obtained similar results using a measure of shared responses in the time domain
+    (temporal Inter-Subject Correlation, ISC; see Supplementary Table 1 for results using these measures)
+  statistics:
+  - about: all ROIs but the ACC
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 20 students
+  expected:
+  - quantity: r of temporal ISC and exam score, angular gyrus
+    value: 0.59
+    tolerance: 0.059
+  - quantity: r of temporal ISC and exam score, hippocampus
+    value: 0.61
+    tolerance: 0.061
+  - quantity: r of temporal ISC and exam score, posterior STG
+    value: 0.51
+    tolerance: 0.051
+  - quantity: r of temporal ISC and exam score, precuneus
+    value: 0.55
+    tolerance: 0.055
+  - quantity: r of temporal ISC and exam score, amygdala
+    value: 0.49
+    tolerance: 0.049
+  - quantity: r of temporal ISC and exam score, early auditory
+    value: 0.39
+    tolerance: 0.039
+  - quantity: r of temporal ISC and exam score, early visual
+    value: 0.55
+    tolerance: 0.055
+  criterion: M1 to M3, M6, M7. The mean time course over an ROI's voxels in each student is correlated
+    with that of the mean of all other students (Methods, Alignment during lectures, paragraph 2). The
+    Methods do not say how segments are combined; the code computes it per segment and averages over
+    segments with Fisher's z, and this is followed. Both readings of M3 are run. Reproduced when every
+    ROI listed is positive with corrected p < 0.05 and every r is within its tolerance; partially reproduced
+    when the significance holds for every ROI listed but one or more r values are outside tolerance,
+    or when it holds for more than half of them. The ACC (0.36, n.s.) is reported.
+- id: suppfig1b-hippocampus-accumulation
+  statement: In the hippocampus, prediction of exam score improves as lecture segments are added, and
+    is significant from the fifth segment on, that is after a single scan.
+  source: Results, Prediction of learning outcomes, paragraph 2; Supplementary Results, paragraph 1;
+    Supplementary Figure 1b
+  quote: A power analysis revealed that prediction improved as more data were aggregated across lectures
+  statistics:
+  - about: stars in the panel from segment 5 on
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: none
+    n: 20 students
+  expected:
+  - quantity: stable prediction index of the hippocampus
+    value: 5
+    tolerance: 0.5
+    unit: segments
+  criterion: 'Methods, Power analysis across lectures. Exam score is correlated with alignment-to-class
+    averaged over segments 1 to k, for k = 1 to 21 in order of showing; the index is the first k from
+    which every later k is significant (one-sided permutation test, uncorrected). The threshold is open:
+    the Methods give p < 0.01 for the index, but the panel states an index of 5 while marking some later
+    points with one star (p < 0.05). Readings are (a) p < 0.05, (b) p < 0.01. Reproduced when the index
+    is 5 under one reading and r over all 21 segments is above r at the index; partially reproduced
+    when the index falls within scan 1 (its segments are 1 to 5) or scan 2 (6 to 8) and r grows in the
+    same way.'
+  depends_on:
+  - table2-lectures-roi
+- id: suppfig1a-prediction-index-map
+  statement: 'The amount of lecture data needed for prediction varies across the cortex: some regions
+    of the default mode network predict exam score from few segments, others only from the whole set,
+    including within the angular gyrus.'
+  source: Supplementary Results, paragraph 1; Supplementary Figure 1a; Discussion, Limitations
+  quote: while some cortical regions in the DMN showed a robust correlation between alignment-to-class
+    and exam scores given relatively small amounts of data, other cortical regions only showed a robust
+    correlation given the entire dataset
+  criterion: The stable prediction index of suppfig1b-hippocampus-accumulation in every searchlight
+    (M8), at p < 0.01 uncorrected (Methods, Power analysis across lectures). The paper sets no cut for
+    "early"; the reading taken is an index of 5 or less, since the supplement calls the hippocampus
+    (index 5) predictive after a single scan. "Late" is an index of 21, the entire dataset. Reproduced
+    when the angular gyrus mask (M2) holds both early and late voxels, as the Supplementary Results
+    say; partially reproduced when the cortex does but the angular gyrus does not. The spread of the
+    index in each default mode ROI is reported.
+- id: table3-recaps-roi
+  statement: During the recap videos, students more aligned to the class are more aligned to the experts,
+    in all eight ROIs.
+  source: Table 3, column Recap videos; Figure 3a; Results, Neural alignment between students and experts
+  quote: In both tasks, alignment-to-class and alignment-to-experts were positively correlated across
+    all ROIs
+  statistics:
+  - about: angular gyrus, ACC, posterior STG, precuneus, early auditory, early visual
+    test: one-sided permutation test
+    p: 0.01
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 20 students and 5 experts
+  - about: hippocampus, amygdala
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 20 students and 5 experts
+  expected:
+  - quantity: r of alignment-to-class and alignment-to-experts, recaps, angular gyrus
+    value: 0.47
+    tolerance: 0.047
+  - quantity: r of alignment-to-class and alignment-to-experts, recaps, ACC
+    value: 0.13
+    tolerance: 0.013
+  - quantity: r of alignment-to-class and alignment-to-experts, recaps, hippocampus
+    value: 0.08
+    tolerance: 0.008
+  - quantity: r of alignment-to-class and alignment-to-experts, recaps, posterior STG
+    value: 0.25
+    tolerance: 0.025
+  - quantity: r of alignment-to-class and alignment-to-experts, recaps, precuneus
+    value: 0.43
+    tolerance: 0.043
+  - quantity: r of alignment-to-class and alignment-to-experts, recaps, amygdala
+    value: 0.09
+    tolerance: 0.009
+  - quantity: r of alignment-to-class and alignment-to-experts, recaps, early auditory
+    value: 0.12
+    tolerance: 0.012
+  - quantity: r of alignment-to-class and alignment-to-experts, recaps, early visual
+    value: 0.63
+    tolerance: 0.063
+  criterion: 'M1 to M4, M6, M7. In each 30 s bin, alignment-to-class and alignment-to-experts (correlation
+    with the mean pattern over experts) are correlated across the 20 students; r is averaged over the
+    bins of a recap, then over the five recaps; the null shuffles student labels in each bin and is
+    averaged in the same way (Methods, Correlation between alignment-to-class and alignment-to-experts).
+    The number of experts is open: (a) all five, as the paper scanned five experts in the recaps and
+    the ROI notebook loads every expert file; (b) the four who completed the exam, whom the searchlight
+    code keeps. Both readings of M3 are run. Reproduced when every ROI listed is positive with corrected
+    p < 0.05 and every r is within its tolerance; partially reproduced when the significance holds for
+    every ROI listed but one or more r values are outside tolerance, or when it holds for more than
+    half of them.'
+- id: table3-exam-roi
+  statement: During the exam, students more aligned to the class are more aligned to the experts, in
+    all eight ROIs.
+  source: Table 3, column Exam; Figure 3b; Results, Neural alignment between students and experts
+  quote: In both tasks, alignment-to-class and alignment-to-experts were positively correlated across
+    all ROIs
+  statistics:
+  - about: all eight ROIs
+    test: one-sided permutation test
+    p: 0.01
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 19 students and 4 experts
+  expected:
+  - quantity: r of alignment-to-class and alignment-to-experts, exam, angular gyrus
+    value: 0.49
+    tolerance: 0.049
+  - quantity: r of alignment-to-class and alignment-to-experts, exam, ACC
+    value: 0.81
+    tolerance: 0.081
+  - quantity: r of alignment-to-class and alignment-to-experts, exam, hippocampus
+    value: 0.47
+    tolerance: 0.047
+  - quantity: r of alignment-to-class and alignment-to-experts, exam, posterior STG
+    value: 0.49
+    tolerance: 0.049
+  - quantity: r of alignment-to-class and alignment-to-experts, exam, precuneus
+    value: 0.67
+    tolerance: 0.067
+  - quantity: r of alignment-to-class and alignment-to-experts, exam, amygdala
+    value: 0.37
+    tolerance: 0.037
+  - quantity: r of alignment-to-class and alignment-to-experts, exam, early auditory
+    value: 0.74
+    tolerance: 0.074
+  - quantity: r of alignment-to-class and alignment-to-experts, exam, early visual
+    value: 0.49
+    tolerance: 0.049
+  criterion: M1, M2, M5 to M7. As table3-recaps-roi with the 16 questions in place of time bins (Methods,
+    Correlation between alignment-to-class and alignment-to-experts), across the 19 students with an
+    exam scan. Reproduced when every ROI listed is positive with corrected p < 0.05 and every r is within
+    its tolerance; partially reproduced when the significance holds for every ROI listed but one or
+    more r values are outside tolerance, or when it holds for more than half of them.
+- id: fig3cd-class-expert-searchlight
+  statement: The correlation between alignment-to-class and alignment-to-experts extends over large
+    parts of the cortex, including the default mode and attention networks, in both the recaps and the
+    exam.
+  source: Results, Neural alignment between students and experts; Figure 3c and 3d
+  quote: A searchlight analysis revealed that these effects extended to large parts of cortex, including
+    the default mode and attention networks
+  statistics:
+  - about: recap map
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across voxels
+    n: not stated for the map; 20 students and 5 experts in the sample, 19 and 4 in the searchlight
+      code (M8)
+  - about: exam map
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across voxels
+    n: 19 students and 4 experts
+  criterion: The analyses of table3-recaps-roi and table3-exam-roi in each searchlight (M8), FDR over
+    voxels (M7). The recap map has two readings, (a) 20 students and 5 experts, (b) 19 and 4, as the
+    searchlight code has it. The paper gives no share of cortex for "large parts" and does not define the attention
+    networks, so neither is judged; the share of surviving voxels is reported for each map. Reproduced
+    when, in both maps, voxels survive in the ACC, precuneus and angular gyrus masks (the default mode
+    ROIs of M2) and in the lateral and medial cortex outside them; partially reproduced when this holds
+    in one map.
+- id: supptable2-exam-length-control
+  statement: The exam correlation between alignment-to-class and alignment-to-experts holds in all eight
+    ROIs when response length is controlled for, with somewhat higher values.
+  source: Supplementary Results, paragraph 2; Supplementary Table 2
+  inferred: Stated in the Supplementary Results ("across ROIs, correlation values were somewhat higher
+    in the control analysis"), a PDF outside the text file; the main text does not state it. Values
+    from Supplementary Table 2.
+  statistics:
+  - about: all eight ROIs
+    test: one-sided permutation test
+    p: 0.01
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 19 students and 4 experts
+  expected:
+  - quantity: r of residual alignment-to-class and residual alignment-to-experts, exam, angular gyrus
+    value: 0.71
+    tolerance: 0.071
+  - quantity: r of residual alignment-to-class and residual alignment-to-experts, exam, ACC
+    value: 0.88
+    tolerance: 0.088
+  - quantity: r of residual alignment-to-class and residual alignment-to-experts, exam, hippocampus
+    value: 0.49
+    tolerance: 0.049
+  - quantity: r of residual alignment-to-class and residual alignment-to-experts, exam, posterior STG
+    value: 0.51
+    tolerance: 0.051
+  - quantity: r of residual alignment-to-class and residual alignment-to-experts, exam, precuneus
+    value: 0.71
+    tolerance: 0.071
+  - quantity: r of residual alignment-to-class and residual alignment-to-experts, exam, amygdala
+    value: 0.42
+    tolerance: 0.042
+  - quantity: r of residual alignment-to-class and residual alignment-to-experts, exam, early auditory
+    value: 0.76
+    tolerance: 0.076
+  - quantity: r of residual alignment-to-class and residual alignment-to-experts, exam, early visual
+    value: 0.56
+    tolerance: 0.056
+  criterion: In each student, each alignment measure is regressed on answer length over the 16 questions,
+    and the residuals replace the measure in table3-exam-roi (Supplementary Results, paragraph 2). The
+    sign of the residual does not matter here, as both measures have the same one. The paper does not
+    define answer length; the readings are those of exam-response-length. The code for this control
+    is not in the repository. Reproduced when all eight ROIs are positive with corrected p < 0.05, the
+    mean r over ROIs is above that of table3-exam-roi, and every r is within tolerance; partially reproduced
+    when the first two hold.
+  depends_on:
+  - table3-exam-roi
+- id: table2-same-question-class
+  statement: Within students, exam questions with better alignment-to-class were answered better, in
+    the angular gyrus, ACC, hippocampus and posterior STG.
+  source: Table 2, column "Same question", alignment-to-class; Figure 4b and 4c; Results, Think like
+    an expert, paragraph 2
+  quote: In the ACC and superior temporal ROIs, alignment-to-class and alignment-to-experts were both
+    positively correlated with exam scores ... Exam scores were also significantly correlated with alignment-to-experts
+    in the precuneus and alignment-to-class in the hippocampus, angular gyrus
+  statistics:
+  - about: ACC, posterior STG
+    test: one-sided permutation test
+    p: 0.01
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 19 students
+  - about: angular gyrus, hippocampus
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 19 students
+  expected:
+  - quantity: mean within-student r, same-question alignment-to-class and score, angular gyrus
+    value: 0.14
+    tolerance: 0.014
+  - quantity: mean within-student r, same-question alignment-to-class and score, ACC
+    value: 0.28
+    tolerance: 0.028
+  - quantity: mean within-student r, same-question alignment-to-class and score, hippocampus
+    value: 0.16
+    tolerance: 0.016
+  - quantity: mean within-student r, same-question alignment-to-class and score, posterior STG
+    value: 0.25
+    tolerance: 0.025
+  criterion: M1, M2, M5 to M7. In each student, Pearson correlation over the 16 questions of alignment
+    with question score; the mean over the 19 students is compared with the mean of the students' null
+    distributions, made by shuffling score labels (Methods, Neural alignment to experts during the exam).
+    The z-score of M3 is taken over the whole exam run, as in the code. Reproduced when every ROI listed
+    is positive with corrected p < 0.05 and every r is within its tolerance; partially reproduced when
+    the significance holds for every ROI listed but one or more r values are outside tolerance, or when
+    it holds for more than half of them.
+- id: same-question-class-visual
+  statement: The Results text also lists the visual ROI among those where same-question alignment-to-class
+    correlates with exam score; Table 2 gives r = 0.11 there and marks it n.s.
+  source: Results, Think like an expert, paragraph 2; Table 2, row Early visual
+  quote: Exam scores were also significantly correlated with alignment-to-experts in the precuneus and
+    alignment-to-class in the hippocampus, angular gyrus, and visual ROIs
+  expected:
+  - quantity: mean within-student r, same-question alignment-to-class and score, early visual
+    value: 0.11
+    tolerance: 0.011
+  criterion: The text and Table 2 disagree. The test is that of table2-same-question-class in the early
+    visual mask. Readings are (a) the text, a significant correlation after correction; (b) a positive
+    correlation significant only before correction, the one reading that fits both the sentence and
+    the table (plot_ROI_alignment_during_exam.ipynb prints p = 0.042 and FDR p = 0.067). Reproduced
+    when r is within tolerance and the uncorrected p is below 0.05, which both readings need; partially
+    reproduced when only the p holds. Whether the corrected p is below 0.05 is reported.
+  depends_on:
+  - table2-same-question-class
+- id: table2-same-question-experts
+  statement: Within students, exam questions with better alignment-to-experts were answered better,
+    in the ACC, posterior STG and precuneus.
+  source: Table 2, column "Same question", alignment-to-experts; Figure 4b and 4c; Results, Think like
+    an expert, paragraph 2
+  quote: In the ACC and superior temporal ROIs, alignment-to-class and alignment-to-experts were both
+    positively correlated with exam scores ... Exam scores were also significantly correlated with alignment-to-experts
+    in the precuneus
+  statistics:
+  - about: ACC
+    test: one-sided permutation test
+    p: 0.01
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 19 students and 4 experts
+  - about: posterior STG, precuneus
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 19 students and 4 experts
+  expected:
+  - quantity: mean within-student r, same-question alignment-to-experts and score, ACC
+    value: 0.23
+    tolerance: 0.023
+  - quantity: mean within-student r, same-question alignment-to-experts and score, posterior STG
+    value: 0.17
+    tolerance: 0.017
+  - quantity: mean within-student r, same-question alignment-to-experts and score, precuneus
+    value: 0.18
+    tolerance: 0.018
+  criterion: M1, M2, M5 to M7. In each student, Pearson correlation over the 16 questions of alignment
+    with question score; the mean over the 19 students is compared with the mean of the students' null
+    distributions, made by shuffling score labels (Methods, Neural alignment to experts during the exam).
+    The z-score of M3 is taken over the whole exam run, as in the code. The expert pattern of a question
+    is the mean over the experts whose answer was rated 2 or higher. Reproduced when every ROI listed
+    is positive with corrected p < 0.05 and every r is within its tolerance; partially reproduced when
+    the significance holds for every ROI listed but one or more r values are outside tolerance, or when
+    it holds for more than half of them.
+- id: table2-exam-nonsignificant-rois
+  statement: In the exam analyses, Table 2 marks no significant correlation with score in the amygdala
+    and early auditory control ROIs for any measure, nor for same-question alignment-to-experts in the
+    angular gyrus, hippocampus and early visual ROIs, nor for alignment-to-class in the precuneus (both
+    measures) and early visual (knowledge structure).
+  source: Table 2, exam columns
+  inferred: Read from the cells of Table 2 marked n.s.; no sentence of the paper states them together.
+  statistics:
+  - about: same question, alignment-to-class, in precuneus, amygdala, early auditory
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: '>'
+    corrected: FDR across ROIs
+    n: 19 students
+  - about: same question, alignment-to-experts, in angular gyrus, hippocampus, amygdala, early auditory,
+      early visual
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: '>'
+    corrected: FDR across ROIs
+    n: 19 students and 4 experts
+  - about: knowledge structure, alignment-to-class, in precuneus, amygdala, early auditory, early visual
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: '>'
+    corrected: FDR across ROIs
+    n: 19 students
+  criterion: A claim of absence, judged on the tests of table2-same-question-class, table2-same-question-experts
+    and table2-knowledge-class, corrected over the eight ROIs of each column. The knowledge structure
+    cells are judged on reading (a) of table2-knowledge-class, the test as the Methods write it; reading
+    (b), the code's, is shown as a variant. Reproduced when none of
+    the twelve cells has corrected p < 0.05, partially reproduced when one or two do, not reproduced
+    otherwise. All r values are reported. The knowledge structure alignment-to-experts column is judged
+    in table2-knowledge-experts-null, and the early visual cell of same-question alignment-to-class
+    in same-question-class-visual.
+  depends_on:
+  - table2-same-question-class
+  - table2-same-question-experts
+  - table2-knowledge-class
+- id: fig4d-same-question-searchlight
+  statement: Across the cortex, same-question alignment-to-class and alignment-to-experts both correlate
+    with question score in anterior and posterior medial regions.
+  source: Results, Think like an expert, paragraph 2; Figure 4d
+  quote: Our searchlight analysis results supported these findings, highlighting regions across anterior
+    and PM cortex bilaterally (Fig. 4d ). Importantly, both alignment-to-experts and alignment-to-class
+    searchlight results highlighted these medial cortical regions
+  statistics:
+  - about: alignment-to-class map
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across voxels
+    n: 19 students
+  - about: alignment-to-experts map
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across voxels
+    n: 19 students and 4 experts
+  criterion: The analyses of table2-same-question-class and table2-same-question-experts in each searchlight
+    (M8), FDR over voxels (M7). Regions as in M9, anterior medial and posterior medial, each in both
+    hemispheres. Reproduced when both maps have surviving voxels in all four under reading (a) or (b)
+    of M9; partially reproduced when one map does, or when both do in one hemisphere only.
+- id: suppfig2ab-same-question-length-control
+  statement: The same-question correlations between alignment and score are robust to response length,
+    with maps highly similar to the original ones.
+  source: Results, Think like an expert, paragraph 3; Supplementary Figure 2a and 2b
+  quote: This procedure yielded cortical maps that were highly similar to those shown here (Supplementary
+    Fig. 2 a, b ). Thus, across all brain areas showing a link between alignment and exam performance,
+    effects were robust to response length
+  statistics:
+  - about: alignment-to-class map, controlled for length
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across voxels
+    n: 19 students
+  - about: alignment-to-experts map, controlled for length
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across voxels
+    n: 19 students and 4 experts
+  criterion: In each student, question score is regressed on answer length over the 16 questions and
+    the residual replaces the score (Results, Think like an expert, paragraph 3). The paper defines
+    the residual as predicted minus true score, which reverses the sign of the correlation. Readings
+    are (a) true minus predicted, which keeps the sign of the original analysis and fits the positive
+    r of Supplementary Figure 2; (b) predicted minus true, as written, with the one-sided test unchanged.
+    Answer length has the readings of exam-response-length. The code for this control is not in the
+    repository. "Highly similar" has no measure in the paper. It is judged as the paper shows it, by
+    the regions with surviving voxels (M7 to M9). Reproduced when, under one reading, both controlled
+    maps have surviving voxels in the anterior medial and posterior medial regions; partially reproduced
+    when one map does. The overlap of surviving voxels and the spatial correlation of the r maps with
+    those of fig4d-same-question-searchlight are reported.
+  depends_on:
+  - fig4d-same-question-searchlight
+- id: table2-knowledge-class
+  statement: Within students, questions whose knowledge structure is better aligned to the class were
+    answered better, in the angular gyrus, ACC, hippocampus and posterior STG.
+  source: Table 2, column "Knowledge structure", alignment-to-class; Figure 5b; Results, Knowledge structure,
+    paragraph 2
+  quote: We found that knowledge structure alignment was positively correlated with exam scores across
+    the hippocampus, ACC, angular gyrus and temporal ROIs when derived for the student cohort (alignment-to-class,
+    Table 2 )
+  statistics:
+  - about: ACC, posterior STG
+    test: one-sided permutation test
+    p: 0.01
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 19 students
+  - about: angular gyrus, hippocampus
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across ROIs
+    n: 19 students
+  expected:
+  - quantity: mean within-student r, knowledge structure alignment-to-class and score, angular gyrus
+    value: 0.17
+    tolerance: 0.017
+  - quantity: mean within-student r, knowledge structure alignment-to-class and score, ACC
+    value: 0.21
+    tolerance: 0.021
+  - quantity: mean within-student r, knowledge structure alignment-to-class and score, hippocampus
+    value: 0.13
+    tolerance: 0.013
+  - quantity: mean within-student r, knowledge structure alignment-to-class and score, posterior STG
+    value: 0.23
+    tolerance: 0.023
+  criterion: 'M1, M2, M5 to M7. Each student''s knowledge structure is the 16 x 16 matrix of correlations
+    of the student''s question patterns with the template patterns; each row, without the diagonal,
+    is correlated with the same row of the template''s own matrix, giving one alignment value per question,
+    which is correlated with question score within students as in table2-same-question-class (Methods,
+    Knowledge structure alignment). The class matrix can be read in two ways: (a) the correlations of
+    the class average patterns with each other, as in the Methods, the average leaving out the student
+    compared; (b) the mean of the other students'' knowledge structures, as the Figure 5a legend''s
+    "mean class knowledge structures" allows and as the code does. Reproduced under either. Reproduced
+    when every ROI listed is positive with corrected p < 0.05 and every r is within its tolerance; partially
+    reproduced when the significance holds for every ROI listed but one or more r values are outside
+    tolerance, or when it holds for more than half of them.'
+- id: table2-knowledge-experts-null
+  statement: Knowledge structure alignment-to-experts does not correlate significantly with exam score
+    in any ROI.
+  source: Table 2, column "Knowledge structure", alignment-to-experts; Results, Knowledge structure,
+    paragraph 2
+  quote: ROI and searchlight analysis results for alignment-to-experts were not significant across all
+    regions ( p > 0.05, corrected)
+  statistics:
+  - about: all eight ROIs
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: '>'
+    corrected: FDR across ROIs
+    n: 19 students and 4 experts
+  criterion: 'M1, M2, M5 to M7. Each student''s knowledge structure is the 16 x 16 matrix of correlations
+    of the student''s question patterns with the template patterns; each row, without the diagonal,
+    is correlated with the same row of the template''s own matrix, giving one alignment value per question,
+    which is correlated with question score within students as in table2-same-question-class (Methods,
+    Knowledge structure alignment). The template is the mean expert pattern per question, without answers
+    rated below 2. A claim of absence, judged on this test as the Methods write it. Reproduced when
+    no ROI has corrected p < 0.05, not reproduced when any does; r is reported for each (paper -0.09
+    to 0.08). The code differs and is shown as a variant: it compares the student''s matrix against
+    the class template with the mean of the experts'' matrices against the expert template.'
+- id: suppfig3-knowledge-experts-searchlight-null
+  statement: No voxel shows a significant correlation between knowledge structure alignment-to-experts
+    and exam score after correction, although the uncorrected map resembles the alignment-to-class map.
+  source: Results, Knowledge structure, paragraph 2; Supplementary Figure 3
+  quote: While alignment-to-experts searchlight results were qualitatively similar to alignment-to-class
+    results (Supplementary Fig. 3 , p < 0.01, uncorrected), no voxels survived multiple comparisons
+    correction
+  criterion: The analysis of table2-knowledge-experts-null in each searchlight (M8). A claim of absence,
+    judged on FDR over voxels at q = 0.05 (M7). Reproduced when no voxel survives, not reproduced when
+    any does; the number is reported. The resemblance has no measure in the paper and does not decide
+    the outcome; voxels at p < 0.01 uncorrected in the anterior and posterior medial regions (M9) are
+    reported. The variant is that of table2-knowledge-experts-null.
+- id: fig5c-knowledge-class-searchlight
+  statement: Across the cortex, knowledge structure alignment-to-class correlates with question score
+    in medial regions, which are similar to those of the same-question analysis.
+  source: Results, Knowledge structure, paragraph 2; Figure 5c
+  quote: our searchlight analysis showed robust results for alignment-to-class, highlighting medial
+    cortical regions (Fig. 5c ). Furthermore, the searchlight analysis showed a remarkable correspondence
+    between knowledge structure and same-question results, with both maps highlighting similar medial
+    regions
+  statistics:
+  - about: voxels shown in the map
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across voxels
+    n: 19 students
+  criterion: The analysis of table2-knowledge-class in each searchlight (M8), under both its readings,
+    FDR over voxels (M7). The correspondence has no measure in the paper and is judged by region. Reproduced
+    when voxels survive in the anterior medial and posterior medial regions (M9) both here and in the
+    alignment-to-class map of fig4d-same-question-searchlight; partially reproduced when they survive
+    here in both regions but the two maps do not agree, or in one region in both maps. The overlap of
+    the two maps is reported.
+  depends_on:
+  - fig4d-same-question-searchlight
+- id: suppfig2c-knowledge-length-control
+  statement: The correlation between knowledge structure alignment-to-class and score is robust to response
+    length.
+  source: Results, Knowledge structure, paragraph 2; Supplementary Figure 2c
+  quote: As a control, we repeated this analysis while controlling for response length, again obtaining
+    highly similar results (Supplementary Fig. 2c )
+  statistics:
+  - about: alignment-to-class map, controlled for length
+    test: one-sided permutation test
+    p: 0.05
+    p_relation: <
+    corrected: FDR across voxels
+    n: 19 students
+  criterion: In each student, question score is regressed on answer length over the 16 questions and
+    the residual replaces the score (Results, Think like an expert, paragraph 3). The paper defines
+    the residual as predicted minus true score, which reverses the sign of the correlation. Readings
+    are (a) true minus predicted, which keeps the sign of the original analysis and fits the positive
+    r of Supplementary Figure 2; (b) predicted minus true, as written, with the one-sided test unchanged.
+    Answer length has the readings of exam-response-length. The code for this control is not in the
+    repository. "Highly similar" is judged as in suppfig2ab-same-question-length-control. Reproduced
+    when, under one reading, voxels of the controlled map survive in the anterior medial and posterior
+    medial regions (M9); partially reproduced when they do in one. Overlap and spatial correlation with
+    fig5c-knowledge-class-searchlight are reported.
+  depends_on:
+  - fig5c-knowledge-class-searchlight
+- id: fig6a-class-intersection
+  statement: Clusters in anterior medial, posterior medial and superior temporal cortex show significant
+    effects in all alignment-to-class analyses, across lectures, recaps and exam.
+  source: Results, Effects in DMN regions across tasks; Figure 6a
+  quote: This analysis highlighted voxel clusters in anterior medial cortex, as well as in PM cortex
+    and superior temporal cortex, that showed significant effects across all alignment-to-class analyses
+  criterion: 'Voxels significant at p < 0.05 corrected in all four maps (Methods, Intersection analysis):
+    Figure 2d, Figure 3c, Figure 4d left and Figure 5c. Regions as in M9. Reproduced when the intersection
+    holds voxels in all three regions under reading (a) or (b) of M9; partially reproduced when it does
+    in one or two. A minimum cluster size is not given, so none is applied; cluster sizes are reported.'
+  depends_on:
+  - fig2d-lectures-searchlight
+  - fig3cd-class-expert-searchlight
+  - fig4d-same-question-searchlight
+  - fig5c-knowledge-class-searchlight
+- id: fig6b-same-question-intersection
+  statement: The voxels where same-question alignment-to-class and alignment-to-experts both correlate
+    with exam score form a map similar to that of the alignment-to-class analyses.
+  source: Results, Effects in DMN regions across tasks; Figure 6b
+  quote: the intersection of the correlation map of same-question alignment-to-experts with exam scores
+    and the correlation map of same-question alignment-to-class with exam scores yielded a similar map
+  criterion: Voxels significant at p < 0.05 corrected in both maps of Figure 4d (Methods, Intersection
+    analysis). "Similar" has no measure in the paper and is judged by the regions the text names for
+    Figure 6a (M9). Reproduced when the intersection holds voxels in anterior medial, posterior medial
+    and superior temporal cortex under reading (a) or (b) of M9; partially reproduced when it does in
+    one or two. The overlap with the map of fig6a-class-intersection is reported.
+  depends_on:
+  - fig4d-same-question-searchlight
+  - fig6a-class-intersection
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the Supplementary Information, the Reporting Summary, the Peer Review
+    File, and the code at commit 318c793. Every value and significance mark of Tables 2 and 3 and Supplementary
+    Tables 1 and 2 agrees with the file.
+  - Opening comment M8, fig2d-lectures-searchlight, fig3cd-class-expert-searchlight. The file gave n
+    as 20 students (and 5 experts) for the lecture and recap maps, but the paper states no n for them
+    and similarity_searchlight.py drops the student without an exam scan (and one expert) from every
+    run. The n now says so and both counts are readings. Through M8 this also covers fig2b-alignment-map,
+    suppfig1a-prediction-index-map and fig6a-class-intersection.
+  - Opening comment M5. The z-score over the whole exam run was named in the same-question claims only;
+    the code applies it to every exam analysis, so it is now in M5.
+  - fig2b-alignment-map. The criterion required both the angular gyrus and the precuneus, while the text
+    says "parts of the default mode" network; one of angular gyrus, precuneus or ACC is now enough. The
+    top 10% cut was called a standard choice, but it can change the outcome and is not in the paper;
+    it is now named as the reader's.
+  - table2-lectures-roi. Added that the notebook prints an FDR p of 0.020 for the ACC, where Table 2
+    marks p < 0.01. The recorded statistic stays as the paper prints it.
+  - table2-lectures-hippocampus-highest. Added table2-lectures-amygdala to depends_on, as the criterion
+    uses its r.
+  - table2-exam-nonsignificant-rois. The criterion did not say which reading of the class knowledge structure
+    decides a claim of absence; it is now the Methods' own, with the code's as a variant.
+  - Open. The paper names map regions in words only, so the one-voxel rule of M9 and the cuts for a partial
+    match are the reader's. They are lenient, and the file says to report voxel counts and shares.
+  - Open. The order of z-scoring and filler removal (M3), the number of experts in the recaps, the definition
+    of answer length, and the sign of the residual score are not settled by the paper or its code; the
+    criteria name readings for each.
+  - Open. The Results text and Table 2 disagree on the early visual ROI (same-question-class-visual). The
+    claim keeps both readings.
+  - Not added. The Discussion remarks that same-question effects are stronger for alignment-to-class than
+    for alignment-to-experts. The paper reports no test of it, and Table 2 gives the r values of both.
