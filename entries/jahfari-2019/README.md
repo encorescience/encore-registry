@@ -24,30 +24,32 @@ learning model fitted to BOLD and a random forest that predicts choices.
 | Only M1 among cortical regions has AB value modulation | Reproduced (assumption) |
 | No learning modulation in the preSMA | Not reproduced |
 | Cortical signed and unsigned RPE | Partially reproduced (assumption) |
-| 34 of 43 participants are good learners | Not reproduced |
+| 34 of 43 participants are good learners | Partially reproduced |
 | Forest accuracy 65%, AUC 0.75, all participants | Reproduced (assumption) |
 | Forest accuracy 70%, AUC 0.76, good learners | Reproduced (assumption) |
 | Accuracy higher in good learners | Reproduced (assumption) |
-| Accuracy with shuffled labels 52% and 56% | Not reproduced (assumption) (seed-sensitive) |
-| Out-of-bag error matches validation error | Partially reproduced (assumption) |
+| Accuracy with shuffled labels 52% and 56% | Reproduced (assumption) (seed-sensitive) |
+| Out-of-bag error matches validation error | Partially reproduced (assumption) (seed-sensitive) |
 | Forest agreement tracks Delta Value, good learners | Reproduced (assumption) |
 | Forest agreement tracks Delta Value, all participants | Reproduced (assumption) |
-| Ranking putamen, caudate, preSMA, FFA in good learners | Not reproduced (assumption) |
+| Ranking putamen, caudate, preSMA, FFA in good learners | Not reproduced (assumption) (seed-sensitive) |
 | OC replaces the FFA in the ranking, all participants | Not reproduced (assumption) (seed-sensitive) |
-| A random variable ranks last with negative importance | Not reproduced (assumption) (seed-sensitive) |
+| A random variable ranks last with negative importance | Reproduced (assumption) (seed-sensitive) |
 | Removing one or two regions does not lower accuracy | Reproduced (assumption) |
 | One set of regions alone gives lower accuracy | Reproduced (assumption) |
 | Easy choices decoded better (68%) than hard (59%) | Reproduced (assumption) (seed-sensitive) |
 | Easy choices, striatum first and visual regions last | Not reproduced (assumption) |
 | Hard choices, caudate, FFA and OC first | Not reproduced (assumption) (seed-sensitive) |
 | Single-trial BOLD correlated between all regions | Reproduced (assumption) |
-| No region's single-trial BOLD relates to Delta Value | Not reproduced (assumption) |
+| No region's single-trial BOLD relates to Delta Value | Reproduced (assumption) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 "(assumption)" marks an outcome that rests on a method the paper leaves open, and "(seed-sensitive)" one that is not the
-same under all five random seeds. The strict good-learner rule (above 60% in each pair) gives 19 participants where the paper has
-34, which affects the claims on good learners. The notebook shows those claims with the authors' own labels as well.
+same under all five random seeds. The paper's rule for good learners can be read in two ways. Above 60% on the mean of the three
+pairs gives 31 participants, and above 60% in each pair gives 19, where the paper has 34. The first is used, as a reader of the paper
+found it the better supported, and the notebook runs every claim on good learners with both. Three outcomes differ between them (shuffled
+labels, the random variable, and Delta Value).
 The attempt record, with the reasons and the questions for the authors, is
 [`attempts/jahfari-2019-01.yaml`](../../attempts/jahfari-2019-01.yaml).
 
@@ -65,8 +67,8 @@ What was found about the dataset:
 
 Files:
 
-- `reproduce_jahfari_2019.ipynb`: the analysis, about 35 minutes on 4 cores with 8 GB of memory. A third is reading and
-  processing the images, half is the forests.
+- `reproduce_jahfari_2019.ipynb`: the analysis, about 45 minutes on 4 cores with 8 GB of memory. A quarter is reading and
+  processing the images, more than half is the forests.
 - `ds002543.py`: loading, preprocessing, single-trial estimates and deconvolution. Other notebooks on ds002543 can import it.
 - `qlearning.py`: the hierarchical Q-learning model.
 - `forest.py`: the random forest, a compiled port of R's randomForest.

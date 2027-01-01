@@ -289,18 +289,24 @@ outcomes:
     exactly. A start at 0 is shown.
   assumed: true
 - claim: good-learners-34
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:good-learners-34
   measured:
-  - 19
-  notes: 19 of 43 participants are above 60% in each of the three pairs, with omissions counted as not
-    correct or left out, rounded or not. EF limits the count. Reading "across all three learning pairs"
-    as the mean over the pairs gives 31, or 32 with omissions left out, near the paper's 34. The authors'
-    published matrix labels 32 of 43 participants good. A question to a reader asks which reading the
-    text means.
+  - 31
+  notes: 31 of 43 participants have a mean accuracy above 60% over the three pairs (M10 b) with omissions
+    counted as not correct, and 32 with omissions left out, inside 31 to 37 but not 34. Above 60% in each
+    pair (M10 a) are 19 either way, as EF limits the count. Rounding the accuracies changes no count.
+    The authors' published matrix labels 32 of 43 participants good, 31 of them among the 31 here. At
+    the 0.65 of the authors' code comment the mean rule gives 24 or 26, which decides nothing. A reader
+    answered that "across all three learning pairs" can also mean the mean of the pairs, and the claims
+    file now judges the count under either reading. Before, only the rule for each pair counted, and the
+    claim was not reproduced with 19.
   deviations:
   - Scanner learning runs only. The practice before scanning is not in the dataset.
+  - The paper prints "accuracy > 60% across all three learning pairs" and does not say how omissions count.
+    The rules for each pair and for the mean of the pairs are both run, each with omissions counted as
+    not correct and left out.
 - claim: fig6b-accuracy-all
   outcome: reproduced
   notebook: reproduce_jahfari_2019.ipynb
@@ -330,14 +336,19 @@ outcomes:
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig6b-accuracy-good
   measured:
-  - 75.7
-  - 0.792
-  notes: Accuracy 75.7%, AUC 0.792 (0.779 out of bag). Over the five seeds 73.8 to 75.7% and 0.779 to
-    0.792. All readings agree. Always answering optimal scores 81.9%, and a forest with only subject_id
-    and Trial Sign 74.8% with an AUC of 0.807. With the 32 participants the authors label good the accuracy
-    is 71.9% and the AUC 0.762, close to the paper.
+  - 71.3
+  - 0.749
+  notes: Accuracy 71.3%, AUC 0.749 (0.763 out of bag) in the 31 good learners of M10 (b). Over the five
+    seeds 71.3 to 72.6% and 0.749 to 0.759. All readings agree. With the 19 of M10 (a) the values are
+    75.7% and 0.792, with omissions left out (32 participants) 72.0% and 0.765, and with the authors'
+    labels 71.9% and 0.762, all inside the tolerance. Always answering optimal scores 76.9%, and a forest
+    with only subject_id and Trial Sign 66.3% with an AUC of 0.756. The answer changed the main group
+    from 19 to 31 good learners, which moves accuracy from 75.7 to 71.3%, nearer the paper's 70%. The
+    outcome is the same.
   deviations:
-  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
+    b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
+    The 19 above 60% in each pair (M10 a) are run beside them.
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
     voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
@@ -352,12 +363,16 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:rf-better-for-good-learners
-  notes: Good learners are 6.8 points higher (5.0 to 6.8 over the five seeds), and higher in all 20 other
-    splits (4.3 to 8.4) and under all readings. With the authors' labels the gain is 3.0 points. Good
-    learners choose the optimal face more often (81.9 against 70.7% of validation trials), so always answering
-    optimal would gain 11.3 points. The gain does not show better decoding.
+  notes: Good learners are 2.4 points higher (2.4 to 4.6 over the five seeds), and higher in all 20 other
+    splits (2.7 to 4.8) and under all readings. With the 19 of M10 (a) the gain is 6.8 points (5.0 to
+    6.8), with the authors' labels 3.0. Good learners choose the optimal face more often (76.9 against
+    70.7% of validation trials), so always answering optimal would gain 6.3 points. The gain does not
+    show better decoding. The answer changed the main group from 19 to 31 good learners, which lowers
+    the gain from 6.8 to 2.4 points (5 in the paper). The outcome is the same.
   deviations:
-  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
+    b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
+    The 19 above 60% in each pair (M10 a) are run beside them.
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
     voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
@@ -369,20 +384,27 @@ outcomes:
     per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
   assumed: true
 - claim: rf-shuffled-labels
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:rf-shuffled-labels
   measured:
   - 54.4
-  - 64.4
-  notes: All participants 54.4% (tolerance 46.8 to 57.2), good learners 64.4% (50.4 to 61.6). Under the
-    five seeds all 54.4, 55.1, 54.1, 55.5, 56.5 and good 64.4, 61.5, 62.3, 61.1, 60.9, so three of the
-    five seeds reproduce the claim. The mean of 200 permutations under the claim's seed is 54.9 and 63.9.
-    Shuffled accuracy is far below the accuracy with true labels each time, as the paper says. The good
-    learners' value is high because the 19 strict good learners choose the optimal face more often; with
-    the authors' 32 it is expected at 58.9%, inside the tolerance.
+  - 57.6
+  notes: All participants 54.4% (tolerance 46.8 to 57.2), good learners 57.6% (50.4 to 61.6), each far
+    below the accuracy with true labels (68.9 and 71.3%). Under the five seeds all 54.4, 55.1, 54.1, 55.5,
+    56.5 and good 57.6, 61.1, 61.3, 59.7, 61.6. The last is just above the bound, so one seed of five
+    does not reproduce the claim. The mean of 200 permutations under the claim's seed is 54.9 and 59.4.
+    With optimal defined by own Q the good learners' value is 62.1%, not reproduced. With the 19 of M10
+    (a) it is 64.4%, not reproduced under its own seed and one other, because they choose the optimal
+    face more often. The answer changed this outcome from not reproduced to reproduced. The two groups
+    of M10 give different outcomes, and (b) is adopted as an assumption. Question for the authors, how
+    the 34 good learners were chosen.
   deviations:
-  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
+    b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
+    The 19 above 60% in each pair (M10 a) are run beside them. The outcome differs between the two groups.
+    (b) is adopted as an assumption, as the claims file says, because the comment in the authors' RF_eval.R
+    (line 11) describes one accuracy over all pairs.
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
     voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
@@ -399,17 +421,23 @@ outcomes:
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:rf-oob-matches-validation
   measured:
-  - 25.5
-  - 24.3
+  - 28.1
+  - 28.7
   - 32.2
   - 31.1
-  notes: OOB and validation error differ by 1.2 points in good learners (25.5 and 24.3%) and 1.1 in all
-    (32.2 and 31.1%), so they match as the paper says. The errors are lower than printed and three of
-    four fall outside the tolerance. Over the five seeds good OOB is 25.4 to 26.1 and validation 24.3
-    to 26.2, all OOB 31.5 to 32.2 and validation 31.1 to 32.0. With the authors' labels good learners
-    have 29.0 and 28.1%.
+  notes: OOB and validation error differ by 0.5 points in good learners (28.1 and 28.7%) and 1.1 in all
+    (32.2 and 31.1%), so they match as the paper says. Three of the four values are inside the tolerance.
+    The validation error of all participants is below it (31.1 against 31.5 to 38.5). Over the five seeds
+    good OOB is 27.3 to 28.4 and validation 27.4 to 28.7, all OOB 31.5 to 32.2 and validation 31.1 to
+    32.0. Seed +4000 has all four inside, which is reproduced, and the other four seeds are partial. With
+    the 19 of M10 (a) the errors are 25.5 and 24.3%, partially reproduced under every seed, and with the
+    authors' labels 29.0 and 28.1%. The answer changed the main group from 19 to 31 good learners, which
+    brings both of their errors inside the tolerance. The outcome is the same, and it now changes with
+    the seed.
   deviations:
-  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
+    b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
+    The 19 above 60% in each pair (M10 a) are run beside them.
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
     voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
@@ -420,19 +448,24 @@ outcomes:
   - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
     per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
   assumed: true
+  seed_sensitive: true
 - claim: fig6c-uncertainty-tracks-delta-value
   outcome: reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig6c-uncertainty-tracks-delta-value
   measured:
-  - 0.363
-  notes: Slope 0.43, adjusted R2 0.363 (0.346 to 0.400 over the five seeds, tolerance 0.342 to 0.418).
-    One of the four single-trial readings (one GLM, percent signal) gives 0.324, partially reproduced,
-    and Q from 0 gives 0.114. Within one Trial Sign the R2 is 0.004 to 0.050, so nearly all of the relation
-    comes from the Trial Sign predictor. Question for the authors, how the single-trial estimates were
-    made.
+  - 0.35
+  notes: Slope 0.39, adjusted R2 0.350 (0.350 to 0.378 over the five seeds, tolerance 0.342 to 0.418),
+    the same outcome under all four single-trial readings. With optimal defined by own Q it is 0.304,
+    partially reproduced, and Q from 0 gives 0.148. With the 19 of M10 (a) it is 0.363, reproduced, and
+    with the authors' labels 0.387. Within one Trial Sign the R2 is 0.020 to 0.116, so most of the relation
+    comes from the Trial Sign predictor. Question for the authors, whether optimal follows the feedback
+    scheme or each participant's own Q. The answer changed the main group from 19 to 31 good learners,
+    and the R2 from 0.363 to 0.350. The outcome is the same.
   deviations:
-  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
+    b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
+    The 19 above 60% in each pair (M10 a) are run beside them.
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
     voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
@@ -473,13 +506,19 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig6d-ranking-good
-  notes: The order is M1, preSMA, caudate, FFA, vmPFC, putamen, accumbens, OC, DLPFC. Neither the claim's
-    order nor its partial form holds under any of the five seeds (Spearman correlation with the printed
-    order 0.53 to 0.67). One of the other readings (one GLM, percent signal) gives a partial match. The
-    ranking changes with the split more than with the forest, and the paper reports one split. With the
-    authors' labels the order is putamen, accumbens, M1, preSMA, FFA, caudate, OC, vmPFC, DLPFC.
+  notes: The order is putamen, M1, accumbens, caudate, preSMA, FFA, vmPFC, DLPFC, OC (Spearman correlation
+    with the printed order 0.48). The putamen is first and the FFA is above the vmPFC, as in the paper,
+    but the caudate is fourth and the accumbens is above the FFA, so neither form of the claim holds.
+    Of the other seeds, +2000 gives a partial match and three do not (correlation 0.53 to 0.88). One GLM
+    per trial with percent signal also gives a partial match. The ranking changes with the split, and
+    the paper reports one split. With the 19 of M10 (a) the order is M1, preSMA, caudate, FFA, vmPFC,
+    putamen, accumbens, OC, DLPFC, not reproduced under any seed, and with the authors' labels it is not
+    reproduced either. The answer changed the main group from 19 to 31 good learners and the order with
+    it. The putamen moves from sixth to first. The outcome is the same, and it now changes with the seed.
   deviations:
-  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
+    b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
+    The 19 above 60% in each pair (M10 a) are run beside them.
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
     voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
@@ -490,17 +529,24 @@ outcomes:
   - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
     per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
   assumed: true
+  seed_sensitive: true
 - claim: figs3b-ranking-all
   outcome: not_reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:figs3b-ranking-all
   notes: The order is preSMA, putamen, M1, caudate, accumbens, vmPFC, FFA, OC, DLPFC. OC ranks eighth,
     just below the FFA (importance 1.45 and 1.52 in thousandths), so the claim is not reproduced under
-    its seed. Under the other four seeds OC ranks above the FFA and one of the FFA and vmPFC falls, which
-    is partially reproduced. With optimal defined by own Q it is reproduced. The FFA does rank low in
-    all participants (seventh to ninth) under every seed.
+    its seed, whichever group of good learners it is compared with. From good learners to all, the FFA
+    goes from sixth to seventh and the vmPFC from seventh to sixth. Under the other four seeds OC ranks
+    above the FFA and one of the FFA and vmPFC falls, which is partially reproduced. With the 19 of M10
+    (a) the outcomes are the same, except that optimal defined by own Q then reproduces the claim. The
+    FFA ranks low in all participants (seventh to ninth) under every seed. The answer changed the good
+    learners that the ranking is compared with, from 19 to 31. The ranking of all participants and the
+    outcome are the same.
   deviations:
-  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
+    b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
+    The 19 above 60% in each pair (M10 a) are run beside them.
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
     voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
@@ -515,15 +561,26 @@ outcomes:
   assumed: true
   seed_sensitive: true
 - claim: fig6d-random-region-last
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig6d-random-region-last
-  notes: In all participants the random variable ranks last with negative importance (-0.49 in thousandths).
-    In good learners it is negative (-0.39) but ranks ninth, as the DLPFC is lower. Of the other seeds,
-    two give the same, one reproduces the claim and one reproduces it in part. Removing the variable changes
-    accuracy by 0.16 points in good learners and 0.29 in all, with both signs over the seeds.
+  notes: In one forest per group, as in the authors' script, the random variable ranks last with negative
+    importance in good learners (-0.10 in thousandths) and in all (-0.49). This is fragile. In good learners
+    it is negative in 2 of 5 forests, and the mean over the five is +0.05, last but not negative, which
+    is partially reproduced (O6 b). In all participants the mean is -0.15. Of the other seeds, two reproduce
+    the claim, one in part and one not. By the mean over forests no seed reproduces it (three in part,
+    two not). Removing the variable changes accuracy by -0.12 points in good learners and +0.29 in all,
+    against +0.5 and +0.3 in the paper. With the 19 of M10 (a) it ranks ninth, above the DLPFC, not reproduced,
+    and with omissions left out (32 participants) it is last but positive in the first forest. The answer
+    changed this outcome from not reproduced to reproduced. The two groups of M10 give different outcomes,
+    and (b) is adopted as an assumption, as is one forest in place of the mean. Questions for the authors,
+    how the 34 good learners were chosen and whether Figure 6d rests on one forest.
   deviations:
-  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
+    b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
+    The 19 above 60% in each pair (M10 a) are run beside them. The outcome differs between the two groups.
+    (b) is adopted as an assumption, as the claims file says, because the comment in the authors' RF_eval.R
+    (line 11) describes one accuracy over all pairs.
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
     voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
@@ -533,6 +590,9 @@ outcomes:
     second reading.
   - The forest is a compiled port of R's randomForest in forest.py, with 2 to 5 forests of 2000 trees
     per split in place of 1000. The mean differs little between forests (sd at most 0.35 points).
+  - One forest per group decides (O6 a), as the authors' script fits one (Pearl3T, RF/RF_scripts/R2R/dummy_added.R).
+    This is an assumption, as the text does not say how many forests Figure 6d rests on and the mean over
+    five forests gives a partial result.
   assumed: true
   seed_sensitive: true
 - claim: figs5a-removal-no-effect
@@ -540,12 +600,16 @@ outcomes:
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:figs5a-removal-no-effect
   notes: Removing the FFA, the FFA and OC, the putamen, or the putamen and caudate lowers accuracy by
-    at most 0.96 points in eight comparisons, and by at most 0.88 under the other seeds. The two readings
-    with one GLM for all trials have one or two drops above 1 point (up to 1.5), partially reproduced.
-    A forest without any region is also only 2.7 points lower in all participants. Question for the authors,
-    how the single-trial estimates were made.
+    at most 0.96 points in all participants and 0.40 in good learners, and by at most 0.88 under the other
+    seeds. One GLM with percent signal has one drop above 1 point (1.02, all participants), partially
+    reproduced. The 19 of M10 (a) give the same outcome under every seed, with drops up to 1.5 points
+    in the two readings with one GLM. A forest without any region is only 2.7 points lower in all participants
+    and 5.0 in good learners. Question for the authors, how the single-trial estimates were made. The
+    answer changed the main group from 19 to 31 good learners. The outcome is the same.
   deviations:
-  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
+    b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
+    The 19 above 60% in each pair (M10 a) are run beside them.
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
     voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
@@ -562,14 +626,18 @@ outcomes:
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:figs5b-isolated-sets-lower
   notes: With regions only, accuracy is 59.7, 59.5 and 56.3% (striatal, frontal, perceptual) in all participants
-    against 68.9%, and 67.6, 68.6 and 62.0% in good learners against 75.7%, lower in six of six under
-    every seed and single-trial reading. With subject_id and Trial Sign kept it is lower in three of six,
-    not reproduced; frontal regions alone then do as well as all nine. Regions only is adopted because
-    on the authors' own matrix it gives the paper's bars more closely (mean distance 3.0 against 6.3 points).
-    The drop then mixes the loss of regions with the loss of subject_id and Trial Sign. Question for the
-    authors, whether these two predictors were in the forests of Supplementary Figure 5b.
+    against 68.9%, and 62.8, 66.3 and 59.8% in good learners against 71.3%, lower in six of six under
+    every seed and reading and with the 19 of M10 (a). With subject_id and Trial Sign kept it is lower
+    in four of six, partially reproduced (three of six and not reproduced with M10 a); frontal regions
+    alone then do as well as all nine. Regions only is adopted because on the authors' own matrix it gives
+    the paper's bars more closely (mean distance 3.0 against 6.3 points). The drop then mixes the loss
+    of regions with the loss of subject_id and Trial Sign. Question for the authors, whether these two
+    predictors were in the forests of Supplementary Figure 5b. The answer changed the main group from
+    19 to 31 good learners, whose bars are now nearer the paper's 65, 64 and 60%. The outcome is the same.
   deviations:
-  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
+    b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
+    The 19 above 60% in each pair (M10 a) are run beside them.
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
     voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
@@ -681,16 +749,23 @@ outcomes:
     are not in the dataset (15354 trials in the authors' matrix).
   assumed: true
 - claim: figs4-no-delta-value-correlation
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:figs4-no-delta-value-correlation
-  notes: The preSMA correlates at -0.070 with Delta Value in good learners, outside the bound of 0.055.
-    The other 17 coefficients are inside (all participants -0.028 to 0.032). The coefficient is small,
-    and with the authors' 32 good learners all lie between -0.046 and 0.028, as in the paper. With percent
-    signal change in place of t values the claim is reproduced. The result does not show a relation of
-    practical size. Question for the authors, how the single-trial estimates were made.
+  notes: All 18 coefficients lie inside the bound of 0.055, from -0.028 to 0.032 in all participants and
+    from -0.049 (preSMA) to 0.031 in good learners. The four single-trial readings agree. With Q from
+    0, which the event files rule out, the largest is just outside the bound. With the 19 of M10 (a) the
+    preSMA correlates at -0.070, not reproduced. With omissions left out the good learners' range is -0.046
+    to 0.030, and with the authors' labels -0.046 to 0.028. Optimal minus suboptimal, the variant, gives
+    at most 0.028 in size with M10 (b). The answer changed this outcome from not reproduced to reproduced.
+    The two groups of M10 give different outcomes, and (b) is adopted as an assumption. Question for the
+    authors, how the 34 good learners were chosen.
   deviations:
-  - The good learners are the 19 participants of good-learners-34, not the paper's 34.
+  - The good learners are the 31 participants with a mean accuracy above 60% over the three pairs (M10
+    b, omissions counted as not correct as in ProcesslogfilesLearn_Pearl3T_N43.R), not the paper's 34.
+    The 19 above 60% in each pair (M10 a) are run beside them. The outcome differs between the two groups.
+    (b) is adopted as an assumption, as the claims file says, because the comment in the authors' RF_eval.R
+    (line 11) describes one accuracy over all pairs.
   - The single-trial method is an assumption. The Methods refer it to Jahfari et al. (2018) and say only
     "averaged normalized beta estimate across voxels in each ROI". One GLM per trial with a t value per
     voxel, averaged without weights, is adopted because it agrees best with the authors' published matrix
@@ -767,12 +842,14 @@ findings:
 - kind: methods_unavailable
   statement: Question for the authors. Were subject_id and Trial Sign kept as predictors in the forests
     on isolated regions (Supplementary Figure 5b)? The text says "evaluated in isolation" and the script
-    is not public. With regions only the claim is reproduced, with both kept it is not. Regions only is
-    assumed because on the published matrix it gives the bars more closely.
+    is not public. With regions only the claim is reproduced, with both kept only in part. Regions only
+    is assumed because on the published matrix it gives the bars more closely.
 - kind: paper_inconsistency
   statement: The paper counts 34 good learners by accuracy above 60% across all three learning pairs.
-    On the deposited behaviour 19 participants pass in each pair and 31 or 32 pass on the mean of the
-    pairs. The authors' published single-trial matrix labels 32 participants good, which is not 34 either.
+    On the deposited behaviour 31 or 32 participants pass on the mean of the pairs (omissions counted
+    as not correct, or left out) and 19 pass in each pair. The authors' published single-trial matrix
+    labels 32 participants good, which is not 34 either, and a comment in their code (RF_eval.R, line
+    11) gives the threshold as 0.65, which 24 or 26 pass.
 - kind: other
   about: paper
   statement: The Random Forest accuracy is near what the behaviour alone gives. On the deposited data
@@ -784,3 +861,20 @@ findings:
   statement: The FIRDeconvolution package that the Methods name spreads the duration of an event towards
     earlier samples. Spreading it to later samples, as a convolution with the event would, changes the
     outcomes of fig4a-dorsal-striatum-ab-value and fig4-no-value-modulation-cd-ef here.
+- kind: methods_unavailable
+  statement: Question for the authors. How were the 34 good learners chosen? The text says "accuracy >
+    60% across all three learning pairs", and the script that assigns the group is not public. Was it
+    the mean over the three pairs or each pair, how did omitted trials count, and was the threshold 60%
+    or the 65% of the code comment? The mean of the pairs above 60% is assumed here (31 participants).
+    With the 19 above 60% in each pair, the outcomes of rf-shuffled-labels, fig6d-random-region-last and
+    figs4-no-delta-value-correlation change from reproduced to not reproduced.
+- kind: methods_unavailable
+  statement: Question for the authors. Does the ranking with the random control variable (Figure 6d, right)
+    rest on one forest, as in dummy_added.R? One forest is assumed here. In good learners the variable's
+    importance is negative in 2 of 5 forests and its mean over them is slightly positive, so the claim
+    that it is negative depends on the forest.
+- kind: methods_unavailable
+  statement: Question for the authors. Is a transfer choice optimal by the feedback scheme (A over C over
+    E over F over D over B) or by each participant's own learned values? The Methods call it correct,
+    and the feedback scheme is assumed here. With own values, rf-shuffled-labels and fig6d-random-region-last
+    are not reproduced and fig6c-uncertainty-tracks-delta-value only in part.
