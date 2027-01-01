@@ -208,10 +208,18 @@ def register(fixed, moving, kind, mask=None, init=None, stage="both"):
     return LPS @ A @ LPS, R.GetMetricValue()
 
 
-def register_multi(fixed, moving, mask, inits):
+def tilted(A, centre, degrees=10.0):
+    """A after a turn about the left-right axis through `centre` (mm), as when the head nods between scans."""
+    return [A @ shift(centre) @ rigid(np.array([0, 0, 0, np.deg2rad(d), 0, 0])) @ shift(-np.asarray(centre)) for d in (degrees, -degrees)]
+
+
+def register_multi(fixed, moving, mask, inits, more=(), info=None):
     """Rigid registration from several starts, keeping the best mutual information. The T1 and the
     localizer were recorded after a break (Methods, Image Acquisition), so the headers can be off by
-    centimetres."""
+    centimetres. A start of `more` is taken only when its mutual information is better by over 0.01, that is when it
+    found another place: starts that end in the same place differ by less. Without these, sub-031 stopped about
+    4 mm short of the place that other starts agree on, or did not, depending on the processor. When a start of
+    `more` is taken, info receives the mutual information without it and how far apart the two ends are, in mm."""
     best = None
     for A in inits:
         try:
@@ -220,7 +228,20 @@ def register_multi(fixed, moving, mask, inits):
             continue
         if best is None or r[1] < best[1]:
             best = r
-    return register(fixed, moving, "rigid", mask, best[0], "fine")
+    plain = best
+    for A in more:
+        try:
+            r = register(fixed, moving, "rigid", mask, A, "coarse")
+        except RuntimeError:
+            continue
+        if r[1] < best[1] - 0.01:
+            best = r
+    end = register(fixed, moving, "rigid", mask, best[0], "fine")
+    if best is not plain and info is not None:
+        old = register(fixed, moving, "rigid", mask, plain[0], "fine")
+        c = np.r_[np.array(fixed.TransformContinuousIndexToPhysicalPoint((np.array(fixed.GetSize()) / 2.0).tolist())) * [-1, -1, 1], 1]
+        info.update(without=old[1], apart=float(np.linalg.norm((end[0] @ c - old[0] @ c)[:3])))
+    return end
 
 
 def shift(d):
@@ -294,14 +315,18 @@ class Realign:
         return ndimage.map_coordinates(box, p - lo[:, None], order=3, mode="mirror")
 
 
-def realign_series(rl, data, pts):
-    n = data.shape[3]
+def realign_series(rl, data, pts, known=None):
+    """Series at pts. known: a list of the matrices of an earlier call on the same data, filled when empty, so that
+    a repeat with other points does not fit the motion again."""
+    n = data.shape[3]; known = [] if known is None else known
     out = np.empty((n, pts.shape[1]), np.float32)
     par = np.empty((n, 6))
     T = np.eye(4)
     for t in range(n):
         v = np.asarray(data[..., t], np.float32)
-        T = rl.fit(v, T)
+        if len(known) <= t:
+            known.append(rl.fit(v, T))
+        T = known[t]
         out[t] = rl.sample(v, T, pts)
         par[t, :3] = T[:3, 3]
         par[t, 3:] = [np.arctan2(T[2, 1], T[2, 2]), -np.arcsin(T[2, 0]), np.arctan2(T[1, 0], T[0, 0])]
@@ -434,7 +459,7 @@ WEIGHTS = ["a", "b", "u"]
 READINGS = ["lsa_psc", "lsa_t", "lss_psc", "lss_t"]
 
 
-def process(sub, files, tpl, events, loc_events, mask_threshold=0.001, keep=()):
+def process(sub, files, tpl, events, loc_events, mask_threshold=0.001, keep=(), nudge=0.0, cache=None, phases=("learn", "test")):
     """ROI signals of one participant (M3) and single-trial estimates (O2).
 
     Voxel weights (O3): "a" is the claims file's reading (a): unweighted for the anatomical templates, the
@@ -446,10 +471,21 @@ def process(sub, files, tpl, events, loc_events, mask_threshold=0.001, keep=()):
     A voxel belongs to a template when the interpolated mask is above 0.001 (MNI_mask_threshold in
     analysis_settings.json). keep names images to return on the template's grid, to look at the registration:
     "epi" (the task runs' reference volume), "t1" and "loc" (the localizer's).
+
+    nudge moves the starting point of every registration by that many mm along x. At 1e-9 mm it stands for a rounding
+    difference, and shows how far the results depend on one (see repeats). cache holds the images and the motion
+    of an earlier call on the same participant. phases limits the runs that are read after the registration.
     """
     t0 = time.time()
+    cache = {} if cache is None else cache
+
+    def image(name):
+        if name not in cache:
+            cache[name] = nifti(fetch(files[name]["url"]))
+        return cache[name]
+
     runs = [(ph, i, r) for ph in ("learn", "test") for i, r in enumerate(RUNS[ph]) if bold_name(sub, r) in files]
-    t1 = nifti(fetch(files[f"{sub}/anat/{sub}_T1w.nii.gz"]["url"]))
+    t1 = image(f"{sub}/anat/{sub}_T1w.nii.gz")
     # the T1 is halved to 2 mm for registration (EPI voxels are 3 mm, the template 2 mm)
     half = ndimage.gaussian_filter(np.nan_to_num(np.asarray(t1.dataobj, np.float32)), 0.7)[::2, ::2, ::2]
     T1 = to_sitk(half, t1.affine @ np.diag([2.0, 2.0, 2.0, 1.0]))
@@ -458,22 +494,23 @@ def process(sub, files, tpl, events, loc_events, mask_threshold=0.001, keep=()):
     c = sitk.CenteredTransformInitializer(mni, T1, sitk.Euler3DTransform(),
                                           sitk.CenteredTransformInitializerFilter.MOMENTS)
     A0 = np.eye(4)
-    A0[:3, 3] = np.array(c.GetTranslation())
+    A0[:3, 3] = np.array(c.GetTranslation()) + [nudge, 0, 0]
     A0 = LPS @ A0 @ LPS
     A1, _ = register(mni, T1, "rigid", bm, A0, "coarse")
     M2T, mi_mni = register(mni, T1, "affine", bm, A1)
 
     # reference volume: the middle volume of the middle run (which_file_is_EPI_space = "middle")
-    im = nifti(fetch(files[bold_name(sub, runs[len(runs) // 2][2])]["url"]))
+    im = image(bold_name(sub, runs[len(runs) // 2][2]))
     ref = np.asarray(im.dataobj[..., im.shape[3] // 2], np.float32)
     aff, zo = im.affine, im.header.get_zooms()
     refs = to_sitk(ref, aff)
     fg = brain_of(ref)
     com_e = nib.affines.apply_affine(aff, np.argwhere(fg)).mean(0)
     bT = nib.affines.apply_affine(M2T, nib.affines.apply_affine(tpl["head_affine"], np.argwhere(tpl["brain"] > 0.5)))
-    d0 = bT.mean(0) - com_e
+    d0 = bT.mean(0) - com_e; tilt = {}
     E2T, mi_t1 = register_multi(refs, T1, to_sitk(fg.astype(np.float32), aff),
-                                [np.eye(4), shift(d0), shift(d0 + [0, 0, 10]), shift(d0 - [0, 0, 10])])
+                                [shift([nudge, 0, 0]) @ A for A in (np.eye(4), shift(d0), shift(d0 + [0, 0, 10]), shift(d0 - [0, 0, 10]))],
+                                [shift([nudge, 0, 0]) @ A for A in tilted(shift(d0), com_e)], tilt)
     C2W = centred_to_world(aff, ref.shape, zo)
     ijk = np.argwhere(np.ones(ref.shape, bool))
     pts = ((ijk - (np.array(ref.shape) - 1) / 2) * np.array(zo[:3])).T
@@ -488,7 +525,7 @@ def process(sub, files, tpl, events, loc_events, mask_threshold=0.001, keep=()):
     bw = {r: np.where(bw[r][sel] > mask_threshold, bw[r][sel], 0) for r in ROIS}
     pw = {r: np.where(bw[r] > 0, pw[r][sel], 0) for r in ROIS}
     cover = {r: float((bw[r] > 0).sum() / max(1, n_tpl[r])) for r in ROIS}
-    qc = dict(mi_mni=mi_mni, mi_t1=mi_t1, move_t1=float(np.linalg.norm(apply(E2T, com_e[:, None])[:, 0] - com_e)), scale=float(np.cbrt(np.linalg.det(M2T[:3, :3]))), cover=cover,
+    qc = dict(mi_mni=mi_mni, mi_t1=mi_t1, tilt=tilt, move_t1=float(np.linalg.norm(apply(E2T, com_e[:, None])[:, 0] - com_e)), scale=float(np.cbrt(np.linalg.det(M2T[:3, :3]))), cover=cover,
               nvox={r: int((bw[r] > 0).sum()) for r in ROIS}, fd={}, nvol={})
     img = {}
     if keep:
@@ -504,13 +541,14 @@ def process(sub, files, tpl, events, loc_events, mask_threshold=0.001, keep=()):
     tval = np.full(pts.shape[1], np.nan)
     ln = bold_name(sub, "ppaffalomapper")
     if ln in files:
-        li = nifti(fetch(files[ln]["url"]))
+        li = image(ln)
         ld = np.asanyarray(li.dataobj)
         lref = np.asarray(ld[..., li.shape[3] // 2], np.float32)
         lfg = brain_of(lref)
         d1 = com_e - nib.affines.apply_affine(li.affine, np.argwhere(lfg)).mean(0)
         L2E, mi_loc = register_multi(to_sitk(lref, li.affine), refs, to_sitk(lfg.astype(np.float32), li.affine),
-                                     [np.eye(4), np.linalg.inv(E2T), shift(d1), shift(d1 + [0, 0, 15])])
+                                     [shift([nudge, 0, 0]) @ A for A in (np.eye(4), np.linalg.inv(E2T), shift(d1), shift(d1 + [0, 0, 15]))],
+                                     [shift([nudge, 0, 0]) @ A for A in tilted(shift(d1), com_e - d1)])
         qc["mi_loc"] = mi_loc
         if "loc" in keep:
             img["loc"] = sample_at(lref, li.affine, apply(np.linalg.inv(L2E), apply(np.linalg.inv(E2T), inT))).reshape(tpl["brain"].shape)
@@ -518,7 +556,7 @@ def process(sub, files, tpl, events, loc_events, mask_threshold=0.001, keep=()):
         lw = apply(np.linalg.inv(L2E), world)
         lp = apply(np.linalg.inv(centred_to_world(li.affine, lref.shape, lz)), lw)
         vis = (bw["FFA"] > 0) | (bw["OC"] > 0)
-        Yl, par = realign_series(Realign(lref, lz), ld, lp[:, vis])
+        Yl, par = realign_series(Realign(lref, lz), ld, lp[:, vis], cache.setdefault("motion " + ln, []))
         qc["fd"]["loc"] = float(frame_displacement(par).mean())
         # slice timing: ascending order; each voxel's series is moved to the start of the volume
         sl = (lp[2, vis] / lz[2] + (lref.shape[2] - 1) / 2).clip(0, lref.shape[2] - 1)
@@ -549,8 +587,10 @@ def process(sub, files, tpl, events, loc_events, mask_threshold=0.001, keep=()):
     rl = Realign(ref, zo)
     learn, test, trials = {}, {}, []
     for ph, i, r in runs:
-        im = nifti(fetch(files[bold_name(sub, r)]["url"]))
-        Y, par = realign_series(rl, np.asanyarray(im.dataobj), pts)
+        if ph not in phases:
+            continue
+        im = image(bold_name(sub, r)) if ph == "learn" else nifti(fetch(files[bold_name(sub, r)]["url"]))
+        Y, par = realign_series(rl, np.asanyarray(im.dataobj), pts, cache.setdefault("motion " + r, []))
         qc["fd"][r] = float(frame_displacement(par).mean()); qc["nvol"][r] = im.shape[3]
         del im
         P = np.full(Y.shape, np.nan)
@@ -661,6 +701,22 @@ def deconvolve(o, ev, q, freq=3, weights=("a", "b"), forward=False):
     return {w: C[:, :, i] for i, w in enumerate(weights)}, al, fir_times(k)
 
 
+def _deconvolve_jobs(args):
+    o, ev, jobs = args
+    return {name: deconvolve(dict(learn=o["repeats"][rep]["learn"]) if rep is not None else o, ev, q, freq, forward=fwd)[:2]
+            for name, (q, freq, fwd, rep) in jobs.items()}
+
+
+def deconvolve_all(P, events, jobs, workers=4):
+    """deconvolve for every participant. jobs: per participant {name: (trial values, frequency, forward, number of the
+    registration repeat or None)}. Returns per participant {name: (courses, penalties)}."""
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
+    small = [dict(learn=p["learn"], repeats=p.get("repeats", [])) for p in P]
+    with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as ex:
+        return list(ex.map(_deconvolve_jobs, [(o, events[p["sub"]], j) for o, p, j in zip(small, P, jobs)]))
+
+
 def fir_times(k, package=False):
     """Times of the k samples of a course, in s after the event: 1/freq apart from -2 s, as the design matrix has
     them. FIRDeconvolution labels them np.linspace(-2, 16, k) instead, which runs late by up to one sample
@@ -711,19 +767,37 @@ def cluster_test(Y, seed, nperm=1000, alpha=0.05):
 
 
 def one_participant(args):
-    """Worker for the pool: reads the events and processes one participant."""
-    sub, files, tpl, keep = args
-    ev = read_events(files, sub, RUNS["test"]); loc = read_events(files, sub, ["ppaffalomapper"])
-    return process(sub, files, tpl, ev, loc, keep=keep)
+    """Worker for the pool: reads the events and processes one participant, then repeats the learning phase with the
+    registrations started a hair's breadth away (repeats). Returns the result and the repeats' learning signals."""
+    sub, files, tpl, keep, repeats = args
+    ev = read_events(files, sub, RUNS["test"]); loc = read_events(files, sub, ["ppaffalomapper"]); cache = {}
+    out = process(sub, files, tpl, ev, loc, keep=keep, cache=cache)
+    more = [process(sub, files, tpl, ev, loc, nudge=d, cache=cache, phases=("learn",)) for d in repeats]
+    out["repeats"] = [dict(learn={i: {"a": v["a"], "b": v["b"]} for i, v in m["learn"].items()}, n_t2=m["qc"]["n_t2"],
+                           mi=[m["qc"].get(k) for k in ("mi_mni", "mi_t1", "mi_loc")]) for m in more]
+    return out
 
 
-def process_all(files, tpl, subjects=None, workers=4, keep=None):
-    """All participants, four at a time (about 1.8 GB of memory each). keep: {participant: images to return}."""
+def process_all(files, tpl, subjects=None, workers=4, keep=None, repeats=()):
+    """All participants, four at a time (about 1.8 GB of memory each). keep: {participant: images to return}.
+
+    OpenBLAS picks its code by the processor it finds, and the last digits of its results differ between them. The
+    registrations follow a path that amplifies such differences, so that the same code gave region signals up to
+    0.04% apart on processors with and without AVX-512. The workers therefore all use the code for Haswell, which any
+    x86-64 processor with AVX2 can run. It is set for the workers only, as it takes effect when numpy is loaded (and
+    the large matrix products of the deconvolution crash under it on processors with AVX-512)."""
     from concurrent.futures import ProcessPoolExecutor
     from multiprocessing import get_context
     subs = subjects or SUBJECTS
-    with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as ex:
-        return list(ex.map(one_participant, [(s, files, tpl, (keep or {}).get(s, ())) for s in subs]))
+    before = os.environ.get("OPENBLAS_CORETYPE"); os.environ["OPENBLAS_CORETYPE"] = "Haswell"
+    try:
+        with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as ex:
+            return list(ex.map(one_participant, [(s, files, tpl, (keep or {}).get(s, ()), tuple(repeats)) for s in subs]))
+    finally:
+        if before is None:
+            del os.environ["OPENBLAS_CORETYPE"]
+        else:
+            os.environ["OPENBLAS_CORETYPE"] = before
 
 
 REF_COL = dict(Caudate="Caudate40exc", Putamen="Putamen40exc", Accumbens="Accumbens", FFA="FFA23", OC="V1",

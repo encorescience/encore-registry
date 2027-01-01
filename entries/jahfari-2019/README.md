@@ -12,9 +12,9 @@ learning model fitted to BOLD and a random forest that predicts choices.
 | End-of-learning value difference falls with uncertainty, F = 39.70 | Reproduced |
 | Value difference smaller for EF than for AB and CD | Reproduced |
 | Simulated choices follow the observed learning curves | Not reproduced |
-| AB value modulation in caudate and putamen | Partially reproduced |
+| AB value modulation in caudate and putamen | Partially reproduced (assumption) |
 | No AB value modulation in the accumbens | Not reproduced (assumption) |
-| AB value modulation in FFA and OC | Partially reproduced |
+| AB value modulation in FFA and OC | Partially reproduced (assumption) (change to reproduced proposed) |
 | No value modulation for CD and EF | Reproduced (assumption) |
 | Signed RPE in caudate, putamen and accumbens | Reproduced (assumption) |
 | Late negative unsigned RPE in the accumbens | Reproduced (assumption) |
@@ -28,7 +28,7 @@ learning model fitted to BOLD and a random forest that predicts choices.
 | Forest accuracy 65%, AUC 0.75, all participants | Reproduced (assumption) |
 | Forest accuracy 70%, AUC 0.76, good learners | Reproduced (assumption) |
 | Accuracy higher in good learners | Reproduced (assumption) |
-| Accuracy with shuffled labels 52% and 56% | Reproduced (assumption) (seed-sensitive) |
+| Accuracy with shuffled labels 52% and 56% | Reproduced (assumption) |
 | Out-of-bag error matches validation error | Partially reproduced (assumption) (seed-sensitive) |
 | Forest agreement tracks Delta Value, good learners | Reproduced (assumption) |
 | Forest agreement tracks Delta Value, all participants | Reproduced (assumption) |
@@ -38,8 +38,8 @@ learning model fitted to BOLD and a random forest that predicts choices.
 | Removing one or two regions does not lower accuracy | Reproduced (assumption) |
 | One set of regions alone gives lower accuracy | Reproduced (assumption) |
 | Easy choices decoded better (68%) than hard (59%) | Reproduced (assumption) (seed-sensitive) |
-| Easy choices, striatum first and visual regions last | Not reproduced (assumption) |
-| Hard choices, caudate, FFA and OC first | Not reproduced (assumption) (seed-sensitive) |
+| Easy choices, striatum first and visual regions last | Not reproduced (assumption) (seed-sensitive) |
+| Hard choices, caudate, FFA and OC first | Not reproduced (assumption) |
 | Single-trial BOLD correlated between all regions | Reproduced (assumption) |
 | No region's single-trial BOLD relates to Delta Value | Reproduced (assumption) |
 
@@ -54,6 +54,10 @@ labels, the random variable, and Delta Value).
 The forest's accuracy matches the paper's numbers but does not show decoding from BOLD. Always answering "optimal" scores higher
 (70.7 against 68.9% in all participants), and a forest given only the participant and the trial type has a higher AUC (0.756 against 0.742).
 The rankings of regions change with the split of the data, and the notebook gives each of them over 20 more splits.
+
+Three BOLD results lie close to the significance threshold and changed between earlier runs: AB value in OC, and the unsigned RPE in the accumbens
+and in the FFA. The image step depended on the processor's linear algebra code, which is now fixed, and the registration of sub-031 had failed, which is now
+corrected. "Change to reproduced proposed" marks an outcome that waits for a further verification.
 
 The attempt record, with the reasons and the questions for the authors, is
 [`attempts/jahfari-2019-01.yaml`](../../attempts/jahfari-2019-01.yaml).
@@ -72,7 +76,7 @@ What was found about the dataset:
 
 Files:
 
-- `reproduce_jahfari_2019.ipynb`: the analysis, about 50 minutes on 4 cores with 8 GB of memory. A quarter is reading and
+- `reproduce_jahfari_2019.ipynb`: the analysis, about 55 minutes on 4 cores with 8 GB of memory. About a third is reading and
   processing the images, more than half is the forests.
 - `ds002543.py`: loading, preprocessing, single-trial estimates and deconvolution. Other notebooks on ds002543 can import it.
 - `qlearning.py`: the hierarchical Q-learning model.
