@@ -1,50 +1,79 @@
-The attempt is written and passes its checks: entry at `entries/kim-2022`, record at `attempts/kim-2022-02.yaml`. `tools/entry.py all` gives 0 errors and the notebook runs in 494 s; `handover` built the verifier package in `executed/kim-2022/handover/`. Of the 25 claims, 12 were tested and 13 are blocked. Nothing was committed, and I did not come across any earlier attempt's results.
+The repeat attempt on `kim-2022` is finished. Of 25 claims, 9 are reproduced, 6 partially reproduced, 9 not reproduced and 1 blocked. The final run passed, `entry.py check` gives 0 errors, and the handover is built. Nothing was committed, and I did not verify my own work.
 
-**(1) Outcomes**
+## 1. Outcomes
 
-| Claim | Outcome |
-|---|---|
-| fig2a-uptake-rises-with-field | reproduced (assumed: unpaired t-test; the paired test passes 3 of 5) |
-| fig2a-vertical-scales | not reproduced (75% mean + s.e.m. is 339 a.u., axis says 250) |
-| fig2b-exponential-same-slope | partially reproduced (exponential fits better for 3 of 5 at 8 kV/cm; no slope differs) |
-| fig2c-max-inhibition-50-75 | partially reproduced (50% gives 49% of unipolar, not 20%) |
-| fig2c-inhibition-flat-above-8-7 | reproduced |
-| fig2c-weaker-at-6-7 | reproduced (assumed: unpaired) |
-| fig7-unipolar-pole-polarization | reproduced (assumed: pole regions, cathode side) |
-| fig7-charging-time-constant | not reproduced (charging tau 191 ns matches; amplitudes 23% against 31%, discharge tau 613 against 520 ns) |
-| fig7-later-pulses-same-tau-difference | partially reproduced |
-| fig7-bipolar-overshoot | reproduced |
-| fig7-bipolar-alternation | reproduced |
-| fig7-summation-without-buildup | reproduced |
-| Figs. 3 to 6 (12 claims) | blocked: dataset_missing |
-| fig1e-heating | blocked: data_missing |
+"Assumed" marks an outcome that rests on a method choice the paper leaves open.
 
-**(2) What I found about the datasets**
-- **Missing figures:** 000489 holds only the 17 Fig. 2 dishes plus one Fig1F staining sample; 000448 holds the Fig. 7 strobe data.
-- **Three more datasets for this paper:** DANDI 000548, 000549 and 000550 name the paper in their metadata and match Figs. 3, 4 and 6 by title. They are not in `papers/datasets/kim-2022.yaml`, so I did not use them. I listed them under `missing_datasets` and blocked those 12 claims; a later attempt could test them.
-- **Duplicate image:** the YO-PRO-1 channel of sub-Fig2-0-03 (unipolar) and sub-Fig2-25-04 (25%) is the same image, while their MemBrite channels differ. The main analysis leaves both out, so the unipolar and 25% groups have 2 dishes each; assigning the image to either group is shown as a variant.
-- **Missing metadata in 000489:** no pixel size, electrode positions or polarity, or ROIs. The electrode spacing I measured, 4.44 to 4.66 mm against the paper's 4.5 mm, supports 0.65 µm per pixel. The image description's "Channel1" naming does not say which channel holds which dye (the data show index 0 is MemBrite, index 1 YO-PRO-1), and it says "144 images, six-well plate" where the paper says 216 images of 35 mm dishes.
-- **000448 has 9 cells, not 18:** 5 unipolar and 4 bipolar, against 18 and 17 in the paper. Each cell is filed as two subjects (forward and reverse trial).
-- **Undocumented frame order in 000448:** reverse files store frames in acquisition order and are offset by 74 frames (1.85 µs) from the forward trial. No frame delays, pole regions or field direction are given, and the first frame of most files is dark.
-- **Assumptions:**
-  - Unpaired t-test where the paper does not say.
-  - ROIs tiled every 200 µm from the centre out to 3 mm.
-  - A footprint disc of 0.2 mm for the background values.
-  - Fields from an exact 2D two-cylinder model, scaled to the paper's 15.1 kV/cm at the centre.
-  - The pole regions I drew.
-  - The pole that brightens taken as cathode-facing.
-  - Pulse onset found from the data.
-- **Questions for the authors** (recorded as `methods_unavailable` findings): how the ROIs were placed and whether the t-test was paired; how the pole regions were drawn and where the cathode was relative to the image.
-- **Questions to a reader:** none.
+| Claim | Outcome | Key result |
+|---|---|---|
+| fig2a-uptake-rises-with-field | partially reproduced | p < 0.05 for 4 of 5 amplitudes; 25% has p = 0.098 |
+| fig2a-vertical-scales | partially reproduced | unipolar 1028 (limit 1200); 75% 296 (limit 250) |
+| fig2b-exponential-same-slope | reproduced, assumed | exponential better for 4 of 5; smallest slope p 0.323; close call |
+| fig2c-max-inhibition-50-75 | not reproduced | 32.4% of unipolar, paper about 20% |
+| fig2c-inhibition-flat-above-8-7 | reproduced, assumed | smallest p 0.066 |
+| fig2c-weaker-at-6-7 | reproduced, assumed | pooled unpaired p ≤ 0.0001 |
+| fig3-uptake-linear-in-pulse-number | not reproduced | unipolar 1.63 and 3.87 times, expected 2 and 3 |
+| fig3d-cancellation-independent-of-number | not reproduced | 34.1, 55.5, 31.4%; one bipolar dish at 10 pulses |
+| fig4ac-ns-bipolar-20-25pct | not reproduced | 29.8 and 34.1% |
+| fig4d-1200ns-tenfold | reproduced, assumed | 11.0%, at the edge of the tolerance |
+| fig4eg-us-bipolar-30-50pct | not reproduced | 17.5, 57.5, 25.2% |
+| fig4h-us-stronger-at-low-field | partially reproduced, assumed | 100 us reverses |
+| fig5-ns-symmetric-along-aa | not reproduced | 1 of 24 tests has p = 0.03, as chance would give |
+| fig5-us-anode-stronger | not reproduced | no p < 0.01; 2 or 3 dishes per duration |
+| fig6ad-unipolar-833khz-enhanced | not reproduced | mean 3.2 times; 23 of 33 comparisons in range |
+| fig6be-bipolar-khz-less-than-1hz | partially reproduced | 2.48 times at the highest field, but 2.91 at the next |
+| fig6cf-833khz-thirtyfold | partially reproduced | 5.2%, paper 3 to 4% |
+| fig6cf-cancellation-stronger-at-high-field | reproduced | 9.4 to 5.1%, p = 0.003 |
+| fig7-unipolar-pole-polarization | reproduced | +29.9 and -39.6% |
+| fig7-charging-time-constant | not reproduced, assumed | discharge 457 ns (lower limit 468); the other three values fit |
+| fig7-later-pulses-same-tau-difference | partially reproduced, assumed | ratios 2.66, 2.95, 2.57, 2.50; pulse 3 is out of range |
+| fig7-bipolar-overshoot | reproduced | -14.9% in the second phase |
+| fig7-bipolar-alternation | reproduced | 5 of 5 pulses |
+| fig7-summation-without-buildup | reproduced | peaks 29.9 to 30.4% |
+| fig1e-heating | blocked, data missing | photographs are in none of the datasets |
 
-**(3) Protocol points**
-1. Claims list a dataset the paper does not name for their data. The claims file lists the Fig. 3 to 6 claims under 000489, but they belong to other public datasets of the same paper. Neither `data_missing` nor `dataset_missing` fits exactly; I used `dataset_missing` with `missing_datasets` and noted it.
-2. Repeated recordings stored differently. The protocol asks to count duplicated recordings once but says nothing about a channel shared between two files of different conditions. I left both dishes out and showed both assignments.
-3. Criteria with no outcome for some cases. fig2b gives no outcome for "slopes agree but the exponential fails", and fig2c-max does not say at how many fields "the test holds". I chose partially reproduced and "most fields", and recorded each as a deviation.
-4. "Develop on a subset" says nothing about caching data during development. I cached block-averaged images in the scratch directory for development only; the notebook streams everything.
+## 2. Datasets, assumptions and questions
 
-**(4) Runtime and failures**
-- About 2 h (03:20 to 05:20 UTC). The notebook takes about 8 minutes and peaks around 2 GB of memory.
-- About 1 h was lost when a footprint-search command with a large direct convolution hit its 60-minute timeout. I replaced it with FFT convolution.
-- Earlier, a background download was killed when its shell call ended; I re-ran it in the foreground.
-- Nothing else failed.
+**Problems found in the data**
+- **000489, wrong image:** the YO-PRO-1 channel of `Fig2-0-03` is a copy of `Fig2-25-04`. As deposited, the best inhibition would read 68% of unipolar uptake, not 32%. The correct image is in 000548 as `Fig3-Uni5-03`, and I used that.
+- **000489, `Fig1F`:** both channels are the same image.
+- **Repeated dishes:** 000549 holds dish `Uni50us-03` twice. All eight 5-pulse dishes of 000548 are also in 000489, and neither dataset says so.
+- **Missing data:** there are no 500 kHz files. Seven conditions have fewer than the paper's minimum of three dishes.
+- **Missing metadata:** pixel size, voltage, electrode polarity and strobe delay are not given.
+- **Wrong metadata:** two unipolar dishes are described as bipolar. The image axes and tile descriptions are also wrong.
+
+**Main assumptions**
+- The background comes from the electrode footprint with the lower YO-PRO-1 signal.
+- ROI are contiguous, with the two sides of the centre averaged.
+- For Figs. 4 and 6, each curve uses the better of the exponential and polynomial fits.
+- The 600 ns, 1 Hz dishes of Fig. 2 are reused for Figs. 4 to 6.
+- The t-test is unpaired.
+- Pixels are 0.65 um. The electrode spacing supports this.
+- The field comes from a closed form, giving 15.4 kV/cm at the centre where the paper has 15.1.
+- Cell poles are 8 pixels deep and 30 degrees wide. A rim half as deep would reproduce the time constants claim.
+
+**Questions for the paper's authors** (recorded as findings)
+1. Where were the ROI placed, and how were the two footprints combined?
+2. Which curves were fitted with an exponential, and which with a polynomial?
+3. How large were the poles, was background subtracted, and how were cells chosen?
+4. Were the t-tests paired, and were the Fig. 2 dishes reused in Figs. 4 to 6?
+
+I asked no reader questions.
+
+## 3. Protocol points
+
+1. **Claims file predates three datasets.** It lists Figs. 3 to 6 under 000489. I tested them on 000548, 000549 and 000550 and recorded a deviation for each.
+2. **Blinding left files behind.** A directory listing showed `summaries/kim-2022-01.md` and `summaries/kim-2022-02.md`. I did not open them and saw no earlier results.
+3. **No rule for a partial result in some criteria.** I used "partially reproduced" where a stated part holds, and said so (fig2a-vertical-scales, fig6be, fig6cf-833khz).
+4. **Claims of no difference judged on many uncorrected tests.** One p < 0.05 is enough to fail them (fig5-ns, fig3d). I applied the criterion as written and noted the chance rate.
+5. **Choices shared by many claims.** `assumed` is set per claim, but the background and ROI choices affect most monolayer claims. I marked only the outcomes that rest on an open choice.
+6. **Caching during development is not covered.** I kept reduced arrays in the temporary directory while developing. The entry itself streams everything.
+
+## 4. Runtime and failures
+
+- The final run took 589 s for the notebook and 606 s in total. Streaming was 8.6 minutes of that.
+- **Misplaced electrodes:** the first full run had them in at least two dishes. I corrected the detection by looking at the images. This shifted the numbers, and fig2b and fig4d became reproduced.
+- **Stale notebook:** a later run used old notebook text after a failed build. I rebuilt it, and the last two runs give identical results.
+- **Unread sources:** the full text of cited references 36 and 44 was not openly available.
+
+The entry is in `entries/kim-2022`, the record is `attempts/kim-2022-03.yaml`, and the handover is in `executed/kim-2022/handover/`.

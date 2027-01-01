@@ -84,8 +84,15 @@
 # M9 Delta Value in transfer (Figure 6c legend; Q_diff_forestplot.R): for each trial, the
 #    difference between the end-of-learning Q of its two faces, optimal minus suboptimal; the code
 #    uses the absolute difference.
-# M10 Good learners (Results, Can Past Learning, paragraph 3): accuracy above 60% in each of the
-#    three learning pairs.
+# M10 Good learners (Results, Can Past Learning, paragraph 3): "accuracy > 60% across all three
+#    learning pairs". Readings: (a) above 60% in each of the three pairs; (b) above 60% over the three
+#    pairs together, the mean of the three pair accuracies. The paper best supports (b): the comment
+#    in Pearl3T, Code/RF_scripts/RF_eval.R, line 11, describes the group as "N=34, only sub who over all
+#    3pairs had p_accuracy>0.65", one accuracy over all pairs. That comment gives 0.65 where the
+#    paper prints 60%; the paper's 60% is the main result, and 0.65 under (b) is a variant, shown
+#    and not judged. The script that assigns the group is not in the repository. Claims on the good
+#    learners are run with the group of each reading; where the outcomes differ, (b) is adopted
+#    as an assumption.
 #
 # Details the paper and its code leave open, with the readings its text allows. Each reading is run.
 # O1 Starting Q. Readings: (a) 0.5 for all faces; (b) 0. If the dataset's event files carry the
@@ -326,21 +333,24 @@ claims:
     negative and significant in M1, and neither is significant in the DLPFC; partially reproduced
     when two or three of these four statements hold.
 - id: good-learners-34
-  statement: Of the 43 participants, 34 were good learners, with accuracy above 60% in all three
+  statement: Of the 43 participants, 34 were good learners, with accuracy above 60% across all three
     learning pairs.
   source: Results, Can Past Learning, paragraph 3; Figure 6a legend
   quote: The forest is trained on a training set sampled from all participants ( N = 43) or only “the good
-    learners” ( N = 34)
+    learners” ( N = 34) ... across all three learning pairs
   expected:
   - quantity: number of good learners
     value: 34
     tolerance: 0
     unit: participants
   criterion: Accuracy per pair as in learning-above-chance, over the scanner learning runs (rounded
-    to two decimals in ProcesslogfilesLearn_Pearl3T_N43.R), and M10. The tolerance is zero because
-    this is a count of participants under a fixed rule. Partially reproduced from 31 to 37 (10%).
-    The text does not say how omissions enter; counting them as not correct (code) and leaving them
-    out are both readings.
+    to two decimals in ProcesslogfilesLearn_Pearl3T_N43.R), and M10, whose readings are (a) above 60%
+    in each pair and (b) above 60% on the mean of the three pairs. The text does not say how
+    omissions enter; counting them as not correct (code) and leaving them out are both readings.
+    Reproduced when the count is 34 under any of these readings; partially reproduced when it is 31
+    to 37 (10%) under any. The tolerance is zero because this is a count of participants under a
+    fixed rule. The count at the 0.65 of the code's comment (M10) is shown as a variant and does not
+    decide the outcome.
 - id: fig6b-accuracy-all
   statement: From single-trial BOLD in nine regions, the forest classified transfer choices as optimal
     or suboptimal with 65% accuracy (AUC 0.75) in all participants.
