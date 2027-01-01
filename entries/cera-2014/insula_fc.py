@@ -300,9 +300,9 @@ def _sample(vol, affine, pts, order):
 # (MRI/fMRI data analysis) without the order, and the files do not give it. Every claim is run with each of
 # these [assumption]. Slice 1 is the lowest. Interleaved reading takes every other slice, then the rest.
 #
-# "none" leaves the data as they are. It is the main setting, because the time between slices, measured on
-# the images, is nearer to zero than to that of any order (slice_series, rigid_lag and the notebook's data
-# check). Descending order is the runner-up.
+# "none" leaves the data as they are. It is the main setting, because the lags between pairs of slices are nearer
+# to zero than to those of any order (slice_lag), and it changes the deposited images least. With turns of the head
+# allowed for (rigid_lag), no shift and descending order are not separated. See the notebook's data check.
 ORDERS = ("none", "descending", "ascending", "interleaved descending", "interleaved ascending")
 
 

@@ -20,14 +20,19 @@ before and after modafinil (13) or placebo (13).
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-Three points bear on how to read these outcomes.
+Five points bear on how to read these outcomes.
 
-- No voxel of the right posterior insula's map passes the paper's threshold in any setting. The claim that the
-  other three seeds show no effect fails by one voxel, a decrease for the left posterior insula. It passes in six
-  of ten settings, so this outcome is fragile.
-- The paper corrected for slice timing without giving the order, and the files do not give it. The images rule
-  out interleaved reading and fit no time shift best, with descending order next. The main setting applies no
-  shift, and every claim is also run with four orders.
+- No voxel of the right posterior insula's map passes the paper's FDR threshold in any setting. At the t > 3.93
+  the paper also prints, 20 voxels pass in the main setting, 18 of them decreases.
+- The claim that the other three seeds show no effect fails by one voxel, a decrease for the left posterior insula.
+  Under the main reading the claim fails in six of ten settings and holds in four. It also holds when
+  the runs are combined the other way (K2) or regression weights are used (F2). This outcome is fragile.
+- The paper corrected for slice timing without giving the order, and the files do not give it. The images hold
+  no interleaved lag, which rules out interleaved acquisition only if they were not already corrected before deposit.
+  They do not separate no shift from descending order. The main setting applies no shift, and every claim is also
+  run with four orders. With descending order the similarity of the anterior seeds' maps would be partial.
+- The within-group maps are tested two-sided, the claims file's choice. One-sided, the anterior seeds' regions at
+  T0 and the similarity of their maps would both be partial.
 - The regions connected with each seed are in the data. At FDR q < 0.05 nearly all are found. At the
   paper's Bonferroni threshold the maps are far smaller than the published ones.
 
