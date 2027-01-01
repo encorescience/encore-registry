@@ -40,7 +40,9 @@ import time
 import zlib
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
-os.environ.setdefault("OPENBLAS_L2_SIZE", "2048")
+# The last digits of a sum depend on the instructions a processor has, and a sampler turns them into other draws. Every machine is
+# therefore held to the instructions of AVX2 processors: numpy and OpenBLAS here, XLA in `_pool`.
+os.environ.update(OPENBLAS_CORETYPE="Haswell", OPENBLAS_L2_SIZE="2048", NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR")
 import numpy as np
 import pandas as pd
 import requests
@@ -787,7 +789,7 @@ def run_group(jobs):
 def _pool(workers):
     """Separate processes, each limited to one linear-algebra thread."""
     env = dict(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", JAX_PLATFORMS="cpu",
-               XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1")
+               XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1 --xla_cpu_max_isa=AVX2")
     old = {k: os.environ.get(k) for k in env}; os.environ.update(env)
     try:
         with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as p:

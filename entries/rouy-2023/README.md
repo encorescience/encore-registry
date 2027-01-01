@@ -41,13 +41,21 @@ are analysed, as in the paper.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The partial outcomes agree with the paper in the direction and size of the effects, and differ in
-the time of a peak or the end of a significant period. 50 Hz noise left in the preprocessed files
-breaks up these periods. The late interaction is the weakest of them. Its direction holds inside the
-cluster and not at the time the authors' code would read it (914 ms), and its run of 55 ms is no longer
-than runs found with shuffled predictors. The paper's mixed model gives p-values that are too small on
-these recordings, which the notebook measures. The attempt record, with the reasons and the differences from the paper's
-method, is [`attempts/rouy-2023-01.yaml`](../../attempts/rouy-2023-01.yaml).
+The partial outcomes agree with the paper in the direction of the effects and differ in details. Two
+have the largest effect at another time (correctness, confidence, and for confidence its size there is
+0.11 µV against 0.41), four end at another time (movement onset, both interactions, the confidence
+covariate), and the list of confidence electrodes has one to three electrodes more than the paper's.
+The late interaction is the weakest. Its direction holds in the slopes inside the cluster and not at the
+time the authors' code would read it (914 ms), and its run of 55 ms is no longer than runs found with
+shuffled predictors.
+
+The preprocessed files keep 50 Hz noise, which the authors' own low-pass lets through, and it splits
+some of the significant periods. With the noise filtered out, the effect of movement onset would be
+reproduced; the other outcomes on significant periods would not change. The outcomes rest on the files
+as deposited, which the authors' code reads. The paper's mixed model gives p-values that are too small
+on these recordings, which the notebook measures. The attempt record, with the reasons and the differences from the paper's
+method, is
+[`attempts/rouy-2023-01.yaml`](../../attempts/rouy-2023-01.yaml).
 
 Checks of the data that were made:
 
@@ -62,8 +70,9 @@ Checks of the data that were made:
 
 Files:
 
-- `reproduce_rouy_2023.ipynb`: the analysis. It takes about 32 minutes on four CPUs, most of it
-  sampling the Bayesian models.
+- `reproduce_rouy_2023.ipynb`: the analysis. It takes about 40 minutes on four CPUs, most of it
+  sampling the Bayesian models. Numpy, OpenBLAS and XLA are held to the instructions of AVX2
+  processors, so that the samplers draw the same numbers on different machines.
 - `rouy.py`: loading both datasets, the trial selection, the mixed models with Satterthwaite tests,
   the Bayesian models, HMeta-d and the time-frequency port. Other notebooks on these datasets can
   import it.
