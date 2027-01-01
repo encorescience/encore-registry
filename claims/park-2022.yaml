@@ -67,31 +67,36 @@
 #   keeps the 50 K width of the bracket below. Neither is the paper's.
 # - (O6) Stressful life events were scored for 68 children, but the whole-brain model is said to have
 #   n = 70. Readings (a) the 68 with a score, as in the ROI tests; (b) all 70, the two missing scores set
-#   to the mean.
-# - (O7) ROI value. Figures 5 and 6 plot "extracted Z-statistic values", while the Results speak of
-#   "parameter estimates" that were extracted. Neither is said of the amygdala. Readings (a) mean
-#   Z-statistic in the ROI; (b) mean parameter estimate in the ROI.
+#   to the mean. The paper mentions no imputation; (b) is only a way to reach its printed n.
+# - (O7) ROI value. The scatterplots of Figures 5 and 6 show "extracted Z-statistic values", while the
+#   Results say of the test without outlying parents that "parameter estimates were extracted". Neither is
+#   said of the amygdala. Readings (a) mean Z-statistic in the ROI; (b) mean parameter estimate in the ROI.
+#   For vta-cerebellum-robust-to-outliers the Results settle it, and (b) decides. That the values are
+#   averaged over the voxels of a region is not stated; it is the standard choice.
 # - (O8) Probability threshold of the amygdala mask. Not stated. Readings are the thresholds at which FSL
 #   ships the atlas as labels, (a) 25%; (b) 50%; (c) 0%.
-# - (O9) Atlas that gives the group average maps their region names. Not stated; see group-average claims.
+# - (O9) Atlas that gives the group average maps their region names. Not stated, and the text points to no
+#   second atlas; see group-average claims.
 # - (O10) Comparison of amygdala activity between event types. The test is not named, and its printed df is
 #   68, where a paired t-test on 70 children has 69. Readings (a) paired t-test, df 69; (b) the
 #   intercept of a regression of the within-child difference on one centered covariate, df 68, the
 #   covariate being the number of outlier volumes ("All analyses controlled for the number of outlier
 #   volumes") or dataset ("we controlled for dataset in all analyses").
+# - (O11) Average head displacement. Whether it is measured between volumes or from a reference volume is
+#   not stated; see motion-summary.
 # Standard choices that should not change an outcome, and are not the paper's. Covariates centered, so that
 # the group average is that of the mean child; the event regressor built at 1 s or finer and sampled at the
 # volume times; smoothness for the cluster test from the model residuals; quartiles by R's default method.
 #
-# HOW READINGS DECIDE (docs/protocol.md, Reader, step 3). O1 to O10 are open details of method. Each is
+# HOW READINGS DECIDE (docs/protocol.md, Reader, step 3). O1 to O11 are open details of method. Each is
 # run, and the outcome is the one they all give; where they differ, the author adopts the reading the
 # paper best supports, as an assumption, and shows the others. Readings may be varied one at a time from
 # the set of (a) readings. Claims of absence are judged on the paper's test alone, with the (a) readings,
 # and the others shown.
 #
 # SIDEDNESS. The printed p-values of the amygdala against baseline are one-sided (t(69) = -2.00 is
-# p = .025 one-sided and .049 two-sided; printed .02). Those of the amygdala regressions are two-sided
-# (t(25) = -2.85 gives .009). Computed here from the printed t and df; the paper does not state it.
+# p = .025 one-sided and .049 two-sided, printed .02; t(69) = 3.39 is .0006 and .0012,
+# printed < .001). Those of the amygdala regressions are two-sided (t(25) = -2.85 gives .009). Computed here from the printed t and df; the paper does not state it.
 #
 # The abstract and Discussion say that stressful life events "were associated with less activation of the
 # amygdala during positive emotional events". The Results give p = .076 and call it marginal. The claim
@@ -177,8 +182,8 @@ claims:
   criterion: As the Methods define the measures. Education is the mean over both parents where both are
     reported, income the middle of the chosen bracket, and stressful life events the sum of the stress
     ratings. The value given to the open bracket ($200,000 and greater) is not stated; the values the
-    dataset gives are used, and if it gives only brackets the income SD is named as not testable. Reproduced
-    when all values are within tolerance; partially reproduced when those of one or two of the three measures
+    dataset gives are used, and if it gives only brackets, the two readings of O5. Reproduced when all
+    values are within tolerance under one reading; partially reproduced when those of one or two of the three measures
     are. Table 1 also gives the sub-sample (education median 15, SD 2.64, n = 30; income median $62.5
     K, SD $76.4 K, n = 26), reported beside them.
 - id: parenting-composites
@@ -218,8 +223,9 @@ claims:
     the 30 parents. Reproduced when all values are within tolerance; partially reproduced when those of
     one composite are.
 - id: interrater-reliability
-  statement: The six coding pairs agree closely on parent behavior (Cronbach's alpha 0.90 for positive
-    content, 0.95 for positive affect, 0.93 for negative content, 0.97 for negative affect).
+  statement: Interrater reliability over the coding pairs, as Cronbach's alpha on nine videos, is 0.90 for
+    parent positive content, 0.95 for positive affect, 0.93 for negative content and 0.97 for negative
+    affect.
   source: Methods, Coding scheme for parent behaviors, paragraph 2
   quote: 'Nine videos (30% of the sample) were coded by all pairs to assess interrater reliability using
     Cronbach’s alpha ( ltm package in R): parent positive content, α = 0.90; parent positive affect, α
@@ -237,8 +243,8 @@ claims:
   - quantity: alpha, negative affect
     value: 0.97
     tolerance: 0.097
-  criterion: Cronbach's alpha with the six coding pairs as items, on the nine videos coded by all pairs.
-    It needs the ratings of each pair. Whether a case is a video or a task within a video is not stated.
+  criterion: Cronbach's alpha on the nine videos coded by all pairs, with the six coding pairs as items,
+    which is how the sentence is read. It needs the ratings of each pair. Whether a case is a video or a task within a video is not stated.
     Readings (a) nine videos, ratings averaged over tasks; (b) each task of each video. Reproduced when,
     under one reading, all four values are within tolerance; partially reproduced when two or three are.
 - id: parenting-unrelated-to-demographics
@@ -302,9 +308,10 @@ claims:
     tolerance: 0.049
   criterion: Spearman correlation of the two composites over 30 dyads (Methods, same paragraph). Reproduced
     when r is within tolerance and p < .05; partially reproduced when r is negative with p < .05 but outside
-    tolerance. Figure 2 marks correlations significant after Benjamini-Hochberg correction over its matrix;
-    the text prints no corrected p. The corrected result over the correlations of Figure 2 (four behaviors,
-    SES, stressful life events) is reported beside it.
+    tolerance. Figure 2 marks correlations significant after Benjamini-Hochberg correction, but its
+    matrix holds the four single behaviors, SES and stressful life events, not the composites, and the
+    text prints no corrected p. The corrected correlations between the single behaviors are reported
+    beside it and do not decide.
 - id: fig2-ses-parenting
   statement: Higher SES goes with more positive and fewer negative parenting behaviors.
   source: Methods, Coding scheme for parent behaviors, paragraph 3; Figure 2
@@ -331,9 +338,10 @@ claims:
   criterion: Spearman correlations of SES (Methods, Socioeconomic status; O5) with each composite over
     30 dyads. Reproduced when both are within tolerance with p < .05; partially reproduced when both have
     the printed sign with p < .05 but one or both are outside tolerance, or when only one is within tolerance
-    with p < .05. Figure 2 marks correlations significant after Benjamini-Hochberg correction over its
-    matrix; the text prints no corrected p. The corrected result over the correlations of Figure 2 (four
-    behaviors, SES, stressful life events) is reported beside it.
+    with p < .05. Figure 2 marks correlations significant after Benjamini-Hochberg correction,
+    but its matrix holds the four single behaviors, SES and stressful life events, not the composites,
+    and the text prints no corrected p. The corrected correlations of SES with the single behaviors are
+    reported beside it and do not decide.
 - id: fig2-stress-parenting
   statement: Stressful life events are not significantly related to positive parenting behaviors and are
     marginally related to more negative ones.
@@ -354,12 +362,13 @@ claims:
     n: 30 parent-child dyads
   criterion: Spearman correlations over 30 dyads. "Marginally" is read as .05 <= p < .10, which fits every
     result the paper calls marginal (p = .051, .07, .076 and .08). Reproduced when the correlation with
-    positive parenting has p >= .05 and that with negative parenting is positive with p in that range;
-    partially reproduced when one of the two parts holds.
+    positive parenting has p >= .05 and that with negative parenting is positive with p < .10; partially
+    reproduced when one of the two parts holds. A p below .05 for negative parenting is stronger than
+    printed and is noted, as in the other claims of a marginal result.
 - id: motion-summary
-  statement: Head motion during the movie is low, with a mean displacement of 0.20 mm (range 0.05 to 0.72)
-    and 3.10% outlier volumes on average, and no child exceeds 1 mm of mean displacement or 20% outlier
-    volumes.
+  statement: Children have an average head displacement of 0.20 mm (SD 0.14) and 3.10% outlier volumes (SD
+    4.09) on average, both non-normally distributed, and no child exceeds 1 mm of average displacement
+    or 20% outlier volumes.
   source: Methods, Summary of motion considerations
   quote: participants had an average head displacement of 0.20 mm (range = 0.05–0.72 mm, SD = 0.14 mm,
     significantly non-normally distributed, W = 0.80, p < .001), and an average of 3.10% outlier volumes,
@@ -396,11 +405,14 @@ claims:
     value: 4.09
     tolerance: 0.409
     unit: '%'
-  criterion: Per child, the mean over volumes of ART's composite displacement between volumes and the
-    percentage of volumes ART flags (Methods, Preprocessing and this section). W is read as the Shapiro-Wilk
-    statistic, which the paper does not name. Reproduced when the four expected values are within tolerance
-    and no child exceeds either limit; partially reproduced when no child exceeds either limit but a value
-    is outside tolerance.
+  criterion: Per child, the average head displacement and the percentage of volumes ART flags (Methods,
+    Preprocessing and this section). How displacement is measured is open (O11). Readings (a) the mean
+    over volumes of ART's composite displacement between volumes, the measure its 1 mm outlier limit is
+    set on; (b) the mean composite displacement from the reference volume of the realignment. W is read
+    as the Shapiro-Wilk statistic, which the paper does not name. Reproduced when, under one reading, the
+    four expected values are within tolerance, both distributions depart from normality with p < .05 and
+    no child exceeds either limit; partially reproduced when no child exceeds either limit but another
+    part fails. The range of displacement (0.05 to 0.72 mm) is reported beside them.
 - id: motion-age-ses
   statement: Children with more outlier volumes tend to be younger and of lower SES, both marginally.
   source: Methods, Summary of motion considerations
@@ -485,9 +497,9 @@ claims:
   depends_on:
   - fig3-event-regressors
   criterion: The shared imaging method, group average model (covariates outlier volumes and dataset, n
-    = 70), positive direction (Figure 4 legend). The paper names no atlas for its region names (O9). Readings
-    (a) the Harvard-Oxford cortical atlas, the family its amygdala ROI comes from; (b) another published
-    atlas with these labels. A region is present when at least one significant voxel of the positive map
+    = 70), positive direction (Figure 4 legend). The paper names no atlas for its region names (O9). The
+    Harvard-Oxford cortical atlas, the family its amygdala ROI comes from, decides, as an assumption; any
+    other atlas is a variant. A region is present when at least one significant voxel of the positive map
     lies in its label, in either hemisphere, a rule of the registry; the number of voxels in each is reported,
     so that an unspecific map can be recognized. Reproduced when every named region is present, partially
     reproduced when at least half are, not reproduced otherwise. In the Harvard-Oxford atlas the names
@@ -510,9 +522,9 @@ claims:
   depends_on:
   - fig3-event-regressors
   criterion: The shared imaging method, group average model (covariates outlier volumes and dataset, n
-    = 70), positive direction (Figure 4 legend). The paper names no atlas for its region names (O9). Readings
-    (a) the Harvard-Oxford cortical atlas, the family its amygdala ROI comes from; (b) another published
-    atlas with these labels. A region is present when at least one significant voxel of the positive map
+    = 70), positive direction (Figure 4 legend). The paper names no atlas for its region names (O9). The
+    Harvard-Oxford cortical atlas, the family its amygdala ROI comes from, decides, as an assumption; any
+    other atlas is a variant. A region is present when at least one significant voxel of the positive map
     lies in its label, in either hemisphere, a rule of the registry; the number of voxels in each is reported,
     so that an unspecific map can be recognized. Reproduced when every named region is present, partially
     reproduced when at least half are, not reproduced otherwise. In the Harvard-Oxford atlas the names
@@ -534,9 +546,9 @@ claims:
   depends_on:
   - fig3-event-regressors
   criterion: The shared imaging method, group average model (covariates outlier volumes and dataset, n
-    = 70), positive direction (Figure 4 legend). The paper names no atlas for its region names (O9). Readings
-    (a) the Harvard-Oxford cortical atlas, the family its amygdala ROI comes from; (b) another published
-    atlas with these labels. A region is present when at least one significant voxel of the positive map
+    = 70), positive direction (Figure 4 legend). The paper names no atlas for its region names (O9). The
+    Harvard-Oxford cortical atlas, the family its amygdala ROI comes from, decides, as an assumption; any
+    other atlas is a variant. A region is present when at least one significant voxel of the positive map
     lies in its label, in either hemisphere, a rule of the registry; the number of voxels in each is reported,
     so that an unspecific map can be recognized. Reproduced when every named region is present, partially
     reproduced when at least half are, not reproduced otherwise. In the Harvard-Oxford atlas the names
@@ -576,8 +588,9 @@ claims:
     n = 70. Reproduced when there is a significant cluster at the printed location, peak MNI -4, 32, -22.
     The location holds when the cluster contains the printed peak voxel or its own peak is within 6 mm
     of it, the smoothing kernel of the Methods; this rule is the registry's, as the paper gives no region
-    mask. Partially reproduced when a significant cluster is elsewhere in medial orbitofrontal cortex
-    (Harvard-Oxford frontal medial or subcallosal cortex, or the medial part of frontal orbital cortex).
+    mask. Partially reproduced when a significant cluster is elsewhere in medial orbitofrontal cortex,
+    taken as the Harvard-Oxford frontal medial or subcallosal cortex. The paper does not define the region,
+    so this mapping is an assumption.
 - id: ses-no-other-effects
   statement: SES is not related to reduced activity in any region, nor to activity during positive or
     negative affect events.
@@ -719,8 +732,9 @@ claims:
   - fig6b-negative-parenting-cerebellum
   criterion: Outliers are parents more than 1.5 times the interquartile range above the third quartile
     of negative parenting, three by the paper (same paragraph). In the other 27, a linear regression of
-    the mean value in each significant cluster of the full model on negative parenting, age, gender and
-    number of outlier volumes (df 22), two-sided. The value extracted is open (O7). If a cluster is not
+    the mean parameter estimate in each significant cluster of the full model on negative parenting, age,
+    gender and number of outlier volumes (df 22), two-sided. The same paragraph says that "the parameter
+    estimates were extracted"; the mean Z-statistic, as plotted in Figure 6, is a variant. If a cluster is not
     found here, voxels within 6 mm of its printed peak are used, which is an assumption and is marked.
     Reproduced when both coefficients are negative with p < .05; partially reproduced when one is. The
     paper notes that significance is inflated, as the regions were selected on the same effect.
@@ -918,3 +932,40 @@ claims:
     in the other 27 children (df 22), two-sided. Reproduced when negative parenting has p >= .05, not
     reproduced when p < .05. The coefficient is given with and without the outliers, and the number of
     outliers found is reported.
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text. Every p-value printed with a t or r_s was recomputed from it and agrees to
+    rounding. t(69) = 3.39 gives p < .001 only one-sided; added to the note on sidedness, which it supports.
+  - Opening comment, O6, the mean for two missing scores was not marked as absent from the paper; now it is.
+  - Opening comment, O7, now says which passage speaks of Z-statistics and which of parameter estimates, and
+    that averaging over voxels is not stated.
+  - vta-cerebellum-robust-to-outliers, the extracted value was called open, but the same paragraph says
+    parameter estimates were extracted; they now decide, and the Z-statistic is a variant.
+  - ses-stress-descriptives, the criterion made the income SD untestable if only brackets are given, while
+    O5 gives readings for the open bracket; it now uses those of O5.
+  - interrater-reliability, "agree closely" is not in the paper; the statement now gives the alphas only.
+    The criterion marks the coding pairs as items as a reading.
+  - fig2-positive-negative-parenting and fig2-ses-parenting, the criteria implied that the corrected matrix
+    of Figure 2 holds the composites; its legend lists the four single behaviors. Reworded.
+  - fig2-stress-parenting, a p below .05 failed the marginal part here but passed in motion-age-ses and
+    amygdala-positive-stress-marginal; now p < .10 in all three.
+  - motion-summary, "low" is not in the paper and was removed. The non-normality, whose tests were recorded,
+    was in neither statement nor criterion; added. The range had no expected value and is now reported
+    beside them. The displacement measure was given as settled but is open; added as O11, with readings.
+  - fig4a-positive-affect-average, fig4b-negative-affect-average and fig4c-interaction-average, "another
+    published atlas" named none and has no basis in the text; the Harvard-Oxford atlas decides, as an
+    assumption, and others are variants.
+  - fig5-ses-medial-ofc, the medial part of frontal orbital cortex had no bounds and could not be judged;
+    removed, and the mapping is marked as an assumption.
+  - Not settled. No PDF or image was supplied, so the component correlations of Figure 2, the event times
+    of Figure 3 and the maps of Figures 4 to 6 could not be checked and have no claim of their own.
+  - Not settled. That the article has no supplement rests on the text, which cites none; the JATS itself
+    was not available to this check.
+  - Not settled. The paper does not say which race categories were merged for F(3, 26). Other merges than
+    the two readings of parenting-unrelated-to-demographics are possible.
+  - Not settled. The df of 68 for the amygdala comparisons (O10), the amygdala value and mask threshold (O7,
+    O8) and the n of 70 for stressful life events (O6) stay open, with readings.
