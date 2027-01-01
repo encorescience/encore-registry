@@ -7,8 +7,9 @@
 # TEXT READ. The version of record, open access, full text as served by PubMed Central
 # (PMC13156032, JATS, stored 2026-12-28), with its Results, legends, Discussion and Methods, and
 # the Supplementary Information PDF (15 pages: supplementary methods, Table S1, Figures S1 to
-# S8). The figures themselves were not viewed; what is said of them comes from the text, the
-# legends and the code. The Reporting Summary was not supplied and no claim rests on it.
+# S8). The writer did not view the figures. The checker
+# viewed those of the supplement (S1 to S4 and S6 to S8); the main figures were not at hand, and
+# what is said of them comes from the text, the legends and the code. The Reporting Summary was not supplied and no claim rests on it.
 # The supplement's own methods paragraphs are headed "Fig. S2" and "Fig. S8" but describe
 # Figures S3 and S7.
 #
@@ -16,7 +17,8 @@
 # 1b22c2cb03bab0d5cf70da6a45c4d720194dc523 (2025-12-12): notebooks for preprocessing, Figures 1
 # to 5, Figures S2 and S3, the replication data and Figures S6 to S8, and the qBOLD functions.
 # The older notebook of Figure 4 and 5 (F_Fig4) has stored outputs; those of its baseline
-# regressions were seen, and they equal the numbers printed in the paper. The second repository
+# and task regressions were seen, and they equal the numbers printed in the paper but for one (the
+# share of CBF in fig5-task-regression-concordant). The second repository
 # named by the paper, https://gitlab.lrz.de/nmrm_lab/public_projects/mq-bold (MATLAB scripts that
 # make the parameter maps), could not be reached and was not read.
 # The dataset's files were not looked at, only its title and description on OpenNeuro.
@@ -52,9 +54,10 @@
 #    beyond +2 or -2 in clusters of more than 30 voxels (legend of Fig. 2a), signed by the
 #    design scores so that positive means task above baseline (Methods).
 # D. CMRO2 = OEF x CBF x CaO2, CaO2 = 0.334 x Hct x 55.6 x O2sat; OEF = R2'/(c x CBV) with
-#    small-vessel hematocrit 0.85 x Hct (Methods, equations 2 and 3). CALC uses CTRL CBV changed by
-#    the 10 subjects' mean change in each of 360 Glasser regions; MEM uses CTRL CBV (Methods,
-#    surrogate for CBV). Two versions: "full", with R2' measured in each condition (Fig. 2 and
+#    small-vessel hematocrit 0.85 x Hct (Methods, equations 2 and 3). For CALC the 10
+#    subjects with two contrast scans use their own measured CALC CBV, and the other 30 use their
+#    CTRL CBV changed by the 10 subjects' average change in each of 360 Glasser regions; MEM uses
+#    CTRL CBV (Methods, surrogate for CBV; preprocessing notebook). Two versions: "full", with R2' measured in each condition (Fig. 2 and
 #    Fig. S2), and "semi", with the task's R2' derived from baseline R2' and the BOLD change at TE
 #    30 ms (equation 4; Fig. 3, and the code for Figs. 4 and 5d).
 # E. CBF scaling. The Methods say CBF was "upscaled by 25%"; the code divides by 0.75, which is
@@ -67,7 +70,11 @@
 #    high-pass, confounds CSF, WM, dvars, framewise displacement and six motion parameters),
 #    within grey matter and without voxels with T2 > 90 ms, R2' > 9 per s, CBV > 10%, OEF > 0.9,
 #    CBF > 90 or T2' > 90 ms (Methods; the code thresholds T2* at 90 ms where the text says T2',
-#    a variant). The median over voxels per subject; paired two-sided t-test over subjects.
+#    a variant). The median over voxels per subject; paired two-sided t-test over subjects. For BOLD the
+#    native-space notebook takes the median signal over the mask's voxels at each volume first and
+#    then the percent change from the baseline volumes' median; the percent change per voxel
+#    (method B) and then the median over voxels is the other reading. The notebook's percent changes
+#    of CBF, CMRO2 and OEF are those of each subject's two medians, then the median over subjects.
 # H. Concordant and discordant. Within a PLS BOLD mask, a voxel is discordant when its median BOLD
 #    change and its median CMRO2 change (semi) have opposite signs, and concordant when they
 #    have the same sign (legend of Fig. 3, Fig. 3 notebook). Signs of BOLD are those of the median
@@ -180,12 +187,13 @@ claims:
     unit: percent
   criterion: >-
     As fig2b-calc-positive-canonical, in the negative mask. The text gives no number for
-    "near-zero"; the legend of Fig. S1 describes the same result as CBF decreases below 1% and
-    CMRO2 changes around zero, and that of Fig. S5 gives a CMRO2 change of 0%. Near zero is
-    taken as an absolute median change below 1% for both (for CMRO2 the 1% is carried over from CBF,
-    as the paper sets no bound). Reproduced when the BOLD values are within tolerance and both
-    changes are near zero; partially reproduced when the changes are near zero and BOLD is negative
-    but outside tolerance.
+    "near-zero"; the legend of Fig. S1 describes the same result as CBF decreases below 1% and CMRO2
+    changes around zero, and that of Fig. S5 gives a CMRO2 change of 0%. Near zero is taken as an
+    absolute median change below 1% for both (for CMRO2 the 1% is carried over from CBF, as the
+    paper sets no bound). Reproduced when the BOLD values are within tolerance and both changes are
+    near zero; partially reproduced when the changes are near zero and BOLD is negative but outside
+    tolerance. The panel of Fig. S1a prints the medians of this mask, -0.83% for CBF and +0.43% for
+    CMRO2; report the sizes beside them.
 - id: fig2c-native-calc-positive
   statement: In individual native-space CALC-positive masks CBF and CMRO2 rise significantly against
     CTRL (CBF +7.7%, 3.1 ml/100g/min; CMRO2 +4.9%, 6.4 umol/100g/min; BOLD +0.70%).
@@ -245,9 +253,10 @@ claims:
   criterion: >-
     Absence claim. Method G, paired two-sided t-tests over 40 subjects (df = 39), full CMRO2. Table
     S1 marks the three "n.s." without naming the level; the level taken is 0.05, the one the paper
-    names for significance (legend of Fig. 2d). Reproduced when CBF, CMRO2 and OEF all have
-    P >= 0.05; not reproduced when CBF or CMRO2 has P < 0.05. Report the sizes, which Table S1 gives
-    as -1.9% (CBF), -0.3% (CMRO2) and 0.01% (OEF).
+    names for significance (legend of Fig. 2d) and the one at which the native-space notebook prints
+    a star. Reproduced when CBF, CMRO2 and OEF all have P >= 0.05; not reproduced when CBF or CMRO2
+    has P < 0.05. Report the sizes, which Table S1 gives as -1.9% (CBF), -0.3% (CMRO2) and 0.01%
+    (OEF).
 - id: fig2c-no-negative-cbv-t2star
   statement: In negative BOLD masks there is also no significant decrease of CBV or T2* across
     subjects.
@@ -352,9 +361,10 @@ claims:
   - fig2d-cluster-counts
   criterion: >-
     The two clusters are the negative BOLD clusters in auditory cortex of the somatomotor network,
-    one in each hemisphere or as found (the code calls them AU1 and AU2). Same test as
-    fig2d-cmro2-in-clusters. Reproduced when both have a CMRO2 median above zero with a CI that
-    excludes zero; partially reproduced when one does.
+    one in each hemisphere or as found (the code calls them AU1 and AU2; its SM1 and SM2 are two
+    other, somatosensory clusters, and the text's word "auditory" decides for the first pair). Same
+    test as fig2d-cmro2-in-clusters. Reproduced when both have a CMRO2 median above zero with a CI
+    that excludes zero; partially reproduced when one does.
 - id: figs1-glm-masks-confirm
   statement: Masks from a second-level GLM instead of PLS also show near-zero median CBF and CMRO2
     changes in CALC-negative areas.
@@ -382,16 +392,18 @@ claims:
   criterion: >-
     Second-level GLM of the first-level contrasts of method G in MNI space, family-wise error
     corrected (Methods, General linear modeling), within the group mask; then method F with full
-    CMRO2. The level of the correction is open and no script for this GLM's
-    group maps was found; the standard 0.05 is used, with one-sided tests per sign and a two-sided
-    test as readings. Numbers are from the legend of Fig. S1. Reproduced when against CTRL
-    the CBF change is between -1% and +1% and CMRO2 within 1% of zero (see
-    fig2b-calc-negative-near-zero) and the four values are within tolerance under one reading;
+    CMRO2. The level of the correction is open and no script for this GLM's group maps was found;
+    the standard 0.05 is used, with one-sided tests per sign and a two-sided test as readings.
+    Numbers are from the legend of Fig. S1; its panel also prints the changes against CTRL in the
+    GLM negative mask, -0.71% for CBF and -0.02% for CMRO2, to be reported beside the result.
+    Reproduced when against CTRL the CBF change is between -1% and +1% and CMRO2 within 1% of zero
+    (see fig2b-calc-negative-near-zero) and the four values are within tolerance under one reading;
     partially reproduced when the near-zero result against CTRL holds and values against REST or of
     BOLD are outside tolerance.
 - id: figs2c-calc-rest-positive
   statement: Against REST (30 subjects), native CALC-positive masks show significant rises of CBF
-    (10.0%) and CMRO2 (6.4%), with BOLD at 1.01%, all larger than against CTRL.
+    (10.0%) and CMRO2 (6.4%), with BOLD at 1.01%. Changes of BOLD, T2*, CBF and CMRO2 are larger than against
+    CTRL in positive and negative masks.
   source: Results, Control analyses, paragraph 1; Fig. S2c; Table S1, row CALC-pos vs REST
   quote: CALC-positive and CALC-negative masks showed higher overall ∆BOLD, ∆T2*, ∆CBF and ∆CMRO2
     compared to CTRL
@@ -424,9 +436,12 @@ claims:
   criterion: >-
     Method G with REST as baseline, full CMRO2, mean and median across subjects as readings (see
     fig2c-native-calc-positive). "Higher than against CTRL" compares with that claim's 40-subject
-    values, as Table S1 does; the same 30 subjects against CTRL are a variant. Reproduced when both
-    tests have P < 0.001, the values are within tolerance and the three percent changes exceed those
-    against CTRL; partially reproduced when the tests and the comparison hold only.
+    values, as Table S1 does; the same 30 subjects against CTRL are a variant. In the negative masks
+    Table S1 gives -0.38%, -2.6% and -0.9% for BOLD, CBF and CMRO2 against REST, and -0.34%, -1.9%
+    and -0.3% against CTRL. For T2* the panel of Fig. S2c prints +0.86% and -0.32% against REST, and
+    the text has no number against CTRL. Reproduced when both tests have P < 0.001, the values are
+    within tolerance and the changes of all four measures are larger in size than those against CTRL
+    in both masks; partially reproduced when the tests and the comparison hold only.
 - id: figs2c-calc-rest-negative-none
   statement: Against REST, changes of CBF and CMRO2 in native CALC-negative masks are not
     significant.
@@ -439,6 +454,28 @@ claims:
     CMRO2 (-0.9%) but prints a value for CBF (-2.6%, -1.2 with s.d. 3.6) without "n.s." and
     without asterisks. The main text is followed; if CBF has P < 0.05 and CMRO2 does not, say that
     the table and not the text is matched.
+- id: figs2-pls-other-contrasts
+  statement: The first latent variable of the PLS is also significant for BOLD in CALC against REST,
+    and for BOLD and the quantitative maps in MEM against CTRL (30 subjects).
+  source: Fig. S2a,d and legend
+  inferred: Stated only in the legend of Supplementary Fig. 2, which gives p < .001 for the BOLD
+    analysis of CALC against REST and for each analysis of MEM against CTRL.
+  statistics:
+  - about: BOLD, CALC against REST
+    test: permutation test of the first latent variable, 3,000 permutations
+    p: 0.001
+    p_relation: "<"
+    n: 30 subjects
+  - about: each measure, MEM against CTRL
+    test: permutation test of the first latent variable, 3,000 permutations
+    p: 0.001
+    p_relation: "<"
+    n: 30 subjects
+  criterion: >-
+    As fig2a-pls-first-latent-variable, with 30 subjects (methods A to D; CMRO2 full; for BOLD both
+    baselines of method B). For MEM the legend names BOLD, CBF and CMRO2, and the panel also shows
+    T2*; with and without T2* are readings. Reproduced when every analysis has permutation P < 0.001
+    under one reading; partially reproduced when all have P < 0.05.
 - id: figs2g-mem-positive
   statement: Against CTRL (30 subjects), native MEM-positive masks show significant rises of CBF
     (5.6%) and CMRO2 (5.1%), with BOLD at 0.51%.
@@ -484,8 +521,9 @@ claims:
     unit: percent
   criterion: >-
     Absence claim. Method G, MEM against CTRL, paired two-sided t-tests over 30 subjects (df = 29),
-    level 0.05 as in fig2c-native-calc-negative-none. Reproduced when CBF and CMRO2 both have
-    P >= 0.05. Report the sizes, which Table S1 gives as -1.7% and -1.1%.
+    level 0.05 as in fig2c-native-calc-negative-none. Reproduced when CBF and CMRO2 both have P >=
+    0.05. Report the sizes, which Table S1 gives as -1.7% and -1.1%. The panel of Fig. S2g marks the
+    fall of T2* in this mask (-0.43%) with one star, which the claim does not cover.
 - id: figs5-semiquantitative-calc-negative
   statement: With BOLD-informed CMRO2 the CALC-negative group masks still show no CMRO2 decrease;
     the median change is +1.7% against CTRL and +0.7% against REST, where the full approach gives
@@ -516,9 +554,12 @@ claims:
     Methods A to D and F in the CALC-negative BOLD masks of each contrast. The value of 0% is
     printed without decimals, so its tolerance is the rounding, 0.5. The legend of Fig. S1 gives
     -1.46% for what reads as the same quantity as the -0.6% (full, PLS mask, against REST), and
-    -0.59% for the GLM mask; the two readings of the -0.6% are therefore the PLS and the GLM mask.
-    Reproduced when all four values are within tolerance under one reading. Partially reproduced when
-    both semi changes are above zero, and so show no decrease, but a value is outside tolerance.
+    -0.59% for the GLM mask; the panel of Fig. S1a prints +0.43% in the PLS mask and -0.02% in the
+    GLM mask against CTRL. The two full values printed here, 0% and -0.6%, are thus those of the GLM
+    mask; the readings for the full values are the PLS and the GLM mask, and the semi values are
+    taken in the PLS mask. Reproduced when all four values are within tolerance under one reading.
+    Partially reproduced when both semi changes are above zero, and so show no decrease, but a value
+    is outside tolerance.
 - id: figs2h-conjunction-voxels
   statement: In voxels positive in MEM and negative in CALC, the positive BOLD change (0.32%) goes
     with canonical rises of CBF (5.94%) and CMRO2 (3.54%), while the negative one (-0.29%) goes
@@ -565,13 +606,19 @@ claims:
   source: Results, Control analyses, paragraph 3; Fig. S2f
   quote: Most MEM-positive voxels overlapped with the default mode network (DMN), which showed
     negative ∆BOLD during CALC (Supplementary Fig. 2f ).
+  expected:
+  - quantity: share of MEM-positive voxels in the default mode network
+    value: 54
+    tolerance: 5.4
+    unit: percent
   criterion: >-
     MEM-positive PLS BOLD mask against CTRL, 30 subjects (methods A to C), counted by the seven Yeo
     networks (legend of Fig. S2f). "Most" is read as more than half of the voxels that fall in a
     network; the legend's "primarily in the DMN" also allows the DMN as the largest share. The
-    median CALC BOLD change over DMN voxels of the group mask must be below zero. Reproduced when
-    both the DMN share exceeds half and that change is negative; partially reproduced when the DMN
-    has only the largest share.
+    median CALC BOLD change over DMN voxels of the group mask must be below zero. The 54% is printed
+    in the pie chart of Fig. S2f. Reproduced when the DMN share exceeds half and is within tolerance
+    and that change is negative; partially reproduced when that change is negative and the DMN has
+    the largest share, but the share is not above half or is outside tolerance.
 - id: figs3a-cbf-peak-range
   statement: In regions around the peaks of the CBF response, CBF changes from -9% to +27%, and
     regions with positive changes have higher n-ratios than those with negative changes.
@@ -589,17 +636,19 @@ claims:
     unit: percent
   criterion: >-
     CALC against REST, 30 subjects. Peaks of the PLS map of CBF from atlasreader, nine of 15
-    positive peaks with the highest values and all seven negative ones, a sphere around each,
-    the median response per subject and then across subjects (supplementary methods; legend of Fig.
+    positive peaks with the highest values and all seven negative ones, a sphere around each, the
+    median response per subject and then across subjects (supplementary methods; legend of Fig.
     S3a). Open details. The supplement says 5 mm diameter and the code makes spheres of 5 mm radius
     (Fig. S2 notebook; also a cluster extent of 100 voxels). The supplement ranks peaks by "highest
     positive values" without saying BSR or CBF change; both are readings. The CMRO2 version is semi
     in the code. The legend gives other ranges, -5 to -10.5% and 12 to 29.5%; the readings of the
-    extremes are the text's -9 and +27 and the legend's -10.5 and +29.5, each within 10%.
-    The n-ratio is the region's median CBF change over its median CMRO2 change (legend), and the
-    median over positive regions must exceed that over negative regions; no test is reported.
-    Reproduced when both extremes match under one reading and the n-ratio order holds; partially
-    reproduced when one of the two holds.
+    extremes are the text's -9 and +27 and the legend's -10.5 and +29.5, each within 10%. The
+    n-ratio is the region's median CBF change over its median CMRO2 change (legend), and its average
+    over positive regions must exceed that over negative regions; no test is reported. The Fig. S2
+    notebook averages the ratios by their mean; the median is the other reading. The panel of Fig.
+    S3a shows extremes near -9% and +27%, as the text has them and not the legend. Reproduced when
+    both extremes match under one reading and the n-ratio order holds; partially reproduced when one
+    of the two holds.
 - id: figs3b-negative-cbf-pattern-pet
   statement: The spatial pattern of CBF decreases during CALC matches the one found with PET in an
     earlier study.
@@ -681,12 +730,12 @@ claims:
     measurement blocks (Supplementary Fig. 3e ).
   criterion: >-
     Median CBF per label-control pair in CALC-positive, CALC-negative and MEM-positive BOLD areas
-    during CTRL and during the task, averaged over subjects (40, and 30 for MEM; legend of Fig.
-    S3e). The paper names no test or limit. Native or group masks are both allowed by the legend and
-    are readings. Judged by the means of the first and second half of the measurement; reproduced
-    when they differ by less than 10% in every area and condition (10% as the general tolerance,
-    not the paper's). Needs the time-resolved pCASL series. No shared code for this panel was
-    found.
+    during CTRL and during the task, averaged over subjects (40, and 30 for MEM, in the legend of
+    Fig. S3e; the panel's title says N=30, so the 30 subjects for all areas are a second reading).
+    The paper names no test or limit. Native or group masks are both allowed by the legend and are
+    readings. Judged by the means of the first and second half of the measurement; reproduced when
+    they differ by less than 10% in every area and condition (10% as the general tolerance, not the
+    paper's). Needs the time-resolved pCASL series. No shared code for this panel was found.
 - id: fig3c-discordant-shares-calc
   statement: For CALC against CTRL, 31% of voxels with significant positive BOLD changes and 66% of
     those with negative changes are discordant, with a CMRO2 change of the opposite sign.
@@ -723,7 +772,9 @@ claims:
     As fig3c-discordant-shares-calc, for negative voxels inside the DMN of the seven Yeo networks
     (code). The text prints no number for the DMN. Similar is read as within 10% of the cortex-wide
     share computed in the same run (the general tolerance). Reproduced when it is; partially
-    reproduced when it is not but more than half of the DMN's negative voxels are discordant.
+    reproduced when it is not but more than half of the DMN's negative voxels are discordant. The
+    abstract says that reversed metabolism occurs "particularly in the default mode network"; the
+    Results report a similar share there, and the Results are followed.
 - id: fig3c-no-amplitude-preference
   statement: Discordant voxels occur equally from the lowest to the highest quartile of BOLD
     amplitude.
@@ -887,6 +938,20 @@ claims:
     As fig3d-concordant-n-ratios, on the voxels of figs6-replication-discordant. Reproduced when
     both values are within tolerance under one reading of method I; partially reproduced when both
     exceed 1 but one is outside tolerance.
+- id: figs6-replication-small-cbf
+  statement: In the replication study discordant voxels again have smaller CBF changes than canonical
+    coupling would give.
+  source: Results, High prevalence of discordant voxels among positive and negative BOLD responses,
+    paragraph 5; Fig. S6b
+  quote: discordant voxels again showed smaller CBF responses than expected from canonical
+    neurovascular coupling
+  depends_on:
+  - figs6-replication-discordant
+  criterion: >-
+    No test is reported. As the CBF part of fig3d-discordant-small-cbf, on the voxels of
+    figs6-replication-discordant. Reproduced when for both BOLD signs the median CBF change, taken in
+    the direction of the BOLD change, is smaller in discordant than in concordant voxels; partially
+    reproduced when for one sign.
 - id: figs6-replication-pls
   statement: In the replication study the first latent variable of the PLS of CALC against CTRL is
     significant for CBF and not for CMRO2.
@@ -904,9 +969,10 @@ claims:
     n: 10 subjects
   criterion: >-
     Method C on the 10 replication subjects, with full CMRO2 (the replication notebook's PLS input).
-    Reproduced when CBF has P < 0.05 and CMRO2 has P >= 0.05; partially reproduced when CBF has
-    P < 0.05 and CMRO2 too. The CMRO2 value sits at the level, and permutation P values vary between
-    runs, so the seed and the spread over several seeds are to be given.
+    Reproduced when CBF has P < 0.05 and CMRO2 has P >= 0.05; partially reproduced when CBF has P <
+    0.05 and CMRO2 too. The CMRO2 value sits at the level, and permutation P values vary between
+    runs, so the seed and the spread over several seeds are to be given. The Methods give 3,000
+    permutations; the replication notebook runs 2,000, a variant.
 - id: figs7-davis-parameters
   statement: Measured in the 40 subjects, the Davis model's parameters are alpha 0.38 and M 11.2%.
   source: Results, High prevalence of discordant voxels among positive and negative BOLD responses,
@@ -953,6 +1019,19 @@ claims:
     normalised (replication notebook). Beta is not given for this figure in the text; the code
     uses 1.3, the value of Fig. 3a. The numbers are in the legend of Fig. S7. Reproduced when both
     shares are within tolerance; partially reproduced when one is.
+- id: fig3b-positive-voxels-above-unity
+  statement: Across cortical voxels those with positive BOLD changes cluster above the line of slope 1
+    in the plot of CBF change against CMRO2 change, as the Davis model predicts.
+  source: Results, High prevalence of discordant voxels among positive and negative BOLD responses,
+    paragraph 2; Fig. 3b
+  quote: positive ∆BOLD voxels cluster above the line with a slope of 1, indicating an n -ratio > 1
+  criterion: >-
+    CALC against CTRL, 40 subjects, all voxels of the group mask (legend of Fig. 3b), median over
+    subjects of the percent changes of BOLD, CBF and CMRO2 (semi), methods A, B, D and F. Above the
+    line means a CBF change larger than the CMRO2 change. The paper reports no share or test.
+    "Cluster" is read as more than half of the voxels with a positive median BOLD change, which is not
+    the paper's limit. Reproduced when more than half lie above the line; give the share, and that of
+    the voxels with negative BOLD changes.
 - id: figs8-control-masks
   statement: Discordant voxels remain with masks based on CBF, on CMRO2, or without highly vascular
     voxels, at 11 to 29% of positive and 68 to 78% of negative BOLD voxels.
@@ -966,10 +1045,13 @@ claims:
     Method H, CALC against CTRL, 40 subjects, semi CMRO2, in three other masks (legend of Fig. S8).
     (b) the PLS mask of CBF and (c) that of CMRO2, BSR beyond 2 in clusters of more than 30 voxels
     (Fig. 3 notebook); (d) the BOLD mask without voxels of high R2' and CBV, in the code those above
-    the median plus 2.5 median absolute deviations of the subject-median CTRL maps. The CMRO2 mask's version is not stated, so
-    full and semi are readings. The shares must lie within 9.9 to 31.9% for positive and 61.2 to 85.8% for
-    negative voxels, the ranges widened by 10% of each bound. Reproduced when all six shares are
-    inside; partially reproduced when those of two of the three masks are.
+    the median plus 2.5 median absolute deviations of the subject-median CTRL maps. In (b) and (c) a
+    voxel is positive or negative by the sign of its median BOLD change. The pie charts of Fig. S8
+    print, positive and negative, 11% and 68% for (b), 11% and 78% for (c) and 29% and 69% for (d);
+    show the shares beside them. The CMRO2 mask's version is not stated, so full and semi are
+    readings. The shares must lie within 9.9 to 31.9% for positive and 61.2 to 85.8% for negative
+    voxels, the ranges widened by 10% of each bound. Reproduced when all six shares are inside;
+    partially reproduced when those of two of the three masks are.
 - id: fig4a-voxel-classes
   statement: Of the voxels that respond with opposite BOLD signs in CALC and MEM, 48% are mixed
     (concordant in one task, discordant in the other), 35% concordant in both and 18% discordant in
@@ -1000,6 +1082,21 @@ claims:
     mixed, 1,410 concordant only and 723 discordant only voxels. Reproduced when the three shares are
     within tolerance under one reading; partially reproduced when mixed voxels are the largest and
     discordant only the smallest class. Give the counts.
+- id: fig4b-voxel-class-location
+  statement: Concordant only and mixed voxels lie primarily in regions of the default mode network,
+    and discordant only voxels in the medial part of the ventral attention network.
+  source: Fig. 4b(i) and legend
+  quote: ‘concordant only’ and ‘mixed’ voxels primarily cluster in regions of the DMN, and
+    ‘discordant only’ voxels occur in the medial part of the VAN
+  depends_on:
+  - fig4a-voxel-classes
+  criterion: >-
+    The paper shows slices and reports no count or test. Judged by the number of voxels of each class
+    of fig4a-voxel-classes in the seven Yeo networks, under the same readings. "Primarily" is read as
+    the largest share. Reproduced when the DMN holds the largest share of the concordant only and of
+    the mixed voxels, and the VAN that of the discordant only voxels; partially reproduced when this
+    holds for two of the three classes. "Medial" has no definition in the paper; show the voxels on
+    slices.
 - id: fig4b-concordant-only-canonical
   statement: Voxels concordant in both tasks have an n-ratio of about 2 whatever the BOLD sign or
     the task.
@@ -1051,13 +1148,15 @@ claims:
   - fig4a-voxel-classes
   criterion: >-
     Partly an absence claim. Over the mixed voxels, the median change per voxel over 30 subjects.
-    The legend of Fig. 4b names two-sided "independent t-tests" against zero, corrected for
-    multiple comparisons; the code runs one-sample t-tests over voxels for BOLD, CBF and CMRO2 of
-    each sign and corrects the six P values of a class by false discovery rate, level 0.05.
-    Reproduced when the positive response has an n-ratio above 1 with CBF and CMRO2 above zero, and
-    the CBF change of the negative response has a corrected P >= 0.05. Partially reproduced when the
-    first holds and the second does not. Give the size of the CBF change; neighbouring voxels are
-    not independent, so the test over voxels finds very small changes.
+    The legend of Fig. 4b names two-sided "independent t-tests" against zero, corrected for multiple
+    comparisons; the code runs one-sample t-tests over voxels for BOLD, CBF and CMRO2 of each sign
+    and corrects the six P values of a class by false discovery rate, level 0.05. As written, the
+    code enters the P value of the positive BOLD change twice and leaves out that of the positive
+    CMRO2 change; the correction over the six tests is followed. Reproduced when the positive
+    response has an n-ratio above 1 with CBF and CMRO2 above zero, and the CBF change of the
+    negative response has a corrected P >= 0.05. Partially reproduced when the first holds and the
+    second does not. Give the size of the CBF change; neighbouring voxels are not independent, so
+    the test over voxels finds very small changes.
 - id: fig4b-mixed-voxels-cmro2-rises
   statement: In mixed voxels CMRO2 rises significantly, and to a similar extent, both when BOLD
     rises and when it falls.
@@ -1384,12 +1483,14 @@ claims:
     unit: r
   criterion: >-
     Percent changes of CMRO2 (semi, from the code) and CBF, median over subjects per voxel, for CALC
-    against CTRL over 40 and MEM against CTRL over 30 subjects (legend), the voxels of both contrasts
-    joined, each with its class in its own contrast. The code uses the 30 subjects for both, a
-    variant. The code also drops voxels with baseline CMRO2 above 300, OEF above 1 or a value of
-    zero, which the text does not say; with and without this are readings. Pearson's r is named for
-    Fig. 5a and taken here too. Reproduced when both values are within tolerance under one reading;
-    partially reproduced when both are positive and the concordant one is the larger.
+    against CTRL over 40 and MEM against CTRL over 30 subjects (legend), the voxels of both
+    contrasts joined, each with its class in its own contrast. The code uses the 30 subjects for
+    both, a variant. The code also drops voxels with baseline CMRO2 above 300, OEF above 1 or a
+    value of zero, which the text does not say; with and without this are readings. As written, the
+    code applies it to the MEM voxels only and leaves the CALC voxels unfiltered, a third reading.
+    Pearson's r is named for Fig. 5a and taken here too. Reproduced when both values are within
+    tolerance under one reading; partially reproduced when both are positive and the concordant one
+    is the larger.
 - id: fig5d-cmro2-oef-correlation
   statement: Across voxels the changes of CMRO2 and OEF during tasks correlate positively in
     discordant (r = 0.60) and negatively in concordant voxels (r = -0.41).
@@ -1488,7 +1589,7 @@ claims:
     unit: percent of explained variance
   - quantity: share of OEF change
     value: 16
-    tolerance: 3
+    tolerance: 1.6
     unit: percent of explained variance
   - quantity: intercept
     value: 2.6
@@ -1506,9 +1607,10 @@ claims:
     Least squares over the concordant voxels of fig5d-cmro2-cbf-correlation, mean-centred
     predictors, with its readings; shares from the relative importance of pingouin's
     linear_regression, as in the code (the text names no method). The printed shares add up to 103%,
-    so one is a misprint or they are not exclusive; the share of OEF has a tolerance of 3, which
-    takes in the 13% that would complete the 87%. Reproduced when all values are within tolerance
-    under one reading; partially reproduced when CBF has more than half of the explained variance.
+    and the output stored in the older notebook (F_Fig4), which has the same F, R squared and
+    coefficients, gives 84.1% for CBF and 15.9% for OEF. The 87% is thus probably a misprint of 84%;
+    84.1% is inside its tolerance. Reproduced when all values are within tolerance under one
+    reading; partially reproduced when CBF has more than half of the explained variance.
 - id: fig5-task-regression-discordant
   statement: In discordant voxels the change of CMRO2 during tasks is driven first by OEF (58% of the
     explained variance) and second by CBF (42%).
@@ -1559,3 +1661,51 @@ claims:
     As fig5-task-regression-concordant, over discordant voxels, with the same readings. Reproduced
     when all values are within tolerance under one reading; partially reproduced when OEF has the
     larger share of the explained variance.
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the supplement with its figure panels, and the code at the commit named
+    above. The main figures were not at hand as images. The one value the checker does not find,
+    p = 0.03 in figs6-replication-pls, is in the legend of Fig. S6, printed ".03".
+  - Opening comment, method D, the average CBV change was applied to all subjects; the Methods and the
+    code apply it to the 30 with one contrast scan, and the 10 use their own CALC CBV.
+  - Opening comment, method G, the native-space notebook's order for the BOLD change (median over voxels
+    first) differs from method B and was not named; added as a reading.
+  - Opening comment, the text and code notes now say which figures and stored outputs were seen.
+  - fig5-task-regression-concordant, the tolerance of 3 on the OEF share rested on a guess that 16% was
+    the misprint; the stored output gives 15.9% and 84.1%, so it is 10% again and the 87% is the doubtful
+    number.
+  - figs5-semiquantitative-calc-negative, Fig. S1 prints -0.02% and -0.59% for the GLM mask, which are the
+    0% and -0.6% of this legend; the mask readings now cover both full values.
+  - figs3a-cbf-peak-range, the n-ratios were averaged by the median only; the code uses the mean. Both
+    are readings. The panel agrees with the range in the text.
+  - figs2c-calc-rest-positive, the sentence quoted also covers T2* and the negative masks; added to the
+    statement and the comparison.
+  - figs2f-mem-positive-in-dmn, the 54% printed in Fig. S2f was missing; added as an expected value.
+  - figs8-control-masks, the six shares printed in Fig. S8 and the sign rule outside the BOLD mask were
+    missing; added.
+  - fig2b-calc-negative-near-zero and figs1-glm-masks-confirm, the near-zero sizes printed in Fig. S1
+    were missing; added for the report.
+  - figs3e-cbf-stable-6min, the legend says 40 subjects and the panel 30; both are readings.
+  - fig5d-cmro2-cbf-correlation, the code's outlier filter reaches the MEM voxels only; added as a
+    reading, which the other claims on Fig. 5d and the task regressions take over.
+  - fig4b-mixed-voxels-cbf, the code's list of six P values holds one twice and lacks another; noted.
+  - figs6-replication-pls, the replication notebook runs 2,000 permutations; noted as a variant.
+  - fig2c-native-calc-negative-none, the level 0.05 is also the code's; cited.
+  - fig2d-auditory-clusters-opposed, the code has a further pair of labels that could be taken for
+    SMN 1 and SMN 2; the choice is now explained.
+  - fig3c-discordant-share-dmn and figs2g-mem-negative-none, a differing sentence of the abstract and a
+    starred T2* change in Fig. S2g are noted.
+  - figs2-pls-other-contrasts, fig3b-positive-voxels-above-unity, figs6-replication-small-cbf and
+    fig4b-voxel-class-location, new claims for findings that had none.
+  - Not settled, fig2d-cluster-counts, clusters were fused by eye, so the counts can be matched only by
+    the code's list or by a rule that is not the paper's.
+  - Not settled, figs3b-negative-cbf-pattern-pet and figs3c-oef-homogeneity-pet, the paper compares by
+    eye with reprinted figures, so any test rests on an assumption.
+  - Not settled, the limits for "equally", "similar", "stable" and "cluster" are not in the paper; the
+    criteria say so where they set one.
+  - Not settled, figs2f-mem-positive-in-dmn, the legend of Fig. S2 puts MEM-negative voxels primarily in
+    the VAN, while the pie chart gives the DAN 42% and the VAN 11%; no claim is made of it.
