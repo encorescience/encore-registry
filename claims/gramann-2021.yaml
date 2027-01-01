@@ -74,8 +74,12 @@
 # M5 ERSP (Methods, ERSP and ERSP group-level analysis; Results, Event-related spectral dynamics;
 #    Supplement, Methods III). Epochs of 13 s from 1 s before sphere onset. newtimef, 3 to 100 Hz log
 #    spaced, 3 cycles at the lowest frequency, factor 0.5. Linear time-warp to sphere onset, movement
-#    onset and movement offset. Epochs out when yaw moves more than 5 degrees before movement onset or the
-#    first marker is an offset, then the worst 10% by weighted ranks (Mahalanobis 3, SD 1, mean 1). Each
+#    onset and movement offset. Two epoch sets (Supplement, Methods III). Baseline set, epochs out when
+#    yaw exceeds 5 degrees in the pre-stimulus and/or pre-movement interval (127.5 physR, 131.9 joyR per
+#    participant). ERSP set, epochs out when yaw exceeds 5 degrees before movement onset and/or the first
+#    marker is an offset, then the worst 10% by weighted ranks (Mahalanobis 3, SD 1, mean 1) (104.4 and
+#    125.0). The baseline mean is taken over the baseline set, the main reading; BP does so only for its
+#    grand average and uses the ERSP set for the baseline of each condition, which is the variant. Each
 #    trial divided by its mean activity per frequency (BP), averaged per IC, divided by the mean of the 200
 #    ms before sphere onset, averaged over ICs, then participants, then 10 x log10. Tests over
 #    participants, against the baseline and between conditions, by permutation (2000) with FDR at 0.01.
@@ -93,6 +97,8 @@
 #    Decision rule. The paper reads its contours by eye and gives no numbers. Set here: a
 #    "desynchronization" or "synchronization" in a band and window is present when the group mean ERSP
 #    over it has that sign and it holds FDR-significant bins of that sign. The share of such bins is reported.
+#    Participants (Methods, Cluster cleaning with IClabel). RSC 15, parietal 14, occipital 15, eye 14, neck
+#    16. The FDR level of 0.01 marks bins and is a threshold, so the claims record no p-value for it.
 # M6 Velocity binning and RSA (Supplement, Methods IV; Methods, EEG activity associated with varying head
 #    movement velocity). Hilbert envelope of each IC in 9 bands (4-6.5, 7-9.5, 10-12.5, 13-15.5, 16-18.5,
 #    19-21.5, 22-24.5, 25-27.5, 28-30.5 Hz; fourth-order Butterworth). EEG shifted back 100 ms. Movement
@@ -103,9 +109,12 @@
 #    RDM of 180 x 180 Mahalanobis distances, rank transformed and scaled to 0 to 1 (RT,
 #    rankTransform_equalsStayEqual). With one value per entry this is the rank of the absolute difference.
 #    Noise estimate, the mean RDM of 1000 shuffles of the 180 values. Test I, each field over participants
-#    against 0, right-tailed t-test, FDR 0.0001. Test II, the field's mean above its noise estimate,
+#    against 0, right-tailed t-test, FDR 0.0001 (the supplement cites Benjamini and
+#    Yekutieli 2001 for it). Test II, the field's mean above its noise estimate,
 #    right-tailed, 10,000 permutations, p = 0.05, uncorrected; Figure 2D shows this one. Percentages are of
-#    4005 fields within a condition and 8100 between conditions. Open: what test II permutes, (a) the sign
+#    4005 fields within a condition and 8100 between conditions. The paper's percentages for test I (physR,
+#    joyR, between) are neck 92, 28, 94; eye 51, 68, 82; RSC 52, 62, 65; parietal 33, 44, 67; occipital 39,
+#    72, 80. Open: what test II permutes, (a) the sign
 #    of each participant's observed minus shuffled difference (paired) or (b) the labels of the pooled
 #    values of both (unpaired). Run both. Open also: "largest mean value" per IC or per cluster; per IC
 #    is taken, since the supplement repeats the procedure for each IC.
@@ -124,8 +133,14 @@
 # Results on the RSC band modulated by velocity in physR. (3) Results on whether physR shows an initial
 # theta synchronization in parietal cortex. (4) The neck cluster is right-sided throughout, except once
 # in Supplement, Methods IV ("left-sided"). (5) The RSC centroid printed in Figure 1 is 11.7 units from the
-# ROI by its rounded coordinates, and the Methods say 10.2. (6) The 1566 and 1880 ERSP epochs equal the
-# printed means over 15 participants, so they are those of a cluster of 15 and not of all 19.
+# ROI by its rounded coordinates, and the Methods say 10.2. (6) The 1566 and 1880 ERSP epochs are
+# the printed means (104.4 and 125.0) times about 15 participants, so they are those of a cluster of 15
+# and not of all 19. (7) Discussion, paragraph 3, sees no impact of velocity on occipital amplitudes in
+# physR; Results say amplitudes fall in all three brain clusters in both conditions. (8) The Abstract
+# gives wide-band synchronization in physR to occipital cortex too; Results give it only theta
+# desynchronization with alpha and gamma bursts. (9) The Methods define the cluster spread about the
+# cluster centroid, but the RSC result says spread and distance are both "with regards to the ROI
+# coordinates". (10) "2 x 8" filler trials would leave 124 of 140 trials, fewer than the 131 analysed.
 schema_version: 2
 paper: doi:10.1038/s41598-021-97749-8
 claims:
@@ -544,7 +559,9 @@ claims:
   criterion: Judged on the expected values. Cluster as M4. The centroid is compared with the one in
     the legend of Figure 1E. It should lie within 17.2 units of it, the square root of the RSC spread
     of 296 (the average squared distance of a component from its centroid), the only measure of spread
-    the paper gives; 10% of a coordinate near zero means nothing. Reproduced when the five values are
+    the paper gives; 10% of a coordinate near zero means nothing. The spread is open, (a) about the
+    cluster centroid, as the Methods define it and BP computes it, or (b) about the ROI, as the sentence
+    quoted goes on to say. Reproduced when, under one reading of the spread, the five values are
     within tolerance and the centroid is as close as stated. Partially reproduced when the centroid
     is and at least 14 participants (70%) contribute. Under reading (b) of M4 the outcome rests on that
     substitution.
@@ -583,8 +600,9 @@ claims:
   criterion: Judged on the expected values. Cluster as M4. The centroid is compared with the one in
     the legend of Figure 1E. It should lie within 17.2 units of it, the square root of the RSC spread
     of 296 (the average squared distance of a component from its centroid), the only measure of spread
-    the paper gives; 10% of a coordinate near zero means nothing. Reproduced when this holds for both
-    clusters, partially reproduced when both centroids are as close as stated with at least 14 participants
+    the paper gives; 10% of a coordinate near zero means nothing. Reproduced when the
+    expected values are within tolerance and both centroids are as close as stated,
+    partially reproduced when both centroids are as close as stated with at least 14 participants
     each.
 - id: fig1e-eye-neck-clusters
   statement: The same solution holds an eye movement cluster (Talairach 4, 46, -28; 26 components of
@@ -619,8 +637,9 @@ claims:
   criterion: Judged on the expected values. Cluster as M4. The centroid is compared with the one in
     the legend of Figure 1E. It should lie within 17.2 units of it, the square root of the RSC spread
     of 296 (the average squared distance of a component from its centroid), the only measure of spread
-    the paper gives; 10% of a coordinate near zero means nothing. Reproduced when this holds for both
-    clusters, partially reproduced when both centroids are as close as stated with at least 14 participants
+    the paper gives; 10% of a coordinate near zero means nothing. Reproduced when the
+    expected values are within tolerance and both centroids are as close as stated,
+    partially reproduced when both centroids are as close as stated with at least 14 participants
     each.
 - id: supp-velocity-bins
   statement: The outward rotation lasts 3.9 s on average (3.8 s in physR, 4 s in joyR), and its velocity
@@ -781,7 +800,9 @@ claims:
   criterion: Amplitudes as M6. The paper gives no test for this. Reproduced when Spearman rho between
     velocity bin and group mean amplitude is negative in more than half of the nine bands in each of
     the six combinations of cluster and condition. Partially reproduced for three to five combinations.
-    The number of bands is reported for each.
+    The number of bands is reported for each. Discussion, paragraph 3, says instead that velocity has
+    no impact on occipital amplitudes in physR; the Results are followed and that combination is shown
+    apart.
 - id: fig2-joyr-broad-distance
   statement: In joyR the distance grows with velocity in broad ranges of about 4 to 21.5 Hz, in theta
     and alpha in all three brain clusters and in beta in RSC and occipital cortex.
@@ -902,46 +923,35 @@ claims:
     but have the same order as the paper's.
 - id: fig3-neck-ersp
   statement: Neck muscle activity desynchronizes over the whole frequency range during the joyR outward
-    rotation, most in theta and alpha, and synchronizes up to 10 Hz during physR.
+    rotation, most in theta and alpha, and synchronizes up to 10 Hz during physR, with shorter
+    bursts of synchronization at higher frequencies.
   source: Results, Event-related spectral dynamics differ between physical and visual flow only rotation,
     paragraph 2; Figure 3B, row 1
   quote: For the clusters representing neck muscle activity (Fig. 3 B, 1st row), significant desynchronizations
     in the entire frequency range, most pronounced for the theta and alpha bands, were visible in the
     joyR condition while in the physR condition significant and long-lasting synchronizations up to
-    10 Hz
-  statistics:
-  - about: ERSP against baseline, within each condition
-    test: permutation test, 2000 permutations
-    p: 0.01
-    p_relation: <
-    corrected: FDR
-    n: 16 participants
+    10 Hz with additional shorter bursts of synchronization in higher frequency bands were observed
   depends_on:
   - fig1e-eye-neck-clusters
   criterion: ERSP and decision rule as M5. Reproduced when joyR shows desynchronization in theta, alpha
     and 13 to 60 Hz, lower in theta and alpha than above 13 Hz, and physR shows synchronization in 3
-    to 10 Hz. Partially reproduced when one condition holds.
+    to 10 Hz. Partially reproduced when one condition holds. Significant positive bins above 10 Hz in
+    physR are reported.
 - id: fig3-eye-ersp
   statement: Eye movement activity desynchronizes over the whole frequency range during joyR, and synchronizes
-    in alpha and high beta during physR.
+    in alpha and higher beta during physR, without a clear modulation in the lower bands.
   source: Results, Event-related spectral dynamics differ between physical and visual flow only rotation,
     paragraph 2; Figure 3B, row 2
   quote: the time-warped ERSPs revealed pronounced desynchronizations in the entire frequency range
     during joystick rotations while no clear modulation in the lower frequency bands but significant
     synchronization in the alpha and higher beta bands were observed for the physical outward rotation
-  statistics:
-  - about: ERSP against baseline, within each condition
-    test: permutation test, 2000 permutations
-    p: 0.01
-    p_relation: <
-    corrected: FDR
-    n: 14 participants
   depends_on:
   - fig1e-eye-neck-clusters
   criterion: ERSP and decision rule as M5. "Higher beta" has no edges in the paper; 22 to 30.5 Hz, the
     top three bands of M6, is taken, and 20 to 30 Hz is shown. Reproduced when joyR shows desynchronization
     in theta, alpha and 13 to 60 Hz, and physR shows synchronization in alpha and higher beta. Partially
-    reproduced when one condition holds. The theta result in physR is reported.
+    reproduced when one condition holds. The theta result in physR is reported
+    and does not decide, since "no clear modulation" has no measure in the paper.
 - id: fig3-rsc-difference
   statement: In RSC spectral power differs between physR and joyR over 3 to 60 Hz, with the largest
     relative increases for physR in theta (4 to 7 Hz) and in alpha and beta (8 to 30 Hz).
@@ -951,13 +961,6 @@ claims:
     wide frequency range from 3 to 60 Hz. The largest differences in terms of power increases in the
     RSC were observed in the 4–7 Hz theta range, as well as in the alpha and beta frequency ranges (8–30
     Hz)
-  statistics:
-  - about: joyR minus physR
-    test: permutation test, 2000 permutations
-    p: 0.01
-    p_relation: <
-    corrected: FDR
-    n: 15 participants
   depends_on:
   - fig1e-rsc-cluster
   criterion: ERSP and difference test as M5, in the outward rotation. Reproduced when physR exceeds
@@ -965,18 +968,25 @@ claims:
     between 30 and 60 Hz, and the mean difference in each of the first two ranges is larger than that
     in 30 to 60 Hz. Partially reproduced when physR exceeds joyR with significant bins in one of the
     first two ranges.
+- id: fig3-parietal-occipital-difference
+  statement: The ERSPs of the parietal and occipital clusters also differ between joyR and physR during
+    the outward rotation.
+  source: Results, Event-related spectral dynamics differ between physical and visual flow only rotation,
+    paragraph 3; Figure 3B, rows 4 and 5, lower panels
+  quote: Pronounced differences in time-warped ERSPs between joystick and physical rotation conditions
+    were also visible for all brain clusters
+  depends_on:
+  - fig1e-parietal-occipital-clusters
+  criterion: ERSP and difference test as M5 (joyR minus physR), in the outward rotation. The text gives
+    no band or sign for these two clusters; both are read from the lower panels of Figure 3B, where
+    joyR is below physR, most from about 9 to 30 Hz. Reproduced when in each cluster the mean difference
+    in 8 to 30 Hz is negative and that range holds FDR-significant negative bins. Partially reproduced
+    when one cluster does. Theta and 30 to 60 Hz are reported.
 - id: fig3-rsc-physr-synchronization
   statement: During physical rotation RSC shows wide-band synchronization.
-  source: Abstract; Figure 3B, row 3; Results, Event-related spectral dynamics, paragraph 3
+  source: Abstract; Discussion, paragraph 5; Figure 3B, row 3
   quote: During physical rotation, varying rotation velocities were accompanied by pronounced wide frequency
     band synchronization in RSC, the parietal and occipital cortices
-  statistics:
-  - about: physR ERSP against baseline
-    test: permutation test, 2000 permutations
-    p: 0.01
-    p_relation: <
-    corrected: FDR
-    n: 15 participants
   depends_on:
   - fig1e-rsc-cluster
   criterion: ERSP and decision rule as M5, physR. Only RSC is judged here; the other two clusters have
@@ -985,20 +995,13 @@ claims:
     and beta as the main bands; each band is reported.
 - id: fig3-parietal-joyr
   statement: In parietal cortex joyR gives an initial theta synchronization after sphere onset, then
-    a desynchronization that starts below 9 Hz and later extends to beta and gamma.
+    a desynchronization that starts at frequencies up to 9 Hz and later extends to beta and gamma.
   source: Results, Event-related spectral dynamics differ between physical and visual flow only rotation,
     paragraph 3; Figure 3B, row 4
   quote: In parietal cortex, both movement conditions led to an initial synchronization in the theta
     band with onset of the sphere. In the joyR condition, this was followed by an early desynchronization
     of frequencies up to 9 Hz that later extended to higher frequencies including the beta and gamma
     band
-  statistics:
-  - about: joyR ERSP against baseline
-    test: permutation test, 2000 permutations
-    p: 0.01
-    p_relation: <
-    corrected: FDR
-    n: 14 participants
   depends_on:
   - fig1e-parietal-occipital-clusters
   criterion: ERSP and decision rule as M5, joyR. The initial window is sphere onset to movement onset.
@@ -1011,22 +1014,17 @@ claims:
     to alpha and beta, without the wide-band desynchronization of joyR.
   source: Results, Event-related spectral dynamics differ between physical and visual flow only rotation,
     paragraph 3; Figure 3B, row 4
-  quote: For physical outward rotations, an initial burst of synchronization shifted from the theta
+  quote: No such initial synchronization or later wide-band desynchronization was observed for physical
+    rotations ... For physical outward rotations, an initial burst of synchronization shifted from the theta
     and alpha band to the alpha and beta bands
-  statistics:
-  - about: physR ERSP against baseline
-    test: permutation test, 2000 permutations
-    p: 0.01
-    p_relation: <
-    corrected: FDR
-    n: 14 participants
   depends_on:
   - fig1e-parietal-occipital-clusters
   criterion: ERSP and decision rule as M5, physR. Reproduced when theta and alpha synchronize between
     sphere onset and movement onset, and alpha and beta (13 to 30 Hz) synchronize during the outward
     rotation. Partially reproduced when only the second holds. An earlier sentence of the paragraph
     denies an initial synchronization in physR for both posterior clusters; the sentence quoted here
-    is the specific one and is followed.
+    is the specific one and is followed. Synchronization in alpha and beta in the same window excludes
+    the wide-band desynchronization, so that part needs no test of its own.
 - id: fig3-occipital-joyr
   statement: In occipital cortex joyR gives an early theta synchronization, then desynchronization over
     the whole frequency range during the outward rotation.
@@ -1036,13 +1034,6 @@ claims:
     a short burst of low frequency synchronization after onset of the sphere ... For the occipital cluster,
     a similar pattern of early synchronization in the theta range followed by desynchronization during
     outward rotation like in the parietal cluster was visible
-  statistics:
-  - about: joyR ERSP against baseline
-    test: permutation test, 2000 permutations
-    p: 0.01
-    p_relation: <
-    corrected: FDR
-    n: 15 participants
   depends_on:
   - fig1e-parietal-occipital-clusters
   criterion: ERSP and decision rule as M5, joyR. Reproduced when theta synchronizes between sphere onset
@@ -1056,13 +1047,6 @@ claims:
   quote: For the physical outward rotation, in contrast only the theta range demonstrated significant
     desynchronizations approximately during the apex of the outward rotations accompanied by shorter
     initial bursts of alpha and longer lasting bursts of gamma synchronization
-  statistics:
-  - about: physR ERSP against baseline
-    test: permutation test, 2000 permutations
-    p: 0.01
-    p_relation: <
-    corrected: FDR
-    n: 15 participants
   depends_on:
   - fig1e-parietal-occipital-clusters
   criterion: ERSP as M5, physR. Gamma is 30 to 60 Hz. The time of the apex has no definition in the
@@ -1076,13 +1060,6 @@ claims:
   quote: ERSPs over the entire time course of the outward rotation in the joyR condition displayed pronounced
     desynchronization of alpha oscillations in the occipital and parietal areas and, to a lesser degree,
     also in the RSC
-  statistics:
-  - about: joyR ERSP against baseline
-    test: permutation test, 2000 permutations
-    p: 0.01
-    p_relation: <
-    corrected: FDR
-    n: 15 (RSC, occipital) and 14 (parietal) participants
   depends_on:
   - fig1e-rsc-cluster
   - fig1e-parietal-occipital-clusters
@@ -1102,3 +1079,49 @@ claims:
     plane, physR against baseline). Reproduced when no cluster has a significant negative bin in 8 to
     12 Hz during the outward rotation; the 7 to 12.5 Hz result is shown as a variant. The mean alpha
     ERSP of each cluster is reported.
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the supplement PDF (its text and the images of Supplement Figures 1 and
+    2A), Figures 1 to 3 on the publisher's site, and the two toolboxes at the commits named. The quote
+    checker needs the supplement's text next to the main text; with it, every quote is found.
+  - Opening comment, M5, the baseline and the ERSP use different epoch sets (Supplement, Methods III), and
+    the file gave one; both are now described, with the toolbox's choice as a variant.
+  - Opening comment, M5, participants per cluster added from the Methods, since the statistics entries that
+    held them are gone.
+  - Opening comment, M6, the supplement's FDR citation (Benjamini and Yekutieli) and its percentages for
+    test I added; the criteria ask for test I to be reported and gave nothing to compare it with.
+  - Opening comment, places where the paper disagrees with itself, four added (occipital amplitudes in
+    physR, occipital synchronization in the Abstract, what the cluster spread is measured from, the number
+    of filler trials), and "equal" corrected for the epoch sums, since 15 times 125.0 is 1875 and not 1880.
+  - All fig3 claims that had statistics, the entry p < 0.01 removed; 0.01 is the FDR level that marks
+    time-frequency bins (Methods, ERSP group-level analysis), a threshold and not a reported result.
+  - fig1e-rsc-cluster, the spread is open, about the centroid (Methods) or about the ROI (the results
+    sentence); both readings named.
+  - fig1e-parietal-occipital-clusters and fig1e-eye-neck-clusters, "when this holds" could be read as the
+    centroids alone; the rule now names the expected values and the centroids.
+  - fig2-brain-amplitude-falls, the Discussion contradicts the Results for occipital cortex in physR; named.
+  - fig3-neck-ersp, the statement and quote left out the shorter bursts at higher frequencies in physR;
+    added, and reported.
+  - fig3-eye-ersp, the statement left out that physR has no clear modulation in the lower bands; added, and
+    the criterion says why it does not decide.
+  - fig3-rsc-physr-synchronization, the source named a Results paragraph that does not state it; replaced
+    by Discussion, paragraph 5, which gives broad-band increases.
+  - fig3-parietal-joyr, "below 9 Hz" corrected to "up to 9 Hz".
+  - fig3-parietal-physr, the quote did not hold the absence of wide-band desynchronization that the
+    statement gives; the sentence is added, and the criterion says how that part is covered.
+  - fig3-parietal-occipital-difference, new claim; the Results state pronounced differences between the
+    conditions in all brain clusters and only RSC had a claim.
+  - Not settled, tolerances, the protocol prefers the paper's stated spread; the file uses 10% because the
+    printed SDs are between participants, but uses the printed spread for the velocity bin edges. Each
+    choice has its reason in the file and was left.
+  - Not settled, velocity grading (M6) and the decision rule for the ERSPs (M5), the paper judges both by eye.
+    The rules are set in the file and say so; outcomes that rest on them rest on an assumption.
+  - Not settled, M4, the channels and segments removed by hand, the AMICA settings and the way the four
+    other clusters were picked are not in the paper, so every cluster claim rests on a substitution
+    unless the authors' decomposition is available.
+  - Not settled, supp-relative-joyr-larger, the supplement's text and its Figure 1 name opposite cells;
+    both stay as readings.
