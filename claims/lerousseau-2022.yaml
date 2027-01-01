@@ -11,7 +11,8 @@
 # main Figures 2 to 4 were read from their legends only; the authors' replies in the Peer Review
 # File show Figure 3A and the bar plots of Figure 4B. "Peer Review File" below cites those replies.
 # Not in the supplement: Supplementary Table 3, which the Results cite for individual values of the
-# clusters. No claim rests on it.
+# clusters, and the source data file that the Data availability statement says comes with the paper.
+# No claim rests on either.
 #
 # CODE. The paper says its custom codes are deposited in the OpenNeuro dataset itself (Data
 # availability) and names no other repository. They are among the dataset's files, which a reader
@@ -63,8 +64,9 @@
 # T cm^-2). Sensors mapped to 102 virtual magnetometers with EvokedArray.as_type. Epochs averaged
 # per participant, task (or localizer) and sequence.
 # Open. Whether a baseline was subtracted (B1 none, as none is described, the reading the text best
-# supports; B2 -200 to 0 ms). The gradiometer unit (9e-9 T/m, MNE's own unit, is the reading that
-# makes a usable limit; T/cm as printed would reject nothing). The number and choice of ICA
+# supports; B2 -200 to 0 ms). The gradiometer unit (as printed, T cm^-2, it is not the unit of a
+# gradiometer; 9e-9 T/m, MNE's own unit, is the stricter reading and 9e-9 T/cm a hundred times
+# laxer). The number and choice of ICA
 # components (a standard automatic choice from EOG and ECG). If the files are already Maxwell
 # filtered, that step is not repeated.
 #
@@ -80,8 +82,9 @@
 # of t; 10,000 permutations, two-tailed, corrected. The Methods report clusters with corrected
 # p <= 0.01, the legends give p < 0.05. The Methods' threshold is used and 0.05 is a variant.
 # Open. Permutation: (P1) sign flips of the 78 paired differences, the form that fits the "pairwise"
-# test and its 77 degrees of freedom; (P2) task labels shuffled over single trials before averaging,
-# the words of the Methods. Sensor neighbours: "covariance matrix" is not explained; MNE's
+# test, its 77 degrees of freedom and the "one sample" t-test of the Figure 3A legend; (P2) task
+# labels shuffled over single trials before averaging, the words of the Methods. Both are run.
+# Sensor neighbours: "covariance matrix" is not explained; MNE's
 # magnetometer adjacency is a standard choice. Time range: the whole epoch, as Supplementary Figure
 # 4 speaks of "the end of the considered epochs".
 #
@@ -107,13 +110,19 @@
 #        activity", Figure 4A legend).
 #   (R5) Time span: 0 to 1000 ms (best supported, since the split analysis calls 0 to 500 and 500 to
 #        1000 ms its "two halves"), or the whole epoch.
-#   (R6) Test: over the 78 folds (best supported, as 2.6 is the threshold given for 77 degrees of
-#        freedom), or over 13 participant means.
+#   (R6) Test: over the 78 folds (2.6 is the threshold given elsewhere for 77 degrees of freedom), or
+#        over 13 participant means (the Methods say the scores "were averaged across all folds and
+#        tested against 0", and the dots and error bars of Figure 4B are participants). The Methods
+#        sentence cannot be followed as written, since one average leaves nothing to test.
 #   (R7) The single rho reported: mean over the sensors of the significant cluster, mean over all
-#        102 sensors, or the best sensor. The paper does not say.
+#        102 sensors, or the best sensor. The paper does not say. The bars of Figure 4B, as shown in
+#        the Peer Review File (reply to Reviewer 2, point 3), do not all agree with the values in the
+#        text. Read by eye, MCD_A is near 0.26 in auditory, 0.23 in CJ and 0.26 in TOJ blocks (text
+#        0.15, 0.14, 0.13) and MCD_V near 0.14 in visual blocks (text 0.11); the other bars are within
+#        about 0.02 of the text. The text's values are the targets, and the notes report the bars.
 #   (R8) Scaling of MCD signals before the ridge: none, or z-scored per unit.
 # The full grid is not asked for. The best supported readings are the base, and each other reading is
-# varied alone from it. In R1, R2, R7 and R8 no reading is best supported, and the author states the
+# varied alone from it. In R1, R2, R6, R7 and R8 no reading is best supported, and the author states the
 # base as an assumption.
 # Reported correlations have no printed spread, so their tolerance is 10%.
 #
@@ -250,13 +259,13 @@ claims:
     unit: ms
   criterion: Methods, model fitting. The three time constants are fitted on both tasks together, with an intercept
     and a slope for each task, by maximum likelihood of the responses, using a particle swarm search followed
-    by a simplex search (fminsearch), repeated 10 times with the best fit kept. The Methods count 7 parameters
-    and call the regression parameters both task dependent and task independent; 3 plus 2 per task gives
-    7 and is used. The link is open, (a) logistic, (b) cumulative Gaussian, as both are named. Whether each
+    by a simplex search (fminsearch), repeated 10 times with the best fit kept. The Methods count 7 parameters,
+    2 of them for each task, yet call the regression parameters task independent, while the Results call them
+    task dependent; 3 plus 2 per task gives 7 and is used. The link is open, (a) logistic, (b) cumulative Gaussian, as both are named. Whether each
     participant is fitted alone or within a joint mixed model is open; fitting each alone is the base, as Table
     1 has a value for each. Search bounds are not given and are stated by the author. Reproduced when
     tau_V > tau_A in all 13 and the three means are within tolerance under one link. Partially reproduced when
-    tau_V > tau_A in at least 10 of 13 but a mean is outside tolerance.
+    tau_V > tau_A in at least 10 of 13 (a share chosen by the reader) but not all of the above is met.
 - id: suppfig2-rt-faster-causality
   statement: Although the stimuli are the same, reaction times are shorter in causality judgment blocks than
     in temporal order judgment blocks.
@@ -526,7 +535,9 @@ claims:
     With the Destrieux atlas (Desikan-Killiany as a variant), a region counts as found when it holds vertices
     among the top 5% of the group map. Reproduced when all four regions (right pSTS, right SMG, left
     and right SPG) are found, partially when two or three are. The outcome rests on that assumption, and the
-    result at the top 1% and 10% is shown.
+    result at the top 1% and 10% is shown. The Discussion (paragraph 1) lists other regions for the same figure
+    (posterior superior temporal sulcus, superior temporal gyrus and left superior parietal gyrus); the Results
+    and the legend agree with each other and are followed.
   depends_on:
   - fig3a-task-cluster
 - id: suppfig4-late-cluster
@@ -830,7 +841,7 @@ claims:
     both halves, in CJ and in TOJ blocks. Whether the fit is made anew in each half (base, as the analysis
     is replicated) or only scored there is open. Reproduced when MCD_CORR, the unit the argument is about,
     and MCD_V are significant in both halves in both tasks, as the figure shows. Partially reproduced when
-    MCD_CORR is significant in both halves in one task only. The other units are reported and do not decide,
+    MCD_CORR is significant in both halves in one task only, or in both tasks while MCD_V is not. The other units are reported and do not decide,
     because the paper's own figure and the Peer Review File show them changing (MCD_A absent in the late half
     of CJ, MCD_LAG present in CJ and absent in the late half of TOJ).
   depends_on:
@@ -862,20 +873,57 @@ claims:
     of repetitions per participant above the red line (which corresponds to a total of 10,500 trials) would
     be sufficient to show an effect"), a PDF outside the text the quote checker reads. The main text only
     says that a sensitivity analysis is available.
-  statistics:
-  - test: one sample two-sided t-test on the average in the cluster
-    p: 0.05
-    p_relation: "<"
-    corrected: for multiple comparisons (method not named)
   criterion: Supplementary Figure 9 legend and Peer Review File (Reviewer 2, point 3). For 4 to 13 participants
     and 30 to 150 repetitions of each sequence in steps of 15 (both tasks together, 150 being the full data),
     draw participants and trials at random, compute the average t of the task contrast in the cluster of fig3a-task-cluster,
     repeat 100 times and average. Reproduced when every combination above the line in the figure (from
     13 participants with about 65 repetitions to 7 with 150) has an average t with two-sided p < 0.05. Partially
     reproduced when at least 80% of them have, a share chosen by the reader. Open. The degrees of freedom
-    (6 per participant minus 1, base, as in the cluster test) and the correction (none, base, as the cluster is
-    already chosen). The cluster is defined on the full data, so the analysis is circular, and the notes say so.
+    (6 per participant minus 1, base, as in the cluster test) and the correction (the legend says corrected for multiple comparisons
+    and names no method; none, base, as the cluster is already chosen). The cluster is defined on the full data, so the analysis is circular, and the notes say so.
     In the figure one combination above the line (9 participants, about 135 repetitions) seems to carry no
     mark of significance.
   depends_on:
   - fig3a-task-cluster
+checks:
+- date: 2026-12-31
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the Supplementary Information with its figures, the Peer Review File and the
+    Reporting Summary. The reading of Supplementary Table 1 (upper row sound) and the colours of the sequences
+    were recomputed from equations 1 to 7 and Table 1 and hold.
+  - Opening comment, TEXT READ. Added the source data file, which the Data availability statement names and
+    which was not supplied.
+  - Opening comment, PREPROCESSING. Removed the statements that one gradiometer unit makes a usable limit and
+    the other would reject nothing. The paper does not say so, and it is a prediction about the data.
+  - Opening comment, CLUSTER TEST. Added the "one sample" t-test of the Figure 3A legend as support for sign
+    flips, and said that both permutation schemes are run.
+  - Opening comment, TRF, R6. The test over 78 folds was called best supported without the Methods sentence
+    that points the other way (scores "averaged across all folds and tested against 0") or the participant
+    dots of Figure 4B. Both are now cited and neither reading is called best supported.
+  - Opening comment, TRF, R7. Added that the MCD_A bars of Figure 4B in the Peer Review File are well above
+    the values printed in the text. The targets are unchanged.
+  - table1-time-constants, criterion. "Task dependent" is in the Results, not the Methods; corrected. The
+    partial rule left out the case of 10 to 12 participants with all means in tolerance, and its share is now
+    marked as the reader's.
+  - fig3d-cluster-sources, criterion. Added that the Discussion names other regions for the same figure.
+  - suppfig7-stable-across-halves, criterion. The partial rule did not cover MCD_CORR holding in both tasks
+    without MCD_V; added.
+  - suppfig9-sensitivity, statistics. Removed, as p < 0.05 there is the threshold that marks combinations in
+    the figure, not a result. The correction named in the legend is now in the criterion.
+  - Not settled, all TRF claims. Lags, ridge penalty, unit of the test and the sensors behind each printed rho
+    are not in the paper. The deposited code, which a reader does not open, may fix them.
+  - Not settled, fig4b-audio-localizer-mcda, fig4b-causality-mcda and fig4b-order-mcda. Why the bars of Figure 4B
+    differ from the text. The final Figure 4 was not available to check.
+  - Not settled, fig3a-task-cluster and suppfig4-late-cluster. The Methods report clusters at corrected p <=
+    0.01 and the legends say p < 0.05; the exact p-values are not printed.
+  - Not settled, fig3c-activity-predicts-causal-report and fig3c-activity-not-predict-order-report. The printed
+    coefficients, uncertainties and p-values do not agree with each other, so only direction and significance
+    are judged.
+  - Not settled, suppfig7-stable-across-halves and suppfig8-stable-ambiguous-stimuli. The paper's figures do
+    not fully show the stability its text states, so an outcome depends on how "stable" is read.
+  - Not claimed. The post-hoc power of the two behavioral models (Methods, Participant details) supports the
+    sample size and is not a main finding. The asymmetry named in the abstract is covered by
+    corr-better-predictor-than-lag, fig4b-causality-no-mcdlag and fig4b-order-mcdlag.
