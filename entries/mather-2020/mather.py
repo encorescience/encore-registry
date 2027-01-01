@@ -768,8 +768,9 @@ def dual_regression(P, v, maps, mask):
 # ---------------------------------------------------------------- pupil (claims file P1 to P3, O9)
 
 BEHAVIOUR = ("/Oddball_Data/Oddball1_Behavioral_Data.txt", 1, "dac6f6dc7ee65eb85272ef686b0357014b405308796025d5c68b9a35a33b281c")
-# SHA-256 of the list "path version sha256" of the 82 raw traces of the first oddball run, all at version 1
-RAW_SHA256 = "2bb4c174dffa307110bb189c6ac7d54100dce2caac50766c01fe403429a2e787"
+# SHA-256 of the list "path version sha256" of the raw traces of each oddball run (82 and 58 files), all at version 1
+RAW_SHA256 = {1: "2bb4c174dffa307110bb189c6ac7d54100dce2caac50766c01fe403429a2e787",
+              2: "d2e72d94a1dbcd63063a5c3629d55330d98d9c8387c1793722c5a65b8b136841"}
 
 
 def load_trials(listing):
@@ -784,10 +785,11 @@ def load_trials(listing):
     return b
 
 
-def load_raw_pupil(listing):
-    names = {int(k[-7:-4]): k for k in listing if "Oddball1_Raw_ET_Data" in k and k.endswith(".txt")}
+def load_raw_pupil(listing, run=1):
+    """The raw 60 Hz pupil traces of one oddball run, by participant."""
+    names = {int(k[-7:-4]): k for k in listing if f"Oddball{run}_Raw_ET_Data" in k and k.endswith(".txt")}
     pins = "".join(f"{k} 1 {listing[k]['sha256']}\n" for k in sorted(names.values()))
-    assert hashlib.sha256(pins.encode()).hexdigest() == RAW_SHA256, "the raw traces on OSF have changed"
+    assert hashlib.sha256(pins.encode()).hexdigest() == RAW_SHA256[run], "the raw traces on OSF have changed"
     with ThreadPoolExecutor(6) as ex:
         out = ex.map(lambda k: pd.read_csv(io.BytesIO(osf_read(listing, k, 1, listing[k]["sha256"])), sep="\t"), names.values())
     return dict(zip(names, out))

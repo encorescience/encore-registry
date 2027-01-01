@@ -23,7 +23,7 @@ project, [OSF 2y47s](https://osf.io/2y47s/), which the dataset's README names.
 | The component responds to oddball and novel sounds, not to standards | Partially reproduced, on an assumption |
 | It responds to oddballs more than to novel sounds, and least to standards | Partially reproduced, on an assumption |
 | Handgrip raises the loading on the component | Reproduced, on an assumption |
-| Postmenopausal women load less | Reproduced, on an assumption, seed sensitive; depends on the preprocessing |
+| Postmenopausal women load less | Reproduced, on an assumption, seed sensitive (p = .075 under one seed of five); depends on the preprocessing |
 | Younger groups alike; no interaction; older handgrip like young control (three claims) | Reproduced |
 | No group or handgrip effect on LC connectivity; LC contrast correlates with LC connectivity (two claims) | Blocked: methods underspecified |
 
@@ -33,7 +33,8 @@ reasoning and the differences from the paper's method.
 Saliva, LC contrast and the handgrip pupil are deposited only as the authors' values, so those tests repeat
 the statistics and not the measurements. The network claims use a new tensor ICA of the scans. The paper gives
 no preprocessing for it, so the preprocessing and the choice of the component are assumptions, made with the help of
-the authors' deposited loadings, so the tests of the loadings are not fully independent of theirs. The LC
+the authors' deposited loadings, so the tests of the loadings are not fully independent of theirs. The ICA reached
+slightly different solutions in different runs of the notebook, probably because of the machine, so the network numbers can change when it is run again. The LC
 connectivity scores could not be rebuilt without the raters' positions. The attempt record, with the reasons and the
 differences from the paper's method, is
 [`attempts/mather-2020-01.yaml`](../../attempts/mather-2020-01.yaml).
