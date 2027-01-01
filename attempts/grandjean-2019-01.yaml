@@ -1,0 +1,1489 @@
+schema_version: 3
+id: grandjean-2019-01
+datasets:
+- archive: openneuro
+  id: ds001541
+  version: 1.1.3
+  doi: 10.18112/openneuro.ds001541.v1.1.3
+  relation: primary
+paper: doi:10.1038/s41467-018-08256-w
+date: '2026-12-31'
+entry: grandjean-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53002676139
+inputs:
+- what: Allen mouse brain Common Coordinate Framework, version 3 (2017), annotation and average template
+    at 50 um, for the regions and the registration
+  source: https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf (annotation/ccf_2017/annotation_50.nrrd,
+    sha256 84e7cecea1b03af16e923c3639602b8324929f833425ba03582bf56f962ea0d4; average_template/average_template_50.nrrd,
+    sha256 6114c341d526f9782ca93b314b3244bb0c4c6cea17045f432d4cda63339915aa)
+- what: Allen structure tree, for the labels of each region
+  source: http://api.brain-map.org (adult mouse structure graph)
+- what: Allen mouse connectivity experiment 114155190, projections of the DRN, named in the Supplementary
+    Figure 11 legend
+  source: http://api.brain-map.org/grid_data/download_file/114155190
+- what: Allen in situ hybridisation experiments 69859867 (Htr1f), 81671344 (Htr2a), 73636098 (Htr2c),
+    79556616 (Htr1a) and 583 (Htr1b), named in the Supplementary Figure 11 legend
+  source: http://api.brain-map.org/grid_data/download/ followed by the experiment number
+- what: BROCCOLI, read for the defaults of its first-level model and permutation test; not run
+  source: https://github.com/wanderine/BROCCOLI at commit 90da15814b7c1cfddd14224761a4da038dcc4618
+outcomes:
+- claim: fig1c-targeting-specificity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs co-immunofluorescence images and cell counts. The dataset holds fMRI only, and
+    the paper's data statement names no other place (looked in the article, the Supplementary Information
+    and the Reporting Summary).
+- claim: fig1de-axons-in-projection-areas
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs co-immunofluorescence images and cell counts. The dataset holds fMRI only, and
+    the paper's data statement names no other place (looked in the article, the Supplementary Information
+    and the Reporting Summary).
+- claim: fig1h-slice-fidelity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the slice recordings. The dataset holds fMRI only, and the paper's data statement
+    names no other place (looked in the article, the Supplementary Information and the Reporting Summary).
+- claim: fig1k-drn-firing-increases
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the in vivo electrophysiology. The dataset holds fMRI only, and the paper's data
+    statement names no other place (looked in the article, the Supplementary Information and the Reporting
+    Summary).
+- claim: figs8-waveform-types-recruited-alike
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the in vivo electrophysiology. The dataset holds fMRI only, and the paper's data
+    statement names no other place (looked in the article, the Supplementary Information and the Reporting
+    Summary).
+- claim: figs8-waveform-types-differ
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the in vivo electrophysiology. The dataset holds fMRI only, and the paper's data
+    statement names no other place (looked in the article, the Supplementary Information and the Reporting
+    Summary).
+- claim: figs8c-no-20hz-in-vivo
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the in vivo electrophysiology. The dataset holds fMRI only, and the paper's data
+    statement names no other place (looked in the article, the Supplementary Information and the Reporting
+    Summary).
+- claim: fmri-minimal-motion
+  outcome: not_reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:fmri-minimal-motion
+  measured: 0.0078
+  notes: 'The mean frame-wise displacement is 0.0078 mm (SD 0.0018) for short CBV scans and 0.0084 mm
+    for all scans under reading (a), and 0.0026 and 0.0028 mm under reading (b). None is in 0.013 to 0.029
+    mm. The motion is smaller than the paper''s, so "minimal motion" holds and the number does not. The
+    number depends on the radius that turns rotations into distance, which the paper does not give: 10
+    mm gives 0.0120 mm and 50 mm gives 0.0450 mm. Not reproduced. Which formula and radius the paper used
+    is asked in the findings.'
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed: a radius of 5 mm turns rotations into distance in reading (a), as the claims file sets.
+    The paper gives neither the formula nor a radius.'
+  assumed: true
+- claim: figs9g-cbv-larger-than-bold
+  outcome: partially_reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:figs9g-cbv-larger-than-bold
+  measured: 3.5
+  notes: The mPFC response to CBV is 3.50 times the BOLD response by peak and 3.65 times by COPE (M8a
+    against the 7 ChR2 mice with BOLD at 100% laser power). The other groupings give 3.03 to 3.53, and
+    M8b with the scan it leaves out 3.22 and 3.17. CBV is larger in every reading and no ratio is in 6.3
+    to 7.7 or 9 to 11. Partially reproduced. Over the five registrations the ratio is 3.49 to 3.66 by
+    peak and 3.60 to 3.74 by COPE. The source of the paper's n = 8 is asked in the findings.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - 'Assumed: the ChR2 mice are the control and laser-power sessions at 100% laser power (reading M8a),
+    as these add up to the paper''s n = 10. One of the 10 sessions is not deposited, so 9 are used, from
+    5 mice (all 10 come from 6). Every ChR2 mouse before fluoxetine and restraint (M8b, 8 mice) is shown
+    as the other reading. It leaves out sub-620 session 2 run 1, which is filed as CBV and looks like
+    a BOLD scan; results with it are shown too.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  - BOLD at 100% laser power is deposited for 7 ChR2 mice, 9 with the restrained ones; the paper has n
+    = 8. The copy of one BOLD scan is counted once.
+  assumed: true
+- claim: figs9f-bold-same-pattern
+  outcome: partially_reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:figs9f-bold-same-pattern
+  notes: BOLD falls across the isocortex (5039 of 6352 voxels in a corrected cluster, n = 7). With the
+    cluster correction (reading a) no DRN voxel is significantly positive, in 7 or 9 mice, although all
+    16 were tested. Without correction (reading b) 1 of 16 DRN voxels is positive in 7 mice and 3 in 9
+    mice, which by the letter would give "reproduced". Reading (a) is adopted, as the Methods correct
+    the maps for clusters; one voxel is close to what an uncorrected p < 0.05 lets through by chance.
+    The mean DRN COPE is +0.077 % and changes sign with the DRN mask. Only the cortical half holds. Partially
+    reproduced. Over the five registrations the corrected test gives 0 DRN voxels and 4894 to 5039 isocortex
+    voxels, and the uncorrected one 1, 1, 0, 0 and 0 DRN voxels.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The 0.45 mm of the Methods is taken as the width of a Gaussian kernel. 3dBlurToFWHM smooths to that
+    width and would add less; results without smoothing are shown for the ChR2 map.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  - 7 BOLD mice at 100% laser power, or 9 with the restrained ones, where the paper has 8. The copy of
+    one BOLD scan is counted once.
+  - 'Assumed: reading (a) of the threshold, with the cluster correction that the Methods apply to the
+    voxel-wise maps. The legend gives none; uncorrected p < 0.05 is shown.'
+  assumed: true
+- claim: fig2a-opposite-responses
+  outcome: reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:fig2a-opposite-responses
+  notes: With the sessions that add up to the paper's n = 10 (M8a, 9 of them deposited), the DRN COPE
+    is +0.124 % and the mPFC COPE -1.205 % in the short protocol, and +0.536 and -1.942 % in the long
+    one, and both traces move the stated way from light onset to light offset. M8b agrees (DRN +0.010
+    %), but only just. With the scan it leaves out, which looks like a BOLD scan, its DRN COPE is -0.003
+    %, while the DRN trace still rises (+1.331 %). In the long protocol the DRN is positive in 6 of 7
+    mice, in the short one in 6 of 9 sessions. The short DRN COPE is weak evidence, as it is no larger
+    than in eYFP mice (+0.196 %, or +0.186 % without session 573-1, whose images miss part of the DRN).
+    The DRN trace rises by 1.56 % from light onset to offset, against 0.19 % in eYFP mice, and is highest
+    26 s after light onset, when the response model is past its peak (8 to 18 s), so the COPE catches
+    only part of it. Reproduced, on the assumption that M8a is the paper's group. Over the five registrations
+    the short DRN COPE is +0.124 to +0.164 with M8a and +0.010 to +0.073 with M8b, and the long one +0.536
+    to +0.712. Which mice form the n = 10 is asked in the findings.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - 'Assumed: the ChR2 mice are the control and laser-power sessions at 100% laser power (reading M8a),
+    as these add up to the paper''s n = 10. One of the 10 sessions is not deposited, so 9 are used, from
+    5 mice (all 10 come from 6). Every ChR2 mouse before fluoxetine and restraint (M8b, 8 mice) is shown
+    as the other reading. It leaves out sub-620 session 2 run 1, which is filed as CBV and looks like
+    a BOLD scan; results with it are shown too.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  assumed: true
+- claim: fig2a-rebound-overshoot
+  outcome: reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:fig2a-rebound-overshoot
+  notes: The block-averaged mPFC trace is back at its baseline 50 s (short protocol, M8a), 48 s (M8b)
+    and 44 s (long) after light onset, and its mean from then to the next block is +0.093, +0.088 and
+    +0.158 %, against troughs of -1.86, -1.80 and -2.49 %. The criterion is met in both protocols, but
+    the short one is hardly a test, as its baseline is taken 40 to 60 s after the light onset of the block
+    before, where the overshoot is looked for. A made-up response without any overshoot also passes there
+    (+0.017 and +0.033 %) and gives 0.000 % with blocks 180 s apart. The long protocol carries the claim,
+    with a mean above 0 in 7 of 7 mice (SD 0.096, p = 0.005). Against the 20 s before the first block
+    it is +0.056 % (SD 0.349, above 0 in 4 of 7, p = 0.684), so an overshoot over the level before stimulation
+    is not shown. Over the five registrations the mean is +0.067 to +0.093 (short, M8a) and +0.140 to
+    +0.161 % (long). Whether the short protocol should count is asked in questions/grandjean-2019.yaml.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - 'Assumed: the ChR2 mice are the control and laser-power sessions at 100% laser power (reading M8a),
+    as these add up to the paper''s n = 10. One of the 10 sessions is not deposited, so 9 are used, from
+    5 mice (all 10 come from 6). Every ChR2 mouse before fluoxetine and restraint (M8b, 8 mice) is shown
+    as the other reading. It leaves out sub-620 session 2 run 1, which is filed as CBV and looks like
+    a BOLD scan; results with it are shown too.'
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  - 'Assumed, as the claims file sets: the baseline is the 20 s before each block.'
+  assumed: true
+- claim: fig2a-adaptation
+  outcome: reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:fig2a-adaptation
+  measured:
+  - 2.7
+  - 1.65
+  notes: In the short protocol the mPFC decrease, against the baseline before the first block, shrinks
+    from 2.70 to 1.65 %, and the DRN peak does not (2.95 to 3.36 %). Both values are within tolerance
+    of 2.6 and 1.7 %. This is the first reading the criterion lists. The M8b mice give 2.51 and 1.83 %,
+    and 2.38 and 1.76 % with the scan M8b leaves out. These are the 2 of 24 readings that meet the whole
+    criterion; four more have both values in tolerance but a DRN peak that shrinks. In the long protocol
+    the same measure gives 3.16 and 2.43 %. The sixth block is smaller than the first in all 24 readings,
+    with the DRN kept in 12. Those are all 12 readings against the scan's baseline; in all 12 against
+    the 20 s before each block the DRN peak shrinks as well. Reproduced, under two readings, also under
+    each of the five registrations (first block 2.58 to 2.72, sixth 1.62 to 1.71 %). How the paper measured
+    the two numbers is asked in the findings.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - 'Assumed: the ChR2 mice are the control and laser-power sessions at 100% laser power (reading M8a),
+    as these add up to the paper''s n = 10. One of the 10 sessions is not deposited, so 9 are used, from
+    5 mice (all 10 come from 6). Every ChR2 mouse before fluoxetine and restraint (M8b, 8 mice) is shown
+    as the other reading. It leaves out sub-620 session 2 run 1, which is filed as CBV and looks like
+    a BOLD scan; results with it are shown too.'
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  - The paper names no protocol, region, baseline or measure for the two numbers. 24 combinations of the
+    readings in the criterion are shown.
+  assumed: true
+- claim: fig2b-cope-by-region
+  outcome: reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:fig2b-cope-by-region
+  notes: In the M8a group the median COPE of the DRN is positive over scans (+0.081 %) and mice (+0.069
+    %), and with the M8b mice it is +0.081 and +0.060 % (+0.048 and +0.005 % with the scan M8b leaves
+    out). The median is negative in 37 of the 38 other regions, all but PAG, among them all 9 the figure
+    shows as clearly negative. Reproduced. The DRN median is much smaller than the COPE of about 0.4 that
+    the claims file reads from the paper. It is positive under the other DRN masks too, except over M8a
+    scans with the strictest one (-0.014 %). Over the five registrations it is +0.069 to +0.108 over the
+    M8a scans and +0.042 to +0.071 over the M8b mice.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - 'Assumed: the ChR2 mice are the control and laser-power sessions at 100% laser power (reading M8a),
+    as these add up to the paper''s n = 10. One of the 10 sessions is not deposited, so 9 are used, from
+    5 mice (all 10 come from 6). Every ChR2 mouse before fluoxetine and restraint (M8b, 8 mice) is shown
+    as the other reading. It leaves out sub-620 session 2 run 1, which is filed as CBV and looks like
+    a BOLD scan; results with it are shown too.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The 0.45 mm of the Methods is taken as the width of a Gaussian kernel. 3dBlurToFWHM smooths to that
+    width and would add less; results without smoothing are shown for the ChR2 map.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  assumed: true
+- claim: fig2c-voxelwise-map
+  outcome: partially_reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:fig2c-voxelwise-map
+  notes: One negative cluster (12137 voxels, p = 0.0014) covers voxels of the hippocampal formation, amygdala,
+    striatum and isocortex. No positive cluster is significant, in the DRN or elsewhere, in either reading,
+    in any grouping of the mice, without smoothing, or under any of the five permutation seeds or registrations.
+    A cluster of the DRN alone could not have passed, as it has 16 voxels and the critical size for an
+    increase is 127 or more, but that does not decide here. All 16 DRN voxels were tested, and the highest
+    t among them is 0.51, far from the 2.5 that forms a cluster. Partially reproduced, as only the negative
+    part holds.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed: the ChR2 mice are the control and laser-power sessions at 100% laser power (reading M8a),
+    as these add up to the paper''s n = 10. One of the 10 sessions is not deposited, so 9 are used, from
+    5 mice (all 10 come from 6). Every ChR2 mouse before fluoxetine and restraint (M8b, 8 mice) is shown
+    as the other reading. It leaves out sub-620 session 2 run 1, which is filed as CBV and looks like
+    a BOLD scan; results with it are shown too.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The 0.45 mm of the Methods is taken as the width of a Gaussian kernel. 3dBlurToFWHM smooths to that
+    width and would add less; results without smoothing are shown for the ChR2 map.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  - The areas of the criterion are Allen structures. The cluster-defining threshold of t = 2.5 is BROCCOLI's
+    default, as the claims file sets.
+  - Session 573-1, whose images miss about a third of the DRN mask, is left out of reading (b), where
+    every scan must cover every voxel tested.
+  assumed: true
+- claim: figs9e-no-response-without-chr2
+  outcome: reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:figs9e-no-response-without-chr2
+  notes: In the 4 eYFP mice no region differs from zero after FDR correction (smallest adjusted p 0.227,
+    in CA1). The mean absolute COPE over regions is 0.047 %, against 0.508 % in ChR2 mice. Without the
+    100% scans of sessions 573-1 and 573-3 the smallest adjusted p is 0.628. Reproduced. With 4 mice this
+    is weak evidence of absence, and the largest eYFP mean is in the DRN (+0.196 %, SD 0.226; +0.186 %
+    without session 573-1, whose images miss part of the DRN), above the +0.124 % of the ChR2 mice. Smallest
+    adjusted p over the five registrations, 0.167 to 0.336.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The 0.45 mm of the Methods is taken as the width of a Gaussian kernel. 3dBlurToFWHM smooths to that
+    width and would add less; results without smoothing are shown for the ChR2 map.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  assumed: true
+- claim: figs9e-laser-power
+  outcome: reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:figs9e-laser-power
+  notes: No region differs between 33%, 66% and 100% laser power (smallest adjusted p 1.000, and 0.866
+    with mouse as a repeated factor), in the 5 mice deposited of 6. Reproduced. The mean response is more
+    negative at 100% than at 33% in 33 of 39 regions, so with 5 mice a small dose effect cannot be ruled
+    out. Smallest adjusted p over the five registrations, 0.969 to 1.000.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The 0.45 mm of the Methods is taken as the width of a Gaussian kernel. 3dBlurToFWHM smooths to that
+    width and would add less; results without smoothing are shown for the ChR2 map.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  - 5 of the 6 mice; the session of the sixth is in the table but its files are missing.
+  assumed: true
+- claim: fig2d-no-correlation-with-projections
+  outcome: reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:fig2d-no-correlation-with-projections
+  notes: The regional response does not correlate with projection density (r = -0.018, p = 0.916, 38 regions)
+    or projection energy (r = 0.107, p = 0.522). Reproduced. Over the five registrations p is 0.916 to
+    0.997. The Allen data are as published; the regional response is what differs from the paper, whose
+    regional values are not published.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - 'Assumed: the ChR2 mice are the control and laser-power sessions at 100% laser power (reading M8a),
+    as these add up to the paper''s n = 10. One of the 10 sessions is not deposited, so 9 are used, from
+    5 mice (all 10 come from 6). Every ChR2 mouse before fluoxetine and restraint (M8b, 8 mice) is shown
+    as the other reading. It leaves out sub-620 session 2 run 1, which is filed as CBV and looks like
+    a BOLD scan; results with it are shown too.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  - The regional means of the Allen maps are taken over the atlas structures in the atlas space, 38 regions
+    without the DRN. Fibre tracts are left out by the choice of structures.
+  assumed: true
+- claim: figs12f-htr1f-correlation
+  outcome: partially_reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:figs12f-htr1f-correlation
+  measured: 27.1
+  notes: The response is more negative where 5-HT1F expression is higher (energy r = -0.520, p = 0.0008;
+    density r = -0.545). It explains 27.1 % (energy) or 29.7 % (density) of the variance, below the tolerance
+    of 47.34 to 57.86 %; expression intensity shows no correlation. Partially reproduced. Over the five
+    registrations the variance by energy is 27.1 to 29.6 %. The Allen data are as published; the paper's
+    regional values are not, so which side the difference comes from cannot be told.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - 'Assumed: the ChR2 mice are the control and laser-power sessions at 100% laser power (reading M8a),
+    as these add up to the paper''s n = 10. One of the 10 sessions is not deposited, so 9 are used, from
+    5 mice (all 10 come from 6). Every ChR2 mouse before fluoxetine and restraint (M8b, 8 mice) is shown
+    as the other reading. It leaves out sub-620 session 2 run 1, which is filed as CBV and looks like
+    a BOLD scan; results with it are shown too.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  - The regional means of the Allen maps are taken over the atlas structures in the atlas space, 38 regions
+    without the DRN. Fibre tracts are left out by the choice of structures.
+  - The paper does not say which Allen expression measure it used; energy, density and intensity are shown.
+  assumed: true
+- claim: fig2e-htr2a-correlation
+  outcome: partially_reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:fig2e-htr2a-correlation
+  measured: 41.5
+  notes: The response is more negative where 5-HT2A expression is higher (energy r = -0.644, density r
+    = -0.653, p < 0.0001). It explains 41.5 % (energy) or 42.6 % (density) of the variance, far above
+    the tolerance of 19.08 to 23.32 %; expression intensity shows no correlation. These use 36 regions,
+    as the experiment has no data in Ect and PRh. Partially reproduced. Over the five registrations the
+    variance by energy is 38.8 to 41.7 %. The Allen interface names the gene of the experiment as Htr2a.
+    The paper's regional values are not published, so which side the difference comes from cannot be told.
+    Whether the values of 5-HT1F and 5-HT2A are in the right order is asked in the findings.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - 'Assumed: the ChR2 mice are the control and laser-power sessions at 100% laser power (reading M8a),
+    as these add up to the paper''s n = 10. One of the 10 sessions is not deposited, so 9 are used, from
+    5 mice (all 10 come from 6). Every ChR2 mouse before fluoxetine and restraint (M8b, 8 mice) is shown
+    as the other reading. It leaves out sub-620 session 2 run 1, which is filed as CBV and looks like
+    a BOLD scan; results with it are shown too.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  - The regional means of the Allen maps are taken over the atlas structures in the atlas space, 38 regions
+    without the DRN. Fibre tracts are left out by the choice of structures.
+  - The paper does not say which Allen expression measure it used; energy, density and intensity are shown.
+  - 36 of the 38 regions have expression data in this experiment; Ect and PRh have none.
+  assumed: true
+- claim: figs12e-htr2c-correlation
+  outcome: partially_reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:figs12e-htr2c-correlation
+  measured: 36.1
+  notes: The response is less negative where 5-HT2C expression is higher (energy r = 0.601, p = 0.0001),
+    which explains 36.1 % of the variance, above the tolerance of 27.72 to 33.88 %. Density gives 36.5
+    %; with intensity there is no significant correlation (4.1 %). Sign and significance hold and the
+    size does not. Partially reproduced. Over the five registrations the variance by energy is 35.7 to
+    37.6 %.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - 'Assumed: the ChR2 mice are the control and laser-power sessions at 100% laser power (reading M8a),
+    as these add up to the paper''s n = 10. One of the 10 sessions is not deposited, so 9 are used, from
+    5 mice (all 10 come from 6). Every ChR2 mouse before fluoxetine and restraint (M8b, 8 mice) is shown
+    as the other reading. It leaves out sub-620 session 2 run 1, which is filed as CBV and looks like
+    a BOLD scan; results with it are shown too.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  - The regional means of the Allen maps are taken over the atlas structures in the atlas space, 38 regions
+    without the DRN. Fibre tracts are left out by the choice of structures.
+  - The paper does not say which Allen expression measure it used; energy, density and intensity are shown.
+  assumed: true
+- claim: figs12bc-htr1a-htr1b-no-correlation
+  outcome: reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:figs12bc-htr1a-htr1b-no-correlation
+  notes: Neither 5-HT1A (p = 0.261 by energy, 0.379 by density, 0.156 by intensity) nor 5-HT1B (p = 0.199,
+    0.202 and 0.075) correlates with the response, under any of the three expression measures. The 5-HT1B
+    experiment has no energy or density data in Ect and PRh, which leaves 36 regions. Reproduced. Over
+    the five registrations the energy p is 0.209 to 0.268 (5-HT1A) and 0.191 to 0.199 (5-HT1B).
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - 'Assumed: the ChR2 mice are the control and laser-power sessions at 100% laser power (reading M8a),
+    as these add up to the paper''s n = 10. One of the 10 sessions is not deposited, so 9 are used, from
+    5 mice (all 10 come from 6). Every ChR2 mouse before fluoxetine and restraint (M8b, 8 mice) is shown
+    as the other reading. It leaves out sub-620 session 2 run 1, which is filed as CBV and looks like
+    a BOLD scan; results with it are shown too.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  - The regional means of the Allen maps are taken over the atlas structures in the atlas space, 38 regions
+    without the DRN. Fibre tracts are left out by the choice of structures.
+  - The paper does not say which Allen expression measure it used; energy, density and intensity are shown
+    and agree.
+  assumed: true
+- claim: receptors-better-than-projections
+  outcome: reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:receptors-better-than-projections
+  notes: With expression energy the absolute r is 0.520 (5-HT1F), 0.644 (5-HT2A) and 0.601 (5-HT2C), against
+    0.018 for projection density. Expression density and intensity also put all three above it. Reproduced.
+    The paper's order (5-HT1F, 5-HT2C, 5-HT2A) is not found; 5-HT2A is highest here.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - 'Assumed: the ChR2 mice are the control and laser-power sessions at 100% laser power (reading M8a),
+    as these add up to the paper''s n = 10. One of the 10 sessions is not deposited, so 9 are used, from
+    5 mice (all 10 come from 6). Every ChR2 mouse before fluoxetine and restraint (M8b, 8 mice) is shown
+    as the other reading. It leaves out sub-620 session 2 run 1, which is filed as CBV and looks like
+    a BOLD scan; results with it are shown too.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  - The regional means of the Allen maps are taken over the atlas structures in the atlas space, 38 regions
+    without the DRN. Fibre tracts are left out by the choice of structures.
+  - The paper does not say which Allen expression measure it used; energy, density and intensity are shown.
+  assumed: true
+- claim: fig3b-cortical-suppression
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the in vivo electrophysiology. The dataset holds fMRI only, and the paper's data
+    statement names no other place (looked in the article, the Supplementary Information and the Reporting
+    Summary).
+- claim: fig3cd-delta-most-affected
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the in vivo electrophysiology. The dataset holds fMRI only, and the paper's data
+    statement names no other place (looked in the article, the Supplementary Information and the Reporting
+    Summary).
+- claim: fig3e-delta-power-correlates-cope
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the in vivo electrophysiology and the CBV response at the recording sites. The
+    dataset holds fMRI only, and the paper's data statement names no other place (looked in the article,
+    the Supplementary Information and the Reporting Summary).
+- claim: fig3f-burst-frequency-correlates-cope
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the in vivo electrophysiology and the CBV response at the recording sites. The
+    dataset holds fMRI only, and the paper's data statement names no other place (looked in the article,
+    the Supplementary Information and the Reporting Summary).
+- claim: figs10-delta-tracks-cbv
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the in vivo electrophysiology and the CBV response at the recording sites. The
+    dataset holds fMRI only, and the paper's data statement names no other place (looked in the article,
+    the Supplementary Information and the Reporting Summary).
+- claim: fig4b-restraint-blunts-voxelwise
+  outcome: reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:fig4b-restraint-blunts-voxelwise
+  notes: The response is less negative after restraint in one cluster of 8620 voxels (p = 0.0061), with
+    3912 voxels in the isocortex and 2621 below it. The mean COPE there is -0.28 % after restraint and
+    -0.78 % in controls. The scan-level reading, its five permutation seeds and the variants agree, and
+    the opposite contrast has no significant cluster. Reproduced. Over the five registrations reading
+    (a) gives 3822 to 3978 isocortex voxels and 2522 to 2697 below, and reading (b) is significant under
+    all (p = 0.0002).
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The 0.45 mm of the Methods is taken as the width of a Gaussian kernel. 3dBlurToFWHM smooths to that
+    width and would add less; results without smoothing are shown for the ChR2 map.
+  - The 9 restraint sessions are averaged to one value per mouse, which gives the paper's 7 mice; the
+    9 sessions are a variant.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  - The areas of the criterion are Allen structures.
+- claim: fig4c-restraint-blunts-regions
+  outcome: partially_reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:fig4c-restraint-blunts-regions
+  notes: The amplitude is significantly smaller after restraint in 25 of 39 regions by reading (a), 31
+    by (b) and 35 by (c), more than half each time, also among the 32 regions with a control response.
+    The DRN is not significant in any reading (adjusted p 0.543, 0.538 and 0.308) or under any DRN mask,
+    as its COPE is near zero in both groups. The DRN trace, which does not depend on the response model,
+    goes the paper's way without reaching significance; its highest point is +1.38 % after restraint and
+    +2.15 % in controls (p = 0.133, and 0.057 to 0.149 over the masks). Partially reproduced. Without
+    session 620-5, which shows no response, 0 of 39 regions are significant by reading (a). Regions over
+    the five registrations, 23 to 28 by reading (a), 29 to 32 by (b) and 34 to 35 by (c). The test the
+    paper used is asked in the findings.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The 0.45 mm of the Methods is taken as the width of a Gaussian kernel. 3dBlurToFWHM smooths to that
+    width and would add less; results without smoothing are shown for the ChR2 map.
+  - The 9 restraint sessions are averaged to one value per mouse, which gives the paper's 7 mice; the
+    9 sessions are a variant.
+  - 'Assumed: reading (a), the two-sided t-test with one value per animal or session, as the Reporting
+    Summary names this test for the sample size and the paper does not name the test of the figure. Readings
+    (b) and (c) are shown.'
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  assumed: true
+- claim: fig4d-blunting-persists
+  outcome: partially_reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:fig4d-blunting-persists
+  notes: In the mPFC the mean response is less negative after restraint in each of the three scans (-0.559
+    against -1.300, -0.497 against -1.136, and -0.427 against -0.870 %). In the DRN it is lower after
+    restraint only in scan 1, under every registration, and in scans 1 and 2 with the mask one slice back
+    or in the fibre's slice. Partially reproduced.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The 0.45 mm of the Methods is taken as the width of a Gaussian kernel. 3dBlurToFWHM smooths to that
+    width and would add less; results without smoothing are shown for the ChR2 map.
+  - The 9 restraint sessions are averaged to one value per mouse, which gives the paper's 7 mice; the
+    9 sessions are a variant.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  assumed: true
+- claim: figs14-normalised-no-difference
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:figs14-normalised-no-difference
+  notes: Read literally, the criterion gives "not reproduced", as 37 of 38 projection areas differ after
+    division. That number is not a test of the claim. The group-mean DRN COPE that serves as divisor is
+    +0.063 % after restraint (95% interval -0.099 to +0.226) and -0.021 % in controls (-0.425 to +0.383),
+    so neither can be told from zero and the control responses change sign. The t-test also takes the
+    divisor as known. When the divisor is worked out anew for each exchange of animals no area is significant,
+    and when each animal is divided by its own value none is either, but with divisors this uncertain
+    that is not support for the claim. The answer turns with the DRN mask. Under two other masks the control
+    divisor can be told from zero, and they disagree. In the fibre's slice alone it is +0.157 % (p = 0.02)
+    and 0 of 38 areas differ, which would meet the criterion; one slice back it is +0.127 % (p = 0.01)
+    and 30 of 38 differ. The restraint divisor cannot be told from zero under any mask. The fibre's slice
+    is a plausible mask, as the atlas DRN is centred at slice 1.65 and the fibres at 1.10. Main reason
+    for the block, the DRN response needed as divisor is not measurable with the adopted mask, and the
+    masks that measure it in controls give opposite answers. This was decided after the result was seen.
+    Significant areas over the five registrations, 35 to 38 of 38.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The 0.45 mm of the Methods is taken as the width of a Gaussian kernel. 3dBlurToFWHM smooths to that
+    width and would add less; results without smoothing are shown for the ChR2 map.
+  - The 9 restraint sessions are averaged to one value per mouse, which gives the paper's 7 mice; the
+    9 sessions are a variant.
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+- claim: fig5b-fluoxetine-voxelwise
+  outcome: reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:fig5b-fluoxetine-voxelwise
+  notes: With one value per session (reading a), the response strengthens after fluoxetine relative to
+    controls in one cluster of 2081 voxels (p = 0.0028), with voxels in mPFC (32), Cg (176), amygdala
+    (64), Cpu (408) and, in the peri-hippocampal cortex, 1 in Ent. With scans as rows (reading b) no cluster
+    is significant under any seed (p = 0.243 to 0.254) or registration. Reading (a) is adopted, as the
+    Methods test fluoxetine with a within-session correction and reading (b) has no term for the session.
+    Reproduced, on that assumption. The peri-hippocampal part rests on a single voxel. Over the five registrations
+    there are 1, 2, 0, 1 and 6 such voxels, and with none the outcome would be "partially reproduced",
+    so it depends on the seed; the other four areas hold under all five. Much of the contrast is the controls'
+    response fading. From scan 1 to scans 2 and 3 the regional means change by -0.239 % with fluoxetine
+    and +0.298 % in controls in mPFC, -0.169 and +0.674 % in Cg, and -0.157 and +0.325 % in Cpu. The 9
+    sessions come from 6 mice; with one value per mouse all five areas still hold significant voxels.
+    The unit of the paper's test is asked in the findings, and whether reading (b) fits the paper in questions/grandjean-2019.yaml.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The 0.45 mm of the Methods is taken as the width of a Gaussian kernel. 3dBlurToFWHM smooths to that
+    width and would add less; results without smoothing are shown for the ChR2 map.
+  - 'Assumed: scans are combined first, one value per session or mouse (reading a), as the Methods say
+    "Fluoxetine versus control comparisons were tested by using a within-session correction to account
+    for the inter-animal variability". Reading (b), with scans as independent rows, is shown.'
+  - 'Assumed: the 9 fluoxetine sessions, which match the paper''s n = 9, are taken as independent although
+    they come from 6 mice; one value per mouse is a variant.'
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  assumed: true
+  seed_sensitive: true
+- claim: fig5c-fluoxetine-regions
+  outcome: not_reproduced
+  notebook: reproduce_grandjean_2019.ipynb
+  output: claim:fig5c-fluoxetine-regions
+  notes: By reading (a) the change is not significantly more negative with fluoxetine in Cg (adjusted
+    p 0.069), Cpu (0.085), mPFC (0.127) or amygdala (0.127). Reading (b) finds none of the four either
+    (0.123 to 0.130), and reading (c), with scans as units, all four (0.001 to 0.026). All four means
+    go the stated way. Reading (a), the test the Reporting Summary names for the sample size, is adopted.
+    Reading (c) counts two differences from the same scan 1 as independent values, which makes its p-values
+    too small. Not reproduced, on that assumption; reading (c) would give "reproduced". Each reading gives
+    the same answer under all five registrations; the smallest of the four by reading (a) is 0.060 to
+    0.080. Much of the contrast is the controls' response fading. In mPFC it goes from -1.30 % in scan
+    1 to -1.14 and -0.87 %, and with fluoxetine from -0.66 to -0.96 and -0.84 %, so the fluoxetine group
+    starts at half the controls' response. The 9 sessions come from 6 mice, and with one value per mouse
+    the adjusted p of reading (a) rise to 0.128 to 0.214. The test the paper used is asked in the findings.
+  deviations:
+  - The software is not the paper's. Python code repeats AFNI's 3dVolreg and BROCCOLI's first and second
+    level (read at commit 90da158), and a nine-parameter fit and ANTs' SyN replace FSL's FLIRT and FNIRT,
+    as none of the three can be pinned in a Python environment.
+  - 'Assumed, as the paper and the dataset give no masks: the 39 regions are Allen CCFv3 structures with
+    the names of the Supplementary Figure 9 legend, and a voxel belongs to the region that fills most
+    of it, at least 40%. The tips of the optic fibres, which the registration is not given as a landmark
+    although their dark tracks are in the images it fits, lie at the top of the atlas DRN, as in Supplementary
+    Figure 9b. DRN results are also shown for five other masks.'
+  - The COPE is the mean of the six block weights in percent of the baseline before the first block. The
+    paper gives neither the contrast weights nor the scaling.
+  - The 0.45 mm of the Methods is taken as the width of a Gaussian kernel. 3dBlurToFWHM smooths to that
+    width and would add less; results without smoothing are shown for the ChR2 map.
+  - 'Assumed: the 9 fluoxetine sessions, which match the paper''s n = 9, are taken as independent although
+    they come from 6 mice; one value per mouse is a variant.'
+  - 'Assumed: reading (a), the two-sided t-test with one value per animal or session, as the Reporting
+    Summary names this test for the sample size and the paper does not name the test of the figure. Readings
+    (b) and (c) are shown.'
+  - The template starts from one anatomical scan, a detail the paper does not give, which is drawn at
+    random. It serves all claims, so its seed is the checksum of grandjean-2019/registration, not of the
+    claim, with four more at plus 1000 to 4000.
+  assumed: true
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: The BOLD scan of sub-603 session 5 (run 4) and the one of session 6 (run 4) are the same
+    recording, equal in every value, with different listed light onsets (152 and 150 s). Its head position
+    matches the CBV scan of session 6 (r = 0.849) better than that of session 5 (0.652), so the copy in
+    session 5 seems to be the wrong one, in which case the BOLD scan of session 5 is missing.
+  notebook: reproduce_grandjean_2019.ipynb
+  output: finding-duplicate-bold
+  versions: &id001
+  - 1.1.2
+  - 1.1.3
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: The light onsets in the events files of three CBV scans do not fit the signal. For sub-562
+    session 2 runs 2 and 3 the listed onset is 150 s and the response fits best from 178 and 176 s. For
+    sub-620 session 3 run 3 it is 134 s against 122 s. In the two ordinary scans shown beside them the
+    best fit is 6 and 8 s after the listed onset, and over all ChR2 CBV scans with a clear response the
+    median is 6 s. All three scans carry the condition code o100, which participants.json does not describe,
+    and nothing in the files says that the onsets are off.
+  notebook: reproduce_grandjean_2019.ipynb
+  output: finding-event-onsets
+  versions: *id001
+- kind: data_missing
+  about: data
+  severity: major
+  statement: participants.tsv lists session 2 of sub-562 twice, for 2014-03-10 (laser power 33, 100 and
+    66%) and for 2014-04-03. The files of session 2 match the second row. The laser-power session is missing,
+    which leaves 5 of the paper's 6 mice for that comparison and 9 of the 10 sessions that seem to form
+    Figure 2.
+  notebook: reproduce_grandjean_2019.ipynb
+  output: finding-laser-session-missing
+  versions: *id001
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The sidecars of all 27 BOLD scans repeat those of the CBV scans, with an echo time of 0.0056
+    s and the description "CBV iron contrast". The paper gives BOLD without contrast agent and with a
+    longer echo time.
+  notebook: reproduce_grandjean_2019.ipynb
+  output: finding-bold-sidecar
+  versions: *id001
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: participants.tsv uses the condition codes g100 (6 CBV scans in 3 sessions), o100 (12 scans
+    in 6 sessions) and ul100 (1 scan), which participants.json does not describe. These scans cannot be
+    used.
+  notebook: reproduce_grandjean_2019.ipynb
+  output: finding-undocumented-codes
+  versions: *id001
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds fMRI only. The histology, the slice and in vivo electrophysiology, and
+    the atlas region masks and template of the paper are not in it, and the paper names no other place
+    for them. Twelve claims cannot be tested, and every regional result rests on masks made again from
+    the Allen atlas.
+  notebook: reproduce_grandjean_2019.ipynb
+  output: sanity
+  versions: *id001
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: CHANGES of 1.1.3 says "corrected participants.tsv", but the file is the same as in 1.1.2.
+  notebook: reproduce_grandjean_2019.ipynb
+  output: finding-undocumented-codes
+  versions:
+  - 1.1.3
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: participants.tsv gives weights of 21.2 to 34.5 g, where participants.json describes the mice
+    (under gender) as weighing between 20 and 23 g.
+  notebook: reproduce_grandjean_2019.ipynb
+  output: sanity
+  versions: *id001
+- kind: paper_inconsistency
+  about: paper
+  statement: The sample sizes count sessions as animals in two places, as far as the files show. The control
+    and laser-power sessions that add up to the 10 mice of Figure 2 come from 6 mice (the 9 deposited
+    ones from 5), and the 9 fluoxetine "mice" are 9 sessions of 6 mice.
+- kind: paper_inconsistency
+  about: paper
+  statement: The size of the CBV response relative to BOLD is seven-fold in the Results, nearly ten-fold
+    in the legend of Supplementary Figure 9g, and about 4.5-fold in the traces drawn there.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Can the region masks and the template be shared, or the list of
+    Allen labels behind the 39 regions of Supplementary Figure 9? Allen CCFv3 structures of the same names
+    were assumed. The DRN results depend on it most.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Which test compared the regions in Figures 4c and 5c, and was its
+    unit the scan, the session or the mouse? The Methods describe a voxel-wise permutation test with scan
+    order and gender, and the Reporting Summary a t-test for the sample size. For Figure 5c the choice
+    decides between none and all four of the regions named. A t-test on sessions or mice was assumed.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. In the voxel-wise comparisons, were scans averaged before the test
+    or entered as rows of the design matrix? The Methods can be read both ways, and the fluoxetine map
+    is significant only in the first case, which was assumed.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Which mice and sessions form the n = 10 of Figure 2 and the n =
+    8 of the BOLD maps, and which of the 9 restraint sessions form the n = 7? The control and laser-power
+    sessions were assumed for the first.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. How was frame-wise displacement computed, and with what radius
+    for the rotations? With 5 mm the mean is 0.0078 mm, against 0.021 mm in the paper.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. For which protocol, region and baseline does the response shrink
+    from 2.6 to 1.7%, and how was the amplitude taken?
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Which Allen measure (energy, density or intensity) was correlated
+    with the response, and are the values printed for 5-HT1F and 5-HT2A in the right order? Here 5-HT2A
+    explains 41.5% and 5-HT1F 27.1% of the variance, where the paper prints 21.2% and 52.6%.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. The Reporting Summary says non-responders were excluded by a rule
+    defined beforehand. What was the rule, and are the excluded mice among those deposited? No mouse was
+    excluded here.
+- kind: other
+  about: data
+  severity: minor
+  statement: The images of sub-573 session 1 start 1.5 mm further forward than the group's and miss about
+    a third of the DRN mask, the only session of 51 that does not cover it. Neither the table nor the
+    sidecars say so. A DRN value from this session rests on the two thirds that are covered.
+  notebook: reproduce_grandjean_2019.ipynb
+  output: finding-session-without-drn
+  versions:
+  - 1.1.2
+  - 1.1.3
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The first scan of sub-620 session 2 (run 1, condition 100) is filed as CBV but looks like
+    a BOLD scan, made without the contrast agent. Its mean image correlates at 0.838 with the next CBV
+    scan of the session, where the third scan gives 0.999. Within the brain of the template it is the
+    lowest of the 42 sessions with two CBV scans (0.601, the next 0.931), in the range of BOLD against
+    CBV scans (0.423 to 0.855). The response at the listed light onset has the sign opposite to CBV, as
+    in BOLD scans. Neither the sidecar nor participants.tsv says so. That it was made without the contrast
+    agent is an inference from the images.
+  notebook: reproduce_grandjean_2019.ipynb
+  output: finding-bold-like-cbv-scan
+  versions:
+  - 1.1.2
+  - 1.1.3
+verifications:
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's text and supplement. The verifier queried the archive
+    for the blocked claims and tested the helpers realign, framewise, smooth, resampler, fit_glm, _t_maker,
+    group_orders and fdr on synthetic input. It had no copy of docs/protocol.md. The cell numbers it cites
+    are those of that copy. Its report is transcripts/grandjean-2019/verifier-1-report.md.
+  results:
+  - claim: fig1c-targeting-specificity
+    agrees: true
+    outcome: blocked
+    reason: data_missing. The archive has no histology. Snapshot 1.1.3 has 597 files, CBV, BOLD and T2w
+      images with sidecars, events files and top-level metadata, so no part of the 12 data_missing claims
+      can be tested.
+    response: No change.
+  - claim: fig1de-axons-in-projection-areas
+    agrees: true
+    outcome: blocked
+    reason: data_missing. The archive has no histology.
+    response: No change.
+  - claim: fig1h-slice-fidelity
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No slice recordings.
+    response: No change.
+  - claim: fig1k-drn-firing-increases
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No in vivo electrophysiology.
+    response: No change.
+  - claim: figs8-waveform-types-recruited-alike
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No in vivo electrophysiology.
+    response: No change.
+  - claim: figs8-waveform-types-differ
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No in vivo electrophysiology.
+    response: No change.
+  - claim: figs8c-no-20hz-in-vivo
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No in vivo electrophysiology.
+    response: No change.
+  - claim: fmri-minimal-motion
+    agrees: true
+    outcome: not_reproduced
+    reason: Means of 0.0078 and 0.0084 mm (a), and 0.0026 and 0.0028 mm (b), where the range is 0.013
+      to 0.029. Motion is smaller than the paper states, so "minimal" holds but the number does not. The
+      motion radius is open and only bracketed; a radius of about 20 mm would match 0.021, but nothing
+      in the paper supports one.
+    response: No change. The radius is asked of the authors in the findings.
+  - claim: figs9g-cbv-larger-than-bold
+    agrees: true
+    outcome: partially_reproduced
+    reason: CBV is larger than BOLD in both measures, but every ratio is 3.25 to 3.80. None falls in 6.3
+      to 7.7 or 9 to 11.
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses),
+      and the ratios are now 3.03 to 3.65. The outcome stands.
+  - claim: figs9f-bold-same-pattern
+    agrees: true
+    outcome: partially_reproduced
+    reason: About 5,300 significant negative isocortex voxels (7 mice). No positive DRN voxel under either
+      reading, and the mean DRN COPE is negative (-0.073).
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses).
+      The mean DRN COPE is now +0.077, and 1 of 16 DRN voxels is positive without correction, none with
+      it. The corrected reading is adopted, with the reason, and the outcome stands. The number of DRN
+      voxels tested is printed for every voxel-wise test (all 16).
+  - claim: fig2a-opposite-responses
+    agrees: true
+    outcome: reproduced
+    reason: Traces move the right way in both protocols. The short DRN COPE is weak, no larger than in
+      eYFP mice, and under M8b it is negative for 4 of 5 seeds. The DRN mask is probably about one slice
+      too far forward, as the template shows a dark midline track in slice 0, which looks like the fibre,
+      and the atlas puts the DRN in slices 1 and 2; the notebook never uses the fibre track as a landmark.
+      The model misses the timing of the DRN response, which peaks 26 s after light onset. A per-session
+      overlay of the fibre track on the atlas DRN, and DRN results for slice 0 alone, would settle the
+      position.
+    response: The fibre was found in every anatomical scan. It showed that ANTs' affine fit had stretched
+      the scans front to back (median scale 0.79, and below 0.5 in four sessions, among them 572-8, fluoxetine,
+      and 647-1, restraint, as a comparison added in round 2 shows). A linear fit that keeps the group's
+      size replaces it, and every regional and voxel-wise result was computed again. The fibre, which
+      the fit is not given as a landmark, now ends at the top of the atlas DRN in 49 sessions (SD of the
+      depth 0.27 mm), as Supplementary Figure 9b has it. The other two are 573-1, whose images miss part
+      of the DRN, and 652-1, whose anatomical scan has dark vessels. The overlay, the DRN results in the
+      fibre's slice alone and the traces under every mask were added. The short DRN COPE is still no larger
+      than in eYFP mice, which the notes say; under M8b it is positive for all five registrations. The
+      response model follows M3 and was not changed.
+  - claim: fig2a-rebound-overshoot
+    agrees: true
+    outcome: reproduced
+    reason: On the long protocol only. The short result is close to guaranteed by the baseline window,
+      as the 20 s baseline before blocks 2 to 6 is 40 to 60 s after the previous onset, the window in
+      which the overshoot is measured. A synthetic response with no overshoot also returned to baseline
+      with a positive mean. No variability is given for either value.
+    response: The conclusion now rests on the long protocol and says that the short one is hardly a test.
+      The synthetic check, the value per mouse with its spread, and the same with a baseline before the
+      first block were added. Against that baseline the overshoot is not significant (+0.056 %, p = 0.684),
+      which the notes say. The point on the criterion is asked of a reader in questions/grandjean-2019.yaml.
+  - claim: fig2a-adaptation
+    agrees: true
+    outcome: reproduced
+    reason: Narrowly. Long, mPFC, reference (y), 2.52 to 1.76%, with the DRN kept. This is 2 of 24 rows,
+      which are one reading under two baselines. The short protocol, which the claims file favours, misses.
+      The decrease itself appears in all 24.
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses).
+      The criterion is now met in the short protocol, against the baseline before the first block (2.70
+      to 1.65 %), with M8a and M8b, and no longer in the long one. The measured values are changed to
+      these.
+  - claim: fig2b-cope-by-region
+    agrees: true
+    outcome: reproduced
+    reason: Median DRN +0.084 (scans) and +0.052 (mice), with 37 or 38 of 38 other regions negative. The
+      DRN sign is fragile under M8b (-0.052 to +0.022 across seeds).
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses).
+      The DRN median is +0.081 and +0.069, and with M8b +0.042 to +0.071 over the five registrations.
+  - claim: fig2c-voxelwise-map
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The negative part holds in all four areas under every reading. No significant positive cluster
+      exists anywhere. A DRN-only cluster could not have passed the cluster test, which is moot here.
+      Whether "DRN: 0" means tested and null, or not tested, is not shown. M8a is 9 sessions from 5 mice;
+      the result holds by mouse.'
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses).
+      The notebook now prints that all 16 DRN voxels were tested and their t values (highest 0.51), and
+      the conclusion says that a cluster of the DRN alone could not have passed. The outcome stands.
+  - claim: figs9e-no-response-without-chr2
+    agrees: false
+    outcome: partially_reproduced
+    reason: On the notebook's own first seed, Str has adjusted p = 0.021, so the criterion fails. The
+      other four seeds give 0.095 to 0.276, and leaving out sessions 573-1 and 573-3 gives 0.177. The
+      effect is +0.044%. The criterion has no partial level, so this is my judgement; read strictly on
+      seed 1 it is not_reproduced.
+    response: Outcome changed from not_reproduced to reproduced. The one significant region came from
+      the wrong registration (see the response to fig2a-opposite-responses). With the corrected one no
+      region is significant under any of the five registrations (smallest adjusted p 0.167 to 0.336),
+      and the criterion, which has no partial level, is met.
+  - claim: figs9e-laser-power
+    agrees: true
+    outcome: reproduced
+    reason: Smallest adjusted p is 0.974 (one-way) and 0.459 (repeated measures). There are 5 mice, not
+      6. The response is more negative at 100% than at 33% in 29 of 39 regions, so this is weak evidence
+      of absence.
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses).
+      The smallest adjusted p is 1.000 and 0.866, and the count is 33 of 39, which the conclusion gives
+      as a caution.
+  - claim: fig2d-no-correlation-with-projections
+    agrees: true
+    outcome: reproduced
+    reason: Density r = -0.116, p = 0.49. Energy r = 0.015, p = 0.93.
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses).
+      Density r = -0.018, energy r = 0.107. The outcome stands.
+  - claim: figs12f-htr1f-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: r = -0.556 and -0.586, both significant. Variance is 30.9% and 34.3%, against 47.3 to 57.9.
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses).
+      The variance is 27.1 and 29.7 %. The outcome stands.
+  - claim: fig2e-htr2a-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: r = -0.703 and -0.717, both significant. Variance is 49.5% and 51.4%, more than twice the
+      paper's 21.2%. The correlations use 36 regions, not 38, for energy and density, and the two missing
+      regions are not named.
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses).
+      The variance is 41.5 and 42.6 %. The two regions without data, Ect and PRh, are now named. The outcome
+      stands.
+  - claim: figs12e-htr2c-correlation
+    agrees: true
+    outcome: reproduced
+    reason: r = +0.539, variance 29.1%, against 27.7 to 33.9. One of five seeds falls just outside (27.2
+      and 27.3%).
+    response: Outcome changed from reproduced to partially_reproduced. With the corrected registration
+      (see the response to fig2a-opposite-responses) the variance is 36.1 %, above the tolerance, and
+      35.7 to 37.6 % over the five registrations. Sign and significance hold.
+  - claim: figs12bc-htr1a-htr1b-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: Energy and density give p of 0.087 to 0.19. Intensity gives p = 0.015 for 5-HT1A, but the
+      criterion lets the measure adopted for the other receptors decide.
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses).
+      No correlation is significant under any of the three measures, so the outcome no longer rests on
+      the choice among them.
+  - claim: receptors-better-than-projections
+    agrees: true
+    outcome: reproduced
+    reason: Energy and density, all three receptors have absolute r of 0.54 to 0.72, against 0.116 or
+      less for projections. The 1F > 2C > 2A order in the paper is not recovered; 2A is strongest here.
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses).
+      The absolute r are 0.52 to 0.65 against 0.107 or less. The conclusion now says that the order is
+      not found.
+  - claim: fig3b-cortical-suppression
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No electrophysiology.
+    response: No change.
+  - claim: fig3cd-delta-most-affected
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No electrophysiology.
+    response: No change.
+  - claim: fig3e-delta-power-correlates-cope
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Only the COPE half exists.
+    response: No change.
+  - claim: fig3f-burst-frequency-correlates-cope
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Only the COPE half exists.
+    response: No change.
+  - claim: figs10-delta-tracks-cbv
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Only the CBV half exists.
+    response: No change.
+  - claim: fig4b-restraint-blunts-voxelwise
+    agrees: true
+    outcome: reproduced
+    reason: One cluster of 9,328 voxels, p = 0.006, in isocortex (4,110) and subcortex (3,465). COPE there
+      is -0.29 after restraint and -0.83 in controls. It holds under both readings, all variants and all
+      seeds. In a synthetic null reading (b) was too liberal (11 of 60 at a nominal 5%), but reading (a)
+      and the whole-session permutation agree with it. Reading (b) is not repeated under the registration
+      seeds.
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses).
+      One cluster of 8620 voxels, p = 0.006. Reading (b) is now repeated under the five registrations
+      and agrees.
+  - claim: fig4c-restraint-blunts-regions
+    agrees: true
+    outcome: partially_reproduced
+    reason: A majority shrink, 21 (a), 26 (b) and 33 (c) of 39. The DRN never does (adjusted p 0.33 to
+      0.70). Reading (a) is fragile, 0 of 39 under one seed and 0 of 39 without session 620-5. The null
+      DRN results are partly about the model; the control trace peaks at +1.18% and restraint at +0.83%,
+      which is the paper's direction, and this is not tested.
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses),
+      which removes the dependence on the seed (23 to 28 of 39). The result without session 620-5 is still
+      0 of 39, which the conclusion says. A test of the DRN trace per mouse, without the model, was added.
+      It goes the paper's way and is not significant (p = 0.133, and 0.057 to 0.149 over the masks).
+  - claim: fig4d-blunting-persists
+    agrees: true
+    outcome: partially_reproduced
+    reason: mPFC is less negative after restraint in all three scans. The DRN is lower only in scan 1,
+      under every mask and seed.
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses).
+      The DRN is lower in scan 1 with the adopted mask and in scans 1 and 2 with two of the others. The
+      outcome stands.
+  - claim: figs14-normalised-no-difference
+    agrees: true
+    outcome: blocked
+    reason: blocked (other). The control DRN divisor is -0.002 (p = 0.98), so the ratio has no meaning.
+      Applied literally, the criterion gives not_reproduced (37 of 38 significant). It was marked blocked
+      after its result was seen; the literal result should be stated beside the status. The test also
+      treats the group divisor as a known constant, so its p-values ignore the divisor's error.
+    response: The literal result now stands beside the status in the header, the conclusion, the summary
+      and the README, with a note that the block was decided after the result was seen. Intervals of the
+      divisors and a test that carries their error (0 of 38) were added. The answer also turns with the
+      DRN mask (37 to 0 of 38).
+  - claim: fig5b-fluoxetine-voxelwise
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a). One cluster, p = 0.004, with voxels in all five areas. It holds in all five seeds.
+      Reading (b) finds nothing, but it drops the within-session correction that the Methods describe;
+      it has no session term, so differences between animals stay in the error, and in a synthetic null
+      it was conservative (0 of 60). Reading (a) should carry the weight. The fluoxetine group is 9 sessions
+      from 6 mice, and the result holds by mouse.
+    response: The registration was wrong and has been replaced (see the response to fig2a-opposite-responses).
+      The cluster has 2081 voxels (p = 0.003), but its peri-hippocampal part is now 1 voxel, and none
+      under one of the five registrations, so the outcome is marked as depending on the seed. The reason
+      for reading (a) now cites the Methods sentence, reading (b) is repeated under the five registrations,
+      and the point on the claims file is asked of a reader in questions/grandjean-2019.yaml.
+  - claim: fig5c-fluoxetine-regions
+    agrees: false
+    outcome: reproduced
+    reason: Reading (c) only. (c) mPFC 0.005, Cg 0.003, Amy 0.020, Cpu 0.005. (a) and (b) give no significant
+      region of 39. Reading (c) treats two differences that share one scan 1 as independent, so the support
+      is weak. The "one reading suffices" rule is my assumption. Cell 67 does not repeat reading (c),
+      the only reading that passes. The fluoxetine group is 9 sessions from 6 mice, and by mouse reading
+      (a) weakens further (0.164 to 0.211).
+    response: Outcome kept, with the disagreement recorded. docs/protocol.md, which the verifier did not
+      have, says that when readings of a method detail give different outcomes the author adopts the one
+      the paper best supports (Author, step 1.6), and does not take any reading that passes. Reading (a)
+      is the only test the paper names, for the sample size, and has one value per session, as in the
+      within-session correction of the Methods; reading (b) agrees with it. Reading (c) has the weakness
+      the verifier names. It is now repeated under the five registrations and gives all four regions each
+      time, which the notes say.
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook with its conclusions and summary, the helper module, the claims
+    file, this record and the README, after the round-1 revision. The verifier did not re-run the notebook.
+    It ran the notebook's onset fit on noise-free responses. It did not check BROCCOLI's source, Figures
+    2 to 5 of the article PDF, docs/protocol.md or the questions file. The cell numbers it cites are those
+    of the copy it reviewed. Its report is transcripts/grandjean-2019/verifier-2-report.md.
+  results:
+  - claim: fig1c-targeting-specificity
+    agrees: true
+    outcome: blocked
+    reason: Cell 3 lists only CBV, BOLD and T2w images with sidecars and tables.
+    response: No change.
+  - claim: fig1de-axons-in-projection-areas
+    agrees: true
+    outcome: blocked
+    reason: Cell 3 lists only CBV, BOLD and T2w images with sidecars and tables.
+    response: No change.
+  - claim: fig1h-slice-fidelity
+    agrees: true
+    outcome: blocked
+    reason: Cell 3 lists only CBV, BOLD and T2w images with sidecars and tables.
+    response: No change.
+  - claim: fig1k-drn-firing-increases
+    agrees: true
+    outcome: blocked
+    reason: Cell 3 lists only CBV, BOLD and T2w images with sidecars and tables.
+    response: No change.
+  - claim: figs8-waveform-types-recruited-alike
+    agrees: true
+    outcome: blocked
+    reason: Cell 3 lists only CBV, BOLD and T2w images with sidecars and tables.
+    response: No change.
+  - claim: figs8-waveform-types-differ
+    agrees: true
+    outcome: blocked
+    reason: Cell 3 lists only CBV, BOLD and T2w images with sidecars and tables.
+    response: No change.
+  - claim: figs8c-no-20hz-in-vivo
+    agrees: true
+    outcome: blocked
+    reason: Cell 3 lists only CBV, BOLD and T2w images with sidecars and tables.
+    response: No change.
+  - claim: fmri-minimal-motion
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 21 gives 0.0078 and 0.0084 mm (a), and 0.0026 and 0.0028 mm (b).
+    response: No change. The radius stays a question for the authors.
+  - claim: figs9g-cbv-larger-than-bold
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 35 gives ratios of 3.03 to 3.65.
+    response: No change of outcome. The ratios of M8b with the scan it leaves out were added (3.22 and
+      3.17).
+  - claim: figs9f-bold-same-pattern
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 40. Uncorrected reading (b) gives "reproduced" by the letter, with 1 of 16 DRN voxels
+      (7 mice) or 3 of 16 (9 mice). The choice of (a) is stated and reasonable.
+    response: No change.
+  - claim: fig2a-opposite-responses
+    agrees: true
+    outcome: reproduced
+    reason: Cell 26. The short DRN COPE (+0.124) is below eYFP (+0.196). The trace is the better evidence.
+      The eYFP DRN values include session 573-1. M8b leaves out sub-620 session 2 run 1; no deviation
+      that describes M8b says so, and the reason given is doubtful. M8b should be shown with it. No outcome
+      rests on M8b alone.
+    response: M8b is now shown with and without the scan, and its deviation names it. With it the M8b
+      DRN COPE is -0.003 %, where it was +0.010 %, and the trace still rises. M8b left it out for its
+      response, which was no valid reason. It is still left out, because its image looks like that of
+      a BOLD scan, a comparison made only in this round (see the reply on finding 2). The eYFP mean without
+      session 573-1 was added (+0.186 %). The outcome rests on M8a and stands.
+  - claim: fig2a-rebound-overshoot
+    agrees: true
+    outcome: reproduced
+    reason: Cell 29, on the long protocol only. The short-protocol rebound test is nearly circular, a
+      point that stays open for the claims file.
+    response: No change. The point is asked of a reader in questions/grandjean-2019.yaml.
+  - claim: fig2a-adaptation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 32. "Not in the DRN" holds in all 12 readings against the scan's baseline and fails in
+      all 12 against the 20 s before each block. The record gives only "the DRN kept in 12".
+    response: The split is now printed and stated in the conclusion and the notes.
+  - claim: fig2b-cope-by-region
+    agrees: true
+    outcome: reproduced
+    reason: Cell 43.
+    response: No change of outcome. The medians of M8b with the scan it leaves out were added (+0.048
+      % over scans and +0.005 % over mice).
+  - claim: fig2c-voxelwise-map
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 46. The claim has no `assumed` flag, although it lists the M8a assumption; its outcome
+      does not depend on it, as M8b agrees. The deviation says that the images of session 573-1 do not
+      reach the DRN, where cell 15 prints 69% of the mask covered. "The critical size is 127 or more in
+      every test" holds for the increase contrast; decrease tests go down to 96.
+    response: The flag was added, as on the other claims that list this assumption. The deviation, the
+      two code comments and the sentence on the critical size were corrected.
+  - claim: figs9e-no-response-without-chr2
+    agrees: true
+    outcome: reproduced
+    reason: Cell 49, smallest adjusted p 0.227. This changes my round-1 view.
+    response: No change of outcome. The DRN mean without session 573-1 was added.
+  - claim: figs9e-laser-power
+    agrees: true
+    outcome: reproduced
+    reason: Cell 52.
+    response: No change.
+  - claim: fig2d-no-correlation-with-projections
+    agrees: true
+    outcome: reproduced
+    reason: Cell 57.
+    response: No change.
+  - claim: figs12f-htr1f-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 60, 27.1% by energy, outside tolerance.
+    response: No change.
+  - claim: fig2e-htr2a-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 63, 41.5% by energy, outside tolerance.
+    response: No change.
+  - claim: figs12e-htr2c-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 66, 36.1% by energy, outside tolerance. The new registration changed this claim to partially
+      reproduced; the reason for it is anatomical and sound, but no comparison of the old and new fits
+      is printed.
+    response: A comparison of the two linear fits was added. ANTs' affine fit gives front-to-back scales
+      of 0.29 to 0.90 (median 0.79) against its own template, where the fit used here gives 0.96 to 1.02,
+      and the depth of the fibre's tip varies more after it (SD 1.04 against 0.50 mm).
+  - claim: figs12bc-htr1a-htr1b-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 69.
+    response: No change.
+  - claim: receptors-better-than-projections
+    agrees: true
+    outcome: reproduced
+    reason: Cell 72.
+    response: No change.
+  - claim: fig3b-cortical-suppression
+    agrees: true
+    outcome: blocked
+    reason: Cell 3 lists only CBV, BOLD and T2w images with sidecars and tables.
+    response: No change.
+  - claim: fig3cd-delta-most-affected
+    agrees: true
+    outcome: blocked
+    reason: Cell 3 lists only CBV, BOLD and T2w images with sidecars and tables.
+    response: No change.
+  - claim: fig3e-delta-power-correlates-cope
+    agrees: true
+    outcome: blocked
+    reason: Cell 3 lists only CBV, BOLD and T2w images with sidecars and tables.
+    response: No change.
+  - claim: fig3f-burst-frequency-correlates-cope
+    agrees: true
+    outcome: blocked
+    reason: Cell 3 lists only CBV, BOLD and T2w images with sidecars and tables.
+    response: No change.
+  - claim: figs10-delta-tracks-cbv
+    agrees: true
+    outcome: blocked
+    reason: Cell 3 lists only CBV, BOLD and T2w images with sidecars and tables.
+    response: No change.
+  - claim: fig4b-restraint-blunts-voxelwise
+    agrees: true
+    outcome: reproduced
+    reason: Cell 75.
+    response: No change.
+  - claim: fig4c-restraint-blunts-regions
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cells 78 and 79. Peak test p = 0.133, and 0.057 to 0.149 over the masks. Reading (a) is still
+      0 of 39 without session 620-5, which is stated.
+    response: No change.
+  - claim: fig4d-blunting-persists
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 82.
+    response: No change.
+  - claim: figs14-normalised-no-difference
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 85. The stated reason holds for the adopted mask, not for every mask. In the fibre''s
+      slice the control divisor is +0.157 (p = 0.02) and 0 of 38 areas differ, which would meet the criterion.
+      One slice back it is +0.127 (p = 0.01) and 30 of 38 differ. The fibre''s slice is a plausible mask.
+      The conclusion should say that the control divisor is measurable under two masks and that they disagree.
+      The block still stands. The claim has no `assumed: true`, although its deviations say "Assumed"
+      and its result runs from 37 to 0 of 38 with the mask.'
+    response: The conclusion, the notes, the header, the summary and the README now say so. The flag was
+      not added, as the record's schema does not allow it on a blocked claim; the assumption stays in
+      the deviations and its effect is in the notes.
+  - claim: fig5b-fluoxetine-voxelwise
+    agrees: true
+    outcome: reproduced
+    reason: By the letter. Cell 88. One peri-hippocampal voxel separates this from "partially reproduced".
+      The seed flag is right. Much of the contrast is the controls' response fading, with changes from
+      scan 1 of -0.239 with fluoxetine against +0.298 in controls in mPFC, -0.169 against +0.674 in Cg,
+      and -0.157 against +0.325 in Cpu. The conclusions do not say this. The README row does not say that
+      the outcome depends on the seed.
+    response: The conclusion and the notes now say where the contrast comes from, and the README row and
+      the summary say that the outcome depends on the seed. The outcome stands.
+  - claim: fig5c-fluoxetine-regions
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 91. This changes my round-1 view. Reading (a) is consistent with fig4c and fig5b, and
+      the rule of adopting the best-supported reading replaces my "one reading suffices" assumption. Much
+      of the contrast is the controls' response fading, and the fluoxetine group starts at half the control
+      response in mPFC (-0.66 against -1.30). The conclusions do not say this.
+    response: The conclusion and the notes now say so, with the COPE of each scan printed for all four
+      regions and the result by mouse. The outcome stands.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Shown. All values are equal, the listed onsets are 152 and 150 s, and the correlations are
+      0.652 (session 5) and 0.849 (session 6). That session 5 holds the wrong copy is an inference, and
+      it is worded as one. `critical` is right. One recording is deposited as two sessions, and the differing
+      checksums and onsets hide it.
+    response: No change to the finding. A comparison of the motion parameters of all scans was added and
+      finds this pair and no other.
+  - finding: 2
+    agrees: false
+    reason: Shown for three scans (sub-562 session 2 runs 2 and 3, sub-620 session 3 run 3), and `critical`
+      is right for these, since the events and images are on different clocks and nothing in the files
+      says so. All three carry the undescribed code o100, which the finding should mention. Not shown
+      for sub-620 session 2 run 1, whose numbers point to an inverted response at the listed onset, not
+      to a wrong onset. This scan should be taken out of the finding or described as a response of opposite
+      sign with unknown cause. For the fourth scan I would not give `critical` on this evidence.
+    response: The fourth scan was taken out, the code o100 is mentioned, and the fixed sentence on ordinary
+      scans gave way to printed values. The rating stays `critical` for the three scans, for which the
+      verifier gave it too. The fourth scan is now finding 20, rated major. Its image, compared with the
+      other scans of its session, looks like that of a BOLD scan, which would also explain the sign. No
+      verifier has reviewed finding 20.

@@ -1,0 +1,535 @@
+# Claims for Brandmeyer & Delorme (2020), Frontiers in Human Neuroscience 14:246, "Closed-Loop
+# Frontal Midline Theta Neurofeedback: A Novel Approach for Training Focused-Attention Meditation",
+# doi:10.3389/fnhum.2020.00246. Dataset OPENNEURO:ds004350.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2027-01-01,
+# protocol as stated in docs/protocol.md.
+#
+# Text read. The version of record from PubMed Central (PMC7344173, JATS flattened), in
+# paper/10.3389-fnhum.2020.00246.txt: main text, Materials and Methods, Table 1 and the figure
+# legends. The footnote of Table 1, lost in the flattening, was read in the JATS at Europe PMC. No PDF
+# was supplied; Figures 5 to 8 were read as images at the publisher's site, because they print numbers
+# and labels found nowhere in the text (p-values in Figure 7, the 30-45 Hz band in Figure 8). Values
+# read off an image are marked so. The supplement is one video of a feedback block (Video_1.mov);
+# no result rests on it and it was not viewed.
+#
+# Code read. https://github.com/arnodelorme/neurofeedbacklab, HEAD d15ae199 (2026-04-23), and the
+# original experiment scripts at commit 92e9f350 (2017-03-25, src/neurofeedback_process.m and
+# neurofeedback_setup.m). It holds the real-time acquisition and feedback program only. There is no
+# code for the n-back, SART or local-global tasks, for the offline EEG processing or for any
+# statistical test (the paper used Statistica, R and EEGLAB).
+#
+# Data the paper used. 24 right-handed healthy adults without meditation practice (12 women, mean age
+# 25, SD 3), 12 in the neurofeedback group (NF) and 12 in the sham group, matched in pairs on age and
+# gender; each sham participant saw the replayed feedback of the matched NF participant. Eight training
+# days in two weeks, each with a 1 min start baseline, six 5 min blocks and an end baseline. EEG Biosemi,
+# 2048 Hz, 64 channels on days 1 and 8 and 8 channels (Fpz, Fz, F7, F8, Cz, P7, P8, Oz) on days 2 to 7.
+# On day 1 (pre, before training) and day 8 (post, after training), an executive functioning battery
+# with 64-channel EEG.
+#   n-back: letters A to D, 1, 2 and 3-back, 280 stimuli per condition, 1 s on and 500 ms fixation,
+#     space bar on targets within 1500 ms, reaction times recorded.
+#   SART: digits 0 to 9 for 400 ms, 2 s inter-stimulus interval, 250 digits, press for all but 3.
+#   Local-global: H or T made of small Hs or Ts, congruent or incongruent, shown until the response,
+#     4 runs of 50 trials; runs 1 and 3 attend to the large letter, runs 2 and 4 to the small letters.
+#
+# Where the data are. The title and description of ds004350 on the archive name the three battery
+# tasks, two sessions, 24 participants. They do not name the eight days of training recordings. The
+# paper's Data Availability Statement points to OpenNeuro ds001787, which the archive describes as
+# another study (meditation with interruptions about every 2 minutes). So no public source is known
+# here for the training recordings. Claims on training carry the default `data`, as the paper
+# describes recording them. All comparisons of groups need to know who was in which group.
+#
+# Methods fixed by the paper, cited in the criteria.
+# M1 Behaviour GLM (Results, Behavioral Results on Executive Functioning Tasks; Table 1). A general
+#    linear model with group, condition (1, 2, 3-back), session (pre, post), response type (hit, true
+#    negative) and all their interactions, and subject as a factor nested in group. Table 1 fixes the
+#    unit: 242 error degrees of freedom are those of 24 subjects x 3 conditions x 2 sessions x 2
+#    response types (288 values), one number of correct responses per cell. Response then has 1 degree
+#    of freedom; Table 1 prints 2, which does not fit its own error term. Statistica was used with
+#    default settings (stated for the training GLM). With complete cells all types of sums of squares
+#    agree; if cells are missing, use effect-coded factors and type III sums. Threshold 0.05, the level
+#    the paper uses throughout.
+# M2 Battery EEG (Executive Functioning Data Processing). Average reference; 2048 to 256 Hz; 1 Hz
+#    high-pass elliptic IIR filter, order 6, transition bandwidth 0.7 Hz; average reference again;
+#    extended Infomax ICA with 1 to 5 eye blink, lateral eye movement and temporal muscle components
+#    removed by eye per subject; 0 to 15 bad electrodes (mean 6) and bad epochs removed by hand.
+# M3 Gamma test (Figure 8, image). Power in 30-45 Hz at each electrode, in dB by the scale of the
+#    colour bar (33.9 to 50), pre against post within each group, by permutation with FDR correction
+#    ("FDR Permutation p-value").
+# M4 Training theta (Real-Time Data Processing; Statistical Analyses; Results, paragraph 1). Channel Fz,
+#    1 s windows with 75% overlap, 256 Hz, 0.5 Hz high-pass (minimum-phase FIR), average reference of the
+#    8 channels, ASR calibrated on the day's start baseline (variance cutoff 5, blocks of 10 samples,
+#    500 ms windows, 330 ms overlap), Hamming taper, FFT, squared amplitude at 4, 5 and 6 Hz, log
+#    (10*log10, the dB of Results, paragraph 1), then mean over the three. Averaged over each block. The
+#    online ASR state was not carried between chunks; the paper restored continuity offline by means it
+#    does not describe. The Discussion gives the feedback band as 4-7 Hz, against the Methods. The 2017 script sets the band as 3.5-6.5 Hz,
+#    applies no taper, and indexes the FFT without dropping DC, so that it takes the 3, 4 and 5 Hz bins.
+#    The Methods are followed for the main result; the script's measure is a variant.
+#
+# Open details, with the readings named.
+# O1 Values entering the reaction time GLM. (a) The mean log reaction time per subject, condition and
+#    session, the unit Table 1 shows for correct responses; (b) single trials. The paper supports (a)
+#    best. Under (a), the log may be taken (i) per trial before the mean or (ii) of the mean. The log is
+#    base 10 of milliseconds, as the axis of Figure 7 (2.74 to 2.84, or 550 to 692 ms) implies. Only hits
+#    have a reaction time among correct trials, so response type is not a factor.
+# O2 Cleaning of reaction times. The paper states none beyond the 1500 ms limit; none is applied.
+# O3 Contrasts of Figure 7. The test behind the printed p-values is not named. (a) Contrasts of the
+#    GLM's cell means, with its error term; (b) t-tests, paired between sessions and independent between
+#    groups, on subject means. What the error bars show (SE or confidence interval) is not stated.
+#    The printed p-values do not fit (a) with one error term. The after-training group difference (about
+#    0.012) has p = .04 while the larger change of the neurofeedback group (about 0.021) has p = .07.
+# O4 SART and local-global GLMs. The factors are not listed. They are taken to be those of M1 with the
+#    task's own conditions in place of n-back level. For SART correct responses, response type (press to
+#    other digits, no press to 3). For local-global, (a) attended level and congruency, the two
+#    conditions the Methods define; (b) attended level only.
+# O5 Time range of the battery EEG. Epochs are mentioned but their limits are not given. (a) The
+#    continuous recording of the 2-back blocks; (b) epochs from stimulus onset to the next stimulus
+#    (0 to 1.5 s), all trials; (c) the same, correct trials only.
+# O6 Spectral estimate for gamma. Not stated. Welch spectra with 1 s windows, in 10*log10, averaged over
+#    30-45 Hz, is a standard choice, as is interpolating removed electrodes.
+# O7 Permutation statistic and count. Not stated. A paired t statistic within group, with at least
+#    2000 permutations, is a standard choice. The between-group interaction is tested on post minus pre,
+#    unpaired.
+# O8 Electrode and component removal were done by eye and are not listed. An automatic stand-in is an
+#    assumption.
+# O9 Which values the fitted line of Figure 5 uses. (a) Percent change from day 1 (legend); (b) absolute
+#    change from day 1 (axis, "in mV2"; Methods, "microvolts and percent"); each on (i) log power or
+#    (ii) linear power. The paper's theta measure is log power (M4), so (i) is the better supported.
+#
+# Planned but not reported. The Methods describe repeated-measures ANOVAs of training amplitude and
+# resting EEG, per-subject slopes compared by a one-tailed t-test, and a within-session block ANOVA.
+# The Results give none of them. Those on resting EEG and on blocks have no claim; the two that compare
+# the groups' training courses serve as the test of training-theta-increase-vs-sham, a finding the
+# Discussion states without a test. The legend of Figure 5A mentions dotted
+# baseline curves; the image shows only dotted regression lines.
+schema_version: 2
+paper: doi:10.3389/fnhum.2020.00246
+claims:
+- id: training-theta-group-difference
+  statement: Over all training days and blocks, frontal midline theta power was significantly larger in
+    the neurofeedback group (44.62 dB) than in the sham group (44.35 dB).
+  source: Results, Statistical Results on Neurofeedback Effects on Amplitudes, paragraph 1
+  quote: We observed significant difference in theta between groups ... FMθ power was larger for the
+    neurofeedback group [44.62 equivalent dB ... compared to the sham group [44.35 equivalent dB
+  expected:
+  - quantity: neurofeedback minus sham theta power (44.62 minus 44.35)
+    value: 0.27
+    tolerance: 0.027
+    unit: dB
+  criterion: Theta power at Fz as in M4, one value per subject, day (1 to 8) and block (1 to 6), in a GLM
+    with group as categorical factor, day and block as continuous variables, and subject nested in group
+    (Results, paragraph 1). Reproduced when the group effect has p < 0.05 with the neurofeedback group
+    higher and the difference is within tolerance; partially reproduced when only the effect holds. The
+    tolerance is on the difference, because 10% of a level in dB is far larger than the effect; both
+    levels are reported. The paper prints no F or p. Which interactions the model holds is not stated.
+    Readings are (a) main effects only; (b) all interactions of group, day and block. With subject nested
+    in group, the error term for group is also open, (a) the residual or (b) subjects.
+- id: training-theta-session-difference
+  statement: Frontal midline theta power differed significantly between sessions.
+  source: Results, Statistical Results on Neurofeedback Effects on Amplitudes, paragraph 1
+  quote: We observed significant difference in theta between groups, and significant differences in theta
+    between sessions.
+  criterion: The GLM of training-theta-group-difference. "Sessions" reads as (a) the six blocks of a day,
+    as the same paragraph defines them ("sessions (1-6) for each day (days 1-8)"); (b) the eight training
+    days, the meaning of "session (1-8)" in the Methods. Reproduced when the continuous effect has p <
+    0.05 under either reading. The paper gives neither direction, F nor p; the direction is reported.
+- id: training-theta-increase-vs-sham
+  statement: Frontal midline theta activity increased significantly across training sessions 1 to 8 in the
+    neurofeedback group as compared with the sham group.
+  source: Discussion, paragraph 1
+  quote: Participants in the neurofeedback group showed a significant increase in FMθ activity across
+    sessions 1–8 as compared to active controls.
+  criterion: The Results give no test of this comparison, only a correlation within each group (Figure 5A).
+    The tests are those the Methods plan (Statistical Analyses, Training Effects on Frequency
+    Amplitudes). Theta at Fz (M4) averaged over the six blocks of each day, as change from day 1 per
+    participant (O9). Readings are (a) a regression line per participant over days 1 to 8, slopes compared
+    by a one-tailed independent-samples t-test, neurofeedback above sham; (b) the group by session
+    interaction of a repeated-measures ANOVA with session (1 to 8) and group, Greenhouse-Geisser corrected
+    when sphericity is violated. Reproduced when one reading has p < 0.05 and the mean slope is positive in
+    the neurofeedback group and larger than in the sham group.
+- id: fig5a-nf-theta-rises-over-days
+  statement: In the neurofeedback group, the change in frontal midline theta from the first day correlates
+    with training day over the eight days (r2 = 0.49, p = 0.05).
+  source: Results, Statistical Results on Neurofeedback Effects on Amplitudes, paragraph 1; Figure 5A
+  quote: "Our results show a significant correlation for the neurofeedback group, while no significant
+    relationship between the evolutions of FMθ for the sham group was observed (neurofeedback group: r 2 =
+    0.49, t = 2.42, df = 6, p = 0.05"
+  statistics:
+  - test: Pearson correlation
+    statistic: r2 = 0.49, t = 2.42, df = 6
+    p: 0.05
+    n: 8 daily group means (12 participants)
+  expected:
+  - quantity: r2, neurofeedback group mean against day
+    value: 0.49
+    tolerance: 0.049
+  criterion: Theta at Fz (M4) averaged over blocks 1 to 6 of each day, as change from day 1 per
+    participant, then the mean over the 12 participants (Figure 5A legend). Pearson correlation of the
+    eight group means with day number, which df = 6 and the fitted line of Figure 5A fix, though the text
+    calls it a correlation between the two groups. Readings of the change as in O9. The printed r2 gives p
+    = 0.053, rounded to 0.05 and called significant, so p is compared at two decimals. Reproduced when,
+    under one reading, r is positive, p rounds to 0.05 or less and r2 is within tolerance; partially
+    reproduced when r is positive and p rounds to 0.05 or less but r2 is outside tolerance.
+- id: fig5a-sham-no-theta-trend
+  statement: In the sham group the change in frontal midline theta shows no significant correlation with
+    training day (r2 = 0.14, t = -0.99, p = 0.36).
+  source: Results, Statistical Results on Neurofeedback Effects on Amplitudes, paragraph 1; Figure 5A
+  quote: "no significant relationship between the evolutions of FMθ for the sham group was observed ...
+    sham group: r 2 = 0.14, t = -0.99, df = 6, p = 0.36"
+  statistics:
+  - test: Pearson correlation
+    statistic: r2 = 0.14, t = -0.99, df = 6
+    p: 0.36
+    n: 8 daily group means (12 participants)
+  criterion: A claim of absence, judged on the paper's test, the Pearson correlation of
+    fig5a-nf-theta-rises-over-days in the sham group, on percent change from day 1 (the legend's measure)
+    of log power (the paper's theta measure, M4). That the percentage is of log and not of linear power is
+    an assumption (O9). Reproduced when p > 0.05 and not reproduced otherwise. The r2 and the other measures of O9 are
+    reported.
+- id: nonresponders-quarter
+  statement: Three of the 12 neurofeedback participants (25%) were identified as non-responders, with
+    theta power more than 3 standard deviations from the mean.
+  source: Results, Statistical Results on Neurofeedback Effects on Amplitudes, paragraph 1; Figure 5B
+    legend
+  quote: we identified 25% of real-NFB participants ( n = 3) whose total power values were greater than 3
+    standard deviations from the mean
+  expected:
+  - quantity: non-responders in the neurofeedback group
+    value: 3
+    tolerance: 0
+    unit: participants
+  criterion: The tolerance is zero because this is a count of participants. Which values are compared
+    with which mean is open. Readings are (a) each participant's total theta power against the mean and
+    SD over participants (Results); (b) each participant's daily scores against the mean and SD of the
+    daily scores of the group (Figure 5B legend). Under (a) the count cannot be 3, as at most one of
+    12 values, or two of the 24 of both groups, can lie 3 SD from their own mean. Reproduced when one reading gives
+    exactly 3.
+- id: fig5b-responders-theta-rises
+  statement: Without the three non-responders, the correlation of theta change with training day in the
+    neurofeedback group is stronger (r2 = 0.85, p = 0.001).
+  source: Results, Statistical Results on Neurofeedback Effects on Amplitudes, paragraph 1; Figure 5B
+  quote: "After excluding non-responders from the NFB group, a more robust trend was observed at the group
+    level (sham group: r 2 = 0.14, df = 6, p = 0.36, neurofeedback group: r 2 = 0.85, df = 6, p = 0.001"
+  statistics:
+  - test: Pearson correlation
+    statistic: r2 = 0.85, df = 6
+    p: 0.001
+    n: 8 daily group means (9 participants)
+  depends_on:
+  - nonresponders-quarter
+  expected:
+  - quantity: r2, neurofeedback responders' mean against day
+    value: 0.85
+    tolerance: 0.085
+  criterion: As fig5a-nf-theta-rises-over-days, on the participants left after nonresponders-quarter, with
+    the readings of O9. Reproduced when, under one reading, r is positive, p < 0.05 and r2 is within
+    tolerance and above that of all 12 participants; partially reproduced when only r2 is outside
+    tolerance.
+- id: fig6-nf-spectra-pre-post
+  statement: In the neurofeedback group, spectral power at Fz during training differs between the first
+    and the last day in theta (3.5-6.5 Hz), low alpha (9-10 Hz) and beta (12-18 Hz), and is higher on the
+    last day (direction from Figure 6).
+  source: Results, Statistical Results on Neurofeedback Effects on Amplitudes, paragraph 1; Figure 6
+  quote: Permutation statistics conducted on the EEG spectral power at Fz revealed significant differences
+    for FMθ (3.5–6.5 Hz, p < 0.05), low alpha (9–10 Hz, p < 0.05) and beta frequencies (12–18 Hz, p < 0.05
+  statistics:
+  - about: theta, 3.5-6.5 Hz, day 8 against day 1
+    test: permutation test
+    p: 0.05
+    p_relation: "<"
+    corrected: FDR
+    n: 12 neurofeedback participants
+  - about: low alpha, 9-10 Hz, day 8 against day 1
+    test: permutation test
+    p: 0.05
+    p_relation: "<"
+    corrected: FDR
+    n: 12 neurofeedback participants
+  - about: beta, 12-18 Hz, day 8 against day 1
+    test: permutation test
+    p: 0.05
+    p_relation: "<"
+    corrected: FDR
+    n: 12 neurofeedback participants
+  criterion: The 64-channel training recordings of days 1 and 8, blocks concatenated, filtered and cleaned
+    as online (M4, "All neurofeedback data were filtered and pre-processed online"), 256 Hz, electrodes
+    with kurtosis beyond 5 SD rejected (pop_rejchan), portions with 20-40 Hz power more than 10 dB above
+    the recording's mean over 4 contiguous 0.5 s windows removed (pop_rejcont), all from Neurofeedback
+    Offline Data Processing. Log power spectrum at Fz per participant, day 8 against day 1 by permutation
+    with FDR correction at 0.05 (Figure 6, image). The spectral estimate and the permutation statistic
+    are open (O6, O7). The FDR family is open too, with readings (a) the frequency bins drawn in Figure 6
+    at Fz; (b) the three bands. Reproduced when, under one reading, all three bands hold significant
+    frequencies with day 8 higher; partially reproduced when theta and one other band do, or theta alone.
+- id: fig6-sham-spectra-no-change
+  statement: In the sham group, spectral power at Fz does not differ significantly between the first and
+    the last training day.
+  source: Results, Statistical Results on Neurofeedback Effects on Amplitudes, paragraph 1; Figure 6
+  quote: No significant differences were observed in the sham group.
+  criterion: A claim of absence, judged on the test of fig6-nf-spectra-pre-post in the sham group, with FDR
+    correction over the frequency bins of the spectrum at Fz. Reproduced when no bin has corrected p <
+    0.05 and not reproduced when any does. The differences in dB in the three bands are reported.
+- id: strategy-self-report
+  statement: All 12 neurofeedback participants reported implementing one or more of the breath-focus
+    strategies successfully, while 8 of the 12 sham participants reported that the visual feedback did not
+    cohere with their perceived success.
+  source: Materials and Methods, Neurofeedback Training and Its Implementation, paragraph 1
+  quote: All 12 NFB participants reported successfully implementing one or more of these strategies within
+    and across each session ... 8 of the 12 NFB-Sham participants reported a lack of coherence with their
+    perceived successful implementation of the strategies and the feedback of the visual stimulus
+  expected:
+  - quantity: neurofeedback participants reporting successful implementation
+    value: 12
+    tolerance: 0
+    unit: participants
+  - quantity: sham participants reporting a lack of coherence
+    value: 8
+    tolerance: 0
+    unit: participants
+  criterion: Counts of participants from the daily question asked after training (Methods, same
+    paragraph), so the tolerance is zero. Reproduced when both counts match. The wording of the question
+    and how eight daily answers become one per participant are not given.
+- id: fig7-nback-rt-group-session-interaction
+  statement: On correct n-back trials, the change in reaction time from before to after training differs
+    between the groups (a significant group by session interaction), with reaction times becoming faster in
+    the neurofeedback group relative to the sham group.
+  source: Results, Behavioral Results on Executive Functioning Tasks, paragraph 1; Figure 7
+  quote: GLM analyses on the n-back task reaction times revealed a significant interaction effect for the
+    session (pre vs. post), showing faster reaction times for correct n-back trials in the neurofeedback
+    group as compared to the sham feedback group after neurofeedback training
+  criterion: Log reaction times of correct responses (hits) over the 1, 2 and 3-back conditions, in the GLM
+    of M1 without response type, that is group, condition, session, their interactions and subject nested
+    in group. The paper prints no F or p for the interaction. Reproduced when the group by session
+    interaction has p < 0.05 and the post minus pre change is lower (faster) in the neurofeedback group
+    than in the sham group. Readings as in O1, no cleaning (O2); when they disagree, O1 (a) is the one the
+    paper supports best.
+- id: fig7-nback-rt-means
+  statement: Mean log reaction times on correct n-back trials go from about 2.820 to 2.799 in the
+    neurofeedback group and from about 2.786 to 2.811 in the sham group. The sham group slows
+    significantly (p = .03), the speeding of the neurofeedback group is not significant (p = .07), and the
+    groups differ both before (p = .004, neurofeedback slower) and after training (p = .04, neurofeedback
+    faster).
+  source: Figure 7
+  inferred: Bar heights and p-values read from the image of Figure 7. The text and the legend state only
+    the interaction, and do not say that the groups differed before training or that the sham group
+    slowed.
+  statistics:
+  - about: neurofeedback against sham, before training
+    test: not named
+    p: 0.004
+  - about: neurofeedback against sham, after training
+    test: not named
+    p: 0.04
+  - about: neurofeedback group, before against after training
+    test: not named
+    p: 0.07
+  - about: sham group, before against after training
+    test: not named
+    p: 0.03
+  expected:
+  - {quantity: neurofeedback group before training, value: 2.820, tolerance: 0.0075, unit: log10 ms}
+  - {quantity: neurofeedback group after training, value: 2.799, tolerance: 0.0075, unit: log10 ms}
+  - {quantity: sham group before training, value: 2.786, tolerance: 0.0075, unit: log10 ms}
+  - {quantity: sham group after training, value: 2.811, tolerance: 0.0075, unit: log10 ms}
+  criterion: The same reaction times as fig7-nback-rt-group-session-interaction, averaged per group and
+    session. The tolerance is the error bar drawn in Figure 7, about 0.0075 in all four bars. The log base
+    and unit follow from the axis (O1). Contrasts as in O3. Reproduced when, under one combination of the
+    readings of O1 and O3, all four means are within tolerance and the four contrasts fall on the same
+    side of p = 0.05 with the same signs. Partially reproduced when the signs of all four differences
+    agree but a mean or a contrast does not.
+- id: nback-2back-rt-group-difference
+  statement: Reaction times on correct 2-back trials were significantly faster in the neurofeedback group
+    compared with the sham group after training.
+  source: Discussion, paragraph 1, and Optimizing Neurofeedback Protocols and Identifying Non-responders,
+    paragraph 4
+  quote: Differences in behavioral outcomes as observed by significantly faster reaction times on correct
+    2-back trials in the NFB training group compared to the active controls after only eight 30-min
+    sessions
+  criterion: The Results report the effect over all n-back conditions and give no test for 2-back alone.
+    Log reaction times of hits in the 2-back condition, per subject and session (O1, O2). Readings are (a)
+    the group by session interaction of the GLM restricted to 2-back (group, session, subject nested in
+    group); (b) neurofeedback against sham after training, in 2-back, as the contrasts of O3. Reproduced
+    when one reading has p < 0.05 with the neurofeedback group faster, or speeding more, than the sham
+    group.
+- id: table1-nback-correct-condition
+  statement: The number of correct n-back responses depends on memory load, with more correct responses for
+    1-back than 2-back and for 2-back than 3-back.
+  source: Results, Behavioral Results on Executive Functioning Tasks, paragraph 1; Table 1
+  quote: For correct responses, significant effects were observed for the condition (1, 2, 3 back),
+    session, and response (type of response), as expected given that there are more correct responses for
+    1-back than for 2-back and more correct responses for 2 back than for 3 back
+  statistics:
+  - about: main effect of condition
+    test: GLM
+    statistic: F(2, 242) = 127.36
+    p: 0
+    n: 24 participants
+  criterion: GLM of M1 on the number of correct responses per subject, condition, session and response type.
+    Reproduced when the condition effect has p < 0.05 and the mean number of correct responses falls from
+    1-back to 2-back to 3-back. The F value is reported beside the paper's.
+- id: table1-nback-correct-session
+  statement: The number of correct n-back responses differs between the sessions before and after training,
+    over both groups.
+  source: Table 1; Results, Behavioral Results on Executive Functioning Tasks, paragraph 1
+  quote: For correct responses, significant effects were observed for the condition (1, 2, 3 back),
+    session, and response (type of response)
+  statistics:
+  - about: main effect of session
+    test: GLM
+    statistic: F(1, 242) = 8.60
+    p: 0.0037
+    n: 24 participants
+  criterion: Same GLM as table1-nback-correct-condition. Reproduced when the session main effect has p <
+    0.05. The paper does not state the direction, which is reported.
+- id: table1-nback-correct-response-type
+  statement: The number of correct n-back responses depends on response type (hit or true negative), and
+    the effect of memory load differs between the two types.
+  source: Results, Behavioral Results on Executive Functioning Tasks, paragraph 1; Table 1
+  quote: Condition by response is significant indicating an effect of the condition (1, 2, or 3 back) on
+    the number of hit and true negative
+  statistics:
+  - about: main effect of response type
+    test: GLM
+    statistic: F = 900.74, printed with 2 and 242 degrees of freedom
+    p: 0
+    n: 24 participants
+  - about: condition by response type
+    test: GLM
+    statistic: F(2, 242) = 17.82
+    p: 0
+    n: 24 participants
+  criterion: Same GLM as table1-nback-correct-condition. Reproduced when the response effect and the
+    condition by response interaction both have p < 0.05; partially reproduced when one does. Response has
+    two levels, so 1 degree of freedom (M1).
+- id: table1-nback-correct-no-group-effect
+  statement: The number of correct n-back responses shows no significant effect of group and no significant
+    interaction of group with session, condition or response type.
+  source: Table 1
+  inferred: Read from the rows of Table 1. No sentence states it; the Results list only the effects that
+    were significant.
+  statistics:
+  - {about: group, test: GLM, statistic: "F(1, 242) = 0.36", p: 0.5516, n: 24 participants}
+  - {about: group by condition, test: GLM, statistic: "F(2, 242) = 0.84", p: 0.4319, n: 24 participants}
+  - {about: group by session, test: GLM, statistic: "F(1, 242) = 0.14", p: 0.7136, n: 24 participants}
+  - {about: group by response, test: GLM, statistic: "F(1, 242) = 2.00", p: 0.1582, n: 24 participants}
+  - {about: group by condition by session, test: GLM, statistic: "F(2, 242) = 0.05", p: 0.9542, n: 24 participants}
+  - {about: group by condition by response, test: GLM, statistic: "F(2, 242) = 2.43", p: 0.0904, n: 24 participants}
+  - {about: group by session by response, test: GLM, statistic: "F(1, 242) = 0.39", p: 0.5356, n: 24 participants}
+  - {about: group by condition by session by response, test: GLM, statistic: "F(2, 242) = 1.34", p: 0.2638, n: 24 participants}
+  criterion: A claim of absence, judged on the GLM of table1-nback-correct-condition at 0.05. Reproduced
+    when none of the eight group terms has p < 0.05; partially reproduced when group by session, the term
+    that would show a training effect, is not significant but another group term is; not reproduced when
+    group by session is significant. Table 1 gives one error term, used for every effect; group tested
+    against subjects nested in group is shown as a variant. Cell means by group and session are reported.
+- id: sart-no-behavioural-change
+  statement: Performance on the SART before and after training showed no statistically significant results.
+  source: Results, Behavioral Results on Executive Functioning Tasks, paragraph 1
+  quote: Analysis of the SART and the local-global tasks pre and post neurofeedback yielded no
+    statistically significant results.
+  criterion: A claim of absence, judged on GLMs like that of M1, as the paper says GLMs were performed on the
+    number of correct responses and reaction times. Factors are group, session, their interaction and
+    subject nested in group, with response type for correct responses (O4). Reaction times are log10 ms of
+    correct presses to digits other than 3. "Pre and post" is taken to mean the effects of session and of
+    group by session. Reproduced when none of these, for either measure, has p < 0.05; partially
+    reproduced when group by session is not significant for either measure but session is for at least
+    one; not reproduced when group by session is significant for either. Effect sizes are reported.
+- id: localglobal-no-behavioural-change
+  statement: Performance on the local-global task before and after training showed no statistically
+    significant results.
+  source: Results, Behavioral Results on Executive Functioning Tasks, paragraph 1
+  quote: Analysis of the SART and the local-global tasks pre and post neurofeedback yielded no
+    statistically significant results.
+  criterion: As sart-no-behavioural-change, on the number of correct responses and on log10 reaction times
+    of correct trials, with the task conditions as factors. The paper does not list them; attended level
+    and congruency (O4 a) decide, as the two conditions the Methods define, and attended level alone (O4 b)
+    is shown as a variant. The same rule applies to the session and group by session effects.
+- id: fig8-nf-gamma-increase-2back
+  statement: In the neurofeedback group, gamma power (30-45 Hz) during the 2-back task increased
+    significantly from before to after training over the frontal midline and over left temporal-parietal
+    areas.
+  source: Results, EEG Activity for the Executive Functioning Tasks, paragraph 1; Figure 8
+  quote: A significant increase in gamma power in the frontal midline as well as areas spanning the left
+    temporal parietal areas were observed during the N-2 back task for the participants who received NFB (
+    p < 0.01
+  statistics:
+  - test: permutation test
+    p: 0.01
+    p_relation: "<"
+    corrected: FDR
+    n: 12 neurofeedback participants
+  criterion: EEG processed as in M2, gamma power and test as in M3, over the 64 electrodes, in the 2-back
+    condition. The electrodes are not listed. Read off Figure 8, the low p-values lie at AFz and Fz on the
+    midline, and at C5, C3, CP5, CP3 and TP7 on the left, with smaller spots near F5 and over the right
+    parietal area. Reproduced when at least one of AFz and Fz and at least one of the five left electrodes
+    show higher power after training at the threshold; partially reproduced when one region does. Readings
+    for the threshold are (a) FDR-corrected p < 0.01, as text and figure together say; (b) FDR-corrected p
+    < 0.05, the paper's general level, as the midline colours in Figure 8 look closer to 0.1 than to 0.01.
+    Time range as in O5; O6, O7 and O8 are standard choices or assumptions. The direction is the text's;
+    the maps of Figure 8 do not show it plainly, so the sign at each significant electrode is reported,
+    and significant decreases do not count.
+- id: fig8-sham-gamma-no-change-2back
+  statement: In the sham group, gamma power during the 2-back task did not change significantly from before
+    to after training.
+  source: Results, EEG Activity for the Executive Functioning Tasks, paragraph 1; Figure 8
+  quote: No significant differences were observed in the sham group
+  criterion: A claim of absence, judged on the test of fig8-nf-gamma-increase-2back in the sham group,
+    FDR-corrected over electrodes at 0.05. Reproduced when no electrode is significant and not reproduced
+    when any is. Time range as in O5; if the ranges disagree, all are shown and the outcome rests on an
+    assumption. The mean change at the electrodes named in that claim is reported.
+- id: gamma-no-group-interaction-2back
+  statement: The change in gamma power during the 2-back task did not differ significantly between the
+    neurofeedback and sham groups (no significant interaction).
+  source: Results, EEG Activity for the Executive Functioning Tasks, paragraph 1
+  quote: no significant interaction effects were observed between neurofeedback and sham participants
+  criterion: A claim of absence. Group by session interaction of 30-45 Hz power at each electrode, by the
+    permutation test with FDR correction that Figure 8 names, at 0.05 (M2, M3, O5 to O8). Reproduced when
+    no electrode is significant and not reproduced when any is. The difference between the groups' changes
+    at the electrodes named in fig8-nf-gamma-increase-2back is reported.
+- id: sart-localglobal-eeg-no-change
+  statement: EEG activity during the SART and the local-global task showed no differences.
+  source: Results, EEG Activity for the Executive Functioning Tasks, paragraph 1
+  quote: Differences in EEG activity and behavioral measures for the SART and local-global tasks were
+    absent.
+  criterion: A claim of absence. The paper names neither the measure nor the contrast for these tasks. The
+    only EEG test it describes for the battery is that of Figure 8, so that test decides, as an
+    assumption. For each task, 30-45 Hz power at each electrode before against after training within each
+    group, and the group by session interaction, by permutation with FDR correction at 0.05 (M2, M3, O6 to
+    O8), over (a) the continuous task recording or (b) stimulus-locked epochs, whose limits the paper does
+    not give. Reproduced when no electrode is significant in either task, and not reproduced when any is.
+    The same test in theta (3.5-6.5 Hz), low alpha (9-10 Hz) and beta (12-18 Hz), the bands of the training
+    analysis, is shown as a variant. The behavioural part of the sentence is covered by
+    sart-no-behavioural-change and localglobal-no-behavioural-change.
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the images of Figures 5 to 8 (PubMed Central), the Table 1 footnote (Europe
+    PMC) and the 2017 feedback script. The four p-values the checker does not find (.004, .04, .07, .03) are
+    printed in the image of Figure 7 and are recorded correctly.
+  - training-theta-increase-vs-sham. Added. The Discussion (paragraph 1) states a significant increase across
+    sessions 1 to 8 as compared to active controls, a main finding that had no claim. Its criterion uses the
+    slope t-test and the ANOVA of the Methods. The header's note on planned tests was changed to match.
+  - training-theta-session-difference, statement. It fixed "sessions" as the six blocks of a day, while the
+    criterion accepts blocks or days. The quoted sentence does not say which, so the gloss was removed.
+  - fig5a-sham-no-theta-trend, criterion, and header O9. Percent change was not said to be of log or of linear
+    power, which left the deciding test open. Log power, the theta measure of the Methods, now decides, as an
+    assumption.
+  - nonresponders-quarter, criterion. The note that reading (a) cannot give 3 covered the group of 12 only. It
+    holds for all 24 participants too.
+  - fig6-nf-spectra-pre-post, criterion. Added the online filtering and cleaning that Neurofeedback Offline
+    Data Processing says all neurofeedback data had.
+  - table1-nback-correct-no-group-effect, statement. Removed "so accuracy did not change differently in the
+    two groups", a conclusion the paper does not draw.
+  - Header M4. Added the filter type, the ASR parameters, the scale of the log (dB, Results, paragraph 1), the
+    offline repair of the ASR discontinuities, and the 4-7 Hz band the Discussion gives.
+  - Header O3. Added that the p-values printed in Figure 7 do not fit contrasts with one error term.
+  - Not settled, fig7-nback-rt-means. The test behind the p-values of Figure 7 is not named, and under O3 (a)
+    all four may be impossible to match at once.
+  - Not settled, training-theta-increase-vs-sham. The paper reports no statistic for it, and whether the
+    authors meant a direct comparison or the two correlations of Figure 5A is not clear.
+  - Not settled, nonresponders-quarter. The text (total power) and the legend of Figure 5 (daily scores) give
+    different rules, and the rule of the text cannot give three participants.
+  - Not settled, fig8-nf-gamma-increase-2back. The electrodes are read off a small map, and the epochs,
+    spectral estimate and permutation statistic are not given in the paper.
+  - Not settled, the training claims. The Data Availability Statement points to ds001787, not ds004350, and
+    no public source of the training recordings is known from the paper.
