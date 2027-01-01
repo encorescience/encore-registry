@@ -7796,22 +7796,25 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c00">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e000">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Earlier-findings-checked-on-dandiset-000489-version-0.230518.1811">Earlier findings checked on dandiset 000489 version 0.230518.1811<a class="anchor-link" href="#Earlier-findings-checked-on-dandiset-000489-version-0.230518.1811">¶</a></h1><p>This notebook belongs to the reconciliation of attempt kim-2022-02 with attempt kim-2022-01
-(docs/protocol.md, "Repeat attempts"). Of the eight findings of kim-2022-01, six are reported
-again by kim-2022-02. The two it did not report, findings 4 and 7, are checked here directly on
-<a href="https://dandiarchive.org/dandiset/000489/0.230518.1811">DANDI:000489</a> version 0.230518.1811,
-the version both attempts used. Each section opens with the earlier statement. The data are
-streamed with the entry's helper module, <code>kim2022.py</code>.</p>
+<h1 id="Earlier-findings-checked-on-the-datasets-of-Kim-et-al.-(2022)">Earlier findings checked on the datasets of Kim et al. (2022)<a class="anchor-link" href="#Earlier-findings-checked-on-the-datasets-of-Kim-et-al.-(2022)">¶</a></h1><p>This notebook belongs to the reconciliation of attempt kim-2022-03 with attempt kim-2022-02
+(docs/protocol.md, "Repeat attempts"). kim-2022-03, made without sight of the earlier attempt, reports
+most of the 13 findings of kim-2022-02 again. Findings 9 and 13 it does not report, and findings 1 and 6 only in
+part. These four are checked here on <a href="https://dandiarchive.org/dandiset/000489/0.230518.1811">000489</a>
+version 0.230518.1811, <a href="https://dandiarchive.org/dandiset/000448/0.230421.1844">000448</a> version
+0.230421.1844 and <a href="https://dandiarchive.org/dandiset/000548/0.230519.1825">000548</a> version
+0.230519.1825. Each section opens with the earlier statement. The data are streamed with the entry's
+helper module, <code>pulses.py</code>. The statuses are in the <code>reconciliation</code> block of
+<code>attempts/kim-2022-03.yaml</code>.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c01">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=e001">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7819,53 +7822,18 @@ streamed with the entry's helper module, <code>kim2022.py</code>.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProcessPoolExecutor</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">kim2022</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">k</span>
-
-<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.width"</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
-<span class="n">assets</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">list_assets</span><span class="p">(</span><span class="s2">"000489"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"version:"</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">VERSIONS</span><span class="p">[</span><span class="s2">"000489"</span><span class="p">],</span> <span class="s2">"| files:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">assets</span><span class="p">))</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">re</span><span class="o">,</span><span class="w"> </span><span class="nn">urllib.request</span><span class="o">,</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProcessPoolExecutor</span><span class="p">,</span> <span class="n">ThreadPoolExecutor</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pulses</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">P</span>
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">"Mean of empty slice"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.width"</span><span class="p">,</span> <span class="mi">200</span><span class="p">);</span> <span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.max_rows"</span><span class="p">,</span> <span class="mi">200</span><span class="p">);</span> <span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.max_colwidth"</span><span class="p">,</span> <span class="mi">90</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>version: 0.230518.1811 | files: 18
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c02">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Earlier-finding-4-(format_error)">Earlier finding 4 (format_error)<a class="anchor-link" href="#Earlier-finding-4-(format_error)">¶</a></h2><blockquote>
-<p>Each stitched two-channel image is stored as an ImageSeries with data of shape (22323, 22323, 2)
-and a starting_time rate of 2 Hz. As an ImageSeries the first axis is time, so the file reads as
-22323 frames of 22323 x 2 pixels; an Images container with two GrayscaleImage objects, or a
-series of shape (1, 22323, 22323) per channel, would describe it. The unit is n.a. and the three
-25% files share the acquisition name Fig2_25.</p>
-</blockquote>
-<p>The type, shape, rate and unit of each file's acquisition object, and the series name of each
-file, read from the file metadata only.</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c03">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_sanity" id="cell-id=e002">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7873,27 +7841,11 @@ file, read from the file metadata only.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">series_meta</span><span class="p">(</span><span class="n">asset</span><span class="p">):</span>
-    <span class="k">with</span> <span class="n">k</span><span class="o">.</span><span class="n">open_nwb</span><span class="p">(</span><span class="s2">"000489"</span><span class="p">,</span> <span class="n">asset</span><span class="p">[</span><span class="s2">"asset_id"</span><span class="p">])</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-        <span class="n">acq</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"acquisition"</span><span class="p">]</span>
-        <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">acq</span><span class="p">:</span>
-            <span class="n">s</span> <span class="o">=</span> <span class="n">acq</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
-            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-                <span class="s2">"subject_id"</span><span class="p">:</span> <span class="n">f</span><span class="p">[</span><span class="s2">"general/subject/subject_id"</span><span class="p">][()]</span><span class="o">.</span><span class="n">decode</span><span class="p">(),</span>
-                <span class="s2">"session_start"</span><span class="p">:</span> <span class="n">f</span><span class="p">[</span><span class="s2">"session_start_time"</span><span class="p">][()]</span><span class="o">.</span><span class="n">decode</span><span class="p">()[:</span><span class="mi">10</span><span class="p">],</span>
-                <span class="s2">"acquisition"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
-                <span class="s2">"type"</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"neurodata_type"</span><span class="p">),</span>
-                <span class="s2">"shape"</span><span class="p">:</span> <span class="n">s</span><span class="p">[</span><span class="s2">"data"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span>
-                <span class="s2">"rate_Hz"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"starting_time"</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"rate"</span><span class="p">])</span> <span class="k">if</span> <span class="s2">"starting_time"</span> <span class="ow">in</span> <span class="n">s</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-                <span class="s2">"unit"</span><span class="p">:</span> <span class="n">s</span><span class="p">[</span><span class="s2">"data"</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unit"</span><span class="p">),</span>
-                <span class="s2">"session_id"</span><span class="p">:</span> <span class="n">f</span><span class="p">[</span><span class="s2">"general/session_id"</span><span class="p">][()]</span><span class="o">.</span><span class="n">decode</span><span class="p">(),</span>
-            <span class="p">})</span>
-        <span class="k">return</span> <span class="n">rows</span>
-
-<span class="n">meta</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">r</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">assets</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">series_meta</span><span class="p">(</span><span class="n">a</span><span class="p">)])</span>
-<span class="n">meta</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"path"</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span><span class="p">[</span><span class="s2">"path"</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">assets</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">meta</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">assets</span> <span class="o">=</span> <span class="p">{</span><span class="n">ds</span><span class="p">:</span> <span class="n">P</span><span class="o">.</span><span class="n">list_assets</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span> <span class="k">for</span> <span class="n">ds</span> <span class="ow">in</span> <span class="n">P</span><span class="o">.</span><span class="n">VERSIONS</span><span class="p">}</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="n">asset</span><span class="p">):</span> <span class="k">return</span> <span class="n">P</span><span class="o">.</span><span class="n">open_asset</span><span class="p">(</span><span class="n">asset</span><span class="p">[</span><span class="mi">1</span><span class="p">])[</span><span class="mi">2</span><span class="p">]</span>
+<span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span> <span class="n">meta</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="n">assets</span><span class="p">[</span><span class="s2">"000489"</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"files per dataset:"</span><span class="p">,</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ds</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">P</span><span class="o">.</span><span class="n">VERSIONS</span><span class="p">[</span><span class="n">ds</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">ds</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">assets</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">meta</span><span class="p">[[</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">,</span> <span class="s2">"series"</span><span class="p">,</span> <span class="s2">"shape"</span><span class="p">,</span> <span class="s2">"unit"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
 </pre></div>
 </div>
 </div>
@@ -7906,31 +7858,51 @@ file, read from the file metadata only.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>           path  subject_id session_start           acquisition        type             shape  rate_Hz unit               session_id
-      sub-Fig1F       Fig1F    2021-09-01 Channel1 and Channel2 ImageSeries (22323, 22323, 2)      2.0 n.a.            BPAE_staining
-  sub-Fig2-0-03   Fig2_0_03    2021-07-29             Fig2_0_03 ImageSeries (22323, 22323, 2)      2.0 n.a.   BPAE_bipolar_0 percent
-  sub-Fig2-0-06   Fig2_0_06    2021-07-29             Fig2_0_06 ImageSeries (22323, 22323, 2)      2.0 n.a.   BPAE_bipolar_0 percent
-  sub-Fig2-0-07   Fig2_0_07    2021-07-29             Fig2_0_07 ImageSeries (22323, 22323, 2)      2.0 n.a.   BPAE_bipolar_0 percent
-sub-Fig2-100-03 Fig2_100_03    2021-08-24           Fig2_100_03 ImageSeries (22323, 22323, 2)      2.0 n.a. BPAE_bipolar_100 percent
-sub-Fig2-100-07 Fig2_100_07    2021-08-24           Fig2_100_07 ImageSeries (22323, 22323, 2)      2.0 n.a. BPAE_bipolar_100 percent
-sub-Fig2-100-08 Fig2_100_08    2021-08-24           Fig2_100_08 ImageSeries (22323, 22323, 2)      2.0 n.a. BPAE_bipolar_100 percent
- sub-Fig2-25-04  Fig2_25_04    2021-07-26               Fig2_25 ImageSeries (22323, 22323, 2)      2.0 n.a.  BPAE_bipolar_25 percent
- sub-Fig2-25-10  Fig2_25_10    2021-07-29               Fig2_25 ImageSeries (22323, 22323, 2)      2.0 n.a.  BPAE_bipolar_25 percent
- sub-Fig2-25-14  Fig2_25_14    2021-07-29               Fig2_25 ImageSeries (22323, 22323, 2)      2.0 n.a.  BPAE_bipolar_25 percent
- sub-Fig2-50-06  Fig2_50_06    2021-07-26            Fig2_50_06 ImageSeries (22323, 22323, 2)      2.0 n.a.  BPAE_bipolar_50 percent
- sub-Fig2-50-10  Fig2_50_10    2021-07-26            Fig2_50_10 ImageSeries (22323, 22323, 2)      2.0 n.a.  BPAE_bipolar_50 percent
- sub-Fig2-50-12  Fig2_50_12    2021-07-26            Fig2_50_12 ImageSeries (22323, 22323, 2)      2.0 n.a.  BPAE_bipolar_50 percent
- sub-Fig2-50-13  Fig2_50_13    2021-07-29            Fig2_50_13 ImageSeries (22323, 22323, 2)      2.0 n.a.  BPAE_bipolar_50 percent
- sub-Fig2-50-18  Fig2_50_18    2021-07-29            Fig2_50_18 ImageSeries (22323, 22323, 2)      2.0 n.a.  BPAE_bipolar_50 percent
- sub-Fig2-75-02  Fig2_75_02    2021-08-24            Fig2_75_02 ImageSeries (22323, 22323, 2)      2.0 n.a.  BPAE_bipolar_75 percent
- sub-Fig2-75-05  Fig2_75_05    2021-08-24            Fig2_75_05 ImageSeries (22323, 22323, 2)      2.0 n.a.  BPAE_bipolar_75 percent
- sub-Fig2-75-10  Fig2_75_10    2021-08-24            Fig2_75_10 ImageSeries (22323, 22323, 2)      2.0 n.a.  BPAE_bipolar_75 percent
+<pre>files per dataset: {'000489 0.230518.1811': 18, '000448 0.230421.1844': 18, '000548 0.230519.1825': 19, '000549 0.230519.2043': 26, '000550 0.230520.1609': 17}
+        subject                      start                 series              shape  unit
+0         Fig1F  2021-09-01T19:13:29-04:00  Channel1 and Channel2  (22323, 22323, 2)  n.a.
+1     Fig2_0_03  2021-07-29T13:00:26-04:00              Fig2_0_03  (22323, 22323, 2)  n.a.
+2     Fig2_0_06  2021-07-29T13:46:16-04:00              Fig2_0_06  (22323, 22323, 2)  n.a.
+3     Fig2_0_07  2021-07-29T14:00:53-04:00              Fig2_0_07  (22323, 22323, 2)  n.a.
+4   Fig2_100_03  2021-08-24T15:18:08-04:00            Fig2_100_03  (22323, 22323, 2)  n.a.
+5   Fig2_100_07  2021-08-24T16:16:45-04:00            Fig2_100_07  (22323, 22323, 2)  n.a.
+6   Fig2_100_08  2021-08-24T16:31:50-04:00            Fig2_100_08  (22323, 22323, 2)  n.a.
+7    Fig2_25_04  2021-07-26T17:25:24-04:00                Fig2_25  (22323, 22323, 2)  n.a.
+8    Fig2_25_10  2021-07-29T16:24:45-04:00                Fig2_25  (22323, 22323, 2)  n.a.
+9    Fig2_25_14  2021-07-29T17:22:15-04:00                Fig2_25  (22323, 22323, 2)  n.a.
+10   Fig2_50_06  2021-07-26T18:52:17-04:00             Fig2_50_06  (22323, 22323, 2)  n.a.
+11   Fig2_50_10  2021-07-26T19:52:44-04:00             Fig2_50_10  (22323, 22323, 2)  n.a.
+12   Fig2_50_12  2021-07-26T20:21:01-04:00             Fig2_50_12  (22323, 22323, 2)  n.a.
+13   Fig2_50_13  2021-07-29T17:07:50-04:00             Fig2_50_13  (22323, 22323, 2)  n.a.
+14   Fig2_50_18  2021-07-29T18:06:11-04:00             Fig2_50_18  (22323, 22323, 2)  n.a.
+15   Fig2_75_02  2021-08-24T15:01:03-04:00             Fig2_75_02  (22323, 22323, 2)  n.a.
+16   Fig2_75_05  2021-08-24T15:47:34-04:00             Fig2_75_05  (22323, 22323, 2)  n.a.
+17   Fig2_75_10  2021-08-24T17:00:15-04:00             Fig2_75_10  (22323, 22323, 2)  n.a.
 </pre>
 </div>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_sanity" id="cell-id=c04">
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e003">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Earlier-finding-1-(data_missing)">Earlier finding 1 (data_missing)<a class="anchor-link" href="#Earlier-finding-1-(data_missing)">¶</a></h2><blockquote>
+<p>000489 holds only the 17 dishes of Fig. 2 and one sample image (Fig. 1F); 000448 holds the strobe
+images of Fig. 7. The dishes of Figs. 3 to 6 and the thermometry of Fig. 1E are in neither. Three
+more dandisets of the same lab name the paper in their metadata and match Figs. 3, 4 and 6 by title
+(000548, 000549, 000550); the registry's list of the paper's datasets and the 000489 title, which
+the claims file follows, do not point to them, so their 12 claims are blocked here and the
+thermometry claim is blocked as missing.</p>
+</blockquote>
+<p>The files of 000489 and 000448 by name, and whether the metadata of the five dandisets name one another.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_earlier-1" id="cell-id=e004">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7938,15 +7910,13 @@ sub-Fig2-100-08 Fig2_100_08    2021-08-24           Fig2_100_08 ImageSeries (223
 <div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig2</span> <span class="o">=</span> <span class="n">meta</span><span class="p">[</span><span class="n">meta</span><span class="o">.</span><span class="n">subject_id</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"Fig2"</span><span class="p">)]</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"acquisition objects per file:"</span><span class="p">,</span> <span class="n">meta</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"path"</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"types:"</span><span class="p">,</span> <span class="n">meta</span><span class="o">.</span><span class="n">type</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"shapes:"</span><span class="p">,</span> <span class="n">meta</span><span class="p">[</span><span class="s2">"shape"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"first axis (time for an ImageSeries) length:"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">meta</span><span class="p">[</span><span class="s2">"shape"</span><span class="p">])),</span>
-      <span class="s2">"| last axis length:"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">meta</span><span class="p">[</span><span class="s2">"shape"</span><span class="p">])))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"starting_time rate (Hz):"</span><span class="p">,</span> <span class="n">meta</span><span class="o">.</span><span class="n">rate_Hz</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(),</span> <span class="s2">"| unit:"</span><span class="p">,</span> <span class="n">meta</span><span class="o">.</span><span class="n">unit</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
-<span class="n">dup</span> <span class="o">=</span> <span class="n">fig2</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"acquisition"</span><span class="p">)</span><span class="o">.</span><span class="n">subject_id</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"acquisition names shared by more than one Fig. 2 file:"</span><span class="p">,</span> <span class="n">dup</span><span class="p">[</span><span class="n">dup</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="nb">len</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"000489:"</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">assets</span><span class="p">[</span><span class="s2">"000489"</span><span class="p">]])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"000448:"</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">assets</span><span class="p">[</span><span class="s2">"000448"</span><span class="p">]])</span>
+<span class="k">for</span> <span class="n">ds</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">P</span><span class="o">.</span><span class="n">VERSIONS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">P</span><span class="o">.</span><span class="n">API</span><span class="si">}</span><span class="s2">/dandisets/</span><span class="si">{</span><span class="n">ds</span><span class="si">}</span><span class="s2">/versions/</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">/"</span><span class="p">))</span>
+    <span class="n">txt</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">,</span> <span class="s2">"relatedResource"</span><span class="p">)})</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">m</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="s2">"| related:"</span><span class="p">,</span> <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"identifier"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"url"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"relatedResource"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]],</span>
+          <span class="s2">"| names of the other four:"</span><span class="p">,</span> <span class="p">[</span><span class="n">o</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">P</span><span class="o">.</span><span class="n">VERSIONS</span> <span class="k">if</span> <span class="n">o</span> <span class="o">!=</span> <span class="n">ds</span> <span class="ow">and</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">txt</span><span class="p">],</span> <span class="s2">"| thermometry named:"</span><span class="p">,</span> <span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"thermo|heat|temperature"</span><span class="p">,</span> <span class="n">txt</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">I</span><span class="p">)))</span>
 </pre></div>
 </div>
 </div>
@@ -7959,52 +7929,54 @@ sub-Fig2-100-08 Fig2_100_08    2021-08-24           Fig2_100_08 ImageSeries (223
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>acquisition objects per file: [1]
-types: {'ImageSeries': 18}
-shapes: {'(22323, 22323, 2)': 18}
-first axis (time for an ImageSeries) length: [22323] | last axis length: [2]
-starting_time rate (Hz): {2.0: 18} | unit: {'n.a.': 18}
-acquisition names shared by more than one Fig. 2 file: {'Fig2_25': ['Fig2_25_04', 'Fig2_25_10', 'Fig2_25_14']}
+<pre>000489: ['sub-Fig1F', 'sub-Fig2-0-03', 'sub-Fig2-0-06', 'sub-Fig2-0-07', 'sub-Fig2-100-03', 'sub-Fig2-100-07', 'sub-Fig2-100-08', 'sub-Fig2-25-04', 'sub-Fig2-25-10', 'sub-Fig2-25-14', 'sub-Fig2-50-06', 'sub-Fig2-50-10', 'sub-Fig2-50-12', 'sub-Fig2-50-13', 'sub-Fig2-50-18', 'sub-Fig2-75-02', 'sub-Fig2-75-05', 'sub-Fig2-75-10']
+000448: ['sub-001-F', 'sub-001-R', 'sub-002-F', 'sub-002-R', 'sub-003-F', 'sub-003-R', 'sub-004-F', 'sub-004-R', 'sub-005-F', 'sub-005-R', 'sub-006-F', 'sub-006-R', 'sub-007-F', 'sub-007-R', 'sub-008-F', 'sub-008-R', 'sub-009-F', 'sub-009-R']
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>000489 | The impact of the second phase amplitude (% to the first phase) on the electroporation efficiency (measured as YP emission) | related: ['https://doi.org/10.1016/j.bioelechem.2022.108319'] | names of the other four: [] | thermometry named: False
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>000448 | Time kinetics of the membrane potential at the cathode- and anode-facing poles of a cell induced by a train of 5 pulses at 833 kHz | related: ['https://doi.org/10.1016/j.bioelechem.2022.108319'] | names of the other four: [] | thermometry named: False
+000548 | Effect of the number of pulses on electroporation by unipolar and 50 % bipolar pulses | related: ['https://doi.org/10.1016/j.bioelechem.2022.108319'] | names of the other four: [] | thermometry named: False
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>000549 | Effect of the pulse duration on electroporation by unipolar and 50% bipolar pulses | related: ['https://doi.org/10.1016/j.bioelechem.2022.108319'] | names of the other four: [] | thermometry named: False
+000550 | Pulse repetition rate | related: ['https://doi.org/10.1016/j.bioelechem.2022.108319'] | names of the other four: [] | thermometry named: False
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c05">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e005">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The cell above shows whether the layout, rate and unit of the earlier finding are still there.
-The conclusion for this finding is in the reconciliation block of <code>attempts/kim-2022-02.yaml</code>.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c06">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Earlier-finding-7-(selection_undocumented)">Earlier finding 7 (selection_undocumented)<a class="anchor-link" href="#Earlier-finding-7-(selection_undocumented)">¶</a></h2><blockquote>
-<p>Dish numbers in the subject ids run up to 18 (sub-Fig2-50-18), so more dishes were exposed than
-deposited, and nothing says which dishes form Fig. 2. All unipolar dishes are from 2021-07-29
-and all 75% and 100% dishes from 2021-08-24, a day with no unipolar dish. In these files the 100%
-dishes show more uptake than the unipolar ones (largest mean 761.0 against 571.1 a.u.), which
-does not match Fig. 2C, where every second phase inhibits uptake.</p>
+<h2 id="Earlier-finding-6-(metadata_error)">Earlier finding 6 (metadata_error)<a class="anchor-link" href="#Earlier-finding-6-(metadata_error)">¶</a></h2><blockquote>
+<p>The series description of the 17 Fig. 2 files of 000489 names "Channel1" for both filter sets and
+for MemBrite; the data show index 0 is MemBrite and index 1 YO-PRO-1. It also describes 144 images
+(12 x 12) of a well of a six-well plate, where Methods 2.5 describes 216 images of 35 mm dishes.
+Three files name their series "Fig2_25" without the dish number.</p>
 </blockquote>
-<p>Dish numbers and session dates from the file metadata, the dandiset description, and the YP of
-the unipolar and 100% dishes along bb', measured with the helper's ROI (200 um squares from the
-midpoint between the electrodes to 3 mm on both sides, the two ROI at each distance averaged per
-dish). sub-Fig2-0-03 is left out of the uptake comparison, as its YP channel is the image of
-sub-Fig2-25-04 (kim-2022-02, finding 3).</p>
+<p>The series descriptions and series names of the 000489 files.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_sanity" id="cell-id=c07">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_earlier-6" id="cell-id=e006">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8012,17 +7984,10 @@ sub-Fig2-25-04 (kim-2022-02, finding 3).</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">fig2</span> <span class="o">=</span> <span class="n">fig2</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">amp</span><span class="o">=</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Fig2_(\d+)_(\d+)"</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">fig2</span><span class="o">.</span><span class="n">subject_id</span><span class="p">],</span>
-                   <span class="n">dish_no</span><span class="o">=</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Fig2_(\d+)_(\d+)"</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">fig2</span><span class="o">.</span><span class="n">subject_id</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">fig2</span><span class="p">[[</span><span class="s2">"subject_id"</span><span class="p">,</span> <span class="s2">"amp"</span><span class="p">,</span> <span class="s2">"dish_no"</span><span class="p">,</span> <span class="s2">"session_start"</span><span class="p">]]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"amp"</span><span class="p">,</span> <span class="s2">"dish_no"</span><span class="p">])</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Fig. 2 files:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fig2</span><span class="p">),</span> <span class="s2">"| highest dish number:"</span><span class="p">,</span> <span class="n">fig2</span><span class="o">.</span><span class="n">dish_no</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
-      <span class="s2">"| dishes per amplitude:"</span><span class="p">,</span> <span class="n">fig2</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"amp"</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"session dates per amplitude:"</span><span class="p">,</span> <span class="n">fig2</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"amp"</span><span class="p">)</span><span class="o">.</span><span class="n">session_start</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">s</span><span class="p">)))</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"amplitudes per session date:"</span><span class="p">,</span> <span class="n">fig2</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"session_start"</span><span class="p">)</span><span class="o">.</span><span class="n">amp</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">s</span><span class="p">)))</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
-<span class="n">desc</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">version_info</span><span class="p">(</span><span class="s2">"000489"</span><span class="p">)[</span><span class="s2">"metadata"</span><span class="p">][</span><span class="s2">"description"</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"dandiset description:"</span><span class="p">,</span> <span class="n">desc</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"description mentions selection, exclusion or dish numbers:"</span><span class="p">,</span>
-      <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="p">(</span><span class="n">w</span> <span class="ow">in</span> <span class="n">desc</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"select"</span><span class="p">,</span> <span class="s2">"exclu"</span><span class="p">,</span> <span class="s2">"dish"</span><span class="p">,</span> <span class="s2">"replicate"</span><span class="p">,</span> <span class="s2">"all experiments"</span><span class="p">]})</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">meta</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"series_description"</span><span class="p">):</span> <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">),</span> <span class="s2">"files:"</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">fig2</span> <span class="o">=</span> <span class="n">meta</span><span class="p">[</span><span class="n">meta</span><span class="o">.</span><span class="n">subject</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"Fig2"</span><span class="p">)]</span>
+<span class="n">names</span> <span class="o">=</span> <span class="n">fig2</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"series"</span><span class="p">)</span><span class="o">.</span><span class="n">subject</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"series names shared by several Fig. 2 files:"</span><span class="p">,</span> <span class="n">names</span><span class="p">[</span><span class="n">names</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="nb">len</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
 </pre></div>
 </div>
 </div>
@@ -8035,41 +8000,33 @@ sub-Fig2-25-04 (kim-2022-02, finding 3).</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre> subject_id  amp  dish_no session_start
-  Fig2_0_03    0        3    2021-07-29
-  Fig2_0_06    0        6    2021-07-29
-  Fig2_0_07    0        7    2021-07-29
- Fig2_25_04   25        4    2021-07-26
- Fig2_25_10   25       10    2021-07-29
- Fig2_25_14   25       14    2021-07-29
- Fig2_50_06   50        6    2021-07-26
- Fig2_50_10   50       10    2021-07-26
- Fig2_50_12   50       12    2021-07-26
- Fig2_50_13   50       13    2021-07-29
- Fig2_50_18   50       18    2021-07-29
- Fig2_75_02   75        2    2021-08-24
- Fig2_75_05   75        5    2021-08-24
- Fig2_75_10   75       10    2021-08-24
-Fig2_100_03  100        3    2021-08-24
-Fig2_100_07  100        7    2021-08-24
-Fig2_100_08  100        8    2021-08-24
-Fig. 2 files: 17 | highest dish number: 18 | dishes per amplitude: {0: 3, 25: 3, 50: 5, 75: 3, 100: 3}
-session dates per amplitude: {0: ['2021-07-29'], 25: ['2021-07-26', '2021-07-29'], 50: ['2021-07-26', '2021-07-29'], 75: ['2021-08-24'], 100: ['2021-08-24']}
-amplitudes per session date: {'2021-07-26': [25, 50], '2021-07-29': [0, 25, 50], '2021-08-24': [75, 100]}
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>dandiset description: Cells were electroporated by a train of 5 unipolar 600 ns pulses (0 percent) or bipolar 600 + 600 ns pulses (25, 50, 75, 100 percent) at 1 Hz. 25, 50, 75, and 100% represent the second pulse's amplitude in relation to the first pulse's amplitude. 0% represents a unipolar pulse, where no second pulse was applied. The electrodes were two parallel stainless-steel cylinders, 1.5 mm in diameter and 3 mm apart. Supported by NIH 1R21EY034258
-description mentions selection, exclusion or dish numbers: {'select': False, 'exclu': False, 'dish': False, 'replicate': False, 'all experiments': False}
+<pre>17 files: Channel1 ex/em 350/460nm and ex/em 480/535nm. All cells labeled with MemBrite dye (Channel 1), permeabilized cells visualized by membrane-impermeable fluorescence dye YOPRO-1, Dark circles with no electroporated cells are the footprints of electrodes. An image was obtained by scanning a whole well from a six-well plate, and a total of 144 images (12x12 grid) were captured. These images were then automatically stitched together to create a composite image. 
+
+1 files: ex/em 350/460 nm and ex/em 480/535nm 
+
+series names shared by several Fig. 2 files: {'Fig2_25': ['Fig2_25_04', 'Fig2_25_10', 'Fig2_25_14']}
 </pre>
 </div>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_sanity" id="cell-id=c08">
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e007">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Earlier-finding-9-(other)">Earlier finding 9 (other)<a class="anchor-link" href="#Earlier-finding-9-(other)">¶</a></h2><blockquote>
+<p>In 000448 the darkest frame of 10 of the 18 files is the first. Frames below half the file's median
+frame mean (about 180 counts against medians of 300 to 500) occur in 5 files, at frame 0 in 4 and at
+other frames in 3, consistent with failed laser flashes.</p>
+</blockquote>
+<p>The mean of every frame of the 18 strobe recordings, over all pixels. A dark frame is one below half of the recording's median, the earlier attempt's rule.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_finding-dark-frames" id="cell-id=e008">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8077,29 +8034,22 @@ description mentions selection, exclusion or dish numbers: {'select': False, 'ex
 <div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">use</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">assets</span> <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"sub-Fig2-(0|100)-"</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="s2">"path"</span><span class="p">])</span> <span class="ow">and</span> <span class="s2">"sub-Fig2-0-03"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">a</span><span class="p">[</span><span class="s2">"path"</span><span class="p">]]</span>
-<span class="k">with</span> <span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
-    <span class="n">dishes</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">process_dish</span><span class="p">,</span> <span class="n">use</span><span class="p">))</span>
-<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">dishes</span><span class="p">:</span>
-    <span class="n">amp</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Fig2_(\d+)_"</span><span class="p">,</span> <span class="n">d</span><span class="p">[</span><span class="s2">"subject_id"</span><span class="p">])</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
-    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">d</span><span class="p">[</span><span class="s2">"rois"</span><span class="p">]:</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"dish"</span><span class="p">:</span> <span class="n">d</span><span class="p">[</span><span class="s2">"subject_id"</span><span class="p">],</span> <span class="s2">"amp"</span><span class="p">:</span> <span class="n">amp</span><span class="p">,</span> <span class="s2">"abs_off"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"offset_mm"</span><span class="p">]),</span> <span class="mi">1</span><span class="p">),</span>
-                     <span class="s2">"field"</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"field_kv_cm"</span><span class="p">],</span> <span class="s2">"YP"</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"YP"</span><span class="p">]})</span>
-<span class="n">t</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"amp"</span><span class="p">,</span> <span class="s2">"dish"</span><span class="p">,</span> <span class="s2">"abs_off"</span><span class="p">])</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">YP</span><span class="o">=</span><span class="p">(</span><span class="s2">"YP"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">),</span> <span class="n">field</span><span class="o">=</span><span class="p">(</span><span class="s2">"field"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">))</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-<span class="n">m</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"amp"</span><span class="p">,</span> <span class="s2">"abs_off"</span><span class="p">])</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="p">(</span><span class="s2">"YP"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">),</span> <span class="n">sem</span><span class="o">=</span><span class="p">(</span><span class="s2">"YP"</span><span class="p">,</span> <span class="s2">"sem"</span><span class="p">),</span> <span class="n">field</span><span class="o">=</span><span class="p">(</span><span class="s2">"field"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">))</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-<span class="n">tab</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"abs_off"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"amp"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">)</span>
-<span class="n">tab</span><span class="p">[</span><span class="s2">"100</span><span class="si">% a</span><span class="s2">s </span><span class="si">% o</span><span class="s2">f unipolar"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">tab</span><span class="p">[</span><span class="mi">100</span><span class="p">]</span> <span class="o">/</span> <span class="n">tab</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="n">tab</span><span class="p">[</span><span class="s2">"field (model, kV/cm)"</span><span class="p">]</span> <span class="o">=</span> <span class="n">m</span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">amp</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"abs_off"</span><span class="p">)</span><span class="o">.</span><span class="n">field</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"dishes:"</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"amp"</span><span class="p">)</span><span class="o">.</span><span class="n">dish</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"mean YP (a.u.) per distance from the centre (mm):"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">tab</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"largest mean YP: unipolar </span><span class="si">%.1f</span><span class="s2">, 100</span><span class="si">%%</span><span class="s2"> </span><span class="si">%.1f</span><span class="s2"> a.u."</span> <span class="o">%</span> <span class="p">(</span><span class="n">tab</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">tab</span><span class="p">[</span><span class="mi">100</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
-<span class="n">near</span> <span class="o">=</span> <span class="n">tab</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">tab</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;=</span> <span class="mf">2.0</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"ROI within 2 mm where the 100</span><span class="si">%%</span><span class="s2"> mean exceeds the unipolar mean: </span><span class="si">%d</span><span class="s2"> of </span><span class="si">%d</span><span class="s2"> (100</span><span class="si">%%</span><span class="s2"> at </span><span class="si">%.1f</span><span class="s2"> to </span><span class="si">%.1f%%</span><span class="s2"> of unipolar)"</span>
-      <span class="o">%</span> <span class="p">((</span><span class="n">near</span><span class="p">[</span><span class="mi">100</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">near</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="nb">len</span><span class="p">(</span><span class="n">near</span><span class="p">),</span> <span class="n">near</span><span class="p">[</span><span class="s2">"100</span><span class="si">% a</span><span class="s2">s </span><span class="si">% o</span><span class="s2">f unipolar"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">near</span><span class="p">[</span><span class="s2">"100</span><span class="si">% a</span><span class="s2">s </span><span class="si">% o</span><span class="s2">f unipolar"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"YP per dish and distance (a.u.):"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"amp"</span><span class="p">,</span> <span class="s2">"dish"</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"abs_off"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"YP"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">frame_means</span><span class="p">(</span><span class="n">asset</span><span class="p">):</span>
+    <span class="n">movie</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="n">P</span><span class="o">.</span><span class="n">load_movie</span><span class="p">(</span><span class="n">asset</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">m</span><span class="p">[</span><span class="s2">"subject"</span><span class="p">],</span> <span class="n">movie</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span> <span class="n">m</span><span class="p">[</span><span class="s2">"description"</span><span class="p">]</span> <span class="o">+</span> <span class="s2">" "</span> <span class="o">+</span> <span class="n">m</span><span class="p">[</span><span class="s2">"series_description"</span><span class="p">]</span>
+<span class="k">with</span> <span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span> <span class="n">loaded</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">frame_means</span><span class="p">,</span> <span class="n">assets</span><span class="p">[</span><span class="s2">"000448"</span><span class="p">]))</span>
+<span class="n">frames</span> <span class="o">=</span> <span class="p">{</span><span class="n">s</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">loaded</span><span class="p">}</span>
+<span class="n">strobe</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="nb">dict</span><span class="p">(</span><span class="n">file</span><span class="o">=</span><span class="n">s</span><span class="p">,</span> <span class="n">frames</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">),</span> <span class="n">median</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(),</span> <span class="n">darkest_frame</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">argmin</span><span class="p">()),</span> <span class="n">darkest_mean</span><span class="o">=</span><span class="n">v</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(),</span>
+                            <span class="n">dark_frames</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">v</span> <span class="o">&lt;</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">v</span><span class="p">))</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">below_three_quarters</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">v</span> <span class="o">&lt;</span> <span class="mf">0.75</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">v</span><span class="p">))</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span> <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">frames</span><span class="o">.</span><span class="n">items</span><span class="p">()])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">strobe</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="n">dark</span> <span class="o">=</span> <span class="n">strobe</span><span class="p">[</span><span class="n">strobe</span><span class="o">.</span><span class="n">dark_frames</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="nb">len</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"files:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">strobe</span><span class="p">),</span> <span class="s2">"| darkest frame is the first in"</span><span class="p">,</span> <span class="p">(</span><span class="n">strobe</span><span class="o">.</span><span class="n">darkest_frame</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="s2">"| files with dark frames:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">dark</span><span class="p">),</span>
+      <span class="s2">"| at frame 0 in"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">0</span> <span class="ow">in</span> <span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">dark</span><span class="o">.</span><span class="n">dark_frames</span><span class="p">),</span> <span class="s2">"| at another frame in"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">any</span><span class="p">(</span><span class="n">k</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">dark</span><span class="o">.</span><span class="n">dark_frames</span><span class="p">))</span>
+<span class="n">low</span> <span class="o">=</span> <span class="n">strobe</span><span class="o">.</span><span class="n">below_three_quarters</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"by the looser rule of reproduce_kim_2022.ipynb, below three quarters of the median: files"</span><span class="p">,</span> <span class="p">(</span><span class="n">low</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="nb">len</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="s2">"| frames"</span><span class="p">,</span> <span class="n">low</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="nb">len</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+      <span class="s2">"| at frame 0 in"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">0</span> <span class="ow">in</span> <span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">low</span><span class="p">),</span> <span class="s2">"files | their means </span><span class="si">%.0f</span><span class="s2"> to </span><span class="si">%.0f</span><span class="s2"> counts"</span> <span class="o">%</span> <span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">frames</span><span class="p">[</span><span class="n">f</span><span class="p">][</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="k">for</span> <span class="n">f</span><span class="p">,</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">strobe</span><span class="o">.</span><span class="n">file</span><span class="p">,</span> <span class="n">low</span><span class="p">)</span> <span class="k">if</span> <span class="n">k</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">frames</span><span class="p">[</span><span class="n">f</span><span class="p">][</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="k">for</span> <span class="n">f</span><span class="p">,</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">strobe</span><span class="o">.</span><span class="n">file</span><span class="p">,</span> <span class="n">low</span><span class="p">)</span> <span class="k">if</span> <span class="n">k</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"text of the first file:"</span><span class="p">,</span> <span class="n">loaded</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">2</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"files whose text names dark, missing or failed frames:"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"dark|fail|missing|unlit|without illumination"</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">I</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">loaded</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -8112,50 +8062,158 @@ description mentions selection, exclusion or dish numbers: {'select': False, 'ex
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>dishes: {0: ['Fig2_0_06', 'Fig2_0_07'], 100: ['Fig2_100_03', 'Fig2_100_07', 'Fig2_100_08']}
-mean YP (a.u.) per distance from the centre (mm):
-amp          0    100  100% as % of unipolar  field (model, kV/cm)
-abs_off                                                           
-0.0      650.8  745.6                  114.6                  15.4
-0.2      556.5  750.5                  134.9                  15.2
-0.4      570.7  691.0                  121.1                  14.8
-0.6      519.6  485.1                   93.4                  14.2
-0.8      460.7  450.1                   97.7                  13.5
-1.0      356.6  403.3                  113.1                  12.6
-1.2      245.4  294.0                  119.8                  11.7
-1.4      150.5  209.1                  138.9                  10.7
-1.6      113.5  142.8                  125.8                   9.8
-1.8       87.9  106.6                  121.3                   8.9
-2.0       36.0   99.4                  275.9                   8.1
-2.2       43.3   67.6                  156.3                   7.4
-2.4       18.6   52.7                  283.0                   6.7
-2.6       11.7   43.2                  369.4                   6.1
-2.8       15.3   48.7                  318.6                   5.6
-3.0        6.8   28.5                  417.3                   5.1
-largest mean YP: unipolar 650.8, 100% 750.5 a.u.
-ROI within 2 mm where the 100% mean exceeds the unipolar mean: 9 of 11 (100% at 93.4 to 275.9% of unipolar)
-YP per dish and distance (a.u.):
-abs_off            0.0    0.2    0.4    0.6    0.8    1.0    1.2    1.4    1.6    1.8    2.0   2.2   2.4   2.6   2.8   3.0
-amp dish                                                                                                                  
-0   Fig2_0_06    547.0  590.0  678.0  733.0  593.0  505.0  342.0  206.0  127.0   74.0   32.0  67.0  25.0   5.0   9.0  22.0
-    Fig2_0_07    754.0  523.0  464.0  306.0  328.0  208.0  149.0   95.0  100.0  102.0   40.0  19.0  12.0  18.0  22.0  -9.0
-100 Fig2_100_03  655.0  496.0  408.0  321.0  248.0  264.0  195.0  192.0  129.0   72.0   64.0  47.0  40.0  54.0  65.0  23.0
-    Fig2_100_07  774.0  829.0  779.0  515.0  592.0  539.0  364.0  208.0  172.0  136.0  130.0  81.0  59.0  30.0  56.0  42.0
-    Fig2_100_08  808.0  927.0  886.0  619.0  511.0  406.0  323.0  227.0  127.0  111.0  105.0  74.0  59.0  46.0  25.0  20.0
+<pre>     file  frames  median  darkest_frame  darkest_mean   dark_frames below_three_quarters
+0   001_F     500   437.0              0         180.0           [0]                  [0]
+1   001_R     500   447.0            333         183.0         [333]                [333]
+2   002_F     500   364.0              0         183.0            []   [0, 128, 454, 477]
+3   002_R     500   352.0              0         185.0            []                  [0]
+4   003_F     500   319.0            307         193.0            []   [0, 200, 307, 421]
+5   003_R     500   330.0            361         192.0            []        [0, 102, 361]
+6   004_F     500   342.0            118         184.0            []        [0, 118, 474]
+7   004_R     500   331.0            466         182.0            []        [0, 210, 466]
+8   005_F     500   372.0              0         182.0      [0, 326]             [0, 326]
+9   005_R     500   365.0            426         184.0            []             [0, 426]
+10  006_F     500   383.0              0         184.0  [0, 32, 125]         [0, 32, 125]
+11  006_R     500   391.0              0         183.0           [0]                  [0]
+12  007_F     500   300.0            179         193.0            []             [0, 179]
+13  007_R     500   292.0              0         193.0            []                  [0]
+14  008_F     500   325.0              0         182.0            []        [0, 311, 363]
+15  008_R     500   317.0            148         181.0            []           [148, 452]
+16  009_F     500   326.0              0         181.0            []                  [0]
+17  009_R     500   341.0              0         184.0            []         [0, 12, 119]
+files: 18 | darkest frame is the first in 10 | files with dark frames: 5 | at frame 0 in 4 | at another frame in 3
+by the looser rule of reproduce_kim_2022.ipynb, below three quarters of the median: files 18 | frames 40 | at frame 0 in 16 files | their means 180 to 196 counts
+text of the first file: Pulse_shape: bipolar, Recording: forward (cell09), Cell_line: CHO, Pulse_duration: 600ns, Number_of_pulses: 5p, Pulse_repetition_rate: 833kHz, Electric_field: 0.3kV/cm, Dye: FluoVolt, Recording_type: strobe imaging Strobe Imaging method utilizes pulsed laser fluorescence microscopy where a single short pulse laser flash is delivered at a precise time interval before, during, or after the event (aplication of ns Electric pulse (nsEP)). Cells are loaded with a voltage-sensitive FluoVolt dye, which responds to Transmembrane Membrane Potential (TMP) changes within nanoseconds. The camera shutter opens in advance of and closes after the laser flash, capturing one TMP image per event (nsEP exposure). Multiple nsEP and laser flash combinations are delivered with programmed time interval increments (+25 ns) or decrements (-25 ns), to capture the time course of TMP during and after nsEP.
+files whose text names dark, missing or failed frames: 0
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c09">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e009">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The cells above give the dish numbers, dates and uptake on which the reconciliation's
-conclusion for this finding rests.</p>
+<h2 id="Earlier-finding-13-(selection_undocumented)">Earlier finding 13 (selection_undocumented)<a class="anchor-link" href="#Earlier-finding-13-(selection_undocumented)">¶</a></h2><blockquote>
+<p>The dish numbers in the subject ids of the 000489 Fig. 2 files run up to 18 (Fig2_50_18), while 17
+dishes are deposited (3 per amplitude, 5 at 50%), and neither the dandiset description nor the files
+say which dishes were exposed, which were left out, or why. All unipolar dishes have the session
+date 2021-07-29 and all 75% and 100% dishes 2021-08-24, a date with no unipolar dish. Measured along
+bb', the 100% dishes take up more YP than the unipolar ones (largest mean 750.5 against 650.8 a.u.;
+higher at 9 of 11 ROI within 2 mm of the centre), where Fig. 2C shows every second phase inhibiting
+uptake.</p>
+</blockquote>
+<p>The dish numbers and session dates, and the YP of the unipolar and 100% dishes measured as in
+<code>reproduce_kim_2022.ipynb</code> (background the mean of both footprints, ROI on both sides of the centre). The
+earlier attempt left out unipolar dish 03, whose YO-PRO-1 image in 000489 is that of another dish. Its own
+image is in 000548 (<code>Fig3-Uni5-03</code>), so the comparison is made without it and with it.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_finding-dish-selection" id="cell-id=e010">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">d</span> <span class="o">=</span> <span class="n">fig2</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">amp</span><span class="o">=</span><span class="n">fig2</span><span class="o">.</span><span class="n">subject</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">extract</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Fig2[_-](\d+)[_-]"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="n">dish</span><span class="o">=</span><span class="n">fig2</span><span class="o">.</span><span class="n">subject</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">extract</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(\d+)$"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="n">date</span><span class="o">=</span><span class="n">fig2</span><span class="o">.</span><span class="n">start</span><span class="o">.</span><span class="n">str</span><span class="p">[:</span><span class="mi">10</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"amp"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">dishes</span><span class="o">=</span><span class="p">(</span><span class="s2">"dish"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">),</span> <span class="n">numbers</span><span class="o">=</span><span class="p">(</span><span class="s2">"dish"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">s</span><span class="p">)),</span> <span class="n">dates</span><span class="o">=</span><span class="p">(</span><span class="s2">"date"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">s</span><span class="p">))))</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Fig. 2 dishes:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">),</span> <span class="s2">"| highest dish number:"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">dish</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="s2">"| dates with unipolar dishes:"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">date</span><span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">amp</span> <span class="o">==</span> <span class="mi">0</span><span class="p">])))</span>
+<span class="n">desc</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">P</span><span class="o">.</span><span class="n">API</span><span class="si">}</span><span class="s2">/dandisets/000489/versions/</span><span class="si">{</span><span class="n">P</span><span class="o">.</span><span class="n">VERSIONS</span><span class="p">[</span><span class="s1">'000489'</span><span class="p">]</span><span class="si">}</span><span class="s2">/"</span><span class="p">))[</span><span class="s2">"description"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"description of 000489:"</span><span class="p">,</span> <span class="n">desc</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"words on selection in the description or the files:"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s2">"select|exclu|left out|omit|replicate"</span><span class="p">,</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">desc</span><span class="p">,</span> <span class="o">*</span><span class="n">meta</span><span class="o">.</span><span class="n">description</span><span class="p">,</span> <span class="o">*</span><span class="n">meta</span><span class="o">.</span><span class="n">series_description</span><span class="p">]),</span> <span class="n">re</span><span class="o">.</span><span class="n">I</span><span class="p">))))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>     dishes              numbers                     dates
+amp                                                       
+0         3            [3, 6, 7]              [2021-07-29]
+25        3          [4, 10, 14]  [2021-07-26, 2021-07-29]
+50        5  [6, 10, 12, 13, 18]  [2021-07-26, 2021-07-29]
+75        3           [2, 5, 10]              [2021-08-24]
+100       3            [3, 7, 8]              [2021-08-24]
+Fig. 2 dishes: 17 | highest dish number: 18 | dates with unipolar dishes: ['2021-07-29']
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>description of 000489: Cells were electroporated by a train of 5 unipolar 600 ns pulses (0 percent) or bipolar 600 + 600 ns pulses (25, 50, 75, 100 percent) at 1 Hz. 25, 50, 75, and 100% represent the second pulse's amplitude in relation to the first pulse's amplitude. 0% represents a unipolar pulse, where no second pulse was applied. The electrodes were two parallel stainless-steel cylinders, 1.5 mm in diameter and 3 mm apart. Supported by NIH 1R21EY034258
+words on selection in the description or the files: []
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_earlier-13-uptake" id="cell-id=e011">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">use</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"000489"</span><span class="p">,)</span> <span class="o">+</span> <span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">assets</span><span class="p">[</span><span class="s2">"000489"</span><span class="p">]</span> <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Fig2-(0|100)-"</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="ow">and</span> <span class="s2">"Fig2-0-03"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+<span class="n">use</span> <span class="o">+=</span> <span class="p">[(</span><span class="s2">"000548"</span><span class="p">,)</span> <span class="o">+</span> <span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">assets</span><span class="p">[</span><span class="s2">"000548"</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"Fig3-Uni5-03"</span> <span class="ow">in</span> <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">uptake</span><span class="p">(</span><span class="n">asset</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">P</span><span class="o">.</span><span class="n">measure</span><span class="p">(</span><span class="n">P</span><span class="o">.</span><span class="n">load_binned</span><span class="p">(</span><span class="n">asset</span><span class="p">[</span><span class="mi">2</span><span class="p">])[</span><span class="mi">0</span><span class="p">]);</span> <span class="n">v</span> <span class="o">=</span> <span class="n">P</span><span class="o">.</span><span class="n">yp_uptake</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s2">"bb"</span><span class="p">],</span> <span class="n">x</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">],</span> <span class="s2">"mean"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">asset</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">4</span><span class="p">:],</span> <span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">20</span><span class="p">:]</span> <span class="o">+</span> <span class="n">v</span><span class="p">[</span><span class="mi">20</span><span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span>
+<span class="k">with</span> <span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span> <span class="n">yp</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">uptake</span><span class="p">,</span> <span class="n">use</span><span class="p">))</span>
+<span class="n">tab</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="p">[:</span><span class="mi">16</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">yp</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span> <span class="n">index</span><span class="o">=</span><span class="n">P</span><span class="o">.</span><span class="n">BB</span><span class="p">[</span><span class="mi">20</span><span class="p">:</span><span class="mi">36</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"YP by dish and distance from the centre (mm):"</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">tab</span><span class="o">.</span><span class="n">round</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="n">full</span> <span class="o">=</span> <span class="n">tab</span><span class="p">[[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">tab</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"Fig2-100"</span><span class="p">)]]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">cols</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"without dish 03"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Fig2-0-06"</span><span class="p">,</span> <span class="s2">"Fig2-0-07"</span><span class="p">]),</span> <span class="p">(</span><span class="s2">"with dish 03 from 000548"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Fig2-0-06"</span><span class="p">,</span> <span class="s2">"Fig2-0-07"</span><span class="p">,</span> <span class="s2">"Fig3-Uni5-03"</span><span class="p">])):</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">tab</span><span class="p">[</span><span class="n">cols</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">near</span> <span class="o">=</span> <span class="n">full</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;=</span> <span class="mf">2.0</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unipolar </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: largest mean </span><span class="si">{</span><span class="n">u</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">, of the 100% dishes </span><span class="si">{</span><span class="n">full</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">; the 100% mean is higher at </span><span class="si">{</span><span class="p">(</span><span class="n">full</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">u</span><span class="p">)[</span><span class="n">near</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">near</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> ROI within 2 mm (</span><span class="si">{</span><span class="p">(</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">full</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">u</span><span class="p">)[</span><span class="n">near</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="p">(</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">full</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">u</span><span class="p">)[</span><span class="n">near</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% of unipolar)"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>YP by dish and distance from the centre (mm):
+     Fig2-0-06  Fig2-0-07  Fig2-100-03  Fig2-100-07  Fig2-100-08  Fig3-Uni5-03
+0.0        581        570          681          752          848          1050
+0.2        617        561          519          817          926          1286
+0.4        603        522          453          754          867          1197
+0.6        808        361          346          541          652          1309
+0.8        513        284          266          530          516          1082
+1.0        506        202          310          518          396          1031
+1.2        359        131          220          362          311           639
+1.4        238         71          205          212          221           468
+1.6        126         72          138          149          123           347
+1.8         78        114           84          133          119           286
+2.0         26         44           70          119          104           177
+2.2         54          0           57           64           79           143
+2.4         20         15           53           53           61            88
+2.6         -5         17           62           26           47            94
+2.8          0          4           67           47           25            65
+3.0         11         -3           23           37           20            44
+unipolar without dish 03: largest mean 589, of the 100% dishes 760; the 100% mean is higher at 10 of 11 ROI within 2 mm (88 to 280% of unipolar)
+unipolar with dish 03 from 000548: largest mean 826, of the 100% dishes 760; the 100% mean is higher at 2 of 11 ROI within 2 mm (62 to 119% of unipolar)
+</pre>
+</div>
 </div>
 </div>
 </div>
