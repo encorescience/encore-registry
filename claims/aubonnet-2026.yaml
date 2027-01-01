@@ -43,7 +43,8 @@
 #    the connectivity values in a window; explained variance of window n is
 #    corr(x_n, a_ln)^2 GCP_n^2 / sum GCP^2; coverage, duration and occurrence (number of episodes);
 #    strength, clustering coefficient and CPL per window, then mean, SD and coefficient of variation
-#    (CV, SD over mean) over the windows of a state.
+#    (CV, SD over mean) over the windows of a state. The Methods name SD and CV for the graph metrics
+#    only; the CV of GCP is taken from the Results and Figures S3 and S5.
 # P7 Group tests (Methods, Statistical Analysis): two-sample permutation t-tests, 10,000
 #    permutations, maximum-statistic FWER correction over the five states within one metric, none
 #    across metrics, alpha 0.05. A metric with one value per person (static metrics, total explained
@@ -92,7 +93,11 @@
 # lists 11 criteria, the legend inside Figure S11 shows ten (no SV index). (5) The static group
 # differences are called significant in the Results; the Discussion says they would not survive
 # correction for multiple comparisons. (6) Figure S6 prints a significant correlation of opposite sign
-# in medicated FEP (BNS 3 CPL and BIZB, r = -0.6, p = 0.0208) that the text does not mention.
+# in medicated FEP (BNS 3 CPL and BIZB, r = -0.6, p = 0.0208) that the text does not mention. (7) The
+# notes under Figures S5, S6 and S10 say that without outliers the correlation "remained not significant",
+# while those figures show significant correlations in unmedicated FEP; the notes do not say which group
+# they mean. (8) The legend of Figure S9 names SANS ANA for its top row; its title and the axes of
+# every panel say SANS AVA, which the claims follow.
 schema_version: 2
 paper: doi:10.1007/s10548-026-01249-9
 claims:
@@ -539,7 +544,9 @@ claims:
     are reversed before ranking, as the stated aim of agreement implies, or (b) ranked as they are,
     from lowest to highest as Appendix 4 writes; and whether (c) ranks or (d) values scaled to 0 to
     1, as Figure S11A plots, are merged. Appendix 4 restricts the choice to k of 4 or more, while Figure
-    S11 includes 3; both are shown. Reproduced when the maximum is at k = 5 under one combination. The
+    S11 includes 3; both are shown. Table S4 lists 11 criteria and the legend inside Figure S11A ten,
+    without the SV index, so each combination is run (e) with all 11 and (f) without SV. Reproduced when
+    the maximum is at k = 5 under one combination. The
     first exploration, k = 2 to 20, is not needed for the claim.
   datasets:
   - openneuro-ds003947
@@ -588,11 +595,13 @@ claims:
   - openneuro-ds003947
   - openneuro-ds003944
 - id: dynamic-no-other-group-difference
-  statement: No other state or graph metric differs between FEP and controls; in particular the states'
-    coverage and occurrence are alike in both groups.
+  statement: Apart from the coefficient of variation of CPL in BNS 1, no state or graph metric differs
+    significantly between FEP and controls, coverage and occurrence of the states included.
   source: Results, FEP vs. CTR, Dynamic Connectivity, Pairwise Comparisons; Discussion, Interpretation
     of Identified BNS, paragraph 1
-  quote: these five states were observed in both groups without significant differences in coverage
+  quote: Among all BNS and graph theory metrics analyzed, the only significant difference between FEP
+    and CTR was a lower coefficient of variation of CPL in BNS 1 for FEP ... these five states were observed
+    in both groups without significant differences in coverage
   statistics:
   - test: two-sample permutation t-test, 10,000 permutations
     p: 0.05
@@ -769,6 +778,32 @@ claims:
   criterion: Shared pipeline, steps P1 to P7, with states matched as in fig3-bns-topography. Reproduced
     when the unmedicated mean is lower with corrected p < 0.05 in BNS 1. Partially reproduced when that
     holds in the other default mode state only.
+  depends_on:
+  - fig3-bns-topography
+  datasets:
+  - openneuro-ds003947
+  - openneuro-ds003944
+- id: unmedicated-lacks-medicated-differences
+  statement: The two differences of medicated FEP from controls, in total explained variance and in the
+    coefficient of variation of CPL in BNS 2, are not found between unmedicated FEP and controls.
+  source: Discussion, Subgroup Analysis, Group Differences, paragraph 2
+  quote: This finding was not observed when comparing unmedicated FEP with CTR or the whole FEP group
+  statistics:
+  - about: total explained variance
+    test: two-sample permutation t-test, 10,000 permutations
+    p: 0.05
+    p_relation: '>'
+    n: 27 unmedicated FEP and 60 CTR
+  - about: CV of CPL in BNS 2
+    test: two-sample permutation t-test, 10,000 permutations
+    p: 0.05
+    p_relation: '>'
+    corrected: maximum-statistic FWER across BNS
+    n: 27 unmedicated FEP and 60 CTR
+  criterion: Shared pipeline, steps P1 to P7, with states matched as in fig3-bns-topography. A claim of
+    absence. Reproduced when neither metric has p < 0.05 (corrected over states for the CV of CPL) in
+    unmedicated FEP against CTR; not reproduced when either does. The size of both differences is given.
+    The same absence in the whole FEP group is judged in dynamic-no-other-group-difference.
   depends_on:
   - fig3-bns-topography
   datasets:
@@ -965,7 +1000,8 @@ claims:
     a state is its mean over the state's windows. Reproduced when every correlation listed under statistics
     has the printed sign, |r| > 0.5 and corrected p < 0.05. Partially reproduced when at least half
     of them do. The text also names explained variance, but no figure or number shows which state's;
-    it is reported, not judged.
+    it is reported, not judged. The result without BIZB points beyond 1.5 IQR from the quartiles, which
+    the note under Figure S5 mentions, is a variant.
   depends_on:
   - fig3-bns-topography
   datasets:
@@ -1022,8 +1058,8 @@ claims:
     corrected: maximum-statistic FWER across BNS
   criterion: Shared pipeline, steps P1 to P8, with states matched as in fig3-bns-topography. Reproduced
     when every correlation listed under statistics has the printed sign, |r| > 0.5 and corrected p <
-    0.05. Partially reproduced when at least half of them do. The result without points beyond 1.5 IQR,
-    which a note under the figure mentions, is a variant.
+    0.05. Partially reproduced when at least half of them do. The result without BIZB points beyond 1.5
+    IQR from the quartiles, which the note under Figure S6 mentions, is a variant.
   depends_on:
   - fig3-bns-topography
   datasets:
@@ -1254,8 +1290,9 @@ claims:
     corrected: maximum-statistic FWER across BNS
   criterion: Shared pipeline, steps P1 to P8, with states matched as in fig3-bns-topography. Reproduced
     when every correlation listed under statistics has the printed sign, |r| > 0.5 and corrected p <
-    0.05. Partially reproduced when at least half of them do. The result without points beyond 1.5 IQR,
-    which a note under the figure mentions, is a variant.
+    0.05. Partially reproduced when at least half of them do. The result without
+    points beyond 1.5 IQR from the quartiles in the CPL of BNS 3 and 4, which the note under Figure S10
+    mentions, is a variant.
   depends_on:
   - fig3-bns-topography
   datasets:
@@ -1347,14 +1384,35 @@ claims:
     value: 9.6
     tolerance: 0.96
   criterion: Shared pipeline, steps P1 to P6, then PCA over the 138 people and the participation ratio
-    (sum of eigenvalues squared, over the sum of squared eigenvalues). The paper does not list the 91
-    metrics. 91 is 18 per state for five states plus total explained variance; the Methods name 16 per
-    state at most (mean, SD and CV of strength, clustering coefficient, CPL and GCP; explained variance,
+    of the eigenvalues (Appendix 1), in its standard form, the square of their sum over the sum of their
+    squares. The paper does not list the 91 metrics; the legend of Figure S2 calls them dynamic, so static
+    metrics are left out. The paper's text and figures support up to 16 per state (mean, SD and CV of
+    strength, clustering coefficient and CPL; GCP, its CV and, by analogy, its SD; explained variance,
     coverage, duration, occurrence). The readings are (a) these 16 per state plus total explained variance,
-    81 in all; (b) the same with SD and CV of duration, 91 in all. Scaling is not stated either, so
-    each is run on (c) z-scored metrics, the usual choice for mixed units, and (d) unscaled ones. Reproduced
-    when all three values are within tolerance under one combination; partially reproduced when two
-    are.
+    81 in all; (b) the same with SD and CV of duration, 91 in all. The two added in (b) are this file's
+    guess to reach 91 (18 per state for five states, plus one), not the paper's. Scaling is not stated
+    either, so each is run on (c) z-scored metrics, the usual choice for mixed units, and (d) unscaled
+    ones. Reproduced when all three values are within tolerance under one combination; partially reproduced
+    when two are. Either outcome rests on an assumption about the list of metrics.
   datasets:
   - openneuro-ds003947
   - openneuro-ds003944
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Read against the full text and the supplement, with Figures S1 to S11 as images. The p-values the checker does not find in the main text were each confirmed in Tables S1 to S3 and Figures S3 to S10.
+  - Header P6. Says that the Methods name SD and CV for graph metrics only, and that the CV of GCP comes from the Results and Figures S3 and S5.
+  - Header, discrepancies. Added (7), the outlier notes that say "remained not significant" under figures with significant correlations, and (8), the legend of Figure S9 that names ANA where the axes say AVA.
+  - dynamic-no-other-group-difference, statement and quote. The quote covered coverage only, so the Results sentence on the only significant difference was added; "alike" said more than an absence of significant differences, and "no other" did not say other than what.
+  - figs11-five-states, criterion. Added the readings with 11 criteria (Table S4) and with the ten of the Figure S11A legend (no SV index), since the choice can move the maximum.
+  - figs5-gcp-bizb-unmedicated, criterion. Added the outlier variant that the note under Figure S5 describes.
+  - figs6-graph-bizb-unmedicated and figs10-graph-ava-unmedicated, criteria. The outlier variant now names the variable each note gives, BIZB for Figure S6 and the CPL of BNS 3 and 4 for Figure S10.
+  - figs2-pca-dimensionality, criterion. It said the Methods name 16 metrics per state, but they give no SD or CV of GCP, and the SD and CV of duration used to reach 91 are in no source; both are now marked as such. The participation ratio formula was ambiguous and is now spelled out as the standard form.
+  - unmedicated-lacks-medicated-differences. New claim. The Discussion states this absence, and the paper's conclusion of distinct signatures by medication status rests on it; no claim covered it.
+  - Not settled. Main Figures 2 to 8 were not supplied, so the p and r values printed in them, if any, are not recorded and their claims carry only the bound 0.05.
+  - Not settled. fig8a-graph-bns5-alogia, fig8b-graph-bns5-attention and fig8b-temporal-bns4-attention. The text names neither the metrics nor, for BNS 5, the signs; the criteria infer them from the section's "same directional pattern" and say so. An image of Figure 8 would settle this and the group of the BNS 5 and ATT correlations.
+  - Not settled. The Results also report graph metrics of most BNS correlating with ANA, and explained variance with BIZB, in unmedicated FEP, but no figure or number says which states, so neither has a claim of its own.
+  - Not settled. The list of 91 metrics, the ICLabel rule, the ASR settings, source orientation, the wPLI phase estimate and the k-means input are in no source; the header names the readings.
