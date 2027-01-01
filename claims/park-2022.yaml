@@ -1,0 +1,920 @@
+# Claims for Park et al. (2022), Developmental Cognitive Neuroscience, "Early stressful experiences are
+# associated with reduced neural responses to naturalistic emotional and social content in children",
+# whose data are in OpenNeuro ds004228.
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2027-01-01, protocol as stated in docs/protocol.md.
+#
+# Text read: the article as served by PubMed Central (PMC9493069, JATS flattened to text), in full, with
+# Methods, Table 1 and all legends. It cites no supplement, and its JATS lists none. No PDF or figure
+# image was supplied, so what only the images show (the component correlations of Figure 2, the event
+# times of Figure 3, the maps of Figures 4 to 6) is not recorded here.
+# Code: the paper links none, so no detail could be settled from code.
+# The contents of the dataset's files were not looked at. The registry's index entry for the dataset
+# (targets/openneuro.json) was displayed while looking up its title. It lists file names and sizes, the
+# number of subjects (70) and the task name. No claim or criterion uses it.
+#
+# DATA THE PAPER USED. 70 typically developing children aged 4 to 11 (82 scanned, 12 excluded), pooled
+# from two studies, called "dataset" in the models. The 40 children of the ASD study's typically
+# developing group saw the movie without audio. One T1w scan (1 mm) and one BOLD run (Siemens Prisma 3T,
+# TR 2 s, 2 mm, 75 slices, multiband 3, 150 volumes, 5 dummy scans) during Pixar's 5-minute film "Piper".
+# - Age, gender, race, ethnicity; parental education in years (n = 70) and family income (n = 63).
+# - Stressful life events, the sum of 12 stress ratings of 0 to 4 (n = 68).
+# - PARCHISY ratings (1 to 7) of parent behavior in a 15-minute parent-child interaction, in a sub-sample
+#   of 30. Positive parenting is the mean of positive affect and positive content; negative parenting is
+#   the mean of negative affect and negative content.
+# - Events of the movie in three categories (positive affect, negative affect, parent-child interaction),
+#   the 1 s bins labelled by at least three of five annotators. Their times are shown only in Figure 3.
+#
+# SHARED IMAGING METHOD (criteria say "the shared imaging method").
+# 1. Preprocessing (Methods, Preprocessing). Simultaneous realignment and slice timing correction (Nipy);
+#    outlier volumes from ART (over 1 mm of composite displacement between volumes, or over 3 SD from the
+#    mean global signal); regression, inside a BET mask (threshold 0.4), of 6 realignment parameters and
+#    their first derivatives, one regressor per outlier volume, composite motion, linear and quadratic
+#    trends, and five aCompCor components from FreeSurfer masks of CSF and white matter; 100 s high-pass
+#    filter; 6 mm FWHM smoothing; normalization through bbregister and ANTs to the OASIS-30 Atropos
+#    template in MNI152 2 mm space.
+# 2. Subject level (Methods, Whole-brain analyses). Three separate models, one for each event type, each
+#    with that one event regressor and its temporal derivative, convolved with FSL's double-gamma response
+#    and fitted with fsl_glm. fsl_glm does not prewhiten.
+# 3. Group level (same section). FLAME 1, in voxels covered in every subject. Full sample models of gender,
+#    age, SES and stressful life events each have as covariates those of age, gender, number of outlier
+#    volumes and dataset that are not the effect tested. The group average has outlier volumes and dataset
+#    only. Parenting models (n = 30) have age, gender and number of outlier volumes. Positive and
+#    negative associations are both tested.
+# 4. Inference (same section). FSL cluster, z = 3.1, 26 neighbors, FWE-corrected cluster p < .05.
+#
+# SHARED ROI METHOD (Methods, Region-of-interest analyses). Bilateral amygdala of the Harvard-Oxford
+# subcortical atlas; one value per child and event type from the subject-level maps. Regressions on one
+# measure use the covariates of step 3. The printed degrees of freedom confirm this (70 - 6 = 64 for SES,
+# 68 - 6 = 62 for stressful life events, 30 - 5 = 25 for parenting).
+#
+# DETAILS THE PAPER LEAVES OPEN, with the readings its text allows.
+# - (O1) aCompCor. "Five principal components were also derived from segmentations of both" CSF and white
+#   matter. Readings (a) five from each tissue; (b) five in all.
+# - (O2) Confound regression and high-pass filter. Readings (a) one after the other in the order the
+#   Methods give them (confounds, filter, smoothing, normalization); (b) the confounds filtered like the
+#   data, so that the filter does not bring back removed variance.
+# - (O3) Filtering of the event regressor at the subject level is not stated. Readings (a) convolved
+#   regressor used as it is; (b) given the same 100 s high-pass filter as the data.
+# - (O4) Movie onset. The start of the scan triggered the movie, and there were 5 dummy scans. Readings
+#   (a) movie time 0 is the first of the 150 volumes, which fits 150 volumes of 2 s for a 5-minute movie;
+#   (b) the movie began with the dummy scans, 10 s before the first of the 150 volumes.
+# - (O5) SES. It is the mean of Z-scored income and Z-scored parental education, with education alone when
+#   income is missing. The sample for the Z-scores is not stated for analyses of the sub-sample. Readings
+#   (a) the 70 children; (b) the 30 of the sub-sample. In the full sample only (a) applies.
+#   The income given to the open top bracket ($200,000 and greater) is not stated either and enters SES.
+#   The dataset's own value is used if it has one; if not, readings (a) $200,000; (b) $225,000, which
+#   keeps the 50 K width of the bracket below. Neither is the paper's.
+# - (O6) Stressful life events were scored for 68 children, but the whole-brain model is said to have
+#   n = 70. Readings (a) the 68 with a score, as in the ROI tests; (b) all 70, the two missing scores set
+#   to the mean.
+# - (O7) ROI value. Figures 5 and 6 plot "extracted Z-statistic values", while the Results speak of
+#   "parameter estimates" that were extracted. Neither is said of the amygdala. Readings (a) mean
+#   Z-statistic in the ROI; (b) mean parameter estimate in the ROI.
+# - (O8) Probability threshold of the amygdala mask. Not stated. Readings are the thresholds at which FSL
+#   ships the atlas as labels, (a) 25%; (b) 50%; (c) 0%.
+# - (O9) Atlas that gives the group average maps their region names. Not stated; see group-average claims.
+# - (O10) Comparison of amygdala activity between event types. The test is not named, and its printed df is
+#   68, where a paired t-test on 70 children has 69. Readings (a) paired t-test, df 69; (b) the
+#   intercept of a regression of the within-child difference on one centered covariate, df 68, the
+#   covariate being the number of outlier volumes ("All analyses controlled for the number of outlier
+#   volumes") or dataset ("we controlled for dataset in all analyses").
+# Standard choices that should not change an outcome, and are not the paper's. Covariates centered, so that
+# the group average is that of the mean child; the event regressor built at 1 s or finer and sampled at the
+# volume times; smoothness for the cluster test from the model residuals; quartiles by R's default method.
+#
+# HOW READINGS DECIDE (docs/protocol.md, Reader, step 3). O1 to O10 are open details of method. Each is
+# run, and the outcome is the one they all give; where they differ, the author adopts the reading the
+# paper best supports, as an assumption, and shows the others. Readings may be varied one at a time from
+# the set of (a) readings. Claims of absence are judged on the paper's test alone, with the (a) readings,
+# and the others shown.
+#
+# SIDEDNESS. The printed p-values of the amygdala against baseline are one-sided (t(69) = -2.00 is
+# p = .025 one-sided and .049 two-sided; printed .02). Those of the amygdala regressions are two-sided
+# (t(25) = -2.85 gives .009). Computed here from the printed t and df; the paper does not state it.
+#
+# The abstract and Discussion say that stressful life events "were associated with less activation of the
+# amygdala during positive emotional events". The Results give p = .076 and call it marginal. The claim
+# follows the Results. The Results give no amygdala test of positive parenting during positive affect
+# events, so there is no claim on it.
+#
+# Words such as reproduced and partially reproduced, and rules said to be the registry's, are not the paper's.
+# Tolerances are 10% of the printed value unless a criterion gives another and its reason.
+schema_version: 2
+paper: doi:10.1016/j.dcn.2022.101152
+claims:
+- id: sample-demographics
+  statement: The final sample has 70 children with a mean age of 8.36 years (SD 1.74), 48 of them male;
+    the parenting sub-sample has 30 with a mean age of 7.58 years (SD 1.78), 16 of them male.
+  source: Methods, Participants, paragraph 2; Table 1
+  quote: In the final sample, children were between the ages of 4 and 11 ( M = 8.36, SD = 1.74, range
+    = 4.27–11.85) ... In the sub-sample that participated in the parent-child interaction task ( n = 30),
+    children were between the ages of 4 and 10 ( M = 7.58, SD = 1.78, range = 4.27–10.93)
+  expected:
+  - quantity: children, full sample
+    value: 70
+    tolerance: 0
+  - quantity: mean age, full sample
+    value: 8.36
+    tolerance: 0.836
+    unit: years
+  - quantity: SD of age, full sample
+    value: 1.74
+    tolerance: 0.174
+    unit: years
+  - quantity: male children, full sample
+    value: 48
+    tolerance: 0
+  - quantity: children, parenting sub-sample
+    value: 30
+    tolerance: 0
+  - quantity: mean age, parenting sub-sample
+    value: 7.58
+    tolerance: 0.758
+    unit: years
+  - quantity: SD of age, parenting sub-sample
+    value: 1.78
+    tolerance: 0.178
+    unit: years
+  - quantity: male children, parenting sub-sample
+    value: 16
+    tolerance: 0
+  criterion: Counts, means and sample standard deviations over the children of each sample (Table 1).
+    Reproduced when all values are within tolerance; partially reproduced when those of one sample are.
+    Counts have tolerance 0, as they should be exact for the same children. The age ranges (4.27 to 11.85
+    and 4.27 to 10.93) and the race and ethnicity counts of Table 1 are reported beside them.
+- id: ses-stress-descriptives
+  statement: Parental education has a median of 16 years (SD 2.53, n = 70), annual family income a median
+    of $125 K (SD $71 K, n = 63), and the stressful life events score a median of 1.5 (SD 3.93, n = 68).
+  source: Methods, Socioeconomic status, paragraph 1, and Stressful life events, paragraph 1; Table 1
+  quote: Average parental education ranged from 10 to 20 years ( Mdn = 16, SD = 2.53, n = 70) ... Annual
+    family income was estimated as the median value of the selected income bracket ( Mdn = $125 K, SD
+    = $71 K, n = 63) ... A stressful life events score was calculated by summing all stress ratings, and
+    ranged from 0 to 19 ( Mdn = 1.5, SD = 3.93, n = 68)
+  expected:
+  - quantity: median parental education
+    value: 16
+    tolerance: 1.6
+    unit: years
+  - quantity: SD of parental education
+    value: 2.53
+    tolerance: 0.253
+    unit: years
+  - quantity: median family income
+    value: 125
+    tolerance: 12.5
+    unit: thousand US dollars
+  - quantity: SD of family income
+    value: 71
+    tolerance: 7.1
+    unit: thousand US dollars
+  - quantity: median stressful life events score
+    value: 1.5
+    tolerance: 0.15
+  - quantity: SD of stressful life events score
+    value: 3.93
+    tolerance: 0.393
+  criterion: As the Methods define the measures. Education is the mean over both parents where both are
+    reported, income the middle of the chosen bracket, and stressful life events the sum of the stress
+    ratings. The value given to the open bracket ($200,000 and greater) is not stated; the values the
+    dataset gives are used, and if it gives only brackets the income SD is named as not testable. Reproduced
+    when all values are within tolerance; partially reproduced when those of one or two of the three measures
+    are. Table 1 also gives the sub-sample (education median 15, SD 2.64, n = 30; income median $62.5
+    K, SD $76.4 K, n = 26), reported beside them.
+- id: parenting-composites
+  statement: The positive parenting composite averages 4.58 (SD 0.88, range 2.67 to 6.11) and the negative
+    parenting composite 1.44 (SD 0.49, range 1.00 to 2.92) on a 7-point scale.
+  source: Methods, Coding scheme for parent behaviors, paragraph 1; Figure 2, histograms
+  quote: We created a positive parenting composite that averaged the two positive behaviors in the PARCHISY
+    coding scheme ( M = 4.58, SD = 0.88, range = 2.67–6.11; Fig. 2 ) ... We also created a negative parenting
+    composite ( M = 1.44, SD = 0.49, range = 1.00–2.92)
+  expected:
+  - quantity: mean positive parenting
+    value: 4.58
+    tolerance: 0.458
+  - quantity: SD positive parenting
+    value: 0.88
+    tolerance: 0.088
+  - quantity: minimum positive parenting
+    value: 2.67
+    tolerance: 0.267
+  - quantity: maximum positive parenting
+    value: 6.11
+    tolerance: 0.611
+  - quantity: mean negative parenting
+    value: 1.44
+    tolerance: 0.144
+  - quantity: SD negative parenting
+    value: 0.49
+    tolerance: 0.049
+  - quantity: minimum negative parenting
+    value: 1.0
+    tolerance: 0.1
+  - quantity: maximum negative parenting
+    value: 2.92
+    tolerance: 0.292
+  criterion: Each composite is the mean of its two behaviors, averaged over the usable tasks (at least
+    two of three) and over coding pairs, as the Methods say. Mean, sample SD, minimum and maximum over
+    the 30 parents. Reproduced when all values are within tolerance; partially reproduced when those of
+    one composite are.
+- id: interrater-reliability
+  statement: The six coding pairs agree closely on parent behavior (Cronbach's alpha 0.90 for positive
+    content, 0.95 for positive affect, 0.93 for negative content, 0.97 for negative affect).
+  source: Methods, Coding scheme for parent behaviors, paragraph 2
+  quote: 'Nine videos (30% of the sample) were coded by all pairs to assess interrater reliability using
+    Cronbach’s alpha ( ltm package in R): parent positive content, α = 0.90; parent positive affect, α
+    = 0.95; parent negative content, α = 0.93; parent negative affect, α = 0.97'
+  expected:
+  - quantity: alpha, positive content
+    value: 0.9
+    tolerance: 0.09
+  - quantity: alpha, positive affect
+    value: 0.95
+    tolerance: 0.095
+  - quantity: alpha, negative content
+    value: 0.93
+    tolerance: 0.093
+  - quantity: alpha, negative affect
+    value: 0.97
+    tolerance: 0.097
+  criterion: Cronbach's alpha with the six coding pairs as items, on the nine videos coded by all pairs.
+    It needs the ratings of each pair. Whether a case is a video or a task within a video is not stated.
+    Readings (a) nine videos, ratings averaged over tasks; (b) each task of each video. Reproduced when,
+    under one reading, all four values are within tolerance; partially reproduced when two or three are.
+- id: parenting-unrelated-to-demographics
+  statement: Neither positive nor negative parenting behaviors are significantly related to the child's
+    age, gender or race.
+  source: Methods, Coding scheme for parent behaviors, paragraph 2
+  quote: Positive parenting behaviors were not significantly related to the child’s age ( r s (28) = −0.30,
+    p = .11), gender ( t (28) = −1.16, p = .26), or race ( F (3, 26) = 0.78, p = .546). Negative parenting
+    behaviors also were not significantly related to the child’s age ( r s (28) = 0.12, p = .52), gender
+    ( t (28) = −0.60, p = .55), or race ( F (3, 26) = 1.07, p = .39)
+  statistics:
+  - about: positive parenting and age
+    test: Spearman correlation
+    statistic: r_s(28) = -0.30
+    p: 0.11
+    n: 30 parent-child dyads
+  - about: positive parenting and gender
+    test: t-test
+    statistic: t(28) = -1.16
+    p: 0.26
+    n: 30 parent-child dyads
+  - about: positive parenting and race
+    test: F test
+    statistic: F(3, 26) = 0.78
+    p: 0.546
+    n: 30 parent-child dyads
+  - about: negative parenting and age
+    test: Spearman correlation
+    statistic: r_s(28) = 0.12
+    p: 0.52
+    n: 30 parent-child dyads
+  - about: negative parenting and gender
+    test: t-test
+    statistic: t(28) = -0.60
+    p: 0.55
+    n: 30 parent-child dyads
+  - about: negative parenting and race
+    test: F test
+    statistic: F(3, 26) = 1.07
+    p: 0.39
+    n: 30 parent-child dyads
+  criterion: A claim of absence, judged on the tests printed there, in the 30 children. Spearman correlation
+    with age, two-sample t-test between genders with pooled variance (df 28), and one-way ANOVA over race,
+    at p < .05. Table 1 lists five race categories in the sub-sample, but F(3, 26) has four groups of
+    30 children. Which were merged is not stated; readings (a) Other with Multiracial; (b) Other with
+    Asian. Reproduced when none of the six tests is significant, not reproduced when any is. All six statistics
+    are reported.
+- id: fig2-positive-negative-parenting
+  statement: Parents who show more positive parenting behaviors show fewer negative ones.
+  source: Methods, Coding scheme for parent behaviors, paragraph 3; Figure 2
+  quote: Higher frequency of positive parenting behaviors was significantly associated with lower frequency
+    of negative parenting behaviors ( r s (28) = −0.49, p = .006)
+  statistics:
+  - test: Spearman correlation
+    statistic: r_s(28) = -0.49
+    p: 0.006
+    n: 30 parent-child dyads
+  expected:
+  - quantity: Spearman r
+    value: -0.49
+    tolerance: 0.049
+  criterion: Spearman correlation of the two composites over 30 dyads (Methods, same paragraph). Reproduced
+    when r is within tolerance and p < .05; partially reproduced when r is negative with p < .05 but outside
+    tolerance. Figure 2 marks correlations significant after Benjamini-Hochberg correction over its matrix;
+    the text prints no corrected p. The corrected result over the correlations of Figure 2 (four behaviors,
+    SES, stressful life events) is reported beside it.
+- id: fig2-ses-parenting
+  statement: Higher SES goes with more positive and fewer negative parenting behaviors.
+  source: Methods, Coding scheme for parent behaviors, paragraph 3; Figure 2
+  quote: Higher SES was associated with higher frequency of positive parenting behaviors ( r s (28) =
+    0.49, p = .006), and lower frequency of negative parenting behaviors ( r s (28) = −0.54, p = .002)
+  statistics:
+  - about: SES and positive parenting
+    test: Spearman correlation
+    statistic: r_s(28) = 0.49
+    p: 0.006
+    n: 30 parent-child dyads
+  - about: SES and negative parenting
+    test: Spearman correlation
+    statistic: r_s(28) = -0.54
+    p: 0.002
+    n: 30 parent-child dyads
+  expected:
+  - quantity: Spearman r, SES and positive parenting
+    value: 0.49
+    tolerance: 0.049
+  - quantity: Spearman r, SES and negative parenting
+    value: -0.54
+    tolerance: 0.054
+  criterion: Spearman correlations of SES (Methods, Socioeconomic status; O5) with each composite over
+    30 dyads. Reproduced when both are within tolerance with p < .05; partially reproduced when both have
+    the printed sign with p < .05 but one or both are outside tolerance, or when only one is within tolerance
+    with p < .05. Figure 2 marks correlations significant after Benjamini-Hochberg correction over its
+    matrix; the text prints no corrected p. The corrected result over the correlations of Figure 2 (four
+    behaviors, SES, stressful life events) is reported beside it.
+- id: fig2-stress-parenting
+  statement: Stressful life events are not significantly related to positive parenting behaviors and are
+    marginally related to more negative ones.
+  source: Methods, Coding scheme for parent behaviors, paragraph 3; Figure 2
+  quote: Exposure to stressful life events was not significantly related to positive parenting behaviors
+    ( r s (28) = −0.13, p = .49), and was marginally related to greater frequency of negative parenting
+    behaviors ( r s (28) = 0.34, p = .07)
+  statistics:
+  - about: stressful life events and positive parenting
+    test: Spearman correlation
+    statistic: r_s(28) = -0.13
+    p: 0.49
+    n: 30 parent-child dyads
+  - about: stressful life events and negative parenting
+    test: Spearman correlation
+    statistic: r_s(28) = 0.34
+    p: 0.07
+    n: 30 parent-child dyads
+  criterion: Spearman correlations over 30 dyads. "Marginally" is read as .05 <= p < .10, which fits every
+    result the paper calls marginal (p = .051, .07, .076 and .08). Reproduced when the correlation with
+    positive parenting has p >= .05 and that with negative parenting is positive with p in that range;
+    partially reproduced when one of the two parts holds.
+- id: motion-summary
+  statement: Head motion during the movie is low, with a mean displacement of 0.20 mm (range 0.05 to 0.72)
+    and 3.10% outlier volumes on average, and no child exceeds 1 mm of mean displacement or 20% outlier
+    volumes.
+  source: Methods, Summary of motion considerations
+  quote: participants had an average head displacement of 0.20 mm (range = 0.05–0.72 mm, SD = 0.14 mm,
+    significantly non-normally distributed, W = 0.80, p < .001), and an average of 3.10% outlier volumes,
+    as defined by ART ( SD = 4.09%, significantly non-normally distributed, W = 0.73, p < .001 ... Thus,
+    no participants exceeded our motion threshold of 1 mm average head displacement (3 translations, 3
+    rotations), or > 20% outlier volumes
+  statistics:
+  - about: distribution of mean head displacement
+    test: normality test (W)
+    statistic: W = 0.80
+    p: 0.001
+    p_relation: <
+    n: 70 children
+  - about: distribution of percent outlier volumes
+    test: normality test (W)
+    statistic: W = 0.73
+    p: 0.001
+    p_relation: <
+    n: 70 children
+  expected:
+  - quantity: mean head displacement
+    value: 0.2
+    tolerance: 0.02
+    unit: mm
+  - quantity: SD of head displacement
+    value: 0.14
+    tolerance: 0.014
+    unit: mm
+  - quantity: mean outlier volumes
+    value: 3.1
+    tolerance: 0.31
+    unit: '%'
+  - quantity: SD of outlier volumes
+    value: 4.09
+    tolerance: 0.409
+    unit: '%'
+  criterion: Per child, the mean over volumes of ART's composite displacement between volumes and the
+    percentage of volumes ART flags (Methods, Preprocessing and this section). W is read as the Shapiro-Wilk
+    statistic, which the paper does not name. Reproduced when the four expected values are within tolerance
+    and no child exceeds either limit; partially reproduced when no child exceeds either limit but a value
+    is outside tolerance.
+- id: motion-age-ses
+  statement: Children with more outlier volumes tend to be younger and of lower SES, both marginally.
+  source: Methods, Summary of motion considerations
+  quote: Higher percent outlier volumes was marginally correlated with younger age ( r s (68) = −0.23,
+    p = .051) and lower SES ( r s (68) = −0.21, p = .08)
+  statistics:
+  - about: percent outlier volumes and age
+    test: Spearman correlation
+    statistic: r_s(68) = -0.23
+    p: 0.051
+    n: 70 children
+  - about: percent outlier volumes and SES
+    test: Spearman correlation
+    statistic: r_s(68) = -0.21
+    p: 0.08
+    n: 70 children
+  criterion: Spearman correlations of percent outlier volumes (ART, as in motion-summary) with age and
+    with SES, 70 children. "Marginally" is read as .05 <= p < .10 (see fig2-stress-parenting). Reproduced
+    when both are negative with p < .10; partially reproduced when one is. A p below .05 is stronger than
+    printed and is noted.
+- id: fig3-event-regressors
+  statement: The movie has 10 positive affect events (47 s in all), 5 negative affect events (42 s) and
+    7 parent-child interaction events (91 s). Positive and negative events never overlap; the interaction
+    events share 13 time points with positive and 8 with negative events.
+  source: Methods, Regressor definition, paragraph 2; Figure 3
+  quote: In total, there were 10 positive affect events, summing to 47 s, 5 negative affect events, summing
+    to 42 s, and 7 parent-child interaction events, summing to 91 s. The positive affect events had no
+    overlap with negative affect events ... The parent-child interaction events overlapped with 13 positive
+    affect time points, and with 8 negative affect time points
+  expected:
+  - quantity: positive affect events
+    value: 10
+    tolerance: 0
+  - quantity: duration of positive affect events
+    value: 47
+    tolerance: 0
+    unit: s
+  - quantity: negative affect events
+    value: 5
+    tolerance: 0
+  - quantity: duration of negative affect events
+    value: 42
+    tolerance: 0
+    unit: s
+  - quantity: parent-child interaction events
+    value: 7
+    tolerance: 0
+  - quantity: duration of parent-child interaction events
+    value: 91
+    tolerance: 0
+    unit: s
+  - quantity: time points shared by positive and negative affect events
+    value: 0
+    tolerance: 0
+  - quantity: time points shared by interaction and positive affect events
+    value: 13
+    tolerance: 0
+  - quantity: time points shared by interaction and negative affect events
+    value: 8
+    tolerance: 0
+  criterion: Count the events of each type, sum their durations and count the 1 s bins shared between
+    types. A "time point" is read as the 1 s bin to which the Methods round event times. Tolerance is
+    0 for every number, as these are exact counts of one fixed set of events. Reproduced when all match;
+    partially reproduced when the three numbers of events and the three durations match but an overlap
+    does not. If only the individual annotations are available, the events are built by the rule of at
+    least three of five annotators.
+- id: fig4a-positive-affect-average
+  statement: Positive affect events activate default mode regions (precuneus, angular gyrus or TPJ, middle
+    temporal gyrus, medial prefrontal cortex) as well as orbitofrontal, lateral prefrontal and somatomotor
+    cortex.
+  source: Results, Group average results; Figure 4A
+  quote: The positive affect events of the movie were associated with activity in regions of the default
+    mode network, including precuneus, angular gyrus or temporoparietal junction (TPJ), middle temporal
+    gyrus, and medial prefrontal cortex, as well as regions in orbitofrontal cortex (OFC), lateral prefrontal
+    cortex, and somatomotor cortex ( Fig. 4 A)
+  statistics:
+  - test: FLAME 1 GLM, cluster inference (Gaussian random field) at z = 3.1
+    p: 0.05
+    p_relation: <
+    corrected: FWE, clusterwise
+    n: 70 children
+  depends_on:
+  - fig3-event-regressors
+  criterion: The shared imaging method, group average model (covariates outlier volumes and dataset, n
+    = 70), positive direction (Figure 4 legend). The paper names no atlas for its region names (O9). Readings
+    (a) the Harvard-Oxford cortical atlas, the family its amygdala ROI comes from; (b) another published
+    atlas with these labels. A region is present when at least one significant voxel of the positive map
+    lies in its label, in either hemisphere, a rule of the registry; the number of voxels in each is reported,
+    so that an unspecific map can be recognized. Reproduced when every named region is present, partially
+    reproduced when at least half are, not reproduced otherwise. In the Harvard-Oxford atlas the names
+    map to precuneous cortex; angular gyrus or posterior supramarginal gyrus; any part of the middle temporal
+    gyrus; frontal medial cortex or paracingulate gyrus; frontal orbital cortex; middle or inferior frontal
+    gyrus; precentral or postcentral gyrus. This mapping is an assumption.
+- id: fig4b-negative-affect-average
+  statement: Negative affect events activate precuneus, angular gyrus or TPJ, medial prefrontal cortex,
+    middle temporal gyrus and lingual gyrus.
+  source: Results, Group average results; Figure 4B
+  quote: The negative affect events also showed overlap with the default mode network, in precuneus, angular
+    gyrus/TPJ, and medial prefrontal cortex, as well as middle temporal gyrus and lingual gyrus ( Fig.
+    4 B)
+  statistics:
+  - test: FLAME 1 GLM, cluster inference (Gaussian random field) at z = 3.1
+    p: 0.05
+    p_relation: <
+    corrected: FWE, clusterwise
+    n: 70 children
+  depends_on:
+  - fig3-event-regressors
+  criterion: The shared imaging method, group average model (covariates outlier volumes and dataset, n
+    = 70), positive direction (Figure 4 legend). The paper names no atlas for its region names (O9). Readings
+    (a) the Harvard-Oxford cortical atlas, the family its amygdala ROI comes from; (b) another published
+    atlas with these labels. A region is present when at least one significant voxel of the positive map
+    lies in its label, in either hemisphere, a rule of the registry; the number of voxels in each is reported,
+    so that an unspecific map can be recognized. Reproduced when every named region is present, partially
+    reproduced when at least half are, not reproduced otherwise. In the Harvard-Oxford atlas the names
+    map to precuneous cortex; angular gyrus or posterior supramarginal gyrus; frontal medial cortex or
+    paracingulate gyrus; any part of the middle temporal gyrus; lingual gyrus. This mapping is an assumption.
+- id: fig4c-interaction-average
+  statement: Parent-child interaction events activate the superior temporal sulcus, middle temporal gyrus,
+    temporal poles, postcentral gyrus, lateral occipital cortex and fusiform face area.
+  source: Results, Group average results; Figure 4C
+  quote: the parent-child interaction events were associated with activity in the superior temporal sulcus
+    (STS), middle temporal gyrus, temporal poles, postcentral gyrus, lateral occipital cortex, and fusiform
+    face area ( Fig. 4 C)
+  statistics:
+  - test: FLAME 1 GLM, cluster inference (Gaussian random field) at z = 3.1
+    p: 0.05
+    p_relation: <
+    corrected: FWE, clusterwise
+    n: 70 children
+  depends_on:
+  - fig3-event-regressors
+  criterion: The shared imaging method, group average model (covariates outlier volumes and dataset, n
+    = 70), positive direction (Figure 4 legend). The paper names no atlas for its region names (O9). Readings
+    (a) the Harvard-Oxford cortical atlas, the family its amygdala ROI comes from; (b) another published
+    atlas with these labels. A region is present when at least one significant voxel of the positive map
+    lies in its label, in either hemisphere, a rule of the registry; the number of voxels in each is reported,
+    so that an unspecific map can be recognized. Reproduced when every named region is present, partially
+    reproduced when at least half are, not reproduced otherwise. In the Harvard-Oxford atlas the names
+    map to superior temporal gyrus, either part, for the sulcus, which has no label of its own; any part
+    of the middle temporal gyrus; temporal pole; postcentral gyrus; lateral occipital cortex, either part;
+    temporal occipital fusiform cortex or occipital fusiform gyrus for the fusiform face area, which the
+    paper does not localize. This mapping is an assumption.
+- id: no-age-gender-stress-effects
+  statement: No brain region shows a significant relationship with age, gender or stressful life events
+    during positive affect, negative affect or parent-child interaction events.
+  source: Results, Associations with demographics and stressful life events
+  quote: No significant relationships with age, gender, or stressful life events were found for positive
+    affect, negative affect, or parent-child interaction events
+  depends_on:
+  - fig3-event-regressors
+  criterion: A claim of absence, judged on the shared imaging method. Models of age, gender and stressful
+    life events (O6), for the three event types, in both directions. Reproduced when none of the 18 maps
+    has a significant cluster, not reproduced when any has. Every cluster found is listed with its peak,
+    maximum z and volume.
+- id: fig5-ses-medial-ofc
+  statement: Higher SES is related to greater activity in medial orbitofrontal cortex during parent-child
+    interaction events.
+  source: Results, Associations with demographics and stressful life events; Figure 5
+  quote: During parent-child interaction events in the movie, higher socioeconomic status (SES) was related
+    to greater activity in medial orbitofrontal cortex (OFC), controlling for age, gender, number of outlier
+    volumes, and dataset
+  statistics:
+  - test: FLAME 1 GLM, cluster inference (Gaussian random field) at z = 3.1
+    statistic: maximum z = 4.23
+    p: 0.05
+    p_relation: <
+    corrected: FWE, clusterwise
+    n: 70 children
+  depends_on:
+  - fig3-event-regressors
+  criterion: The shared imaging method, SES model (O5), parent-child interaction events, positive direction,
+    n = 70. Reproduced when there is a significant cluster at the printed location, peak MNI -4, 32, -22.
+    The location holds when the cluster contains the printed peak voxel or its own peak is within 6 mm
+    of it, the smoothing kernel of the Methods; this rule is the registry's, as the paper gives no region
+    mask. Partially reproduced when a significant cluster is elsewhere in medial orbitofrontal cortex
+    (Harvard-Oxford frontal medial or subcallosal cortex, or the medial part of frontal orbital cortex).
+- id: ses-no-other-effects
+  statement: SES is not related to reduced activity in any region, nor to activity during positive or
+    negative affect events.
+  source: Results, Associations with demographics and stressful life events
+  quote: Higher SES was not related to reduced activity in any brain regions, nor were there any significant
+    relationships during positive affect or negative affect events
+  depends_on:
+  - fig3-event-regressors
+  criterion: A claim of absence, judged on the shared imaging method, SES model (O5). Negative direction
+    for the three event types and positive direction for positive and negative affect events. Reproduced
+    when none of these five maps has a significant cluster, not reproduced when any has. Clusters found
+    are listed.
+- id: fig6a-negative-parenting-vta
+  statement: More negative parenting behaviors are related to less activation of the ventral tegmental
+    area (VTA) during positive affect events.
+  source: Results, Associations with parenting measures, paragraph 1; Figure 6A
+  quote: 'greater occurrence of negative parenting behaviors during the parent-child interaction task
+    was related to reduced activation during positive affect events in the movie in the VTA ( Fig. 6 A;
+    peak voxel coordinates (MNI): 12, − 6, − 14, maximum z -statistic = 5.32, cluster volume = 190 voxels)'
+  statistics:
+  - test: FLAME 1 GLM, cluster inference (Gaussian random field) at z = 3.1
+    statistic: maximum z = 5.32
+    p: 0.05
+    p_relation: <
+    corrected: FWE, clusterwise
+    n: 30 children
+  depends_on:
+  - fig3-event-regressors
+  criterion: The shared imaging method, negative parenting model (n = 30), positive affect events, negative
+    direction. Reproduced when there is a significant cluster at the printed location, peak MNI 12, -6,
+    -14. The location holds when the cluster contains the printed peak voxel or its own peak is within
+    6 mm of it, the smoothing kernel of the Methods; this rule is the registry's, as the paper gives no
+    region mask. The paper defines no VTA mask, so the location is that of its cluster. Whether the cluster
+    reaches the VTA of a published atlas is reported and does not decide.
+- id: fig6b-negative-parenting-cerebellum
+  statement: More negative parenting behaviors are related to less activation of the left cerebellum during
+    positive affect events.
+  source: Results, Associations with parenting measures, paragraph 1; Figure 6B
+  quote: 'greater occurrence of negative parenting behaviors during the parent-child interaction task
+    was related to reduced activation during positive affect events in the movie in the VTA ... and left
+    cerebellum ( Fig. 6 B; peak voxel coordinates (MNI): − 34, − 44, − 42, maximum z -statistic = 4.25,
+    cluster volume = 183 voxels)'
+  statistics:
+  - test: FLAME 1 GLM, cluster inference (Gaussian random field) at z = 3.1
+    statistic: maximum z = 4.25
+    p: 0.05
+    p_relation: <
+    corrected: FWE, clusterwise
+    n: 30 children
+  depends_on:
+  - fig3-event-regressors
+  criterion: The shared imaging method, negative parenting model (n = 30), positive affect events, negative
+    direction. Reproduced when there is a significant cluster at the printed location, peak MNI -34, -44,
+    -42. The location holds when the cluster contains the printed peak voxel or its own peak is within
+    6 mm of it, the smoothing kernel of the Methods; this rule is the registry's, as the paper gives no
+    region mask. Partially reproduced when a significant cluster is elsewhere in the left cerebellum.
+- id: whole-brain-cluster-values
+  statement: The three significant clusters have maximum z values of 4.23 (medial OFC), 5.32 (VTA) and
+    4.25 (left cerebellum), and volumes of 316, 190 and 183 voxels.
+  source: Results, Associations with demographics and stressful life events, and Associations with parenting
+    measures, paragraph 1; Figures 5 and 6
+  quote: 'peak voxel coordinates (MNI): − 4, 32, − 22, maximum z -statistic = 4.23, cluster volume = 316
+    voxels ... peak voxel coordinates (MNI): 12, − 6, − 14, maximum z -statistic = 5.32, cluster volume
+    = 190 voxels ... peak voxel coordinates (MNI): − 34, − 44, − 42, maximum z -statistic = 4.25, cluster
+    volume = 183 voxels'
+  depends_on:
+  - fig5-ses-medial-ofc
+  - fig6a-negative-parenting-vta
+  - fig6b-negative-parenting-cerebellum
+  expected:
+  - quantity: maximum z, medial OFC cluster
+    value: 4.23
+    tolerance: 0.423
+  - quantity: volume, medial OFC cluster
+    value: 316
+    tolerance: 31.6
+    unit: voxels
+  - quantity: maximum z, VTA cluster
+    value: 5.32
+    tolerance: 0.532
+  - quantity: volume, VTA cluster
+    value: 190
+    tolerance: 19.0
+    unit: voxels
+  - quantity: maximum z, left cerebellum cluster
+    value: 4.25
+    tolerance: 0.425
+  - quantity: volume, left cerebellum cluster
+    value: 183
+    tolerance: 18.3
+    unit: voxels
+  criterion: The maximum z and the volume in 2 mm voxels of the clusters found for fig5-ses-medial-ofc,
+    fig6a-negative-parenting-vta and fig6b-negative-parenting-cerebellum. Reproduced when all six values
+    are within tolerance; partially reproduced when the three maximum z values are, or when both values
+    of at least one cluster are. The distance of each peak from the printed one is reported.
+- id: negative-parenting-no-other-events
+  statement: Negative parenting behaviors are not related to activity during negative affect or parent-child
+    interaction events.
+  source: Results, Associations with parenting measures, paragraph 1
+  quote: Negative parenting behaviors were not related to activity during negative affect events or parent-child
+    interaction events
+  depends_on:
+  - fig3-event-regressors
+  criterion: A claim of absence, judged on the shared imaging method, negative parenting model (n = 30),
+    both directions. Reproduced when none of the four maps has a significant cluster, not reproduced when
+    any has. Clusters found are listed.
+- id: positive-parenting-no-effects
+  statement: Positive parenting behaviors are not related to activity during any type of movie event.
+  source: Results, Associations with parenting measures, paragraph 1
+  quote: We also found no significant effects of positive parenting behaviors on activity during any of
+    the movie events
+  depends_on:
+  - fig3-event-regressors
+  criterion: A claim of absence, judged on the shared imaging method, positive parenting model (n = 30),
+    three event types, both directions. Reproduced when none of the six maps has a significant cluster,
+    not reproduced when any has. Clusters found are listed.
+- id: vta-cerebellum-robust-to-outliers
+  statement: The association of negative parenting with lower VTA and cerebellum activity during positive
+    affect events holds without the three parents whose negative parenting scores are outliers.
+  source: Results, Associations with parenting measures, paragraph 2
+  quote: we tested for robustness to removing these three data points, and found that negative parenting
+    behaviors was still significantly related to reduced activation during positive affect events in the
+    VTA ( t (22) = −4.20, p < .001) and cerebellum ( t (22) = −3.49, p = .002), controlling for age, gender,
+    and number of outlier volumes
+  statistics:
+  - about: VTA
+    test: linear regression, t-test of the coefficient
+    statistic: t(22) = -4.20
+    p: 0.001
+    p_relation: <
+    n: 27 children
+  - about: cerebellum
+    test: linear regression, t-test of the coefficient
+    statistic: t(22) = -3.49
+    p: 0.002
+    n: 27 children
+  depends_on:
+  - fig6a-negative-parenting-vta
+  - fig6b-negative-parenting-cerebellum
+  criterion: Outliers are parents more than 1.5 times the interquartile range above the third quartile
+    of negative parenting, three by the paper (same paragraph). In the other 27, a linear regression of
+    the mean value in each significant cluster of the full model on negative parenting, age, gender and
+    number of outlier volumes (df 22), two-sided. The value extracted is open (O7). If a cluster is not
+    found here, voxels within 6 mm of its printed peak are used, which is an assumption and is marked.
+    Reproduced when both coefficients are negative with p < .05; partially reproduced when one is. The
+    paper notes that significance is inflated, as the regions were selected on the same effect.
+- id: fig7a-amygdala-above-baseline-positive
+  statement: The amygdala is activated above baseline during positive affect events.
+  source: Results, Amygdala region-of-interest analyses, paragraph 1; Figure 7A
+  quote: The amygdala was significantly activated above baseline only during the positive affect events
+    ( Fig. 7 A; t (69) = 3.39, p < .001)
+  statistics:
+  - test: one-sample t-test against baseline
+    statistic: t(69) = 3.39
+    p: 0.001
+    p_relation: <
+    n: 70 children
+  depends_on: &id001
+  - fig3-event-regressors
+  criterion: The shared ROI method (O7, O8). One-sample t-test against zero over 70 children (df 69),
+    one-sided, as the printed p implies. Reproduced when the mean is above zero with p < .05. The two-sided
+    p is shown as a variant. That it is the only event type above baseline is settled with fig7a-amygdala-below-baseline.
+- id: fig7a-amygdala-below-baseline
+  statement: The amygdala is activated below baseline during negative affect events and parent-child interaction
+    events.
+  source: Results, Amygdala region-of-interest analyses, paragraph 1; Figure 7A
+  quote: was significantly activated below baseline during the negative affect events ( t (69) = −2.00,
+    p = .02) and parent-child interaction events ( t (69) = −2.30, p = .01)
+  statistics:
+  - about: negative affect events
+    test: one-sample t-test against baseline
+    statistic: t(69) = -2.00
+    p: 0.02
+    n: 70 children
+  - about: parent-child interaction events
+    test: one-sample t-test against baseline
+    statistic: t(69) = -2.30
+    p: 0.01
+    n: 70 children
+  depends_on: *id001
+  criterion: The shared ROI method (O7, O8). One-sample t-tests against zero over 70 children (df 69),
+    one-sided, as the printed p-values imply. Reproduced when both means are below zero with p < .05;
+    partially reproduced when one is. The two-sided p is shown as a variant.
+- id: fig7a-amygdala-positive-greater
+  statement: The amygdala is more active during positive affect events than during negative affect events
+    and parent-child interaction events.
+  source: Results, Amygdala region-of-interest analyses, paragraph 1; Figure 7A
+  quote: The amygdala was significantly more active during positive affect events relative to negative
+    affect events ( t (68) = 3.73, p < .001) and parent-child interaction events ( t (68) = 4.01, p <
+    .001)
+  statistics:
+  - about: positive against negative affect events
+    test: t-test
+    statistic: t(68) = 3.73
+    p: 0.001
+    p_relation: <
+    n: 70 children
+  - about: positive affect against parent-child interaction events
+    test: t-test
+    statistic: t(68) = 4.01
+    p: 0.001
+    p_relation: <
+    n: 70 children
+  depends_on: *id001
+  criterion: The shared ROI method (O7, O8). Within-child comparison of the event types under the readings
+    of O10. Reproduced when both differences are above zero with two-sided p < .05; partially reproduced
+    when one is.
+- id: amygdala-positive-ses-null
+  statement: Amygdala activity during positive affect events is not related to SES.
+  source: Results, Amygdala region-of-interest analyses, paragraph 2
+  quote: Amygdala activity during positive affect events was not related to SES ( t (64) = −0.49, p =
+    .63)
+  statistics:
+  - test: linear regression, t-test of the coefficient
+    statistic: t(64) = -0.49
+    p: 0.63
+    n: 70 children
+  depends_on: *id001
+  criterion: The shared ROI method (O7, O8). A claim of absence. Linear regression on SES, age, gender,
+    number of outlier volumes and dataset (70 children, df 64), two-sided. Reproduced when SES has p >=
+    .05, not reproduced when p < .05. The coefficient is reported.
+- id: amygdala-positive-stress-marginal
+  statement: More stressful life events are marginally related to lower amygdala activity during positive
+    affect events.
+  source: Results, Amygdala region-of-interest analyses, paragraph 2
+  quote: Reduced amygdala activity was marginally related to more stressful life events ( t (62) = −1.81,
+    p = .076)
+  statistics:
+  - test: linear regression, t-test of the coefficient
+    statistic: t(62) = -1.81
+    p: 0.076
+    n: 68 children
+  depends_on: *id001
+  criterion: The shared ROI method (O7, O8). Linear regression on stressful life events, age, gender,
+    number of outlier volumes and dataset (68 children, df 62), two-sided. "Marginally" is read as .05
+    <= p < .10 (see fig2-stress-parenting). Reproduced when the coefficient is negative with p < .10;
+    a p below .05 is stronger than printed and is noted. Not reproduced otherwise.
+- id: fig7b-amygdala-negative-parenting
+  statement: More negative parenting behaviors are related to lower amygdala activity during positive
+    affect events.
+  source: Results, Amygdala region-of-interest analyses, paragraph 2; Figure 7B
+  quote: Reduced amygdala activity was marginally related to more stressful life events ( t (62) = −1.81,
+    p = .076), and significantly related to more negative parenting behaviors ( t (25) = −2.85, p = .009;
+    Fig. 7 B)
+  statistics:
+  - test: linear regression, t-test of the coefficient
+    statistic: t(25) = -2.85
+    p: 0.009
+    n: 30 children
+  depends_on: *id001
+  criterion: The shared ROI method (O7, O8). Linear regression on negative parenting, age, gender and
+    number of outlier volumes (30 children, df 25), two-sided. Reproduced when the coefficient is negative
+    with p < .05.
+- id: amygdala-negative-events-null
+  statement: SES, stressful life events, and positive and negative parenting behaviors are not related
+    to amygdala activity during negative affect events.
+  source: Results, Amygdala region-of-interest analyses, paragraph 2
+  quote: SES, stressful life events, and positive and negative parenting behaviors were not related to
+    amygdala activity during the negative affect events (all p s > .3)
+  statistics:
+  - about: each of the four measures
+    test: linear regression, t-test of the coefficient
+    p: 0.3
+    p_relation: '>'
+    n: 70 children for SES, 68 for stressful life events, 30 for parenting
+  depends_on: *id001
+  criterion: The shared ROI method (O7, O8). A claim of absence. Four linear regressions, one for each
+    measure, with the covariates of the shared method (70, 68, 30 and 30 children), two-sided. Reproduced
+    when all four have p >= .05, not reproduced when any has p < .05. Whether all exceed .3, as printed,
+    is reported.
+- id: amygdala-interaction-stress
+  statement: More stressful life events are related to greater amygdala activity during parent-child interaction
+    events.
+  source: Results, Amygdala region-of-interest analyses, paragraph 2
+  quote: Greater amygdala activity during the parent-child interaction events was related to more stressful
+    life events ( t (62) = 2.09, p = .04)
+  statistics:
+  - test: linear regression, t-test of the coefficient
+    statistic: t(62) = 2.09
+    p: 0.04
+    n: 68 children
+  depends_on: *id001
+  criterion: The shared ROI method (O7, O8). Linear regression on stressful life events, age, gender,
+    number of outlier volumes and dataset (68 children, df 62), two-sided. Reproduced when the coefficient
+    is positive with p < .05.
+- id: amygdala-interaction-ses-parenting-null
+  statement: SES and positive and negative parenting behaviors are not related to amygdala activity during
+    parent-child interaction events.
+  source: Results, Amygdala region-of-interest analyses, paragraph 2
+  quote: SES and positive and negative parenting behaviors were not related to amygdala activity during
+    the parent-child interaction events (all p s > .2)
+  statistics:
+  - about: each of the three measures
+    test: linear regression, t-test of the coefficient
+    p: 0.2
+    p_relation: '>'
+    n: 70 children for SES, 30 for parenting
+  depends_on: *id001
+  criterion: The shared ROI method (O7, O8). A claim of absence. Three linear regressions, one for each
+    measure, with the covariates of the shared method (70, 30 and 30 children), two-sided. Reproduced
+    when all three have p >= .05, not reproduced when any has p < .05. Whether all exceed .2, as printed,
+    is reported.
+- id: amygdala-interaction-stress-not-robust
+  statement: Without three children with outlying stressful life events scores, stressful life events
+    are no longer significantly related to amygdala activity during parent-child interaction events.
+  source: Results, Amygdala region-of-interest analyses, paragraph 2
+  quote: After testing for robustness by removing the three outlying data points, we found that stressful
+    life events were not significantly associated with amygdala activity during the parent-child interaction
+    events ( t (59) = 1.34, p = .18)
+  statistics:
+  - test: linear regression, t-test of the coefficient
+    statistic: t(59) = 1.34
+    p: 0.18
+    n: 65 children
+  depends_on:
+  - amygdala-interaction-stress
+  criterion: The shared ROI method (O7, O8). Outliers are those more than 1.5 times the interquartile
+    range above the third quartile, three by the paper. The regression of amygdala-interaction-stress
+    in the other 65 children (df 59), two-sided. Reproduced when stressful life events has p >= .05, not
+    reproduced when p < .05. The coefficient is given with and without the outliers, and the number of
+    outliers found is reported.
+- id: amygdala-negative-parenting-not-robust
+  statement: Without the three parents with outlying negative parenting scores, negative parenting is
+    no longer significantly related to amygdala activity during positive affect events.
+  source: Results, Amygdala region-of-interest analyses, paragraph 2
+  quote: After removing the three data points that were outlying for negative parenting behaviors, we
+    also found that the association with negative parenting behaviors was no longer significant ( t (22)
+    = −1.48, p = .15)
+  statistics:
+  - test: linear regression, t-test of the coefficient
+    statistic: t(22) = -1.48
+    p: 0.15
+    n: 27 children
+  depends_on:
+  - fig7b-amygdala-negative-parenting
+  criterion: The shared ROI method (O7, O8). Outliers are those more than 1.5 times the interquartile
+    range above the third quartile, three by the paper. The regression of fig7b-amygdala-negative-parenting
+    in the other 27 children (df 22), two-sided. Reproduced when negative parenting has p >= .05, not
+    reproduced when p < .05. The coefficient is given with and without the outliers, and the number of
+    outliers found is reported.
