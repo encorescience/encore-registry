@@ -14,7 +14,7 @@ learning model fitted to BOLD and a random forest that predicts choices.
 | Simulated choices follow the observed learning curves | Not reproduced |
 | AB value modulation in caudate and putamen | Partially reproduced (assumption) |
 | No AB value modulation in the accumbens | Not reproduced (assumption) |
-| AB value modulation in FFA and OC | Partially reproduced (assumption) (change to reproduced proposed) |
+| AB value modulation in FFA and OC | Reproduced (assumption) |
 | No value modulation for CD and EF | Reproduced (assumption) |
 | Signed RPE in caudate, putamen and accumbens | Reproduced (assumption) |
 | Late negative unsigned RPE in the accumbens | Reproduced (assumption) |
@@ -56,8 +56,9 @@ The forest's accuracy matches the paper's numbers but does not show decoding fro
 The rankings of regions change with the split of the data, and the notebook gives each of them over 20 more splits.
 
 Three BOLD results lie close to the significance threshold and changed between earlier runs: AB value in OC, and the unsigned RPE in the accumbens
-and in the FFA. The image step depended on the processor's linear algebra code, which is now fixed, and the registration of sub-031 had failed, which is now
-corrected. "Change to reproduced proposed" marks an outcome that waits for a further verification.
+and in the FFA. The likely causes are the processor's linear algebra code, which the image step now holds to one version, and the registration of sub-031, which had
+failed and is corrected. AB value in FFA and OC is reproduced in this run (OC p = 0.0092 against 0.0125), as the third verification agreed. It rests on the
+voxel weights of the authors' code (localizer t above 2.0). The Methods name no threshold, and their literal wording, all t values as weights, gives a partial result.
 
 The attempt record, with the reasons and the questions for the authors, is
 [`attempts/jahfari-2019-01.yaml`](../../attempts/jahfari-2019-01.yaml).

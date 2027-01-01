@@ -144,44 +144,42 @@ outcomes:
     out changes no outcome.
   assumed: true
 - claim: fig4b-visual-ab-value
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_jahfari_2019.ipynb
   output: claim:fig4b-visual-ab-value
-  notes: In this run both regions are positive and significant, the FFA at 4.7 to 6.3 s (t = 3.74, p =
-    0.0006) and OC at 7.3 to 8.0 s (t = 2.74, p = 0.0092), and the cluster test finds both (p = 0.011
-    each). That is reproduced. The record keeps the outcome verified in round 1, partially reproduced,
-    and proposes the change, which a further verification has to settle. OC is close to the threshold
-    (|t| of 2.62). It passes with covariates, with the own fits and at 4 Hz, without sub-031, and in both
-    repeats with shifted registrations (t = 2.74 and 2.71), and is lost in 6 of 43 samples that leave
-    out one participant and when the decision time is spread to later samples. At 8.0 s, the last sample
-    of the window, p is 0.011, and it rises after that. The voxel weights decide the outcome, and localizer
-    t above 2.0, as in the authors' code, is adopted as an assumption. With all localizer t values as
-    weights (O3 b) the OC effect is negative, but that is an artefact, as the summed weights are negative
-    in 37 participants and turn the signal upside down. With the sign put back OC is positive and significant
-    (t = 2.83, 4.7 to 5.7 s) and the FFA is not, which is partial. 41 participants enter for both regions,
-    as sub-032 has no localizer and sub-014 fewer than three voxels above t 2.0. Earlier runs gave OC
-    a p of 0.016, which was partial.
+  notes: Both regions are positive and significant, the FFA at 4.7 to 6.3 s (t = 3.74, p = 0.0006) and OC
+    at 7.3 to 8.0 s (t = 2.74, p = 0.0092), and the cluster test finds both (p = 0.011 each). OC is close
+    to the threshold (|t| of 2.62), and its outcome changed between runs of this notebook. It had p =
+    0.016 in the run of round 1, which was partial, and p = 0.0089 in the run of round 2. The likely
+    cause is another kernel of the linear algebra library, which this notebook does not show. OC passes
+    with covariates, with the own fits and at 4 Hz, and without sub-031. It passes in both repeats with
+    shifted registrations (t = 2.74 and 2.71), which test how sensitive the result is to the registration
+    and are not independent evidence. In the repeat started 0.01 mm away the FFA has 40 participants, not
+    41. The outcome is partial in 6 of 43 samples that leave out one participant and when the decision
+    time is spread to later samples (OC p = 0.0155). At 8.0 s, the last sample of the window, p is 0.011,
+    and it rises after that. The voxel weights decide the outcome. The Methods say that the binary
+    templates of OC and FFA were multiplied "with the individual t-stats from the localizer task
+    contrast" and name no threshold. Taken literally that is O3 b, all localizer t values as weights, and
+    it gives a partial result. Localizer t above 2.0, which comes only from the authors' code, is adopted
+    as an assumption. Under O3 b the FFA is positive (t = 3.03) and the OC effect is negative, but that
+    is an artefact, as the summed weights of OC are negative in 37 participants and turn the signal
+    upside down. With the sign put back OC is positive and significant (t = 2.83, 4.7 to 5.7 s) and the
+    FFA is not, which is also partial. 41 participants enter for both regions, as sub-032 has no
+    localizer and sub-014 fewer than three voxels above t 2.0.
   deviations:
   - SimpleITK and a Gauss-Newton realignment stand in for FSL (FLIRT, BBR, MCFLIRT). The affine path without
     a non-linear step follows the authors' settings.
-  - The text allows two voxel weightings ("binary masks" and "weighting voxels according to ROI probability
-    masks") and does not say what the group GLM holds. The readings differ here. Those of the authors'
-    code are adopted as an assumption, unweighted templates with localizer t above 2.0 for FFA and OC,
-    and an intercept only.
+  - The voxel weights are an assumption. The Methods (fMRI Analysis Learning Phase) say that the binary
+    templates of OC and FFA were multiplied "with the individual t-stats from the localizer task
+    contrast" and name no threshold. They also say "binary masks" and, for the deconvolution, "weighting
+    voxels according to ROI probability masks". The literal reading, all t values as weights, gives a
+    partial result. The choice of the authors' code is adopted, localizer t above 2.0 for FFA and OC. The
+    text does not say what the group GLM holds, and an intercept only is assumed, as in the code.
   - Q starts at 0.5. The text does not say so, but the trial values in the event files follow from it
     exactly. A start at 0 is shown.
   - Times are those of the design matrix, 1/3 s apart from -2 s, so that the sample at 8.0 s is in the
     window. The FIRDeconvolution package labels the same samples up to 0.33 s later and would leave it
     out. Its labels are run as a variant and change no outcome.
-  proposed:
-    outcome: reproduced
-    reason: OC is now positive and significant at 7.3 to 8.0 s (t = 2.74, p = 0.0092), as is the FFA (t
-      = 3.74, p = 0.0006), which meets the criterion. The run reviewed in round 2 gave the same outcome
-      (OC t = 2.75, p = 0.0089). The two earlier values of OC (p = 0.016) came from a run with another
-      kernel of the linear algebra library. The image step is now held to one kernel, one wrong registration
-      (sub-031) is corrected, and both repeats with shifted registrations give reproduced (cell tagged
-      bold-stability). OC stays close to the threshold, and the outcome rests on the voxel weights of
-      the authors' code.
   assumed: true
 - claim: fig4-no-value-modulation-cd-ef
   outcome: reproduced
@@ -972,12 +970,15 @@ findings:
     GLM per trial with t values, averaged without weights, agrees best with the published matrix (mean
     correlation 0.89) and is assumed here for all Random Forest claims. Is that right?
 - kind: methods_unavailable
-  statement: Question for the authors. Which voxel weights and which group model were used for Figures
-    4 and 5? The Methods say both "binary masks" and "weighting voxels according to ROI probability masks",
-    and the group GLM's regressors are not given. The code's choices are assumed here (unweighted templates,
-    localizer t above 2.0 for FFA and OC, intercept only). The voxel weights decide fig4b-visual-ab-value,
-    fig5a-accumbens-unsigned-rpe and fig5b-visual-signed-rpe, the group model fig4a-dorsal-striatum-ab-value
-    and figs1-m1-ab-value, and the two together fig4-no-value-modulation-cd-ef.
+  statement: Question for the authors. Which voxel weights and which group model were used for Figures 4
+    and 5? The Methods say that the templates of OC and FFA were multiplied "with the individual t-stats
+    from the localizer task contrast" and name no threshold, while the code uses localizer t above 2.0.
+    They also say both "binary masks" and "weighting voxels according to ROI probability masks", and the
+    group GLM's regressors are not given. The code's choices are assumed here (unweighted templates,
+    localizer t above 2.0 for FFA and OC, intercept only). The voxel weights decide
+    fig4b-visual-ab-value, fig5a-accumbens-unsigned-rpe and fig5b-visual-signed-rpe, the group model
+    fig4a-dorsal-striatum-ab-value and figs1-m1-ab-value, and the two together
+    fig4-no-value-modulation-cd-ef.
 - kind: methods_unavailable
   statement: Question for the authors. The Methods say all anatomical masks can be downloaded from GitHub,
     but the accumbens, vmPFC and M1 templates are not in the repositories. Which atlases and thresholds
@@ -1655,3 +1656,36 @@ verifications:
       the meaning unchanged. Written 0.032, printed 0.033.
     response: No change of outcome. The conclusion, notes and values are written again from the new run.
       It is 0.033.
+- date: '2027-01-01'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The one proposed change of outcome, fig4b-visual-ab-value from partially_reproduced
+    to reproduced, and the analysis behind it in the executed notebook (cells 41, 50 and 80, and the
+    registration in cells 8 and 10), with the claims file, the paper and this record. Nothing else was
+    reviewed. The verifier reports that O3 in the claims file leaves out the Methods' sentence on
+    multiplying the templates with the localizer t-stats, which M3 has. This is asked of a reader in
+    questions/jahfari-2019.yaml. Its report is transcripts/jahfari-2019/verifier-3-report.md.
+  results:
+  - claim: fig4b-visual-ab-value
+    agrees: true
+    outcome: reproduced
+    reason: The criterion asks for a positive effect with p < 0.0125 at one or more time points in 0 to 8
+      s, in both regions. Cell 50, main reading, n = 41, FFA t = 3.74, p = 0.0006, 4.7 to 6.3 s. OC t =
+      2.74, p = 0.0092, 7.3 to 8.0 s. The outcome is reproduced but close to the threshold, and it
+      depends on the voxel-weight assumption. (Point 1) The Methods say the binary OC and FFA templates
+      were multiplied "with the individual t-stats from the localizer task contrast". They mention no
+      threshold. Read literally, that is reading O3 b, which gives partial. The threshold of 2.0 comes
+      only from the code. I still accept O3 a. It is the authors' code and was fixed beforehand. The
+      conclusion should say that the text's literal wording gives partial. (Point 2) "Earlier runs gave
+      OC a p of 0.016" is incomplete. The round 2 run gave 0.0089. (Point 3) The cause given for the
+      earlier p = 0.016, another kernel of the linear algebra library, is not shown in the notebook. It
+      should be worded as likely. (Point 4) With the +0.01 mm start, the FFA has n = 40, not 41. The text
+      does not mention it. The two repeats test sensitivity to small registration differences. They are
+      not independent evidence for the effect.
+    response: The outcome is changed to reproduced, still resting on an assumption, and the proposal is
+      removed. The conclusion, notes, deviation and finding 7 now quote the Methods' sentence and say
+      that its literal reading gives a partial result (point 1). The values of both earlier runs are
+      given (point 2), the kernel is called the likely cause (point 3), and the 40 participants of the
+      one repeat are stated, with the limit of what the repeats show (point 4). The text keeps that OC is
+      near the threshold and that its outcome changed between runs. The same deviation under the other
+      claims on these readings is left as it was, as this round changes nothing else in the outcomes.
