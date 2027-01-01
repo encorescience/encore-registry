@@ -67,8 +67,9 @@
 #    component (Figure 1b legend; code). A point is significant when its absolute value exceeds
 #    the 99% quantile of the absolute null coefficients. The Results (Time-Frequency
 #    Dependencies, paragraph 3) take the null "at that particular time-frequency point", so the
-#    quantile is taken per point over contacts; the code takes one quantile over all points and
-#    contacts, which is run as a variant.
+#    quantile is taken per point over contacts. The code takes one quantile over all points and
+#    contacts, which is run as a variant; the Figure 8 legend ("greater in absolute value than
+#    99% of the null distribution of coefficients") fits either.
 # M8 Cluster map. Per contact, mne.stats.permutation_cluster_1samp_test on movement minus
 #    baseline, trial by trial, with the cluster-forming threshold t at 0.99 with 978 degrees of
 #    freedom, both signs, clusters significant at p <= 0.01 (Methods, Classification; code), 1024
@@ -89,7 +90,9 @@
 # M12 Labels. Desikan-Killiany (aparc+aseg) in the patient's own space, the closest gray matter
 #    label within 2 mm of the contact, else white matter (Methods, Electrode localization). In
 #    the code, mne.get_montage_volume_labels with dist=2, unknown labels removed, gray matter
-#    kept first, ties broken by distance to the label on the template.
+#    kept first. When several labels remain, the code keeps the one nearest on the template, not
+#    the one nearest in the patient; the Methods' closest label is the main one and the code's
+#    choice a variant.
 # M13 CSP (2_decoding.py, which fixes what the Methods leave out). Per patient, all channels of
 #    M1. 50 log-spaced frequencies from 8 to 250 Hz, each band reaching halfway to its
 #    neighbours; ten time windows centered 0.1 to 1.9 s into epochs of -1 to 1 s around Response
@@ -184,7 +187,7 @@ claims:
     the mean. The SDs of Table 1 (0.118, 0.245, 0.624, 0.058, 0.266, 0.276, 0.485 and 0.118 s, in
     the order above) are compared and reported.
 - id: table1-task-accuracy
-  statement: The patients performed the task well, with 94.2% to 100% of responses correct and 0 to
+  statement: The patients performed the task relatively well, with 94.2% to 100% of responses correct and 0 to
     12 missed trials each.
   source: Table 1, column Task Accuracy (Missed trials); Discussion, Limitations, paragraph 1
   quote: The patients were able to perform this behavioral task relatively well
@@ -308,8 +311,8 @@ claims:
   depends_on:
   - fig3-accuracy-above-null
 - id: fig3-accuracy-distribution-unimodal-skewed
-  statement: Classification accuracies over contacts form a single continuous distribution, not a
-    bimodal one, and it is skewed positively, with a tail of contacts of very high accuracy.
+  statement: Classification accuracies over contacts form a distribution that the paper calls normal and
+    not bimodal, and that is skewed positively, with some areas classified with very high accuracy.
   source: Discussion, Interpretation of Movement-Related Oscillatory Patterns, paragraph 2; Figure 3
   quote: We observed a normal distribution of classification accuracies across sEEG contacts ...
     However, the distribution of classification accuracies was skewed positively
@@ -352,7 +355,9 @@ claims:
     the share of temporal contacts significant by M6 is above 1% by a one-sided binomial test at
     p < 0.01, 1% being the rate under the null. Partially reproduced when (iii) and one of the
     others hold. Both lobe lists of O2 are run. The temporal labels with significant contacts are
-    listed.
+    listed. For (i) the contacts are counted as 4_plotting.py counts them for Figure 4d, over all
+    localized contacts with a gray matter label, and over each contact set of O1 as a variant; (ii)
+    and (iii) use contact set (a) of O1, with (b) as a variant.
   depends_on:
   - fig3-significant-contacts
 - id: fig5-unlabelled-contacts
@@ -365,9 +370,10 @@ claims:
     tolerance: 4.8
     unit: contacts
   criterion: Contacts with a position whose label list is empty after M12 (4_plotting.py,
-    unlabelled, which counts over all localized contacts). Readings are O1 (b) 979 contacts, as the
-    code counts, and O1 (a) 925 contacts, as Figure 5 plots. Reproduced when either count is within
-    tolerance.
+    unlabelled). The paper does not say over which contacts the 48 are counted. Readings are (a) all
+    localized contacts, as the code counts, without dropping bad channels or those of
+    params.EXCLUDE_CH; (b) the 979 contacts of O1 (b); (c) the 925 contacts of O1 (a), as Figure 5
+    plots. Reproduced when one of the counts is within tolerance.
 - id: fig6-csp-beta-five-patients
   statement: In the common spatial pattern (CSP) decoding, beta power was an important band for
     classifying movement in five of eight patients.
@@ -415,8 +421,8 @@ claims:
     two patients with the lowest mean score over all cells but the thresholds do not separate them.
     The mean and maximum score of every patient are printed.
 - id: fig6-csp-svm-correlation
-  statement: Per patient, mean CSP score and mean SVM accuracy over contacts are strongly correlated
-    (r = 0.966).
+  statement: CSP and SVM accuracies correspond well. Per patient, mean CSP score and mean SVM accuracy
+    over contacts are related by a significant linear regression (r = 0.966).
   source: Results, Support Vector Machine Classification Validation with Common Spatial Pattern
     Analysis, paragraph 1; Figure 6 legend
   quote: patients with worse CSP classification accuracy had fewer contacts that had significant
@@ -438,6 +444,27 @@ claims:
     within tolerance with p < 0.001 under either, partially reproduced when r is positive with p <
     0.05 otherwise. The correlation of the mean CSP score with the share of significant contacts
     per patient, which the first half of the sentence describes, is reported as well.
+- id: fig6-csp-features-match-svm
+  statement: The time-frequency features classified above chance by CSP were nearly identical to the
+    features from the SVM coefficient matrices and the cluster permutation analysis.
+  source: Results, Support Vector Machine Classification Validation with Common Spatial Pattern
+    Analysis, paragraph 1; Figures 6, 7 and 8
+  quote: the time-frequency features with above-chance classification accuracy in the CSP analysis,
+    were nearly identical to the features from the SVM coefficient matrices and cluster permutation
+    analysis
+  criterion: The paper compares Figure 6 with Figures 7 and 8 by eye and gives no measure. The CSP
+    scores (M13) are averaged over patients into one map and compared with maps a and b of M9,
+    averaged within the CSP cells (the frequency bands from 8 Hz up, and the six windows centered
+    -0.5 to 0.5 s from the keypress, the outer two over the half that the maps cover), by the Pearson
+    correlation over cells. Readings are (a) the mean over all eight patients; (b) the mean without
+    Subjects 11 and 12, which the paper says CSP could not classify. Nearly identical is taken as
+    at least 0.9, as in fig8-svm-clusters-agree. The measure and the threshold are not the paper's,
+    so the outcome rests on an assumption. Reproduced when the correlation reaches 0.9 with both
+    maps, partially reproduced when it reaches 0.5 with both; where the readings differ, (a) is the
+    best supported, as Figure 8 pools all patients. For each box of M10 above 8 Hz, the number of
+    patients with a cell passing O7 in it is reported and does not decide.
+  depends_on:
+  - fig3-significant-contacts
 - id: fig7-sub1-lpm1
   statement: Contact LPM 1 of Subject 1 (left premotor target, in white matter) shows pre-movement
     beta desynchronization, a low-beta rebound that is not significant and a negative evoked
@@ -504,7 +531,7 @@ claims:
     most often significant, above all pre-response alpha and post-response delta or evoked
     potentials.
   source: Results, Time-Frequency Dependencies of the Support Vector Machine Classifier, paragraph 3;
-    Figure 8a and 8b
+    Figure 8a and 8b and legend
   quote: This shows prominent delta, alpha, and beta oscillations, an observation concordant with
     previous studies
   criterion: Maps a and b of M9. For delta (1 to 4 Hz), alpha (8 to 15 Hz), beta (13 to 30 Hz) and the
@@ -532,8 +559,8 @@ claims:
   depends_on:
   - fig3-significant-contacts
 - id: fig8ab-gamma-fewer-locations
-  statement: Gamma modulation was present in fewer contacts than the other movement-related
-    oscillations.
+  statement: Gamma power is strongly associated with movement, although in fewer locations (read as
+    fewer contacts than beta, which the sentence before is about).
   source: Results, Time-Frequency Dependencies of the Support Vector Machine Classifier, paragraph 3;
     Figure 8a and 8b
   quote: They also suggest that gamma power is strongly associated with movement, although in fewer
@@ -668,7 +695,8 @@ claims:
   criterion: The share of gray matter labels (M12, hemispheres combined as in Figure 10) with at least
     one contact having a delta increase (M11). The denominator is open. Readings are (a) all labels
     with at least one contact; (b) the labels listed in Figure 10, that is those with at least one
-    contact having any of the features. Each is run under both readings of O6. Almost all is taken as
+    contact having any of the features (the code also lists white matter there, which is not a brain
+    area and is left out). Each is run under both readings of O6. Almost all is taken as
     at least 90%, an assumption. Reproduced when the share reaches 90% under one of them, partially
     reproduced when it is at least 50%. The share is also given for labels with five or more
     contacts, since a label with one contact can miss by chance.
@@ -686,7 +714,8 @@ claims:
     pre-movement beta decrease, delta increase, event-related potential decrease and increase,
     post-movement high-beta, low-beta and gamma increase, pre-movement alpha decrease and increase.
     The paper reports no test. Reproduced when no two columns are the same set of labels, under both
-    readings of O6. This is a weak test, as any one contact can make two sets differ, so the
+    readings of O6. The code's table also lists white matter and brain stem as labels; both are kept
+    here, and the table without them is a variant. This is a weak test, as any one contact can make two sets differ, so the
     Jaccard overlap of every pair is printed.
   depends_on:
   - fig3-significant-contacts
@@ -704,7 +733,7 @@ claims:
     at or above half of each row's own maximum. 8 to 30 Hz covers the alpha and beta of the abstract;
     1 to 30 Hz is a variant. Reproduced when the spread is larger for the cue under both readings,
     partially reproduced under one. These measures are not the paper's, so the outcome rests on an
-    assumption. Both maps are shown.
+    assumption. Both maps are shown. The legend's "similar" has no measure and does not decide.
   depends_on:
   - fig3-significant-contacts
 - id: bipolar-reference-similar-count
@@ -724,3 +753,41 @@ claims:
     (a), and kept under O1 (b).
   depends_on:
   - fig3-significant-contacts
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - fig6-csp-features-match-svm. Added. The Results state that the CSP features were nearly identical to
+    those of the SVM and cluster analyses, a main validation finding that had no claim.
+  - fig5-unlabelled-contacts. The criterion said the code counts over the 979 contacts. 4_plotting.py
+    counts over every localized contact, without dropping bad channels, so that is now a reading of its
+    own beside 979 and 925.
+  - fig4-temporal-coverage-and-significance. The criterion did not say which contacts are counted. It now
+    follows the code for Figure 4d, and O1 for accuracy and significance.
+  - fig8ab-gamma-fewer-locations. The statement compared gamma with all other oscillations. The paper says
+    only "in fewer locations", after a sentence on beta, and the criterion tests beta. Reworded.
+  - fig3-accuracy-distribution-unimodal-skewed. The statement said "single continuous distribution". The
+    paper says normal and not bimodal. Reworded.
+  - fig6-csp-svm-correlation. "Strongly correlated" is not in the paper, which says the accuracies
+    corresponded well and gives a linear regression. Reworded.
+  - table1-task-accuracy. The paper says "relatively well", not "well". Reworded.
+  - fig8ab-delta-alpha-beta-prominent. The source now names the legend, which holds the second half of the
+    statement.
+  - M7. Added that the Figure 8 legend fits both the per-point and the pooled null quantile.
+  - M12. The code chooses among several labels by distance on the template, not only for ties, while the
+    Methods take the closest label in the patient. The Methods stay the main reading and the code's
+    choice is named as a variant.
+  - fig10-distinct-anatomy-per-feature and fig9-delta-almost-all-areas. Added that the code's Figure 10
+    lists white matter as a label, and how each criterion treats it.
+  - fig11-cue-locked-more-smeared. Added that the legend's "similar" has no measure and does not decide.
+  - Checked without change. The values of Table 1, the counts, p-values and degrees of freedom match the
+    paper. M1 to M13 and the 54 excluded contacts were compared with the code at the commit named above.
+  - Open. The paper gives df = 977 and df = 924 for the same t-test, and 979 and 925 contacts. O1 keeps
+    both contact sets.
+  - Open. The paper gives no threshold for an important or effective CSP band (O7), and no measure for
+    "almost exact", "nearly identical", "almost all", "about as many", "similar number" or "smeared". The
+    thresholds and measures in those criteria are assumptions and are marked so.
+  - Open. The lobe lists (O2) are not in the paper or its code.
+  - Open. No PDF was available, so the figures were checked by their legends and plotting code only.
