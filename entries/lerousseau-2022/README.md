@@ -51,12 +51,12 @@ and the differences from the paper's method.
 Checks made on the data. The photodiode links every trigger code to a sequence of the paper's
 Supplementary Table 1. The stimulus codes of MEG and behavior agree in all linked trials. One
 recording is deposited twice and is used once. The channel named EOG063 holds the heartbeat and is
-used as such.
+used as such. The removal of blinks is doubtful in four participants, and variants leave them out.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/lerousseau-2022-01.yaml`](../../attempts/lerousseau-2022-01.yaml).
 
-- `reproduce_lerousseau_2022.ipynb`: the analysis. It takes about 37 minutes, 16 of them streaming
+- `reproduce_lerousseau_2022.ipynb`: the analysis. It takes about 52 minutes, 20 of them streaming
   and cleaning about 80 GB of MEG, and needs about 11 GB of memory.
 - `meg_io.py`: streaming and preprocessing of the recordings, without writing files.
 - `meg_stats.py`: evoked responses, cluster permutation tests and temporal response functions.

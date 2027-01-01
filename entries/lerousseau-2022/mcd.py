@@ -121,23 +121,24 @@ def _glm(x, k, n, link):
 
 # Search bounds (ms) for tau_V, tau_A, tau_AV. The paper gives none; these are this attempt's.
 BOUNDS = np.array([(10, 400), (10, 400), (50, 3000)], float)
+WIDE = np.array([(2, 1000), (2, 1000), (10, 20000)], float)   # a variant, to show what the bounds do
 
 
-def nll(tau, k, n, link="logit"):
+def nll(tau, k, n, link="logit", bounds=BOUNDS):
     """-log likelihood of both tasks for one participant. k, n: (2, 6), sequence 1 first."""
-    if np.any(tau < BOUNDS[:, 0]) or np.any(tau > BOUNDS[:, 1]):
+    if np.any(tau < bounds[:, 0]) or np.any(tau > bounds[:, 1]):
         return 1e9
     z = zmeans(tau)
     return sum(_glm(z[t], k[t], n[t], link)[0] for t in (0, 1))
 
 
-def fit_tau(k, n, seed, link="logit", repeats=10, particles=16, iters=25):
+def fit_tau(k, n, seed, link="logit", repeats=10, particles=16, iters=25, bounds=BOUNDS):
     """Particle swarm followed by a simplex search, `repeats` times, best kept (Methods, model fitting).
     The four regression parameters are solved exactly for each set of time constants."""
     rng = np.random.default_rng(seed)
     best = []
-    lo, hi = np.log(BOUNDS).T
-    f = lambda q: nll(np.exp(q), k, n, link)
+    lo, hi = np.log(bounds).T
+    f = lambda q: nll(np.exp(q), k, n, link, bounds)
     for _ in range(repeats):
         x = rng.uniform(lo, hi, (particles, 3))
         v = np.zeros_like(x)

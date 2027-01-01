@@ -196,8 +196,8 @@ def maxfilter(raw, cal, ctc, chunks=40):
 
     Without movement correction or a temporal window, SSS is one matrix per block. It is computed
     once, by filtering an identity recording, and applied to the data; this equals MNE's output on
-    the data to rounding (`check_sss`, run while preparing and not in the notebook). Noisy sensors are searched in 40 stretches of 5 s spread evenly
-    over the block, MNE's own stretch length."""
+    the data to rounding (`check_sss`, whose value for each participant's first block the notebook prints).
+    Noisy sensors are searched in 40 stretches of 5 s spread evenly over the block, MNE's own stretch length."""
     kw = dict(origin=(0.0, 0.0, 0.04), coord_frame="head", calibration=cal, cross_talk=ctc,
               bad_condition="ignore")  # one block exceeds MNE's limit of 1000 slightly (1174)
     x, n = raw.get_data(), int(5 * SF)
@@ -211,12 +211,15 @@ def maxfilter(raw, cal, ctc, chunks=40):
     return p.get_data() @ x, p.info, bads
 
 
-def check_sss(raw, cal, ctc):
-    """Largest difference between the matrix form and maxwell_filter on 20 s, relative to the data."""
-    kw = dict(origin=(0.0, 0.0, 0.04), coord_frame="head", calibration=cal, cross_talk=ctc)
-    d = mne.preprocessing.maxwell_filter(raw.copy().crop(0, 20), **kw).get_data()
-    p = mne.preprocessing.maxwell_filter(mne.io.RawArray(np.eye(306), raw.info.copy()), **kw).get_data()
-    return np.abs(p @ raw.get_data()[:, :d.shape[1]] - d).max() / np.abs(d).max()
+def check_sss(raw, x, bads, cal, ctc):
+    """Largest difference between x (the first return of `maxfilter`) and maxwell_filter on the first 20 s,
+    relative to the largest value, over magnetometers and over gradiometers (their units differ)."""
+    kw = dict(origin=(0.0, 0.0, 0.04), coord_frame="head", calibration=cal, cross_talk=ctc, bad_condition="ignore")
+    r = raw.copy().crop(0, 20)
+    r.info["bads"] = list(bads)
+    d = mne.preprocessing.maxwell_filter(r, **kw).get_data()
+    e = np.abs(x[:, :d.shape[1]] - d)
+    return [float(e[k].max() / np.abs(d[k]).max()) for k in (mne.pick_types(raw.info, meg="mag"), mne.pick_types(raw.info, meg="grad"))]
 
 
 def to_virtual_mags(info):
@@ -253,8 +256,9 @@ def rhythm(v, fs):
 
 
 def load_subject(sub, files, skip=(), blas=1):
-    """All blocks of one participant. Returns a dict: meta has one row per trial with the
-    peak-to-peak range of its epoch; X is float16 (trial, 102 virtual magnetometers, time), in fT; low is
+    """All blocks of one participant. Returns a dict: meta has one row per trial with the peak-to-peak
+    range of its epoch, -200 to 1800 ms about the first sound or flash (ptp_mag, ptp_grad; Methods, MEG data
+    processing, "around the first event") and about the trigger (ptp_mag_trigger, ptp_grad_trigger); X is float16 (trial, 102 virtual magnetometers, time), in fT; low is
     the same without the 1 Hz high-pass, in 125 bins of 16 ms from -200 ms about the first event,
     less the mean before it, in units of 10 fT (slow drifts exceed half precision in fT)."""
     from threadpoolctl import threadpool_limits
@@ -268,6 +272,8 @@ def load_subject(sub, files, skip=(), blas=1):
             raw, diode, ext = stream_raw(files[k])
             n = len(diode)
             x, info, bads = maxfilter(raw, cal, ctc)
+            if not log:
+                sss = check_sss(raw, x, bads, cal, ctc)
             ranks = int(info["proc_history"][0]["max_info"]["sss_info"]["nfree"])
             slow = mne.filter.filter_data(x, SF, None, 40.0).astype(np.float32)
             x = mne.filter.filter_data(x, SF, 1.0, 40.0).astype(np.float32)
@@ -337,43 +343,49 @@ def load_subject(sub, files, skip=(), blas=1):
                               for i, q in enumerate(kinds)}
             left["rhythm"] = {q[1]: round(float(np.median([rhythm(x[q], SF / 5)[0] for x in bio])), 2) for q in kinds}
         V, vinfo = to_virtual_mags(info)
-        out, pg, pm = [], [], []
+        out, p2p = [], []
+        first = iter([int(round(FIRST[CODE_SEQ[c % 10]] / DEC)) for c in meta.code.values])
         while eps:
             b = eps.pop(0)
             o = np.empty((len(b), 102, b.shape[2]), np.float16)
             for i, t in enumerate(b):
                 c = C @ (t.astype(np.float32) / up)
-                # window of the paper's epoch, -200 to 1800 ms
-                r = np.ptp(c[:, :PRE + 451], axis=1)
-                pg.append(r[gr].max()), pm.append(r[mg].max())
+                # window of the paper's epoch, -200 to 1800 ms, about the first event and about the trigger
+                j = next(first)
+                r, q = np.ptp(c[:, j:j + PRE + 451], axis=1), np.ptp(c[:, :PRE + 451], axis=1)
+                p2p.append((r[gr].max(), r[mg].max(), q[gr].max(), q[mg].max()))
                 o[i] = (V @ c) * 1e15
             out.append(o)
-        meta["ptp_grad"], meta["ptp_mag"] = pg, pm
+        for a, b in zip(("ptp_grad", "ptp_mag", "ptp_grad_trigger", "ptp_mag_trigger"), np.array(p2p).T):
+            meta[a] = b
         low = np.concatenate([np.stack([((V @ (C @ (t.astype(np.float32) / up))) * 1e14).astype(np.float16)
                                         for t in b]) for b in lows])
         for l in log:
             l.update(sources=" ".join(q[1] for q in kinds if q[0] != "misc") or "none", left=left, ica_n=int(ica.n_components_), ecg=str([int(i) for i in ecg[:2]]), eog=str([int(i) for i in eog[:2]]))
         maps = ica.get_components()[:, ica.exclude]
     return dict(meta=meta, X=np.concatenate(out), log=log, flash=flash, low=low, info=vinfo, maps=maps, minfo=info,
-                zero=dict(ecg=es, eog=bs))
+                sss=sss, scores=dict(ecg=es, eog=bs, blink_channels=[q[1] for q in kinds if q[0] == "eog"] + ["MEG0121", "MEG1411"]),
+                exclude=dict(heartbeat=[int(i) for i in ecg[:2]], blink=[int(i) for i in eog[:2]]))
 
 
-def _work(a):
+def _work(sub, files, skip):
     import resource
-    sub, skip = a
-    r = load_subject(sub, _FILES, skip)
+    r = load_subject(sub, files, skip)
     r["peak_gb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
     return r
 
 
 def load_all(subs, files, skip=(), workers=2, report=print):
-    """load_subject for every participant, two at a time, each in a fresh process (about 16 minutes)."""
+    """load_subject for every participant, two at a time, each in a new process (about 20 minutes).
+    The processes are started new and not forked, because a fork of the notebook's kernel, which has several
+    threads, can copy a held lock and wait for ever. A process that dies raises an error."""
     import multiprocessing as mp
-    global _FILES
-    _FILES = files
+    from concurrent.futures import ProcessPoolExecutor
     out = {}
-    with mp.get_context("fork").Pool(workers, maxtasksperchild=1) as pool:
-        for r in pool.imap(_work, [(s, skip) for s in subs], chunksize=1):
+    with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn"), max_tasks_per_child=1) as pool:
+        todo = [pool.submit(_work, s, files, skip) for s in subs]
+        while todo:
+            r = todo.pop(0).result()     # the future is dropped, so that its data are not kept twice
             s = r["log"][0]["sub"]
             out[s] = r
             report(s, r["X"].shape, f"peak {r['peak_gb']:.1f} GB")

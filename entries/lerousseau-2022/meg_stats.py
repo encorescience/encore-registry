@@ -74,6 +74,21 @@ def remove_uni(E):
     return (E[:, :2] - b[:, :, None, :, 0, None] * E[:, None, 2] - b[:, :, None, :, 1, None] * E[:, None, 3]).astype(np.float32)
 
 
+def remove_uni_by_run(data, E, zero="event", base=False):
+    """Variant of `remove_uni`: equations 8 and 9 fitted to the evoked responses of each AV run apart, and the
+    cleaned responses averaged over the runs of a task with equal weight."""
+    out = np.zeros_like(E[:, :2])
+    for i, (m, X) in enumerate(data):
+        for t in (0, 1):
+            runs = sorted(m.run[m.task == t].unique())
+            for r in runs:
+                F = E[i:i + 1].copy()
+                for q in range(1, 7):
+                    F[0, t, q - 1] = cut(X[np.flatnonzero((m.task == t) & (m.run == r) & (m.seq == q) & m.keep)], q, zero, base).mean(0)
+                out[i, t] += remove_uni(F)[0, t] / len(runs)
+    return out
+
+
 # ---- clusters ------------------------------------------------------------------------------------
 def adjacency():
     """MNE's magnetometer neighbours, as padded neighbour lists (a standard choice)."""
@@ -246,7 +261,7 @@ def clusters(t, nb, null, pos, thr=THR, pmax=0.05, step=4, t0=-200):
             lim = lambda q: (int(k2[0]), int(k2[-1])) if len(k2 := np.flatnonzero(q.any(0))) else None
             out.append(dict(sign=int(np.sign(s)), sum=s, p=p, mask=m, on=int(k[0]), off=int(k[-1]), peak=int(pk[1]),
                             nsens=int((w > 0).sum()), nleft=int((L.any(1)).sum()), nright=int((R.any(1)).sum()),
-                            x=float((w * pos[:, 0]).sum() / w.sum()), y=float((w * pos[:, 1]).sum() / w.sum()),
+                            x=float((w * pos[:, 0]).sum() / w.sum()), y=float((w * pos[:, 1]).sum() / w.sum()), helmet=float(pos[:, 1].mean()),
                             left=lim(L), right=lim(R)))
             out[-1]["ms"] = (int(k[0] * step + t0), int(k[-1] * step + t0))
             out[-1]["pk"] = int(pk[1] * step + t0)
@@ -272,7 +287,8 @@ def mcd_250(taus, zero="event", n=NT - PRE):
     return out
 
 
-def trf(Y, M, units=(0, 1, 2, 3), lags=(0, 500), span=(0, 1000), scale="z", lam="nested", target=None):
+def trf(Y, M, units=(0, 1, 2, 3), lags=(0, 500), span=(0, 1000), scale="z", lam="nested", target=None,
+        hold="fold", score_span=None):
     """Cross-validated scores of the model-based temporal response functions (equation 10).
 
     Y: evoked response of one block type (participant, sequence, sensor, time from -200 ms).
@@ -282,14 +298,20 @@ def trf(Y, M, units=(0, 1, 2, 3), lags=(0, 500), span=(0, 1000), scale="z", lam=
     paragraph 5). Score: Pearson correlation in the left-out fold.
     lam: a number, 'nested' (chosen in each training set by leaving out one participant at a time, the
     mean correlation of the whole prediction over sensors being maximal), or 'grid' (all LAMBDAS).
-    scale: 'z' divides each unit by its standard deviation over the data, None leaves it.
-    Returns scores (fold, sensor, unit) and the penalty per fold; with 'grid' a leading axis of LAMBDAS."""
+    scale: 'z' divides each unit by its standard deviation over the data, None leaves it. The units differ by
+    up to 19 orders of magnitude, too many for one matrix in double precision. So the unscaled ridge is solved in
+    the scaled units, where it is the same problem with the penalty lam / sd^2 on the weights of each unit.
+    hold: 'fold' (the paper's) or 'sequence', which also keeps the left-out sequence of all other participants
+    out of the training set. score_span: score only this part (ms) of the span the fit was made on.
+    Returns scores (fold, sensor, unit), the penalty per fold, and a dict with the directions of the design that
+    are kept (`kept`), all of them (`total`) and the standard deviation of each unit (`sd`); with 'grid' the scores
+    have a leading axis of LAMBDAS."""
     P, Q = Y.shape[:2]
     a, b = span[0] // 4, span[1] // 4
     lg = np.arange(lags[0] // 4, lags[1] // 4 + 1)
     M = M[:, :, list(units)].copy()
-    if scale == "z":
-        M /= M[..., 250 + a:250 + b].std((0, 1, 3), keepdims=True)
+    sd = M[..., 250 + a:250 + b].std((0, 1, 3), keepdims=True)
+    M /= sd
     k = 250 + np.arange(a, b)[:, None] - lg[None]
     k_ok = k < M.shape[-1]
     X = np.where(k_ok, M[..., np.minimum(k, M.shape[-1] - 1)], 0.0)     # participant, seq, unit, time, lag
@@ -302,6 +324,8 @@ def trf(Y, M, units=(0, 1, 2, 3), lags=(0, 500), span=(0, 1000), scale="z", lam=
     XX = np.einsum("fti,ftj->ij", X, X, optimize=True)
     ev, W = np.linalg.eigh(XX)
     W = W[:, ev > ev[-1] * 1e-12]
+    pen = None if scale == "z" else (W.T * np.repeat(sd.ravel() ** -2.0, L)) @ W
+    info = dict(kept=W.shape[1], total=U * L, sd=sd.ravel())
     Z = X @ W
     G = np.einsum("fti,ftj->fij", Z, Z, optimize=True)
     H = np.einsum("fti,fts->fis", Z, y, optimize=True)
@@ -310,16 +334,24 @@ def trf(Y, M, units=(0, 1, 2, 3), lags=(0, 500), span=(0, 1000), scale="z", lam=
     yc /= np.sqrt((yc ** 2).sum(1, keepdims=True))
     if target is not None:
         yc = target.transpose(0, 1, 3, 2).reshape(P * Q, T, -1)
+    w, yo = slice(None), yc
+    if score_span is not None:
+        w = slice(score_span[0] // 4 - a, score_span[1] // 4 - a)
+        yo = y[:, w] - y[:, w].mean(1, keepdims=True)
+        yo /= np.sqrt((yo ** 2).sum(1, keepdims=True))
 
     def solve(tr, lams):
+        if pen is not None:
+            A, B = G[tr].sum(0), H[tr].sum(0)
+            return [np.linalg.solve(A + l * pen, B) for l in lams]
         e, V = np.linalg.eigh(G[tr].sum(0))
         r = V.T @ H[tr].sum(0)
         return [V @ (r / (np.maximum(e, 0)[:, None] + l)) for l in lams]
 
     def score(f, B, D):
-        p = D @ B
+        p = D[w] @ B
         p = p - p.mean(0)
-        return (p * yc[f]).sum(0) / np.maximum(np.sqrt((p ** 2).sum(0)), 1e-30)
+        return (p * yo[f]).sum(0) / np.maximum(np.sqrt((p ** 2).sum(0)), 1e-30)
 
     lams = LAMBDAS if isinstance(lam, str) else [lam]
     out = np.empty((len(lams), P * Q, y.shape[2], U))
@@ -332,7 +364,7 @@ def trf(Y, M, units=(0, 1, 2, 3), lags=(0, 500), span=(0, 1000), scale="z", lam=
     al = np.arange(P * Q)
     with threadpool_limits(1):
         for f in al:
-            tr = al != f
+            tr = al != f if hold == "fold" else al % Q != f % Q
             for j, B in enumerate(solve(tr, lams)):
                 for u in range(U):
                     out[j, f, :, u] = score(f, B, Zu[u][f])
@@ -348,8 +380,45 @@ def trf(Y, M, units=(0, 1, 2, 3), lags=(0, 500), span=(0, 1000), scale="z", lam=
                     s += c.mean(2).sum(0)
                 pick[f] = s.argmax()
     if lam == "nested":
-        return out[pick.astype(int), al], LAMBDAS[pick.astype(int)]
-    return (out, LAMBDAS) if lam == "grid" else (out[0], np.full(P * Q, lam))
+        return out[pick.astype(int), al], LAMBDAS[pick.astype(int)], info
+    return (out, LAMBDAS, info) if lam == "grid" else (out[0], np.full(P * Q, lam), info)
+
+
+def trf_svd(Y, M, lam, lags=(0, 500), span=(0, 1000), rcond=None):
+    """Check of `trf` with scale=None and a fixed penalty: no direction of the design is dropped beforehand. Each
+    training set's penalised least squares is solved by a singular value decomposition of the design, stacked
+    on the square root of the penalty, without forming X'X. rcond: smallest singular value used, relative to the
+    largest (None: machine precision). Returns scores (fold, sensor, unit) and the number of values used per fold."""
+    P, Q = Y.shape[:2]
+    a, b = span[0] // 4, span[1] // 4
+    lg = np.arange(lags[0] // 4, lags[1] // 4 + 1)
+    U, L, T = M.shape[2], len(lg), b - a
+    sd = M[..., 250 + a:250 + b].std((0, 1, 3))
+    X = M[..., 250 + np.arange(a, b)[:, None] - lg[None]] / sd[:, None, None]
+    X = X.transpose(0, 1, 3, 2, 4).reshape(P * Q, T, U * L)
+    y = Y[..., PRE + a:PRE + b].transpose(0, 1, 3, 2).reshape(P * Q, T, -1).astype(float)
+    X, y = X - X.mean((0, 1)), y - y.mean((0, 1))
+    S = np.concatenate([X, y], 2)
+    n, r = U * L, np.diag(np.repeat(np.sqrt(lam) / sd, L))
+    yc = y - y.mean(1, keepdims=True)
+    yc /= np.sqrt((yc ** 2).sum(1, keepdims=True))
+    out, used = np.empty((P * Q, y.shape[2], U)), []
+    part = np.repeat(np.arange(P), Q)
+    with threadpool_limits(2):
+        for p in range(P):           # triangular factor of the other participants, then this one's other sequences
+            R = np.linalg.qr(S[part != p].reshape(-1, S.shape[2]), mode="r")[:n]
+            for f in np.flatnonzero(part == p):
+                tr = (part == p) & (np.arange(P * Q) != f)
+                R2 = np.linalg.qr(np.r_[R, S[tr].reshape(-1, S.shape[2]), np.c_[r, np.zeros((n, y.shape[2]))]], mode="r")[:n]
+                u, s, v = np.linalg.svd(R2[:, :n])
+                k = s > s[0] * (np.finfo(float).eps * n if rcond is None else rcond)
+                B = v[k].T @ ((u[:, k].T @ R2[:, n:]) / s[k][:, None])
+                used.append(int(k.sum()))
+                for j in range(U):
+                    q = X[f][:, j * L:(j + 1) * L] @ B[j * L:(j + 1) * L]
+                    q -= q.mean(0)
+                    out[f, :, j] = (q * yc[f]).sum(0) / np.maximum(np.sqrt((q ** 2).sum(0)), 1e-30)
+    return out, used
 
 
 def score_test(R, nb, pos, seed, over="folds", n=10000):
@@ -369,7 +438,7 @@ def describe(R, t, cl):
     d = dict(all=m.mean(), best=m.max())
     if c is not None:
         k = c["mask"][:, 0]
-        d.update(p=c["p"], n=int(k.sum()), left=c["nleft"], right=c["nright"], x=c["x"] * 100, y=c["y"] * 100, cluster=m[k].mean(),
+        d.update(p=c["p"], n=int(k.sum()), left=c["nleft"], right=c["nright"], x=c["x"] * 100, y=c["y"] * 100, helmet=100 * c["helmet"], cluster=m[k].mean(),
                  sig=m[np.any([q["mask"][:, 0] for q in cl if q["sign"] > 0 and q["p"] < 0.05], axis=0)].mean() if c["p"] < 0.05 else np.nan)
     return d
 
@@ -443,8 +512,8 @@ def clean_trials(data, E, i, zero="event", base=False, remove=True, low=None):
 
 
 def f_clusters(C, nb, seed, n=10000, thr=THR ** 2):
-    """2 by 2 repeated-measures ANOVA effect with one degree of freedom. C: contrast per participant
-    (participant, sensor, time). F is the square of its one-sample t; clusters of F > thr, sign flips."""
+    """2 by 2 repeated-measures ANOVA effect with one degree of freedom. C: contrast per observation, a participant
+    or a participant and sequence (observation, sensor, time). F is the square of its one-sample t; clusters of F > thr, sign flips."""
     F = tmap(C) ** 2
     rng = np.random.default_rng(seed)
     N = len(C)
