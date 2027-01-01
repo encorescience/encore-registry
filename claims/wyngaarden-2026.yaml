@@ -1,0 +1,650 @@
+# Claims for Wyngaarden, Nambiar, Dennison, Alloy, Fareri, Jarcho & Smith, "Trait reward
+# sensitivity and behavioral motivation are associated with connectivity between the default mode
+# network and the striatum during reward anticipation", doi:10.3758/s13415-025-01396-9, on
+# OPENNEURO:ds004920.
+#
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2027-01-01, protocol as stated in docs/protocol.md.
+#
+# TEXT READ. The full text as served by PubMed Central (PMC13059662, JATS flattened), in
+# paper/10.3758-s13415-025-01396-9.txt, and the supplement (MOESM1, docx) with Supplementary
+# Methods SM1 to SM3, Supplementary Tables 1 and 2 and the images of Supplementary Figures 1 and 2.
+# No PDF and no images of the main figures were supplied, so Figures 1 to 4 were read from their
+# legends. The pre-registration (aspredicted.org/PQA_WPB) was not opened.
+#
+# CODE READ. https://github.com/DVS-Lab/istart-mid-clean at commit
+# e546e42c7f30e50c6e9a97d669fb35f4d2de2f18, the repository the paper links. It holds the FSL scripts
+# and templates (code/L1stats.sh, L2stats.sh, gen_zstats.sh, templates/), the RT notebooks
+# (code/generate_RTs.ipynb, Behave_pub.ipynb, Behave_update.ipynb), exclusions.ipynb,
+# composite_scores.m, the group models (code/istart-MID-plots.R, H2.ipynb) and the network maps
+# (masks/networkmasks). It does not hold the ventral striatum mask (seed-VS.nii.gz).
+# What the reader saw beyond code: the model summaries and four plots printed in Behave_pub.ipynb,
+# the regression summaries printed in H2.ipynb, and the column names and cell formulas of
+# code/total_df_n46.xlsx (the table the group models read). Its participant values, and the
+# questionnaire files in the repository, were not read. Of the dataset, only the title was read
+# ("An fMRI dataset of social and nonsocial reward processing in young adults").
+#
+# DATA THE PAPER USED. Young adults (Temple University), one fMRI visit. 60 acquired, 59 in the
+# dataset, 14 of 60 excluded. Monetary Incentive Delay (MID) task, up to two runs of 292 volumes
+# (TR 1.75 s, 3 mm voxels, 52 slices, multiband 2). Trial: cue 1 s, interval 1 to 3 s, target 1 s,
+# outcome 1 s, then 1 to 13 s. Five conditions: Large Gain (LG, +$5), Small Gain (SG, +$1), Neutral
+# (N, $0), Small Loss (SL, -$1), Large Loss (LL, -$5). Per trial: reaction time (RT), hit or miss.
+# Per participant: BAS scale and the SPSRQ reward subscale (together Reward Sensitivity, RS), TEPS
+# anticipatory (TEPSa) and consummatory (TEPSc) subscales. T1 image and B0 fieldmap.
+#
+# INCONSISTENCIES IN THE PAPER.
+# - Sample. The abstract has 46 participants; the Methods and Limitations have 48; 60 minus 14 is
+#   46. Every ANOVA has 180 error degrees of freedom, which is 46 participants by five conditions,
+#   and the code's tables and model printouts have 46. N = 46 is taken as the sample.
+# - "t (46) = 2.799" has 41 residual degrees of freedom in the code's printout.
+# - The aberrant RS test is printed as t = 2.368 with a finding of reduced activation. The code
+#   prints t = -2.368 (H2.ipynb, cell 12, contrast LG-SG), which agrees with the words.
+# - The legend of Supplementary Figure 2 places the significant region "at lower behavioral
+#   motivation" and then describes it for higher motivation. The plotted region is at negative LL>N,
+#   which the paper defines as higher motivation, as the Results say.
+#
+# SHARED METHODS, cited by letter in the criteria.
+#
+# S. SAMPLE. Methods, Participants: excluded for more than 20% missing responses, for incomplete
+#   survey or behavioral data, or for fd_mean (MRIQC) more than 1.5 times the interquartile range
+#   above the distribution. The Methods also name tSNR as a quality measure without a rule;
+#   exclusions.ipynb drops a run with fd_mean above the third quartile plus 1.5 IQR or tSNR below
+#   the first quartile minus 1.5 IQR. Open detail: the 46 are not listed. Readings are (S1) the
+#   Methods rules applied to the dataset; (S2) the 47 participants listed in code/gen_zstats.sh, less
+#   any without TEPS or RS scores. Which one the last step from 47 to 46 drops is not stated.
+#
+# R. REACTION TIMES. Trials with a response only (RT above 0.01 s in Behave_pub.ipynb, above
+#   0.001 s in generate_RTs.ipynb; missed trials are stored as 0). Per participant and condition,
+#   the median RT over those trials, pooled over runs (both notebooks; the Methods do not name the
+#   average). HS>LS is the quadratic coefficient of a second-degree polynomial fitted to the five
+#   medians (Methods, Individual difference measures) at LL -2, SL -1, N 0, SG 1, LG 2 (code). LG>N
+#   and LL>N are the differences of medians (code). More negative means stronger motivation.
+#   Open detail: the code's table has an older and a "new" version of these measures (V_beta and
+#   V_beta_new, LG-N and LG_N_new) and does not say how they differ. The reported HS>LS behavioral
+#   results use V_beta; the LG>N and LL>N correlations and all connectivity models use the new ones.
+#   Readings are (R1) all runs the participant completed, as the notebooks do, the line that would
+#   keep only good runs being commented out; (R2) only runs that pass the quality rule in S.
+#
+# Q. QUESTIONNAIRES. TEPSa and TEPSc are subscale scores. RS is "a composite measure derived from the
+#   z-scores" of BAS and the SPSRQ reward subscale (Methods). composite_scores.m settles the rest:
+#   the two z-scores are summed, the sum is replaced by its decile (1 to 10) and the deciles are
+#   demeaned. It does so over the 49 participants it lists, before the last exclusions. The RS ranges
+#   printed in Behave_pub.ipynb (from -4.531, in steps that fit deciles 1 to 10 about a mean of
+#   271/49) show that this score entered the models. Main result with the decile score; the plain sum
+#   of z-scores, as the Methods' words alone would give, is a variant.
+#
+# F. FIRST-LEVEL IMAGING (Methods, Neuroimaging and FMRI analyses; SM3; templates/L1_*_model-4_*).
+#   fMRIPrep 20.2.3 output in MNI152NLin2009cAsym, 5 mm FWHM smoothing, FSL FEAT with local
+#   autocorrelation correction. Seven task regressors: anticipation of LG, SG, LL, SL and N, each
+#   from cue onset to target onset, plus hits and misses, timed by the events files. No
+#   derivatives. Nuisance: six motion parameters, first six aCompCor components, framewise
+#   displacement, and discrete cosine terms with a 128 s cutoff. The Methods do not name the HRF; the
+#   activation template uses FSL's double gamma for all regressors but N, which has the single gamma.
+#   Follow the template; double gamma for all seven is a variant.
+#   Two runs are combined with a fixed-effects second level; with one run, its first-level z-stat
+#   is used (L2stats.sh, gen_zstats.sh, which lists 20 participants with two runs and 27 with one).
+#   Open detail: why a participant has one run is not stated. Readings are (F1) all runs passing S;
+#   (F2) the assignment in gen_zstats.sh.
+#
+# V. VENTRAL STRIATUM (VS). Bilateral VS of the Oxford-GSK-Imanova atlas (Tziortzi et al. 2011;
+#   Methods). Value per participant: mean z-stat over the mask (gen_zstats.sh, fslmeants on
+#   z-stat images; the columns the group models use are named zstat_ACT_VS_* and zstat_DMN_VS_*).
+#   Open detail: the probability threshold of the mask is not given and the file is not in the
+#   repository. Readings are the thresholds at which the atlas is distributed; each is run. The mask
+#   is drawn at y = 12 in Supplementary Figures 1 and 2 for comparison.
+#   Contrasts on VS values: LG>N and LL>N are differences of the two conditions' mean z-stats, not
+#   the z-stat of a contrast (formulas in total_df_n46.xlsx; neither template has such a contrast).
+#   Activation HS>LS is the z-stat of the template's "Salience" contrast, weights LG 2, SG -1, LL 2,
+#   SL -1, N -2, which fits the Methods' high-stakes and low-stakes groups.
+#
+# P. CONNECTIVITY, nPPI (Methods, FMRI analyses; L1stats.sh; templates/L1_task-mid_model-4_type-nppi).
+#   Time courses of the ten networks of Smith et al. (2009) by spatial regression of the run on
+#   all ten maps (fsl_glm with --demean). The DMN is the map numbered 0003 in masks/networkmasks.
+#   Model of 24 regressors: the seven task regressors, ten network time courses, and seven
+#   products of a task regressor and the DMN. In the products the task term is zeroed at its minimum
+#   and the DMN at its mean. Estimates are the z-stats of the products, averaged over VS as in V.
+#   HS>LS connectivity. The Methods define HS as LG and LL, and LS as N, SG and SL, without weights.
+#   The nPPI template's "Salience" contrast has weights LG 1, LL 1, SG 0.5, SL 0.5, N -3, so small
+#   gains and losses count with the large ones, against that definition. Main result with weights
+#   that follow the Methods; readings are (P1) those of the activation contrast (LG 2, LL 2, SG -1,
+#   SL -1, N -2) and (P2) equal weights within each group (LG 3, LL 3, SG -2, SL -2, N -2). The
+#   template's own weights, which probably gave the printed values, are a variant and must be shown.
+#   LL>N connectivity. In the nPPI template contrast 2 is LL and contrast 3 is SG. The extraction
+#   script gen_zstats.sh takes contrast 3 as "LargeLoss" for every analysis type, which is right for
+#   the activation template only. Main result with LL, as the paper states; contrast 3 (SG) minus N is
+#   a variant and must be shown.
+#   Smoothing. The nPPI template has 2.5 mm where the Methods have 5 mm. Main 5 mm; 2.5 mm a variant.
+#
+# A. CONDITION ANOVA. One-way repeated-measures ANOVA over the five conditions, then all ten pairs with
+#   Tukey's HSD (Results; SM2). The code uses R, aov(Value ~ Condition + Error(Sub/Condition)) and
+#   emmeans pairwise contrasts with the pooled error, 180 degrees of freedom at N = 46.
+#
+# J. SIMPLE SLOPES (Johnson-Neyman). Behave_pub.ipynb takes the slope of RS and its standard error
+#   from the model's coefficients and covariance at 100 evenly spaced moderator values from the lowest
+#   to the highest observed, with two-sided p from the normal distribution, pointwise at 0.05. "High"
+#   and "low" are read as the two ends of the observed range and "moderate" as the region between, as
+#   the plots show them. The connectivity plots come from models with TEPSa as a covariate; the
+#   model without it is a variant.
+#
+# Group models are ordinary least squares with main effects and the product term (istart-MID-plots.R).
+# For the three-contrast imaging families the corrected threshold is p < 0.0167 (SM2).
+# Where a shared method lists several readings, the outcome is the one they all give; when they
+# differ, the protocol's rule for an assumption applies.
+#
+# OUTSIDE INPUTS. Every VS claim needs the atlas mask, and every connectivity claim also the Smith
+# et al. (2009) network maps, so these claims are with_inputs. Whether the dataset holds the
+# questionnaire scores is for the author to find; the code repository has questionnaire files.
+schema_version: 2
+paper: doi:10.3758/s13415-025-01396-9
+claims:
+- id: rt-condition-effect
+  statement: Reaction times in the MID task differ between the five incentive conditions.
+  source: Results, Anticipatory pleasure moderates the relationship between reward sensitivity and
+    behavioral motivation, paragraph 1; Figure 2B
+  quote: A repeated-measures ANOVA revealed a significant effect of condition on RTs, F (4,180) = 5.022,
+    p < 0.001
+  statistics:
+  - test: repeated-measures ANOVA, effect of condition
+    statistic: F(4, 180) = 5.022
+    p: 0.001
+    p_relation: "<"
+    n: 46 participants, from the degrees of freedom
+  criterion: Sample as in S, median RTs per participant and condition as in R, ANOVA as in A. Reproduced
+    when the effect of condition has p < 0.05, the level the paper uses for significance. The F value
+    is reported beside 5.022.
+- id: rt-large-gain-faster
+  statement: Participants respond faster on Large Gain trials than on Neutral trials and on Small Loss
+    trials.
+  source: Results, Anticipatory pleasure moderates the relationship between reward sensitivity and
+    behavioral motivation, paragraph 1; Supplementary Table 1
+  quote: RTs in the Large Gain condition were significantly lower than those in the Neutral ( t = −3.525,
+    p = 0.0048) and Small Loss conditions ( t = −2.768, p = 0.0484)
+  statistics:
+  - about: Large Gain against Neutral
+    test: pairwise comparison after repeated-measures ANOVA
+    statistic: t = -3.525
+    p: 0.0048
+    corrected: Tukey's HSD
+  - about: Large Gain against Small Loss
+    test: pairwise comparison after repeated-measures ANOVA
+    statistic: t = -2.768
+    p: 0.0484
+    corrected: Tukey's HSD
+  criterion: Sample as in S, RTs as in R, test as in A. Reproduced when both differences are negative
+    (Large Gain faster) with Tukey-adjusted p < 0.05; partially reproduced when one is and the other
+    is not. The differences are reported beside those of Supplementary Table 1, -0.02104 s (Large Gain
+    minus Neutral) and -0.016521 s (Large Gain minus Small Loss).
+- id: rt-large-loss-faster
+  statement: Participants respond faster on Large Loss trials than on Neutral trials.
+  source: Results, Anticipatory pleasure moderates the relationship between reward sensitivity and
+    behavioral motivation, paragraph 1; Supplementary Table 1
+  quote: Neutral RTs were significantly higher than those in the Large Loss condition ( t = 3.454, p
+    = 0.0061)
+  statistics:
+  - about: Neutral against Large Loss
+    test: pairwise comparison after repeated-measures ANOVA
+    statistic: t = 3.454
+    p: 0.0061
+    corrected: Tukey's HSD
+  criterion: Sample as in S, RTs as in R, test as in A. Reproduced when Neutral minus Large Loss is positive
+    with Tukey-adjusted p < 0.05. The difference is reported beside that of Supplementary Table 1,
+    0.020616 s.
+- id: rt-other-pairs-null
+  statement: None of the other seven pairs of conditions differs significantly in reaction time.
+  source: Results, Anticipatory pleasure moderates the relationship between reward sensitivity and
+    behavioral motivation, paragraph 1; Supplementary Table 1
+  quote: No other pairwise comparisons reached statistical significance.
+  statistics:
+  - about: Large Gain against Small Gain
+    statistic: t = -1.278
+    p: 0.705
+    corrected: Tukey's HSD
+  - about: Large Gain against Large Loss
+    statistic: t = -0.071
+    p: 1
+    corrected: Tukey's HSD
+  - about: Small Gain against Neutral
+    statistic: t = -2.247
+    p: 0.1675
+    corrected: Tukey's HSD
+  - about: Small Gain against Small Loss
+    statistic: t = -1.49
+    p: 0.5705
+    corrected: Tukey's HSD
+  - about: Small Gain against Large Loss
+    statistic: t = 1.207
+    p: 0.7473
+    corrected: Tukey's HSD
+  - about: Neutral against Small Loss
+    statistic: t = 0.757
+    p: 0.9424
+    corrected: Tukey's HSD
+  - about: Small Loss against Large Loss
+    statistic: t = 2.697
+    p: 0.0584
+    corrected: Tukey's HSD
+  criterion: A claim of absence, judged on the paper's test. Sample as in S, RTs as in R, test as in A.
+    Reproduced when all seven pairs have Tukey-adjusted p of 0.05 or more; not reproduced when any
+    is below. The size of each difference is given.
+- id: teps-subscales-correlated
+  statement: The anticipatory and consummatory subscales of the TEPS are moderately and positively
+    correlated across participants.
+  source: Materials and methods, Individual difference measures, paragraph 1
+  quote: The two subscales showed a moderate positive correlation (r =.55, p <.001)
+  statistics:
+  - test: correlation
+    statistic: r = .55
+    p: 0.001
+    p_relation: "<"
+  expected:
+    quantity: correlation between TEPSa and TEPSc
+    value: 0.55
+    tolerance: 0.055
+  criterion: Sample as in S, scores as in Q. The paper does not name the coefficient here; the code uses
+    Pearson's (pearsonr in H2.ipynb and Behave_pub.ipynb). Reproduced when r is within tolerance and
+    p < 0.05. Partially reproduced when r is positive with p < 0.05 and outside the tolerance.
+- id: fig2c-motivation-not-correlated-with-traits
+  statement: Behavioral motivation (HS>LS) is not correlated with anticipatory pleasure or with reward
+    sensitivity.
+  source: Results, Anticipatory pleasure moderates the relationship between reward sensitivity and
+    behavioral motivation, paragraph 2; Figure 2C
+  quote: HS>LS was not significantly correlated with either anticipatory pleasure ( r = 0.12, p = 0.43)
+    or reward sensitivity ( r = 0.052, p = 0.73)
+  statistics:
+  - about: HS>LS against anticipatory pleasure (TEPSa)
+    test: correlation
+    statistic: r = 0.12
+    p: 0.43
+  - about: HS>LS against reward sensitivity (RS)
+    test: correlation
+    statistic: r = 0.052
+    p: 0.73
+  criterion: A claim of absence, judged on the paper's test. Sample as in S, HS>LS as in R, scores as
+    in Q, Pearson correlation (Behave_pub.ipynb, cell 23) without correction. Reproduced when both
+    have p of 0.05 or more; not reproduced when either is below. Both r values are given.
+- id: fig2c-lg-n-correlates-with-rs
+  statement: Participants with greater reward sensitivity speed up more on Large Gain trials relative
+    to Neutral trials (a negative correlation between LG>N and RS).
+  source: Results, Anticipatory pleasure moderates the relationship between reward sensitivity and
+    behavioral motivation, paragraph 2; Figure 2C
+  quote: a significant negative correlation emerged between LG>N and RS, indicating that individuals
+    with greater RS exhibited stronger behavioral motivation
+  criterion: Sample as in S, LG>N as in R, RS as in Q, Pearson correlation (Behave_pub.ipynb, cell 23)
+    without correction. Reproduced when r is negative with p < 0.05. The text prints no value and
+    Figure 2C was not supplied as an image; the heatmap in the paper's code has r = -0.37, marked as
+    p < 0.05, and the r found is reported beside it.
+- id: fig2d-rs-by-tepsa-predicts-motivation
+  statement: Reward sensitivity and anticipatory pleasure interact in predicting behavioral motivation
+    (HS>LS), with consummatory pleasure controlled for.
+  source: Results, Anticipatory pleasure moderates the relationship between reward sensitivity and
+    behavioral motivation, paragraph 2
+  quote: we identified a significant interaction between RS and anticipatory pleasure in predicting HS>LS
+    ( t (46) = 2.799, p = 0.00778), controlling for consummatory pleasure
+  statistics:
+  - test: linear regression, RS x TEPSa term
+    statistic: t(46) = 2.799
+    p: 0.00778
+  criterion: Sample as in S, HS>LS as in R, scores as in Q. Least squares model HS>LS ~ TEPSc + RS * TEPSa
+    (istart-MID-plots.R, Fig 2 Panel D). Reproduced when the interaction term is positive with p <
+    0.05. The t value is reported beside 2.799.
+- id: fig2d-simple-slopes
+  statement: The slope of behavioral motivation (HS>LS) on reward sensitivity is negative at low
+    anticipatory pleasure (greater RS, stronger motivation), not significant at moderate levels, and
+    positive at high anticipatory pleasure (greater RS, weaker motivation).
+  source: Figure 2D; Results, Anticipatory pleasure moderates the relationship between reward sensitivity
+    and behavioral motivation, paragraph 2
+  quote: The simple slope of RS on HS>LS was positive and significant at high TEPSa (higher anticipatory
+    pleasure), indicating that greater RS is associated with weaker behavioral motivation, non-significant
+    at moderate TEPSa, and negative and significant at lower TEPSa
+  statistics:
+  - about: simple slopes at low and at high TEPSa
+    test: Johnson-Neyman
+    p: 0.05
+    p_relation: "<"
+  depends_on:
+  - fig2d-rs-by-tepsa-predicts-motivation
+  criterion: Model of fig2d-rs-by-tepsa-predicts-motivation, slopes as in J with TEPSa as moderator. Reproduced
+    when the slope is negative with p < 0.05 at the lowest observed TEPSa, positive with p < 0.05 at
+    the highest, and not significant over a region between; partially reproduced when one end holds.
+    The limits of the regions are reported.
+- id: consummatory-pleasure-main-effect
+  statement: Consummatory pleasure has a main effect on behavioral motivation (HS>LS).
+  source: Results, Anticipatory pleasure moderates the relationship between reward sensitivity and
+    behavioral motivation, paragraph 3
+  quote: consummatory pleasure showed a main effect on behavioral motivation ( t = 2.100, p =.042)
+  statistics:
+  - test: linear regression, TEPSc term
+    statistic: t = 2.100
+    p: 0.042
+  criterion: The same values are printed for the TEPSc term of HS>LS ~ TEPSc + RS * TEPSa in Behave_pub.ipynb
+    (cell 25), so that model is used, with the sample as in S, HS>LS as in R and scores as in Q. Reproduced
+    when the TEPSc term is positive with p < 0.05.
+- id: consummatory-pleasure-no-moderation
+  statement: Consummatory pleasure does not moderate the relation between reward sensitivity and behavioral
+    motivation.
+  source: Results, Anticipatory pleasure moderates the relationship between reward sensitivity and
+    behavioral motivation, paragraph 3
+  quote: it did not moderate the RS-behavior relationship. Johnson-Neyman analysis confirmed this pattern
+    ... simple slopes of RS on behavioral motivation varied significantly across levels of anticipatory
+    pleasure but not consummatory pleasure
+  criterion: A claim of absence. Sample as in S, HS>LS as in R, scores as in Q. The test is the RS x TEPSc
+    term of a least squares model of HS>LS. The paper prints no value, and neither the text nor the
+    code gives the model. Readings are (a) HS>LS ~ TEPSa + RS * TEPSc, the reported model with the
+    two subscales exchanged; (b) HS>LS ~ RS * TEPSc; (c) HS>LS ~ RS * TEPSa + RS * TEPSc. Reproduced
+    when the RS x TEPSc term has p of 0.05 or more in all three, not reproduced when it is below in
+    all three. When they differ, (a) is the best supported, as the paper introduces the test as the
+    counterpart of the TEPSa model, and the outcome rests on an assumption. The term's size and the
+    slopes as in J are given.
+- id: fig3-vs-condition-effect
+  statement: Ventral striatum activation during anticipation differs between the five incentive conditions.
+  source: Results, Reward sensitivity and ventral striatum activation during reward anticipation (exploratory),
+    paragraph 1; Figure 3
+  quote: A repeated-measures ANOVA revealed a significant main effect of condition on the measured response,
+    F (4, 180) = 30.84, p < 0.001
+  statistics:
+  - test: repeated-measures ANOVA, effect of condition
+    statistic: F(4, 180) = 30.84
+    p: 0.001
+    p_relation: "<"
+    n: 46 participants, from the degrees of freedom
+  data: with_inputs
+  criterion: Sample as in S, activation model as in F, VS value per condition as in V, ANOVA as in A. Reproduced
+    when the effect of condition has p < 0.05. The F value is reported beside 30.84.
+- id: fig3-vs-large-gain-highest
+  statement: Ventral striatum activation is higher in anticipation of Large Gain than of Neutral, Small
+    Loss and Large Loss.
+  source: Results, Reward sensitivity and ventral striatum activation during reward anticipation (exploratory),
+    paragraph 1; Supplementary Table 2
+  quote: striatal responses in the Large Gain condition were significantly higher than those in the Neutral
+    condition ( t = 10.348, p < 0.0001), the Small Loss condition ( t = 3.288, p = 0.0105), and the
+    Large Loss condition ( t = 2.845, p = 0.0393)
+  statistics:
+  - about: Large Gain against Neutral
+    statistic: t = 10.348
+    p: 0.0001
+    p_relation: "<"
+    corrected: Tukey's HSD
+  - about: Large Gain against Small Loss
+    statistic: t = 3.288
+    p: 0.0105
+    corrected: Tukey's HSD
+  - about: Large Gain against Large Loss
+    statistic: t = 2.845
+    p: 0.0393
+    corrected: Tukey's HSD
+  data: with_inputs
+  criterion: Values and test as in fig3-vs-condition-effect, pairs as in A. Reproduced when all three differences
+    are positive with Tukey-adjusted p < 0.05; partially reproduced when one or two are. The differences
+    are reported beside those of Supplementary Table 2, 1.121, 0.356 and 0.308 in z units.
+- id: fig3-vs-neutral-lowest
+  statement: Ventral striatum activation is lower in anticipation of Neutral than of Small Gain, Small
+    Loss and Large Loss.
+  source: Results, Reward sensitivity and ventral striatum activation during reward anticipation (exploratory),
+    paragraph 1; Supplementary Table 2
+  quote: responses in the Small Gain condition were significantly higher than those in the Neutral condition
+    ( t = 8.351, p < 0.0001). The Neutral condition elicited significantly lower responses compared
+    to both the Small Loss condition ( t = −7.060, p < 0.0001) and the Large Loss condition ( t = −7.503,
+    p < 0.0001)
+  statistics:
+  - about: Small Gain against Neutral
+    statistic: t = 8.351
+    p: 0.0001
+    p_relation: "<"
+    corrected: Tukey's HSD
+  - about: Neutral against Small Loss
+    statistic: t = -7.060
+    p: 0.0001
+    p_relation: "<"
+    corrected: Tukey's HSD
+  - about: Neutral against Large Loss
+    statistic: t = -7.503
+    p: 0.0001
+    p_relation: "<"
+    corrected: Tukey's HSD
+  data: with_inputs
+  criterion: Values and test as in fig3-vs-condition-effect, pairs as in A. Reproduced when Neutral is lower
+    than each of the three with Tukey-adjusted p < 0.05; partially reproduced when it is for one or
+    two. The differences are reported beside those of Supplementary Table 2, 0.905 (Small Gain minus
+    Neutral), -0.765 (Neutral minus Small Loss) and -0.813 (Neutral minus Large Loss) in z units.
+- id: fig3-vs-other-incentives-similar
+  statement: Ventral striatum activation does not differ significantly among Small Gain, Small Loss and
+    Large Loss.
+  source: Results, Reward sensitivity and ventral striatum activation during reward anticipation (exploratory),
+    paragraph 1; Supplementary Table 2
+  quote: No significant differences were observed among the Small Gain, Small Loss, and Large Loss conditions.
+  statistics:
+  - about: Small Gain against Small Loss
+    statistic: t = 1.292
+    p: 0.6966
+    corrected: Tukey's HSD
+  - about: Small Gain against Large Loss
+    statistic: t = 0.849
+    p: 0.9149
+    corrected: Tukey's HSD
+  - about: Small Loss against Large Loss
+    statistic: t = -0.443
+    p: 0.992
+    corrected: Tukey's HSD
+  data: with_inputs
+  criterion: A claim of absence, judged on the paper's test. Values and test as in fig3-vs-condition-effect,
+    pairs as in A. Reproduced when all three pairs have Tukey-adjusted p of 0.05 or more; not reproduced
+    when any is below. The size of each difference is given. Large Gain against Small Gain (t = 1.996,
+    p = 0.272 in Supplementary Table 2), which the text leaves out, is reported as well.
+- id: vs-activation-no-rs-by-tepsa
+  statement: Reward sensitivity and anticipatory pleasure do not interact in predicting ventral striatum
+    activation for HS>LS, LG>N or LL>N.
+  source: Results, Reward sensitivity and ventral striatum activation during reward anticipation (exploratory),
+    paragraph 2
+  quote: We found no significant interaction between RS and anticipatory pleasure in relation to striatal
+    response for HS>LS ( t = 0.517, p = 0.608), LG>N ( t = 0.923, p = 0.361), or LL>N ( t = −0.869,
+    p = 0.390)
+  statistics:
+  - about: HS>LS, RS x TEPSa term
+    test: linear regression
+    statistic: t = 0.517
+    p: 0.608
+  - about: LG>N, RS x TEPSa term
+    test: linear regression
+    statistic: t = 0.923
+    p: 0.361
+  - about: LL>N, RS x TEPSa term
+    test: linear regression
+    statistic: t = -0.869
+    p: 0.39
+  data: with_inputs
+  criterion: A claim of absence, judged on the paper's test. Sample as in S, scores as in Q, VS contrasts
+    as in F and V. For each contrast a least squares model contrast ~ RS * TEPSa (Methods, FMRI analyses,
+    paragraph 3; istart-MID-plots.R, Stats for Fig 3). Reproduced when none of the three interaction
+    terms has p < 0.0167, the corrected level of SM2; not reproduced when any has. Terms with p between
+    0.0167 and 0.05 are pointed out, and the size of each is given.
+- id: vs-activation-aberrant-rs
+  statement: Participants with very low or very high reward sensitivity show a smaller ventral striatum
+    response to large relative to small gains than those with moderate reward sensitivity, an exploratory
+    effect that does not survive correction.
+  source: Results, Reward sensitivity and ventral striatum activation during reward anticipation (exploratory),
+    paragraph 2
+  quote: aberrant RS was associated with reduced striatal activation relative to moderate reward sensitivity
+    ( t = 2.368, p = 0.023), although these did not survive correction for multiple comparisons
+  statistics:
+  - test: linear regression, squared RS term
+    statistic: t = 2.368
+    p: 0.023
+  data: with_inputs
+  criterion: The text does not give the model. H2.ipynb (cell 12) prints t = -2.368, p = 0.023 for the squared
+    RS term with the contrast LG-SG, and its model is used. It is least squares, VS activation ~ RS
+    + mean of TEPSa and TEPSc + demeaned squared RS + demeaned tSNR + demeaned fd_mean (the last two
+    from MRIQC). The outcome there is the mean contrast estimate (cope) over the VS mask for LG minus
+    SG, where the other VS claims use z-stats. Sample as in S, RS as in Q and squared after demeaning,
+    first level as in F, mask as in V. How tSNR and fd_mean are combined over two runs is open; readings
+    are (a) the mean over the runs used and (b) the first run. Reproduced when the squared RS term
+    is negative, the direction the words state, with uncorrected p < 0.05. Whether it also passes p
+    < 0.0167 is reported. The model with RS and squared RS alone, and the z-stat outcome, are variants.
+- id: fig4-dmn-vs-hsls-interaction
+  statement: Reward sensitivity and behavioral motivation (HS>LS) interact in predicting DMN-VS connectivity
+    for high-stakes against low-stakes trials, with a negative coefficient.
+  source: Results, Behavioral motivation moderates the relationship between reward sensitivity and DMN-VS
+    connectivity (primary finding), paragraph 2; Figure 4
+  quote: 'Significant interactions between RS and Behavioral Motivation were observed across all three
+    reward contexts (HS>LS: β = −12.051154, standard error [ SE ] = 4.689934, t = −2.570, p = 0.0138'
+  statistics:
+  - test: linear regression, RS x behavioral motivation term
+    statistic: β = -12.051154, SE = 4.689934, t = -2.570
+    p: 0.0138
+  data: with_inputs
+  criterion: Sample as in S, motivation (the RT contrast HS>LS) as in R, RS as in Q, connectivity contrast
+    HS>LS as in F, V and P. Least squares model connectivity ~ RS * motivation (Results, same section,
+    paragraph 1). Reproduced when the interaction term is negative with p < 0.0167, the corrected level
+    of SM2; partially reproduced when it is negative with p between 0.0167 and 0.05. The coefficient
+    is reported beside -12.05 and is not judged, as it depends on the scale of RS and on the contrast
+    weights. The result with the nPPI template's own weights is shown as a variant, and the notes say
+    whether it alone gives the printed effect.
+- id: suppfig1-dmn-vs-lgn-interaction
+  statement: Reward sensitivity and behavioral motivation (LG>N) interact in predicting DMN-VS connectivity
+    for Large Gain against Neutral trials, with a negative coefficient.
+  source: Results, Behavioral motivation moderates the relationship between reward sensitivity and DMN-VS
+    connectivity (primary finding), paragraph 2; Supplementary Figure 1
+  quote: 'Significant interactions between RS and Behavioral Motivation were observed across all three
+    reward contexts ... LG>N: β = −1.72548, SE = 0.61087, t = −2.825, p = 0.00721'
+  statistics:
+  - test: linear regression, RS x behavioral motivation term
+    statistic: β = -1.72548, SE = 0.61087, t = -2.825
+    p: 0.00721
+  data: with_inputs
+  criterion: Sample as in S, motivation (the RT contrast LG>N) as in R, RS as in Q, connectivity LG minus
+    N as in F, V and P. Least squares model connectivity ~ RS * motivation. Reproduced when the interaction
+    term is negative with p < 0.0167 (SM2); partially reproduced when it is negative with p between
+    0.0167 and 0.05. The coefficient is reported beside -1.725 and is not judged, as it depends on
+    the scale of RS.
+- id: suppfig2-dmn-vs-lln-interaction
+  statement: Reward sensitivity and behavioral motivation (LL>N) interact in predicting DMN-VS connectivity
+    for Large Loss against Neutral trials, with a positive coefficient, opposite to the other two contrasts.
+  source: Results, Behavioral motivation moderates the relationship between reward sensitivity and DMN-VS
+    connectivity (primary finding), paragraph 2; Supplementary Figure 2
+  quote: 'Significant interactions between RS and Behavioral Motivation were observed across all three
+    reward contexts ... LL>N: β = 1.316432, SE = 0.475776, t = 2.767, p = 0.00838'
+  statistics:
+  - test: linear regression, RS x behavioral motivation term
+    statistic: β = 1.316432, SE = 0.475776, t = 2.767
+    p: 0.00838
+  data: with_inputs
+  criterion: Sample as in S, motivation (the RT contrast LL>N) as in R, RS as in Q, connectivity LL minus
+    N as in F, V and P. Least squares model connectivity ~ RS * motivation. Reproduced when the interaction
+    term is positive with p < 0.0167 (SM2); partially reproduced when it is positive with p between
+    0.0167 and 0.05. The coefficient is reported beside 1.316 and is not judged, as it depends on the
+    scale of RS. The same model with nPPI contrast 3 (Small Gain) minus N, which the paper's extraction
+    script appears to have used as Large Loss, is shown as a variant, and the notes say whether it
+    alone gives the printed effect.
+- id: fig4-dmn-vs-hsls-slopes
+  statement: Greater reward sensitivity goes with stronger DMN-VS connectivity (HS>LS) in highly motivated
+    participants and with weaker connectivity in less motivated participants, with no significant relation
+    at moderate motivation.
+  source: Figure 4; Results, Behavioral motivation moderates the relationship between reward sensitivity
+    and DMN-VS connectivity (primary finding), paragraph 2
+  quote: For HS>LS, the simple slope of RS on DMN-VS connectivity was positive and significant at greater
+    (i.e., more negative) behavioral motivation ... The slope was nonsignificant at moderate behavioral
+    motivation ... The slope was negative and significant at lower (i.e., more positive) behavioral
+    motivation
+  statistics:
+  - about: simple slopes at higher and at lower behavioral motivation
+    test: Johnson-Neyman
+    p: 0.05
+    p_relation: "<"
+  data: with_inputs
+  depends_on:
+  - fig4-dmn-vs-hsls-interaction
+  criterion: Data of fig4-dmn-vs-hsls-interaction, slopes as in J from the model connectivity ~ TEPSa + RS
+    * motivation that the figure's code fits (Behave_pub.ipynb, cell 49). Reproduced when the slope
+    of RS is positive with p < 0.05 at the most negative observed HS>LS, negative with p < 0.05 at
+    the most positive, and not significant over a region between; partially reproduced when one end
+    holds. The limits of the regions are reported.
+- id: suppfig1-dmn-vs-lgn-slopes
+  statement: For LG>N, greater reward sensitivity goes with stronger DMN-VS connectivity in highly motivated
+    participants and with weaker connectivity in less motivated participants, with no significant relation
+    at moderate motivation.
+  source: Supplementary Figure 1; Results, Behavioral motivation moderates the relationship between reward
+    sensitivity and DMN-VS connectivity (primary finding), paragraph 2
+  quote: a similar pattern was observed, with positive and significant slopes at greater behavioral motivation,
+    nonsignificant slopes at moderate levels, and negative slopes at lesser behavioral motivation
+  statistics:
+  - about: simple slopes at lower and at higher behavioral motivation (Supplementary Figure 1)
+    test: Johnson-Neyman
+    p: 0.05
+    p_relation: "<"
+  data: with_inputs
+  depends_on:
+  - suppfig1-dmn-vs-lgn-interaction
+  criterion: Data of suppfig1-dmn-vs-lgn-interaction, slopes as in J from connectivity ~ TEPSa + RS * motivation
+    (Behave_pub.ipynb, cell 63). Reproduced when the slope of RS is positive with p < 0.05 at the most
+    negative observed LG>N, negative with p < 0.05 at the most positive (the legend of Supplementary
+    Figure 1 marks both ends as significant), and not significant over a region between; partially
+    reproduced when one end holds. The limits of the regions are reported.
+- id: suppfig2-dmn-vs-lln-slopes
+  statement: For LL>N the pattern differs. Greater reward sensitivity goes with weaker DMN-VS connectivity
+    in highly motivated participants, and there is no significant relation at lower motivation.
+  source: Supplementary Figure 2; Results, Behavioral motivation moderates the relationship between reward
+    sensitivity and DMN-VS connectivity (primary finding), paragraph 2
+  quote: the slope is negative and significant at high levels of behavioral motivation and non-significant
+    at lower levels
+  statistics:
+  - about: negative simple slope at more negative LL>N (Supplementary Figure 2)
+    test: Johnson-Neyman
+    p: 0.05
+    p_relation: "<"
+  data: with_inputs
+  depends_on:
+  - suppfig2-dmn-vs-lln-interaction
+  criterion: Data of suppfig2-dmn-vs-lln-interaction, slopes as in J from connectivity ~ TEPSa + RS * motivation
+    (Behave_pub.ipynb, cell 69). Reproduced when the slope of RS is negative with p < 0.05 at the most
+    negative observed LL>N and has p of 0.05 or more at the most positive; partially reproduced when
+    the first holds and the slope at the most positive end is significant. The limits of the regions
+    are reported.
+- id: dmn-vs-interactions-hold-with-tepsa
+  statement: The three interactions between reward sensitivity and behavioral motivation on DMN-VS connectivity
+    remain when anticipatory pleasure is controlled for.
+  source: Results, Behavioral motivation moderates the relationship between reward sensitivity and DMN-VS
+    connectivity (primary finding), paragraph 2
+  quote: 'These effects are all preserved when controlling for TEPSa (HS>LS: p = 0.0150; LG>N: p = 0.00798;
+    LL>N: p = 0.00867)'
+  statistics:
+  - about: HS>LS, RS x behavioral motivation term
+    test: linear regression with TEPSa as covariate
+    p: 0.015
+  - about: LG>N, RS x behavioral motivation term
+    test: linear regression with TEPSa as covariate
+    p: 0.00798
+  - about: LL>N, RS x behavioral motivation term
+    test: linear regression with TEPSa as covariate
+    p: 0.00867
+  data: with_inputs
+  depends_on:
+  - fig4-dmn-vs-hsls-interaction
+  - suppfig1-dmn-vs-lgn-interaction
+  - suppfig2-dmn-vs-lln-interaction
+  criterion: Data of the three interaction claims, least squares model connectivity ~ TEPSa + RS * motivation
+    for each contrast (istart-MID-plots.R, Figure 4). Reproduced when the interaction term has p < 0.0167
+    (SM2) in all three, negative for HS>LS and LG>N and positive for LL>N; partially reproduced when
+    that holds for one or two. The variants of P are shown here too.
+- id: dmn-vs-no-tepsa-interactions
+  statement: Anticipatory pleasure does not interact with reward sensitivity or with behavioral motivation
+    in predicting DMN-VS connectivity.
+  source: Results, Behavioral motivation moderates the relationship between reward sensitivity and DMN-VS
+    connectivity (primary finding), paragraphs 1 and 2
+  quote: No significant interaction effects with TEPSa were observed.
+  data: with_inputs
+  criterion: A claim of absence. Sample as in S, RT contrasts as in R, scores as in Q, connectivity as in
+    F, V and P. For each of HS>LS, LG>N and LL>N, two least squares models, connectivity ~ RS * TEPSa
+    and connectivity ~ TEPSa * motivation with the matching RT contrast (Results, same section, paragraph
+    1; istart-MID-plots.R, Figure 4). In the code the RS * TEPSa model under the LL>N heading has the
+    LG>N connectivity as its outcome; LL>N is used here, as the text states. Reproduced when none of
+    the six interaction terms has p < 0.0167 (SM2); not reproduced when any has. Terms with p between
+    0.0167 and 0.05 are pointed out, and the size of each is given. The paper prints no values.
+- id: motivation-not-correlated-with-average-rt
+  statement: Behavioral motivation is not correlated with a participant's average reaction time.
+  source: Discussion, paragraph on limitations (third limitation)
+  quote: although behavioral motivation was not correlated with average RT, we cannot rule out shared variance
+  criterion: A claim of absence. Sample as in S, motivation as in R. Average RT is the mean of the participant's
+    five condition medians (formula of Avg_RT in total_df_n46.xlsx). Pearson correlation without correction
+    (Behave_pub.ipynb, cell 23). "Behavioral motivation" is HS>LS, the paper's overall measure; LG>N
+    and LL>N, which the code's heatmap also sets against average RT, are reported as well. Reproduced
+    when HS>LS has p of 0.05 or more; not reproduced when it is below. The paper prints no value; the
+    heatmap in its code has r = 0.22 for HS>LS, 0.0 for LG>N and -0.1 for LL>N, none marked as significant.
