@@ -50,12 +50,24 @@ strength, several of its main effects do not hold here. Read with the transposed
 interictal sink and ictal source results do. The notebook shows both. So where such a claim is not
 reproduced, it is under the claims file's main reading, and not evidence against the paper.
 
+Other choices also matter.
+- Path lengths. The paper does not say whether weights or their inverses were used as lengths. The
+  outcomes for interictal eccentricity and ictal betweenness change with it.
+- The AUC. The Methods call it "threshold-free", which favours class scores, and the paper's code computes
+  it from predicted classes, which is followed here. From class scores the claim of no effect of outcome,
+  region or pathology would be not reproduced, and two claims on single recordings and time windows would
+  be partially reproduced.
+- Random draws. Two outcomes are not the same under all five seeds, the one on interictal betweenness
+  centrality and the one on no effect of outcome, region or pathology.
+
 Checks made on the data: counts of patients and recordings, sampling rates, durations, channel names and
 units against the metadata; a rise in activity at the marked seizure onsets, larger in SOZ contacts;
 duplicate recordings, duplicate contacts and constant traces; the spacing of contacts; and the filter's
 effect at the start of the files. Ten of the rewritten measures are compared with cdt and
 spectral_connectivity on a real epoch. All claims are repeated without the two patients with duplicate
-contacts, with the duplicate seizure, without the filter's edge effect and over all 50 draws of contacts. The problems found are in the attempt record,
+contacts, with the duplicate seizure, with the 203 ictal recordings the paper's code names, without the
+filter's edge effect and over all 50 draws of
+contacts. The problems found are in the attempt record,
 [`attempts/karimi-rouzbahani-2025-01.yaml`](../../attempts/karimi-rouzbahani-2025-01.yaml).
 
 - `reproduce_karimi_rouzbahani_2025.ipynb`: the analysis, about 40 minutes on four processors.
