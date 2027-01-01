@@ -41,7 +41,8 @@
 # 0.86 for t = 3.51 (would be 0.68) and 0.06 for t = 2.30 (would be 0.44). (4) Supplementary 2.2.5
 # prints p = 0.52 where the main text has P = 0.052 for t(26) = 2.03, and says no pair of CS-
 # conditions differs in fear, where the main text reports three that do. (5) Supplementary 2.5.6 labels
-# as BF01 two values that are BF10. In each case the main text's t and P are followed. None is judged.
+# as BF01 the values for viewing in the imagery phase (0.38 at prior scale 0.707), which are BF10; the
+# main text's BF01 of 2.65 is their inverse. In each case the main text's t and P are followed. None is judged.
 #
 # METHOD R, ratings (Self-reported measures; Results, Self-report ratings of fear; Supplementary 2.2 to
 # 2.4). One rating per person, phase and trial type. ANOVAs are repeated measures with CS type, phase
@@ -56,6 +57,8 @@
 #       Where a claim says "Readings R1", both are run. The outcome is the one both give; where they
 #       differ, or the four cannot be identified, (a) decides if it can be run and (b) if not, and the
 #       outcome is marked as resting on an assumption. Means may match under either reading.
+#       Where a claim says "(R1 a)", the 27 decide alone and (b) is shown. If the four cannot be
+#       identified, (b) is used in their place and the outcome is marked as resting on an assumption.
 #
 # METHOD S, skin conductance (SCR collection and analysis; Supplementary 2.5). For each trial, the
 # maximum in the 1 to 6 s after CS onset minus the mean of the 0 to 1 s after CS onset. A response not
@@ -134,12 +137,16 @@
 #   M1. "Each trial was modeled independently". (a) one model per run with a regressor for every trial;
 #       (b) one model per trial, with the other trials in regressors of no interest.
 #   M2. "Normalized". (a) parameter estimates z-scored per voxel across the trials of a run; (b) each
-#       estimate divided by its standard error (t or z values); (c) estimates resampled to standard
-#       space, with no scaling.
+#       estimate divided by its standard error (t or z values); (c) "normalized" in the sense
+#       of registered to standard space, with no scaling of the values.
 #   M3. The "univariate signal" that ranks amygdala voxels. (a) the size of the CS+ against CS-
 #       difference over the training trials; (b) the mean response over the training trials. Test trials
 #       are not used in either, as the selection is "for a given participant's classifier training".
 #   M4. SVM kernel and cost. Not stated. The PyMVPA default linear C-SVM is the standard choice.
+#   M5. The space the voxels are taken from. Not stated. Standard space on the 2 mm grid is used for both
+#       ROIs, as the masks are in that space and a bilateral amygdala mask on the 3.5 mm acquired grid
+#       would hold too few voxels to choose 300 from. For the right aIn, the map moved to each person's
+#       functional space is shown as a variant.
 #   The univariate options F1 to F3 apply here as well; the main model of Method F is used.
 schema_version: 2
 paper: doi:10.1093/scan/nsac063
@@ -291,9 +298,10 @@ claims:
   - {about: "CS- in the visual phase, imagined against viewed", test: paired t-test, statistic: "t(26) = 0.44", p: 0.66, n: 27 participants}
   - {about: "conditioned CS-, visual against imagery phase", test: paired t-test, statistic: "t(26) = 0.34", p: 0.74, n: 27 participants}
   criterion: A claim of absence, judged on the paper's paired t-tests (Method R) at 0.05 in the 27 people
-    (R1 a), for the four pairs whose values Supplementary 2.2.5 prints. Reproduced when none has p < 0.05,
-    partially reproduced when one or two do, not reproduced otherwise. The mean differences are
-    reported either way.
+    (R1 a), for the four pairs whose values Supplementary 2.2.5 prints and for the imagined CS- between
+    phases, which "All other comparisons" covers but for which no value is printed (means 1.81 and 1.85 in
+    Table S2). Reproduced when none of the five has p < 0.05, partially reproduced when one or two do, not
+    reproduced otherwise. The mean differences are reported either way.
 - id: fear-full-sample
   statement: With all 31 participants, the ANOVA on self-reported fear leads to the same inferences as with
     the 27.
@@ -343,7 +351,7 @@ claims:
     paired t-test with a Cauchy prior on effect size, two-sided, and its values follow from the printed t
     values under that test. That test is used, on the data of Method R (R1). Reproduced when both are within
     tolerance under one reading. Partially reproduced when both exceed 100, the usual bound for decisive
-    evidence, and one is outside tolerance.
+    evidence, and no reading puts both within tolerance.
 - id: fear-bayes-generalization
   statement: Bayes factors give very strong evidence, in the paper's words, for differential fear that
     generalizes from imagined to viewed stimuli (BF10 of 23.59) and from viewed to imagined stimuli (22.02).
@@ -354,8 +362,8 @@ claims:
   - {quantity: "BF10, viewing CS+ against CS- in the imagery phase, prior scale 0.707", value: 23.59, tolerance: 2.36}
   - {quantity: "BF10, imagining CS+ against CS- in the visual phase, prior scale 0.707", value: 22.02, tolerance: 2.2}
   criterion: The test of fear-bayes-acquisition. Reproduced when both are within tolerance under one reading of
-    R1. Partially reproduced when both exceed 10 (at least strong evidence on the usual scale) and one is outside
-    tolerance.
+    R1. Partially reproduced when both exceed 10 (at least strong evidence on the usual scale) and no
+    reading puts both within tolerance.
 - id: effort-interaction
   statement: Self-reported imagery effort shows an interaction of CS type and phase.
   source: Results, Self-report ratings of imagery effort and vividness, paragraph 1; Supplementary 2.4
@@ -615,9 +623,10 @@ claims:
     greater activity in a right-hemisphere cluster that included the aIn, frontal operculum and inferior frontal gyrus
   statistics:
   - {test: "FLAME 1 and 2 group test, cluster-forming z > 2.3, whole brain", p: 0.05, p_relation: "<", corrected: "cluster-wise, Gaussian random field theory", n: 31 participants}
-  criterion: Method F, whole brain, with its matching rules. Reproduced when a significant right-hemisphere cluster matches
-    the printed peak or has voxels in all three regions (Harvard-Oxford insular cortex, frontal operculum cortex and
-    inferior frontal gyrus). Partially reproduced when a significant cluster reaches only the right insula. Readings F1
+  criterion: Method F, whole brain, with its matching rules. Reproduced when a significant right-hemisphere cluster has
+    voxels in all three regions (Harvard-Oxford insular cortex, frontal operculum cortex and inferior frontal gyrus), as
+    the finding is a cluster that includes them. Partially reproduced when a significant cluster matches the printed peak
+    or has voxels in the right insula, but none has voxels in all three. Readings F1
     to F3. Whether the left insula has a cluster, which Table 2 does not list, is reported.
 - id: wholebrain-imagery-csminus-precentral
   statement: Across the whole brain, imagining the CS- gives more activation than imagining the CS+ in the left precentral
@@ -752,7 +761,7 @@ claims:
   criterion: Method M, amygdala voxels. Train on view trials and test on imagine trials of the visual phase. Judged as
     mvpa-amygdala-imagery-to-visual-acquisition.
 - id: habituation-imagery-conjunction
-  statement: Imagery before conditioning activates, in both phases, a frontoparietal network and parts of visual cortex,
+  statement: Imagery in the habituation/practice runs activates, in both phases, a frontoparietal network and parts of visual cortex,
     including the occipital pole and the lateral occipital cortex.
   source: Results, Conjunction analysis of imagery trials during habituation/practice; Figure 8, top; Table 3; Supplementary
     2.6.1
@@ -766,7 +775,7 @@ claims:
     Harvard-Oxford labels, with the rules of Method F. Reproduced when the conjunction has significant voxels in the middle
     frontal gyrus, superior frontal gyrus, angular gyrus and superior parietal lobule of both hemispheres, and in the
     occipital pole and the lateral occipital cortex of at least one. Partially reproduced when the occipital pole or the
-    lateral occipital cortex is found but a frontoparietal region is missing on a side. Readings F1 to F3. Table 3 puts
+    lateral occipital cortex is found but the other, or a frontoparietal region on a side, is missing. Readings F1 to F3. Table 3 puts
     the occipital pole in the left cluster only (5652 voxels, peak z 6.71 at -42, -54, 54); the side is reported. The other
     Table 3 peaks are (54, 10, 8; z 5.13, 12 685 voxels) and (40, -52, 58; z 5.43, 2941 voxels).
 - id: visual-cortex-imagery-phase
@@ -801,3 +810,38 @@ claims:
   criterion: Judged as visual-cortex-imagery-phase, for the imagine CS+ and imagine CS- trials of the visual phase's
     acquisition runs. None of these trials was reinforced, and the first and last CS- trials that are set aside are view
     trials (F4), so all imagery trials are used.
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the supplement, including its tables held as images. The 22 p-values the
+    checker does not find are in the supplement as recorded (Tables S4, S5, S9 and S10, the vividness table of 2.3, and sections 2.2.5 and 2.5.5).
+    The printed p-values and Bayes factors were recomputed from the printed t values and agree to rounding,
+    two-sided, with the default prior scale of 0.707.
+  - Opening comment, slip 5 said two values are mislabeled as BF01; only the comparison of viewing in the imagery
+    phase is (at its three prior scales). The one for imagining in the visual phase is labeled BF10 correctly.
+  - Opening comment, R1, claims marked "(R1 a)" had no rule for the case where the four people left out cannot be
+    identified; added, as the paper also presents the self-report data of all 31.
+  - Opening comment, M5 added. The Methods do not say in which space the classifier's voxels are taken, and the file did
+    not name this as open. M2 (c) reworded, as it mixed the space with the scaling.
+  - fear-other-pairs-not-different, the imagined CS- between phases is one of the "other comparisons" and was left
+    out of the criterion; added, with a note that the paper prints no value for it.
+  - fear-bayes-acquisition and fear-bayes-generalization, both values outside tolerance but above the bound had no
+    clear outcome; now partially reproduced.
+  - wholebrain-imagery-acquisition, a match to the peak alone counted as reproduced, though the finding is a cluster that
+    includes three regions; now partial. A cluster in the insula and one other region had no outcome; now partial.
+  - habituation-imagery-conjunction, the statement said "before conditioning", but the habituation runs of the second phase
+    follow the conditioning of the first; now "in the habituation/practice runs". Finding only one of the two visual
+    regions had no outcome when the frontoparietal regions are all found; now partial.
+  - Not settled, the right aIn map of Greening et al. (2022) is not printed or linked in the paper. Without it the
+    claims marked with_inputs cannot be judged as the paper tested them.
+  - Not settled, the Harvard-Oxford atlas has no label for the anterior insula, so the whole-brain criteria use the whole
+    insular cortex. The peak coordinates are shown so that a posterior cluster can be seen.
+  - Not settled, the text and Table S2 disagree on the direction of the effort difference between the CS- of the two
+    phases (effort-pairs-not-different). It stays reported and not judged.
+  - Not settled, the M5 note on the size of the amygdala mask rests on the usual size of the amygdala, not on a number
+    in the paper.
+  - Not claimed, the Discussion mentions a lack of univariate effects in the amygdala. The Results report no such test, so
+    no claim was added.
