@@ -1,31 +1,37 @@
-I've revised the attempt for round 1. Two outcomes changed, one disagreement is recorded, and the entry re-ran clean: `python tools/entry.py all entries/kim-2022` gave 0 errors and the notebook passed in 798 s. I checked the executed copy against the conclusions, and round 1 is recorded under `verifications` with all 25 claims.
+I've finished the round 1 revision of `kim-2022-03`. Five of the 25 outcomes changed, all to not reproduced. The full clean run passed in 455 s, the entry check gives 0 errors, and every conclusion was compared with the new outputs. Nothing was committed.
 
-**Outcomes that changed**
-- **fig2c-weaker-at-6-7: reproduced → partially reproduced.** The verifier was right that 50% only passed through pooling every dish×ROI value. The pooled test now takes one value per dish (its mean over the higher-field ROI). On that test 50% gives p = 0.049, short of the p < 0.01 it needs. 100% still passes (p ≤ 0.022). The verdict now uses only the unpaired test; it no longer ORs in the paired one.
-- **fig2c-max-inhibition-50-75: partially reproduced → not reproduced.** The criterion runs the test at each field, and I now require it to hold at every field, like the ordering. My round-1 rule ("at most fields") had no basis. No comparison or variant reaches every field; the best is 7 of 10.
+The outcomes are now 6 reproduced, 4 partially reproduced, 14 not reproduced and 1 blocked.
 
-**Disagreement recorded:** fig2b-exponential-same-slope stays partially reproduced; the verifier would give not reproduced. I adopted the criterion's main reading (8 kV/cm cutoff, nonlinear fits). Under it the slopes don't differ but the exponential beats a line for only 3 of 5 amplitudes. The criterion names no outcome for that mixed case, and partially reproduced covers a claim that holds only in part.
+## Outcomes that changed
 
-**Added or corrected**
-- **Assumptions now stated and marked:** units for vertical-scales; ROI on both sides of the centre for flat-above-8-7 and weaker-at-6-7. The notebook shows that one-sided ROI would change both of those outcomes.
-- **Output the verifier asked for:**
-  - per-dish background and ROI values by imaging day;
-  - the 0.1 and 0.3 mm footprint variants for all three Fig. 2C claims;
-  - a semi-log plot of the Fig. 2B fits;
-  - Fig. 7 fit overlays with residuals.
-- **Imaging-day confound, now in the notes:** the 0% and 25% dishes were imaged on 07-29 and the 75% and 100% dishes on 08-24, with different backgrounds. The conclusions also say:
-  - the low-field percents (198% and 283% of unipolar) come from a unipolar mean near background;
-  - 100% pulses don't inhibit in these dishes;
-  - several "no difference" results rest on 3 to 5 dishes or cells.
-- **Fig. 7:**
-  - The charging window is now the criterion's full 0 to 600 ns; the fitted values didn't change.
-  - A fit with t = 0 half a frame earlier gives 216 ns. Together with the one-frame shifts, this shows the charging τ is not robust.
-  - The criterion's charging form is now the main one, and the free-start form is a labelled variant.
-  - The time of the bipolar minimum now has a check at a time fixed in advance, 1175 ns, which gives the same result.
-- **Record and files:** I rewrote notes, deviations and the pairing finding in `attempts/kim-2022-02.yaml`, updated the README and the notebook summary, and set `runtime_minutes` to 14.
+The main cause is the background rule (problem 1). The paper takes the background "within the electrodes' footprints", in the plural. My reason for using only the lower footprint held only for microsecond dishes.
 
-**Not done**
-- **No reader question:** the verifier called both claims-file points a statistical flaw and a scoping issue, not misreadings of the paper. So `questions/kim-2022.yaml` doesn't exist.
-- **Blocked claims unchanged:** the verifier's table says "data_missing" while the record says `dataset_missing`. I kept `dataset_missing`, because 000548, 000549 and 000550 are listed under `missing_datasets`.
-- **No handover rebuilt:** round 2 gets the full executed notebook.
-- Nothing committed.
+Nanosecond dishes now use the mean of both footprints, which agree there (median ratio 1.05). Microsecond dishes keep the lower one, because one footprint is stained in 13 of 14 of them. I made this change knowing the results of both rules, and the notebook says so.
+
+| Claim | Before | Now | Why |
+|---|---|---|---|
+| `fig2b-exponential-same-slope` | reproduced | not reproduced | Exponential better for 3 of 5 amplitudes; the 50% case is a tie (3333 against 3332) |
+| `fig2c-inhibition-flat-above-8-7` | reproduced | not reproduced | p = 0.041, was 0.066 |
+| `fig4d-1200ns-tenfold` | reproduced | not reproduced | 11.1%, was 11.0%; the limit is 11% |
+| `fig6cf-833khz-thirtyfold` | partial | not reproduced | 4.8%, level with 100 kHz (5.0%); agrees with the verifier |
+| `fig2a-vertical-scales` | partial | not reproduced | The 75% limit fails under every reading; agrees with the verifier |
+
+The first three now differ from the verifier's round 1 outcomes. They are close calls, and the conclusions name the readings that would reverse them.
+
+## Added or corrected
+
+- **Pole region (problem 2):** `fig7-charging-time-constant` stays not reproduced, marked as resting on an assumption. The 8-pixel depth now has support from the images, because the membrane band peaks 7 to 9 pixels inside the outline. A 4-pixel rim would still reproduce the claim.
+- **Pulse onset and 25-point fits (problem 3):** these were run for every pole reading and do not change that outcome.
+- **`fig2c-weaker-at-6-7` (problem 4):** stays reproduced on the criterion's pooled test. With one value per dish, the 50% case gives p = 0.045 and misses 0.01.
+- **`fig5-ns-symmetric-along-aa` (problem 9):** its one failing comparison rests on the damaged dish. Without that dish, none of 24 fails.
+- **Other points:**
+  - Microsecond ROI selection now follows the criterion.
+  - Per-dish and per-cell tables are added.
+  - The assumed cathode, low power, and the overlap of 833 kHz with one session are stated.
+- **Question for a reader:** `questions/kim-2022.yaml` asks whether 425 data points means 25 points per segment and 17 cells.
+
+## Not done
+
+- **Cited strobe methods paper (ref. 44):** I could not open its text. A search summary mentioned a 3-pixel circle at the pole, so I ran that as an unconfirmed variant. It does not decide any outcome.
+- **Two of the verifier's remarks on the claims file:** I did not send these to a reader, because they are not misreadings of the paper. They are the listing of Figs. 3 to 6 under 000489 and the missing partial grades.
+- **Critical finding (wrong YO-PRO-1 channel in 000489):** it stays rated critical with updated numbers. The verifier reviews it in round 2.

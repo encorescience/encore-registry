@@ -1,0 +1,1271 @@
+schema_version: 3
+id: pavlov-2020-01
+datasets:
+- archive: openneuro
+  id: ds003655
+  version: 1.0.2
+  doi: 10.18112/openneuro.ds003655.v1.0.2
+  relation: primary
+paper: doi:10.1038/s41598-020-72940-5
+date: '2026-12-31'
+entry: pavlov-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52966175779
+outcomes:
+- claim: fig1b-accuracy-task-load
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:fig1b-accuracy-task-load
+  measured:
+  - 432.1
+  - 0.737
+  - 138.0
+  - 0.473
+  notes: Task F(1, 154) = 432.1, partial eta squared 0.737; Load F(1.98, 305.3) = 138.0, partial eta squared
+    0.473, both p < 1e-40. Accuracy is 70.6% in Manipulation and 87.2% in Retention, and 86.0, 77.5 and
+    73.2% for 5, 6 and 7 letters; 149 of 155 participants are less accurate in Manipulation. With all
+    156 rows of participants.tsv, the copied participant included, the values are those the paper prints
+    (431.8, 0.736, 138.8, 0.472). Leaving out trials without a press gives the same outcome. Without the
+    12 participants whose marker timing is not established both effects hold, but F for Task is 388.5,
+    just under the tolerance (388.6), which would be partially reproduced. F grows with the number of
+    participants, and partial eta squared stays at 0.732.
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+- claim: fig1b-task-load-interaction
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:fig1b-task-load-interaction
+  measured:
+  - 22.7
+  - 0.128
+  notes: F(1.96, 301.8) = 22.7, p = 9.1e-10, partial eta squared 0.128. With all 156 rows it is 22.1 and
+    0.125, the paper's values. With trials without a press left out (O4b), F is 24.4 and partial eta squared
+    0.137, just above the tolerance for F, which alone would be partially reproduced. O4a is adopted because
+    it is the accuracy the authors deposited and it gives the printed values. Without the 12 participants
+    whose marker timing is not established the interaction holds (p = 3e-8) with F 18.7 and partial eta
+    squared 0.116, F being below the tolerance, which would be partially reproduced.
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - O4 is open in the paper and the readings differ. Assumed that trials without a press count as incorrect,
+    as in the authors' own participants.tsv.
+- claim: fig1b-pairwise-conditions
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:fig1b-pairwise-conditions
+  notes: The pattern holds under all 8 readings of the test (four corrections at two levels), for both
+    readings of O4 and with 155 or 156 participants, and with the 143 whose marker timing is established.
+    From 6 to 7 letters accuracy falls by 7.9 points in Retention (p = 7.8e-12) and by 0.6 in Manipulation
+    (p = 0.64). Retention of 7 and Manipulation of 5 letters differ by 1.0 point (p = 0.46). The largest
+    p of the other 13 pairs is 0.0012 (Bonferroni; Retention 5 against 6).
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - The paper names neither the pairwise test nor its correction; the eight readings of the criterion
+    agree.
+- claim: figs1-evoked-response-early-delay
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:figs1-evoked-response-early-delay
+  notes: Without the 1 Hz high-pass, the grand average at Cz has maxima at -6.52 s (prominence 3.93 microvolts)
+    and -6.24 s (0.96), and no later maximum of the delay exceeds 0.55. With the high-pass the two are
+    4.18 and 1.19, and the second passes only narrowly, against 1.11 for the largest later one. The slow
+    drift of Figure S1 is there without the high-pass. With all 156 rows, and without the 12 participants
+    whose marker timing is not established, the outcome is the same with and without the high-pass (second
+    maximum 0.96 and 0.98 against 0.56 and 0.55 without it).
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - The spike rule (two maxima more prominent than any later one) is the criterion's and not the paper's,
+    an assumption.
+  - The low-pass and notch filters of the time-frequency analysis were kept for the evoked response; the
+    paper gives no filter for it.
+- claim: figs2-s4-roi-topography
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:figs2-s4-roi-topography
+  notes: 'With the condition-averaged baseline all three bands agree. Theta is highest at Fz (20.0%, next
+    Fp2 at 14.5 and Fp1 at 14.3). Alpha averages 11.0% over the six posterior channels and 2.0% elsewhere,
+    and beta -10.2% over C3, Cz and C4 and -2.0% elsewhere, the three lowest channels. The region is more
+    extreme than the other channels in 126 (theta), 113 (alpha) and 143 (beta) of 155 participants. Within
+    the alpha region T5 (3.8%) and P3 (3.0%) are lower than some frontal channels. With each trial''s
+    own baseline the three bands agree too, but only without the three trials of sub-038 over 500 microvolts.
+    With those trials and that baseline C3 is highest for theta and beta is higher over the central channels
+    than elsewhere, which would be partially reproduced. With all 156 rows, and without the 12 participants
+    whose marker timing is not established, the three bands agree. Questions for the authors: which baseline
+    was used, and which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The rule comparing region and other channels is the criterion's and not the paper's, an assumption.
+- claim: fig2-theta-task-performance-interaction
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:fig2-theta-task-performance-interaction
+  measured: -2.88
+  notes: 'Task by Performance is -2.88 (SE 1.01, t = -2.86, p = 0.0048), within tolerance of -3.07, with
+    slopes on Performance of 2.03 in Manipulation and -3.74 in Retention. The p-value is just under 0.005,
+    so the outcome is fragile and sensitive to the assumed cleaning. Of 16 combinations of amplitude limit
+    and ocular cleaning, all have p under 0.05 and 6 under 0.005. With one participant left out p runs
+    from 0.0017 to 0.019 and is 0.005 or more in 50 of 155 cases. It is 0.00498 with trials without a
+    press left out, 0.0033 with all 156 rows, 0.0008 with a limit of 75 microvolts, 0.012 with 150, and
+    0.013 without the 12 participants whose marker timing is not established. With each trial''s own baseline
+    p is 0.0021 but the coefficient (-4.60) is out of tolerance. The sign and slopes hold in every reading
+    with artefact rejection. Questions for the authors: which baseline was used, and which components
+    and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The mixed model was fitted with code written for this entry (REML, Satterthwaite), since R cannot
+    be installed in the locked environment; the notebook checks the theta and alpha models against statsmodels,
+    and the Satterthwaite tests against exact ones on condition means.
+- claim: fig2-theta-high-performers
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:fig2-theta-high-performers
+  notes: 'In the high group theta is 23.5% (SE 3.2) above baseline in Manipulation and 13.3% (SE 1.7)
+    in Retention; the difference is 10.3 points against 3.0 in the low group. In the high group 52 of
+    78 participants show it, in the low group 40 of 77. Three participants are at the median of 79.17%,
+    and both assignments of them agree, as do all readings. Questions for the authors: which baseline
+    was used, and which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+- claim: fig2-theta-main-effect-task
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:fig2-theta-main-effect-task
+  measured: -3.27
+  notes: 'The Task coefficient is -3.27 (SE 1.00, t = -3.26, p = 0.0014), theta being higher in Manipulation,
+    within tolerance of -3.41; 92 of 155 participants show the direction. With each trial''s own baseline
+    p is 0.0024 and the coefficient (-4.51) is out of tolerance. Three readings with artefact rejection
+    do not reproduce the claim, as p is over 0.005 and the criterion has no partial band for that. They
+    are those that exclude the 11 participants short of 12 trials under 100 microvolts (0.0058), remove
+    fewer ocular components (0.0059), and leave out the 12 participants whose marker timing is not established
+    (0.0080). Of 16 combinations of amplitude limit and ocular cleaning 12 have p under 0.005 and all
+    under 0.05, and p is 0.0025 or less whichever participant is left out. Questions for the authors:
+    which baseline was used, and which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The mixed model was fitted with code written for this entry (REML, Satterthwaite), since R cannot
+    be installed in the locked environment; the notebook checks the theta and alpha models against statsmodels,
+    and the Satterthwaite tests against exact ones on condition means.
+- claim: fig2c-theta-executive-index
+  outcome: partially_reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:fig2c-theta-executive-index
+  measured: 0.2
+  notes: 'Spearman''s rho is 0.200 (p = 0.012), positive but below the tolerance (0.216 to 0.264) and
+    over the 0.005 level. With each trial''s own baseline it is 0.234 (p = 0.0034), which would be reproduced,
+    but that baseline does not give the paper''s coefficients. Over the readings with artefact rejection
+    rho runs from 0.171 to 0.314; with a limit of 75 microvolts it is 0.251 (p = 0.0017), which would
+    be reproduced. Questions for the authors: which baseline was used, and which components and epochs
+    were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+- claim: figs5-theta-by-task-correlations
+  outcome: partially_reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:figs5-theta-by-task-correlations
+  measured: 0.167
+  notes: 'Spearman''s rho is 0.167 (p = 0.037), positive but below the tolerance (0.18 to 0.22). It is
+    0.178 with all 156 rows, and 0.186 (within tolerance, reproduced) with a limit of 75 microvolts. With
+    artefact rejection p is over 0.05, which would be not reproduced, in six cases. They are each trial''s
+    own baseline (rho 0.148, p = 0.067, and the same outcome under the other readings of O3 and O4), a
+    limit of 150 microvolts (0.157, p = 0.051), the 11 participants short of 12 trials excluded (0.158,
+    p = 0.058), fewer ocular components removed (0.153, p = 0.057), EOG regression (0.1495, p = 0.063),
+    and the 12 participants whose marker timing is not established left out (0.131, p = 0.12). Questions
+    for the authors: which baseline was used, and which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+- claim: theta-retention-no-correlation
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:theta-retention-no-correlation
+  notes: 'Spearman''s rho is -0.003 (p = 0.97), against -0.01 (p = 0.88) in the paper. P is above 0.05
+    under every reading. Questions for the authors: which baseline was used, and which components and
+    epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+- claim: theta-retention-load5-no-correlation
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:theta-retention-load5-no-correlation
+  notes: 'Against Performance rho is -0.008 (p = 0.92); against accuracy in Retention of 5 letters it
+    is -0.096 (p = 0.23). The paper has -0.03 (p = 0.67). P is above 0.05 under every reading of both.
+    Questions for the authors: which baseline was used, and which components and epochs were removed (see
+    findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - '"The accuracy" can be Performance or the accuracy in the same condition; judged on the first, as
+    the criterion says, and the second agrees.'
+- claim: fig3-alpha-no-performance-effect
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:fig3-alpha-no-performance-effect
+  notes: 'The main effect of Performance is -1.06 (p = 0.64) and Task by Performance 1.08 (p = 0.23).
+    The smallest p of the eight terms with Performance is 0.098 (Hemisphere by Performance). None is under
+    0.005 in any reading. The fit is singular under every reading, as the slope of Task by Load by Hemisphere
+    adds almost nothing of its own; statsmodels, started from the same optimum, gives the same coefficients,
+    standard errors and deviance. Without that slope the fit is not singular and the p-values of the eight
+    terms differ by at most 0.04, the smallest being 0.0947; with the normal distribution, which gives
+    the smallest p that any degrees of freedom could, it is 0.0955. The random structure matters. With
+    slopes for the main effects only, Task by Load by Performance has p = 2.6e-5, and with the paper''s
+    structure, which adds the Task by Load slope, 0.18. The paper''s procedure passes through the first
+    structure and ends at the second (Methods, Statistics), so the second is judged. Questions for the
+    authors: which baseline was used, and which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The mixed model was fitted with code written for this entry (REML, Satterthwaite), since R cannot
+    be installed in the locked environment; the notebook checks the theta and alpha models against statsmodels,
+    and the Satterthwaite tests against exact ones on condition means.
+  - The random covariance of the alpha model is singular at the optimum (the Task by Load by Hemisphere
+    slope adds no variance of its own), which lme4 reports as a boundary fit and not as a failure to converge.
+    The structure is the one the Supplement prints, already reduced from the maximal one.
+- claim: figs3-alpha-task-hemisphere
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:figs3-alpha-task-hemisphere
+  measured:
+  - 2.71
+  - 4.85
+  notes: 'Task is 2.71 (p = 0.0027), alpha being higher in Retention, and Hemisphere 4.85 (p = 2.5e-13),
+    higher on the right; both are within tolerance under coding 1 and -1. 97 of 155 participants have
+    more alpha in Retention and 116 more on the right. With each trial''s own baseline the effects hold
+    and the coefficients (6.11 and 12.2) do not. The Task effect is over the 0.005 level (partially reproduced)
+    without the 11 participants short of 12 trials under 100 microvolts (p = 0.0084), without the 12 whose
+    marker timing is not established (p = 0.014), and with correct trials only (p = 0.040). It is under
+    it in all 16 combinations of amplitude limit and ocular cleaning, and p is 0.0048 or less whichever
+    participant is left out. Questions for the authors: which baseline was used, and which components
+    and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The mixed model was fitted with code written for this entry (REML, Satterthwaite), since R cannot
+    be installed in the locked environment; the notebook checks the theta and alpha models against statsmodels,
+    and the Satterthwaite tests against exact ones on condition means.
+  - The random covariance of the alpha model is singular at the optimum (the Task by Load by Hemisphere
+    slope adds no variance of its own), which lme4 reports as a boundary fit and not as a failure to converge.
+    The structure is the one the Supplement prints, already reduced from the maximal one.
+- claim: fig4-beta-task-performance-interaction
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:fig4-beta-task-performance-interaction
+  measured: 1.37
+  notes: 'Task by Performance is 1.37 (SE 0.42, t = 3.26, p = 0.0014), within tolerance of 1.51, and the
+    slope on Performance is -1.9 in Manipulation and 0.83 in Retention, as stated. This outcome changed
+    after the first verification round and depends on three trials. The first rule kept three trials of
+    one participant (sub-038, Manipulation of 5 letters) between 631 and 1506 microvolts; with them the
+    coefficient is 1.47 (SE 0.52) and p 0.0056, which is partially reproduced. The rule was revised to
+    exclude them after this effect was known. The outcome is also sensitive to the rest of the cleaning.
+    Of 16 combinations of amplitude limit and ocular cleaning, 12 have p under 0.05 and 5 under 0.005,
+    all with a positive coefficient; with a limit of 150 microvolts p is 0.018. No single participant
+    decides it, as p is 0.0032 or less whichever is left out. With each trial''s own baseline it is 1.87
+    (p = 0.0003). Questions for the authors: which baseline was used, and which components and epochs
+    were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The mixed model was fitted with code written for this entry (REML, Satterthwaite), since R cannot
+    be installed in the locked environment; the notebook checks the theta and alpha models against statsmodels,
+    and the Satterthwaite tests against exact ones on condition means.
+- claim: figs5-beta-by-task-correlations
+  outcome: partially_reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:figs5-beta-by-task-correlations
+  measured: -0.169
+  notes: 'Rho is -0.169 (p = 0.036) in Manipulation, negative but short of the tolerance (-0.207 to -0.253),
+    and 0.073 (p = 0.37) in Retention. With each trial''s own baseline it is -0.227 in Manipulation (within
+    tolerance), but that baseline does not give the paper''s coefficients. In Manipulation p is over 0.05,
+    which would be not reproduced, with limits of 75 (0.058) and 150 microvolts (0.070), with EOG regression
+    (0.096), and without the 12 participants whose marker timing is not established (0.062). Questions
+    for the authors: which baseline was used, and which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+- claim: fig4-beta-main-effect-task
+  outcome: partially_reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:fig4-beta-main-effect-task
+  measured:
+  - -10.19
+  - 2.02
+  notes: 'Beta is 10.2% below baseline (p = 1e-26) and lower in Manipulation (Task 2.02, p = 3e-6, within
+    tolerance of 1.84); 106 of 155 participants show the direction. The intercept is 1.24 from the paper''s
+    -8.95, outside the tolerance of 0.78. With a limit of 75 microvolts it is -9.71, just inside, and
+    the claim would be reproduced. With the three trials of sub-038 that the first rule kept it is -9.87,
+    also outside. With each trial''s own baseline the intercept is +10.1, above baseline, which the paper''s
+    is not. Questions for the authors: which baseline was used, and which components and epochs were removed
+    (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The mixed model was fitted with code written for this entry (REML, Satterthwaite), since R cannot
+    be installed in the locked environment; the notebook checks the theta and alpha models against statsmodels,
+    and the Satterthwaite tests against exact ones on condition means.
+- claim: figs4-beta-task-load-interaction
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:figs4-beta-task-load-interaction
+  notes: 'The coefficient is -1.34 (SE 0.40, t = -3.35, p = 0.0010), in the paper''s direction and near
+    its -1.46 (SE 0.46). This outcome changed after the first verification round, from not reproduced,
+    and depends on three trials. The first rule kept three trials of one participant (sub-038, Manipulation
+    of 5 letters) between 631 and 1506 microvolts; with them the coefficient is -0.87 (SE 0.63, p = 0.17).
+    The rule was revised to exclude them after this effect was known. Ceilings from 200 to 600 microvolts
+    give p of about 0.001, and one of 700, which lets two of the three back in, 0.0076. Of 16 combinations
+    of amplitude limit and ocular cleaning, all have p under 0.05 and 11 under 0.005, and p is 0.0018
+    or less whichever participant is left out. With each trial''s own baseline it is -1.01 (p = 0.034,
+    partially reproduced). It is also partially reproduced with a limit of 150 microvolts (p = 0.013),
+    with trials rejected on the analysed channels only (0.0060) and with EOG regression (0.014). Questions
+    for the authors: which baseline was used, and which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The mixed model was fitted with code written for this entry (REML, Satterthwaite), since R cannot
+    be installed in the locked environment; the notebook checks the theta and alpha models against statsmodels,
+    and the Satterthwaite tests against exact ones on condition means.
+- claim: fig4c-beta-executive-index
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:fig4c-beta-executive-index
+  measured: -0.25
+  notes: 'Spearman''s rho is -0.250 (p = 0.0017), against -0.26 (p = 0.001). Its size is similar to that
+    of theta in the paper''s sense only loosely, as theta gives 0.200 here. The outcome is sensitive to
+    the assumed cleaning. With limits of 75 and 150 microvolts rho is -0.223 (p = 0.0054) and -0.205 (p
+    = 0.011), both partially reproduced, and over the readings with artefact rejection it runs from -0.182
+    to -0.319 with the condition-averaged baseline. With each trial''s own baseline it is -0.299 (p =
+    0.0002), larger than the tolerance allows. Questions for the authors: which baseline was used, and
+    which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+- claim: figs5-alpha-executive-index
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:figs5-alpha-executive-index
+  notes: 'Spearman''s rho is -0.095 (p = 0.24), against -0.05 in the paper. With each trial''s own baseline
+    it is -0.168 (p = 0.037), which at the 0.05 level of this criterion would be not reproduced; every
+    reading with the condition-averaged baseline gives p above 0.05. Questions for the authors: which
+    baseline was used, and which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+- claim: theta-beta-indices-uncorrelated
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:theta-beta-indices-uncorrelated
+  notes: 'Spearman''s rho is -0.098 (p = 0.23), against -0.12 (p = 0.124) in the paper, with the same
+    sign. P is above 0.05 under every reading. Questions for the authors: which baseline was used, and
+    which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+- claim: bayes-two-predictor-model
+  outcome: partially_reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:bayes-two-predictor-model
+  measured:
+  - 54.9
+  - 6.64
+  - 15.2
+  - 8.26
+  - 3.61
+  notes: 'With the default scale the Bayes factors are 54.9 for both indices, 6.64 for theta and 15.2
+    for beta, so the two predictor model is preferred, 8.26 times over theta and 3.61 times over beta.
+    The values are below the paper''s (135.48, 9.27, 35.23, 14.61), except the last ratio (3.85), which
+    is within tolerance. The order is the same with the other two scales. With each trial''s own baseline
+    the two predictor model is preferred too (229, against 16.0 and 36.3), but not when the three trials
+    of sub-038 over 500 microvolts are kept (3.89, against 15.9 for theta alone). The factors change much
+    with the cleaning, from 5.98 for both indices with a limit of 150 microvolts to 93.1 with 75. When
+    the 11 participants short of 12 trials under 100 microvolts are excluded beta alone is slightly preferred
+    (151 against 140). With the three trials of sub-038 that the first rule kept they are 35.5 for both
+    and 7.48 for beta. Questions for the authors: which baseline was used, and which components and epochs
+    were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The prior is not named in the paper; the default priors of the BayesFactor package were run at its
+    three scales, computed in Python from the published integral.
+- claim: residual-change-theta
+  outcome: partially_reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:residual-change-theta
+  measured: 0.1965
+  notes: 'Spearman''s rho is 0.1965 (p = 0.014), positive but below the tolerance (0.216 to 0.264) and
+    over the 0.005 level. With each trial''s own baseline it is 0.245 (p = 0.0021), and with a limit of
+    75 microvolts 0.234 (p = 0.0034), which would be reproduced. Questions for the authors: which baseline
+    was used, and which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The residual change score is not defined in the paper; assumed to be the residual of Manipulation
+    regressed on Retention across participants, as the criterion says.
+- claim: residual-change-beta
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:residual-change-beta
+  measured: -0.255
+  notes: 'Spearman''s rho is -0.255 (p = 0.0014), just within tolerance of -0.28 (-0.252 to -0.308); the
+    paper''s p < 0.001 is not reached. The outcome is sensitive to the assumed cleaning. With limits of
+    75 and 150 microvolts rho is -0.227 (p = 0.0045) and -0.197 (p = 0.014), both partially reproduced.
+    With each trial''s own baseline it is -0.305 (p = 0.0001), within tolerance. Questions for the authors:
+    which baseline was used, and which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The residual change score is not defined in the paper; assumed to be the residual of Manipulation
+    regressed on Retention across participants, as the criterion says.
+- claim: residual-change-alpha
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:residual-change-alpha
+  notes: 'Spearman''s rho is -0.093 (p = 0.25), against -0.06 (p = 0.49). P is at or above 0.005 under
+    every reading, though 0.035 with each trial''s own baseline. Questions for the authors: which baseline
+    was used, and which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The residual change score is not defined in the paper; assumed to be the residual of Manipulation
+    regressed on Retention across participants, as the criterion says.
+- claim: alpha-load-modulation-no-correlation
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:alpha-load-modulation-no-correlation
+  notes: 'The slope of alpha on Load over both tasks gives rho 0.112 (p = 0.165) with Performance, and
+    the slope in Retention 0.061 (p = 0.45) with accuracy in Retention (0.102, p = 0.21, with Performance).
+    Slopes on the load means give the same to 0.002. No p is under 0.05 in any reading. Questions for
+    the authors: which baseline was used, and which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The paper does not say what enters the regression; single trials are judged and load means shown,
+    as the criterion says, and they agree.
+- claim: tables4-reliability-eeg
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:tables4-reliability-eeg
+  measured:
+  - 0.952
+  - 0.941
+  - 0.941
+  - 0.972
+  - 0.955
+  - 0.956
+  - 0.871
+  - 0.891
+  - 0.826
+  - 0.978
+  - 0.964
+  - 0.968
+  notes: 'With single trials as items and the condition-averaged baseline all twelve values are within
+    0.01 of the paper''s, for example 0.871, 0.891 and 0.826 for the difference scores (0.874, 0.891,
+    0.832). With load means as items 2 of 12 are within tolerance, and with each trial''s own baseline
+    6 of 12. No item was reversed in the main reading. The baseline was chosen because it fits the paper''s
+    tables, so this match is not independent of that choice. Without the 12 participants whose marker
+    timing is not established, with single trials as items, 12 of 12 are within tolerance too. Questions
+    for the authors: which baseline was used, and which components and epochs were removed (see findings).'
+  assumed: true
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - Assumed cleaning. The paper removed ocular components and artefact epochs by eye and the dataset holds
+    no marks of either. Here components of an extended infomax ICA (AMICA in the paper) with |r| of 0.3
+    or more to an EOG channel are removed, trials beyond 100 microvolts at a scalp channel are rejected,
+    and at least the 12 trials of smallest amplitude per condition are kept, after "less than 12 clean
+    trials in any condition" (Methods, Participants), except any of 500 microvolts or more. The exception
+    was added after verification round 1, with its effect on the claims known; the rest was fixed before
+    any claim was computed. It takes out three trials, all of sub-038 in Manipulation of 5 letters, which
+    leaves 9 there. Other rules are shown.
+  - Assumed baseline (O1 b), the average over the participant's trials of the condition. The paper does
+    not say. Its Tables S1 to S3 (intercepts 22.78, 10.96 and -8.95) fit this reading (19.9, 10.9, -10.2)
+    and not a baseline per trial (65.5, 75.9, +10.1), and so does its Table S4. The choice was made by
+    this comparison with published values, so agreement with them is not independent support.
+  - The items of Cronbach's alpha are not stated in the paper; the criterion's two readings were run,
+    and single trials match.
+  - splitHalf of psych was written again in Python (the alpha of the item correlation matrix, items reversed
+    as its default does).
+- claim: tables4-reliability-accuracy
+  outcome: reproduced
+  notebook: reproduce_pavlov_2020.ipynb
+  output: claim:tables4-reliability-accuracy
+  measured:
+  - 0.703
+  - 0.67
+  - 0.5
+  - 0.777
+  notes: With single trials as items the values are 0.703 (Retention), 0.670 (Manipulation), 0.500 (difference)
+    and 0.777 (overall), all within tolerance, and also with trials without a press left out with all
+    156 rows, and without the 12 participants whose marker timing is not established. They do not rest
+    on the reversal of items that splitHalf makes by default (2 to 23 of them); without it they are 0.701,
+    0.673, 0.502 and 0.771. With load means as items 1 of 4 is within tolerance.
+  deviations:
+  - 155 participants, not 156, as sub-149 is a copy of sub-146; the result with all 156 rows is shown.
+  - The items of Cronbach's alpha are not stated in the paper; the criterion's two readings were run,
+    and single trials match.
+  - splitHalf of psych was written again in Python; as its default does, it reverses items that load negatively
+    (2 of 60 in Retention, 10 of 60 in Manipulation, 14 of 120 overall). The values without reversal are
+    shown and agree.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  notebook: reproduce_pavlov_2020.ipynb
+  output: finding-duplicate-recording
+  versions:
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  statement: sub-146 and sub-149 are one recording deposited as two participants. Their EEG files have
+    the same checksum, their events files are identical, and sex, age and all six accuracies are equal;
+    only orig_ID differs (176 and 179). The dataset holds 155 distinct recordings, not 156. The paper's
+    printed ANOVA values are obtained exactly with both rows (cells claim:fig1b-accuracy-task-load and
+    claim:fig1b-task-load-interaction), so the copy was also in its behavioural analysis. Which identifier
+    is right, and whether another participant's data were lost, cannot be told from the files.
+- kind: selection_undocumented
+  about: data
+  severity: major
+  notebook: reproduce_pavlov_2020.ipynb
+  output: finding-no-artefact-marks
+  statement: The recordings are raw and carry no ICA weights, no list of the ocular components removed
+    and no marks of the epochs rejected. The paper chose both by eye. Its trial selection cannot be recovered,
+    and theta, alpha and beta results near its 0.005 level change with the rule used in its place.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_pavlov_2020.ipynb
+  output: finding-accuracy-presses
+  versions:
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  statement: 947 of 18719 trials hold more than one response marker and 107 hold none, and no file says
+    which response counts. The accuracies of participants.tsv follow the last press, with no press counted
+    as incorrect; taking the first press changes 304 of 936 values by up to 25 points. With the last press
+    15 values still differ, by about one trial of 20.
+- kind: data_missing
+  severity: minor
+  notebook: reproduce_pavlov_2020.ipynb
+  output: finding-missing-probe
+  versions:
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  statement: sub-060 has the markers of 119 trials, with 19 in Retention of 6 letters where every other
+    condition of every participant has 20. A gap of 67.5 s between two probes of that block, against a
+    usual 20.4 s, suggests that one trial was not marked.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_pavlov_2020.ipynb
+  output: finding-no-artefact-marks
+  statement: The events files hold 862 events of type STATUS with values 1, 2 and 3 that neither the README
+    nor events.json describes. The codes of the task are described in the column trial_type of each events
+    file, but events.json describes only onset and value, so that column has no entry of its own.
+- kind: methods_unavailable
+  statement: Question for the authors. Was the percent change computed with each trial's own baseline,
+    or with the baseline averaged over the trials of a condition (or of a participant)? The Methods say
+    only that power was "baseline-normalized by computing the percent change". Tables S1 to S4 fit the
+    average over a condition, which was assumed, and several outcomes change with the other reading.
+- kind: methods_unavailable
+  statement: Question for the authors. Which ICA components and which epochs were removed for each participant?
+    The paper says that this was done by visual inspection and reports no list or rule. In sub-038, Manipulation
+    of 5 letters, only 9 of 20 trials stay under 500 microvolts after the cleaning used here, although
+    the paper kept only participants with at least 12 clean trials in every condition.
+- kind: methods_unavailable
+  statement: Questions for the authors on details that the text leaves open and the claims' readings had
+    to cover. These are the pairwise test and its correction, the prior of the Bayes factors, the definition
+    of the residual change score, the items of Cronbach's alpha, the input of the alpha by load regression,
+    the coding of Task and Load in the mixed models, and how trials without a response were scored.
+- kind: paper_inconsistency
+  statement: The p-value of the main effect of Performance on alpha is 0.359 in the Results and 0.395
+    in Supplementary Table S2, whose t of -0.85 fits 0.395.
+verifications:
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module vwm.py and the claims file, with the paper's full text and supplement. The verifier
+    tested rm_anova, the wavelets, the filters, jzs_bf and the mixed model on synthetic inputs and checked
+    the archive's file list. It did not run the notebook again. Its report is transcripts/pavlov-2020/verifier-1-report.md.
+    It found no misreading of the paper in the claims file. Replies to points not tied to one claim. Baseline
+    (problem 2), the notebook and every record now say that the choice was calibrated on published values.
+    Mixed-model code (problem 6), alpha is compared with statsmodels and the Satterthwaite tests with
+    exact ones. Clock (problem 7), a reading without the 12 participants was added to every EEG claim
+    judged by readings; it changes the outcome of the theta interaction, the theta and alpha Task effects
+    and the two by-task correlations, all through a p-value over its threshold. sub-090 (problem 8), three
+    of its 120 trials have an SD of 613 to 2349 microvolts, are rejected and make the large value; its
+    other trials are ordinary. ICA, the notebook now shows how far each scalp channel follows the EOG
+    before and after cleaning, with component maps and traces for sub-001, sub-038 and sub-090; in sub-090
+    the removed component is not a blink and an EOG correlation of 0.58 remains. When the cleaning rule
+    was fixed, the only record is the transcript of the author's run, which has the rule before the first
+    claim and the ceiling after round 1. The Figure S5 values were not extracted again. The cell numbers
+    in the reasons below are those of the first notebook.
+  results:
+  - claim: fig1b-accuracy-task-load
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 23: Task F = 432.1, η² 0.737; Load F = 138.0, η² 0.473. The directions hold. With all
+      156 rows, F matches the paper exactly (431.8 and 138.8).'
+    response: No change.
+  - claim: fig1b-task-load-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 25: F = 22.7, η² 0.128, p = 9e-10. O4b with 155 participants is partial, but the exact
+      match with 156 rows supports O4a.'
+    response: No change.
+  - claim: fig1b-pairwise-conditions
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 27: the pattern holds under 8 of 8 readings. M6 against M7 has p = 0.64 and R7 against
+      M5 has p = 0.46.'
+    response: No change.
+  - claim: figs1-evoked-response-early-delay
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 30: early prominences are 3.93 and 0.96 µV, against a largest later one of 0.55. With
+      the 1 Hz high-pass the second peak passes only narrowly (1.18 against 1.11).'
+    response: The conclusion now says that the second peak passes only narrowly with the high-pass.
+  - claim: figs2-s4-roi-topography
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 32, O1b: Fz ranks first, and both the alpha and beta regions are more extreme than the
+      other channels. T5 and P3 are unremarkable for alpha. O1a is partial.'
+    response: The rule of 12 no longer keeps trials of 500 microvolts or more (problem 1). With that,
+      O1a also agrees in all three bands; its earlier disagreement came from the excluded trials, as the
+      reading `O1a, no ceiling`, added after round 2, shows.
+  - claim: fig2-theta-task-performance-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (fragile). Cell 35: β = -2.88, p = 0.0048, slopes +2.0 (Manipulation) and -3.7
+      (Retention). O4b gives p = 0.00502, and several cleaning variants give 0.005 to 0.02. It should
+      be reported as sensitive to the cleaning (problem 3).'
+    response: The conclusion states the sensitivity with numbers. A new cell (mixed-model-sensitivity)
+      gives the term for 16 combinations of limit and ocular cleaning (p < 0.005 in 6) and with each participant
+      left out (p 0.0017 to 0.019). Outcome unchanged.
+  - claim: fig2-theta-high-performers
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 37: Manipulation minus Retention is 10.3 in the high group and 3.0 in the low group.
+      This holds under both tie assignments and every reading.'
+    response: No change.
+  - claim: fig2-theta-main-effect-task
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 39: β = -3.28, p = 0.0013.'
+    response: With the revised rule β is -3.27 and p 0.0014. The conclusion adds the reading without the
+      12 participants whose marker timing is not established (p = 0.0080).
+  - claim: fig2c-theta-executive-index
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 41: rho = 0.200, p = 0.0125. The size and the p-value both miss. O1a would pass (0.233,
+      p = 0.0035).'
+    response: No change of outcome; rho stays 0.200.
+  - claim: figs5-theta-by-task-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 43: rho = 0.167, p = 0.037, outside 0.18 to 0.22.'
+    response: No change.
+  - claim: theta-retention-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 45: rho = -0.003, p = 0.97.'
+    response: No change.
+  - claim: theta-retention-load5-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 47: rho = -0.008, p = 0.92. Variant (b) has p = 0.23.'
+    response: No change.
+  - claim: fig3-alpha-no-performance-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 50: the smallest of the eight Performance p-values is 0.097. No reading falls below
+      0.005. The alpha mixed model is singular under every reading; the notebook prints the flag but does
+      not discuss it or try the paper''s fallback structures (problem 5), and the singular case is not
+      validated (problem 6).'
+    response: The notebook now discusses the singular fit, compares the model with statsmodels (same coefficients,
+      standard errors and deviance), checks the Satterthwaite tests against exact ones, and fits the paper's
+      first fallback, slopes for the main effects only. There Task by Load by Performance has p = 2.6e-5.
+      The paper's next step adds the slope of any term that interacted with Performance, which gives the
+      structure printed in the Supplement and judged here (p = 0.18). Outcome unchanged.
+  - claim: figs3-alpha-task-hemisphere
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 52: Task 2.72 (p = 0.0027), Hemisphere 4.84 (p = 3e-13), both within tolerance under
+      coding (a).'
+    response: No change of outcome (2.71 and 4.85 with the revised rule).
+  - claim: fig4-beta-task-performance-interaction
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 59: β = 1.47 is in tolerance and the Manipulation slope is -2.1, but p = 0.0056. Dropping
+      three artefact trials gives p = 0.0014, which would be reproduced (problem 1: the rule that always
+      keeps 12 trials admits obvious artefacts, and this assumption is unreasonable for sub-038, Manipulation
+      of 5 letters).'
+    response: The assumption is revised. The rule of 12 no longer keeps a trial of 500 microvolts or more,
+      which takes out these three trials and no other; any ceiling from 288 to 630 selects the same trials.
+      β is now 1.37 and p 0.0014, so the outcome changes to reproduced. The conclusion says that the change
+      was made with its effect known and what the first rule gives. A new table lists every trial kept
+      only by the rule of 12, and new cells combine the ceiling with each limit and cleaning (p < 0.005
+      in 5 of 16) and leave out each participant (p 0.0032 or less).
+  - claim: figs5-beta-by-task-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 61: Manipulation rho = -0.170, p = 0.034, too small. Retention p = 0.37, as claimed.'
+    response: No change of outcome (rho -0.169, p = 0.036). The conclusion adds the readings in which
+      p is over 0.05.
+  - claim: fig4-beta-main-effect-task
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 63: both effects hold, but the intercept of -9.87 is outside -8.95 ± 0.78. It stays
+      outside without the artefact trials (-10.19).'
+    response: The main reading now leaves these trials out, and the intercept is -10.19. Outcome unchanged.
+  - claim: figs4-beta-task-load-interaction
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Partially reproduced (disputed). Cell 65: the main rule gives β = -0.87, p = 0.17, which
+      is literally "not reproduced". Without three artefact trials it is -1.34, p = 0.0010, which is "reproduced".
+      No reading meets the criterion''s own "partial" band. I chose this grade because the outcome turns
+      on problem 1.'
+    response: The assumption the verifier found unreasonable is revised, and the three trials are out.
+      β is -1.34 and p 0.0010, which the criterion calls reproduced, so the outcome changes from not reproduced
+      to reproduced. The verifier's grade of partially reproduced is not adopted, since the main reading
+      is outside the criterion's partial band. Its reason, that the outcome turns on three trials, is
+      stated in the conclusion, with the result of the first rule and that the change was made with its
+      effect known. P is under 0.005 in 11 of 16 combinations of limit and cleaning, and 0.0018 or less
+      whichever participant is left out.
+  - claim: fig4c-beta-executive-index
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 67: rho = -0.253, p = 0.0015. Limits of 75 and 150 µV give partial.'
+    response: The conclusion now says that the outcome is sensitive to the cleaning and gives both limits
+      (problem 3).
+  - claim: figs5-alpha-executive-index
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 54: rho = -0.094, p = 0.24. O1a would fail (p = 0.037).'
+    response: No change; the conclusion already states the O1a result.
+  - claim: theta-beta-indices-uncorrelated
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 70: rho = -0.087, p = 0.28, with the same sign as the paper.'
+    response: No change of outcome (rho -0.098, p = 0.23 with the revised rule).
+  - claim: bayes-two-predictor-model
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 72: the two-predictor model is preferred at all three prior scales, but its BF is 35.5
+      against 135.5 in the paper. O1a does not prefer it.'
+    response: With the revised rule the BF is 54.9, and O1a also prefers the two-predictor model; its
+      earlier failure came from the excluded trials, as the reading `O1a, no ceiling`, added after round
+      2, shows. Outcome unchanged.
+  - claim: residual-change-theta
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 75: rho = 0.197, p = 0.014.'
+    response: No change.
+  - claim: residual-change-beta
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 77: rho = -0.263, p = 0.0009. The beta residual correlation becomes partial at limits
+      of 75 and 150 µV (problem 3).'
+    response: With the revised rule rho is -0.255 (p = 0.0014), closer to the edge of the tolerance. The
+      conclusion says so, and that the outcome is sensitive to the cleaning.
+  - claim: residual-change-alpha
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 79: rho = -0.092, p = 0.25.'
+    response: No change.
+  - claim: alpha-load-modulation-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 56: p = 0.16 over both tasks and 0.45 in Retention. Load means agree.'
+    response: No change.
+  - claim: tables4-reliability-eeg
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 82: 12 of 12 values within tolerance with single trials as items. The baseline was chosen
+      by comparison with the paper''s results, which makes agreement of the intercepts and reliabilities
+      less independent (problem 2).'
+    response: The conclusion no longer counts the match as support for the baseline, and says that it
+      is not independent of that choice. Outcome unchanged.
+  - claim: tables4-reliability-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 84: 4 of 4 values within tolerance with single trials as items, under O4a and O4b. split_half_alpha
+      reverses 2 to 19 trial items, which raises alpha, and the value without reversal is not shown (problem
+      9).'
+    response: The values without reversal are now printed (0.701, 0.673, 0.502 and 0.771) and are within
+      tolerance too.
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the first revision, the record, the README, vwm.py
+    and the claims file, with the paper's full text and supplement. The verifier did not run the notebook
+    again. Its report is transcripts/pavlov-2020/verifier-2-report.md, and the items and cell numbers
+    below are its own; cells 0 to 122 kept their numbers in this revision. It agreed with all 28 outcomes,
+    called the assumptions reasonable, and found no misreading of the paper in the claims file. Replies
+    to points not tied to one claim. README (items 1 and 2), every result is now also given without the
+    12 participants, and the sentence on the baseline is limited to the outcomes on power. Finding 5 (item
+    3), corrected, since the events files describe the task's codes in their column trial_type. Summary
+    (item 6), its list of outcomes that change with the cleaning is now complete and rests on a new table,
+    cell 124, of every reading that gives another outcome. Sensitivity cell (item 9), the Task effects
+    on theta and alpha are added. The verifier could not check that the rest of the cleaning rule was
+    fixed before any claim was computed, as it was not given the transcript of the author's run; the notebook
+    now says that no output can show it. The paper's selection of components and epochs and its baseline
+    remain questions for its authors.
+  results:
+  - claim: fig1b-accuracy-task-load
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 33: F 432.1 and 138.0; exact match with 156 rows.'
+    response: The reading without the 12 participants whose marker timing is not established is added
+      (item 1). F for Task is then 388.5, 0.1 below the tolerance, and the conclusion says so. Outcome
+      unchanged.
+  - claim: fig1b-task-load-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 36: F 22.7, η² 0.128; O4b alone is partial.'
+    response: The same reading is added. F is then 18.7, below the tolerance, and the conclusion says
+      so. Outcome unchanged.
+  - claim: fig1b-pairwise-conditions
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 39: 8 of 8 readings.'
+    response: The same reading is added and agrees in 8 of 8.
+  - claim: figs1-evoked-response-early-delay
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 43: 3.93 and 0.96 against 0.55; narrow with the high-pass (1.19 against 1.11).'
+    response: The readings without the 12 participants and with all 156 rows are added and agree. The
+      record had said that the result with 156 rows was shown, and it was not. The README no longer says
+      that this outcome rests on the power baseline (item 2).
+  - claim: figs2-s4-roi-topography
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 46: all three bands, under O1a and O1b.'
+    response: Readings without the 12 participants, with all 156 rows, and with the first rule under both
+      baselines are added. O1a without the ceiling is partial, which shows what the round-1 response had
+      only inferred (item 5). The others agree.
+  - claim: fig2-theta-task-performance-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced, fragile. Cells 50, 30: p = 0.0048; under 0.005 in 6 of 16 cleanings; 0.005 or
+      more in 50 of 155 leave-one-out fits.'
+    response: No change; the conclusion already states this.
+  - claim: fig2-theta-high-performers
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 53: 10.3 against 3.0; every reading agrees.'
+    response: No change.
+  - claim: fig2-theta-main-effect-task
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 56: -3.27, p = 0.0014; three artefact-rejected readings give "NOT reproduced". The conclusion
+      should say so (item 7).'
+    response: The conclusion now says that these three readings do not reproduce the claim. The term is
+      added to the grid (p under 0.005 in 12 of 16) and to the fits with each participant left out (p
+      0.0025 or less) (item 9).
+  - claim: fig2c-theta-executive-index
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 59: rho 0.200, p = 0.012.'
+    response: No change of the conclusion. The Summary now names this outcome among those that change
+      with the cleaning (item 6).
+  - claim: figs5-theta-by-task-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 62: rho 0.167, p = 0.037. The conclusion gives p = 0.067 and 0.12 without saying that
+      these are "not reproduced", and omits four more artefact-rejected readings with that result (item
+      8).'
+    response: The conclusion now names all six cases, with their values, as not reproduced.
+  - claim: theta-retention-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 65: p = 0.97.'
+    response: No change.
+  - claim: theta-retention-load5-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 68: p = 0.92.'
+    response: No change.
+  - claim: fig3-alpha-no-performance-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 72: smallest p is 0.098. No output shows the fit in R that the round-1 response mentions;
+      it needs a file or should be removed (item 4). For the singular alpha fit, statsmodels was started
+      from the author''s own optimum, and its Satterthwaite p-values have no check in the notebook.'
+    response: The sentence on the fit in R is removed from the round-1 response. Cell 28 now checks the
+      p-values of the singular fit against the same model without the slope that adds nothing, which is
+      not singular, and against the normal distribution. The smallest p of a term with Performance is
+      0.0947 and 0.0955. Statsmodels is still started from the optimum found here.
+  - claim: figs3-alpha-task-hemisphere
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 75: 2.71 and 4.85, both in tolerance.'
+    response: The Task effect is added to the grid (p under 0.005 in 16 of 16) and to the fits with each
+      participant left out (p 0.0048 or less) (item 9), and the Summary names it (item 6). The conclusion
+      adds the reading with correct trials only, which is partial.
+  - claim: fig4-beta-task-performance-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced, fragile. Cells 85, 30: 1.37, p = 0.0014; under 0.005 in only 5 of 16 cleanings.'
+    response: No change; the conclusion already states this.
+  - claim: figs5-beta-by-task-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 88: rho -0.169, p = 0.036.'
+    response: No change of the conclusion. The Summary now names it (item 6).
+  - claim: fig4-beta-main-effect-task
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 91: intercept -10.19 is out of tolerance.'
+    response: No change of the conclusion. The Summary now names it.
+  - claim: figs4-beta-task-load-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cells 94, 30: -1.34, p = 0.0010; under 0.005 in 11 of 16. I withdraw my round-1 grade of
+      partial.'
+    response: The disagreement of round 1 is settled. The conclusion now names the three readings that
+      are partial, and the Summary names the claim (item 6).
+  - claim: fig4c-beta-executive-index
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced, sensitive. Cell 97: rho -0.250, p = 0.0017.'
+    response: No change; the conclusion already states this.
+  - claim: figs5-alpha-executive-index
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 78: p = 0.24; O1a fails (0.037).'
+    response: No change; the conclusion already states this.
+  - claim: theta-beta-indices-uncorrelated
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 101: p = 0.23.'
+    response: No change.
+  - claim: bayes-two-predictor-model
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 104: 54.9 against 135.48.'
+    response: The reading O1a without the ceiling is added (item 5). It does not prefer the two predictor
+      model (3.89 against 15.9 for theta alone), and the conclusion says so.
+  - claim: residual-change-theta
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 108: rho 0.1965, p = 0.014.'
+    response: No change of the conclusion. The Summary now names it (item 6).
+  - claim: residual-change-beta
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced, at the edge. Cell 111: rho -0.2548; the tolerance starts at -0.252.'
+    response: No change; the conclusion already states this.
+  - claim: residual-change-alpha
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 114: p = 0.25.'
+    response: No change.
+  - claim: alpha-load-modulation-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 81: p = 0.165 and 0.45.'
+    response: No change.
+  - claim: tables4-reliability-eeg
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 118: 12 of 12.'
+    response: The reading without the 12 participants is added (item 1) and gives 12 of 12.
+  - claim: tables4-reliability-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 121: 4 of 4, with or without item reversal.'
+    response: The reading without the 12 participants is added (item 1) and gives 4 of 4. Up to 23 items
+      are reversed in the added reading, and the conclusion gives the new range.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: '`critical` is right. One recording is deposited as two, and nothing in the files flags it.
+      The cell named prints identical EEG checksums and events identifiers for the two, and equal sex,
+      age and all six accuracies, in 1.0.0, 1.0.1 and 1.0.2. "Obtained exactly with both rows" is shown
+      in cells 33 and 36, not in cell 11; that the copy was in the paper''s behavioural analysis is a
+      sound inference from that match.'
+    response: The statement now names the two claims' cells that show the ANOVA match.
