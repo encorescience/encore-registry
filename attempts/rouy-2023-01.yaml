@@ -1,0 +1,735 @@
+schema_version: 3
+id: rouy-2023-01
+datasets:
+- archive: openneuro
+  id: ds004367
+  version: 1.0.2
+  doi: 10.18112/openneuro.ds004367.v1.0.2
+  relation: primary
+- archive: openneuro
+  id: ds004368
+  version: 1.0.2
+  doi: 10.18112/openneuro.ds004368.v1.0.2
+  relation: primary
+paper: doi:10.1038/s41537-023-00333-4
+date: 2027-01-01
+entry: rouy-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-21
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/53152952579
+inputs:
+- what: The authors' code, for details of method the paper does not give, and for the meaning of the
+    codes of dir and click (task script protocol/launch_experiment.m and behav/subscripts/loaddata.R).
+    No data are in it.
+  source: https://gitlab.com/nfaivre/meta_scz_public at commit 95875fb
+- what: EEGLAB source, from which newtimef, timefreq and dftfilt3 were ported for the time-frequency
+    claims.
+  source: https://github.com/sccn/eeglab, branch eeglab2021.0, commit eed420b
+outcomes:
+- claim: table1-groups-matched
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_rouy_2023.ipynb
+  output: age-only
+  notes: Education and premorbid IQ (fNART) are in neither dataset; participants.tsv has sex, age and
+    group only. Age can be tested and agrees with the paper, 43.6 years in controls and 38.3 in SSD
+    (Welch t = 1.30, p = 0.21, BF 0.66, paper 43.8, 38.3, t = 1.33). The authors' code says the questionnaire
+    data are not shared, and its README points to a file share (mycore.core-cloud.net) for behaviour,
+    which is not a pinned archive and was not used.
+- claim: table1-depression-insight
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_rouy_2023.ipynb
+  output: age-only
+  notes: The Calgary Depression Scale and the BCIS scores are in neither dataset, and the authors' code
+    says the questionnaire data are not shared (behav/subscripts/quest_analysis.R, "script shared but
+    no data").
+- claim: excluded-onsets-more-in-ssd
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:excluded-onsets-more-in-ssd
+  measured:
+  - 7.07
+  - 15.48
+  notes: Trials with a movement onset of 0.1 s or less or a response later than 6 s, from the lists
+    of removed trials in the file headers, are 7.07 ± 7.35% in controls and 15.48 ± 10.45% in SSD (Welch
+    t = -2.58, p = 0.017, Student p = 0.011, BF 4.8). With the late limit on the onset the value lies
+    between the early trials alone (6.18% and 13.21%, both within tolerance, Welch p = 0.055, Student
+    p = 0.040) and the main value, as the onsets of removed trials are not in the datasets. Under that
+    reading the Welch test may miss 0.05.
+  deviations:
+  - The late limit is applied to the response time, as preprocessing.m does; the Methods apply it to
+    the movement. The claim names both readings, and the one on the onset can only be bounded.
+  - Percentages are of 300 trials, also for the one SSD participant (S42) whose recording has 216.
+- claim: changes-of-mind-similar
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:changes-of-mind-similar
+  measured:
+  - 8.32
+  - 10.52
+  - 10.76
+  - 10.72
+  notes: Judged on the trials kept after EEG cleaning (D-c). Before the response 8.3% in controls and
+    10.5% in SSD (Welch p = 0.56, BF 0.40), after it 10.8% and 10.7% (p = 0.99, BF 0.34). As shares
+    of 300 trials, lower bounds, 7.4 and 7.9%, and 9.6 and 7.7% (p = 0.86 and 0.57). Without rounding
+    confidence, under 50% is 14.8 and 15.0% (p = 0.97).
+  deviations:
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The trials removed before or during EEG cleaning are missing, so the denominators D-a and D-b give
+    lower bounds only.
+  - Changes of mind before the response are the stored flag (ch_mind), as the mouse trajectories are
+    not in the datasets.
+- claim: accuracy-matched
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:accuracy-matched
+  measured:
+  - 0.728
+  - 0.737
+  notes: T-c, Welch t = 1.08, p = 0.29, BF 0.53. T-b gives 0.754 and 0.765, outside tolerance, and no
+    difference (p = 0.42).
+  deviations:
+  - Only the trials kept after EEG cleaning can be used (reading T-c, and T-b without changes of mind),
+    as the datasets hold no behaviour for other trials. Reading T-a could not be run.
+- claim: motion-variance-lower-in-ssd
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:motion-variance-lower-in-ssd
+  measured:
+  - 1.532
+  - 2.038
+  notes: T-c, Welch t = 3.76, p = 0.0008, BF 36. T-b gives 1.530 and 2.035 (p = 0.0008).
+  deviations:
+  - Only the trials kept after EEG cleaning can be used (reading T-c, and T-b without changes of mind),
+    as the datasets hold no behaviour for other trials. Reading T-a could not be run.
+- claim: confidence-level-and-variability-similar
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:confidence-level-and-variability-similar
+  measured:
+  - 0.709
+  - 0.712
+  - 0.15
+  - 0.156
+  notes: T-c, mean confidence p = 0.94, within-participant SD (V-a) p = 0.73. The variance (V-b) is
+    0.024 and 0.027, far from the printed values, and does not differ (p = 0.63). T-b gives means of
+    0.747 and 0.756 and SDs of 0.112 and 0.123, with no difference.
+  deviations:
+  - Only the trials kept after EEG cleaning can be used (reading T-c, and T-b without changes of mind),
+    as the datasets hold no behaviour for other trials. Reading T-a could not be run.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The paper does not define variability. It is read as the within-participant SD, which fits the printed
+    values.
+- claim: movement-onset-similar
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:movement-onset-similar
+  measured:
+  - 1.232
+  - 1.323
+  - 1.379
+  - 1.526
+  notes: T-c, correct trials Welch p = 0.71, incorrect trials p = 0.60. T-b also within tolerance (p
+    = 0.78 and 0.70).
+  deviations:
+  - Only the trials kept after EEG cleaning can be used (reading T-c, and T-b without changes of mind),
+    as the datasets hold no behaviour for other trials. Reading T-a could not be run.
+- claim: response-side-bias-ssd
+  outcome: not_reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:response-side-bias-ssd
+  measured:
+  - 0.316
+  - -0.014
+  notes: The size of the bias matches and its direction is the opposite. SSD participants click the
+    right target on 60.2% of trials (controls 49.5%, Welch p = 0.007; 12 of 14 more often right than
+    left), with motion to the right on 50.8 and 49.9% of trials. With left negative, as the claim's
+    criterion asks, the criterion is +0.316 in SSD and -0.014 in controls (Welch t = -2.55, p = 0.016,
+    BF 2.9). The formula of the authors' code has left positive and gives -0.316 and 0.014, where the
+    paper prints -0.32 and 0.02. The printed value therefore fits a bias to the right. T-b gives +0.357
+    (61.3% right clicks). The criterion asks for a bias to the left, so the claim is not reproduced,
+    although the group difference is.
+  deviations:
+  - Only the trials kept after EEG cleaning can be used (reading T-c, and T-b without changes of mind),
+    as the datasets hold no behaviour for other trials. Reading T-a could not be run.
+  - The dataset does not describe the codes of dir and click. That 1 is left and 2 is right is taken
+    from the authors' task script (protocol/launch_experiment.m, stims 1 is motion at 135 degrees, "left",
+    and clickside 1 is a click in resprectL, "Coordinates of the Left response circle") and loaddata.R.
+- claim: fig1b-mratio-similar
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig1b-mratio-similar
+  measured:
+  - 0.604
+  - 0.529
+  notes: T-c, 95% HDI 0.481 to 0.733 in SSD and 0.363 to 0.702 in controls. The Bayes factor for a difference
+    is 0.24 (five seeds 0.231 to 0.243). T-b gives 0.552 and 0.423, within tolerance, with a Bayes factor
+    of 0.45 (0.44 to 0.48), above the limit of 0.33, so the evidence for no difference depends on the
+    trials.
+  deviations:
+  - Only the trials kept after EEG cleaning can be used (reading T-c, and T-b without changes of mind),
+    as the datasets hold no behaviour for other trials. Reading T-a could not be run.
+  - The JAGS model of the authors' code is sampled by Metropolis steps written in numpy, with 10000
+    iterations after 10000 of burn-in and four chains per seed.
+- claim: fig1c-confidence-falls-with-onset
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig1c-confidence-falls-with-onset
+  measured:
+  - -0.037
+  - -0.012
+  notes: Measured values are of reading M-a on T-c. Over both models and both trial sets the slope is
+    -0.030 to -0.037 (evidence ratio 3999 or more) and the interaction -0.008 to -0.014 (evidence ratio
+    29 to 999). All five seeds give ratios above 3 in every fit (interaction, M-a on T-c, 166 to 249).
+  deviations:
+  - Only the trials kept after EEG cleaning can be used (reading T-c, and T-b without changes of mind),
+    as the datasets hold no behaviour for other trials. Reading T-a could not be run.
+  - The brms model is sampled with NUTS in numpyro (four chains of 1000 draws after 1000 of warmup),
+    with the random effects integrated out. The code for ref. 21 runs 10000 iterations.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The paper gives no formula. Both models the claim names were run and agree.
+- claim: fig1c-onset-less-predictive-in-ssd
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig1c-onset-less-predictive-in-ssd
+  measured:
+  - 0.02
+  - 0.003
+  notes: Measured values are of M-a on T-c. The group interaction is 0.020 (-0.004 to 0.045) with an
+    evidence ratio of 18 (five seeds 15.5 to 18.0), and M-b gives 0.021 and 18 (18.2 to 21.7). The triple
+    interaction has ratios of 1.7 to 1.9 for a positive and 0.5 to 0.6 for a negative effect. The paper's
+    interval for the group interaction excludes zero and its ratio is 67, so the evidence is weaker
+    here. On T-b the group interaction falls to 0.010 to 0.011 (ratio 4.3 to 4.7) and the triple interaction
+    has a ratio of 4.0 (M-a) and 6.7 (M-b) for a positive effect, so the claim would not hold on those
+    trials.
+  deviations:
+  - Only the trials kept after EEG cleaning can be used (reading T-c, and T-b without changes of mind),
+    as the datasets hold no behaviour for other trials. Reading T-a could not be run.
+  - The brms model is sampled with NUTS in numpyro (four chains of 1000 draws after 1000 of warmup),
+    with the random effects integrated out. The code for ref. 21 runs 10000 iterations.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - Fits and seed are those of fig1c-confidence-falls-with-onset.
+- claim: figs1-confidence-history
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:figs1-confidence-history
+  measured:
+  - 0.196
+  - 0.003
+  notes: Measured values are for RT as movement onset (R-a), prior SD 1, and trials whose five predecessors
+    are all in the file. Over the eight fits (R-a and R-b, prior SD 1 and 0.5, two ways of building
+    the history) the effect of history is 0.195 to 0.219 with evidence ratios above 1000, and the group
+    interaction -0.004 to 0.007 with BF01 of 11.0 to 13.8 (SD 1) and 5.6 to 7.3 (SD 0.5). All seeds
+    agree. Standardised over all trials in place of within participant, history is 0.31 and BF01 9.7
+    to 12.0. Shown, RT -0.19 to -0.37 and RT by group 0.10 to 0.18.
+  deviations:
+  - History is incomplete, as trials rejected from the EEG files are missing. 5096 of 8387 trials have
+    all five predecessors; the variant takes the last five trials in the file (8222 trials).
+  - The supplement does not say whether variables are standardised within participant or overall. Within
+    participant is used, as for the other z-scores of the code, and the other is shown.
+  - The priors are not in the paper or its code. Normal priors with mean 0 and SD 1 or 0.5 are put on
+    every slope, as the claim names.
+  - The brms model is sampled with NUTS in numpyro (four chains of 1000 draws after 1000 of warmup),
+    with the random effects integrated out.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+- claim: correctness-electrodes
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:correctness-electrodes
+  notes: Exactly Cz, C1 and C2 under F-a with S-a and under F-c with S-a, for both regions, and with
+    the code's trials as well. With S-b two are found under F-c (Cz and C1) and none under F-a; with
+    F-b none.
+  deviations:
+  - The mixed models are REML fits with Satterthwaite F tests written in numpy in place of R's afex;
+    they agree with statsmodels at one sample of the correctness cluster.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The false-discovery family and the rule for a responsive electrode are open in the paper; all combinations
+    the claim names were run.
+- claim: fig2-correctness-effect
+  outcome: partially_reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig2-correctness-effect
+  measured:
+  - -0.285
+  - 0.04
+  - 7.8
+  - 304.7
+  - 101.6
+  notes: Errors are more negative from 8 to 125 and 188 to 305 ms. Model (4) gives 0.040 (0.003 to 0.077)
+    with an evidence ratio of 50 (five seeds 50 to 77). The peak is at 102 ms (F = 35.7; 23.9 at 266
+    ms), outside tolerance, and the other four values are within it. At 266 ms the difference is -0.250
+    ± 0.502 µV. The code's trial selection gives 8 to 172 and 188 to 305 ms, the same peak, and a ratio
+    of 60. With the 50 Hz noise filtered out the largest F is at 31 ms, so the peak time is poorly determined.
+  deviations:
+  - The mixed models are REML fits with Satterthwaite F tests written in numpy in place of R's afex;
+    they agree with statsmodels at one sample of the correctness cluster.
+  - The brms model is sampled with NUTS in numpyro (four chains of 1000 draws after 1000 of warmup,
+    as the Methods), with the random effects integrated out.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The window of the Bayesian model runs from the first to the last significant run that overlaps the
+    paper's period, gaps included. Each run alone gives the same outcome.
+  - The data are used as deposited, with 50 Hz noise left in them. The notebook shows the periods with
+    the noise filtered out and with one-sample gaps bridged; neither decides the outcome.
+- claim: fig2-no-blunted-ern
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig2-no-blunted-ern
+  measured:
+  - 0.014
+  notes: 95% interval -0.041 to 0.070, BF01 = 50 (five seeds 50 to 54). Model (1) has no interaction
+    run over 50 ms, though single samples are under 0.05 after FDR. Incorrect minus correct at 102 ms
+    is -0.260 µV in controls and -0.319 in SSD. Shown, FCz and FC1 have no interaction run in the Methods'
+    trials and one from 586 to 695 ms in the code's.
+  deviations:
+  - The mixed models are REML fits with Satterthwaite F tests written in numpy in place of R's afex;
+    they agree with statsmodels at one sample of the correctness cluster.
+  - The brms model is sampled with NUTS in numpyro (four chains of 1000 draws after 1000 of warmup,
+    as the Methods), with the random effects integrated out.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The window of the Bayesian model runs from the first to the last significant run that overlaps the
+    paper's period, gaps included. Each run alone gives the same outcome.
+  - Fits and seed are those of fig2-correctness-effect.
+- claim: fig2-no-group-effect
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig2-no-group-effect
+  measured:
+  - 0.031
+  notes: 95% interval -0.143 to 0.199, BF01 = 10.8 (five seeds 10.8 to 11.2). Model (1) has no group
+    run.
+  deviations:
+  - The mixed models are REML fits with Satterthwaite F tests written in numpy in place of R's afex;
+    they agree with statsmodels at one sample of the correctness cluster.
+  - The brms model is sampled with NUTS in numpyro (four chains of 1000 draws after 1000 of warmup,
+    as the Methods), with the random effects integrated out.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The window of the Bayesian model runs from the first to the last significant run that overlaps the
+    paper's period, gaps included. Each run alone gives the same outcome.
+  - Fits and seed are those of fig2-correctness-effect.
+- claim: correct-trials-share-similar
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:correct-trials-share-similar
+  measured:
+  - 73.65
+  - 72.76
+  notes: T-c, SDs 2.25 and 2.45, Welch t = 1.08, p = 0.29, BF 0.53. Among the trials the EEG models
+    use (T-d) the shares are 76.7 and 75.4%, outside tolerance, with no difference (p = 0.35), so the
+    printed shares include changes of mind.
+  deviations:
+  - Only the trials kept after EEG cleaning can be used (reading T-c, and T-b without changes of mind),
+    as the datasets hold no behaviour for other trials. Reading T-a could not be run.
+- claim: confidence-electrodes
+  outcome: partially_reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:confidence-electrodes
+  notes: All eleven electrodes are found under each FDR family with S-a, never alone. F-c adds C4, F-a
+    adds C4 and FC4, F-b adds C4, FC4 and F4. C4 has 12 significant samples in 0 to 500 ms under F-a
+    (smallest q 0.011), FC4 one (q = 0.0498). With S-b four or five are found.
+  deviations:
+  - The mixed models are REML fits with Satterthwaite F tests written in numpy in place of R's afex;
+    they agree with statsmodels at one sample of the correctness cluster.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The data are used as deposited, with 50 Hz noise left in them. The notebook shows the periods with
+    the noise filtered out and with one-sample gaps bridged; neither decides the outcome.
+- claim: fig3-confidence-effect
+  outcome: partially_reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig3-confidence-effect
+  measured:
+  - 0.113
+  - 0.109
+  - -39.1
+  - 226.6
+  - 265.6
+  notes: Runs from -39 to 125 and 141 to 227 ms, the paper's limits to the sample. Model (5) gives 0.109
+    µV (-0.029 to 0.241), evidence ratio 18 (five seeds 14.7 to 18.2). The largest F is at 266 ms (135.8),
+    a single sample after the period, where Very sure minus Unsure is 0.113 ± 0.619 µV; both are outside
+    tolerance. At the paper's 102 ms the difference is 0.369 ± 0.665 µV. The code's variant gives 0.075
+    µV (-0.026 to 0.171) and a ratio of 14. With the 50 Hz noise filtered out the run is -70 to 234
+    ms and the largest F is at 8 ms.
+  deviations:
+  - The mixed models are REML fits with Satterthwaite F tests written in numpy in place of R's afex;
+    they agree with statsmodels at one sample of the correctness cluster.
+  - The brms model is sampled with NUTS in numpyro (four chains of 1000 draws after 1000 of warmup,
+    as the Methods), with the random effects integrated out.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The window of the Bayesian model runs from the first to the last significant run that overlaps the
+    paper's period, gaps included. Each run alone gives the same outcome.
+  - The data are used as deposited, with 50 Hz noise left in them. The notebook shows the periods with
+    the noise filtered out and with one-sample gaps bridged; neither decides the outcome.
+- claim: fig3-confidence-no-group-interaction
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig3-confidence-no-group-interaction
+  measured:
+  - 0.092
+  notes: 95% interval -0.115 to 0.306, BF01 = 7.3 (five seeds 7.1 to 7.6). The code's variant, with
+    a prior mean of -0.5 and trials under 50% confidence kept, gives -0.026 (-0.175 to 0.126) and BF01
+    = 13.1, close to the printed -0.02 and 14.8. Model (2) has no interaction run over 50 ms, though
+    single samples are under 0.05 after FDR.
+  deviations:
+  - The mixed models are REML fits with Satterthwaite F tests written in numpy in place of R's afex;
+    they agree with statsmodels at one sample of the correctness cluster.
+  - The brms model is sampled with NUTS in numpyro (four chains of 1000 draws after 1000 of warmup,
+    as the Methods), with the random effects integrated out.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The window of the Bayesian model runs from the first to the last significant run that overlaps the
+    paper's period, gaps included. Each run alone gives the same outcome.
+  - Fits and seed are those of fig3-confidence-effect.
+- claim: fig3-confidence-no-group-effect
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig3-confidence-no-group-effect
+  measured:
+  - 0.022
+  seed_sensitive: true
+  notes: 95% interval -0.583 to 0.654. BF01 is 3.155 under the claim's seed, and 3.137, 3.281, 3.060
+    and 2.995 under the seeds plus 1000, 2000, 3000 and 4000, so one of five falls under the threshold
+    of 3. All 20 chains together give 3.15, single chains 2.83 to 3.44. The group estimate per seed
+    is 0.022, 0.024, 0.027, 0.016 and 0.025. The code's variant gives 3.28 (3.08 to 3.35).
+  deviations:
+  - The mixed models are REML fits with Satterthwaite F tests written in numpy in place of R's afex;
+    they agree with statsmodels at one sample of the correctness cluster.
+  - The brms model is sampled with NUTS in numpyro (four chains of 1000 draws after 1000 of warmup,
+    as the Methods), with the random effects integrated out.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The window of the Bayesian model runs from the first to the last significant run that overlaps the
+    paper's period, gaps included. Each run alone gives the same outcome.
+  - Fits and seed are those of fig3-confidence-effect.
+- claim: onset-electrodes
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:onset-electrodes
+  notes: Exactly the ten electrodes under F-a with S-b, for both baselines. S-a adds C4, F2 and F3 under
+    F-a and F-c, and F-b and F-c with S-b add C4. The rule that fits here (S-b) is not the one that
+    fits the correctness electrodes (S-a).
+  deviations:
+  - The mixed models are REML fits with Satterthwaite F tests written in numpy in place of R's afex;
+    they agree with statsmodels at one sample of the correctness cluster.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The baseline, the false-discovery family and the rule for an electrode are open in the paper; all
+    combinations the claim names were run.
+- claim: fig4-onset-effect
+  outcome: partially_reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig4-onset-effect
+  measured:
+  - 0.581
+  - -164.1
+  - 640.6
+  - 132.8
+  notes: Short minus long 0.581 ± 0.954 µV at the peak (133 ms), from -164 ms. The runs are -164 to
+    344, 359 to 445, 461 to 562 and 578 to 641 ms, under both baselines, so the end is outside 742 ±
+    75 ms. 10 of the 15 samples from there to 760 ms are significant, without a run over 50 ms. With
+    one-sample gaps bridged the period is -234 to 734 ms. Evidence ratio for a negative slope 210 (Y-a,
+    five seeds 181 to 285), 307 (Y-b, B-a) and 332 (Y-b, B-b).
+  deviations:
+  - The mixed models are REML fits with Satterthwaite F tests written in numpy in place of R's afex;
+    they agree with statsmodels at one sample of the correctness cluster.
+  - The brms model is sampled with NUTS in numpyro (four chains of 1000 draws after 1000 of warmup,
+    as the Methods), with the random effects integrated out.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The window of the Bayesian model runs from the first to the last significant run that overlaps the
+    paper's period, gaps included. Each run alone gives the same outcome.
+  - The data are used as deposited, with 50 Hz noise left in them. The notebook shows the periods with
+    the noise filtered out and with one-sample gaps bridged; neither decides the outcome.
+- claim: fig4-early-interaction
+  outcome: partially_reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig4-early-interaction
+  measured:
+  - 0.25
+  - 0.69
+  - -46.9
+  - 132.8
+  notes: Run from -47 to 133 ms. At the largest F (31 ms, the same under P-a and P-b) short minus long
+    is 0.250 ± 0.631 µV in SSD and 0.690 ± 0.811 in controls. The evidence ratio for a positive coefficient
+    is 10.6 (Y-a), 43 (Y-b, B-a) and 44 (Y-b, B-b), and above 3 for every seed. The end is outside 289
+    ± 29 ms, also with gaps bridged or the noise filtered out.
+  deviations:
+  - The mixed models are REML fits with Satterthwaite F tests written in numpy in place of R's afex;
+    they agree with statsmodels at one sample of the correctness cluster.
+  - The brms model is sampled with NUTS in numpyro (four chains of 1000 draws after 1000 of warmup,
+    as the Methods), with the random effects integrated out.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The window of the Bayesian model runs from the first to the last significant run that overlaps the
+    paper's period, gaps included. Each run alone gives the same outcome.
+  - The data are used as deposited, with 50 Hz noise left in them. The notebook shows the periods with
+    the noise filtered out and with one-sample gaps bridged; neither decides the outcome.
+- claim: fig4-late-interaction
+  outcome: partially_reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig4-late-interaction
+  measured:
+  - 0.253
+  - 0.258
+  - 492.2
+  - 546.9
+  assumed: true
+  notes: Run from 492 to 547 ms; the end is outside 688 ± 69 ms (further samples to 680 ms are significant
+    with one-sample gaps bridged). Measured group effects are at the largest F within the run (500 ms),
+    within tolerance and equal; averaged over the run they are 0.321 µV in SSD and 0.292 in controls.
+    The slope on onset at 500 ms is -0.220 µV per SD in SSD and 0.010 in controls. The evidence ratio
+    for a steeper effect in SSD (H-a) is 6.0 (Y-a), 8.7 (Y-b, B-a) and 7.7 (Y-b, B-b), above 3 for every
+    seed; for H-b it is 0.1 to 0.2. Per participant, slopes over the run do not differ significantly
+    (Welch p = 0.18). Read at the largest F after 300 ms, as the code does, the effect is at 914 ms,
+    outside the cluster, with -0.153 µV in SSD and 0.152 in controls, and the direction would not hold.
+    Question for the paper's authors. At which time were the 0.38 and 0.34 µV measured, and was the
+    search for that peak limited to the cluster?
+  deviations:
+  - The mixed models are REML fits with Satterthwaite F tests written in numpy in place of R's afex;
+    they agree with statsmodels at one sample of the correctness cluster.
+  - The brms model is sampled with NUTS in numpyro (four chains of 1000 draws after 1000 of warmup,
+    as the Methods), with the random effects integrated out.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The window of the Bayesian model runs from the first to the last significant run that overlaps the
+    paper's period, gaps included. Each run alone gives the same outcome.
+  - The data are used as deposited, with 50 Hz noise left in them. The notebook shows the periods with
+    the noise filtered out and with one-sample gaps bridged; neither decides the outcome.
+  - Assumed, that the group effects are read within the significant run, and that the direction is the
+    one of the model's slopes and of the mean over the run. The code (load_analysis.R) takes the largest
+    interaction F after 300 ms, which here falls at 914 ms, outside any run near the paper's 484 to
+    688 ms. The claim describes the cluster, and the paper's Figure 4 marks its peak within it, so the
+    run is the better supported place. With the 50 Hz noise filtered out the largest F is at 508 ms,
+    inside the run.
+- claim: fig4-confidence-covariate
+  outcome: partially_reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig4-confidence-covariate
+  measured:
+  - -23.4
+  - 226.6
+  notes: Run from -23 to 227 ms under both baselines, positive (0.121 µV per SD). The start is within
+    tolerance, the end is not (133 ± 25 ms). The evidence ratio for a positive effect is 18 (Y-a), 12
+    (Y-b, B-a) and 11 (Y-b, B-b), above 3 for every seed.
+  deviations:
+  - The mixed models are REML fits with Satterthwaite F tests written in numpy in place of R's afex;
+    they agree with statsmodels at one sample of the correctness cluster.
+  - The brms model is sampled with NUTS in numpyro (four chains of 1000 draws after 1000 of warmup,
+    as the Methods), with the random effects integrated out.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+  - The window of the Bayesian model runs from the first to the last significant run that overlaps the
+    paper's period, gaps included. Each run alone gives the same outcome.
+  - The data are used as deposited, with 50 Hz noise left in them. The notebook shows the periods with
+    the noise filtered out and with one-sample gaps bridged; neither decides the outcome.
+- claim: figs2-timefreq-confidence-no-group-difference
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:figs2-timefreq-confidence-no-group-difference
+  notes: Of 14355 points (165 frequencies, 87 times from -80 to 580 ms) none has an adjusted p under
+    0.05; the smallest is 0.13, and 0.099 with the code's trials. Before correction 9.0% are under 0.05,
+    809 of 1288 at 15 to 25 Hz and 0 to 300 ms with a larger contrast in SSD. The largest group difference
+    is 1.28 dB.
+  deviations:
+  - EEGLAB's newtimef is ported to numpy from branch eeglab2021.0 (commit eed420b), for the one call
+    the code makes.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+- claim: figs3-timefreq-correctness-no-group-difference
+  outcome: reproduced
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:figs3-timefreq-correctness-no-group-difference
+  notes: No point has an adjusted p under 0.05; the smallest is 0.9995, and 0.28 with the code's trials.
+    Before correction 2.5% are under 0.05. The largest group difference is 0.99 dB.
+  deviations:
+  - EEGLAB's newtimef is ported to numpy from branch eeglab2021.0 (commit eed420b), for the one call
+    the code makes.
+  - Confidence is rounded to two decimals before the 50% limit, a detail the claims file lacks, taken
+    from the authors' code (eeg/analysis/functions/load_data.R, conf=round(conf,2)). The notebook shows
+    the unrounded variant.
+findings:
+- kind: other
+  statement: In ds004368 the recording of S25 is stored twice, as ses-1 and ses-2. The two .fdt files
+    are identical (largest difference 0 µV over 293 trials) and so are the trial tables. No other participant
+    has a second session. An analysis that reads every file counts this patient twice.
+  about: data
+  severity: critical
+  datasets:
+  - openneuro-ds004368
+  notebook: reproduce_rouy_2023.ipynb
+  output: finding-s25-duplicate
+- kind: metadata_error
+  statement: In ds004368 the behaviour stored with the epochs of S16 belongs to other trials. The raw
+    recording in ds004367 has 266 stimulus triggers, and stored response times match it only when trial
+    n is set against raw trial n - 34 (r = 1.000, median difference 2 ms, against r = -0.18 as stored).
+    The signal of the epochs matches the raw trial with the same number (r = 0.80 to 0.84). So correctness,
+    confidence and response time are those of other trials, and the epochs are aligned to movement onsets
+    of other trials. The paper leaves S16 out for another reason.
+  severity: critical
+  datasets:
+  - openneuro-ds004368
+  notebook: reproduce_rouy_2023.ipynb
+  output: finding-s16-behaviour-offset
+- kind: metadata_error
+  statement: In ds004368 the channel labels of all 17 patients are wrong for channels 35 and 43. Channel
+    35 is labelled AFz (TP7 in S26) and carries TP8, by its correlation with the neighbouring electrodes
+    in all 17 and by the channel names of ds004367. Channel 43 is labelled TP8 and is AFz in ds004367;
+    its signal follows the frontal electrodes in 13 patients and the right temporal ones in four, perhaps
+    because it was interpolated at the wrong place. The labels of the 22 controls agree with ds004367.
+    The claims use none of these electrodes.
+  severity: critical
+  datasets:
+  - openneuro-ds004368
+  notebook: reproduce_rouy_2023.ipynb
+  output: finding-channel-labels
+- kind: data_missing
+  statement: Neither dataset holds the behaviour of trials removed during EEG cleaning (1729 of 11580
+    presented trials, up to 40% of a participant's), the mouse trajectories, or the questionnaire and
+    neuropsychological scores. The behavioural claims can be tested on kept trials only, and the two
+    claims on Table 1 cannot be tested.
+  severity: major
+  datasets:
+  - openneuro-ds004367
+  - openneuro-ds004368
+  notebook: reproduce_rouy_2023.ipynb
+  output: finding-behaviour-missing
+- kind: other
+  statement: The preprocessed epochs of ds004368 keep 50 Hz mains noise, although the Methods low-pass
+    the data at 45 Hz. At the central electrodes the power at 48 to 52 Hz exceeds that at 1 to 8 Hz
+    in seven recordings (7.1 times in S43). Sampled at 128 Hz it makes the effect of each condition
+    jump between neighbouring samples and breaks up significant periods. A low-pass filter at 42 Hz
+    removes it.
+  about: data
+  severity: minor
+  datasets:
+  - openneuro-ds004368
+  notebook: reproduce_rouy_2023.ipynb
+  output: finding-mains-noise
+- kind: metadata_insufficient
+  statement: The trial table of ds004368 (correctness, confidence, response time, movement onset, motion
+    variance, direction, click, change of mind) is stored only inside the .set files and is not described.
+    The codes of dir and click (1 left, 2 right) are found only in the authors' task script. The response
+    time counts from the stimulus trigger and the movement onset from 0.3 s later, when the dots start
+    to move, so the two cannot be compared as stored.
+  severity: minor
+  datasets:
+  - openneuro-ds004368
+  notebook: reproduce_rouy_2023.ipynb
+  output: sanity-clock
+- kind: metadata_insufficient
+  statement: The event codes of ds004367 are not explained. They are the codes described in ds004368's
+    events.json multiplied by 256, some with 128 added (3456 for code 13).
+  severity: minor
+  datasets:
+  - openneuro-ds004367
+  notebook: reproduce_rouy_2023.ipynb
+  output: finding-metadata
+- kind: metadata_error
+  statement: In ds004367 the onset column of events.tsv is rounded to whole seconds (up to 0.5 s from
+    sample / 1200), and channels.tsv names the electrode FT7 as F7 in S01 to S15 and FC7 in S16, and
+    channel 63 as "63" in most recordings. The age of S21 is 39 in ds004367 and 38 in ds004368.
+  severity: minor
+  datasets:
+  - openneuro-ds004367
+  notebook: reproduce_rouy_2023.ipynb
+  output: finding-metadata
+- kind: data_missing
+  statement: The README of both datasets states 20 participants with SSD and 22 controls. ds004367 holds
+    17 and 23, ds004368 17 and 22. Recordings of S16, S42 and S37 have 266, 216 and 298 of 300 trials.
+  severity: minor
+  datasets:
+  - openneuro-ds004367
+  - openneuro-ds004368
+  notebook: reproduce_rouy_2023.ipynb
+  output: finding-metadata
+- kind: paper_inconsistency
+  statement: The Results report a response bias towards the left in SSD (-0.32). The data show a bias
+    to the right (60.2% right clicks), and the formula of the authors' code, in which left answers are
+    positive, gives -0.32 for it. The number fits the data and the word "left" does not.
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:response-side-bias-ssd
+- kind: paper_inconsistency
+  statement: The text gives a peak at 266 ms for correctness and 102 ms for confidence. In the deposited
+    data the largest F is at 102 ms for correctness and 266 ms for confidence. The period given for
+    the confidence covariate (-47 to 133 ms) is the one found here for the first onset by group interaction,
+    for which the paper gives -39 to 289 ms. The figures in the authors' code repository mark the same
+    peaks and periods as the text, so a slip would have come before the figures were drawn. Could the
+    authors check whether these values were interchanged?
+  notebook: reproduce_rouy_2023.ipynb
+  output: sensitivity-runs
+- kind: paper_inconsistency
+  statement: The Methods give a baseline of -700 to -200 ms for all analyses, while Figure 4 shades,
+    and the code uses, -1 to -0.5 s for movement onset. The results are the same under both.
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig4-onset-effect
+- kind: code_mismatch
+  statement: The Methods exclude trials with confidence under 50%. The code keeps them in the correctness
+    analysis and in model (5). The priors of model (5) also differ (confidence normal(1, 1) and confidence
+    by group normal(-0.5, 1) in the code, 0.5 for both means in the Methods), and the printed confidence
+    by group estimate (-0.02) fits the code's version (-0.026) better than the Methods' (0.092).
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig3-confidence-no-group-interaction
+- kind: code_mismatch
+  statement: The code excludes S04 for age, where the paper gives absence of EEG data as the third reason
+    for excluding a control. S04 has EEG in both datasets.
+  notebook: reproduce_rouy_2023.ipynb
+  output: sanity
+- kind: methods_unavailable
+  statement: Questions for the authors on the significant periods. Were runs allowed to contain samples
+    that were not significant? The code plots significant samples and has no rule for gaps, and with
+    one-sample gaps bridged the onset period ends at 734 ms, near the printed 742. What made an electrode
+    "respond"? One significant sample returns the correctness electrodes, and a run over 50 ms the movement-onset
+    electrodes, with no one rule for all three lists.
+  notebook: reproduce_rouy_2023.ipynb
+  output: sensitivity-runs
+- kind: methods_unavailable
+  statement: Questions for the authors on the second onset by group interaction. At which time were
+    the group effects (0.38 and 0.34 µV) measured, and was the search for the peak limited to the cluster?
+    The code takes the largest F after 300 ms, which here is at 914 ms. This attempt assumed the cluster.
+    To which trials and window was model (5) fitted for the movement-onset results?
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:fig4-late-interaction
+- kind: methods_unavailable
+  statement: Questions for the authors on behaviour. The printed values for accuracy, motion variance,
+    confidence and movement onset are those of the trials kept after EEG cleaning, changes of mind included,
+    which the paper does not say. Is that the set used? Which priors, and which standardisation, were
+    used in the confidence-history model, whose script is not in the repository?
+  notebook: reproduce_rouy_2023.ipynb
+  output: claim:figs1-confidence-history

@@ -1,0 +1,64 @@
+# Rouy, Roger, Goueytes, Pereira, Roux & Faivre (2023) from OpenNeuro ds004367 and ds004368
+
+Tests the findings of [Rouy et al. (2023)](https://doi.org/10.1038/s41537-023-00333-4) on
+[ds004368](https://openneuro.org/datasets/ds004368/versions/1.0.2) (preprocessed EEG, with the
+behaviour of the kept trials in the file headers) and
+[ds004367](https://openneuro.org/datasets/ds004367/versions/1.0.2) (raw EEG, used for checks). Both
+are read at version 1.0.2. 14 participants with schizophrenia spectrum disorder (SSD) and 19 controls
+are analysed, as in the paper.
+
+| Claim | Outcome |
+|---|---|
+| Groups matched on age, education and premorbid IQ | Blocked: data missing |
+| SSD more depressed, higher cognitive insight | Blocked: data missing |
+| More trials with early or late onsets in SSD | Reproduced |
+| Changes of mind similar | Reproduced |
+| Accuracy matched | Reproduced |
+| Lower motion variance in SSD | Reproduced |
+| Confidence level and variability similar | Reproduced |
+| Movement onsets similar | Reproduced |
+| Response bias to the left in SSD | Not reproduced |
+| M-ratio similar | Reproduced |
+| Confidence falls with movement onset | Reproduced |
+| Weaker relation of confidence and onset in SSD | Reproduced |
+| Confidence history, no more in SSD | Reproduced |
+| Cz, C1, C2 depend on correctness | Reproduced |
+| Errors more negative after movement onset | Partially reproduced |
+| ERN-like potential not blunted in SSD | Reproduced |
+| No group effect in the correctness cluster | Reproduced |
+| Share of correct trials similar | Reproduced |
+| Eleven electrodes depend on confidence | Partially reproduced |
+| Amplitude rises with confidence | Partially reproduced |
+| Confidence effect similar in both groups | Reproduced |
+| No group effect in the confidence cluster | Reproduced (seed-sensitive) |
+| Ten electrodes depend on movement onset | Reproduced |
+| Short onsets less negative | Partially reproduced |
+| Early interaction, smaller effect in SSD | Partially reproduced |
+| Late interaction, reversed | Partially reproduced (assumption) |
+| Confidence effect beside onset | Partially reproduced |
+| Time-frequency, confidence, no group difference | Reproduced |
+| Time-frequency, correctness, no group difference | Reproduced |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
+
+The partial outcomes agree with the paper in the direction and size of the effects, and differ in
+the time of a peak or the end of a significant period. 50 Hz noise left in the preprocessed files
+breaks up these periods. The attempt record, with the reasons and the differences from the paper's
+method, is [`attempts/rouy-2023-01.yaml`](../../attempts/rouy-2023-01.yaml).
+
+Checks of the data that were made:
+
+- participants, groups and the exclusion rule, which returns the paper's 14 and 19;
+- trial numbers and response times against the raw triggers, for every recording;
+- channel labels against the signals of neighbouring electrodes, for every recording;
+- recordings stored more than once;
+- the time zero of the epochs against the stored movement onset;
+- the mixed-model code against statsmodels.
+
+Files:
+
+- `reproduce_rouy_2023.ipynb`: the analysis. It takes about 25 minutes on four CPUs, most of it
+  sampling the Bayesian models.
+- `rouy.py`: loading both datasets, the trial selection, the mixed models with Satterthwaite tests,
+  the Bayesian models, HMeta-d and the time-frequency port. Other notebooks on these datasets can
+  import it.
