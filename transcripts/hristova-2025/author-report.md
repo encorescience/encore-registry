@@ -1,69 +1,79 @@
-I've finished steps 1 to 5 and run the handover (step 6) for dandiset 001888; the entry passes `tools/entry.py all` with 0 errors. Of 34 claims, 12 are reproduced, 9 partially reproduced, 3 not reproduced and 10 blocked. I used the open-access full text and supplement (CC BY, PMC12779324), saved under `paper/`. The dandiset has no published version, so I pinned the draft as modified 2026-07-31 09:37 UTC; the notebook stops if the draft changes.
+The blind attempt on `hristova-2025` is written, checked, run from a clean environment and handed over. Of 34 claims, 18 are reproduced, 4 partially reproduced, 4 not reproduced and 8 blocked.
 
-## 1. Outcomes per claim
+It used DANDI:001888 version 0.261119.1736 and protocol pilot-21. The files are `entries/hristova-2025/`, `attempts/hristova-2025-02.yaml` and `executed/hristova-2025/handover/`. I have not verified or committed anything.
 
-| Claim | Outcome |
-|---|---|
-| fig2b-swd-hourly | reproduced (genotype p = 0.0045, hour p = 0.069) |
-| fig2c-swd-number | reproduced (p = 0.047) |
-| fig2c-swd-mean-duration | partially reproduced (only one WT rat has SWDs, p = 0.16) |
-| fig2c-swd-total-duration | reproduced (p = 0.033) |
-| disc-het-swd-minutes | partially reproduced (Het 57.8 min matches; WT 1.37 min is not under 1 min) |
-| figs5a-swd-light-dark | reproduced |
-| figs8-swd-sex | reproduced |
-| fig2d-swd-spectrum-peak | reproduced (all 15 rats checked, including the WT) |
-| fig3d-rem-hourly, fig3g-rem-total | reproduced, both at p = 0.048 |
-| fig3g-rem-bouts | reproduced (p = 0.001) |
-| fig3g-rem-bout-duration, fig3h-nrem-bouts, fig3i-wake-total, fig3i-wake-bouts | partially reproduced (right direction, not significant) |
-| fig3h-nrem-total, fig4a-rem-spectrum | reproduced (both are "no difference" claims, tested with two WT rats) |
-| fig4b-nrem-beta, fig4c-wake-power | not reproduced (effect goes the other way) |
-| fig5a-swd-state-distribution | partially reproduced (wake 94.2% matches; NREM and REM shares do not) |
-| fig5c-transition-swds | partially reproduced (13 of 14 Het, p = 0.025) |
-| figs5b-transition-percent | not reproduced (36.3% against 24.2%) |
-| fig5f-swd-wake-correlation | reproduced (R = -0.81) |
-| fig5def-no-other-correlations | partially reproduced (2 of 8 measures do correlate) |
-| fig2e-swd-delta-power, fig5a-het-more-nrem-swds | blocked, other (only one WT rat has SWDs) |
-| western blots, development, scorer validation, 4 pharmacology claims (8) | blocked, data missing |
+## 1. Outcomes
 
-The wake results depend on removing SWD epochs from wake: with the stored scores, the wake-bout differences reverse and the SWD-wake correlation disappears (R = -0.06).
+Het is *Grin2b*+/-. "424 as stored" means without my repair of that animal's event times (section 2).
 
-## 2. What I found about the dandiset
+| Claim | Outcome | Main numbers |
+|---|---|---|
+| fig2b-swd-hourly | partially reproduced | Genotype F 57.9; hour p .049 (paper .16). Reproduced with 424 as stored (p .077) |
+| fig2c-swd-number | reproduced | 715 against 31 per day, W 4.5, as in the paper |
+| fig2c-swd-mean-duration | reproduced | 4.58 against 1.38 s, p .0003 |
+| fig2c-swd-total-duration | reproduced | W 5, p .0002 |
+| disc-het-swd-minutes | reproduced | 59.95 min (paper 59.97); WT 0.79 |
+| figs5a-swd-light-dark | reproduced | Phase p .21 |
+| figs8-swd-sex | reproduced | p .57, .97, .98 |
+| fig2d-swd-spectrum-peak | reproduced | 17 of 17 animals, only 3 of them WT |
+| fig2e-swd-delta-power | not reproduced (assumed) | Delta difference -0.009, p 1.0 |
+| fig3d-rem-hourly | reproduced | F 6.77, p .016 |
+| fig3g-rem-total | reproduced | 47 against 65 min, p .016 |
+| fig3g-rem-bouts | reproduced | 40 against 67, p .0013 |
+| fig3g-rem-bout-duration | reproduced | p .035; partial with 424 as stored (p .064) |
+| fig3h-nrem-total | reproduced | p .51 |
+| fig3h-nrem-bouts | reproduced | p .030 and .0035; partial with 424 as stored |
+| fig3i-wake-total | reproduced | 821 against 926 min, p .0019 |
+| fig3i-wake-bouts | reproduced | Reverses if SWD epochs are not taken out of wake |
+| fig4a-rem-spectrum | not reproduced (assumed) | Het lower, F 50.1; no difference on the stored spectra (p .19) |
+| fig4b-nrem-beta | not reproduced (assumed) | Beta difference -0.04, p 1.0; partial on the M2 channel |
+| fig4c-wake-power | not reproduced (assumed) | p .42; reproduced on the M2 channel (F 7.08, p .009) |
+| fig5a-swd-state-distribution | partially reproduced | 95.5, 4.3, 0.20%; REM is outside tolerance (paper 0.5%) |
+| fig5a-het-more-nrem-swds | reproduced | NREM p .009 |
+| fig5c-transition-swds | partially reproduced | 14 of 15 Het, 1 of 9 WT; the exception has 2 SWDs |
+| figs5b-transition-percent | reproduced | 22.9% (paper 24.2%) |
+| fig5f-swd-wake-correlation | reproduced | R -0.75, p .001 |
+| fig5def-no-other-correlations | partially reproduced | Wake bout number and duration also correlate |
+| fig1c, fig1df, figs4, figs1, fig6b, fig6c, fig6d, fig7c | blocked | Data not in the dandiset |
 
-- **Animals:** 17 rats: 14 Grin2b+/- (Het), 2 wild type (WT), and GRIN2B-132 with no genotype and sex "U". The paper analysed 9 WT, so the dandiset holds only 2 of them. It does not say which rats the paper analysed.
-- **Missing data:** the pharmacology recordings, western blots, development measures and visual scoring are not in the dandiset. A search of the archive found no other dandiset for this paper.
-- **`sleep_states`:** the description lists code 4 for SWD epochs, but no file holds it.
-- **`swd_epoch_counts`:** it holds flags (4 or 6), not counts. The flags cover about half of the epochs that SWD events overlap, mostly the last epoch of each SWD.
-- **`seizure_totals_by_zt`:** the columns are mislabelled. Per-hour counts sit in `spike_wave_discharge`, and the day's total is in the first row of the other two count columns.
-- **Stored spectra:** the description is wrong. They hold the lab scorer's log amplitude, not the baseline-corrected power the description and Methods state.
-- **Raw EEG:**
-  - Values are unsigned 12-bit codes with offset 0, so every channel reads about +8 mV of DC.
-  - Signal loss is written as 32767, which is not documented.
-  - 21 to 73% of the 5-s epochs read per rat contain such bad samples.
-- **Archive summary:** it says 16 files, but there are 17.
-- **Paper:** its Figure 3 and Figure 5 legends contain some statistics that contradict each other.
-- **Checks that passed:**
-  - The sleep scores and SWD events line up in time with the raw EEG and EMG.
-  - The recordings are not duplicated.
-  - Every day has more sleep in its first 12 h, which fits lights-on at the window start.
+## 2. Dataset, assumptions and questions
 
-## 3. Where the protocol was unclear, wrong or missing something
+**Findings about the data**
+- **Critical:** the SWD event times of GRIN2B-424 are on another clock. They must be multiplied by 1.024, an error of 34 min by the end of a day. I applied this repair, and it decides three outcomes: Figure 2B, REM bout duration and NREM bouts.
+- **Major:**
+  - The paper says detection and scoring used a somatosensory electrode, but the files name an anterior M2 channel for the sleep scores. The lab's detector, rerun on the raw EEG, matches the stored SWDs better on that M2 channel in 4 of 5 animals.
+  - The stored spectra of seven days are on a shifted scale. These are exactly the days with over 5% of epochs without signal.
+  - The blots, development measures, visual scores and drug recordings are absent.
+- **Minor:**
+  - Some tables are incomplete.
+  - The description says animal 424 is not there yet, but it is.
+  - Noise and lost samples are not described.
 
-1. **No published version.** The protocol only covers drafts for repeat attempts. I pinned the draft and made the notebook check its modification time and file count.
-2. **"Open a file" is not enough.** I first opened only GRIN2B-132, the one file without a genotype, and took genotypes from the conversion repository as an outside input. The other 16 files do hold them. I switched the source to the files and changed the SWD-epoch choice, both before reading any claim output. A first run had executed the claim cells, though; the protocol doesn't say whether criteria may be revised after that. I recorded it in the claims file. The protocol should ask for metadata across all files.
-3. **Methods and code disagree on SWD epochs.** Following the protocol, the main analysis uses the Methods (epochs overlapped by SWD events) and the lab's flags are a variant. The protocol doesn't cover the case where the data show the code's own input is incomplete.
-4. **Small groups.** There is no rule for how small a group can be before a claim is blocked. I set a minimum of two animals per group, and called a result partial when the direction holds without p < 0.05.
-5. **"No difference" claims with little power** (2 WT) count as reproduced under the absence rule. I flagged the low power in the notes.
-6. **One claim spanning eight tests** (fig5def) doesn't fit the binary absence rule. I graded it: one or two significant tests gives partial.
-7. **A matching variant cannot rescue a claim.** For figs5b, an NREM rule I only ran as a variant gives 22.9%, within tolerance. The outcome stays not reproduced because the protocol only accepts readings listed beforehand.
-8. **Speed against fidelity to the Methods.** Following the Methods' spectra means processing raw EEG, so I used about 4.8 h per rat to stay fast. The clock check uses a contrast with shifted labels, not a decoder, on the same sampled windows. Two rats without SWDs could not be checked for SWD timing.
-9. **Undefined method choices.** The paper does not give band limits, Welch segment length, a bout definition or a transition rule. I fixed these before analysis and recorded them as deviations.
+**Assumptions:** the four spectral claims marked "assumed" use the claims file's S1_Tr_R channel and band limits, without the paper's spectral-slope step.
+
+**Questions for the paper's authors**
+1. Which EEG channel and band limits were used for the spectra?
+2. In the slope and offset step, was the line fitted to power or to log power, and in which units?
+3. Which type of sums of squares did the mixed models use?
+
+**Questions for a reader:** none.
+
+## 3. Protocol points
+
+1. **An earlier attempt's summary was left in the checkout.** I saw the file name `summaries/hristova-2025-01.md` in a listing and did not open it.
+2. **The claims file reveals earlier results.** Its opening comment gives 36.3% and 22.9% for figs5b. I followed the criterion and got 22.9%.
+3. **The claims file describes other data.** It says 17 rats with 2 WT, while the version has 24 with 9 WT, although the task says the data are unchanged. I used all 24.
+4. **Its rule on GRIN2B-132 is outdated.** It leaves the animal out for lack of a genotype, but the file says male WT. I included it and show results without it.
+5. **The figs8 criterion says the interaction model cannot be fitted.** It can now. I kept the criterion's model and show both.
+6. **The claims file calls S1_Tr_R the SWD-detection channel.** The data suggest otherwise. I used S1_Tr_R and show the M2 channel as a variant.
+7. **"One storage chunk at ZT" is ambiguous.** I took the first chunk starting at or after each time.
+8. **The ANOVA type is not fixed for unequal groups.** I used type III and show type II.
+9. **No rule says whether to repair a wrong clock before testing.** I repaired it and show the stored version everywhere it matters.
+10. **Absent recordings count as a major finding, which needs a code cell.** There is little to show for absent data, so I added a cell listing what the files hold.
 
 ## 4. Runtime and failures
 
-The notebook takes 4.6 to 4.8 minutes (278 s on the final run). Executed outputs are identical to my draft run apart from timings. The only failures were scratch-script errors during exploration, all fixed. One code bug against a written criterion (the SWD peak rule checked only the first 5-10 Hz peak) was fixed before I wrote the conclusions; it changed fig2d's outcome. Nothing is committed.
-
-Files are in the repository root:
-- `entries/001888-hristova-2025/`
-- `claims/001888/10.1111-epi.18606.yaml`
-- `attempts/001888-hristova-2025-01.yaml`
-- `executed/001888-hristova-2025/handover/` (the verifier's package)
+- The final clean run took 425 s, mostly streaming, with no errors. `check` reports 0 errors.
+- One earlier clean run failed on a quoting error in a print line, which I fixed.
+- `check` once rejected the record because the missing-data finding named no cell (point 10).
+- Work finished at 17:51 UTC.
