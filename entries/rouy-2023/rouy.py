@@ -20,7 +20,8 @@ repository the paper links; "claims" is the opening comment of claims/rouy-2023.
 - Mixed models: `reml` gives the F tests of afex::mixed(method = "S"), that is REML fits with
   Satterthwaite degrees of freedom and sum-to-zero contrasts, for random intercepts per participant or
   per participant and electrode within participant. It is written here because no R is available; the
-  notebook checks it against statsmodels.
+  notebook checks it against statsmodels and against exact values on balanced synthetic data.
+- `permuted` and `participant_tests` are checks of the step 2 models, not methods of the paper.
 - Bayesian models: brms's Gaussian model with the priors of the Methods and brms's defaults elsewhere
   (student_t(3, median, max(2.5, mad)) on the centred intercept, half student_t(3, 0, max(2.5, mad)) on
   SDs, LKJ(1) on correlations, flat on other coefficients), sampled with NUTS in numpyro. The random
@@ -113,7 +114,7 @@ def read_set(files, name):
     t["zero"] = t.rt - t.trial.map(resp - ev.latency) / SRATE      # time zero of the epoch, in seconds from the stimulus trigger
     return dict(suj=str(m["subject"]), group=str(m["group"]), trials=int(m["trials"]), pnts=int(m["pnts"]), table=t,
                 chan=[c.labels for c in m["chanlocs"]], presented=len(np.atleast_1d(m["oldevent"])),
-                early=np.atleast_1d(m["rejectedM1"]).astype(int), late=np.atleast_1d(m["rejectedmaxrt"]).astype(int),
+                early=np.atleast_1d(m["rejectedM1"]).astype(int), late=np.atleast_1d(m["rejectedmaxrt"]).astype(int),      # late: positions among the epochs left without the early trials
                 artefact=np.size(m["rejpreICA"]) + np.size(m["rejpostICA"]))
 
 
@@ -247,11 +248,15 @@ class _Reml:
         return ld + (self.N - self.p) * np.log(rss)
 
 
-def reml(X, Y, part, cell=None, chunk=2000):
-    """REML fit of each column of Y; F (1 numerator df), Satterthwaite df and p for every column of X."""
+def reml(X, Y, part, cell=None, chunk=2000, ratios=None):
+    """REML fit of each column of Y; F (1 numerator df), Satterthwaite df and p for every column of X.
+
+    ratios: variance ratios to use in place of estimating them (for the permutations of `permuted`)."""
     R = _Reml(X, Y, part, cell); T = Y.shape[1]
     g = np.zeros((2, T))
-    if not R.nested:
+    if ratios is not None:
+        g = np.array(ratios, float)
+    elif not R.nested:
         for s in range(0, T, chunk):
             idx = np.arange(s, min(T, s + chunk)); z0 = np.zeros(len(idx))
             grid = np.linspace(-14, 3, 18)
@@ -270,12 +275,16 @@ def reml(X, Y, part, cell=None, chunk=2000):
             zero = R.crit(z0, z0, idx) <= R.crit(best, z0, idx)
             g[0, idx] = np.where(zero | (best < 2e-6), 0, best)
     else:
-        x0 = np.array([.1, .1])
+        # start from the best point of a grid of SD ratios: from a fixed start the search can stop at a variance of zero
+        grid = np.r_[0, np.geomspace(.004, 4, 13)]; best = np.full(T, np.inf); x0 = np.zeros((T, 2)); every = np.arange(T)
+        for u in grid:
+            for v in grid:
+                f = R.crit(np.full(T, u ** 2), np.full(T, v ** 2), every); m = f < best; best[m] = f[m]; x0[m] = u, v
         for t in range(T):
             idx = np.array([t])
-            f = lambda q: R.crit(np.array([q[0] ** 2]), np.array([q[1] ** 2]), idx)[0]
-            o = [optimize.minimize(f, s0, method="L-BFGS-B", bounds=[(0, 10)] * 2) for s0 in (x0, [.05, .02])]
-            o = min(o, key=lambda v: v.fun); g[:, t] = o.x ** 2; x0 = np.maximum(o.x, .01)
+            o = optimize.minimize(lambda q: R.crit(np.array([q[0] ** 2]), np.array([q[1] ** 2]), idx)[0], np.maximum(x0[t], .002),
+                                  method="L-BFGS-B", bounds=[(0, 10)] * 2)
+            g[:, t] = (o.x if o.fun <= best[t] else x0[t]) ** 2
         g[g < 1e-7] = 0
     F, df, B = (np.empty((R.p, T)) for _ in range(3))
     for s in range(0, T, chunk):
@@ -394,6 +403,49 @@ def clusters(H, T, specs, workers=4):
     """Step 2 for several {name: arguments of cluster_data}, in parallel processes of one thread each."""
     with _pool(workers) as p:
         return dict(zip(specs, p.map(_cluster, [cluster_data(H, T, **s) for s in specs.values()])))
+
+
+def _permuted(a):
+    (X, Y, part, cell, t), ratios, c, seed, n = a
+    rng = np.random.default_rng(seed); Xt, pt = X[::c], part[::c]; out = []
+    rows = [np.where(pt == s)[0] for s in np.unique(pt)]
+    for _ in range(n):
+        idx = np.arange(len(pt))
+        for w in rows:
+            idx[w] = rng.permutation(w)
+        p = reml(np.repeat(Xt[idx], c, 0), Y, part, cell, ratios=ratios)["p"]
+        out.append(dict(share=(p < .05).mean(1), runs=[runs(q < .05, t) for q in bh(p, 1)]))
+    return out
+
+
+def permuted(H, T, specs, fits, seeds, n=20, workers=4):
+    """Step 2 with the trials' predictors shuffled within participant, so that no within-participant effect is left.
+
+    specs: {name: arguments of cluster_data}; fits: results of `clusters` under the same names, whose variance
+    ratios are kept; seeds: {name: list of seeds}, n shuffles each. Every electrode of a trial keeps its noise and
+    gets the same shuffled predictors. Returns {name: one list per seed of dicts: share of samples with p < 0.05
+    before correction, and the runs over 50 ms after it, per effect}."""
+    out = {}
+    for k, s in specs.items():                # one model's data in memory at a time
+        d = cluster_data(H, T, **s)
+        with _pool(workers) as p:
+            out[k] = list(p.map(_permuted, [(d, fits[k]["g"], len(s["electrodes"]), q, n) for q in seeds[k]]))
+    return out
+
+
+def participant_tests(H, T, sel, pred, electrodes, covar=None, base="base", lo=-.2):
+    """The effects of step 2 with the participant as the unit: one least-squares slope per participant and sample on
+    the mean of the electrodes (and the covariate), tested against zero, and between groups (Welch)."""
+    k = (TIME >= lo) & (TIME <= 1); t = T[sel]; A = amplitudes(H, T, sel, electrodes, base)[:, :, k].mean(1); B = []
+    for s in t.suj.unique():
+        w = (t.suj == s).values; u = t[w]
+        X = np.column_stack([np.ones(w.sum()), u[pred].astype(float)] + ([u[covar]] if covar else []))
+        B.append(np.linalg.lstsq(X, A[w], rcond=None)[0][1:])
+    B = np.array(B); g = t.groupby("suj", sort=False).ssd.first().values == 1
+    p = {1: stats.ttest_1samp(B[:, 0], 0).pvalue, 3: stats.ttest_ind(B[g, 0], B[~g, 0], equal_var=False).pvalue}
+    if covar:
+        p[4] = stats.ttest_1samp(B[:, 1], 0).pvalue
+    return dict(t=TIME[k], p=p, q={e: bh(v) for e, v in p.items()}, slopes=B, ssd=g)
 
 
 def window_mean(H, T, sel, electrodes, lo, hi, base="base", strict=False):

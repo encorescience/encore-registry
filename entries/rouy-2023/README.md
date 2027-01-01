@@ -34,7 +34,7 @@ are analysed, as in the paper.
 | Ten electrodes depend on movement onset | Reproduced |
 | Short onsets less negative | Partially reproduced |
 | Early interaction, smaller effect in SSD | Partially reproduced |
-| Late interaction, reversed | Partially reproduced (assumption) |
+| Late interaction, reversed | Partially reproduced (weak, assumption) |
 | Confidence effect beside onset | Partially reproduced |
 | Time-frequency, confidence, no group difference | Reproduced |
 | Time-frequency, correctness, no group difference | Reproduced |
@@ -43,7 +43,10 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 The partial outcomes agree with the paper in the direction and size of the effects, and differ in
 the time of a peak or the end of a significant period. 50 Hz noise left in the preprocessed files
-breaks up these periods. The attempt record, with the reasons and the differences from the paper's
+breaks up these periods. The late interaction is the weakest of them. Its direction holds inside the
+cluster and not at the time the authors' code would read it (914 ms), and its run of 55 ms is no longer
+than runs found with shuffled predictors. The paper's mixed model gives p-values that are too small on
+these recordings, which the notebook measures. The attempt record, with the reasons and the differences from the paper's
 method, is [`attempts/rouy-2023-01.yaml`](../../attempts/rouy-2023-01.yaml).
 
 Checks of the data that were made:
@@ -53,11 +56,13 @@ Checks of the data that were made:
 - channel labels against the signals of neighbouring electrodes, for every recording;
 - recordings stored more than once;
 - the time zero of the epochs against the stored movement onset;
-- the mixed-model code against statsmodels.
+- the labels of all 63 channels in both datasets;
+- the list of late trials in the file headers against the raw response times;
+- the mixed-model code against statsmodels, and against exact values on balanced synthetic data.
 
 Files:
 
-- `reproduce_rouy_2023.ipynb`: the analysis. It takes about 25 minutes on four CPUs, most of it
+- `reproduce_rouy_2023.ipynb`: the analysis. It takes about 32 minutes on four CPUs, most of it
   sampling the Bayesian models.
 - `rouy.py`: loading both datasets, the trial selection, the mixed models with Satterthwaite tests,
   the Bayesian models, HMeta-d and the time-frequency port. Other notebooks on these datasets can
