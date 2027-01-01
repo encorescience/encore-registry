@@ -38,7 +38,7 @@ four sound categories in six training blocks, 30 with an information-integration
 | In the left STG and left triangular IFG the representation increases over training in II learners and decreases in RB learners | Partially reproduced (assumption) |
 | Representations in the left STG and left IFG emerge faster (steeper slope over block pairs) in II than in RB learners | Not reproduced |
 | In II learners stronger neural representations in the left STG and left triangular IFG go with higher accuracy in the middle and late blocks | Partially reproduced (assumption) |
-| The correlation between neural representation and accuracy in II learners grows over training | Partially reproduced (assumption) |
+| The correlation between neural representation and accuracy in II learners grows over training | Reproduced (assumption) |
 | In RB learners the neural representations in the left STG and left triangular IFG are not correlated with accuracy | Not reproduced (assumption) |
 | In II learners the neural representation of perceptual category distance increases over training, like the learning curve, in a fronto-temporoparietal network | Not reproduced (assumption) |
 | In II learners no region shows a decreasing or an inverted-U pattern of neural representation | Reproduced |
@@ -46,12 +46,12 @@ four sound categories in six training blocks, 30 with an information-integration
 | In RB learners the representation peaks in the middle of training in right PreCG, right IPL/SPL, right ACC, right precuneus and right hippocampus and parahippocampus | Not reproduced |
 | In RB learners the neural representation of perceptual category distance increases over training in the SMA, right dorsal PreCG and right IPL | Not reproduced |
 
-"Assumption" marks an outcome that rests on a choice the paper leaves open. For the growth of the correlation in II learners a change to
-reproduced is proposed and waits for a third round of verification. A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
+"Assumption" marks an outcome that rests on a choice the paper leaves open. For the growth of the correlation in II learners,
+reproduced means that the direction matches: the growth is not statistically established, and in the left IFG it depends on the reading. A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The behaviour gives the paper's accuracy statistics exactly. The activation maps agree in the main. Of the
 similarity analysis, the group difference in the left precentral and parietal cortex is found, and the changes over training
-mostly do not survive the cluster correction. The deposited similarity maps use cluster extents that 23 to 80% of null datasets reach here in the
+mostly do not survive the cluster correction. The deposited similarity maps use cluster extents that 23 to 79% of null datasets reach here in the
 tests of blocks, interaction and patterns, and 99% in the test of the group effect.
 Coverage of the group mask explains a few of the missing regions; in most the effect is weak.
 A wider mask, which fills missing participants with their group's mean, is shown as a variant; counting only those with data changes no outcome.
@@ -61,6 +61,8 @@ The reasons and the differences from the paper's method are in
 Checks of the data that passed. All 420 images are present and none is deposited twice. The events files agree with the
 behaviour table, each block holds every sound once, accuracy follows from response and category, the sound parameters follow from
 the authors' generator, and the images and events share a clock. The normalized images overlap the template evenly over participants and groups.
+
+Two runs on one machine give the same numbers. A run on another processor can move late digits; between the last two runs no outcome changed.
 
 - `reproduce_feng_2021.ipynb`: the analysis, from the raw images. It takes about 20 minutes on four CPUs and up to 2 GB per process.
 - `ds003764.py`: streaming the pinned snapshot, the events, the sounds, the atlas and the template.
