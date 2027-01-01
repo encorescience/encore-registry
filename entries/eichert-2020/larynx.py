@@ -263,10 +263,15 @@ def epi_reg(ref_zyx,A,hz,sign,an,starts=None):
         if best is None or q[1]<best[1]: best=q
     return U,best[2],best[:2]
 
+SHIFTS=(-20,-10,-5,0,5,10)
 def fit_r2(Y,ev,conds,H,shift):
     """99th percentile over voxels of the variance explained by the four conditions with the onsets moved by shift seconds:
     the check that the event times and the volumes share a clock (time 0 = the 26th volume of the file)"""
     e=ev.copy(); e["onset"]=e.onset+shift; T=len(Y); n=int(round(T*TR)); e=e[(e.onset>=0)&(e.onset+e.duration<=n)]; X,_=design(e,conds,T,"gamma",False); X=H@(X-X.mean(0)); X=X-X.mean(0); y=Y[:,::7]; Q,_=np.linalg.qr(X); return float(np.percentile(((Q.T@y)**2).sum(0)/np.maximum((y**2).sum(0),1e-9),99))
+def fit_diff(Y,ev,conds,H,shift):
+    """the same check on the differences between conditions: 99th percentile of the variance explained by the four conditions
+    beyond one regressor for all blocks. Breathing and its slow vascular response repeat with every block and cannot drive it"""
+    e=ev.copy(); e["onset"]=e.onset+shift; T=len(Y); n=int(round(T*TR)); e=e[(e.onset>=0)&(e.onset+e.duration<=n)]; X,_=design(e,conds,T,"gamma",False); X=H@(X-X.mean(0)); X=X-X.mean(0); y=Y[:,::7]; a=X.sum(1,keepdims=True); a/=np.linalg.norm(a); y=y-a@(a.T@y); D=X[:,:3]-a@(a.T@X[:,:3]); Q,_=np.linalg.qr(D); return float(np.percentile(((Q.T@y)**2).sum(0)/np.maximum((y**2).sum(0),1e-9),99))
 def process_run(s,task,an,mnig,use_fmap=True,kinds=("gamma","dgamma"),verbose=False):
     t0=time.time(); lap=lambda x:verbose and print(x,round(time.time()-t0,1),rss(),flush=True)
     S=f"sub-{s:02d}"; ev=pd.read_csv(io.BytesIO(get(f"{S}/func/{S}_task-{task}_events.tsv")),sep="\t")
@@ -293,7 +298,7 @@ def process_run(s,task,an,mnig,use_fmap=True,kinds=("gamma","dgamma"),verbose=Fa
         vol[gt]=v; vol*=mz; Y[t]=(ni.gaussian_filter(vol,5/2.4/2.355,truncate=3)/np.maximum(w,.05))[mz]
     del D; lap("resample+smooth")
     Y*=1e4/Y.mean(); H=hpmat(T).astype(np.float32); mean=Y.mean(0); Y=H@Y; Y-=Y.mean(0); lap("highpass")
-    res0={"shift":{x:fit_r2(Y,ev,CON[task][0],H,x) for x in (-20,-10,-5,0,5,10)},"order":None,"sign":None}
+    res0={"shift":{x:fit_r2(Y,ev,CON[task][0],H,x) for x in SHIFTS},"shift_diff":{x:fit_diff(Y,ev,CON[task][0],H,x) for x in SHIFTS},"order":None,"sign":None}
     common=tsv(f"sub-01/func/sub-01_task-{task}_events.tsv")
     if not common.equals(ev): res0["order"]=(fit_r2(Y,ev,CON[task][0],H,0),fit_r2(Y,common,CON[task][0],H,0))
     if fm and task=="ArtVoc": res0["sign"]=(float(q[1]),float(epi_reg(ref,A,hz,+1,an,[B])[2][1]))
@@ -311,6 +316,8 @@ def process_run(s,task,an,mnig,use_fmap=True,kinds=("gamma","dgamma"),verbose=Fa
         for i in range(len(cons)):
             for k,a in enumerate((cope,var)): V[mz]=a[i]; cc[k,i]=ni.map_coordinates(V,fc.T,order=1)/np.maximum(m1,.5)
         o["mni"]=cc; o["z"]=z; res[kind]=o
+    # for the figure that shows the registration: the unwarped axial EPI slice nearest the left dorsal larynx, and the vertices in it
+    k=int(round(float(sp["L"][np.argmin(np.linalg.norm(an["surf"]["L"][4]-np.array([-42,-16,38]),axis=1)),0]))); res["slice"]=(U[:,:,k].astype(np.float32),np.vstack([q[np.abs(q[:,0]-k)<.4][:,[2,1]] for q in sp.values()]).astype(np.float32))
     res["mask"]=mz; res["surf"]=sp; lap("out"); return res
 
 # ---------- all subjects
@@ -322,7 +329,7 @@ def template():
     return m,b
 def _init(m,b,fl): _G.update(m=m,b=b); _F.update(fl)
 def _anat(s):
-    o=anat(s,_G["m"],_G["b"]); b=_G["b"].get_fdata()>0; o["corr"]=float(np.corrcoef(o["warped"][b],_G["m"].get_fdata()[b])[0,1])
+    o=anat(s,_G["m"],_G["b"]); b=_G["b"].get_fdata()>0; k=int(round(apply(np.linalg.inv(_G["b"].affine),np.array([[0,0,36.]]))[0,2])); o["slice"]=o["warped"][:,:,k].astype(np.float32); o["corr"]=float(np.corrcoef(o["warped"][b],_G["m"].get_fdata()[b])[0,1])
     for h in "LR": o["surf"][h]=tuple(np.asarray(x,np.int32 if i==1 else np.float32) for i,x in enumerate(o["surf"][h]+(pts(apply(o["M"],o["surf"][h][0]),o["inv"],[True,False]),)))   # + MNI coordinates
     del o["warped"]; return s,o
 def _run(a):
@@ -570,14 +577,18 @@ def biopac(s):
         for o in ev.onset: q=y[int(st+o*500):int(st+o*500)+15000]; q=np.r_[q,np.full(15000-len(q),np.nan)]; G.append(q-np.nanmean(q))
         out[t]=(ev.condition.tolist(),np.array(G,np.float32)[:,::10])
     return out
+SIGMAS=(1.6,1.8,2.0,2.2,2.4,2.6)
 def patches(s):
     """mean of each deposited native surface map within the deposited patch of each activation maximum (Methods, Cortical
-    Surface Features), and the value at the patch's central vertex (claims file O6)"""
+    Surface Features), and the value at the patch's central vertex (claims file O6). g<sigma> is a variant that is not in the
+    paper: the mean weighted by a Gaussian of geodesic distance (sigma in mm) and by vertex area around that vertex, which
+    is what reading a map through a smoothed maximum gives (the code reads files named _max_s.txt, whose making it lacks)"""
     S=f"sub-{s:02d}"; o=[]
     for h in "LR":
-        M={m:gii(f"derivatives/{S}/anat/{S}.{h}.{m}.native.func.gii").darrays[0].data for m in("T1vsT2","MT","R1","R2")}; M["thickness"]=gii(f"derivatives/{S}/anat/{S}.{h}.thickness.native.shape.gii").darrays[0].data; v=gii(f"derivatives/{S}/anat/{S}.{h}.midthickness.native.surf.gii").darrays[0].data
+        M={m:gii(f"derivatives/{S}/anat/{S}.{h}.{m}.native.func.gii").darrays[0].data for m in("T1vsT2","MT","R1","R2")}; M["thickness"]=gii(f"derivatives/{S}/anat/{S}.{h}.thickness.native.shape.gii").darrays[0].data; v=gii(f"derivatives/{S}/anat/{S}.{h}.midthickness.native.surf.gii"); f=v.darrays[1].data; v=v.darrays[0].data.astype(float); G=graph(v,f); ar=np.linalg.norm(np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]),axis=1)/6; ar=np.bincount(f.ravel(),np.repeat(ar,3),len(v))
         for a in gii(f"derivatives/{S}/func/{S}_peaks_{h}.func.gii").darrays:
-            k=a.data>0; c=np.argmin(np.linalg.norm(v[k]-v[k].mean(0),axis=1)); o+=[dict(s=s,h=h,roi=a.meta["Name"],map=m,value=float(x[k].mean()),centre=float(x[k][c]),nvert=int(k.sum())) for m,x in M.items()]
+            k=a.data>0; c=np.argmin(np.linalg.norm(v[k]-v[k].mean(0),axis=1)); g=geo(G,int(np.flatnonzero(k)[c]),limit=14.); q=np.flatnonzero(np.isfinite(g)); W={f"g{w}":ar[q]*np.exp(-g[q]**2/2/w**2) for w in SIGMAS}
+            o+=[dict(s=s,h=h,roi=a.meta["Name"],map=m,value=float(x[k].mean()),centre=float(x[k][c]),nvert=int(k.sum()),**{n:float((x[q]*w).sum()/w.sum()) for n,w in W.items()}) for m,x in M.items()]
     return o
 def csv_values(n):
     """an authors' value table with its subject position: rows run over ROI and hemisphere within subject, without a subject column"""
