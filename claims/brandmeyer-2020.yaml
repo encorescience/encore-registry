@@ -56,9 +56,12 @@
 #    colour bar (33.9 to 50), pre against post within each group, by permutation with FDR correction
 #    ("FDR Permutation p-value").
 # M4 Training theta (Real-Time Data Processing; Statistical Analyses; Results, paragraph 1). Channel Fz,
-#    1 s windows with 75% overlap, 256 Hz, 0.5 Hz high-pass, average reference of the 8 channels, ASR
-#    calibrated on the day's start baseline, Hamming taper, FFT, squared amplitude at 4, 5 and 6 Hz, log,
-#    then mean over the three. Averaged over each block. The 2017 script sets the band as 3.5-6.5 Hz,
+#    1 s windows with 75% overlap, 256 Hz, 0.5 Hz high-pass (minimum-phase FIR), average reference of the
+#    8 channels, ASR calibrated on the day's start baseline (variance cutoff 5, blocks of 10 samples,
+#    500 ms windows, 330 ms overlap), Hamming taper, FFT, squared amplitude at 4, 5 and 6 Hz, log
+#    (10*log10, the dB of Results, paragraph 1), then mean over the three. Averaged over each block. The
+#    online ASR state was not carried between chunks; the paper restored continuity offline by means it
+#    does not describe. The Discussion gives the feedback band as 4-7 Hz, against the Methods. The 2017 script sets the band as 3.5-6.5 Hz,
 #    applies no taper, and indexes the FFT without dropping DC, so that it takes the 3, 4 and 5 Hz bins.
 #    The Methods are followed for the main result; the script's measure is a variant.
 #
@@ -72,6 +75,8 @@
 # O3 Contrasts of Figure 7. The test behind the printed p-values is not named. (a) Contrasts of the
 #    GLM's cell means, with its error term; (b) t-tests, paired between sessions and independent between
 #    groups, on subject means. What the error bars show (SE or confidence interval) is not stated.
+#    The printed p-values do not fit (a) with one error term. The after-training group difference (about
+#    0.012) has p = .04 while the larger change of the neurofeedback group (about 0.021) has p = .07.
 # O4 SART and local-global GLMs. The factors are not listed. They are taken to be those of M1 with the
 #    task's own conditions in place of n-back level. For SART correct responses, response type (press to
 #    other digits, no press to 3). For local-global, (a) attended level and congruency, the two
@@ -88,11 +93,13 @@
 #    assumption.
 # O9 Which values the fitted line of Figure 5 uses. (a) Percent change from day 1 (legend); (b) absolute
 #    change from day 1 (axis, "in mV2"; Methods, "microvolts and percent"); each on (i) log power or
-#    (ii) linear power.
+#    (ii) linear power. The paper's theta measure is log power (M4), so (i) is the better supported.
 #
 # Planned but not reported. The Methods describe repeated-measures ANOVAs of training amplitude and
 # resting EEG, per-subject slopes compared by a one-tailed t-test, and a within-session block ANOVA.
-# The Results give none of them, so they have no claim. The legend of Figure 5A mentions dotted
+# The Results give none of them. Those on resting EEG and on blocks have no claim; the two that compare
+# the groups' training courses serve as the test of training-theta-increase-vs-sham, a finding the
+# Discussion states without a test. The legend of Figure 5A mentions dotted
 # baseline curves; the image shows only dotted regression lines.
 schema_version: 2
 paper: doi:10.3389/fnhum.2020.00246
@@ -117,8 +124,7 @@ claims:
     Readings are (a) main effects only; (b) all interactions of group, day and block. With subject nested
     in group, the error term for group is also open, (a) the residual or (b) subjects.
 - id: training-theta-session-difference
-  statement: Frontal midline theta power differed significantly between sessions, which in this
-    paragraph are the six training blocks of a day.
+  statement: Frontal midline theta power differed significantly between sessions.
   source: Results, Statistical Results on Neurofeedback Effects on Amplitudes, paragraph 1
   quote: We observed significant difference in theta between groups, and significant differences in theta
     between sessions.
@@ -126,6 +132,20 @@ claims:
     as the same paragraph defines them ("sessions (1-6) for each day (days 1-8)"); (b) the eight training
     days, the meaning of "session (1-8)" in the Methods. Reproduced when the continuous effect has p <
     0.05 under either reading. The paper gives neither direction, F nor p; the direction is reported.
+- id: training-theta-increase-vs-sham
+  statement: Frontal midline theta activity increased significantly across training sessions 1 to 8 in the
+    neurofeedback group as compared with the sham group.
+  source: Discussion, paragraph 1
+  quote: Participants in the neurofeedback group showed a significant increase in FMθ activity across
+    sessions 1–8 as compared to active controls.
+  criterion: The Results give no test of this comparison, only a correlation within each group (Figure 5A).
+    The tests are those the Methods plan (Statistical Analyses, Training Effects on Frequency
+    Amplitudes). Theta at Fz (M4) averaged over the six blocks of each day, as change from day 1 per
+    participant (O9). Readings are (a) a regression line per participant over days 1 to 8, slopes compared
+    by a one-tailed independent-samples t-test, neurofeedback above sham; (b) the group by session
+    interaction of a repeated-measures ANOVA with session (1 to 8) and group, Greenhouse-Geisser corrected
+    when sphericity is violated. Reproduced when one reading has p < 0.05 and the mean slope is positive in
+    the neurofeedback group and larger than in the sham group.
 - id: fig5a-nf-theta-rises-over-days
   statement: In the neurofeedback group, the change in frontal midline theta from the first day correlates
     with training day over the eight days (r2 = 0.49, p = 0.05).
@@ -161,8 +181,9 @@ claims:
     p: 0.36
     n: 8 daily group means (12 participants)
   criterion: A claim of absence, judged on the paper's test, the Pearson correlation of
-    fig5a-nf-theta-rises-over-days in the sham group, on percent change from day 1 (the legend's measure).
-    Reproduced when p > 0.05 and not reproduced otherwise. The r2 and the other measures of O9 are
+    fig5a-nf-theta-rises-over-days in the sham group, on percent change from day 1 (the legend's measure)
+    of log power (the paper's theta measure, M4). That the percentage is of log and not of linear power is
+    an assumption (O9). Reproduced when p > 0.05 and not reproduced otherwise. The r2 and the other measures of O9 are
     reported.
 - id: nonresponders-quarter
   statement: Three of the 12 neurofeedback participants (25%) were identified as non-responders, with
@@ -179,8 +200,8 @@ claims:
   criterion: The tolerance is zero because this is a count of participants. Which values are compared
     with which mean is open. Readings are (a) each participant's total theta power against the mean and
     SD over participants (Results); (b) each participant's daily scores against the mean and SD of the
-    daily scores of the group (Figure 5B legend). Under (a) within the group of 12 the count cannot be 3,
-    as at most one of 12 values can lie 3 SD from their own mean. Reproduced when one reading gives
+    daily scores of the group (Figure 5B legend). Under (a) the count cannot be 3, as at most one of
+    12 values, or two of the 24 of both groups, can lie 3 SD from their own mean. Reproduced when one reading gives
     exactly 3.
 - id: fig5b-responders-theta-rises
   statement: Without the three non-responders, the correlation of theta change with training day in the
@@ -229,7 +250,8 @@ claims:
     p_relation: "<"
     corrected: FDR
     n: 12 neurofeedback participants
-  criterion: The 64-channel training recordings of days 1 and 8, blocks concatenated, 256 Hz, electrodes
+  criterion: The 64-channel training recordings of days 1 and 8, blocks concatenated, filtered and cleaned
+    as online (M4, "All neurofeedback data were filtered and pre-processed online"), 256 Hz, electrodes
     with kurtosis beyond 5 SD rejected (pop_rejchan), portions with 20-40 Hz power more than 10 dB above
     the recording's mean over 4 contiguous 0.5 s windows removed (pop_rejcont), all from Neurofeedback
     Offline Data Processing. Log power spectrum at Fz per participant, day 8 against day 1 by permutation
@@ -379,8 +401,7 @@ claims:
     two levels, so 1 degree of freedom (M1).
 - id: table1-nback-correct-no-group-effect
   statement: The number of correct n-back responses shows no significant effect of group and no significant
-    interaction of group with session, condition or response type, so accuracy did not change differently
-    in the two groups.
+    interaction of group with session, condition or response type.
   source: Table 1
   inferred: Read from the rows of Table 1. No sentence states it; the Results list only the effects that
     were significant.
@@ -476,3 +497,39 @@ claims:
     The same test in theta (3.5-6.5 Hz), low alpha (9-10 Hz) and beta (12-18 Hz), the bands of the training
     analysis, is shown as a variant. The behavioural part of the sentence is covered by
     sart-no-behavioural-change and localglobal-no-behavioural-change.
+checks:
+- date: 2027-01-01
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the images of Figures 5 to 8 (PubMed Central), the Table 1 footnote (Europe
+    PMC) and the 2017 feedback script. The four p-values the checker does not find (.004, .04, .07, .03) are
+    printed in the image of Figure 7 and are recorded correctly.
+  - training-theta-increase-vs-sham. Added. The Discussion (paragraph 1) states a significant increase across
+    sessions 1 to 8 as compared to active controls, a main finding that had no claim. Its criterion uses the
+    slope t-test and the ANOVA of the Methods. The header's note on planned tests was changed to match.
+  - training-theta-session-difference, statement. It fixed "sessions" as the six blocks of a day, while the
+    criterion accepts blocks or days. The quoted sentence does not say which, so the gloss was removed.
+  - fig5a-sham-no-theta-trend, criterion, and header O9. Percent change was not said to be of log or of linear
+    power, which left the deciding test open. Log power, the theta measure of the Methods, now decides, as an
+    assumption.
+  - nonresponders-quarter, criterion. The note that reading (a) cannot give 3 covered the group of 12 only. It
+    holds for all 24 participants too.
+  - fig6-nf-spectra-pre-post, criterion. Added the online filtering and cleaning that Neurofeedback Offline
+    Data Processing says all neurofeedback data had.
+  - table1-nback-correct-no-group-effect, statement. Removed "so accuracy did not change differently in the
+    two groups", a conclusion the paper does not draw.
+  - Header M4. Added the filter type, the ASR parameters, the scale of the log (dB, Results, paragraph 1), the
+    offline repair of the ASR discontinuities, and the 4-7 Hz band the Discussion gives.
+  - Header O3. Added that the p-values printed in Figure 7 do not fit contrasts with one error term.
+  - Not settled, fig7-nback-rt-means. The test behind the p-values of Figure 7 is not named, and under O3 (a)
+    all four may be impossible to match at once.
+  - Not settled, training-theta-increase-vs-sham. The paper reports no statistic for it, and whether the
+    authors meant a direct comparison or the two correlations of Figure 5A is not clear.
+  - Not settled, nonresponders-quarter. The text (total power) and the legend of Figure 5 (daily scores) give
+    different rules, and the rule of the text cannot give three participants.
+  - Not settled, fig8-nf-gamma-increase-2back. The electrodes are read off a small map, and the epochs,
+    spectral estimate and permutation statistic are not given in the paper.
+  - Not settled, the training claims. The Data Availability Statement points to ds001787, not ds004350, and
+    no public source of the training recordings is known from the paper.
