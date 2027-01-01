@@ -1,0 +1,1475 @@
+schema_version: 3
+id: lu-2023-01
+datasets:
+  - archive: openneuro
+    id: ds002718
+    version: 1.1.0
+    doi: 10.18112/openneuro.ds002718.v1.1.0
+    relation: primary
+paper: doi:10.1016/j.isci.2023.108501
+date: '2026-12-31'
+entry: lu-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52924223231
+inputs:
+  - what: Weights of VGG-Face (Parkhi et al. 2015, the paper's reference 50), PyTorch port vgg_face_dag, SHA-256
+      f070b241e3faf17a08c78f8700d334413230bac5de7fbcfd01b3cf05ce10de1a
+    source: https://huggingface.co/KenjieDec/Time-Travel-Rephotography_vgg_face_dag at commit ce9845a20cb9eebb00ac79bd4a7cdba14e37b8c2
+  - what: The authors' own preprocessed epochs, EEGdata.zip, SHA-256 bc5bca889d9f52860bdcdc8e4f7f4d5a2a4a21c5a8a4ad53ded750cdbbad487b,
+      used as a second reading of the preprocessing and to check the recordings
+    source: https://osf.io/unhzm, file u6xwv, version 1
+  - what: The authors' code, read for method details (decoding and plotting scripts, add_border.py). Not run
+    source: https://osf.io/unhzm, files dated 2022-12-26
+  - what: NeuroRA 1.1.6.4, read for the smoothing and the cluster test that the authors' code calls. Not run
+    source: https://pypi.org/project/neurora/1.1.6.4/
+outcomes:
+  - claim: fig2a-new-immediate-faces
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-immediate-faces
+    measured:
+      - 220
+      - 1500
+      - 180
+      - 1500
+    assumed: true
+    notes: Familiar faces are decoded from 220 to 1500 ms and unfamiliar faces from 180 to 1500 ms, all within tolerance.
+      Over the five seeds the familiar onset is 200 or 220 ms and the other edges do not change. Mean accuracy over
+      200 to 1500 ms is 0.629 for familiar and 0.599 for unfamiliar faces, above 0.5 in 18 of 18 participants for
+      both. The authors' epochs, either rule for eye components and the usual cluster test agree. Partially reproduced
+      in round 1 with EEGLAB's default filter, where the familiar onset is 260 ms. Without smoothing unfamiliar
+      faces are decoded to 1240 ms only, also partially reproduced. Question for the paper's authors, which filter
+      was applied? See the findings.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. It leaves the blinks of sub-006. The authors' own epochs (OSF unhzm, EEGdata.zip), a rule based
+        on the EOG channels, either rule, and no ICA are shown as other readings.
+      - ASSUMPTION (O2). The Methods say 'band-pass filtering to retain data within the 0.1 to 30 Hz range' and
+        give no design. Assumed is a zero-phase filter that keeps nothing outside that range, applied to each run
+        before ICA. It was chosen after verification round 1 because the authors' deposited epochs match it below
+        1 Hz and do not match EEGLAB's default filter, which round 1 used. The choice was made on the signals, before
+        the claims were decoded with it, but not blind to the outcomes. Round 1 had already shown that the authors'
+        epochs give reproduced for two of the three claims whose outcome then changed (fig2a-new-immediate-faces
+        and fig2b-familiar-more-substantial). The claims file says that EEGLAB's default filter, a standard choice,
+        is followed, so this departs from it. The default filter is shown as another reading.
+      - ASSUMPTION (O3). Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-new-immediate-scrambled
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-immediate-scrambled
+    measured:
+      - 300
+      - 1400
+    notes: Scrambled faces are decoded from 300 to 1060 and from 1180 to 1400 ms. The onset is 60 ms earlier than
+      reported (tolerance 36 ms). The last offset is within tolerance of reading (a), 1500 ms in the text, and the
+      first interval ends at reading (b), about 1060 ms in Figure 2A. The outcome is the same under both, under
+      all five seeds (onset 280 or 300 ms, offset 1400 ms) and under every reading. Mean accuracy over 360 to 1500
+      ms is 0.543, above 0.5 in 16 of 18 participants.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. It leaves the blinks of sub-006. The authors' own epochs (OSF unhzm, EEGdata.zip), a rule based
+        on the EOG channels, either rule, and no ICA are shown as other readings.
+      - O2. The Methods say 'band-pass filtering to retain data within the 0.1 to 30 Hz range' and give no design.
+        Assumed is a zero-phase filter that keeps nothing outside that range, applied to each run before ICA. It
+        was chosen after verification round 1 because the authors' deposited epochs match it below 1 Hz and do not
+        match EEGLAB's default filter, which round 1 used. The choice was made on the signals, before the claims
+        were decoded with it, but not blind to the outcomes. Round 1 had already shown that the authors' epochs
+        give reproduced for two of the three claims whose outcome then changed (fig2a-new-immediate-faces and fig2b-familiar-more-substantial).
+        The claims file says that EEGLAB's default filter, a standard choice, is followed, so this departs from
+        it. The default filter is shown as another reading.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-new-immediate-familiar-over-unfamiliar
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-immediate-familiar-over-unfamiliar
+    measured:
+      - 600
+      - 1020
+    notes: Familiar is above unfamiliar from 600 to 800 and from 880 to 1020 ms. The first onset is within tolerance
+      and the last offset is 200 ms early (tolerance 122 ms). Over the five seeds the first onset is 600 to 620
+      ms and the last offset 1000 to 1040 ms. The mean difference over 620 to 1220 ms is 0.052, positive in 13 of
+      18 participants (d = 0.73). Every reading gives this outcome.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. It leaves the blinks of sub-006. The authors' own epochs (OSF unhzm, EEGdata.zip), a rule based
+        on the EOG channels, either rule, and no ICA are shown as other readings.
+      - O2. The Methods say 'band-pass filtering to retain data within the 0.1 to 30 Hz range' and give no design.
+        Assumed is a zero-phase filter that keeps nothing outside that range, applied to each run before ICA. It
+        was chosen after verification round 1 because the authors' deposited epochs match it below 1 Hz and do not
+        match EEGLAB's default filter, which round 1 used. The choice was made on the signals, before the claims
+        were decoded with it, but not blind to the outcomes. Round 1 had already shown that the authors' epochs
+        give reproduced for two of the three claims whose outcome then changed (fig2a-new-immediate-faces and fig2b-familiar-more-substantial).
+        The claims file says that EEGLAB's default filter, a standard choice, is followed, so this departs from
+        it. The default filter is shown as another reading.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-new-immediate-faces-over-scrambled
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-immediate-faces-over-scrambled
+    measured:
+      - 240
+      - 1480
+      - 220
+      - 1180
+    notes: Familiar is above scrambled from 240 to 1480 ms, as reported. Unfamiliar is above scrambled from 220
+      to 1000 ms, close to the reported 240 to 960 ms, and again from 1040 to 1180 ms, which the paper does not
+      report and rule W counts, so its offset is out of tolerance. Over the five seeds the familiar onset is 240
+      or 260 ms, the unfamiliar onset 200 to 240 ms and its offset 1160 or 1180 ms. The mean differences over the
+      reported windows are 0.090 and 0.073, positive in 18 of 18 participants. Every reading gives this outcome.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. It leaves the blinks of sub-006. The authors' own epochs (OSF unhzm, EEGdata.zip), a rule based
+        on the EOG channels, either rule, and no ICA are shown as other readings.
+      - O2. The Methods say 'band-pass filtering to retain data within the 0.1 to 30 Hz range' and give no design.
+        Assumed is a zero-phase filter that keeps nothing outside that range, applied to each run before ICA. It
+        was chosen after verification round 1 because the authors' deposited epochs match it below 1 Hz and do not
+        match EEGLAB's default filter, which round 1 used. The choice was made on the signals, before the claims
+        were decoded with it, but not blind to the outcomes. Round 1 had already shown that the authors' epochs
+        give reproduced for two of the three claims whose outcome then changed (fig2a-new-immediate-faces and fig2b-familiar-more-substantial).
+        The claims file says that EEGLAB's default filter, a standard choice, is followed, so this departs from
+        it. The default filter is shown as another reading.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-new-delayed-familiar
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-delayed-familiar
+    measured:
+      - 660
+      - 920
+    assumed: true
+    notes: Familiar faces, new against delayed, are decoded from 660 to 920 ms. The onset is the reported one and
+      the offset is 240 ms early (tolerance 116 ms); the interval reported from 1100 to 1160 ms is not found. All
+      five seeds give this outcome, with a first onset of 540 to 660 ms and a last offset of 900 or 920 ms. The
+      effect is weak. The group mean peaks at 0.550, and over 660 to 1160 ms it is 0.536, above 0.5 in 15 of 18
+      participants. The usual cluster test gives the same interval. With the default filter that test finds nothing,
+      and nothing is found with the default filter and no ICA, which would be not reproduced. In round 1, with the
+      default filter, one seed of five found nothing. Question for the paper's authors, which filter was applied?
+      See the findings.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. It leaves the blinks of sub-006. The authors' own epochs (OSF unhzm, EEGdata.zip), a rule based
+        on the EOG channels, either rule, and no ICA are shown as other readings.
+      - ASSUMPTION (O2). The Methods say 'band-pass filtering to retain data within the 0.1 to 30 Hz range' and
+        give no design. Assumed is a zero-phase filter that keeps nothing outside that range, applied to each run
+        before ICA. It was chosen after verification round 1 because the authors' deposited epochs match it below
+        1 Hz and do not match EEGLAB's default filter, which round 1 used. The choice was made on the signals, before
+        the claims were decoded with it, but not blind to the outcomes. Round 1 had already shown that the authors'
+        epochs give reproduced for two of the three claims whose outcome then changed (fig2a-new-immediate-faces
+        and fig2b-familiar-more-substantial). The claims file says that EEGLAB's default filter, a standard choice,
+        is followed, so this departs from it. The default filter is shown as another reading.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - ASSUMPTION (M4). The cluster test keeps the observed clusters fixed in every permutation, as the authors'
+        code does and as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms
+        clusters anew, is shown as another reading.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-new-delayed-none-unfamiliar-scrambled
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-delayed-none-unfamiliar-scrambled
+    notes: Neither unfamiliar nor scrambled faces have a significant cluster between new and delayed presentations
+      from 0 to 1500 ms, under any of the five seeds, readings or variants. The highest group-mean accuracy is 0.518
+      (unfamiliar, 740 ms) and 0.502 (scrambled, 1120 ms). Data with no effect (shuffled labels) give 0.489 and
+      0.476 for these two pairs, so the test against 0.5 could miss a small effect. Before the image, from -500
+      to -380 ms, unfamiliar faces do have a cluster, which the claim does not concern.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. It leaves the blinks of sub-006. The authors' own epochs (OSF unhzm, EEGdata.zip), a rule based
+        on the EOG channels, either rule, and no ICA are shown as other readings.
+      - O2. The Methods say 'band-pass filtering to retain data within the 0.1 to 30 Hz range' and give no design.
+        Assumed is a zero-phase filter that keeps nothing outside that range, applied to each run before ICA. It
+        was chosen after verification round 1 because the authors' deposited epochs match it below 1 Hz and do not
+        match EEGLAB's default filter, which round 1 used. The choice was made on the signals, before the claims
+        were decoded with it, but not blind to the outcomes. Round 1 had already shown that the authors' epochs
+        give reproduced for two of the three claims whose outcome then changed (fig2a-new-immediate-faces and fig2b-familiar-more-substantial).
+        The claims file says that EEGLAB's default filter, a standard choice, is followed, so this departs from
+        it. The default filter is shown as another reading.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-new-delayed-familiar-over-scrambled
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-new-delayed-familiar-over-scrambled
+    measured:
+      - 420
+      - 920
+    assumed: true
+    notes: Familiar is above scrambled from 420 to 920 ms, which contains the reported 580 to 800 ms and is longer
+      at both ends (tolerances 58 and 80 ms). Over the five seeds the onset is 420 to 460 ms and the last offset
+      820 to 1220 ms. The mean difference over the reported window is 0.052, positive in 16 of 18 participants.
+      The authors' epochs give 560 to 900 ms, and without smoothing 560 to 740 and 840 to 880 ms, the one combination
+      of readings that reproduces the claim. Question for the paper's authors, were eye components removed from
+      the data behind Figure 2, and if so how were they chosen?
+    deviations:
+      - ASSUMPTION (O1). The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks
+        and eye movements. Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal
+        of the components that ICLabel calls eye with a probability of at least 0.9, one or two per participant,
+        a standard automatic choice. It leaves the blinks of sub-006. The authors' own epochs (OSF unhzm, EEGdata.zip),
+        a rule based on the EOG channels, either rule, and no ICA are shown as other readings.
+      - O2. The Methods say 'band-pass filtering to retain data within the 0.1 to 30 Hz range' and give no design.
+        Assumed is a zero-phase filter that keeps nothing outside that range, applied to each run before ICA. It
+        was chosen after verification round 1 because the authors' deposited epochs match it below 1 Hz and do not
+        match EEGLAB's default filter, which round 1 used. The choice was made on the signals, before the claims
+        were decoded with it, but not blind to the outcomes. Round 1 had already shown that the authors' epochs
+        give reproduced for two of the three claims whose outcome then changed (fig2a-new-immediate-faces and fig2b-familiar-more-substantial).
+        The claims file says that EEGLAB's default filter, a standard choice, is followed, so this departs from
+        it. The default filter is shown as another reading.
+      - ASSUMPTION (O3). Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-immediate-delayed-above-chance
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-immediate-delayed-above-chance
+    measured:
+      - 280
+      - 1160
+      - 240
+      - 1000
+      - 500
+      - 900
+    assumed: true
+    seed_sensitive: true
+    notes: Familiar faces are decoded from 280 to 1160 ms and unfamiliar faces from 240 to 1000 ms, as reported.
+      Scrambled faces are decoded from 500 to 900 ms, with the reported offset and an onset 60 ms early (tolerance
+      56 ms). Over the five seeds that onset is 500 or 520 ms, and one seed gives reproduced. The authors' epochs
+      (scrambled 540 to 900 ms) and no ICA also give reproduced. With the default filter scrambled faces are decoded
+      from 520 to 600 ms only, and not at all with the usual cluster test as well. The run reviewed in round 2,
+      on another machine, had this onset at 480 ms. Question for the paper's authors, were eye components removed
+      from the data behind Figure 2, and if so how were they chosen?
+    deviations:
+      - ASSUMPTION (O1). The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks
+        and eye movements. Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal
+        of the components that ICLabel calls eye with a probability of at least 0.9, one or two per participant,
+        a standard automatic choice. It leaves the blinks of sub-006. The authors' own epochs (OSF unhzm, EEGdata.zip),
+        a rule based on the EOG channels, either rule, and no ICA are shown as other readings.
+      - O2. The Methods say 'band-pass filtering to retain data within the 0.1 to 30 Hz range' and give no design.
+        Assumed is a zero-phase filter that keeps nothing outside that range, applied to each run before ICA. It
+        was chosen after verification round 1 because the authors' deposited epochs match it below 1 Hz and do not
+        match EEGLAB's default filter, which round 1 used. The choice was made on the signals, before the claims
+        were decoded with it, but not blind to the outcomes. Round 1 had already shown that the authors' epochs
+        give reproduced for two of the three claims whose outcome then changed (fig2a-new-immediate-faces and fig2b-familiar-more-substantial).
+        The claims file says that EEGLAB's default filter, a standard choice, is followed, so this departs from
+        it. The default filter is shown as another reading.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2a-immediate-delayed-faces-over-scrambled
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2a-immediate-delayed-faces-over-scrambled
+    measured:
+      - 440
+      - 840
+      - 420
+      - 760
+    assumed: true
+    seed_sensitive: true
+    notes: Familiar is above scrambled from 440 to 840 ms and unfamiliar from 420 to 760 ms, all within tolerance.
+      Three of five seeds give this outcome (four in the run reviewed in round 2, on another machine). The other
+      two add an interval for familiar faces that ends at 1120 ms and are partially reproduced. The mean differences
+      over the reported windows are 0.101 and 0.082, positive in 17 and 16 of 18 participants. No smoothing and
+      the usual cluster test agree. On the authors' epochs, with the EOG rule and with no ICA the windows match
+      too, but familiar faces also differ around 0 ms (-60 to 40 and 60 to 120 ms on the authors' epochs). That
+      difference begins before the image, so it is not a response to it, but rule W counts its part after 0 ms and
+      the outcome is partially reproduced. Partially reproduced in round 1 with the default filter, where the differences
+      last to 1160 and 1200 ms (980 and 1200 ms with the usual cluster test). Question for the paper's authors,
+      which filter was applied? See the findings.
+    deviations:
+      - ASSUMPTION (O1). The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks
+        and eye movements. Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal
+        of the components that ICLabel calls eye with a probability of at least 0.9, one or two per participant,
+        a standard automatic choice. It leaves the blinks of sub-006. The authors' own epochs (OSF unhzm, EEGdata.zip),
+        a rule based on the EOG channels, either rule, and no ICA are shown as other readings.
+      - ASSUMPTION (O2). The Methods say 'band-pass filtering to retain data within the 0.1 to 30 Hz range' and
+        give no design. Assumed is a zero-phase filter that keeps nothing outside that range, applied to each run
+        before ICA. It was chosen after verification round 1 because the authors' deposited epochs match it below
+        1 Hz and do not match EEGLAB's default filter, which round 1 used. The choice was made on the signals, before
+        the claims were decoded with it, but not blind to the outcomes. Round 1 had already shown that the authors'
+        epochs give reproduced for two of the three claims whose outcome then changed (fig2a-new-immediate-faces
+        and fig2b-familiar-more-substantial). The claims file says that EEGLAB's default filter, a standard choice,
+        is followed, so this departs from it. The default filter is shown as another reading.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2b-new-immediate-most-pronounced
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2b-new-immediate-most-pronounced
+    notes: Under both readings New vs. Immediate is the largest pair for all three face types. (a) Significant cells
+      of 5625, New vs. Immediate, New vs. Delayed, Immediate vs. Delayed, are 2606, 209, 901 for familiar, 2182,
+      0, 672 for unfamiliar and 932, 0, 317 for scrambled faces. (b) Mean accuracies are 0.543, 0.500, 0.510; 0.532,
+      0.501, 0.514; 0.507, 0.491, 0.497. All five seeds and every reading agree.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. It leaves the blinks of sub-006. The authors' own epochs (OSF unhzm, EEGdata.zip), a rule based
+        on the EOG channels, either rule, and no ICA are shown as other readings.
+      - O2. The Methods say 'band-pass filtering to retain data within the 0.1 to 30 Hz range' and give no design.
+        Assumed is a zero-phase filter that keeps nothing outside that range, applied to each run before ICA. It
+        was chosen after verification round 1 because the authors' deposited epochs match it below 1 Hz and do not
+        match EEGLAB's default filter, which round 1 used. The choice was made on the signals, before the claims
+        were decoded with it, but not blind to the outcomes. Round 1 had already shown that the authors' epochs
+        give reproduced for two of the three claims whose outcome then changed (fig2a-new-immediate-faces and fig2b-familiar-more-substantial).
+        The claims file says that EEGLAB's default filter, a standard choice, is followed, so this departs from
+        it. The default filter is shown as another reading.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2b-new-delayed-minimal
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2b-new-delayed-minimal
+    assumed: true
+    notes: New vs. Delayed has the fewest significant cells for all three face types, 209 of 5625 (3.7%) for familiar
+      and none for unfamiliar and scrambled faces. Over the five seeds the familiar count is 146 to 237, and with
+      the authors' epochs 311. Every reading agrees except the default filter with the usual cluster test, where
+      scrambled faces have no cell for Immediate vs. Delayed either, a tie that gives partially reproduced.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. It leaves the blinks of sub-006. The authors' own epochs (OSF unhzm, EEGdata.zip), a rule based
+        on the EOG channels, either rule, and no ICA are shown as other readings.
+      - ASSUMPTION (O2). The Methods say 'band-pass filtering to retain data within the 0.1 to 30 Hz range' and
+        give no design. Assumed is a zero-phase filter that keeps nothing outside that range, applied to each run
+        before ICA. It was chosen after verification round 1 because the authors' deposited epochs match it below
+        1 Hz and do not match EEGLAB's default filter, which round 1 used. The choice was made on the signals, before
+        the claims were decoded with it, but not blind to the outcomes. Round 1 had already shown that the authors'
+        epochs give reproduced for two of the three claims whose outcome then changed (fig2a-new-immediate-faces
+        and fig2b-familiar-more-substantial). The claims file says that EEGLAB's default filter, a standard choice,
+        is followed, so this departs from it. The default filter is shown as another reading.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - ASSUMPTION (M4). The cluster test keeps the observed clusters fixed in every permutation, as the authors'
+        code does and as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms
+        clusters anew, is shown as another reading.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: fig2b-familiar-more-substantial
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:fig2b-familiar-more-substantial
+    assumed: true
+    notes: By significant cells, reading (a), familiar is the largest face type for all three presentation pairs,
+      2606 against 2182 and 932, 209 against 0 and 0, and 901 against 672 and 317. By mean accuracy, reading (b),
+      it leads only for New vs. Immediate (in two pairs under three of the five seeds). All five seeds, the authors'
+      epochs and the usual cluster test give this outcome. Partially reproduced in round 1 with the default filter,
+      where unfamiliar has more cells for Immediate vs. Delayed (1634 against 1202). Familiar has the highest mean
+      in 6 to 11 of 18 single participants. Question for the paper's authors, which filter was applied? See the
+      findings.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. It leaves the blinks of sub-006. The authors' own epochs (OSF unhzm, EEGdata.zip), a rule based
+        on the EOG channels, either rule, and no ICA are shown as other readings.
+      - ASSUMPTION (O2). The Methods say 'band-pass filtering to retain data within the 0.1 to 30 Hz range' and
+        give no design. Assumed is a zero-phase filter that keeps nothing outside that range, applied to each run
+        before ICA. It was chosen after verification round 1 because the authors' deposited epochs match it below
+        1 Hz and do not match EEGLAB's default filter, which round 1 used. The choice was made on the signals, before
+        the claims were decoded with it, but not blind to the outcomes. Round 1 had already shown that the authors'
+        epochs give reproduced for two of the three claims whose outcome then changed (fig2a-new-immediate-faces
+        and fig2b-familiar-more-substantial). The claims file says that EEGLAB's default filter, a standard choice,
+        is followed, so this departs from it. The default filter is shown as another reading.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: suppression-diminishes-with-delay
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: claim:suppression-diminishes-with-delay
+    notes: Significant bins of 75, New vs. Delayed against New vs. Immediate, are 13 against 64 for familiar, 0
+      against 66 for unfamiliar and 0 against 49 for scrambled faces. Group-mean accuracies are 0.517 against 0.614,
+      0.507 against 0.589 and 0.490 against 0.536. Over the five seeds the first count is 12 to 18. Every reading
+      agrees. The test compares pooled conditions, as the paper does, and not each image with its own first presentation.
+    deviations:
+      - O1. The Methods (Data and experimental information) say only that ICA in EEGLAB removed blinks and eye movements.
+        Assumed here are extended Infomax (fitted by Picard on every fourth sample) and removal of the components
+        that ICLabel calls eye with a probability of at least 0.9, one or two per participant, a standard automatic
+        choice. It leaves the blinks of sub-006. The authors' own epochs (OSF unhzm, EEGdata.zip), a rule based
+        on the EOG channels, either rule, and no ICA are shown as other readings.
+      - O2. The Methods say 'band-pass filtering to retain data within the 0.1 to 30 Hz range' and give no design.
+        Assumed is a zero-phase filter that keeps nothing outside that range, applied to each run before ICA. It
+        was chosen after verification round 1 because the authors' deposited epochs match it below 1 Hz and do not
+        match EEGLAB's default filter, which round 1 used. The choice was made on the signals, before the claims
+        were decoded with it, but not blind to the outcomes. Round 1 had already shown that the authors' epochs
+        give reproduced for two of the three claims whose outcome then changed (fig2a-new-immediate-faces and fig2b-familiar-more-substantial).
+        The claims file says that EEGLAB's default filter, a standard choice, is followed, so this departs from
+        it. The default filter is shown as another reading.
+      - O3. Accuracies are smoothed over 5 x 5 bins, the default the authors' code leaves on (eeg/decoding.py);
+        the text does not mention it. Unsmoothed accuracies are shown as the other reading.
+      - O4. p < 0.01 is taken as the threshold per time point with 0.05 for clusters, as in the authors' plotting
+        scripts; 0.01 for clusters as well gives the same intervals.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V2 (SVM tolerance 1e-4) and V3 (1000 permutations) are shown as variants of the code.
+      - Each pair of conditions is decoded once, with the seed of the first claim that uses it, and shared by later
+        claims. Permutation tests have the claim's own seed.
+  - claim: layer2-pca-307
+    outcome: not_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:layer2-pca-307
+    measured: 214
+    assumed: true
+    notes: 214 components hold over 95% of the variance of VGG-Face layer 2, against 307. Other image preparations
+      give 200 (short side 256, central crop), 221 (nearest neighbour), 152 (0 to 255, no mean removed), 215 (ImageNet
+      normalisation), 199 (with the coloured border of the authors' script) and 215 (before the ReLU). If each node
+      is first divided by its standard deviation, which the Methods do not mention, the adopted input gives 286,
+      within tolerance, and the other inputs 266 to 311. The first 307 components hold 97.8 to 98.9% of the variance.
+      The images are those of the dataset, identical to those in the authors' deposit, so the difference comes from
+      the weights, the image preparation or the PCA. Question for the paper's authors, which port of VGG-Face was
+      used, how were the images resized and normalised, and were the nodes standardised before the PCA?
+    deviations:
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O7). Nodes are not standardised before the PCA, as the text does not mention it. Standardised
+        nodes are shown as another reading and bring the count within tolerance.
+      - The images are read from the dataset, which holds them, and not from OSF unhzm as the claims file says.
+  - claim: fig4a-fatigue-layer16
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4a-fatigue-layer16
+    measured:
+      - 120
+      - 460
+    assumed: true
+    notes: Significant from 120 to 460 ms (reported 200 to 1320 ms), the same under all five seeds. The mean over
+      the reported window is 0.029, above zero in 10 of 18 participants. Every reading that is defined gives this
+      outcome, with onsets of 100 to 140 ms and offsets of 440 to 660 ms. The shorter duration does not come from
+      the EEG preprocessing, since the authors' epochs give 120 to 480 ms. Questions for the paper's authors are
+      in the findings (weights, image preparation, standardisation, untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is filtered, cleaned and decoded as for the Figure 2 claims (a filter that keeps only
+        0.1 to 30 Hz and ICA with automatic selection of eye components, both assumptions; accuracies smoothed as
+        in the authors' code). The filter departs from EEGLAB's default, which the claims file calls a standard
+        choice, for the reasons given with the Figure 2 claims. The authors' own epochs, the default filter with
+        and without ICA, and unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on, which is unusual. Figure S2B shows grain over the RDMs of layers 14 and
+        16 only, which dropout produces here and evaluation mode does not; layer 14 is grainier here than in the
+        figure. PyTorch's plain layer initialisation and no dropout are shown as other readings. With both, one
+        component holds over 95% of the variance at layer 16, and at layer 14 for the Fatigue model, and the similarity
+        there is undefined.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05). Figure S3A does not decide between the
+        two. The reading by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run. Nodes are not standardised before the PCA, as the text does not mention
+        it. Standardised nodes are shown as another reading; they bring layer 2 within tolerance of 307 components
+        and give the Sharpening RDMs blocks that Figures S3B and S3D do not have.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU (Equation 1). Layer 16 is ranked by absolute value,
+        because only then do the Sharpening RDMs of layer 16 lack blocks for immediate repeats, as in Figures S3B
+        and S3D. Signed ranking is shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4a-fatigue-layer14
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4a-fatigue-layer14
+    measured:
+      - 120
+      - 460
+    assumed: true
+    notes: Significant from 120 to 460 ms (reported 160 to 1000 ms). Over the five seeds the offset is 440 or 460
+      ms. The mean over the reported window is 0.039, above zero in 12 of 18 participants. Every reading that is
+      defined gives this outcome. Questions for the paper's authors are in the findings (weights, image preparation,
+      standardisation, untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is filtered, cleaned and decoded as for the Figure 2 claims (a filter that keeps only
+        0.1 to 30 Hz and ICA with automatic selection of eye components, both assumptions; accuracies smoothed as
+        in the authors' code). The filter departs from EEGLAB's default, which the claims file calls a standard
+        choice, for the reasons given with the Figure 2 claims. The authors' own epochs, the default filter with
+        and without ICA, and unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on, which is unusual. Figure S2B shows grain over the RDMs of layers 14 and
+        16 only, which dropout produces here and evaluation mode does not; layer 14 is grainier here than in the
+        figure. PyTorch's plain layer initialisation and no dropout are shown as other readings. With both, one
+        component holds over 95% of the variance at layer 16, and at layer 14 for the Fatigue model, and the similarity
+        there is undefined.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05). Figure S3A does not decide between the
+        two. The reading by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run. Nodes are not standardised before the PCA, as the text does not mention
+        it. Standardised nodes are shown as another reading; they bring layer 2 within tolerance of 307 components
+        and give the Sharpening RDMs blocks that Figures S3B and S3D do not have.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU, as Equation 1 orders activations down to zero.
+        Before the ReLU is shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4a-fatigue-early-layers
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4a-fatigue-early-layers
+    measured:
+      - 400
+      - 1100
+      - 120
+      - 1500
+    assumed: true
+    seed_sensitive: true
+    notes: Layer 2 is significant from 400 to 1100 ms, layer 4 from 120 to 440 and 1400 to 1500 ms. Only the first
+      onset of layer 4 is within tolerance. The effect is small (group mean at most 0.031 and 0.041) and depends
+      on the untrained network drawn. Three of the five seeds find nothing at layer 2 and give not reproduced. Coefficient
+      0.9 (O5 b), alone or with all nodes, standardised nodes, and activations before the ReLU give not reproduced
+      as well. This is the weakest outcome of Figure 4. Questions for the paper's authors are in the findings (weights,
+      image preparation, standardisation, untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is filtered, cleaned and decoded as for the Figure 2 claims (a filter that keeps only
+        0.1 to 30 Hz and ICA with automatic selection of eye components, both assumptions; accuracies smoothed as
+        in the authors' code). The filter departs from EEGLAB's default, which the claims file calls a standard
+        choice, for the reasons given with the Figure 2 claims. The authors' own epochs, the default filter with
+        and without ICA, and unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on, which is unusual. Figure S2B shows grain over the RDMs of layers 14 and
+        16 only, which dropout produces here and evaluation mode does not; layer 14 is grainier here than in the
+        figure. PyTorch's plain layer initialisation and no dropout are shown as other readings. With both, one
+        component holds over 95% of the variance at layer 16, and at layer 14 for the Fatigue model, and the similarity
+        there is undefined.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05). Figure S3A does not decide between the
+        two. The reading by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run. Nodes are not standardised before the PCA, as the text does not mention
+        it. Standardised nodes are shown as another reading; they bring layer 2 within tolerance of 307 components
+        and give the Sharpening RDMs blocks that Figures S3B and S3D do not have.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU, as Equation 1 orders activations down to zero.
+        Before the ReLU is shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4a-fatigue-layers-10-12
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4a-fatigue-layers-10-12
+    assumed: true
+    notes: Layers 10 and 12 are both significant from 120 to 460 ms. Of the four windows, only the early one of
+      layer 12 (260 to 560 ms) is overlapped. The early window of layer 10 (480 to 560 ms) and both late windows
+      (1380 to 1500 ms) are not, and in the late window the mean is -0.079 and -0.096. No single value answers to
+      the late windows, so none is given under measured. Every seed and every reading gives this outcome. Questions
+      for the paper's authors are in the findings (weights, image preparation, standardisation, untrained network,
+      ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is filtered, cleaned and decoded as for the Figure 2 claims (a filter that keeps only
+        0.1 to 30 Hz and ICA with automatic selection of eye components, both assumptions; accuracies smoothed as
+        in the authors' code). The filter departs from EEGLAB's default, which the claims file calls a standard
+        choice, for the reasons given with the Figure 2 claims. The authors' own epochs, the default filter with
+        and without ICA, and unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on, which is unusual. Figure S2B shows grain over the RDMs of layers 14 and
+        16 only, which dropout produces here and evaluation mode does not; layer 14 is grainier here than in the
+        figure. PyTorch's plain layer initialisation and no dropout are shown as other readings. With both, one
+        component holds over 95% of the variance at layer 16, and at layer 14 for the Fatigue model, and the similarity
+        there is undefined.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05). Figure S3A does not decide between the
+        two. The reading by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run. Nodes are not standardised before the PCA, as the text does not mention
+        it. Standardised nodes are shown as another reading; they bring layer 2 within tolerance of 307 components
+        and give the Sharpening RDMs blocks that Figures S3B and S3D do not have.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU, as Equation 1 orders activations down to zero.
+        Before the ReLU is shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4a-fatigue-none-layers-6-8
+    outcome: not_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4a-fatigue-none-layers-6-8
+    assumed: true
+    notes: Layer 6 is significant from 100 to 460 ms and layer 8 from 120 to 460 ms, with largest mean valid similarities
+      of 0.137 (280 ms) and 0.331 (180 ms). All five seeds and every reading find a significant cluster in both
+      layers, and so does the usual cluster test. Questions for the paper's authors are in the findings (weights,
+      image preparation, standardisation, untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is filtered, cleaned and decoded as for the Figure 2 claims (a filter that keeps only
+        0.1 to 30 Hz and ICA with automatic selection of eye components, both assumptions; accuracies smoothed as
+        in the authors' code). The filter departs from EEGLAB's default, which the claims file calls a standard
+        choice, for the reasons given with the Figure 2 claims. The authors' own epochs, the default filter with
+        and without ICA, and unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on, which is unusual. Figure S2B shows grain over the RDMs of layers 14 and
+        16 only, which dropout produces here and evaluation mode does not; layer 14 is grainier here than in the
+        figure. PyTorch's plain layer initialisation and no dropout are shown as other readings. With both, one
+        component holds over 95% of the variance at layer 16, and at layer 14 for the Fatigue model, and the similarity
+        there is undefined.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05). Figure S3A does not decide between the
+        two. The reading by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run. Nodes are not standardised before the PCA, as the text does not mention
+        it. Standardised nodes are shown as another reading; they bring layer 2 within tolerance of 307 components
+        and give the Sharpening RDMs blocks that Figures S3B and S3D do not have.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU, as Equation 1 orders activations down to zero.
+        Before the ReLU is shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4a-sharpening-almost-none
+    outcome: not_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4a-sharpening-almost-none
+    measured:
+      - 140
+      - 280
+    assumed: true
+    notes: Part (i) fails. Layers 10 and 12 are significant from 140 to 280 ms, layer 14 from 140 to 300 ms, and
+      layer 16, ranked by signed value as the criterion fixes, from 100 to 580 ms (by absolute value 140 to 360
+      ms). Part (ii) fails too. Layer 8 is significant from 140 to 280 ms, in two seeds of five, and at 640 to 680
+      ms its mean is -0.268. All five seeds and every reading that is defined give this outcome. With the usual
+      cluster test the intervals of layers 8 to 14 are gone and that of layer 16 stays under either ranking, so
+      part (i) then fails on layer 16 alone. Questions for the paper's authors are in the findings (weights, image
+      preparation, standardisation, untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is filtered, cleaned and decoded as for the Figure 2 claims (a filter that keeps only
+        0.1 to 30 Hz and ICA with automatic selection of eye components, both assumptions; accuracies smoothed as
+        in the authors' code). The filter departs from EEGLAB's default, which the claims file calls a standard
+        choice, for the reasons given with the Figure 2 claims. The authors' own epochs, the default filter with
+        and without ICA, and unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on, which is unusual. Figure S2B shows grain over the RDMs of layers 14 and
+        16 only, which dropout produces here and evaluation mode does not; layer 14 is grainier here than in the
+        figure. PyTorch's plain layer initialisation and no dropout are shown as other readings. With both, one
+        component holds over 95% of the variance at layer 16, and at layer 14 for the Fatigue model, and the similarity
+        there is undefined.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run. Nodes are not standardised before the PCA, as the text does not mention
+        it. Standardised nodes are shown as another reading; they bring layer 2 within tolerance of 307 components
+        and give the Sharpening RDMs blocks that Figures S3B and S3D do not have.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU (Equation 1). For layer 16 the signed ranking fixed
+        by the criterion decides the outcome. Absolute ranking is adopted for the other claims, because only then
+        do the Sharpening RDMs of layer 16 lack blocks for immediate repeats, as in Figures S3B and S3D. Both are
+        shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4b-fatigue-layer16-extensive
+    outcome: partially_reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4b-fatigue-layer16-extensive
+    assumed: true
+    notes: About 1580 of 5625 cells are significant (28%), with a peak group mean of 0.388. The diagonal is significant
+      from 120 to 460 ms, 8 of the 35 bins from 300 to 1000 ms. The rest of the effect lies off the diagonal, between
+      early and later times. Over the five seeds there are 1475 to 1711 cells and always 8 bins. Plain initialisation
+      comes nearest to the paper, with 2330 cells and 18 bins. Every reading that is defined gives this outcome.
+      Questions for the paper's authors are in the findings (weights, image preparation, standardisation, untrained
+      network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is filtered, cleaned and decoded as for the Figure 2 claims (a filter that keeps only
+        0.1 to 30 Hz and ICA with automatic selection of eye components, both assumptions; accuracies smoothed as
+        in the authors' code). The filter departs from EEGLAB's default, which the claims file calls a standard
+        choice, for the reasons given with the Figure 2 claims. The authors' own epochs, the default filter with
+        and without ICA, and unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on, which is unusual. Figure S2B shows grain over the RDMs of layers 14 and
+        16 only, which dropout produces here and evaluation mode does not; layer 14 is grainier here than in the
+        figure. PyTorch's plain layer initialisation and no dropout are shown as other readings. With both, one
+        component holds over 95% of the variance at layer 16, and at layer 14 for the Fatigue model, and the similarity
+        there is undefined.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05). Figure S3A does not decide between the
+        two. The reading by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run. Nodes are not standardised before the PCA, as the text does not mention
+        it. Standardised nodes are shown as another reading; they bring layer 2 within tolerance of 307 components
+        and give the Sharpening RDMs blocks that Figures S3B and S3D do not have.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU (Equation 1). Layer 16 is ranked by absolute value,
+        because only then do the Sharpening RDMs of layer 16 lack blocks for immediate repeats, as in Figures S3B
+        and S3D. Signed ranking is shown.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations) was not run for the matrices of Figure 4B. V3 (1000 permutations) is shown.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fig4b-sharpening-layer16-weak
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4b-sharpening-layer16-weak
+    assumed: true
+    notes: Sharpening has about 270 significant cells against 1580 for Fatigue and a peak of 0.098 against 0.388.
+      Its cells form one connected cluster (training times 80 to 620 ms, test times 100 to 1000 ms), not several
+      small ones as in the paper's figure, and the usual cluster test does not find it. Over the five seeds it has
+      111 to 532 cells, in one to seven clusters, against 1475 to 1711, and peaks of 0.078 to 0.254 against 0.360
+      to 0.388. With signed ranking it has more cells (2123 against 1233) and a lower peak, which gives partially
+      reproduced. Every other reading that is defined gives this outcome. The criterion asks only that Sharpening
+      be below Fatigue. Whether it is weak depends on the untrained network as well. Without dropout it has about
+      1080 cells against 1480 and a peak of 0.33 against 0.39, and with plain initialisation about 1580 against
+      2330 and 0.49 against 0.50, so it is then not weak. Questions for the paper's authors are in the findings
+      (weights, image preparation, standardisation, untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is filtered, cleaned and decoded as for the Figure 2 claims (a filter that keeps only
+        0.1 to 30 Hz and ICA with automatic selection of eye components, both assumptions; accuracies smoothed as
+        in the authors' code). The filter departs from EEGLAB's default, which the claims file calls a standard
+        choice, for the reasons given with the Figure 2 claims. The authors' own epochs, the default filter with
+        and without ICA, and unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on, which is unusual. Figure S2B shows grain over the RDMs of layers 14 and
+        16 only, which dropout produces here and evaluation mode does not; layer 14 is grainier here than in the
+        figure. PyTorch's plain layer initialisation and no dropout are shown as other readings. With both, one
+        component holds over 95% of the variance at layer 16, and at layer 14 for the Fatigue model, and the similarity
+        there is undefined.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05). Figure S3A does not decide between the
+        two. The reading by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run. Nodes are not standardised before the PCA, as the text does not mention
+        it. Standardised nodes are shown as another reading; they bring layer 2 within tolerance of 307 components
+        and give the Sharpening RDMs blocks that Figures S3B and S3D do not have.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU (Equation 1). Layer 16 is ranked by absolute value,
+        because only then do the Sharpening RDMs of layer 16 lack blocks for immediate repeats, as in Figures S3B
+        and S3D. Signed ranking is shown.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations) was not run for the matrices of Figure 4B. V3 (1000 permutations) is shown.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+  - claim: fatigue-over-sharpening
+    outcome: reproduced
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fatigue-over-sharpening
+    assumed: true
+    notes: Fatigue has a significant cluster in 8 layers and 159 significant bins, Sharpening in 5 layers and 40
+      bins. Over the five seeds these are 6 to 8 layers and 98 to 159 bins against 4 or 5 layers and 32 to 40 bins.
+      The usual cluster test gives 8 layers and 154 bins against 1 and 11. The direct comparison of the authors'
+      code finds Fatigue higher in some interval at every layer and Sharpening at none. Activations before the ReLU
+      give 7 layers and 98 bins against 8 and 120, not reproduced; every other reading that is defined gives this
+      outcome. The outcome holds on the counts the criterion asks for and not for the pattern of Figure 4A. Of Fatigue's
+      159 bins, 124 lie before 500 ms, layers 6 and 8 are among them, and from 600 to 860 ms its mean similarity
+      is negative at layers 4 to 16. Questions for the paper's authors are in the findings (weights, image preparation,
+      standardisation, untrained network, ranking at layer 16).
+    deviations:
+      - O1 to O3. The EEG is filtered, cleaned and decoded as for the Figure 2 claims (a filter that keeps only
+        0.1 to 30 Hz and ICA with automatic selection of eye components, both assumptions; accuracies smoothed as
+        in the authors' code). The filter departs from EEGLAB's default, which the claims file calls a standard
+        choice, for the reasons given with the Figure 2 claims. The authors' own epochs, the default filter with
+        and without ICA, and unsmoothed accuracies are shown as other readings.
+      - ASSUMPTION (O9). The paper names neither the port of VGG-Face nor how the images were prepared. Assumed
+        are the PyTorch port vgg_face_dag with its own preprocessing (images stretched to 224 x 224, its mean colour
+        removed). It gives 214 components at layer 2 where the paper has 307, so the paper's input was probably
+        different.
+      - ASSUMPTION (O9). The untrained network has the usual VGG-16 initialisation (weights drawn as in torchvision,
+        zero biases) and dropout left on, which is unusual. Figure S2B shows grain over the RDMs of layers 14 and
+        16 only, which dropout produces here and evaluation mode does not; layer 14 is grainier here than in the
+        figure. PyTorch's plain layer initialisation and no dropout are shown as other readings. With both, one
+        component holds over 95% of the variance at layer 16, and at layer 14 for the Fatigue model, and the similarity
+        there is undefined.
+      - ASSUMPTION (O5). Equation 1 and Modified DCNN RDMs give alpha and beta opposite meanings. The meanings in
+        the sentences are followed (90% of nodes, coefficient 0.5 or 0.05). Figure S3A does not decide between the
+        two. The reading by symbol is shown.
+      - ASSUMPTION (O6, O7). n counts the nodes with nonzero activation (Modified DCNN RDMs; Figure 1E), and PCA
+        is fitted on the 1350 vectors ('we input these vectors into PCA'). All nodes, and PCA fitted on the 450
+        originals, are shown. PCA fitted per presentation condition gives vectors of different lengths that cannot
+        be correlated, so it was not run. Nodes are not standardised before the PCA, as the text does not mention
+        it. Standardised nodes are shown as another reading; they bring layer 2 within tolerance of 307 components
+        and give the Sharpening RDMs blocks that Figures S3B and S3D do not have.
+      - ASSUMPTION (O8). Layers 2 to 14 are taken after the ReLU (Equation 1). Layer 16 is ranked by absolute value,
+        because only then do the Sharpening RDMs of layer 16 lack blocks for immediate repeats, as in Figures S3B
+        and S3D. Signed ranking is shown.
+      - O10. Similarities are not smoothed, as the text mentions no smoothing. Smoothed ones are shown.
+      - M4. The cluster test keeps the observed clusters fixed in every permutation, as the authors' code does and
+        as M4 of the claims file fixes. The Methods do not say so, and the usual test, which forms clusters anew,
+        is shown as another reading.
+      - V1 (10 iterations), V3 (1000 permutations) and V4 (the t-test per bin of the deposited scripts) are shown
+        as variants. V2 was run for Figure 2 only.
+      - The 27 pairs across face types, the untrained network and its dropout take their seeds from fig4a-fatigue-layer16,
+        the other pairs from the Figure 2 claims. Seeds 2 to 5 redraw the decoding, the untrained network and the
+        permutations together.
+findings:
+  - kind: data_missing
+    severity: minor
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: finding-no-participants-table
+    versions:
+      - 1.1.0
+    statement: Snapshot 1.1.0 has no participants.tsv or participants.json. Snapshots 1.0.0 to 1.0.5 have both,
+      with the age and gender of the participants, so these must be taken from an older snapshot.
+  - kind: metadata_insufficient
+    severity: minor
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: finding-events-dictionary
+    statement: task-FaceRecognition_events.json does not match the events tables. It describes a column `value`,
+      which the tables call `trial_value`, gives the unit of onset as milliseconds where the values are seconds,
+      and does not describe duration, sample or response_time, which hold no value in any participant.
+  - kind: metadata_error
+    severity: minor
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: finding-readme-locations
+    versions:
+      - 1.1.0
+    statement: The README warns that the channel locations in the .set files of subjects 8 and 14 are wrong and
+      rotated by 90 degrees, and tells users to take those of electrodes.tsv. In 1.1.0 the two agree within 0.005
+      cm for both, so the warning does not apply. It was added in this snapshot, which also corrected electrodes.tsv.
+  - kind: metadata_error
+    severity: major
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: finding-readme-locations
+    versions:
+      - 1.0.2
+      - 1.0.3
+      - 1.0.4
+      - 1.0.5
+    fixed_in: 1.1.0
+    statement: In snapshots 1.0.2 to 1.0.5 electrodes.tsv gives channel positions for sub-008 and sub-014 that are
+      rotated by 90 degrees against those of the other 16 participants (EEG001 at x -4.57, y -7.47 cm in sub-008,
+      and at x -6.62, y 4.17 cm in sub-002), up to 12 and 13 cm from the positions in the .set files. Snapshot 1.0.2
+      turned the positions of the other participants and not of these two. No README or change log before 1.1.0
+      names them, but the .set files, which have the orientation of the other participants, disagree with electrodes.tsv.
+      1.1.0 corrected electrodes.tsv, and its README names the .set positions as the wrong ones. The analyses here
+      do not use positions, except that ICLabel does, from electrodes.tsv of 1.1.0.
+  - kind: other
+    about: data
+    severity: minor
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: finding-trial-counts
+    statement: The paper says each of the 450 images was shown twice, 900 trials with 75 per repeat condition. Every
+      participant has 882 to 889 trials, 11 to 18 images shown once, and 60 to 84 trials per repeat condition. Nothing
+      in the dataset says why. The authors' own epochs have the same counts.
+  - kind: code_mismatch
+    output: finding-authors-epochs-no-ica
+    notebook: reproduce_lu_2023_fig2.ipynb
+    statement: The Methods say that ICA removed blinks and eye movements. The epochs the authors deposited (OSF
+      unhzm, EEGdata.zip), which their decoding script reads, equal the dataset's recordings after a band-pass filter
+      alone (from 1 to 28 Hz, gain 0.999 to 1.001 and correlation above 0.999 in every participant). Their frontal
+      power is 99.8 to 100.1% of that without ICA, where removing eye components leaves 4 to 75%. They keep their
+      full rank of 70, which removing a component would lower. They show no sign of a removed component.
+  - kind: methods_unavailable
+    statement: Question for the paper's authors. Were the results of Figures 2 and 4 computed from the deposited
+      epochs, or from others with eye components removed, and which algorithm and rule were used to choose the components?
+      One claim that is partially reproduced here (fig2a-immediate-delayed-above-chance) is reproduced on the deposited
+      epochs, and one that is reproduced here (fig2a-immediate-delayed-faces-over-scrambled) is partially reproduced
+      on them.
+  - kind: code_mismatch
+    output: finding-cluster-test
+    notebook: reproduce_lu_2023_fig2.ipynb
+    statement: The cluster-based permutation test that the paper's code calls (NeuroRA) shuffles each time point
+      independently and keeps the observed clusters fixed in every permutation. The Methods do not say this. It
+      ignores the correlation between neighbouring time points. On data with no effect it finds a significant cluster
+      in 13.3% of 300 draws, against 6.3% for a test that changes the sign of whole time courses and forms clusters
+      anew. With the adopted readings the usual test changes no outcome here.
+  - kind: code_mismatch
+    statement: The Methods state 100 decoding iterations and 5000 permutations, and mention no smoothing. The deposited
+      scripts, whose output matches Figure 2A, use 10 iterations and 1000 permutations and smooth the accuracies
+      over 5 x 5 bins. Question for the paper's authors, which of these are behind the published figures?
+  - kind: paper_inconsistency
+    statement: The Results give 360 to 1500 ms for the decoding of new against immediate scrambled faces, and the
+      markers of Figure 2A end at about 1060 ms. Here a first interval ends at 1060 ms and a second one runs from
+      1180 to 1400 ms.
+  - kind: paper_inconsistency
+    statement: Equation 1 defines alpha as the largest fatigue coefficient and beta as the proportion of nodes attenuated.
+      Modified DCNN RDMs sets alpha to 0.9 as the proportion and beta to 0.5 and 0.05 as the coefficient. Question
+      for the paper's authors, was the proportion 0.9 and the coefficient 0.5 (immediate) or 0.05 (delayed)?
+  - kind: methods_unavailable
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:layer2-pca-307
+    statement: The authors' deposit lists a dcnn folder that is not in it, with the scripts that extracted and modified
+      the network's activations. Questions for the paper's authors. Which port of VGG-Face was used, how were images
+      resized and normalised, and were the nodes standardised before the PCA (layer 2 gives 214 components here,
+      286 with standardised nodes, and 307 in the paper)? How was the untrained VGG-16 initialised, was dropout
+      active, and was one network used or several? How were the negative activations of layer 16 ranked, were layers
+      2 to 14 taken after the ReLU, and did n count all nodes or the active ones?
+  - kind: code_mismatch
+    statement: The legend of Figure 4A names a cluster-based permutation test. The deposited scripts for that plot
+      use a t-test per time bin without cluster correction, on similarities smoothed over five bins, and by the
+      check of the claims file their deposited output is not the published figure. Question for the paper's authors,
+      which test and which data made Figure 4A?
+  - kind: methods_unavailable
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: finding-authors-epochs-no-ica
+    statement: The Methods do not describe the band-pass filter. The epochs the authors deposited match a filter
+      that keeps nothing outside 0.1 to 30 Hz (epoch means correlate at 0.953 to 0.997) and not EEGLAB's default
+      filter (0.605 to 0.966), which lets more slow drift through. The choice decides three outcomes of Figure 2,
+      and was made after round 1 had shown that two of the three are reproduced on the deposited epochs. Question
+      for the paper's authors, which filter was applied?
+  - kind: other
+    about: paper
+    notebook: reproduce_lu_2023_fig2.ipynb
+    output: finding-decoding-bias
+    statement: The decoding of the paper's code splits trials into training and test sets without balancing the
+      conditions. With labels shuffled within each face type it gives a mean accuracy of 0.473 to 0.489 and not
+      0.5, over the nine pairs of Figure 2. Tests against 0.5 are therefore conservative, and group means slightly
+      below 0.5 are expected without an effect.
+  - kind: paper_inconsistency
+    notebook: reproduce_lu_2023_fig4.ipynb
+    output: claim:fig4b-sharpening-layer16-weak
+    statement: Equation 1 orders activations by value, which ranks the negative activations of layer 16 lowest.
+      Ranked so, the Sharpening RDMs of layer 16 have strong blocks for immediate repeats here, and Figures S3B
+      and S3D show none. Ranked by absolute value they have none. The ranking decides fig4b-sharpening-layer16-weak.
+      Question for the paper's authors, how was layer 16 ranked?
+verifications:
+  - date: '2026-12-31'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+    reviewed: 'Round 1: the executed notebooks with the conclusions removed, the helper modules, the claims file,
+      the paper and its supplement, and the code of NeuroRA 1.1.6.4 (transcripts/lu-2023/verifier-1-report.md).
+      The verifier ran helper functions on synthetic input and queried OpenNeuro''s API. It did not re-run the notebooks,
+      download recordings or weights, or open the OSF deposit. It agreed with all 23 outcomes of round 1. Its opening
+      sentence counts 7 reproduced and 13 partially reproduced, and its table, used here, has 6 and 14. Three outcomes
+      were changed afterwards, as the responses say. The reasons are those of its table, with shortened versions
+      of points from its list of problems; cell numbers are those of the notebooks it was given. Its points that
+      are not on one claim were answered as follows. The signals are compared below 1 Hz and the filter is varied
+      (problem 1). The usual cluster test is a row for every claim but layer2-pca-307 (problem 2). No outcome changes
+      without dropout, and the text says that layer 14 is grainier than in Figure S2B (problem 6). Figure S3A is
+      now compared and does not decide O5, so it is no longer cited for it (problem 7). The artefacts left after
+      ICA are shown for each rule, and the text says that the adopted rule misses the blinks of sub-006 (problem
+      8). Its two points on the claims file, that fixed clusters (M4) come from the code alone and that O8 is fixed
+      in one claim and open in another, are not errors in what the file says of the paper. Both are handled as open
+      details and the claims file is unchanged.'
+    results:
+      - claim: fig2a-new-immediate-faces
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'UN-UI runs 200–1500 ms, as reported. FN-FI starts at 260 ms (allowed 200 ± 20), and the weaker
+          outcome counts (cell 24). With the authors'' epochs it is reproduced. Problem 1: the high-pass filter
+          is not varied; the likely source is content outside the compared band, probably slow drift below 1 Hz.'
+        response: Outcome changed to reproduced. The filter was varied as problem 1 asks. The authors' epochs match
+          a filter that keeps nothing outside 0.1 to 30 Hz and not EEGLAB's default one, so the sharp filter is
+          now the adopted reading of O2, chosen on the signals before decoding with it. The default filter is kept
+          as reading O2b. The familiar onset is then 220 ms under ICA. Under O2b it is 260 ms and the claim is partially
+          reproduced.
+      - claim: fig2a-new-immediate-scrambled
+        agrees: true
+        outcome: partially_reproduced
+        reason: Measured 280–1060 ms. The offset matches the figure (1060), but the onset is outside 360 ± 36 under
+          every reading (cell 26).
+        response: No change of outcome. With the new filter the onset is 300 ms and a second interval ends at 1400
+          ms.
+      - claim: fig2a-new-immediate-familiar-over-unfamiliar
+        agrees: true
+        outcome: partially_reproduced
+        reason: 680–800 and 900–1000 ms. The onset is within tolerance, but the offset of 1000 is outside 1220 ±
+          122 (cell 28).
+        response: No change of outcome. The intervals are now 600 to 800 and 880 to 1020 ms.
+      - claim: fig2a-new-immediate-faces-over-scrambled
+        agrees: true
+        outcome: partially_reproduced
+        reason: F>S starts at 420 ms (reported 240). U>S starts at 280 ms and its last interval ends at 1500 ms
+          (reported 960) (cell 30).
+        response: No change of outcome. With the new filter F>S matches (240 to 1480 ms), and U>S still has an extra
+          interval, to 1180 ms.
+      - claim: fig2a-new-delayed-familiar
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Fragile. 680–740 and 840–900 ms; the offset misses 1160 ± 116. There is no cluster in seed 4, the
+          EOG rule, no ICA, ten iterations or the usual cluster test (cell 32). Problem 2: under the usual test
+          the claim would be not reproduced. Problem 10: cell 32 prints True for all formal readings agreeing although
+          seed 4 gives not_reproduced.'
+        response: No change of outcome. With the new filter all five seeds, the EOG rule, no ICA, ten iterations
+          and the usual cluster test find the effect, so it is no longer marked as sensitive to the seed. It is
+          marked as resting on the filter and the test, since the default filter with the usual test finds nothing.
+          Seeds, readings and variants are now reported apart for every claim.
+      - claim: fig2a-new-delayed-none-unfamiliar-scrambled
+        agrees: true
+        outcome: reproduced
+        reason: 'No cluster under any reading. Peak means are 0.511 and 0.495 (cell 34). Problem 9: decoding is
+          biased below chance, about 0.478 on pure noise, which makes tests against 0.5 conservative; the notebook
+          does not mention it.'
+        response: No change of outcome. The bias is now measured with shuffled labels on the real recordings (0.484
+          and 0.483) and the conclusion says that the test could miss a small effect.
+      - claim: fig2a-new-delayed-familiar-over-scrambled
+        agrees: true
+        outcome: partially_reproduced
+        reason: Measured 460–1160 ms against 580–800; overlaps, both edges out (cell 36).
+        response: No change of outcome. Now 420 to 920 ms.
+      - claim: fig2a-immediate-delayed-above-chance
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'FI-FD (280–1160) matches. UI-UD has an extra interval ending at 1500 ms. SI-SD is only 520–600
+          ms (reported 560–900) (cell 38). Problem 1: the claim moves to reproduced with the authors'' epochs.'
+        response: No change of outcome. The filter was varied as problem 1 asks. The authors' epochs match a filter
+          that keeps nothing outside 0.1 to 30 Hz and not EEGLAB's default one, so the sharp filter is now the adopted
+          reading of O2, chosen on the signals before decoding with it. The default filter is kept as reading O2b.
+          UI-UD then matches (240 to 1000 ms) and SI-SD runs from 480 to 900 ms, an onset 80 ms early. One seed
+          of five gives reproduced, so the outcome is now marked as sensitive to the seed.
+      - claim: fig2a-immediate-delayed-faces-over-scrambled
+        agrees: true
+        outcome: partially_reproduced
+        reason: Onsets of 440 and 400 ms are within tolerance. Last offsets of 1160 and 1200 ms are not (reported
+          840 and 780) (cell 40).
+        response: Outcome changed to reproduced. The filter was varied as problem 1 asks. The authors' epochs match
+          a filter that keeps nothing outside 0.1 to 30 Hz and not EEGLAB's default one, so the sharp filter is
+          now the adopted reading of O2, chosen on the signals before decoding with it. The default filter is kept
+          as reading O2b. The offsets are then 840 and 760 ms. One seed of five gives partially reproduced, and
+          so do the authors' epochs, so the outcome is marked as sensitive to the seed and as resting on an assumption.
+      - claim: fig2b-new-immediate-most-pronounced
+        agrees: true
+        outcome: reproduced
+        reason: N-I is largest for all three face types on both measures, under every reading (cell 45).
+        response: No change of outcome. The matrices are now also tested with the usual cluster test, which agrees.
+      - claim: fig2b-new-delayed-minimal
+        agrees: true
+        outcome: reproduced
+        reason: N-D has 39, 0 and 0 significant cells of 5625, the fewest for every face type (cell 47).
+        response: No change of outcome. Now 207, 0 and 0 cells. The default filter with the usual cluster test gives
+          a tie for scrambled faces, so the outcome is marked as resting on an assumption.
+      - claim: fig2b-familiar-more-substantial
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Holds for N-I and N-D. In I-D, unfamiliar exceeds familiar (1634 vs 1202 cells) (cell 49). With
+          the authors'' epochs it is reproduced. Problem 1: UI-UD has 688 cross-temporal cells with the authors''
+          epochs and 1668 with "no ICA".'
+        response: Outcome changed to reproduced. The filter was varied as problem 1 asks. The authors' epochs match
+          a filter that keeps nothing outside 0.1 to 30 Hz and not EEGLAB's default one, so the sharp filter is
+          now the adopted reading of O2, chosen on the signals before decoding with it. The default filter is kept
+          as reading O2b. Familiar then has the most cells in all three pairs (902 against 675 in I-D). UI-UD without
+          ICA now has 718 cells. By mean accuracy familiar leads in one pair only, which the notes state.
+      - claim: suppression-diminishes-with-delay
+        agrees: true
+        outcome: reproduced
+        reason: 'Significant bins, N-D vs N-I: 6 vs 62, 0 vs 65, 0 vs 39 (cell 51).'
+        response: No change of outcome. Now 13 against 64, 0 against 66 and 0 against 49.
+      - claim: layer2-pca-307
+        agrees: true
+        outcome: not_reproduced
+        reason: '214 components against 307 ± 30.7. The input variants give 152 to 221 (cell 5). Problem 4: the
+          count means the weights, image preparation or PCA differ from the paper''s. All nine other Figure 4 outcomes
+          rest on this unvalidated network. Their mismatches cannot be put down to the paper.'
+        response: No change of outcome. Counts for standardised nodes were added, 286 for the adopted input, within
+          tolerance. They are carried through Figure 4 as a reading and not adopted, because the Methods do not
+          mention them and the RDMs then look less like Figure S3. The summary now says that the mismatches of Figure
+          4 cannot be put down to the paper. Another port of VGG-Face was not tried in this round.
+      - claim: fig4a-fatigue-layer16
+        agrees: true
+        outcome: partially_reproduced
+        reason: '120–460 ms against 200–1320; overlaps, both edges out (cell 18). Problem 5: the "O9 both" rows
+          at layer 16 are undefined, not "not_reproduced".'
+        response: No change of outcome. The component counts of every untrained network are printed. With both settings
+          one component is kept at layer 16, and the row now reads undefined. The test refuses undefined input.
+      - claim: fig4a-fatigue-layer14
+        agrees: true
+        outcome: partially_reproduced
+        reason: '120–440 ms against 160–1000 (cell 20). Problem 5: layer 14 in the "O9 both" row may have the same
+          fault.'
+        response: No change of outcome. Layer 14 has the same fault for the Fatigue model, and the row now reads
+          undefined.
+      - claim: fig4a-fatigue-early-layers
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Layer 2: 160–260 and 380–1320 ms. Layer 4: 120–440 ms only. Not reproduced under seed 2, O5b, O5b
+          with O6b, or pre-ReLU (cell 22).'
+        response: No change of outcome. With the new filter layer 2 runs from 400 to 1100 ms, and three of five
+          seeds and standardised nodes also give not reproduced. The conclusion calls it the weakest outcome of
+          Figure 4.
+      - claim: fig4a-fatigue-layers-10-12
+        agrees: true
+        outcome: partially_reproduced
+        reason: Only layer 12's early window is overlapped. The other three of four windows fail, and mean similarity
+          is negative in both late windows (cell 24).
+        response: No change.
+      - claim: fig4a-fatigue-none-layers-6-8
+        agrees: true
+        outcome: not_reproduced
+        reason: Both layers have a cluster at 120–440 ms, and both have clusters under every reading (cell 26).
+        response: No change of outcome. The usual cluster test is now a row of the table and agrees.
+      - claim: fig4a-sharpening-almost-none
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Part (i) fails: clusters in layers 10, 12, 14 and signed layer 16. Layer 8 is at 140–280 ms, not
+          640–680 (cell 28). Problem 2: under the usual test all adopted Sharpening clusters (layers 8 to 16) also
+          vanish. The failure of part (i) may therefore come from the test.'
+        response: No change of outcome. The usual test was carried through to the outcome, signed layer 16 included.
+          It removes the clusters of layers 8 to 14, but layer 16 stays significant under either ranking, so part
+          (i) still fails and the outcome does not come from the test.
+      - claim: fig4b-fatigue-layer16-extensive
+        agrees: true
+        outcome: partially_reproduced
+        reason: '1464 significant cells, but the diagonal is significant only at 120–460 ms, 8 of the 35 bins required
+          (cell 33). Problem 5: the "O9 both" row is undefined.'
+        response: No change of outcome. The row now reads undefined, and the matrices are also tested with the usual
+          cluster test, which agrees.
+      - claim: fig4b-sharpening-layer16-weak
+        agrees: true
+        outcome: reproduced
+        reason: 'Depends on the reading. 97 vs 1464 cells, peak 0.086 vs 0.356. With signed ranking Sharpening has
+          more cells (2245 vs 1057), which gives partial (cell 35). Problem 3: absolute ranking is adopted, though
+          the claims file says signed ranking follows Equation 1 and that support for absolute ranking is weak.
+          The choice is defensible and is stated. The two rankings are also mixed across claims.'
+        response: No change of outcome. The modified RDMs of both networks are now shown next to a table of their
+          blocks. Signed ranking gives blocks for immediate repeats at layer 16 that Figures S3B and S3D do not
+          have. The conclusion says that the two claims are judged on different rankings, because the criterion
+          of fig4a-sharpening-almost-none fixes the signed one.
+      - claim: fatigue-over-sharpening
+        agrees: true
+        outcome: reproduced
+        reason: 'Criterion only. 8 vs 5 layers and 166 vs 37 bins. The pre-ReLU reading ties at 7 vs 7 and 121 vs
+          121 (cell 37). The timing and layers differ from the paper''s. Problem 11: the claim passes on counts
+          alone; Fatigue''s clusters are mostly at 120–460 ms, include layers 6 and 8, and group-mean similarity
+          is negative around 600–850 ms in layers 8–14. This is not the sustained pattern the paper argues from.'
+        response: No change of outcome. The conclusion and the notes now say that the outcome holds on the counts
+          and not for the pattern, with the number of bins before 500 ms and the mean similarity from 600 to 860
+          ms.
+  - date: '2027-01-01'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+    reviewed: 'Round 2: the full executed notebooks with their conclusions, the helper modules, the README, the
+      attempt record and the claims file (transcripts/lu-2023/verifier-2-report.md). It agreed with all 23 outcomes,
+      9 reproduced, 11 partially reproduced and 3 not reproduced, and found each assumption stated and reasonable.
+      Cell numbers are those of the notebooks it was given. It found no new misreading of the paper in the claims
+      file. No finding is rated critical, and it would raise none to critical, so no finding is reviewed below.
+      Of finding 4 it said that major is defensible and that 1.0.2 to 1.0.4 were not shown. The notebook now checks
+      all seven snapshots. They show the problem in 1.0.2 to 1.0.5. They also show that the README''s warning, which
+      the verifier took as the files disclosing the conflict, is in 1.1.0 only. The rating stays major because the
+      .set files still show the conflict, but the verifier has not seen this. Its points that are not on one claim
+      were answered as follows. Finding 1 now rests on a check of every snapshot. ICLabel''s positions are said
+      to come from electrodes.tsv (finding 4). The default filter with ICA was run for Figure 4 and the reading
+      O7c is named as the one that cannot be run. The label O1b and O2b was wrong and is now no ICA, default filter.
+      Labels were shuffled for all nine pairs, and the sentence on differences between face types rests on that.
+      The memory used is printed, and the README says that the refusal by OSF is not shown. A sentence missing from
+      the round 1 reason for fig4b-sharpening-layer16-weak was restored. The entry was run again on another machine,
+      where the ICA gives slightly different values. Some counts and edges moved by a few cells or one bin, and
+      no outcome changed.'
+    results:
+      - claim: fig2a-new-immediate-faces
+        agrees: true
+        outcome: reproduced
+        reason: Agree (cell 29). The onsets, 220 and 180 ms, sit exactly on the 200 ± 20 limit. The filter choice
+          was not blind to outcomes. Round 1 had already shown that the authors' epochs, which this filter matches,
+          give reproduced. The signal evidence justifies the choice, but the notebook and record should state this.
+        response: No change of outcome. The notebook, the record and the README now say that the filter was changed
+          after round 1, when the authors' epochs were already known to give reproduced for two of the three claims
+          that changed, and that it departs from the filter the claims file names.
+      - claim: fig2a-new-immediate-scrambled
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree (32).
+        response: No change.
+      - claim: fig2a-new-immediate-familiar-over-unfamiliar
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree (35).
+        response: No change of outcome. The summary now names the reported interval that is missing here, 1120 to
+          1220 ms.
+      - claim: fig2a-new-immediate-faces-over-scrambled
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree (38). The summary says that what differs is the edges of some intervals; an unreported interval
+          appears (U>S, 1040–1180 ms).
+        response: No change of outcome. The summary now names that interval.
+      - claim: fig2a-new-delayed-familiar
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree (41). No longer sensitive to the seed. The summary says that what differs is the edges of
+          some intervals; a reported interval is missing (FN-FD, 1100–1160 ms).
+        response: No change of outcome. The summary now names that interval.
+      - claim: fig2a-new-delayed-none-unfamiliar-scrambled
+        agrees: true
+        outcome: reproduced
+        reason: Agree (44).
+        response: No change of outcome. The reference for no effect now comes from shuffled labels of these two
+          pairs (0.489 and 0.476).
+      - claim: fig2a-new-delayed-familiar-over-scrambled
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree (47).
+        response: No change.
+      - claim: fig2a-immediate-delayed-above-chance
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree (50). Cell 51 says that the usual cluster test finds none for scrambled faces. This is true
+          only for the default filter with the usual test. With the adopted filter the usual test finds 480–900
+          ms.
+        response: No change of outcome. The sentence was corrected. In the new run the onset for scrambled faces
+          is 500 ms (480 before), still outside the tolerance.
+      - claim: fig2a-immediate-delayed-faces-over-scrambled
+        agrees: true
+        outcome: reproduced
+        reason: Agree, but fragile (53). Seed 5, the authors' epochs, the EOG rule and no ICA all give partial.
+          On the authors' epochs the interval just after 0 ms starts before the image, and this is not said. With
+          the usual test, F>S ends at 980 ms.
+        response: No change of outcome. The conclusion and the notes now say that the interval begins before the
+          image, and for which readings, and give the offsets under the usual test. What is significant before 0
+          ms is now printed for every reading. In the new run two of the five seeds give partially reproduced.
+      - claim: fig2b-new-immediate-most-pronounced
+        agrees: true
+        outcome: reproduced
+        reason: Agree (59).
+        response: No change.
+      - claim: fig2b-new-delayed-minimal
+        agrees: true
+        outcome: reproduced
+        reason: Agree (62).
+        response: No change.
+      - claim: fig2b-familiar-more-substantial
+        agrees: true
+        outcome: reproduced
+        reason: Agree, by cell count only (65). By mean accuracy it holds for 1 of 3 pairs. The filter choice was
+          not blind to outcomes. Round 1 had already shown that the authors' epochs, which this filter matches,
+          give reproduced. The signal evidence justifies the choice, but the notebook and record should state this.
+        response: No change of outcome. The notebook, the record and the README now say that the filter was changed
+          after round 1, when the authors' epochs were already known to give reproduced for two of the three claims
+          that changed, and that it departs from the filter the claims file names. The conclusion already said that
+          by mean accuracy familiar faces lead in one pair only.
+      - claim: suppression-diminishes-with-delay
+        agrees: true
+        outcome: reproduced
+        reason: Agree (68).
+        response: No change.
+      - claim: layer2-pca-307
+        agrees: true
+        outcome: not_reproduced
+        reason: Agree (fig4 cell 5). Standardised nodes give 286 and are carried through. No other port was tried,
+          and the Summary states the limit.
+        response: No change. Another port was not tried in this round either.
+      - claim: fig4a-fatigue-layer16
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree (22). The network is still not shown to be the paper's. All nine other Figure 4 outcomes rest
+          on it. This is stated.
+        response: No change of outcome. The summary states that the outcomes rest on networks not shown to be the
+          paper's. The default filter with ICA was added as a reading and agrees.
+      - claim: fig4a-fatigue-layer14
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree (25). The network is still not shown to be the paper's. This is stated.
+        response: No change of outcome. The summary states that the outcomes rest on networks not shown to be the
+          paper's. The default filter with ICA was added as a reading and agrees.
+      - claim: fig4a-fatigue-early-layers
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree under the fixed-seed rule (28). Three of five seeds give not reproduced.
+        response: No change of outcome. The summary states that the outcomes rest on networks not shown to be the
+          paper's. The default filter with ICA was added as a reading and agrees.
+      - claim: fig4a-fatigue-layers-10-12
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree (31). One window of four is overlapped.
+        response: No change of outcome. The summary states that the outcomes rest on networks not shown to be the
+          paper's. The default filter with ICA was added as a reading and agrees.
+      - claim: fig4a-fatigue-none-layers-6-8
+        agrees: true
+        outcome: not_reproduced
+        reason: Agree (34).
+        response: No change of outcome. The summary states that the outcomes rest on networks not shown to be the
+          paper's. The default filter with ICA was added as a reading and agrees.
+      - claim: fig4a-sharpening-almost-none
+        agrees: true
+        outcome: not_reproduced
+        reason: Agree (37). It fails on layer 16 under either cluster test and either ranking. The node count (O6)
+          is doubtful for Sharpening. Figure S3D fits "all nodes" better. This is stated, and it changes no outcome.
+        response: No change of outcome. The text now says that the untrained network's blocks reach from layer 6
+          to layer 14, and not only to layer 12.
+      - claim: fig4b-fatigue-layer16-extensive
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree (43).
+        response: No change of outcome. The summary states that the outcomes rest on networks not shown to be the
+          paper's. The default filter with ICA was added as a reading and agrees.
+      - claim: fig4b-sharpening-layer16-weak
+        agrees: true
+        outcome: reproduced
+        reason: Agree under the adopted reading (46). "Weak" Sharpening at layer 16 depends on the untrained network
+          as well as the ranking. Without dropout it has 1071 cells against 1474, and a peak of 0.33 against 0.39.
+          With plain initialisation it has 1597 against 2320, and 0.485 against 0.5. The criterion still passes,
+          but Sharpening is then not weak. The conclusion and notes mention only the ranking. No cluster sizes are
+          printed, and the figure appears to show one connected L-shaped cluster, out to about 1000 ms.
+        response: No change of outcome. The conclusion, the summary and the notes now say that Sharpening is not
+          weak without dropout or with plain initialisation. The size and extent of each cluster are printed. It
+          is one connected cluster, as the verifier saw, and the text that called the clusters small was corrected.
+      - claim: fatigue-over-sharpening
+        agrees: true
+        outcome: reproduced
+        reason: Agree, on the counts only (49).
+        response: No change of outcome. The summary states that the outcomes rest on networks not shown to be the
+          paper's. The default filter with ICA was added as a reading and agrees.

@@ -1,0 +1,1597 @@
+schema_version: 3
+id: pisauro-2017-01
+datasets:
+- archive: openneuro
+  id: ds002734
+  version: 1.0.2
+  doi: 10.18112/openneuro.ds002734.v1.0.2
+  relation: primary
+paper: doi:10.1038/ncomms15808
+date: 2026-12-31
+entry: pisauro-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52949004134
+inputs:
+- what: Harvard-Oxford cortical and subcortical atlas labels (maximum probability, 25% threshold, 2 mm),
+    as TemplateFlow distributes them for FSL's MNI152. Used only to name the regions of the coupling clusters
+    (fig3d-ppi-vmpfc-striatum, results-vmpfc-striatum-modulated-by-vd). The two files are checked against
+    the MD5 sums the commit gives.
+  source: https://github.com/templateflow/tpl-MNI152NLin6Asym at commit 318c81a96ed68654e4f07f369866060b538daedd
+outcomes:
+- claim: fig1b-accuracy-increases-with-vd
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:fig1b-accuracy-increases-with-vd
+  measured:
+  - 15.66
+  notes: Reading (a), single trials, t(20) = 15.66, p = 1.1e-12, 21 of 21 coefficients positive; (b),
+    level means, 15.67. Without responses after 1.25 s 16.72 and 16.71. With all 22 participants 15.92
+    and 15.93. Mean accuracy 0.650, 0.712, 0.824 and 0.862 for value difference 1 to 4. With sub-13 left
+    out for sub-14 15.30.
+  deviations:
+  - The paper does not say which participant of the 22 in the dataset it left out; sub-14 is left out
+    here. The outcome is the same with all 22 and with sub-13 left out in its place, so it does not rest
+    on this choice.
+  - Responses later than 1.25 s (2%) are kept, as the dataset keeps them; without them the outcome is
+    the same.
+- claim: fig1b-rt-decreases-with-vd
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:fig1b-rt-decreases-with-vd
+  measured:
+  - -4.29
+  notes: Reading (a) t(20) = -4.29, p = 0.00036; (b) -4.29. Without responses after 1.25 s -3.75 and -3.76;
+    with all 22 participants -3.96. All are within tolerance. RT falls in 16 of 21 participants. Mean
+    RT 790, 782, 766 and 750 ms for value difference 1 to 4. With sub-13 left out for sub-14 -3.99.
+  deviations:
+  - The paper does not say which participant of the 22 in the dataset it left out; sub-14 is left out
+    here. The outcome is the same with all 22 and with sub-13 left out in its place, so it does not rest
+    on this choice.
+  - Responses later than 1.25 s (2%) are kept; without them the outcome is the same.
+- claim: suppfig2d-mean-rt-value-task
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:suppfig2d-mean-rt-value-task
+  measured:
+  - 771.9
+  notes: Mean of participant means 771.9 ms, s.e.m. 20.2, s.d. 92.7; pooled trials 771.9 ms. The s.e.m.
+    matches the printed 20, so the spread in the legend is probably an s.e.m. Without responses after
+    1.25 s 760.8 ms; with all 22 participants 768.3 ms. With sub-13 left out for sub-14 773.3 ms.
+  deviations:
+  - The paper does not say which participant of the 22 in the dataset it left out; sub-14 is left out
+    here. The outcome is the same with all 22 and with sub-13 left out in its place, so it does not rest
+    on this choice.
+- claim: methods-lost-trials-rare
+  outcome: not_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:methods-lost-trials-rare
+  notes: Of 8399 trials, 32 have no kept response and 171 have a response later than 1.25 s, together
+    203 or 2.42% (0.2 to 8.0% by participant). Onsets without a kept response alone are 0.38%. The paper's
+    figure would hold if late responses did not count as lost; whether they were kept in its analyses
+    is a question for its authors. With all 22 participants 2.32%, and with sub-13 left out for sub-14
+    2.42%.
+  deviations:
+  - Trials without a response are counted from the onsets listed apart in the EEG event files (tstimexcl),
+    and late responses from the RT given there.
+  - The paper does not say which participant of the 22 in the dataset it left out; sub-14 is left out
+    here. The outcome is the same with all 22 and with sub-13 left out in its place, so it does not rest
+    on this choice.
+- claim: suppfig1-model-fits-behaviour
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:suppfig1-model-fits-behaviour
+  measured:
+  - 0.916
+  - 0.951
+  notes: M1 accuracy r = 0.916 and RT r = 0.951; M2 0.912 and 0.968 (84 points, all p < 1e-30). Over the
+    five seeds M1 accuracy 0.906 to 0.916 and RT 0.949 to 0.958; M2 0.905 to 0.916 and 0.967 to 0.969.
+    The accuracy correlation is lower and the RT correlation higher than printed. Under M1 the model's
+    mean RT is above the data's at each value difference. With responses up to 1.25 s only, the correlations
+    are 0.914 to 0.916 and 0.941 to 0.964. With all 22 participants or sub-13 left out for sub-14, accuracy
+    0.909 to 0.920 and RT 0.948 to 0.965.
+  deviations:
+  - Simulated trials undecided after 6 s are stopped.
+  - The paper does not say which participant of the 22 in the dataset it left out; sub-14 is left out
+    here. The outcome is the same with all 22 and with sub-13 left out in its place, so it does not rest
+    on this choice.
+- claim: supptable2-model-parameters
+  outcome: partially_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:supptable2-model-parameters
+  measured:
+  - 4.357
+  - 0.22
+  - 0.0169
+  - 0.293
+  notes: M2 (given as measured) lambda 4.36, k 0.220, sigma 0.0169, nDT 0.293 s; all but sigma within
+    tolerance. M1 4.76, 0.258, 0.0184, 0.348; only lambda within. Over the five seeds M2 gives lambda
+    4.31 to 4.36, k 0.220 to 0.242, sigma 0.0169 to 0.0184, nDT 0.291 to 0.314, with 3, 2, 2, 2 and 2
+    of 4 within tolerance, and M1 has 1 of 4 each time. Partially reproduced under every seed, but only
+    by M2, which the criterion lists; M1 alone would give not reproduced. With all 22 participants and
+    with sub-13 left out for sub-14 M2 has 2 of 4 and M1 1 of 4. A median of 33 (M2) or 34 (M1) of the
+    19,360 parameter sets lie within 2 log units of a participant's best, spanning 0.22 in k and 0.015
+    in sigma.
+  deviations:
+  - Simulated trials undecided after 6 s are stopped.
+  - The paper does not say which participant of the 22 in the dataset it left out; sub-14 is left out
+    here. The outcome is the same with all 22 and with sub-13 left out in its place, so it does not rest
+    on this choice.
+- claim: suppmethods-leaky-model-lowest-bic
+  outcome: partially_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:suppmethods-leaky-model-lowest-bic
+  measured:
+  - 711.0
+  - 1048.5
+  - 802.6
+  - 4927.5
+  notes: M1 (given as measured) leaky 711.0, boundary 1048.5, joint 802.6, core 4927.5; M2 697.6, 855.5,
+    793.7 and 1318.7. Leaky is lowest and leaky and joint are within tolerance under both readings and
+    all five seeds. Over the seeds, M2 leaky 694.1 to 697.8, boundary 848.1 to 865.7, joint 789.7 to 793.7,
+    core 1153.2 to 1332.1. A theta step of 0.05 lowers the boundary and joint values by at most 6. The
+    boundary and core models lie further from the leaky one than printed. With all 22 participants (leaky
+    743.9 under M1 and 730.3 under M2, joint outside tolerance) and with sub-13 left out for sub-14 (703.6
+    and 690.5) the leaky model is lowest too and boundary and core are outside tolerance.
+  deviations:
+  - Theta runs from 0.5 to 1.5 in steps of 0.1, with 0.05 as a variant; the paper gives no step.
+  - Simulated trials undecided after 6 s are stopped, which may matter most for the core model.
+  - The paper does not say which participant of the 22 in the dataset it left out; sub-14 is left out
+    here. The outcome is the same with all 22 and with sub-13 left out in its place, so it does not rest
+    on this choice.
+- claim: fig1c-centroparietal-cluster
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:fig1c-centroparietal-cluster
+  measured:
+  - 9
+  notes: Nine electrodes in one positive cluster under L2 with M1 (P1 or P2) and with M2 and P2 (P4, Pz,
+    PO1, PO2, P1, P2, CP4, PO4, CPz); eight under M2 P1 L2; ten under L1 for all (CP2 added), with one
+    negative cluster of three (P7, CP5, PO7). Under M1 L2 the size is 9, 9, 10, 9 and 9 over the five
+    seeds, and M2 L2 gives 9 for the seed where M1 gives 10. Channel 64 is significant and positive (t
+    = 4.6) but has no position, so it is not counted. It correlates weakly with every channel (at most
+    0.26) and fits best at CPz; placed there it makes the cluster ten under M1 L2 and nine under M2 P1
+    L2. With the names taken from the fit alone the size stays 9 (L2) and 10 (L1). With sub-13 left out
+    in place of sub-14 it is 9 under seven of eight readings. Without late responses it is 9 under L2
+    and 10 under L1, with M1 and M2. The count of nine rests on the position of the electrodes and on
+    L2; the main reading L1 would give partially reproduced.
+  deviations:
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - The EEG is used as deposited, already pre-processed.
+  - Neighbours are electrodes within 33 degrees on the scalp sphere, a standard choice.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: fig1c-cluster-correlation
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:fig1c-cluster-correlation
+  measured:
+  - 0.653
+  notes: M1 P1 L1 r = 0.653 (s.d. 0.321, t(209) = 29.4); 0.654 to 0.670 over the other readings, all p
+    < 1e-60; 0.646 to 0.653 over the five seeds. The spread is twice the printed 0.15, with single values
+    down to -0.92. Without late responses 0.657 to 0.668.
+  deviations:
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - The EEG is used as deposited, already pre-processed.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: suppfig1e-best-electrode-correlation
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:suppfig1e-best-electrode-correlation
+  measured:
+  - 0.905
+  notes: M1 P1 L1 r = 0.905 (s.d. 0.069, t(20) = 59.7); 0.899 to 0.912 over the readings and 0.900 to
+    0.905 over the five seeds. The best of ten random electrodes gives 0.83 on average, so most of the
+    value comes from selection. 18 to 21 of 21 participants keep the same best electrode under the other
+    seeds and 17 under L2. Without late responses 0.901 to 0.913.
+  deviations:
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - The EEG is used as deposited, already pre-processed.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: fig2a-slower-accumulation-slow-trials
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:fig2a-slower-accumulation-slow-trials
+  notes: W1 fast 5.31 and slow 4.98, difference 0.33 (13 of 21 participants, paired t = 0.37, p = 0.72).
+    W2 10.85 and 5.46, difference 5.39 (19 of 21, t = 5.34, p = 3e-05). M2 and L2 agree in direction.
+    Over the five seeds W1 gives 0.334, 0.334, -0.010, 0.327 and 0.205, and W2 5.27 to 5.48. For the one
+    seed where the windows differ, W2 is the one adopted (see fig2ab-rt-modulation-larger-than-vd), so
+    the outcome does not change. Without responses after 1.25 s the differences are 0.17 and 5.16. In
+    W1 the traces cross and the effect is negligible.
+  deviations:
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - The EEG is used as deposited, already pre-processed.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: fig2b-slower-accumulation-difficult-trials
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:fig2b-slower-accumulation-difficult-trials
+  notes: W1 easy 5.33 and hard 4.96, difference 0.37 (15 of 21, paired t = 1.85, p = 0.08). W2 6.76 and
+    5.93, difference 0.84 (15 of 21, t = 2.41, p = 0.026). Over the five seeds 0.18 to 0.37 and 0.62 to
+    0.94. M2 agrees; under L2 the differences are 0.02 and 0.46.
+  deviations:
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - The EEG is used as deposited, already pre-processed.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: fig2ab-rt-modulation-larger-than-vd
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:fig2ab-rt-modulation-larger-than-vd
+  notes: Fast minus slow less easy minus hard is -0.04 in W1 (p = 0.97) and 4.56 in W2 (p = 2e-05, 20
+    of 21). Over the five seeds W1 gives -0.28 to 0.09 and W2 4.50 to 4.72. The windows differ in outcome.
+    The Peer Review File says the window of 600 to 100 ms is now only used to compare average traces with
+    the model, so W2 is adopted. W2 is shorter for fast than for slow trials (290 and 558 ms). With one
+    window for both, that of the faster group, the RT difference is 6.99 and the difficulty difference
+    0.52 (P = 0.0003 between them); with the window of all trials 2.06 and 0.49 (P = 0.11). The window
+    of the Figure 2 slopes is a question for the paper's authors.
+  deviations:
+  - Assumption, W2 (the decision window at the mean RT of the trials averaged) is adopted, on the first
+    reply to Reviewer 2 in the Peer Review File. Under W1 the claim fails.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - The EEG is used as deposited, already pre-processed.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: fig2ab-common-boundary
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:fig2ab-common-boundary
+  notes: Fast against slow, 0.581 at the response and 0.217 around -100 ms, largest before 1.626. Easy
+    against hard, 0.289 and 0.091, largest before 0.325. Over the seeds +1000 to +4000 the easy against
+    hard difference at the response is 0.289, 0.286, 0.315 and 0.296 against a largest earlier value of
+    0.325, 0.283, 0.267 and 0.265, so reading (a) fails for three of them. Reading (b) holds for all seeds.
+    The fast against slow part holds throughout. With M2 reading (a) fails too (0.304 against 0.300);
+    with L2 and without late responses it holds. For difficulty the traces differ little at any time,
+    so the outcome is fragile.
+  deviations:
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - The EEG is used as deposited, already pre-processed.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+  seed_sensitive: true
+- claim: fig2c-slope-predicts-accuracy
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:fig2c-slope-predicts-accuracy
+  measured:
+  - 0.489
+  notes: W1 r = 0.489, bootstrap interval 0.006 to 0.821; W2 0.557, 0.132 to 0.812. Bend constant 0.1
+    gives 0.479 and 0.524. Over the seeds +1000 to +4000 W1 gives 0.489, 0.458, 0.448 and 0.364 (intervals
+    include zero for the last three) and W2 0.514, 0.528, 0.480 and 0.476. For the seed +4000 neither
+    window is within 0.477 to 0.583, which gives partially reproduced. With the L2 electrodes r is 0.399
+    and 0.486 and both intervals include zero.
+  deviations:
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - The EEG is used as deposited, already pre-processed.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+  seed_sensitive: true
+- claim: suppfig2b-no-accumulation-passive-viewing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the control EEG experiment with 8 other participants (passive viewing), which
+    is not in the dataset. No public copy was found in DataCite.
+- claim: suppfig2c-accumulation-perceptual-task
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the control EEG experiment with 8 other participants (perceptual task), which
+    is not in the dataset. No public copy was found in DataCite.
+- claim: suppfig3a-slopes-weakly-predict-rt
+  outcome: partially_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:suppfig3a-slopes-weakly-predict-rt
+  measured:
+  - -0.1485
+  notes: (a)(c) r = -0.1485, p = 0.0004; (a)(d) -0.1507; (b)(c) -0.1687; (b)(d) -0.1663. All are negative,
+    significant and weaker than -0.3, and outside -0.117 to -0.143. The five seeds give -0.1485, -0.1433,
+    -0.1432, -0.1430 and -0.1478 for (a)(c); all are outside the tolerance, the fourth only by rounding.
+    M2 (-0.1401), L2 (-0.1262) and the variant without late responses (-0.1389) are within it and would
+    give reproduced. They are not readings that the criterion lists, and the main reading decides, as
+    for the other slope claims. Minimum windows of 12 and 100 ms change r by at most 0.002. 206 of 8367
+    trials are left out.
+  deviations:
+  - Single-trial windows shorter than 50 ms are left out, a choice.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - The EEG is used as deposited, already pre-processed.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: suppfig3a-short-long-rt-slopes
+  outcome: partially_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:suppfig3a-short-long-rt-slopes
+  measured:
+  - -0.0076
+  - -0.2097
+  notes: Under (a)(c) short RT r = -0.0076, p = 0.84, and long RT -0.2097, p = 2e-08. Over the five seeds
+    -0.016 to -0.008 (p at least 0.68) and -0.201 to -0.210. Pooled (b)(c) -0.078 (p = 6e-07) and -0.274.
+    Averaging within participants gives a p near the printed 0.95 but an r nearer zero than -0.06; pooling
+    gives an r near -0.06 but a small p. How the printed pair arises is a question for the paper's authors.
+  deviations:
+  - Trials are combined by (a)(c), the combination nearest the printed value in suppfig3a-slopes-weakly-predict-rt.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - The EEG is used as deposited, already pre-processed.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: suppfig3b-no-serial-autocorrelation
+  outcome: not_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:suppfig3b-no-serial-autocorrelation
+  measured:
+  - 0.0226
+  notes: Mean R2 0.0226 with four past trials (bound 0.0209) and 0.0310 with six. The five seeds give
+    0.0226, 0.0216, 0.0236, 0.0205 and 0.0152; M2 0.0237, L2 0.0207, without late responses 0.0228. Shuffled
+    slopes give 0.0114 (95% range 0.0084 to 0.0149). One participant reaches 0.126. The criterion has
+    no partial outcome; the explained variance is small, as the paper says, and above what shuffled trials
+    give.
+  deviations:
+  - Sequences are not carried across runs or left out trials.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - The EEG is used as deposited, already pre-processed.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+  seed_sensitive: true
+- claim: suppfig3b-slopes-independent-of-alpha
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:suppfig3b-slopes-independent-of-alpha
+  measured:
+  - 0.0062
+  notes: Mean R2 0.0062 with 7 cycles and 0.0072 with 5. With 7 cycles the five seeds give 0.0062, 0.0048,
+    0.0082, 0.0069 and 0.0052, all below 0.0088; with 5 cycles 0.0060 to 0.0098. M2 0.0044, without late
+    responses 0.0064; L2 0.0097, above the bound.
+  deviations:
+  - The cited source of the wavelet transform (Gherman and Philiastides 2015) was not read, so 7 cycles
+    are used with 5 as a variant.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - The EEG is used as deposited, already pre-processed.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: fig3c-pmfc-tracks-eeg-accumulation
+  outcome: not_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:fig3c-pmfc-tracks-eeg-accumulation
+  measured:
+  - 2.08
+  notes: No positive cluster survives within 8 mm of (8, 2, 40) under G1, G2, V1 or V2. The measured value
+    is the largest Z within 8 mm, 2.08 (G1) and 1.66 (G2); 2.31 with M2, 1.81 with L2, 1.99 without late
+    responses, 2.27 with a second registration, 2.21 with 22 participants, 2.29 with sub-13 left out for
+    sub-14, and 1.20 with noisy trials kept in the EEG regressor. The mean coefficient in the sphere has
+    t(20) = 1.58, p = 0.13. Under G1 V1 12 positive clusters survive elsewhere, the largest in the left
+    precentral gyrus (834 voxels). One of the 12 is medial frontal, 210 voxels with a peak of Z = 3.18
+    at (-2, -6, 48), 15.1 mm from the printed peak and 10.4 mm at its nearest voxel. By Harvard-Oxford
+    label 173 of its voxels are in the juxtapositional lobule and 35 in the anterior cingulate gyrus,
+    the regions in which the paper's Discussion places its cluster. It survives V1 only under G1. It is
+    also there with M2 (390 voxels, Z = 3.29), a second registration (231), without late responses (194),
+    with 22 participants (294) and with sub-13 left out for sub-14 (326), at least 8.7 mm from the printed
+    peak each time, and not under G2, with L2 or with noisy trials kept. At Z above 1.96 the cluster around
+    the same peak (1198 voxels) comes within 8 mm of the printed one. The 8 mm rule of the criterion is
+    not met. The mean EPI of each participant agrees with that of the others around the peak (r at least
+    0.77), all 21 have data there, the timing of the BOLD signal was checked in each run, and the stimulus
+    map matches the paper's, so a gross error of time or space is unlikely. The EEG regressor's units,
+    resampling and any scaling per trial are not in the paper, nor is whether noisy trials entered it.
+  deviations:
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, noisy trials are left out of the EEG regressor of the fMRI models, as from the averages
+    and slopes (Methods, EEG data analysis, "We excluded noisy trials"). The paper does not say so of
+    the fMRI regressor.
+  - ANTs SyN stands in for FNIRT, with the symmetric ICBM 2009a template in place of FSL's MNI152, and
+    the prewhitened run model, fixed effects and mixed effects model are written in vbd.py after FILM
+    and FLAME 1. No B0 unwarping, as the field maps are not in the dataset.
+  - sub-05 enters with run 2 only, as its first BOLD file is a copy of sub-04 run 1.
+  - The fMRI analyses use one seed for the model fit, with the M2 and L2 variants in place of the others,
+    and two for the registration (the claim's and that plus 1000), not five, as each repeat takes too
+    long for the time limit.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: supptable1-other-eeg-clusters
+  outcome: partially_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:supptable1-other-eeg-clusters
+  measured:
+  - 2.51
+  - 3.78
+  notes: Measured values are the largest Z within 8 mm of the peaks under G1. A left precentral cluster
+    survives there, 834 voxels with Z = 3.78 under G1 (V1 and V2; the tolerance ends at 3.674) and 118
+    voxels with Z = 3.25, within tolerance, under G2 V1. It also survives with M2, L2, a second registration,
+    without late responses, with 22 participants and with sub-13 left out for sub-14. No lingual cluster
+    survives under G1 or G2; with M2 one does (426 voxels, Z = 3.63), and the outcome would be the same.
+    One negative cluster survives under G1 V1 (103 voxels). With noisy trials kept in the EEG regressor
+    neither region has a cluster, so the outcome rests on leaving them out.
+  deviations:
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, noisy trials are left out of the EEG regressor of the fMRI models, as from the averages
+    and slopes (Methods, EEG data analysis, "We excluded noisy trials"). The paper does not say so of
+    the fMRI regressor.
+  - ANTs SyN stands in for FNIRT, with the symmetric ICBM 2009a template in place of FSL's MNI152, and
+    the prewhitened run model, fixed effects and mixed effects model are written in vbd.py after FILM
+    and FLAME 1. No B0 unwarping, as the field maps are not in the dataset.
+  - sub-05 enters with run 2 only, as its first BOLD file is a copy of sub-04 run 1.
+  - The fMRI analyses use one seed for the model fit, with the M2 and L2 variants in place of the others,
+    and two for the registration (the claim's and that plus 1000), not five, as each repeat takes too
+    long for the time limit.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: results-pmfc-specific-to-eeg-regressor
+  outcome: not_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:results-pmfc-specific-to-eeg-regressor
+  notes: (a) EEG against VSTIM t(20) = 0.00, VD 0.75, RT -2.05 (p = 0.054, EEG lower); (b) 0.70, 1.02
+    and -0.71. With VD and RT demeaned -2.70, 0.26 and -3.08. With M2 (a) 0.03, 0.92, -1.87 and (b) 0.83,
+    1.40, -0.44; with L2 (a) 0.00, 0.59, -2.07 and (b) 0.60, 0.76, -0.90. A stimulus cluster (1718 voxels,
+    Z = 4.49) and the RT cluster (96890 voxels) lie within 8 mm of the peak. The test is of the printed
+    place, not of the paper's region. Without late responses (a) 0.46, 0.22, -1.73 and (b) 0.92, 0.50,
+    -0.79.
+  deviations:
+  - Assumption, an 8 mm sphere at the printed peak (8, 2, 40) stands in for the group pMFC cluster, as
+    none survives.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, noisy trials are left out of the EEG regressor of the fMRI models, as from the averages
+    and slopes (Methods, EEG data analysis, "We excluded noisy trials"). The paper does not say so of
+    the fMRI regressor.
+  - ANTs SyN stands in for FNIRT, with the symmetric ICBM 2009a template in place of FSL's MNI152, and
+    the prewhitened run model, fixed effects and mixed effects model are written in vbd.py after FILM
+    and FLAME 1. No B0 unwarping, as the field maps are not in the dataset.
+  - sub-05 enters with run 2 only, as its first BOLD file is a copy of sub-04 run 1.
+  - The fMRI analyses use one seed for the model fit, with the M2 and L2 variants in place of the others,
+    and one for the registration, not five, as each repeat takes too long for the time limit.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: methods-pmfc-without-vd-rt-regressors
+  outcome: not_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:methods-pmfc-without-vd-rt-regressors
+  notes: With two regressors the largest Z within 8 mm of the peak is 1.95 (2.08 in the full model), 2.30
+    with M2 and 1.88 with L2. Eleven positive clusters survive elsewhere in V1 and four in V2. Without
+    late responses the largest Z there is 1.95, with eleven clusters elsewhere.
+  deviations:
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, noisy trials are left out of the EEG regressor of the fMRI models, as from the averages
+    and slopes (Methods, EEG data analysis, "We excluded noisy trials"). The paper does not say so of
+    the fMRI regressor.
+  - ANTs SyN stands in for FNIRT, with the symmetric ICBM 2009a template in place of FSL's MNI152, and
+    the prewhitened run model, fixed effects and mixed effects model are written in vbd.py after FILM
+    and FLAME 1. No B0 unwarping, as the field maps are not in the dataset.
+  - sub-05 enters with run 2 only, as its first BOLD file is a copy of sub-04 run 1.
+  - The fMRI analyses use one seed for the model fit, with the M2 and L2 variants in place of the others,
+    and one for the registration, not five, as each repeat takes too long for the time limit.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: suppfig3cd-pmfc-short-and-long-rt
+  outcome: not_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:suppfig3cd-pmfc-short-and-long-rt
+  notes: Largest Z within 8 mm of the peak, (a) short 2.38 and long 1.63, (b) 2.39 and 1.62. With M2 2.91
+    and 1.75, 2.94 and 1.65; with L2 1.95 and 1.42, 1.95 and 1.46. No surviving cluster there under any.
+    No voxel of the sphere passes 2.57 in both maps. Without late responses (a) 2.35 and 1.50, (b) 2.36
+    and 1.50.
+  deviations:
+  - Reading (b) keeps the other regressors over all trials and enters the EEG regressor of one trial group.
+  - Assumption, an 8 mm sphere at the printed peak (8, 2, 40) stands in for the group pMFC cluster, as
+    none survives.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, noisy trials are left out of the EEG regressor of the fMRI models, as from the averages
+    and slopes (Methods, EEG data analysis, "We excluded noisy trials"). The paper does not say so of
+    the fMRI regressor.
+  - ANTs SyN stands in for FNIRT, with the symmetric ICBM 2009a template in place of FSL's MNI152, and
+    the prewhitened run model, fixed effects and mixed effects model are written in vbd.py after FILM
+    and FLAME 1. No B0 unwarping, as the field maps are not in the dataset.
+  - sub-05 enters with run 2 only, as its first BOLD file is a copy of sub-04 run 1.
+  - The fMRI analyses use one seed for the model fit, with the M2 and L2 variants in place of the others,
+    and one for the registration, not five, as each repeat takes too long for the time limit.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: suppfig3e-eeg-better-than-boundary
+  outcome: not_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:suppfig3e-eeg-better-than-boundary
+  measured:
+  - 1.35
+  notes: t(20) is 1.35 for (a)(d), 0.38 for (a)(e), 1.32 for (b)(d), 0.29 for (b)(e), 0.98 for (c)(d)
+    and 0.03 for (c)(e); all p at least 0.19. With M2 and L2 t is 0.08 to 1.52. The test is of the printed
+    place, not of the paper's region. Without late responses t is -0.47 to 0.95.
+  deviations:
+  - Assumption, an 8 mm sphere at the printed peak (8, 2, 40) stands in for the group pMFC cluster, as
+    none survives.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, noisy trials are left out of the EEG regressor of the fMRI models, as from the averages
+    and slopes (Methods, EEG data analysis, "We excluded noisy trials"). The paper does not say so of
+    the fMRI regressor.
+  - ANTs SyN stands in for FNIRT, with the symmetric ICBM 2009a template in place of FSL's MNI152, and
+    the prewhitened run model, fixed effects and mixed effects model are written in vbd.py after FILM
+    and FLAME 1. No B0 unwarping, as the field maps are not in the dataset.
+  - sub-05 enters with run 2 only, as its first BOLD file is a copy of sub-04 run 1.
+  - The fMRI analyses use one seed for the model fit, with the M2 and L2 variants in place of the others,
+    and one for the registration, not five, as each repeat takes too long for the time limit.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: fig3d-ppi-vmpfc-striatum
+  outcome: partially_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:fig3d-ppi-vmpfc-striatum
+  notes: With participants' own seeds, (b)(c) has one negative cluster in vmPFC (490 voxels, Z = -3.61
+    at (2, 24, 0), centre (6, 24, -6)). By Harvard-Oxford label 131 of its voxels are subcallosal cortex
+    and 8 caudate, and 351 carry none of the labels used; by tissue label 303 of the 490 are white matter
+    and 52 lateral ventricle, so the region label rests on a part of the cluster. It is one of seven surviving
+    clusters in (b)(c), and five of the other six have their peaks in the back of the brain. (a)(c) has
+    the same cluster (596 voxels). Both survive V2. (a)(d) and (b)(d) have none in either region. The
+    cluster is also there with M2 (564 voxels), L2 (360), the whole sphere as seed (660), without late
+    responses (624) and a second registration (191 voxels, V1 only), and with (d) in two variants (whole
+    sphere, and L2 with 6 labelled voxels). No striatal cluster survives in any of the 24 combinations,
+    so one of the two clusters is found. In 13 of 21 participants the seed is the whole sphere, so this
+    is not the paper's seed region. All surviving clusters are negative.
+  deviations:
+  - Assumption, the seed is the part of an 8 mm sphere at (8, 2, 40) that passes P < 0.05 in the participant's
+    own map with more than ten voxels (8 participants), else the whole sphere (13), as there is no group
+    cluster.
+  - Assumption, regions are named with the Harvard-Oxford atlas (25% maximum probability), striatum as
+    caudate, putamen and accumbens, and vmPFC as frontal medial and subcallosal cortex with the lower
+    front of the paracingulate and anterior cingulate gyri, which holds the paper's own vmPFC peak (-2,
+    46, 0). The paper names no atlas for Figure 3d; its Discussion uses a label of this one. A cluster
+    counts once, for the region that holds more of it.
+  - Deconvolution is a ridge inverse, as the paper gives no method.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, noisy trials are left out of the EEG regressor of the fMRI models, as from the averages
+    and slopes (Methods, EEG data analysis, "We excluded noisy trials"). The paper does not say so of
+    the fMRI regressor.
+  - ANTs SyN stands in for FNIRT, with the symmetric ICBM 2009a template in place of FSL's MNI152, and
+    the prewhitened run model, fixed effects and mixed effects model are written in vbd.py after FILM
+    and FLAME 1. No B0 unwarping, as the field maps are not in the dataset.
+  - sub-05 enters with run 2 only, as its first BOLD file is a copy of sub-04 run 1.
+  - The fMRI analyses use one seed for the model fit, with the M2 and L2 variants in place of the others,
+    and two for the registration (the claim's and that plus 1000), not five, as each repeat takes too
+    long for the time limit.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: results-vmpfc-striatum-modulated-by-vd
+  outcome: not_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:results-vmpfc-striatum-modulated-by-vd
+  measured:
+  - 2.37
+  - 1.94
+  notes: Measured values are the largest Z within 8 mm of the peaks under G1 (G2 2.36 and 1.86). Both
+    are below the printed values by more than the tolerance and no cluster survives. (a) No VD cluster
+    in vmPFC. (b) In the vmPFC part of the coupling cluster the mean VD coefficient is 0.19, t(20) = 0.11,
+    p = 0.91 (model bc) and 0.12, p = 0.94 (ac). The signs are as claimed. With M2, L2, a second registration
+    and without late responses the largest Z is 2.33 to 2.45 (left) and 1.87 to 2.12 (right), no cluster
+    survives in the striatum or vmPFC, and the coefficient in the vmPFC part of the coupling cluster has
+    p of 0.77 or more.
+  deviations:
+  - Assumption, vmPFC is defined by Harvard-Oxford labels, as in fig3d-ppi-vmpfc-striatum.
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, noisy trials are left out of the EEG regressor of the fMRI models, as from the averages
+    and slopes (Methods, EEG data analysis, "We excluded noisy trials"). The paper does not say so of
+    the fMRI regressor.
+  - ANTs SyN stands in for FNIRT, with the symmetric ICBM 2009a template in place of FSL's MNI152, and
+    the prewhitened run model, fixed effects and mixed effects model are written in vbd.py after FILM
+    and FLAME 1. No B0 unwarping, as the field maps are not in the dataset.
+  - sub-05 enters with run 2 only, as its first BOLD file is a copy of sub-04 run 1.
+  - The fMRI analyses use one seed for the model fit, with the M2 and L2 variants in place of the others,
+    and two for the registration (the claim's and that plus 1000), not five, as each repeat takes too
+    long for the time limit.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: supptable1-vd-map
+  outcome: not_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:supptable1-vd-map
+  notes: G1 V1 5 of 13, G1 V2 2, G2 V1 3, G2 V2 0. Matched under G1 V1, (2, 10, 54), (-26, -64, -10),
+    (-36, 20, 8), (-62, -46, 24) and (-56, -52, 44). The right insula peak misses by 0.25 mm. M2 and L2
+    give 4 and a second registration 5. Peaks placed at random in the brain would match 0.4. 1.2% of the
+    brain passes |Z| 2.57. Without late responses 5 match.
+  deviations:
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, noisy trials are left out of the EEG regressor of the fMRI models, as from the averages
+    and slopes (Methods, EEG data analysis, "We excluded noisy trials"). The paper does not say so of
+    the fMRI regressor.
+  - ANTs SyN stands in for FNIRT, with the symmetric ICBM 2009a template in place of FSL's MNI152, and
+    the prewhitened run model, fixed effects and mixed effects model are written in vbd.py after FILM
+    and FLAME 1. No B0 unwarping, as the field maps are not in the dataset.
+  - sub-05 enters with run 2 only, as its first BOLD file is a copy of sub-04 run 1.
+  - The fMRI analyses use one seed for the model fit, with the M2 and L2 variants in place of the others,
+    and two for the registration (the claim's and that plus 1000), not five, as each repeat takes too
+    long for the time limit.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: supptable1-rt-map
+  outcome: partially_reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:supptable1-rt-map
+  notes: G1 V1 19 of 25, G1 V2 16, G2 V1 20, G2 V2 18. With the signs reversed 2 and 3 match. M2 gives
+    19, L2 and a second registration 18 (G1 V1). Under G1 V1 15 of 17 positive and 4 of 8 negative peaks
+    are matched. Two unmatched positive peaks, (24, -4, 72) and (-16, -2, 74), lie where some participants
+    have no data; with both the count would be at most 22. One positive cluster fills 41% of the brain,
+    and peaks placed at random in the brain would give 13.8 matches, more than the 13 of a partial match,
+    so the count is weak evidence. By chance a negative peak would match with probability 0.08. Without
+    late responses 16 match (G1 V1).
+  deviations:
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, noisy trials are left out of the EEG regressor of the fMRI models, as from the averages
+    and slopes (Methods, EEG data analysis, "We excluded noisy trials"). The paper does not say so of
+    the fMRI regressor.
+  - ANTs SyN stands in for FNIRT, with the symmetric ICBM 2009a template in place of FSL's MNI152, and
+    the prewhitened run model, fixed effects and mixed effects model are written in vbd.py after FILM
+    and FLAME 1. No B0 unwarping, as the field maps are not in the dataset.
+  - sub-05 enters with run 2 only, as its first BOLD file is a copy of sub-04 run 1.
+  - The fMRI analyses use one seed for the model fit, with the M2 and L2 variants in place of the others,
+    and two for the registration (the claim's and that plus 1000), not five, as each repeat takes too
+    long for the time limit.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: supptable1-vstim-map
+  outcome: reproduced
+  notebook: reproduce_pisauro_2017.ipynb
+  output: claim:supptable1-vstim-map
+  notes: G1 15 of 16 in V1 and V2; G2 12 (V1) and 11 (V2), which gives partially reproduced. M2, L2 and
+    a second registration give 15 (G1 V1). With the signs reversed 1 (G1) and 7 (G2) match, and peaks
+    placed at random in the brain would match 5.0. The one miss under G1, (-46, 36, -4), is 8.5 mm away.
+    The demeaning of VD and RT decides the outcome; the criterion takes one reading. Without late responses
+    16 match (G1 V1).
+  deviations:
+  - Assumption, sub-14 is taken as the participant of the 22 that the paper left out (rows of Supplementary
+    Table 2, printed mean RT and s.e.m., largest residual variation of the BOLD signal, clock offset).
+    One statistic points the other way, as the t of RT on value difference is nearer the printed -3.95
+    without sub-13 (-3.99) than without sub-14 (-4.29).
+  - Assumption, the main reading for the model fit and electrode that feed this claim is M1 (no limit
+    on simulated RTs is mentioned in Methods, Sequential sampling modelling), P1 and L1 (100 ms motor
+    time, Methods, fMRI analyses, and the shaded windows of Supplementary Fig. 1c and 1d). M2 and L2 are
+    shown.
+  - Assumption, the electrode names. The files do not name the channels and no published order was found
+    that fits. The names are read from the correlations between channels, with the first 20 taken to be
+    the 10-20 sites with which BrainCap orders start, so their agreement with those correlations is not
+    independent support. Channels 61 and 64 have no name.
+  - Assumption, noisy trials are left out of the EEG regressor of the fMRI models, as from the averages
+    and slopes (Methods, EEG data analysis, "We excluded noisy trials"). The paper does not say so of
+    the fMRI regressor.
+  - ANTs SyN stands in for FNIRT, with the symmetric ICBM 2009a template in place of FSL's MNI152, and
+    the prewhitened run model, fixed effects and mixed effects model are written in vbd.py after FILM
+    and FLAME 1. No B0 unwarping, as the field maps are not in the dataset.
+  - sub-05 enters with run 2 only, as its first BOLD file is a copy of sub-04 run 1.
+  - The fMRI analyses use one seed for the model fit, with the M2 and L2 variants in place of the others,
+    and two for the registration (the claim's and that plus 1000), not five, as each repeat takes too
+    long for the time limit.
+  - Responses after 1.25 s (2%) are kept, as the dataset keeps them and the printed mean RT is met with
+    them (771.9 ms; 760.8 without). A variant without them is shown.
+  assumed: true
+- claim: suppfig4b-accumulation-reward-task
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the reward task (EEG and fMRI), which is not in the dataset. No public copy was
+    found in DataCite.
+- claim: suppfig4c-pmfc-reward-task
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the reward task (EEG and fMRI), which is not in the dataset. No public copy was
+    found in DataCite.
+findings:
+- kind: metadata_error
+  severity: critical
+  statement: The BOLD file of sub-05 run 1 holds sub-04 run 1. The voxel time series of the two files
+    correlate at a median of 0.998 over 72,579 voxels, but none of their values is bitwise equal, so it
+    is the same recording processed or saved differently and a comparison of checksums will not reveal
+    it. The affines are equal, and the visual and motor voxels of the file follow the events of sub-04
+    run 1 (R2 0.138) and not those of sub-05 (0.007). No other two runs are alike (largest correlation
+    of mean series 0.39). The first run of sub-05 is missing.
+  notebook: reproduce_pisauro_2017.ipynb
+  output: finding-sub05-run1-copy
+- kind: metadata_error
+  severity: critical
+  statement: Both BOLD runs of sub-14 are out of step with their events. Visual and motor voxels follow
+    the stimuli when about 30 s (12 volumes) are taken off the EEG clock (R2 0.074 and 0.045), not the
+    25 s (10 volumes) that t0 and events.tsv imply (0.008 and 0.005). In 40 of the other 41 runs, whose
+    table is in the cell before (tagged sanity), the best value is 9 to 11 volumes. With the events taken
+    as given, these voxels show almost no response in this participant; other regions were not tested.
+  notebook: reproduce_pisauro_2017.ipynb
+  output: finding-sub14-clock
+- kind: data_missing
+  severity: major
+  statement: The dataset holds the value task only. The reward task (same participants), the control EEG
+    experiment (8 participants, passive viewing and perceptual task), the B0 maps, a participants table
+    and the raw recordings are not in it. Four claims cannot be tested, and the B0 unwarping of the paper
+    cannot be done.
+  notebook: reproduce_pisauro_2017.ipynb
+  output: finding-missing-data
+- kind: metadata_insufficient
+  severity: major
+  statement: The 64 EEG channels have no names, positions or montage file, and the order commonly given
+    for the 64 channel BrainCap MR fits their correlations less well than one read from them. Names for
+    62 of them were put together here, by assuming the usual 10-20 sites for channels 1 to 20 and reading
+    the rest from the correlations between channels. The fitted sites are left and right partners in 16
+    of 20 neighbouring pairs, but the names are not established. Among channels 1 to 20 alone the correlations
+    do not fall with distance (r = -0.01). Three of the first 20 channels do not correlate as the usual
+    names would have them, and channels 61 and 64 could not be placed. Channel 64 is one of those that
+    follow the model.
+  notebook: reproduce_pisauro_2017.ipynb
+  output: finding-channel-names
+- kind: selection_undocumented
+  about: data
+  severity: major
+  statement: The dataset has 22 participants and the paper analyses 21; neither says which one was left
+    out. The rows of Supplementary Table 2 fit in order when sub-13 or sub-14 is left out, and the printed
+    mean RT and its s.e.m. (772 and 20 ms) are met without sub-14 (771.9 and 20.2). Question for the authors,
+    which participant is it?
+  notebook: reproduce_pisauro_2017.ipynb
+  output: finding-extra-subject
+- kind: data_missing
+  severity: major
+  statement: The BOLD file of sub-20 run 2 stops after 231 of 307 volumes (577.5 s), and 42 trials come
+    after its end. Four other runs have 296, 315, 315 and 320 volumes; two trials of sub-03 run 1 come
+    after the end.
+  notebook: reproduce_pisauro_2017.ipynb
+  output: finding-volumes
+- kind: metadata_error
+  severity: major
+  statement: In 39 of 44 BOLD files the sform code is set but the sform matrix is the identity; the qform
+    is set in all 44, its columns have the lengths of the voxel sizes, and the registration to the T1
+    images and the template worked with it. Software that reads the sform first, as nibabel does, gets
+    a wrong geometry. The voxels are 2.55 x 2.55 x 3 mm on an 80 x 80 matrix, where the paper gives 3
+    x 3 x 3 mm and 68 x 68.
+  notebook: reproduce_pisauro_2017.ipynb
+  output: finding-sform
+- kind: metadata_insufficient
+  severity: minor
+  statement: The event files keep 172 responses given after the 1.25 s limit (up to 1619 ms, in 21 of
+    22 participants), with nothing to mark them, while the paper says that trials without a response in
+    1.25 s were excluded.
+  notebook: reproduce_pisauro_2017.ipynb
+  output: finding-late-responses
+- kind: methods_unavailable
+  statement: Question for the paper's authors. How were simulated trials slower than the 1.25 s limit
+    treated in the model fit? The Methods name no limit. The parameters of Supplementary Table 2 are nearer
+    when such trials are dropped (3 of 4 means within 10% against 1 under the claim's seed, 2 against
+    1 under four others).
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Was the model's decision placed at the response or 100
+    ms before it when the EEG was regressed on the model profile, and how did error trials enter the profile?
+    The cluster has nine electrodes with the first alignment and ten with the second.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. In which window were the slopes of Figure 2 taken? RT modulates
+    the slope more than difficulty in the decision window and not in the window of 600 to 100 ms.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. How were trials combined over participants for the correlations
+    of slope and RT? Neither averaging within participants nor pooling gives the printed pair r = -0.06,
+    P = 0.95 for short RT trials.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Were responses after 1.25 s counted as lost trials and
+    left out? They are 2% of the trials in the dataset, where the paper gives under 1% of lost trials.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. How was the EEG regressor built (units, scaling by trial
+    or run, resampling to the volumes), were VD and RT demeaned, and to which voxel size does the threshold
+    of 76 voxels refer? With the text's description the pMFC cluster is not found.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. What else did the PPI model hold, was the seed deconvolved,
+    and which atlas named the clusters? With participants' own seeds and the main fit, a negative cluster
+    in vmPFC survives only without deconvolution.
+- kind: paper_inconsistency
+  statement: The printed P = 0.95 for r = -0.06 in short RT trials does not fit that r, pooled or averaged.
+    Supplementary Table 1 lists a pMFC cluster for the stimulus regressor and three clusters for the EEG
+    regressor, where the text says that the pMFC cluster was not in the other maps and names it as the
+    only EEG activation; it lists no vmPFC cluster for value difference, where the Results say vmPFC was
+    modulated by it.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Were the trials flagged as noisy in the EEG (more than
+    ten electrodes above 2 s.d.) left out of the EEG regressor of the fMRI models? With them in it the
+    left precentral cluster of Supplementary Table 1 is not found and the largest Z near the pMFC peak
+    is 1.20; without them the cluster is found and that Z is 2.08.
+verifications:
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1: the executed notebook with the conclusion cells and the summary removed, the helper
+    module, the claims file and the paper. The verifier ran helper functions on synthetic data and found
+    no coding error, and queried OpenNeuro''s API. It did not download the data or re-run the notebook,
+    and docs/ was not in its materials. It found no misreading of the paper in the claims file, so no
+    question is asked of a reader. Cell numbers in the reasons are those of the notebook handed over in
+    this round. Where a reason names B and a number, it is a point of the report''s list of problems.
+    Points that bear on many claims were answered as follows. B1, the electrode names were read from the
+    data and the notebook wrongly called them the usual order of the cap; the text is corrected and checks
+    that the naming does not impose are added. B5, a table gives the outcome of each EEG claim under every
+    fit, electrode and seed, and one rule is stated for all (the main reading decides unless the criterion
+    lists the reading). B7, noisy trials were left in the fMRI EEG regressor, against the exclusion the
+    Methods and the claims file give; they are now left out of the main analysis and the old version is
+    a variant. It does bear on a conclusion, see supptable1-other-eeg-clusters. B8, variants without late
+    responses are added for the EEG claims and the EEG map. B9, the cluster and the EEG map are given
+    with sub-13 left out for sub-14. B10, M2 and L2 are run for the reduced, split, boundary and coupling
+    models; M1 stays the main reading, as the Methods name no limit and choosing M2 for its better match
+    would rest on the result. B13, the template difference is now stated in the notebook and the record.
+    B14 needed no change. Of section C, a second registration seed, the mean EPI in MNI space and an anatomical
+    atlas were added. No published channel order that fits was found.'
+  results:
+  - claim: fig1b-accuracy-increases-with-vd
+    agrees: true
+    outcome: reproduced
+    reason: t(20) = 15.66, 21 of 21 positive. With RT up to 1.25 s it is 16.72. Both are within 15.7 ±
+      1.57 (cell 17).
+    response: No change.
+  - claim: fig1b-rt-decreases-with-vd
+    agrees: true
+    outcome: reproduced
+    reason: t(20) = -4.29 on all trials, or -3.75 with late responses removed. Both are within ± 0.395
+      (cell 19).
+    response: No change.
+  - claim: suppfig2d-mean-rt-value-task
+    agrees: true
+    outcome: reproduced
+    reason: 771.9 ms, s.e.m. 20.2; 760.8 ms with late responses removed (cell 21).
+    response: No change.
+  - claim: methods-lost-trials-rare
+    agrees: true
+    outcome: not_reproduced
+    reason: 203 of 8399 trials (2.42%) have no response within 1.25 s, against a bound of 1% (cell 23).
+      Only the narrower count of onsets with no kept response (0.38%) is below 1%.
+    response: No change.
+  - claim: suppfig1-model-fits-behaviour
+    agrees: true
+    outcome: reproduced
+    reason: 'M1: accuracy r = 0.916, RT r = 0.951. All seeds and M2 are within tolerance (cell 25).'
+    response: No change.
+  - claim: supptable2-model-parameters
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'M2 has 2 or 3 of 4 means within tolerance, depending on seed. M1 has 1 of 4. Sigma is always
+      too high (cell 28). B10: M1 is the main reading, though M2 matches Supplementary Table 2 better.'
+    response: No change of outcome. The notebook header now says why M1 stays the main reading.
+  - claim: suppmethods-leaky-model-lowest-bic
+    agrees: true
+    outcome: partially_reproduced
+    reason: The leaky model is lowest in every run (694 to 717). Boundary (848 to 1049) and core (1153
+      to 4928) are far outside tolerance (cell 30).
+    response: No change.
+  - claim: fig1c-centroparietal-cluster
+    agrees: true
+    outcome: reproduced
+    reason: 'One positive cluster of nine under M1 L2 (P1 and P2) and M2 P2 L2. L1 gives 10. This depends
+      on an inferred montage (B1) and an unplaced significant channel (B2). B1: the montage check may
+      be circular. B2: if X64 lies beside the cluster, the nine-electrode result becomes ten. The exact
+      match with 9 is therefore fragile, and it also changes with L and seed.'
+    response: No change of outcome. B1 is right and the text is corrected (see `reviewed`). Added are
+      the neighbours and best sites of channels 61 and 64, the cluster with channel 64 at its best site
+      (ten under M1 L2), with the names taken from the fit alone (nine), and with sub-13 left out for
+      sub-14 (nine under seven of eight readings). The conclusion now calls the count fragile.
+  - claim: fig1c-cluster-correlation
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.653 to 0.670 in all readings, p < 1e-60 (cell 37). The spread is 0.32, against the paper's
+      0.15.
+    response: No change.
+  - claim: suppfig1e-best-electrode-correlation
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.899 to 0.912 (cell 39). Taking the best of 10 random electrodes already gives 0.828,
+      so the value is weak evidence.
+    response: No change. The conclusion already says that most of the value comes from the selection.
+  - claim: fig2a-slower-accumulation-slow-trials
+    agrees: true
+    outcome: reproduced
+    reason: Fast exceeds slow under W1 (+0.33, p = 0.72) and W2 (+5.39, p = 3e-5). W1 is essentially zero,
+      and is -0.01 for seed +2000 (cell 43).
+    response: No change of outcome. A variant without late responses is added.
+  - claim: fig2b-slower-accumulation-difficult-trials
+    agrees: true
+    outcome: reproduced
+    reason: Easy exceeds hard under W1 (+0.37) and W2 (+0.84), and in all variants (cell 45).
+    response: No change of outcome. A variant without late responses is added.
+  - claim: fig2ab-rt-modulation-larger-than-vd
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'W2 supports it strongly (5.39 against 0.84). W1 does not (0.33 against 0.37). The readings
+      disagree, so this is a judgement (cell 47). B6: W1 is a poor window for fast trials, because it
+      includes pre-stimulus time when RT is below 600 ms. The authors'' reply favours W2. W2, however,
+      uses windows of different length for fast and slow trials.'
+    response: Outcome kept, disagreement recorded. The criterion sends differing readings to the protocol,
+      which has the author adopt the reading the paper best supports, as an assumption; the verifier did
+      not have the protocol and agrees that the evidence favours W2. The unequal lengths were tested.
+      With one window for both groups the RT difference still exceeds the difficulty one (6.99 against
+      0.52, and 2.06 against 0.49, the latter with P = 0.11).
+  - claim: fig2ab-common-boundary
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Fast/slow converges robustly. Easy/hard passes in the main run (0.289 < 0.325), but at the
+      response it fails for M2 and seeds +2000, +3000 and +4000 (cell 49). B5: several outcomes flip with
+      the seed or with M or L. Conclusions should say so.'
+    response: Outcome kept, disagreement recorded. The protocol takes the outcome under the claim's own
+      seed, where both readings hold for both splits, and marks it seed sensitive. The conclusion now
+      says that the easy against hard part fails with M2 and under three of the other four seeds.
+  - claim: fig2c-slope-predicts-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: 'W2: r = 0.557, interval 0.13 to 0.81. W1: 0.489, with an interval that barely excludes zero.
+      L2 intervals include zero (cell 51).'
+    response: No change of outcome. The conclusion now says that with the L2 electrodes the claim would
+      not be reproduced.
+  - claim: suppfig2b-no-accumulation-passive-viewing
+    agrees: true
+    outcome: blocked
+    reason: The control EEG experiment is not in the archive.
+    response: No change.
+  - claim: suppfig2c-accumulation-perceptual-task
+    agrees: true
+    outcome: blocked
+    reason: Same (the control EEG experiment is not in the archive).
+    response: No change.
+  - claim: suppfig3a-slopes-weakly-predict-rt
+    agrees: false
+    outcome: reproduced
+    reason: 'Reading (a) gives -0.140 (M2) and -0.126 (L2), within -0.13 ± 0.013, p < 0.001. The main
+      reading narrowly misses at -0.149; judged on it alone, the outcome is partial (cell 55). B5: conclusions
+      should not mix favourable readings across claims without comment.'
+    response: Outcome kept, disagreement recorded. M2 and L2 are not readings this criterion lists, and
+      taking them here but not for claims they would harm would mix readings, which B5 warns against.
+      The main reading decides for every slope claim, and the conclusion says that M2, L2 and the variant
+      without late responses are within tolerance. The seed_sensitive mark is removed, since all five
+      seeds give partially reproduced.
+  - claim: suppfig3a-short-long-rt-slopes
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Reading (a), log RT: short r = -0.008 (p = 0.84), long r = -0.210 (p = 2e-8). Both tests
+      hold, but the short value is outside -0.06 ± 0.006 (cell 57).'
+    response: No change.
+  - claim: suppfig3b-no-serial-autocorrelation
+    agrees: false
+    outcome: partially_reproduced
+    reason: Main R² is 0.0226, above the 0.0209 bound. L2 (0.0207) and seeds +3000 and +4000 pass. R²
+      is small but above the shuffled range (up to 0.0149). The criterion defines no partial outcome,
+      so this is my judgement (cell 59).
+    response: Outcome kept, disagreement recorded. The criterion sets one bound and no partial outcome,
+      and the main R2 is above it. The conclusion says that R2 is small, that two of five seeds and L2
+      are below the bound, and that the criterion has no partial outcome.
+  - claim: suppfig3b-slopes-independent-of-alpha
+    agrees: true
+    outcome: reproduced
+    reason: R² = 0.0062 with 7 cycles and 0.0072 with 5, against a bound of 0.0088. L2 fails at 0.0097
+      (cell 62).
+    response: No change of outcome. The conclusion names the failure with the L2 electrodes.
+  - claim: fig3c-pmfc-tracks-eeg-accumulation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'No surviving cluster under G1, G2, M2, L2 or 22 subjects. Maximum Z near the peak is 0.92
+      to 1.50, against 3.71 (cell 74). B7: trials flagged as noisy are removed from the averages and slopes
+      but not from the fMRI EEG regressor. This is not stated. No variant is shown for the central null
+      result.'
+    response: No change of outcome. Noisy trials are now left out, which raises the largest Z near the
+      peak from 1.20 to 2.08. Variants with them, without late responses, with sub-13 left out for sub-14
+      and with a second registration are shown, none with a cluster there. The mean EPI in MNI space is
+      shown.
+  - claim: supptable1-other-eeg-clusters
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partially reproduced (weak). Precentral survives only under L2 V1 (91 voxels, Z = 3.30) and
+      M2 V1 (Z = 3.83, outside tolerance). Lingual never survives. The main G1 and G2 maps have neither
+      (cell 76).
+    response: Outcome changed from not reproduced to partially reproduced. The reason differs from the
+      verifier's. With noisy trials left out of the EEG regressor (B7) the precentral cluster survives
+      under the main G1 and G2 maps and in the other variants, not only with M2 and L2. The agreement
+      recorded is with the outcome as changed.
+  - claim: results-pmfc-specific-to-eeg-regressor
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The EEG coefficient is never significantly higher. RT is higher as built, p = 0.03. VSTIM
+      and RT clusters cover the location (cell 79). B3: with no group pMFC cluster, an 8 mm sphere at
+      the printed peak replaces it. The ROI claims therefore do not test the paper''s region.'
+    response: No change of outcome. The conclusion says that the test is of the printed place and not
+      of the paper's region. M2 and L2 are added.
+  - claim: methods-pmfc-without-vd-rt-regressors
+    agrees: true
+    outcome: not_reproduced
+    reason: Maximum Z at pMFC is 1.04, and other clusters survive (cell 81).
+    response: No change of outcome. M2 and L2 are added. The numbers are those without noisy trials.
+  - claim: suppfig3cd-pmfc-short-and-long-rt
+    agrees: true
+    outcome: not_reproduced
+    reason: Maximum Z is 1.96 to 2.06 for short RT and 0.91 to 0.93 for long RT. Nothing survives (cell
+      83).
+    response: No change of outcome. M2 and L2 are added. The numbers are those without noisy trials.
+  - claim: suppfig3e-eeg-better-than-boundary
+    agrees: true
+    outcome: not_reproduced
+    reason: 't between -0.51 and 0.13 in all six combinations (cell 85). B3: the ROI claims do not test
+      the paper''s region.'
+    response: No change of outcome. The conclusion says so. M2 and L2 are added. With noisy trials left
+      out t is at most 1.52.
+  - claim: fig3d-ppi-vmpfc-striatum
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Models (a)(c) and (b)(c) give one negative cluster, peak (8, 26, -8) or (6, 24, -6), centred
+      on ventromedial or subgenual cortex. A separate striatal cluster is not shown (B4). B4: the striatum
+      box is too generous. It contains both PPI peaks, which are medial frontal or subgenual. One contiguous
+      cluster counted in both boxes should not be reported as the paper''s two clusters. B3: in 14 of
+      21 subjects the PPI seed is the whole sphere.'
+    response: No change of outcome. The boxes are replaced by Harvard-Oxford labels, and a cluster counts
+      once. The cluster lies in subcallosal cortex and the white matter beside it, with 8 of 490 voxels
+      in the caudate, and no striatal cluster survives in any variant. M2, L2 and a second registration
+      are added. The seed is now the whole sphere in 13 participants, and the notebook says that it is
+      not the paper's region.
+  - claim: results-vmpfc-striatum-modulated-by-vd
+    agrees: true
+    outcome: not_reproduced
+    reason: Striatal local maxima are at most 2.30 and none survive. No vmPFC cluster survives, and the
+      mean VD coefficient there gives p ≥ 0.42 (cell 91).
+    response: No change of outcome. vmPFC is now defined by atlas labels.
+  - claim: supptable1-vd-map
+    agrees: true
+    outcome: not_reproduced
+    reason: At most 4 of 13 peaks matched; 7 are needed for partial (cell 95).
+    response: No change of outcome. The count is now 5 of 13. The match expected by chance is added.
+  - claim: supptable1-rt-map
+    agrees: true
+    outcome: partially_reproduced
+    reason: '20 of 25 (G2 V1) and 18 of 25 (G1 V1); 23 are needed (cell 97). B11: the note that localZ
+      is NaN when the sphere leaves the brain mask is wrong. Two unmatched RT peaks lie in gaps where
+      a subject has no data. B12: peak matching is lenient for RT.'
+    response: No change of outcome. The note is corrected, a column counts the voxels without data, and
+      the match expected by chance is printed (13.8 of 25), which the conclusion sets against the bound
+      of 13. The counts are now 19 (G1 V1) and 20 (G2 V1).
+  - claim: supptable1-vstim-map
+    agrees: true
+    outcome: reproduced
+    reason: 15 of 16 under G1, V1 and V2 (cell 99).
+    response: No change of outcome. The match expected by chance is added (5.0 of 16).
+  - claim: suppfig4b-accumulation-reward-task
+    agrees: true
+    outcome: blocked
+    reason: The reward task is not in the archive.
+    response: No change.
+  - claim: suppfig4c-pmfc-reward-task
+    agrees: true
+    outcome: blocked
+    reason: Same (the reward task is not in the archive).
+    response: No change.
+- date: '2026-12-31'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2: the full executed notebook of the first revision, the helper module, the claims
+    file, the attempt record, the README and the paper, without docs/protocol.md. The verifier agreed
+    with all 34 outcomes and rechecked passages of the claims file without finding a misreading, so no
+    question is asked of a reader. No outcome is changed or proposed for a change. Cell numbers are those
+    of that notebook and still hold, as no cell was added. Of the sentences the outputs did not support,
+    these bear on several claims. The notebook said that the main reading decides for every claim alike,
+    which is false for the cluster of nine electrodes (L2), the model parameters (M2) and the RT against
+    difficulty claim (W2); the text now says how readings are used. The record said for nine fMRI claims
+    that a variant without late responses is shown, which was not so; it is now run for every model, map
+    and the coupling. The choice of sub-14 was not marked as an assumption on seven outcomes; variants
+    of the sample are added and the outcomes do not depend on it. Also corrected are the run time and
+    the missing sform fault in the README, the statement that the behavioural tests are shown for five
+    seeds, the unmeasured difference between the templates, and findings 4, 7 and 9, whose wording went
+    beyond the outputs. To keep the run under an hour the model fit counts simulated decisions in a table
+    in place of searching sorted lists; the likelihoods were compared with those of the old code on part
+    of the grid while preparing, not in the notebook, and were identical, and every number printed before
+    is unchanged.'
+  results:
+  - claim: fig1b-accuracy-increases-with-vd
+    agrees: true
+    outcome: reproduced
+    reason: '"Seven outcomes list ''Assumption, sub-14…'' but lack `assumed: true`: the three behavioural
+      tests, lost trials, model fit, parameters and BIC." The three behavioural tests are shown to be
+      unaffected.'
+    response: No change of outcome. The outcome is shown with all 22 participants and with sub-13 left
+      out for sub-14 and is the same, so it does not rest on the choice. The deviation now says this in
+      place of calling it an assumption, and the outcome is not marked as assumed.
+  - claim: fig1b-rt-decreases-with-vd
+    agrees: true
+    outcome: reproduced
+    reason: '"Seven outcomes list ''Assumption, sub-14…'' but lack `assumed: true`: the three behavioural
+      tests, lost trials, model fit, parameters and BIC." The three behavioural tests are shown to be
+      unaffected. The RT t statistic fits better without sub-13 (-3.99) than without sub-14 (-4.29), against
+      -3.95 printed, which the notebook omits.'
+    response: No change of outcome. The outcome is shown with all 22 participants and with sub-13 left
+      out for sub-14 and is the same, so it does not rest on the choice. The deviation now says this in
+      place of calling it an assumption, and the outcome is not marked as assumed. The notebook and the
+      deviations on sub-14 now give the RT statistic that points to sub-13.
+  - claim: suppfig2d-mean-rt-value-task
+    agrees: true
+    outcome: reproduced
+    reason: '"Seven outcomes list ''Assumption, sub-14…'' but lack `assumed: true`: the three behavioural
+      tests, lost trials, model fit, parameters and BIC." The three behavioural tests are shown to be
+      unaffected.'
+    response: No change of outcome. The outcome is shown with all 22 participants and with sub-13 left
+      out for sub-14 and is the same, so it does not rest on the choice. The deviation now says this in
+      place of calling it an assumption, and the outcome is not marked as assumed.
+  - claim: methods-lost-trials-rare
+    agrees: true
+    outcome: not_reproduced
+    reason: '"Seven outcomes list ''Assumption, sub-14…'' but lack `assumed: true`: the three behavioural
+      tests, lost trials, model fit, parameters and BIC." Lost trials cannot plausibly change, as sub-14
+      has one late response.'
+    response: No change of outcome. The outcome is shown with all 22 participants and with sub-13 left
+      out for sub-14 and is the same, so it does not rest on the choice. The deviation now says this in
+      place of calling it an assumption, and the outcome is not marked as assumed. The share is 2.32%
+      with all 22 and 2.42% without sub-13.
+  - claim: suppfig1-model-fits-behaviour
+    agrees: true
+    outcome: reproduced
+    reason: '"Seven outcomes list ''Assumption, sub-14…'' but lack `assumed: true`: the three behavioural
+      tests, lost trials, model fit, parameters and BIC." For model fit, parameters and BIC no variant
+      is shown.'
+    response: No change of outcome. The outcome is shown with all 22 participants and with sub-13 left
+      out for sub-14 and is the same, so it does not rest on the choice. The deviation now says this in
+      place of calling it an assumption, and the outcome is not marked as assumed.
+  - claim: supptable2-model-parameters
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"Partially" holds only under M2. The declared main reading, M1, has 1 of 4 means within tolerance,
+      which is not reproduced. The criterion allows M2, but neither the conclusion nor the record says
+      the outcome depends on it. No output shows the likelihood surface. "Seven outcomes list ''Assumption,
+      sub-14…'' but lack `assumed: true`: the three behavioural tests, lost trials, model fit, parameters
+      and BIC." For model fit, parameters and BIC no variant is shown.'
+    response: No change of outcome. The conclusion, the summary, the README and the record now say that
+      it rests on M2. The sentence on the likelihood is replaced by a measure of how many parameter sets
+      fit about as well and how far they spread. The outcome is shown with all 22 participants and with
+      sub-13 left out for sub-14 and is the same, so it does not rest on the choice. The deviation now
+      says this in place of calling it an assumption, and the outcome is not marked as assumed.
+  - claim: suppmethods-leaky-model-lowest-bic
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"Seven outcomes list ''Assumption, sub-14…'' but lack `assumed: true`: the three behavioural
+      tests, lost trials, model fit, parameters and BIC." For model fit, parameters and BIC no variant
+      is shown.'
+    response: No change of outcome. The outcome is shown with all 22 participants and with sub-13 left
+      out for sub-14 and is the same, so it does not rest on the choice. The deviation now says this in
+      place of calling it an assumption, and the outcome is not marked as assumed.
+  - claim: fig1c-centroparietal-cluster
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced under L2 only. The main reading, L1, gives ten electrodes. The record says so.
+      Cell 42 gives 8 to 11 across readings and placements, where the summary says that the size is uncertain
+      by one. There is no late-response variant for the cluster.
+    response: No change of outcome. The summary gives 8 to 11, and the conclusion says at its start that
+      the outcome holds under L2 only. A variant without late responses is added (nine under L2, ten under
+      L1).
+  - claim: fig1c-cluster-correlation
+    agrees: true
+    outcome: reproduced
+    reason: No reason specific to this claim is given; the report says "I agree with all 34 outcomes".
+      On round-1 point B8, there are no late-response variants for the cluster and electrode correlation
+      claims.
+    response: No change of outcome. The variant is added (0.657 to 0.668).
+  - claim: suppfig1e-best-electrode-correlation
+    agrees: true
+    outcome: reproduced
+    reason: No reason specific to this claim is given; the report says "I agree with all 34 outcomes".
+      On round-1 point B8, there are no late-response variants for the cluster and electrode correlation
+      claims.
+    response: No change of outcome. The variant is added (0.901 to 0.913).
+  - claim: fig2a-slower-accumulation-slow-trials
+    agrees: true
+    outcome: reproduced
+    reason: No reason specific to this claim is given; the report says "I agree with all 34 outcomes".
+    response: No change.
+  - claim: fig2b-slower-accumulation-difficult-trials
+    agrees: true
+    outcome: reproduced
+    reason: No reason specific to this claim is given; the report says "I agree with all 34 outcomes".
+    response: No change.
+  - claim: fig2ab-rt-modulation-larger-than-vd
+    agrees: true
+    outcome: reproduced
+    reason: It rests on adopting W2, which is stated and marked. The Peer Review File supports W2. With
+      one common window the direction holds (6.99 against 0.52; 2.06 against 0.49, P = 0.11; cell 59).
+    response: No change. This settles the disagreement of round 1. The sentence of the summary that the
+      main reading decides for every claim alike is corrected and names W2.
+  - claim: fig2ab-common-boundary
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, very fragile. Under the claim's seed both readings hold for both splits. Easy
+      against hard at the response fails with M2 and for three of four other seeds (cell 62). The outcome
+      depends on the "claim's own seed" rule. "I do not have `docs/protocol.md` and cannot confirm that
+      rule."
+    response: No change. The rule is in docs/protocol.md, Author, step 3, "The outcome is the one under
+      the claim's own seed". The outcome stays marked as seed sensitive.
+  - claim: fig2c-slope-predicts-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: No reason specific to this claim is given; the report says "I agree with all 34 outcomes".
+    response: No change.
+  - claim: suppfig2b-no-accumulation-passive-viewing
+    agrees: true
+    outcome: blocked
+    reason: No reason specific to this claim is given; the report says "I agree with all 34 outcomes".
+    response: No change.
+  - claim: suppfig2c-accumulation-perceptual-task
+    agrees: true
+    outcome: blocked
+    reason: No reason specific to this claim is given; the report says "I agree with all 34 outcomes".
+    response: No change.
+  - claim: suppfig3a-slopes-weakly-predict-rt
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, partially. The criterion's own readings all miss under the main fit and all five seeds
+      (cells 70, 83).
+    response: No change. This settles the disagreement of round 1.
+  - claim: suppfig3a-short-long-rt-slopes
+    agrees: true
+    outcome: partially_reproduced
+    reason: No reason specific to this claim is given; the report says "I agree with all 34 outcomes".
+    response: No change.
+  - claim: suppfig3b-no-serial-autocorrelation
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced. 0.0226 is above 0.0209, and the criterion has no partial outcome (cell
+      76).
+    response: No change. This settles the disagreement of round 1.
+  - claim: suppfig3b-slopes-independent-of-alpha
+    agrees: true
+    outcome: reproduced
+    reason: No reason specific to this claim is given; the report says "I agree with all 34 outcomes".
+    response: No change.
+  - claim: fig3c-pmfc-tracks-eeg-accumulation
+    agrees: true
+    outcome: not_reproduced
+    reason: '"Not reproduced" stands under the 8 mm rule. One of the 12 clusters elsewhere is a medial
+      frontal cluster at (-2, -6, 48), with 210 voxels and Z = 3.18 (cell 96). It survives V1 only. Its
+      peak is about 15 mm from the printed peak, in or near the supplementary motor area, where the paper''s
+      Discussion places its cluster. At Z > 1.96 a cluster of 1198 voxels with the same peak Z comes within
+      8 mm of the printed peak. The conclusion, and the Summary''s "is not found", should mention this
+      cluster. The overlap could be answered for it, since the atlas is loaded.'
+    response: No change of outcome. The conclusion, the summary, the README and the notes now describe
+      the cluster, with its distance from the printed peak, its overlap with the juxtapositional lobule
+      (173 voxels) and the anterior cingulate gyrus (35), and whether it survives in each variant.
+  - claim: supptable1-other-eeg-clusters
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Partial is right (G2 V1: 118 voxels, Z = 3.25, no negative cluster; cell 99). It rests on
+      leaving noisy trials out, which is stated. In the record of round 1 "(weak)" is dropped, and `agrees:
+      true` refers to the present outcome, though in round 1 the author had "not reproduced".'
+    response: No change of outcome. "(weak)" is put back in the reason of round 1, and its response says
+      to which outcome the agreement refers.
+  - claim: results-pmfc-specific-to-eeg-regressor
+    agrees: true
+    outcome: not_reproduced
+    reason: In "The RT coefficient is the higher one as built (t(20) = -2.05)" P = 0.054 is omitted, so
+      the difference is not significant (cell 103). The record says that a variant without late responses
+      is shown, but it exists only for the EEG map. The pMFC region claims and the coupling test a sphere,
+      not the paper's region. This is disclosed and cannot be fixed without a cluster.
+    response: No change of outcome. The P value is added and the sentence says that the difference is
+      not significant. The variant is added.
+  - claim: methods-pmfc-without-vd-rt-regressors
+    agrees: true
+    outcome: not_reproduced
+    reason: The record says that a variant without late responses is shown, but it exists only for the
+      EEG map.
+    response: No change of outcome. The variant is added.
+  - claim: suppfig3cd-pmfc-short-and-long-rt
+    agrees: true
+    outcome: not_reproduced
+    reason: The record says that a variant without late responses is shown, but it exists only for the
+      EEG map. The pMFC region claims and the coupling test a sphere, not the paper's region. This is
+      disclosed and cannot be fixed without a cluster.
+    response: No change of outcome. The variant is added.
+  - claim: suppfig3e-eeg-better-than-boundary
+    agrees: true
+    outcome: not_reproduced
+    reason: The record says that a variant without late responses is shown, but it exists only for the
+      EEG map. The pMFC region claims and the coupling test a sphere, not the paper's region. This is
+      disclosed and cannot be fixed without a cluster.
+    response: No change of outcome. The variant is added.
+  - claim: fig3d-ppi-vmpfc-striatum
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial is right. The region label rests on 131 of 490 voxels (cell 117). The vmPFC cluster
+      is one of seven surviving negative clusters in model (b)(c), several of them posterior; the conclusion
+      does not say so. "As it extends into white matter" is not shown, as no tissue map was used. In 13
+      of 21 participants the coupling seed is the whole sphere. The record says that a variant without
+      late responses is shown, but it exists only for the EEG map.
+    response: No change of outcome. The conclusion says that the cluster is one of seven and that its
+      label rests on a part of it. The atlas's tissue labels are added (303 of the 490 voxels are white
+      matter). The variant without late responses is added and has the same cluster (624 voxels).
+  - claim: results-vmpfc-striatum-modulated-by-vd
+    agrees: true
+    outcome: not_reproduced
+    reason: The deviations say "M2 and L2 are shown". Cell 120 shows neither. The record says that a variant
+      without late responses is shown, but it exists only for the EEG map.
+    response: No change of outcome. M2, L2, the variant without late responses and the second registration
+      are added to the cell.
+  - claim: supptable1-vd-map
+    agrees: true
+    outcome: not_reproduced
+    reason: The record says that a variant without late responses is shown, but it exists only for the
+      EEG map.
+    response: No change of outcome. The variant is added (5 of 13).
+  - claim: supptable1-rt-map
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial by the count, but weak. Chance alone gives 13.8 matches, against 13 needed (cell 128).
+      The record says that a variant without late responses is shown, but it exists only for the EEG map.
+    response: No change of outcome. The conclusion already sets the count against chance. The variant
+      is added (16 of 25).
+  - claim: supptable1-vstim-map
+    agrees: true
+    outcome: reproduced
+    reason: The record says that a variant without late responses is shown, but it exists only for the
+      EEG map.
+    response: No change of outcome. The variant is added (16 of 16).
+  - claim: suppfig4b-accumulation-reward-task
+    agrees: true
+    outcome: blocked
+    reason: No reason specific to this claim is given; the report says "I agree with all 34 outcomes".
+    response: No change.
+  - claim: suppfig4c-pmfc-reward-task
+    agrees: true
+    outcome: blocked
+    reason: No reason specific to this claim is given; the report says "I agree with all 34 outcomes".
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: '`critical` is right. One recording is deposited under two subjects and nothing in the files
+      shows it. Bitwise equal values are 0.0%, so this is the same recording processed or saved differently,
+      not an identical file. The finding should say so, because a checksum comparison will not reveal
+      it.'
+    response: The finding says so.
+  - finding: 2
+    agrees: true
+    reason: '`critical` is right. The signals are on different clocks and nothing in the files shows it.
+      "40 of the other 41 runs" comes from cell 87, which the finding does not name. "Gives no response
+      in this participant" is slightly too broad, as it was tested only in visual and motor voxels.'
+    response: The statement is limited to the voxels tested. It says where the table of the other runs
+      is, and its own cell now prints the count.
